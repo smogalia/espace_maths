@@ -531,6 +531,35 @@
                 </div>`;
         }
 
+        function buildPropTableHtml(r1Label, c11, c12, r2Label, c21, c22, foundIdx = 3, paperMode = false) {
+            if (paperMode) {
+                const tdStyle = (idx) => idx === foundIdx
+                    ? 'border:1px solid #16a34a; padding:4px 10px; text-align:center; font-weight:800; background:#f0fdf4; color:#166534;'
+                    : 'border:1px solid #64748b; padding:4px 10px; text-align:center; font-weight:600;';
+                return `<table style="border-collapse:collapse; margin:6px 0; font-size:9.5pt; width:100%; max-width:380px;">
+                    <tr><th style="border:1px solid #64748b; padding:4px 10px; text-align:left; background:#f1f5f9;">${r1Label}</th><td style="${tdStyle(0)}">${c11}</td><td style="${tdStyle(1)}">${c12}</td></tr>
+                    <tr><th style="border:1px solid #64748b; padding:4px 10px; text-align:left; background:#f1f5f9;">${r2Label}</th><td style="${tdStyle(2)}">${c21}</td><td style="${tdStyle(3)}">${c22}</td></tr>
+                </table>`;
+            }
+            const cls = (idx) => idx === foundIdx
+                ? 'px-3 py-1.5 text-center font-black bg-emerald-500/20 text-emerald-300 border border-emerald-500/50'
+                : 'px-3 py-1.5 text-center font-bold text-slate-100 border border-slate-700';
+            return `<div class="mt-2 overflow-x-auto"><table class="w-full max-w-md mx-auto border-collapse text-xs sm:text-sm bg-slate-950/80 rounded-lg overflow-hidden">
+                <tbody>
+                    <tr>
+                        <th class="px-3 py-1.5 text-left font-bold text-slate-300 bg-slate-900 border border-slate-700">${r1Label}</th>
+                        <td class="${cls(0)}">${c11}</td>
+                        <td class="${cls(1)}">${c12}</td>
+                    </tr>
+                    <tr>
+                        <th class="px-3 py-1.5 text-left font-bold text-slate-300 bg-slate-900 border border-slate-700">${r2Label}</th>
+                        <td class="${cls(2)}">${c21}</td>
+                        <td class="${cls(3)}">${c22}</td>
+                    </tr>
+                </tbody>
+            </table></div>`;
+        }
+
         function switchTab(tabId) {
             closeKeypad();
             if (tabId !== 'chrono' && chronoTimerInterval) stopChronoTimer();
@@ -1063,28 +1092,37 @@
                 const st = pctState;
                 if (Math.abs(val - st.ans) < 0.01) {
                     st.solved = true; addXP(10); closeKeypad(); renderPct();
-                    showFeedback('pct-feedback', `🏆 <b>Parfait !</b> ${st.p} % de ${st.total} € = <b>${fmtFr(st.ans)} €</b>.`, 'success');
-                } else showFeedback('pct-feedback', buildErrorHtml(
-                    `❌ Ce n'est pas <b>${fmtFr(val)} €</b>.`,
-                    `Prendre <b>p %</b> d'une quantité, c'est multiplier par <b>p ÷ 100</b>.`,
-                    `Calcule <b>(${st.p} × ${st.total}) ÷ 100</b>.`
-                ), 'error');
+                    const tbl = buildPropTableHtml('Montant (€)', fmtFr(st.total), fmtFr(st.ans), 'Pourcentage (%)', '100', fmtFr(st.p), 1);
+                    showFeedback('pct-feedback', `🏆 <b>Parfait !</b> ${st.p} % de ${st.total} € = <b>${fmtFr(st.ans)} €</b>.${tbl}`, 'success');
+                } else {
+                    const tbl = buildPropTableHtml('Montant (€)', fmtFr(st.total), '?', 'Pourcentage (%)', '100', fmtFr(st.p), 1);
+                    showFeedback('pct-feedback', buildErrorHtml(
+                        `❌ Ce n'est pas <b>${fmtFr(val)} €</b>.`,
+                        `On place les données dans un <b>tableau de proportionnalité</b> (avec 100 % pour le total) :${tbl}`,
+                        `Produit en croix : <b>(${st.total} × ${st.p}) ÷ 100</b>.`
+                    ), 'error');
+                }
             } else if (activeKeypadTarget === 'pct-2a') {
                 const st = pctState;
                 if (Math.abs(val - st.delta) < 0.01) {
                     st.s1Done = true; addXP(5); renderPct(); openKeypadFor('pct-2b');
-                    showFeedback('pct-feedback', `✅ Montant validé (${fmtFr(st.delta)} €) ! Calcule maintenant le nouveau prix.`, 'success');
+                    const tbl = buildPropTableHtml('Montant (€)', fmtFr(st.price), fmtFr(st.delta), 'Pourcentage (%)', '100', fmtFr(st.p), 1);
+                    showFeedback('pct-feedback', `✅ Montant validé (${fmtFr(st.delta)} €) ! Calcule maintenant le nouveau prix.${tbl}`, 'success');
                 } else if (val === st.p) {
+                    const tbl = buildPropTableHtml('Montant (€)', fmtFr(st.price), '?', 'Pourcentage (%)', '100', fmtFr(st.p), 1);
                     showFeedback('pct-feedback', buildErrorHtml(
                         `⚠️ <b>Piège classique !</b> ${st.p} % ne veut pas dire ${st.p} € !`,
-                        `Il faut calculer <b>${st.p} % de ${st.price} €</b> = (${st.p} ÷ 100) × ${st.price}.`,
-                        `Calcule <b>(${st.p} × ${st.price}) ÷ 100</b>.`
+                        `Utilise un <b>tableau de proportionnalité</b> :${tbl}`,
+                        `Produit en croix : <b>(${st.price} × ${st.p}) ÷ 100</b>.`
                     ), 'error');
-                } else showFeedback('pct-feedback', buildErrorHtml(
-                    `❌ Ce n'est pas <b>${fmtFr(val)} €</b>.`,
-                    `Pour trouver le montant de la variation, calcule <b>(${st.p} ÷ 100) × ${st.price}</b>.`,
-                    `Multiplie ${st.p} par ${st.price} puis divise par 100.`
-                ), 'error');
+                } else {
+                    const tbl = buildPropTableHtml('Montant (€)', fmtFr(st.price), '?', 'Pourcentage (%)', '100', fmtFr(st.p), 1);
+                    showFeedback('pct-feedback', buildErrorHtml(
+                        `❌ Ce n'est pas <b>${fmtFr(val)} €</b>.`,
+                        `Utilise un <b>tableau de proportionnalité</b> :${tbl}`,
+                        `Produit en croix : <b>(${st.price} × ${st.p}) ÷ 100</b>.`
+                    ), 'error');
+                }
             } else if (activeKeypadTarget === 'pct-2b') {
                 const st = pctState;
                 if (Math.abs(val - st.finalP) < 0.01) {
@@ -1099,23 +1137,36 @@
                 const st = pctState;
                 if (Math.abs(val - st.ans) < 0.01) {
                     st.solved = true; addXP(15); closeKeypad(); renderPct();
-                    showFeedback('pct-feedback', `🏆 <b>Exact !</b> ${st.part} sur ${st.total} représente <b>${fmtFr(st.ans)} %</b>.`, 'success');
-                } else showFeedback('pct-feedback', buildErrorHtml(
-                    `❌ Ce n'est pas <b>${fmtFr(val)} %</b>.`,
-                    `Pour calculer un pourcentage : <b>(partie ÷ total) × 100</b>.`,
-                    `Divise <b>${st.part}</b> par <b>${st.total}</b>, puis multiplie par <b>100</b>.`
-                ), 'error');
+                    const tbl = buildPropTableHtml('Effectif / Partie', fmtFr(st.part), fmtFr(st.ans), 'Total', fmtFr(st.total), '100', 1);
+                    showFeedback('pct-feedback', `🏆 <b>Exact !</b> ${st.part} sur ${st.total} représente <b>${fmtFr(st.ans)} %</b>.${tbl}`, 'success');
+                } else {
+                    const tbl = buildPropTableHtml('Effectif / Partie', fmtFr(st.part), '?', 'Total', fmtFr(st.total), '100', 1);
+                    showFeedback('pct-feedback', buildErrorHtml(
+                        `❌ Ce n'est pas <b>${fmtFr(val)} %</b>.`,
+                        `On cherche la valeur pour <b>100</b> dans un <b>tableau de proportionnalité</b> :${tbl}`,
+                        `Produit en croix : <b>(${st.part} × 100) ÷ ${st.total}</b>.`
+                    ), 'error');
+                }
             } else if (activeKeypadTarget === 'vit-ans') {
                 const st = vitState;
                 const ans = st.mode === 'v' ? st.v : (st.mode === 'd' ? st.d : st.t);
                 if (Math.abs(val - ans) < 0.05) {
                     st.solved = true; addXP(15); closeKeypad(); renderVit();
-                    showFeedback('vit-feedback', `🏆 <b>Bravo !</b> La réponse est bien <b>${fmtFr(ans)} ${st.mode === 'v' ? 'km/h' : (st.mode === 'd' ? 'km' : 'h')}</b>.`, 'success');
+                    const vitTblOk = st.mode === 'v'
+                        ? buildPropTableHtml('Distance (km)', fmtFr(st.d), fmtFr(st.v), 'Temps (h)', fmtFr(st.t), '1', 1)
+                        : (st.mode === 'd'
+                            ? buildPropTableHtml('Distance (km)', fmtFr(st.v), fmtFr(st.d), 'Temps (h)', '1', fmtFr(st.t), 1)
+                            : buildPropTableHtml('Distance (km)', fmtFr(st.v), fmtFr(st.d), 'Temps (h)', '1', fmtFr(st.t), 3));
+                    showFeedback('vit-feedback', `🏆 <b>Bravo !</b> La réponse est bien <b>${fmtFr(ans)} ${st.mode === 'v' ? 'km/h' : (st.mode === 'd' ? 'km' : 'h')}</b>.${vitTblOk}`, 'success');
                 } else {
-                    const cMsg = st.mode === 'v' ? 'v = d ÷ t (distance divisée par la durée en heures décimales).'
-                        : (st.mode === 'd' ? 'd = v × t (vitesse multipliée par la durée en heures décimales).' : 't = d ÷ v (distance divisée par la vitesse).');
-                    const mMsg = st.mode === 'v' ? `Calcule <b>${fmtFr(st.d)} ÷ ${fmtFr(st.t)}</b> (rappel : 30 min = 0,5 h).`
-                        : (st.mode === 'd' ? `Calcule <b>${st.v} × ${fmtFr(st.t)}</b> (rappel : 1 h 30 = 1,5 h).` : `Calcule <b>${fmtFr(st.d)} ÷ ${st.v}</b>.`);
+                    const vitTblErr = st.mode === 'v'
+                        ? buildPropTableHtml('Distance (km)', fmtFr(st.d), '?', 'Temps (h)', fmtFr(st.t), '1', 1)
+                        : (st.mode === 'd'
+                            ? buildPropTableHtml('Distance (km)', fmtFr(st.v), '?', 'Temps (h)', '1', fmtFr(st.t), 1)
+                            : buildPropTableHtml('Distance (km)', fmtFr(st.v), fmtFr(st.d), 'Temps (h)', '1', '?', 3));
+                    const cMsg = `À vitesse constante, la distance et le temps sont <b>proportionnels</b> :${vitTblErr}`;
+                    const mMsg = st.mode === 'v' ? `Produit en croix : <b>(${fmtFr(st.d)} × 1) ÷ ${fmtFr(st.t)}</b> (rappel : 30 min = 0,5 h).`
+                        : (st.mode === 'd' ? `Produit en croix : <b>(${st.v} × ${fmtFr(st.t)}) ÷ 1</b> (rappel : 1 h 30 = 1,5 h).` : `Produit en croix : <b>(${fmtFr(st.d)} × 1) ÷ ${st.v}</b>.`);
                     showFeedback('vit-feedback', buildErrorHtml(`❌ Ce n'est pas <b>${fmtFr(val)}</b>.`, cMsg, mMsg), 'error');
                 }
             } else if (activeKeypadTarget === 'chrono-ans') {
@@ -1201,10 +1252,10 @@
                     </div>
                     ${showCorr ? `
                     <div class="page-break-before" style="margin-top:20px; padding-top:12px; border-top:2px dashed #6b7280;">
-                        <h2 style="font-size:12.5pt; color:#065f46; margin-bottom:6px;">✅ CORRIGÉ DÉTAILLÉ</h2>
-                        <p><b>Ex 1 :</b> (${d.crx.y1} × ${d.crx.x2}) ÷ ${d.crx.x1} = <b>${d.crx.y2} €</b>.</p>
-                        <p><b>Ex 2 :</b> 1) (${d.pct.redP} ÷ 100) × ${d.pct.price} = <b>${d.pct.delta} €</b>. &nbsp; 2) ${d.pct.price} − ${d.pct.delta} = <b>${d.pct.fin} €</b>.</p>
-                        <p><b>Ex 3 :</b> 1) 1 h 30 = <b>1,5 h</b>. &nbsp; 2) d = v × t = ${d.vit.v} × 1,5 = <b>${d.vit.d} km</b>.</p>
+                        <h2 style="font-size:12.5pt; color:#065f46; margin-bottom:6px;">✅ CORRIGÉ DÉTAILLÉ (avec tableaux de proportionnalité)</h2>
+                        <div style="margin-bottom:8px;"><b>Ex 1 :</b> ${buildPropTableHtml('Masse (kg)', d.crx.x1, d.crx.x2, 'Prix (€)', d.crx.y1, d.crx.y2, 3, true)} Produit en croix : (${d.crx.y1} × ${d.crx.x2}) ÷ ${d.crx.x1} = <b>${d.crx.y2} €</b>.</div>
+                        <div style="margin-bottom:8px;"><b>Ex 2 :</b> ${buildPropTableHtml('Montant (€)', d.pct.price, d.pct.delta, 'Pourcentage (%)', 100, d.pct.redP, 1, true)} 1) (${d.pct.price} × ${d.pct.redP}) ÷ 100 = <b>${d.pct.delta} €</b>. &nbsp; 2) ${d.pct.price} − ${d.pct.delta} = <b>${d.pct.fin} €</b>.</div>
+                        <div><b>Ex 3 :</b> ${buildPropTableHtml('Distance (km)', d.vit.v, d.vit.d, 'Temps (h)', 1, '1,5', 1, true)} 1) 1 h 30 = <b>1,5 h</b>. &nbsp; 2) (${d.vit.v} × 1,5) ÷ 1 = <b>${d.vit.d} km</b>.</div>
                     </div>` : ''}
                 </div>`;
         }
@@ -1256,7 +1307,7 @@
                     prompt: `Sur une carte à l'échelle <strong class="text-sky-300">1 / ${fmtN}</strong>, deux villes sont distantes de <strong class="text-amber-300">${cm} cm</strong>.<br>Quelle est la <strong>distance réelle</strong> en <strong>km</strong> ?`,
                     unit: 'km',
                     answer: km,
-                    explain: `${cm} cm × ${fmtN} = ${String(cm * N).replace(/\B(?=(\d{3})+(?!\d))/g, ' ')} cm = <strong>${String(km).replace('.', ',')} km</strong> (on divise par 100 000 pour passer des cm aux km).`,
+                    explain: `${buildPropTableHtml('Plan (cm)', '1', String(cm), 'Réalité (cm)', fmtN, String(cm * N).replace(/\B(?=(\d{3})+(?!\d))/g, ' '), 3)}<div class="mt-2">Produit en croix : (${cm} × ${fmtN}) ÷ 1 = ${String(cm * N).replace(/\B(?=(\d{3})+(?!\d))/g, ' ')} cm = <strong>${String(km).replace('.', ',')} km</strong>.</div>`,
                     solved: false
                 };
             } else if (echMode === 'plan') {
@@ -1266,7 +1317,7 @@
                     prompt: `Sur une carte à l'échelle <strong class="text-sky-300">1 / ${fmtN}</strong>, deux villages sont éloignés de <strong class="text-amber-300">${String(km).replace('.', ',')} km</strong> en réalité.<br>Quelle est la <strong>distance sur la carte</strong> en <strong>cm</strong> ?`,
                     unit: 'cm',
                     answer: cmAns,
-                    explain: `${String(km).replace('.', ',')} km = ${String(Math.round(km * 100000)).replace(/\B(?=(\d{3})+(?!\d))/g, ' ')} cm. Puis ${String(Math.round(km * 100000)).replace(/\B(?=(\d{3})+(?!\d))/g, ' ')} ÷ ${fmtN} = <strong>${cmAns} cm</strong>.`,
+                    explain: `${buildPropTableHtml('Plan (cm)', '1', String(cmAns), 'Réalité (cm)', fmtN, String(Math.round(km * 100000)).replace(/\B(?=(\d{3})+(?!\d))/g, ' '), 1)}<div class="mt-2">${String(km).replace('.', ',')} km = ${String(Math.round(km * 100000)).replace(/\B(?=(\d{3})+(?!\d))/g, ' ')} cm → Produit en croix : (1 × ${String(Math.round(km * 100000)).replace(/\B(?=(\d{3})+(?!\d))/g, ' ')}) ÷ ${fmtN} = <strong>${cmAns} cm</strong>.</div>`,
                     solved: false
                 };
             } else {
@@ -1276,7 +1327,7 @@
                     prompt: `Sur un plan, un segment de <strong class="text-amber-300">${cm} cm</strong> représente une distance réelle de <strong class="text-sky-300">${String(km).replace('.', ',')} km</strong>.<br>L'échelle s'écrit <strong>1 / N</strong>. Quelle est la valeur de <strong>N</strong> ?`,
                     unit: '(1 / N)',
                     answer: N,
-                    explain: `${String(km).replace('.', ',')} km = ${String(Math.round(km * 100000)).replace(/\B(?=(\d{3})+(?!\d))/g, ' ')} cm. On divise par ${cm} cm : N = ${String(Math.round(km * 100000)).replace(/\B(?=(\d{3})+(?!\d))/g, ' ')} ÷ ${cm} = <strong>${fmtN}</strong> (échelle 1 / ${fmtN}).`,
+                    explain: `${buildPropTableHtml('Plan (cm)', String(cm), '1', 'Réalité (cm)', String(Math.round(km * 100000)).replace(/\B(?=(\d{3})+(?!\d))/g, ' '), fmtN, 3)}<div class="mt-2">${String(km).replace('.', ',')} km = ${String(Math.round(km * 100000)).replace(/\B(?=(\d{3})+(?!\d))/g, ' ')} cm → Produit en croix : (1 × ${String(Math.round(km * 100000)).replace(/\B(?=(\d{3})+(?!\d))/g, ' ')}) ÷ ${cm} = <strong>${fmtN}</strong> (échelle <strong>1 / ${fmtN}</strong>).</div>`,
                     solved: false
                 };
             }
