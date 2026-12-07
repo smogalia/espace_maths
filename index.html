@@ -1865,7 +1865,7 @@ math.math-native mi.math-x {
       border-radius: 14px;
       box-shadow: var(--shadow-lg);
       border: 1.5px solid rgba(255, 255, 255, 0.15);
-      z-index: 80;
+      z-index: 186;
       display: none;
       flex-direction: column;
       overflow: hidden;
@@ -4911,7 +4911,7 @@ math.math-native mi.math-x {
 
       <!-- PIED DE PAGE VERSION -->
       <footer style="text-align:center; font-size:0.78rem; color:var(--text-muted); padding:8px 0 4px 0; border-top:1px solid var(--border-color);">
-        Espace Vidéoprojection Maths 4<sup>e</sup> — Collège Paul Hermann • <span style="font-family:monospace; font-weight:800; color:var(--text-secondary);">v89</span>
+        Espace Vidéoprojection Maths 4<sup>e</sup> — Collège Paul Hermann • <span style="font-family:monospace; font-weight:800; color:var(--text-secondary);">v90</span>
       </footer>
     </div>
   </div>
@@ -6007,6 +6007,7 @@ math.math-native mi.math-x {
           <select id="schedAddClass" class="hub-select" style="font-weight:700;"></select>
           <button type="button" class="btn btn-primary" onclick="addScheduleSlot()">+ Ajouter</button>
         </div>
+        <div id="schedStatusMsg" style="font-size:0.82rem; font-weight:700; min-height:1.1em; color:#b91c1c;"></div>
       </div>
 
       <div id="scheduleListContainer" style="display:flex; flex-direction:column; gap:10px; max-height:42vh; overflow-y:auto;"></div>
@@ -6017,6 +6018,62 @@ math.math-native mi.math-x {
 <div id="print-area"></div>
 
 <script>
+/* ==================== SÉCURITÉ HTML, RECHERCHE SANS ACCENTS & MATHML->CANVAS ==================== */
+function escapeHtml(str) {
+  return String(str === null || str === undefined ? '' : str)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+function normSearch(str) {
+  return String(str === null || str === undefined ? '' : str)
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .trim();
+}
+
+function mathMLNodeToCanvasHtml(node) {
+  if (!node) return '';
+  if (node.nodeType === 3) return escapeHtml(node.textContent || '');
+  if (node.nodeType !== 1) return '';
+  const tag = node.tagName.toLowerCase();
+  const kids = Array.from(node.childNodes);
+  const elKids = kids.filter(n => n.nodeType === 1);
+  if (tag === 'mfrac' && elKids.length >= 2) {
+    return `<span class="frac"><span class="num">${mathMLNodeToCanvasHtml(elKids[0])}</span><span class="den">${mathMLNodeToCanvasHtml(elKids[1])}</span></span>`;
+  }
+  if (tag === 'msqrt') {
+    const inner = kids.map(mathMLNodeToCanvasHtml).join('');
+    return `<span class="sqrt-cv"><span class="sqrt-cv-sym">√</span><span class="sqrt-cv-rad">${inner}</span></span>`;
+  }
+  if (tag === 'msup' && elKids.length >= 2) {
+    return `${mathMLNodeToCanvasHtml(elKids[0])}<sup>${mathMLNodeToCanvasHtml(elKids[1])}</sup>`;
+  }
+  if (tag === 'mi') {
+    const txt = escapeHtml(node.textContent || '');
+    return node.classList.contains('math-x') ? `<span class="x-var">${txt}</span>` : `<em>${txt}</em>`;
+  }
+  if (tag === 'mn' || tag === 'mo' || tag === 'mtext') {
+    return escapeHtml(node.textContent || '');
+  }
+  return kids.map(mathMLNodeToCanvasHtml).join('');
+}
+
+function convertMathMLForCanvas(rootEl) {
+  if (!rootEl) return;
+  const maths = Array.from(rootEl.querySelectorAll('math'));
+  maths.forEach(mEl => {
+    const wrap = document.createElement('span');
+    wrap.className = 'math-cv-wrap';
+    wrap.innerHTML = mathMLNodeToCanvasHtml(mEl);
+    mEl.replaceWith(wrap);
+  });
+}
+
 /* ==================== HELPERS MATHÉMATIQUES & SVG ==================== */
 function toMathMLNodes(input) {
   let s = String(input === null || input === undefined ? '' : input).trim();
@@ -6435,7 +6492,10 @@ function loadAppState() {
       }
     }
   } catch (e) {}
-  // Garantir la structure de progress pour chaque classe
+  // Garantir la structure de prefs, classes et schedule
+  if (!appState.prefs || typeof appState.prefs !== 'object') {
+    appState.prefs = { dysMode: false, zoomPercent: 100, soundOn: true, soundVolume: 90, defaultTimerMin: 5, withoutReplacement: true, showBarModels: true, hubViewMode: 'spiral' };
+  }
   Object.values(appState.classes).forEach(c => {
     if (!c.progress) c.progress = {};
     CHAPTERS.forEach(ch => { if (!Array.isArray(c.progress[ch.id])) c.progress[ch.id] = []; });
@@ -6446,11 +6506,13 @@ function loadAppState() {
     if (c.lastSession === undefined) c.lastSession = null;
   });
   if (!Array.isArray(appState.schedule)) appState.schedule = [];
+  // Nettoyer d'éventuels créneaux pointant vers une classe supprimée
+  appState.schedule.forEach(s => {
+    if (s && s.classId && !appState.classes[s.classId]) s.classId = '';
+  });
   if (appState.prefs.showClock === undefined) appState.prefs.showClock = true;
   if (appState.prefs.slotRemindMin === undefined) appState.prefs.slotRemindMin = 5;
   if (appState.prefs.autoSwitchClass === undefined) appState.prefs.autoSwitchClass = true;
-  Object.values(appState.classes).forEach(() => {
-  });
 }
 
 function saveAppState() {
@@ -6619,7 +6681,7 @@ function renderHub() {
           </div>
           <div class="chapter-progress-wrap">
             <div class="chapter-progress-meta">
-              <span>Avancement (${cls.name})</span>
+              <span>Avancement (${escapeHtml(cls.name)})</span>
               <span>${doneCount} / ${totalExos} exos (${pct} %)</span>
             </div>
             <div class="chapter-progress-bar">
@@ -6653,7 +6715,7 @@ function renderHub() {
           </div>
           <div class="chapter-progress-wrap">
             <div class="chapter-progress-meta">
-              <span>Avancement (${cls.name})</span>
+              <span>Avancement (${escapeHtml(cls.name)})</span>
               <span>${doneCount} / ${totalExos} faits (${pct} %)</span>
             </div>
             <div class="chapter-progress-bar">
@@ -6675,7 +6737,7 @@ function renderHub() {
   // Select classe
   const sel = document.getElementById('hubClassSelect');
   sel.innerHTML = Object.entries(appState.classes)
-    .map(([id, c]) => `<option value="${id}" ${id === appState.activeClassId ? 'selected' : ''}>${c.name}</option>`)
+    .map(([id, c]) => `<option value="${id}" ${id === appState.activeClassId ? 'selected' : ''}>${escapeHtml(c.name)}</option>`)
     .join('');
 
   // Textarea et chips absents
@@ -6688,7 +6750,7 @@ function renderHub() {
       const isAbs = cls.absent.includes(name);
       return `
         <button type="button" class="student-chip ${isAbs ? 'is-absent' : ''}" onclick="toggleHubAbsent(${idx})">
-          <span style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${name}</span>
+          <span style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${escapeHtml(name)}</span>
           <span>${isAbs ? '🚫' : '✓'}</span>
         </button>`;
     }).join('');
@@ -6746,11 +6808,18 @@ function askDeleteClass() {
 }
 function cancelDeleteClass() { document.getElementById('deleteClassConfirm').classList.remove('open'); }
 function confirmDeleteClass() {
-  delete appState.classes[appState.activeClassId];
+  const deletedId = appState.activeClassId;
+  delete appState.classes[deletedId];
+  if (Array.isArray(appState.schedule)) {
+    appState.schedule.forEach(s => {
+      if (s && s.classId === deletedId) s.classId = '';
+    });
+  }
   appState.activeClassId = Object.keys(appState.classes)[0];
   saveAppState();
   cancelDeleteClass();
   renderHub();
+  updateClockAndSchedule();
 }
 
 function saveHubStudentList() {
@@ -7420,7 +7489,7 @@ function renderChapterPopover() {
   const pop = document.getElementById('chapterPopover');
   if (!pop) return;
   const cls = getActiveClass();
-  const q = chapterPopoverQuery.trim().toLowerCase();
+  const q = normSearch(chapterPopoverQuery);
   const hasSpiral = Array.isArray(SPIRAL_PROGRESSION) && SPIRAL_PROGRESSION.length > 0;
   if (!hasSpiral) chapterPopoverTab = 'chapters';
 
@@ -7430,7 +7499,7 @@ function renderChapterPopover() {
     SPIRAL_PROGRESSION.forEach(seq => {
       const ch = getChapterById(seq.chapterId);
       if (!ch) return;
-      const hay = `${seq.code} ${seq.title} ${seq.periodLabel} ${ch.title}`.toLowerCase();
+      const hay = normSearch(`${seq.code} ${seq.title} ${seq.periodLabel} ${ch.title}`);
       if (q && !hay.includes(q)) return;
       if (seq.period !== lastPeriod) {
         listHtml += `<div class="chapter-popover-group">📌 ${seq.periodLabel}</div>`;
@@ -7448,7 +7517,7 @@ function renderChapterPopover() {
     });
   } else {
     CHAPTERS.forEach(ch => {
-      const hay = `${ch.tag} ${ch.title} ${ch.fullTitle}`.toLowerCase();
+      const hay = normSearch(`${ch.tag} ${ch.title} ${ch.fullTitle}`);
       if (q && !hay.includes(q)) return;
       const totalExos = getChapterExoCount(ch);
       const doneCount = ((cls.progress && cls.progress[ch.id]) || []).length;
@@ -7462,7 +7531,7 @@ function renderChapterPopover() {
   }
 
   if (!listHtml) {
-    listHtml = `<div style="padding:14px 8px; text-align:center; font-size:0.8rem; color:#94a3b8;">Aucun résultat pour « ${chapterPopoverQuery} ».</div>`;
+    listHtml = `<div style="padding:14px 8px; text-align:center; font-size:0.8rem; color:#94a3b8;">Aucun résultat pour « ${escapeHtml(chapterPopoverQuery)} ».</div>`;
   }
 
   pop.innerHTML = `
@@ -7546,7 +7615,7 @@ function renderClassPopover() {
     const doneCount = flatExercises.filter(it => doneArr.includes(it.origGlobalIdx)).length;
     return `
       <button type="button" class="class-popover-item ${isActive ? 'active' : ''}" onclick="switchSessionClass('${id}')">
-        <span>${isActive ? '✓ ' : ''}${c.name}</span>
+        <span>${isActive ? '✓ ' : ''}${escapeHtml(c.name)}</span>
         <span class="class-popover-meta">${doneCount}/${flatExercises.length} faits</span>
       </button>`;
   }).join('');
@@ -8024,7 +8093,7 @@ function renderClassGroups() {
   if (hint) {
     if (groupsState.swapFirst) {
       const selName = groupsState.groups[groupsState.swapFirst.gIdx][groupsState.swapFirst.mIdx];
-      hint.innerHTML = `🔄 <strong>${selName}</strong> sélectionné(e) — clique sur un autre élève pour les échanger.`;
+      hint.innerHTML = `🔄 <strong>${escapeHtml(selName)}</strong> sélectionné(e) — clique sur un autre élève pour les échanger.`;
       hint.style.color = '#b45309';
     } else {
       hint.innerHTML = `💡 Astuce : clique sur <strong>deux élèves</strong> de groupes différents pour les échanger instantanément.`;
@@ -8047,7 +8116,7 @@ function renderClassGroups() {
         </div>
         ${grp.map((name, mIdx) => {
           const isSel = groupsState.swapFirst && groupsState.swapFirst.gIdx === gIdx && groupsState.swapFirst.mIdx === mIdx;
-          return `<button type="button" class="group-member-btn ${isSel ? 'swap-selected' : ''}" onclick="clickGroupMember(${gIdx}, ${mIdx})">${name}</button>`;
+          return `<button type="button" class="group-member-btn ${isSel ? 'swap-selected' : ''}" onclick="clickGroupMember(${gIdx}, ${mIdx})">${escapeHtml(name)}</button>`;
         }).join('')}
       </div>`;
   }).join('');
@@ -8139,21 +8208,70 @@ function markDrawnAbsentAndRedraw() {
 }
 
 /* ==================== RACCOURCIS CLAVIER ==================== */
+function closeTopOpenModal() {
+  const modalClosers = [
+    ['sqrtAnimModal', closeSqrtAnimModal],
+    ['visualLabModal', closeVisualLab],
+    ['methodModal', closeMethodModal],
+    ['evalModal', closeEvalModal],
+    ['pdfModal', closePdfModal],
+    ['flashcardsModal', closeFlashcardsModal],
+    ['pickerModal', closePickerModal],
+    ['journalModal', closeJournalModal],
+    ['calcGuideModal', closeCalcGuideModal],
+    ['rgpdModal', closeRgpdModal],
+    ['classBilanModal', closeClassBilanModal],
+    ['exitTicketModal', closeExitTicketModal],
+    ['qrModal', closeQrModal],
+    ['codeVerifierModal', closeCodeVerifierModal],
+    ['scheduleModal', closeScheduleModal],
+    ['pronoteModal', closePronoteModal]
+  ];
+  for (const [id, fn] of modalClosers) {
+    const el = document.getElementById(id);
+    if (el && el.classList.contains('open')) {
+      fn();
+      return true;
+    }
+  }
+  return false;
+}
+
 document.addEventListener('keydown', e => {
+  // Ne jamais bloquer les raccourcis navigateur (Ctrl+C, Ctrl+F, Ctrl+R, Cmd+...)
+  if (e.ctrlKey || e.metaKey || e.altKey) return;
+
   const duelOpen = document.getElementById('duelOverlay').classList.contains('open');
   const gamesOpen = document.getElementById('gamesOverlay').classList.contains('open');
   const errRitualOpen = document.getElementById('errorRitualOverlay').classList.contains('open');
-  if (!document.getElementById('viewSession').classList.contains('active-view') && !document.getElementById('flashOverlay').classList.contains('open') && !errRitualOpen && !duelOpen && !gamesOpen) return;
-  const tag = document.activeElement ? document.activeElement.tagName : '';
-  if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (document.activeElement && document.activeElement.isContentEditable)) return;
+  const flashOpen = document.getElementById('flashOverlay').classList.contains('open');
+  const inSession = document.getElementById('viewSession').classList.contains('active-view');
 
-  if (gamesOpen) {
-    if (e.key === 'Escape') { e.preventDefault(); closeGamesModal(); return; }
+  // Touche Échap : fonctionne partout (Hub comme Séance) pour fermer modales, menus et overlays
+  if (e.key === 'Escape') {
+    dismissTimerAlert();
+    dismissSlotReminder();
+    closeTimerMenu();
+    closeClassMenu();
+    closeChapterMenu();
+    closeHubMoreMenu();
+    closeSessionActMenu();
+    closeSessionExpMenu();
+    if (closeTopOpenModal()) { e.preventDefault(); return; }
+    if (gamesOpen) { e.preventDefault(); closeGamesModal(); return; }
+    if (duelOpen) { e.preventDefault(); closeDuelModal(); return; }
+    if (errRitualOpen) { e.preventDefault(); if (drawingActive) toggleDrawing(false); else closeErrorRitual(); return; }
+    if (flashOpen) { e.preventDefault(); closeFlashModal(); return; }
+    if (drawingActive) { e.preventDefault(); toggleDrawing(false); return; }
     return;
   }
 
+  const tag = document.activeElement ? document.activeElement.tagName : '';
+  if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (document.activeElement && document.activeElement.isContentEditable)) return;
+
+  if (gamesOpen) return;
+
   if (duelOpen) {
-    if (e.key === 'Escape') { e.preventDefault(); closeDuelModal(); return; }
     if (duelState.phase === 'playing') {
       const k = e.key.toLowerCase();
       const leftMap = { a: 0, z: 1, q: 2, s: 3, '1': 0, '2': 1, '3': 2, '4': 3 };
@@ -8165,7 +8283,6 @@ document.addEventListener('keydown', e => {
   }
 
   if (errRitualOpen) {
-    if (e.key === 'Escape') { e.preventDefault(); if (drawingActive) toggleDrawing(false); else closeErrorRitual(); return; }
     if (e.code === 'Space') { e.preventDefault(); advanceErrorStep(); return; }
     if (e.key === 'ArrowRight') { e.preventDefault(); nextErrorCard(); return; }
     if (e.key === 'ArrowLeft') { e.preventDefault(); prevErrorCard(); return; }
@@ -8174,11 +8291,7 @@ document.addEventListener('keydown', e => {
     return;
   }
 
-  const flashOpen = document.getElementById('flashOverlay').classList.contains('open');
   if (flashOpen) {
-    if (e.key === 'Escape') {
-    dismissTimerAlert();
-    closeTimerMenu(); e.preventDefault(); closeFlashModal(); return; }
     if (e.code === 'Space') {
       e.preventDefault();
       if (flashState.phase === 'running') toggleFlashPause();
@@ -8190,38 +8303,19 @@ document.addEventListener('keydown', e => {
   }
 
   if (document.getElementById('sqrtAnimModal').classList.contains('open')) {
-    if (e.key === 'Escape') { e.preventDefault(); closeSqrtAnimModal(); }
-    else if (e.code === 'Space' || e.key === 'ArrowRight') { e.preventDefault(); stepSqrtAnim(); }
+    if (e.code === 'Space' || e.key === 'ArrowRight') { e.preventDefault(); stepSqrtAnim(); }
     return;
   }
 
-  if (e.key === 'Escape') {
-    dismissTimerAlert();
-    closeTimerMenu();
-    closeClassMenu();
-    closeChapterMenu();
-    if (document.getElementById('visualLabModal').classList.contains('open')) closeVisualLab();
-    else if (document.getElementById('methodModal').classList.contains('open')) closeMethodModal();
-    else if (document.getElementById('evalModal').classList.contains('open')) closeEvalModal();
-    else if (document.getElementById('pdfModal').classList.contains('open')) closePdfModal();
-    else if (document.getElementById('flashcardsModal').classList.contains('open')) closeFlashcardsModal();
-    else if (document.getElementById('pickerModal').classList.contains('open')) closePickerModal();
-    else if (document.getElementById('journalModal').classList.contains('open')) closeJournalModal();
-    else if (document.getElementById('calcGuideModal').classList.contains('open')) closeCalcGuideModal();
-    else if (document.getElementById('rgpdModal').classList.contains('open')) closeRgpdModal();
-    else if (document.getElementById('classBilanModal').classList.contains('open')) closeClassBilanModal();
-    else if (document.getElementById('exitTicketModal').classList.contains('open')) closeExitTicketModal();
-    else if (document.getElementById('qrModal').classList.contains('open')) closeQrModal();
-    else if (document.getElementById('scheduleModal').classList.contains('open')) closeScheduleModal();
-    else if (document.getElementById('pronoteModal').classList.contains('open')) closePronoteModal();
-    else if (drawingActive) toggleDrawing(false);
-    return;
-  }
-  if (document.getElementById('pronoteModal').classList.contains('open') || document.getElementById('pdfModal').classList.contains('open') || document.getElementById('methodModal').classList.contains('open') || document.getElementById('evalModal').classList.contains('open')) return;
   if (document.getElementById('pickerModal').classList.contains('open')) {
-    if (e.code === 'Space' || e.code === 'KeyT') { e.preventDefault(); startStudentDraw(); }
+    if (pickerActiveTab === 'single' && (e.code === 'Space' || e.code === 'KeyT')) { e.preventDefault(); startStudentDraw(); }
     return;
   }
+
+  // Bloquer les raccourcis de séance si une quelconque modale est ouverte
+  if (document.querySelector('.modal-overlay.open')) return;
+  if (!inSession) return;
+
   if (e.key === 'ArrowRight') { e.preventDefault(); nextExo(); }
   else if (e.key === 'ArrowLeft') { e.preventDefault(); prevExo(); }
   else if (e.code === 'Space') { e.preventDefault(); revealNext(); }
@@ -8370,18 +8464,25 @@ function buildPrintableHtml(selected, withCorrection, dateStr) {
     <div class="print-doc-header">
       <div style="display:flex; justify-content:space-between; font-size:0.85rem; color:#475569; margin-bottom:4px;">
         <strong>COLLÈGE PAUL HERMANN</strong>
-        <span>Mathématiques — ${getActiveClass().name} ${dateStr ? `• ${dateStr}` : ''}</span>
+        <span>Mathématiques — ${escapeHtml(getActiveClass().name)} ${dateStr ? `• ${dateStr}` : ''}</span>
       </div>
       <div style="font-size:1.2rem; font-weight:800; color:#0f172a;">${docTitle}</div>
     </div>
     ${bodyHtml}
-    <div class="print-footer">Collège Paul Hermann • Classe : ${getActiveClass().name} • Chapitre : ${chapter.title}</div>`;
+    <div class="print-footer">Collège Paul Hermann • Classe : ${escapeHtml(getActiveClass().name)} • Chapitre : ${chapter.title}</div>`;
 }
 
-function copyPronoteText() {
+async function copyPronoteText() {
   const ta = document.getElementById('pronoteTextarea');
-  ta.select(); ta.setSelectionRange(0, 99999);
-  try { document.execCommand('copy'); } catch (e) {}
+  const txt = ta ? ta.value : '';
+  let copied = false;
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    try { await navigator.clipboard.writeText(txt); copied = true; } catch (e) {}
+  }
+  if (!copied && ta) {
+    ta.select(); ta.setSelectionRange(0, 99999);
+    try { document.execCommand('copy'); } catch (e) {}
+  }
   logCurrentSessionToJournal();
   const fb = document.getElementById('copyFeedback');
   fb.classList.add('show');
@@ -8518,7 +8619,7 @@ function switchPdfModalTab(tab) {
 
 function openPdfModal() {
   const ch = getChapterById(activeChapterId);
-  document.getElementById('pdfModalTitle').innerHTML = `📄 PDF — ${getActiveContextTitle()} (${getActiveClass().name})`;
+  document.getElementById('pdfModalTitle').innerHTML = `📄 PDF — ${getActiveContextTitle()} (${escapeHtml(getActiveClass().name)})`;
   document.getElementById('pdfOptBarModelsWrap').style.display = chapterHasBarModels(ch) ? 'flex' : 'none';
   document.getElementById('pdfStatusBar').classList.remove('show');
   document.getElementById('btnDownloadFullPdf').disabled = false;
@@ -8584,6 +8685,10 @@ function getFullPdfCss(compact, dysAdapted = false) {
     math.math-sqrt { font-size: 1.1em; vertical-align: baseline; margin: 0 2px; }
     math.math-frac { font-size: 1.14em; vertical-align: middle; margin: 0 3px; }
     math.math-native mi.math-x { color: #4338ca; font-weight: 700; }
+    .sqrt-cv { display: inline-flex; align-items: baseline; white-space: nowrap; }
+    .sqrt-cv-sym { font-weight: 800; margin-right: 1px; }
+    .sqrt-cv-rad { border-top: 1.5px solid currentColor; padding: 0 2px; line-height: 1.15; }
+    .math-cv-wrap { display: inline; }
     .pdf-hint { margin-top: 6px; padding: 6px 10px; background: #fffbeb; border: 1px solid #fcd34d; border-left: 4px solid #f59e0b; font-size: 8.8pt; color: #78350f; }
     .pdf-line { border-bottom: 1px dotted #94a3b8; height: ${lineH}; width: 100%; }
     .items-correction-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 7px; margin-top: 6px; }
@@ -8626,7 +8731,7 @@ function buildFullPdfSection(mode, opts) {
     : `Fiche d'exercices — ${ctxTitle} (${totalExos} exercice${totalExos > 1 ? 's' : ''})`;
 
   const studentRow = !isCorr
-    ? `<div class="pdf-student-row"><span><strong>Nom &amp; Prénom :</strong> ..................................................</span><span><strong>Classe :</strong> ${getActiveClass().name}</span><span><strong>Date :</strong> .... / .... / ........</span></div>`
+    ? `<div class="pdf-student-row"><span><strong>Nom &amp; Prénom :</strong> ..................................................</span><span><strong>Classe :</strong> ${escapeHtml(getActiveClass().name)}</span><span><strong>Date :</strong> .... / .... / ........</span></div>`
     : '';
 
   let html = `
@@ -8655,7 +8760,7 @@ function buildFullPdfSection(mode, opts) {
       </div>`;
   });
 
-  html += `<div class="pdf-footer">Collège Paul Hermann • Classe : ${getActiveClass().name} • ${ctxTitle}</div>`;
+  html += `<div class="pdf-footer">Collège Paul Hermann • Classe : ${escapeHtml(getActiveClass().name)} • ${ctxTitle}</div>`;
   return html;
 }
 
@@ -8723,6 +8828,7 @@ async function downloadFullPdf() {
   const container = document.createElement('div');
   container.style.cssText = 'position:fixed; left:-99999px; top:0; width:182mm; background:#fff; z-index:-1;';
   container.innerHTML = `<style>${getFullPdfCss(opts.compact)}</style><div class="pdf-root">${body}</div>`;
+  convertMathMLForCanvas(container);
   document.body.appendChild(container);
 
   try {
@@ -9356,7 +9462,7 @@ function renderHubAutoTracker() {
     </div>
 
     <div id="resetAutoConfirmBox" class="inline-confirm-box">
-      <span>Réinitialiser le suivi des 39 automatismes pour <strong>${cls.name}</strong> ?</span>
+      <span>Réinitialiser le suivi des 39 automatismes pour <strong>${escapeHtml(cls.name)}</strong> ?</span>
       <button type="button" class="btn btn-pdf" style="padding:4px 10px;" onclick="confirmResetAutoTracker()">Confirmer</button>
       <button type="button" class="btn btn-secondary" style="padding:4px 10px;" onclick="cancelResetAutoTracker()">Annuler</button>
     </div>
@@ -9413,7 +9519,7 @@ function renderAutomatismesSelectorPanel() {
   const remediationBanner = toFixCount > 0 ? `
     <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px; padding:8px 12px; background:#fef2f2; border:1.5px solid #fca5a5; border-radius:9px;">
       <span style="font-size:0.82rem; font-weight:800; color:#991b1b;">
-        🎯 Suivi ${cls.name} : ${counts.red.length} 🔴 fragile${counts.red.length > 1 ? 's' : ''} • ${counts.orange.length} 🟠 en cours • ${counts.green.length} 🟢 acquis
+        🎯 Suivi ${escapeHtml(cls.name)} : ${counts.red.length} 🔴 fragile${counts.red.length > 1 ? 's' : ''} • ${counts.orange.length} 🟠 en cours • ${counts.green.length} 🟢 acquis
       </span>
       <button type="button" class="btn btn-pdf" style="padding:5px 11px; font-size:0.8rem;" onclick="launchRemediationFlash(true)">⚡ Lancer Flash remédiation (${toFixCount})</button>
     </div>` : '';
@@ -9476,7 +9582,7 @@ function renderAutomatismesSelectorPanel() {
                 const st = getAutoItemStatus(it.n, cls);
                 return `
                   <button type="button" class="auto-item-chip ${isSel ? 'selected' : ''}" onclick="toggleAutoItemNum(${it.n})">
-                    <span class="auto-dot-mini ${st ? 'st-' + st : ''}" title="Statut ${cls.name}"></span>
+                    <span class="auto-dot-mini ${st ? 'st-' + st : ''}" title="Statut ${escapeHtml(cls.name)}"></span>
                     <span class="auto-chip-num">#${it.n}</span>
                     <span style="flex:1;">${it.title}</span>
                     <span class="auto-chip-p">P${it.period}</span>
@@ -9567,7 +9673,7 @@ function renderFlashUI() {
           const counts = getAutoStatusCounts(cls);
           const fragN = counts.red.length + counts.orange.length;
           return `<div class="flash-option-group" style="background:#f0fdf4; border-color:#86efac;">
-            <span class="flash-option-label" style="color:#15803d;">🌀 Réactivation spiralée automatique (${cls.name})</span>
+            <span class="flash-option-label" style="color:#15803d;">🌀 Réactivation spiralée automatique (${escapeHtml(cls.name)})</span>
             <div style="font-size:0.88rem; color:#14532d; font-weight:700;">
               Composition de la série : <strong>${chN} question${chN > 1 ? 's' : ''} du chapitre actif</strong> + <strong>${recN} rappel${recN > 1 ? 's' : ''} spiralé${recN > 1 ? 's' : ''}</strong>
               (${fragN > 0 ? `priorité aux <strong>${fragN} automatisme${fragN > 1 ? 's' : ''} 🔴/🟠</strong> et aux chapitres déjà vus` : 'piochés dans les chapitres déjà vus et les automatismes de la période'}).
@@ -9639,7 +9745,7 @@ function renderFlashUI() {
   container.innerHTML = `
     <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; background:var(--bg-card); padding:16px 20px; border-radius:14px; border:1.5px solid var(--border-color); box-shadow:var(--shadow-sm);">
       <div>
-        <h2 style="margin:0; font-size:1.3rem; color:var(--text-main);">✅ Correction des Questions Flash <span style="font-size:0.88rem; color:var(--indigo-700); font-weight:800;">(${cls.name})</span></h2>
+        <h2 style="margin:0; font-size:1.3rem; color:var(--text-main);">✅ Correction des Questions Flash <span style="font-size:0.88rem; color:var(--indigo-700); font-weight:800;">(${escapeHtml(cls.name)})</span></h2>
         <div style="font-size:0.86rem; color:var(--text-muted); font-weight:600;">
           Clique sur une question ou appuie sur Espace pour révéler la réponse.${hasRatedItems ? ' Note la réussite de la classe (🔴 / 🟠 / 🟢) pour piloter les prochaines remédiations.' : ''}
         </div>
@@ -9725,7 +9831,7 @@ function printMethodSheet() {
       <div class="pdf-main-title">Fiche Méthode &amp; Rappel de cours — ${ch.title}</div>
     </div>
     ${content}
-    <div class="pdf-footer">Collège Paul Hermann • Classe : ${getActiveClass().name} • Chapitre : ${ch.title}</div>`;
+    <div class="pdf-footer">Collège Paul Hermann • Classe : ${escapeHtml(getActiveClass().name)} • Chapitre : ${ch.title}</div>`;
   if (!win) {
     document.getElementById('print-area').innerHTML = `<style>${css}</style>${body}`;
     window.print();
@@ -9837,7 +9943,7 @@ function switchEvalModalTab(tab) {
 
 function openEvalModal() {
   const ch = getChapterById(activeChapterId);
-  document.getElementById('evalModalTitle').innerHTML = `📝 Générateur d'évaluation — ${getActiveContextTitle()} (${getActiveClass().name})`;
+  document.getElementById('evalModalTitle').innerHTML = `📝 Générateur d'évaluation — ${getActiveContextTitle()} (${escapeHtml(getActiveClass().name)})`;
   document.getElementById('evalTitleInput').value = `Évaluation — ${getActiveContextTitle()}`;
   document.getElementById('evalOptBarModelsWrap').style.display = chapterHasBarModels(ch) ? 'inline-flex' : 'none';
   document.getElementById('evalStatusBar').classList.remove('show');
@@ -9983,7 +10089,7 @@ function buildEvalPdfSection(mode, opts, versionTag = '', exoOverrideMap = null)
     <div class="pdf-first-header" style="border-left-color:${isCorr ? '#16a34a' : (versionTag === 'B' ? '#7c3aed' : '#1e3a5f')};">
       <div class="pdf-meta-row">
         <strong>COLLÈGE PAUL HERMANN</strong>
-        <span>Mathématiques — ${getActiveClass().name}${dateStr ? ` • ${dateStr}` : ''}</span>
+        <span>Mathématiques — ${escapeHtml(getActiveClass().name)}${dateStr ? ` • ${dateStr}` : ''}</span>
       </div>
       ${!isCorr ? `
         <div style="display:flex; justify-content:space-between; align-items:center; gap:12px; margin-bottom:8px; flex-wrap:wrap;">
@@ -10016,7 +10122,7 @@ function buildEvalPdfSection(mode, opts, versionTag = '', exoOverrideMap = null)
       </div>`;
   });
 
-  return `${headerHtml}${bodyHtml}<div class="pdf-footer">Collège Paul Hermann • Classe : ${getActiveClass().name} • ${opts.title}${versionTag ? ` • Sujet ${versionTag}` : ''}${opts.dysAdapted ? ' • Version adaptée' : ''}</div>`;
+  return `${headerHtml}${bodyHtml}<div class="pdf-footer">Collège Paul Hermann • Classe : ${escapeHtml(getActiveClass().name)} • ${escapeHtml(opts.title)}${versionTag ? ` • Sujet ${versionTag}` : ''}${opts.dysAdapted ? ' • Version adaptée' : ''}</div>`;
 }
 
 function buildEvalPdfBodyRaw() {
@@ -10111,6 +10217,7 @@ async function downloadEvalPdf() {
   const container = document.createElement('div');
   container.style.cssText = 'position:fixed; left:-99999px; top:0; width:182mm; background:#fff; z-index:-1;';
   container.innerHTML = `<style>${getFullPdfCss(opts.compact, opts.dysAdapted)}</style><div class="pdf-root">${body}</div>`;
+  convertMathMLForCanvas(container);
   document.body.appendChild(container);
 
   try {
@@ -11793,10 +11900,10 @@ function renderHubResumeBanner() {
     <div class="resume-banner">
       <div class="resume-banner-info">
         <div class="resume-banner-kicker">
-          <span>⏱️ Reprise rapide — ${cls.name}</span>
+          <span>⏱️ Reprise rapide — ${escapeHtml(cls.name)}</span>
           ${dtStr ? `<span class="journal-date-pill">📅 ${dtStr}</span>` : ''}
         </div>
-        <div class="resume-banner-title">${ls ? `${ls.contextTitle} — Exercice ${ls.exoNum}` : `Historique de ${cls.name}`}</div>
+        <div class="resume-banner-title">${ls ? `${ls.contextTitle} — Exercice ${ls.exoNum}` : `Historique de ${escapeHtml(cls.name)}`}</div>
         ${ls ? `<div class="resume-banner-meta">Dernier exercice ouvert : ${ls.exoTitle}</div>` : ''}
       </div>
       <div class="hub-row">
@@ -11842,7 +11949,7 @@ function renderJournalList() {
   if (!container) return;
   if (list.length === 0) {
     container.innerHTML = `<div style="text-align:center; padding:24px; color:var(--text-muted); font-weight:700;">
-      Aucune séance enregistrée pour <strong>${cls.name}</strong>.<br>
+      Aucune séance enregistrée pour <strong>${escapeHtml(cls.name)}</strong>.<br>
       <span style="font-size:0.84rem; font-weight:500;">Clique sur « 📋 Fin de séance (Pronote) → Copier pour Pronote » en fin de cours pour archiver automatiquement la séance avec le jour et l'heure.</span>
     </div>`;
     return;
@@ -11955,7 +12062,7 @@ function renderScoreboard() {
     const medals = ['🥇 1er', '🥈 2e', '🥉 3e'];
     body.innerHTML = `
       <div class="sb-podium">
-        <div style="font-size:0.8rem; font-weight:800; color:#94a3b8; text-transform:uppercase;">Classement de ${cls.name}</div>
+        <div style="font-size:0.8rem; font-weight:800; color:#94a3b8; text-transform:uppercase;">Classement de ${escapeHtml(cls.name)}</div>
         ${ranked.map((r, pos) => `
           <div class="sb-podium-item ${pos < 3 ? 'sb-podium-' + (pos + 1) : ''}" title="${r.members}">
             <span>${medals[pos] || `${pos + 1}e`} — ${r.name}</span>
@@ -12309,6 +12416,13 @@ function getFlashcardsPrintCss() {
     .flash-mini-table, .math-table { border-collapse: collapse; margin: 2mm auto 0; font-size: 8.6pt; }
     .flash-mini-table td, .math-table td, .math-table th { border: 1.2px solid #1e293b; padding: 1.5mm 4mm; text-align: center; font-weight: 700; }
     .x-var { color: #4338ca; font-style: italic; font-weight: 800; }
+    .frac { display: inline-flex; flex-direction: column; align-items: center; vertical-align: middle; margin: 0 3px; line-height: 1.1; }
+    .frac .num { border-bottom: 1.5px solid #0f172a; padding: 0 4px 1px; white-space: nowrap; }
+    .frac .den { padding: 1px 4px 0; white-space: nowrap; }
+    .sqrt-cv { display: inline-flex; align-items: baseline; white-space: nowrap; }
+    .sqrt-cv-sym { font-weight: 800; margin-right: 1px; }
+    .sqrt-cv-rad { border-top: 1.5px solid currentColor; padding: 0 2px; line-height: 1.15; }
+    .math-cv-wrap { display: inline; }
     math.math-native { font-family: "Cambria Math", "STIX Two Math", "Latin Modern Math", "DejaVu Math TeX Gyre", math; font-weight: 500; color: inherit; }
     math.math-sqrt { font-size: 1.08em; vertical-align: baseline; margin: 0 1px; }
     math.math-frac { font-size: 1.12em; vertical-align: middle; margin: 0 2px; }
@@ -12319,7 +12433,7 @@ function getFlashcardsPrintCss() {
 function buildFlashcardsPrintableBody() {
   const layout = document.getElementById('fcLayoutSelect').value;
   const showDetail = document.getElementById('fcOptDetail').checked;
-  const clsName = getActiveClass().name;
+  const clsName = escapeHtml(getActiveClass().name);
   const srcVal = document.getElementById('fcSourceSelect').value;
   const ch = getChapterById(document.getElementById('fcChapterSelect').value || activeChapterId);
   const titleLabel = srcVal === 'chapter' ? ch.title : (srcVal === 'fragiles' ? `Remédiation ${clsName}` : 'Automatismes 4e');
@@ -12429,6 +12543,7 @@ async function downloadFcPdf() {
   const container = document.createElement('div');
   container.style.cssText = 'position:fixed; left:-99999px; top:0; width:190mm; background:#fff; z-index:-1;';
   container.innerHTML = `<style>${css}</style><div class="fc-pdf-root">${body}</div>`;
+  convertMathMLForCanvas(container);
   document.body.appendChild(container);
 
   try {
@@ -13137,7 +13252,7 @@ function renderDuelUI() {
         <div class="duel-pane ${isP1 ? 'p1' : 'p2'} ${locked && !duelState.roundResolved ? 'locked' : ''}">
           <div class="duel-pane-head">
             <div class="duel-pane-name">
-              <span>${isP1 ? '🔵' : '🟣'} ${name}</span>
+              <span>${isP1 ? '🔵' : '🟣'} ${escapeHtml(name)}</span>
               <span style="font-size:0.75rem; background:var(--bg-subtle); border:1px solid var(--border-strong); color:var(--text-muted); padding:2px 8px; border-radius:999px;">Îlot ${ilot}</span>
             </div>
             <span class="duel-pane-score">${score}</span>
@@ -14206,7 +14321,7 @@ function renderHubTargetBanner() {
 
 function openClassBilanModal() {
   const cls = getActiveClass();
-  document.getElementById('classBilanTitle').innerHTML = `📊 Synthèse globale — ${cls.name}`;
+  document.getElementById('classBilanTitle').innerHTML = `📊 Synthèse globale — ${escapeHtml(cls.name)}`;
   const totalExosAll = CHAPTERS.reduce((s, c) => s + getChapterExoCount(c), 0);
   const doneExosAll = CHAPTERS.reduce((s, c) => s + ((cls.progress && cls.progress[c.id]) ? cls.progress[c.id].length : 0), 0);
   const pctExos = totalExosAll > 0 ? Math.round((doneExosAll / totalExosAll) * 100) : 0;
@@ -14544,7 +14659,7 @@ function printClassBilan() {
   const clone = bodyEl.cloneNode(true);
   clone.querySelectorAll('.bilan-no-print, button').forEach(el => el.remove());
   const dateStr = new Date().toLocaleDateString('fr-FR');
-  const html = `<!DOCTYPE html><html lang="fr"><head><meta charset="UTF-8"><title>Bilan ${cls.name} — Maths 4e</title>
+  const html = `<!DOCTYPE html><html lang="fr"><head><meta charset="UTF-8"><title>Bilan ${escapeHtml(cls.name)} — Maths 4e</title>
     <style>
       body { font-family: 'Segoe UI', Arial, sans-serif; color: #0f172a; margin: 18px 24px; line-height: 1.45; }
       h1 { font-size: 16pt; color: #1e3a5f; border-bottom: 2px solid #1e3a5f; padding-bottom: 6px; margin-bottom: 14px; }
@@ -14555,7 +14670,7 @@ function printClassBilan() {
       .cguide-table thead th { background: #1e293b; color: #fff; }
       ul { margin: 4px 0; padding-left: 20px; }
     </style></head><body>
-    <h1>Collège Paul Hermann • Bilan Mathématiques 4<sup>e</sup> — ${cls.name} (${dateStr})</h1>
+    <h1>Collège Paul Hermann • Bilan Mathématiques 4<sup>e</sup> — ${escapeHtml(cls.name)} (${dateStr})</h1>
     ${clone.innerHTML}
     </body></html>`;
   const win = window.open('', '_blank', 'width=900,height=750');
@@ -14567,7 +14682,7 @@ function printClassBilan() {
 
 /* ==================== RECHERCHE GLOBALE D'EXERCICES (HUB) ==================== */
 function onHubGlobalSearch(rawQuery) {
-  const q = String(rawQuery || '').trim().toLowerCase();
+  const q = normSearch(rawQuery);
   const resBox = document.getElementById('hubGlobalSearchResults');
   const clrBtn = document.getElementById('hubGlobalSearchClear');
   if (!resBox) return;
@@ -14577,13 +14692,14 @@ function onHubGlobalSearch(rawQuery) {
     resBox.innerHTML = '';
     return;
   }
+  const terms = q.split(/\s+/).filter(Boolean);
   const hits = [];
   for (const ch of CHAPTERS) {
     let flatIdx = 0;
     for (const sh of ch.sheets) {
       for (const exo of sh.exercises) {
-        const hay = `${ch.title} ${exo.title} ${(exo.notions || []).join(' ')} ex ${exo.num}`.toLowerCase();
-        if (hay.includes(q)) {
+        const hay = normSearch(`${ch.title} ${exo.title} ${(exo.notions || []).join(' ')} ex ${exo.num}`);
+        if (terms.every(t => hay.includes(t))) {
           hits.push({ chId: ch.id, chTitle: ch.title, flatIdx, num: exo.num, title: exo.title, level: exo.level, levelClass: exo.levelClass });
           if (hits.length >= 12) break;
         }
@@ -14595,7 +14711,7 @@ function onHubGlobalSearch(rawQuery) {
   }
   resBox.style.display = 'block';
   if (hits.length === 0) {
-    resBox.innerHTML = `<div style="font-size:0.86rem; font-weight:700; color:var(--text-muted); padding:6px 4px;">Aucun exercice trouvé pour « ${rawQuery} ».</div>`;
+    resBox.innerHTML = `<div style="font-size:0.86rem; font-weight:700; color:var(--text-muted); padding:6px 4px;">Aucun exercice trouvé pour « ${escapeHtml(rawQuery)} ».</div>`;
     return;
   }
   resBox.innerHTML = `
@@ -14832,12 +14948,11 @@ let autoClassToastTimer = null;
 function showAutoClassToast(clsName, startStr, endStr) {
   const el = document.getElementById('autoClassToast');
   if (!el) return;
-  el.innerHTML = `<span>👥</span><span>Classe basculée automatiquement : <strong>${clsName}</strong> (${startStr}–${endStr})</span>`;
+  el.innerHTML = `<span>👥</span><span>Classe basculée automatiquement : <strong>${escapeHtml(clsName)}</strong> (${startStr}–${endStr})</span>`;
   el.classList.add('open');
   if (autoClassToastTimer) clearTimeout(autoClassToastTimer);
   autoClassToastTimer = setTimeout(() => { el.classList.remove('open'); }, 5000);
 }
-let activeSlotReminderId = null;
 
 function timeToMin(hhmm) {
   const parts = String(hhmm || '').split(':');
@@ -14854,7 +14969,7 @@ function openScheduleModal() {
   const selCls = document.getElementById('schedAddClass');
   if (selCls) {
     selCls.innerHTML = `<option value="">Toutes classes</option>` +
-      Object.entries(appState.classes).map(([id, c]) => `<option value="${id}" ${id === appState.activeClassId ? 'selected' : ''}>${c.name}</option>`).join('');
+      Object.entries(appState.classes).map(([id, c]) => `<option value="${id}" ${id === appState.activeClassId ? 'selected' : ''}>${escapeHtml(c.name)}</option>`).join('');
   }
   const remSel = document.getElementById('schedRemindSelect');
   if (remSel) remSel.value = String(appState.prefs.slotRemindMin !== undefined ? appState.prefs.slotRemindMin : 5);
@@ -14862,6 +14977,8 @@ function openScheduleModal() {
   if (clkChk) clkChk.checked = appState.prefs.showClock !== false;
   const autoChk = document.getElementById('schedAutoSwitchChk');
   if (autoChk) autoChk.checked = appState.prefs.autoSwitchClass !== false;
+  const msgEl = document.getElementById('schedStatusMsg');
+  if (msgEl) msgEl.textContent = '';
   renderScheduleList();
   document.getElementById('scheduleModal').classList.add('open');
 }
@@ -14881,11 +14998,22 @@ function addScheduleSlot() {
   const start = document.getElementById('schedAddStart').value;
   const end = document.getElementById('schedAddEnd').value;
   const classId = document.getElementById('schedAddClass').value;
-  if (!start || !end || timeToMin(end) <= timeToMin(start)) return;
+  const msgEl = document.getElementById('schedStatusMsg');
+  const sMin = timeToMin(start), eMin = timeToMin(end);
+  if (!start || !end || sMin < 0 || eMin <= sMin) {
+    if (msgEl) { msgEl.style.color = '#b91c1c'; msgEl.textContent = "⚠️ L'heure de fin doit être strictement après l'heure de début."; }
+    return;
+  }
   if (!Array.isArray(appState.schedule)) appState.schedule = [];
+  const conflict = appState.schedule.find(s => s.day === day && sMin < timeToMin(s.end) && eMin > timeToMin(s.start));
+  if (conflict) {
+    if (msgEl) { msgEl.style.color = '#b91c1c'; msgEl.textContent = `⚠️ Ce créneau chevauche déjà ${SCHED_DAYS[day]} ${conflict.start} → ${conflict.end}.`; }
+    return;
+  }
   appState.schedule.push({ id: 'slot_' + Date.now() + '_' + Math.floor(Math.random() * 1000), day, start, end, classId });
   appState.schedule.sort((a, b) => (a.day - b.day) || (timeToMin(a.start) - timeToMin(b.start)));
   saveAppState();
+  if (msgEl) { msgEl.style.color = '#15803d'; msgEl.textContent = `✓ Créneau ajouté : ${SCHED_DAYS[day]} ${start} → ${end}.`; }
   renderScheduleList();
   updateClockAndSchedule();
 }
@@ -14922,7 +15050,7 @@ function renderScheduleList() {
         return `<div class="sched-slot-row ${isNow ? 'is-now' : ''}">
           <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
             <span style="font-family:monospace; font-size:0.94rem; color:#0f172a;">${s.start} → ${s.end}</span>
-            <span class="badge badge-route" style="font-size:0.74rem;">${getClassNameById(s.classId)}</span>
+            <span class="badge badge-route" style="font-size:0.74rem;">${escapeHtml(getClassNameById(s.classId))}</span>
             ${isNow ? '<span class="badge badge-action" style="font-size:0.72rem;">● En cours</span>' : ''}
           </div>
           <button type="button" class="btn btn-danger-soft" style="padding:3px 9px; font-size:0.78rem;" onclick="deleteScheduleSlot('${s.id}')">🗑️</button>
