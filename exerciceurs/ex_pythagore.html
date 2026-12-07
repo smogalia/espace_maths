@@ -1,0 +1,2431 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Exerciceur 4e - Théorème de Pythagore</title>
+    <link rel="stylesheet" href="exerciceur_theme.css">
+    <style>
+        .tri-svg-box {
+            background: var(--bg-subtle);
+            border: 1.5px solid var(--border-strong);
+            border-radius: 14px;
+            padding: 12px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+        .pyth-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 0.78rem;
+            font-weight: 800;
+            padding: 3px 10px;
+            border-radius: 999px;
+            background: var(--indigo-50);
+            color: var(--indigo-700);
+            border: 1.5px solid #c7d2fe;
+        }
+        /* Racine carrée native en MathML (moteur mathématique du navigateur + polices OpenType MATH) */
+        math.math-sqrt {
+            font-family: "Cambria Math", "STIX Two Math", "Latin Modern Math", "DejaVu Math TeX Gyre", math;
+            font-size: 1.08em;
+            vertical-align: baseline;
+            margin: 0 0.08em;
+            color: inherit;
+        }
+        math.math-sqrt mtext,
+        math.math-sqrt mn {
+            font-family: inherit;
+        }
+        /* Modèle en barres Pythagore (comme F1 Ex 4) */
+        .pyth-bar-box {
+            width: 100%;
+            margin-top: 12px;
+            padding-top: 12px;
+            border-top: 1.5px dashed var(--border-strong);
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+        .pyth-bar-title {
+            font-size: 0.75rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            color: var(--indigo-700);
+            text-align: left;
+        }
+        .pyth-bar-row {
+            display: flex;
+            gap: 4px;
+            width: 100%;
+        }
+        .pyth-bar-cell {
+            padding: 8px 6px;
+            border-radius: 8px;
+            text-align: center;
+            font-weight: 800;
+            font-size: 0.88rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 58px;
+        }
+        .pyth-bar-top { width: 100%; background: #e0e7ff; color: #312e81; border: 2px solid #4f46e5; }
+        .pyth-bar-leg1 { background: #e0f2fe; color: #0369a1; border: 2px solid #0284c7; }
+        .pyth-bar-leg2 { background: #dcfce7; color: #166534; border: 2px solid #16a34a; }
+        .pyth-bar-unk { background: #fef3c7; color: #92400e; border: 2px dashed #d97706; }
+        .pyth-bar-solved { background: #dcfce7; color: #166534; border: 2px solid #16a34a; }
+        /* Drill guidé étape par étape */
+        .drill-step-card {
+            border-radius: 16px;
+            padding: 14px 16px;
+            border: 1.5px solid var(--border-strong);
+            transition: all 0.2s ease;
+        }
+        .drill-step-locked {
+            opacity: 0.42;
+            pointer-events: none;
+        }
+        .drill-step-active {
+            border-color: #6366f1 !important;
+            box-shadow: 0 4px 18px rgba(99, 102, 241, 0.18);
+        }
+        .drill-step-done {
+            border-color: #22c55e !important;
+            background: rgba(22, 163, 74, 0.1) !important;
+        }
+        .drill-slot {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 56px;
+            height: 36px;
+            padding: 0 10px;
+            border-radius: 9px;
+            font-weight: 900;
+            font-size: 0.96rem;
+            border: 2px dashed #6366f1;
+            background: rgba(99, 102, 241, 0.14);
+            color: #fbbf24;
+            cursor: pointer;
+            transition: all 0.14s ease;
+        }
+        .drill-slot.is-selected {
+            border-style: solid;
+            border-color: #f59e0b;
+            box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.3);
+        }
+        .drill-slot.is-filled {
+            border-style: solid;
+            border-color: #38bdf8;
+            background: rgba(14, 165, 233, 0.18);
+            color: #e0f2fe;
+        }
+        .drill-slot.is-done {
+            border-style: solid;
+            border-color: #22c55e;
+            background: rgba(22, 163, 74, 0.2);
+            color: #86efac;
+            cursor: default;
+        }
+        .drill-side-chip {
+            padding: 7px 14px;
+            border-radius: 10px;
+            font-weight: 800;
+            font-size: 0.9rem;
+            border: 1.5px solid #6366f1;
+            background: rgba(99, 102, 241, 0.18);
+            color: #e0e7ff;
+            cursor: pointer;
+            transition: all 0.14s ease;
+        }
+        .drill-side-chip:hover { background: #4f46e5; color: #ffffff; transform: translateY(-1px); }
+        .drill-svg-hit {
+            cursor: pointer;
+            transition: stroke-width 0.14s ease, opacity 0.14s ease;
+        }
+        .drill-svg-hit:hover { stroke-width: 18; opacity: 0.32; }
+        .drill-redac-card {
+            background: rgba(16, 185, 129, 0.12);
+            border: 2px solid #22c55e;
+            border-radius: 14px;
+            padding: 14px 16px;
+            line-height: 1.6;
+        }
+
+    </style>
+    <script src="exerciceur_core.js" defer></script>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen w-full m-0 p-0 overflow-x-hidden">
+
+    <div id="app-shell" class="w-full max-w-5xl mx-auto bg-slate-950 flex flex-col min-h-screen relative">
+
+        <!-- Header unifié Collège Paul Hermann -->
+        <header class="bg-slate-900/95 backdrop-blur-md border-b border-slate-800 px-3 sm:px-6 py-2.5 flex items-center justify-between gap-2 sticky top-0 z-20">
+            <div class="flex items-center gap-2.5 min-w-0">
+                <div class="w-8 h-8 rounded-xl bg-gradient-to-br from-indigo-500 to-violet-600 flex items-center justify-center font-extrabold text-xs text-white shrink-0 shadow">
+                    4e
+                </div>
+                <div class="truncate">
+                    <h1 class="font-bold text-xs sm:text-base text-white truncate">Théorème de Pythagore</h1>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+                <div class="bg-amber-500/15 border border-amber-500/30 text-amber-300 px-2.5 py-1 rounded-full text-xs font-bold flex items-center gap-1">
+                    <span>⭐</span>
+                    <span id="xp-counter">0</span>
+                </div>
+                <button type="button" onclick="window.ExerciceurCore && window.ExerciceurCore.toggleDysMode()" id="btn-dys-toggle" class="bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-100 px-2.5 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1 transition" title="Mode Confort / Dys">
+                    <span>👁️</span>
+                    <span class="hidden sm:inline">Confort / Dys</span>
+                </button>
+                <button type="button" onclick="toggleProjectorMode()" id="btn-projector-toggle" class="bg-violet-600/25 hover:bg-violet-600/40 border border-violet-400/50 text-violet-100 px-2.5 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1 transition" title="Mode grand écran TBI">
+                    <span>📺</span>
+                    <span id="projector-btn-label" class="hidden sm:inline">Projection</span>
+                </button>
+                <button type="button" onclick="openWorksheetModal()" class="bg-emerald-600/20 hover:bg-emerald-600/30 border border-emerald-500/40 text-emerald-300 px-2.5 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1 transition" title="Générer une fiche papier">
+                    <span>🖨️</span>
+                    <span class="hidden sm:inline">Fiche</span>
+                </button>
+                <button type="button" onclick="toggleMemo()" class="bg-indigo-600/20 hover:bg-indigo-600/30 border border-indigo-500/40 text-indigo-300 px-2.5 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1 transition" title="Mémo de cours">
+                    <span>📌</span>
+                    <span class="hidden sm:inline">Mémo</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- Navigation 7 activités -->
+        <nav class="bg-slate-900 px-3 sm:px-6 py-2.5 border-b border-slate-800 flex gap-1.5 overflow-x-auto no-scrollbar">
+            <button type="button" onclick="switchTab('drill')" id="tab-drill" class="tab-btn flex-1 min-w-[84px] py-2 px-2 rounded-xl text-xs font-bold transition flex flex-col items-center gap-0.5 bg-indigo-600 text-white shadow-md">
+                <span class="text-sm">🧭</span>
+                <span>Drill guidé</span>
+            </button>
+            <button type="button" onclick="switchTab('hyp')" id="tab-hyp" class="tab-btn flex-1 min-w-[78px] py-2 px-2 rounded-xl text-xs font-bold transition flex flex-col items-center gap-0.5 bg-slate-800/70 text-slate-400 hover:text-slate-200">
+                <span class="text-sm">📐</span>
+                <span>Hypoténuse</span>
+            </button>
+            <button type="button" onclick="switchTab('cote')" id="tab-cote" class="tab-btn flex-1 min-w-[78px] py-2 px-2 rounded-xl text-xs font-bold transition flex flex-col items-center gap-0.5 bg-slate-800/70 text-slate-400 hover:text-slate-200">
+                <span class="text-sm">📏</span>
+                <span>Côté droit</span>
+            </button>
+            <button type="button" onclick="switchTab('recip')" id="tab-recip" class="tab-btn flex-1 min-w-[78px] py-2 px-2 rounded-xl text-xs font-bold transition flex flex-col items-center gap-0.5 bg-slate-800/70 text-slate-400 hover:text-slate-200">
+                <span class="text-sm">⚖️</span>
+                <span>Rectangle ?</span>
+            </button>
+            <button type="button" onclick="switchTab('racines')" id="tab-racines" class="tab-btn flex-1 min-w-[78px] py-2 px-2 rounded-xl text-xs font-bold transition flex flex-col items-center gap-0.5 bg-slate-800/70 text-slate-400 hover:text-slate-200">
+                <span class="text-sm">√</span>
+                <span>Racines</span>
+            </button>
+            <button type="button" onclick="switchTab('comp')" id="tab-comp" class="tab-btn flex-1 min-w-[82px] py-2 px-2 rounded-xl text-xs font-bold transition flex flex-col items-center gap-0.5 bg-slate-800/70 text-slate-400 hover:text-slate-200">
+                <span class="text-sm">🏗️</span>
+                <span>Composites</span>
+            </button>
+            <button type="button" onclick="switchTab('erreur')" id="tab-erreur" class="tab-btn flex-1 min-w-[78px] py-2 px-2 rounded-xl text-xs font-bold transition flex flex-col items-center gap-0.5 bg-slate-800/70 text-slate-400 hover:text-slate-200">
+                <span class="text-sm">🔍</span>
+                <span>Erreurs</span>
+            </button>
+            <button type="button" onclick="switchTab('chrono')" id="tab-chrono" class="tab-btn flex-1 min-w-[78px] py-2 px-2 rounded-xl text-xs font-bold transition flex flex-col items-center gap-0.5 bg-slate-800/70 text-slate-400 hover:text-slate-200">
+                <span class="text-sm">⏱️</span>
+                <span>Chrono</span>
+            </button>
+            <button type="button" onclick="switchTab('duel')" id="tab-duel" class="tab-btn flex-1 min-w-[78px] py-2 px-2 rounded-xl text-xs font-bold transition flex flex-col items-center gap-0.5 bg-slate-800/70 text-slate-400 hover:text-slate-200">
+                <span class="text-sm">⚔️</span>
+                <span>Duel 2J</span>
+            </button>
+        </nav>
+
+        <main id="main-content" class="flex-1 p-3 sm:p-6 space-y-4 pb-44 w-full mx-auto">
+
+            <!-- ================= TAB 0 : DRILL GUIDÉ ÉTAPE PAR ÉTAPE ================= -->
+            <section id="view-drill" class="space-y-4 animate-pop">
+                <div class="bg-slate-900 border border-slate-800 rounded-2xl p-3 flex items-center justify-between flex-wrap gap-2">
+                    <div class="flex items-center gap-1.5 flex-wrap">
+                        <button type="button" onclick="setDrillKind('mix')" id="drill-k-mix" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-indigo-500/25 text-indigo-200 border border-indigo-400/50">🎯 Mixte (Hyp. ou Côté)</button>
+                        <button type="button" onclick="setDrillKind('hyp')" id="drill-k-hyp" class="px-3 py-1.5 rounded-lg text-xs font-bold text-slate-400 hover:bg-slate-800">📐 Hypoténuse</button>
+                        <button type="button" onclick="setDrillKind('cote')" id="drill-k-cote" class="px-3 py-1.5 rounded-lg text-xs font-bold text-slate-400 hover:bg-slate-800">📏 Côté droit</button>
+                        <button type="button" onclick="setDrillKind('recip')" id="drill-k-recip" class="px-3 py-1.5 rounded-lg text-xs font-bold text-slate-400 hover:bg-slate-800">⚖️ Réciproque (2 col.)</button>
+                    </div>
+                    <div class="flex items-center gap-1.5 flex-wrap">
+                        <button type="button" onclick="setDrillDiff(1)" id="drill-d-1" class="px-2.5 py-1.5 rounded-lg text-xs font-bold bg-sky-500/20 text-sky-300 border border-sky-500/40">⭐ Exactes</button>
+                        <button type="button" onclick="setDrillDiff(2)" id="drill-d-2" class="px-2.5 py-1.5 rounded-lg text-xs font-bold text-slate-400 hover:bg-slate-800">⭐⭐ Arrondi 0,1</button>
+                        <button type="button" onclick="togglePythBars()" id="btn-drill-bars" class="bg-sky-500/20 border border-sky-400/50 text-sky-200 px-2.5 py-1.5 rounded-xl text-xs font-bold">🧩 Barres : ON</button>
+                        <span id="drill-streak-pill" class="px-2.5 py-1 rounded-full text-xs font-extrabold bg-amber-500/15 border border-amber-500/30 text-amber-300">🔥 Série : 0</span>
+                        <button type="button" onclick="generateDrill()" class="bg-indigo-600 hover:bg-indigo-500 active:scale-95 text-white text-xs font-bold px-3.5 py-2 rounded-xl flex items-center gap-1.5 shadow">
+                            <span>🎲</span> <span>Nouvel exercice</span>
+                        </button>
+                    </div>
+                </div>
+
+                <div id="drill-intro-banner" class="bg-gradient-to-br from-indigo-950/75 to-violet-950/75 border border-indigo-500/35 rounded-2xl p-4 space-y-1 shadow-md">
+                    <div class="text-xs font-extrabold text-indigo-300 uppercase tracking-wider">🧭 Drill guidé en 5 micro-étapes verrouillées</div>
+                    <p class="text-xs sm:text-sm text-slate-200">Repère l'hypoténuse sur la figure, construis l'égalité de Pythagore à trous, choisis <b>+</b> ou <b>−</b> avec le modèle en barres, puis calcule jusqu'à la rédaction complète.</p>
+                </div>
+
+                <div id="drill-workspace" class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+                    <div id="drill-figure" class="lg:col-span-5 tri-svg-box shadow-sm"></div>
+                    <div id="drill-steps" class="lg:col-span-7 space-y-3"></div>
+                </div>
+                <div id="drill-feedback" class="hidden rounded-xl p-3.5 text-xs sm:text-sm font-medium leading-relaxed"></div>
+            </section>
+
+            <!-- ================= TAB 1 : CALCULER L'HYPOTÉNUSE ================= -->
+            <section id="view-hyp" class="hidden space-y-4 animate-pop">
+                <div class="bg-slate-900 border border-slate-800 rounded-2xl p-3 flex items-center justify-between flex-wrap gap-2">
+                    <div class="flex items-center gap-1.5 flex-wrap">
+                        <button type="button" onclick="setHypMode(1)" id="hyp-m-1" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-sky-500/20 text-sky-300 border border-sky-500/40">⭐ Valeurs exactes</button>
+                        <button type="button" onclick="setHypMode(2)" id="hyp-m-2" class="px-3 py-1.5 rounded-lg text-xs font-bold text-slate-400 hover:bg-slate-800">⭐⭐ Arrondi au dixième</button>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <button type="button" onclick="togglePythBars()" id="btn-hyp-bars" class="bg-sky-500/20 border border-sky-400/50 text-sky-200 px-3 py-1.5 rounded-xl text-xs font-bold">🧩 Barres : ON</button>
+                        <button type="button" onclick="generateHyp()" class="bg-indigo-600 hover:bg-indigo-500 active:scale-95 text-white text-xs font-bold px-3.5 py-2 rounded-xl flex items-center gap-1.5 shadow">
+                        <span>🎲</span> <span>Nouveau triangle</span>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="bg-gradient-to-br from-sky-950/70 to-indigo-950/70 border border-sky-500/30 rounded-2xl p-4 space-y-1 shadow-md">
+                    <div class="text-xs font-extrabold text-sky-300 uppercase tracking-wider">📐 Chercher l'hypoténuse (le plus grand côté) ➔ on ADDITIONNE les carrés</div>
+                    <p class="text-xs sm:text-sm text-slate-200">L'hypoténuse est toujours le côté situé <b>en face de l'angle droit</b>. On calcule la somme des carrés, puis on prend la <b>racine carrée (<math class="math-native math-sqrt" display="inline"><msqrt><mo>□</mo></msqrt></math>)</b>.</p>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 items-start">
+                    <div id="hyp-figure" class="tri-svg-box shadow-sm"></div>
+                    <div id="hyp-steps" class="space-y-3"></div>
+                </div>
+                <div id="hyp-feedback" class="hidden rounded-xl p-3.5 text-xs sm:text-sm font-medium leading-relaxed"></div>
+            </section>
+
+            <!-- ================= TAB 2 : CALCULER UN CÔTÉ DE L'ANGLE DROIT ================= -->
+            <section id="view-cote" class="hidden space-y-4 animate-pop">
+                <div class="bg-slate-900 border border-slate-800 rounded-2xl p-3 flex items-center justify-between flex-wrap gap-2">
+                    <div class="flex items-center gap-1.5 flex-wrap">
+                        <button type="button" onclick="setCoteMode(1)" id="cote-m-1" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">⭐ Valeurs exactes</button>
+                        <button type="button" onclick="setCoteMode(2)" id="cote-m-2" class="px-3 py-1.5 rounded-lg text-xs font-bold text-slate-400 hover:bg-slate-800">⭐⭐ Arrondi au dixième</button>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <button type="button" onclick="togglePythBars()" id="btn-cote-bars" class="bg-sky-500/20 border border-sky-400/50 text-sky-200 px-3 py-1.5 rounded-xl text-xs font-bold">🧩 Barres : ON</button>
+                        <button type="button" onclick="generateCote()" class="bg-indigo-600 hover:bg-indigo-500 active:scale-95 text-white text-xs font-bold px-3.5 py-2 rounded-xl flex items-center gap-1.5 shadow">
+                        <span>🎲</span> <span>Nouveau triangle</span>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="bg-gradient-to-br from-emerald-950/60 to-slate-900 border border-emerald-500/40 rounded-2xl p-4 space-y-1 shadow-md">
+                    <div class="text-xs font-extrabold text-emerald-300 uppercase tracking-wider">📏 Chercher un côté de l'angle droit ➔ on SOUSTRAIT les carrés</div>
+                    <p class="text-xs sm:text-sm text-slate-200">L'hypoténuse est déjà connue ! Pour trouver un côté plus petit, on fait : <b>(Hypoténuse)² − (Autre côté)²</b>, puis on prend la <b>racine carrée (<math class="math-native math-sqrt" display="inline"><msqrt><mo>□</mo></msqrt></math>)</b>.</p>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 items-start">
+                    <div id="cote-figure" class="tri-svg-box shadow-sm"></div>
+                    <div id="cote-steps" class="space-y-3"></div>
+                </div>
+                <div id="cote-feedback" class="hidden rounded-xl p-3.5 text-xs sm:text-sm font-medium leading-relaxed"></div>
+            </section>
+
+            <!-- ================= TAB 3 : RÉCIPROQUE / CONTRAPOSÉE ================= -->
+            <section id="view-recip" class="hidden space-y-4 animate-pop">
+                <div class="bg-slate-900 border border-slate-800 rounded-2xl p-3 flex items-center justify-between flex-wrap gap-2">
+                    <div>
+                        <h2 class="text-sm font-bold">⚖️ Le triangle est-il rectangle ? (Réciproque &amp; Contraposée)</h2>
+                        <p class="text-xs text-slate-400">Calcule séparément le carré du plus grand côté, puis la somme des carrés des 2 autres côtés.</p>
+                    </div>
+                    <button type="button" onclick="generateRecip()" class="bg-indigo-600 hover:bg-indigo-500 active:scale-95 text-white text-xs font-bold px-3.5 py-2 rounded-xl flex items-center gap-1.5 shadow">
+                        <span>🎲</span> <span>Nouveau triangle</span>
+                    </button>
+                </div>
+
+                <div id="recip-banner" class="bg-gradient-to-br from-purple-950/80 to-indigo-950/80 border border-purple-500/40 rounded-2xl p-4 text-center space-y-2 shadow-md"></div>
+                <div id="recip-steps" class="space-y-3"></div>
+                <div id="recip-feedback" class="hidden rounded-xl p-3.5 text-xs sm:text-sm font-medium leading-relaxed"></div>
+            </section>
+
+            <!-- ================= TAB 3b : RACINES CARRÉES & ENCADREMENTS ================= -->
+            <section id="view-racines" class="hidden space-y-4 animate-pop">
+                <div class="bg-slate-900 border border-slate-800 rounded-2xl p-3 flex items-center justify-between flex-wrap gap-2">
+                    <div class="flex items-center gap-1.5 flex-wrap">
+                        <button type="button" onclick="setRacMode('parfaits')" id="rac-m-parfaits" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-sky-500/20 text-sky-300 border border-sky-500/40">⭐ Carrés parfaits (1²–15²)</button>
+                        <button type="button" onclick="setRacMode('encadrer')" id="rac-m-encadrer" class="px-3 py-1.5 rounded-lg text-xs font-bold text-slate-400 hover:bg-slate-800">⭐⭐ Encadrer √n</button>
+                        <button type="button" onclick="setRacMode('arrondi')" id="rac-m-arrondi" class="px-3 py-1.5 rounded-lg text-xs font-bold text-slate-400 hover:bg-slate-800">⭐⭐⭐ Arrondi au 0,1</button>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <button type="button" onclick="toggleRacTable()" id="btn-rac-table" class="bg-amber-500/15 border border-amber-500/40 text-amber-200 px-2.5 py-1.5 rounded-xl text-xs font-bold">💡 Table des carrés</button>
+                        <span id="rac-streak-pill" class="px-2.5 py-1 rounded-full text-xs font-extrabold bg-amber-500/15 border border-amber-500/30 text-amber-300">🔥 Série : 0</span>
+                        <button type="button" onclick="generateRacine()" class="bg-indigo-600 hover:bg-indigo-500 active:scale-95 text-white text-xs font-bold px-3.5 py-2 rounded-xl flex items-center gap-1.5 shadow">
+                            <span>🎲</span> <span>Nouveau</span>
+                        </button>
+                    </div>
+                </div>
+
+                <div id="rac-table-box" class="hidden bg-slate-900 border border-amber-500/35 rounded-2xl p-3 animate-pop">
+                    <div class="text-xs font-extrabold text-amber-300 uppercase mb-2">📌 Table des carrés parfaits (1² à 15²)</div>
+                    <div class="grid grid-cols-3 sm:grid-cols-5 gap-1.5 text-center math-font text-xs font-bold">
+                        <div class="bg-slate-950 border border-slate-800 rounded-lg py-1.5">1² = 1</div>
+                        <div class="bg-slate-950 border border-slate-800 rounded-lg py-1.5">2² = 4</div>
+                        <div class="bg-slate-950 border border-slate-800 rounded-lg py-1.5">3² = 9</div>
+                        <div class="bg-slate-950 border border-slate-800 rounded-lg py-1.5">4² = 16</div>
+                        <div class="bg-slate-950 border border-slate-800 rounded-lg py-1.5">5² = 25</div>
+                        <div class="bg-slate-950 border border-slate-800 rounded-lg py-1.5">6² = 36</div>
+                        <div class="bg-slate-950 border border-slate-800 rounded-lg py-1.5">7² = 49</div>
+                        <div class="bg-slate-950 border border-slate-800 rounded-lg py-1.5">8² = 64</div>
+                        <div class="bg-slate-950 border border-slate-800 rounded-lg py-1.5">9² = 81</div>
+                        <div class="bg-slate-950 border border-slate-800 rounded-lg py-1.5">10² = 100</div>
+                        <div class="bg-slate-950 border border-slate-800 rounded-lg py-1.5">11² = 121</div>
+                        <div class="bg-slate-950 border border-slate-800 rounded-lg py-1.5">12² = 144</div>
+                        <div class="bg-slate-950 border border-slate-800 rounded-lg py-1.5">13² = 169</div>
+                        <div class="bg-slate-950 border border-slate-800 rounded-lg py-1.5">14² = 196</div>
+                        <div class="bg-slate-950 border border-slate-800 rounded-lg py-1.5">15² = 225</div>
+                    </div>
+                </div>
+
+                <div id="rac-stage" class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-4 shadow-md text-center"></div>
+                <div id="rac-feedback" class="hidden rounded-xl p-3.5 text-xs sm:text-sm font-medium leading-relaxed"></div>
+            </section>
+
+            <!-- ================= TAB 3c : FIGURES COMPOSITES ================= -->
+            <section id="view-comp" class="hidden space-y-4 animate-pop">
+                <div class="bg-slate-900 border border-slate-800 rounded-2xl p-3 flex items-center justify-between flex-wrap gap-2">
+                    <div class="flex items-center gap-1.5 flex-wrap">
+                        <button type="button" onclick="setCompType('rect')" id="comp-t-rect" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-indigo-500/25 text-indigo-200 border border-indigo-400/50">▭ Diagonale d'un rectangle</button>
+                        <button type="button" onclick="setCompType('iso')" id="comp-t-iso" class="px-3 py-1.5 rounded-lg text-xs font-bold text-slate-400 hover:bg-slate-800">🔺 Hauteur d'un isocèle</button>
+                        <button type="button" onclick="setCompType('double')" id="comp-t-double" class="px-3 py-1.5 rounded-lg text-xs font-bold text-slate-400 hover:bg-slate-800">🧩 Double triangle</button>
+                    </div>
+                    <button type="button" onclick="generateComposite()" class="bg-indigo-600 hover:bg-indigo-500 active:scale-95 text-white text-xs font-bold px-3.5 py-2 rounded-xl shadow">🎲 Nouvelles valeurs</button>
+                </div>
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+                    <div id="comp-figure" class="lg:col-span-5 tri-svg-box shadow-sm"></div>
+                    <div id="comp-steps" class="lg:col-span-7 space-y-3"></div>
+                </div>
+                <div id="comp-feedback" class="hidden rounded-xl p-3.5 text-xs sm:text-sm font-medium leading-relaxed"></div>
+            </section>
+
+            <!-- ================= TAB 4 : CHASSE À L'ERREUR ================= -->
+            <section id="view-erreur" class="hidden space-y-4 animate-pop">
+                <div class="bg-slate-900 border border-slate-800 rounded-2xl p-3.5 flex items-center justify-between">
+                    <div>
+                        <h2 class="text-sm font-bold">🔍 Chasse à l'erreur (Pièges classiques sur Pythagore)</h2>
+                        <p class="text-xs text-slate-400">Identifie la faute commise par l'élève puis consulte la correction !</p>
+                    </div>
+                    <button type="button" onclick="nextErrorQ()" class="bg-indigo-600 hover:bg-indigo-500 active:scale-95 text-white text-xs font-bold px-3.5 py-2 rounded-xl">
+                        🎲 Autre copie
+                    </button>
+                </div>
+
+                <div class="bg-gradient-to-br from-rose-950/40 to-slate-900 border border-amber-500/40 rounded-2xl p-4 space-y-2.5 shadow-md">
+                    <div class="flex items-center justify-between">
+                        <span id="err-title" class="text-xs font-extrabold text-amber-300 uppercase tracking-wider"></span>
+                        <span id="err-counter" class="text-xs text-slate-400 font-bold">1/6</span>
+                    </div>
+                    <div class="bg-slate-950 border border-rose-500/30 rounded-xl p-3.5">
+                        <div class="text-[11px] font-bold text-rose-400 uppercase mb-1">❌ Copie fautive :</div>
+                        <div id="err-copy" class="math-font text-sm sm:text-base font-extrabold text-center py-1"></div>
+                    </div>
+                </div>
+
+                <p class="text-xs font-bold text-slate-300 px-1">Quel est le bon diagnostic ?</p>
+                <div id="err-choices" class="space-y-2"></div>
+                <div id="err-correction-box" class="hidden bg-emerald-950/30 border border-emerald-500/40 rounded-2xl p-4 animate-pop"></div>
+                <div id="err-feedback" class="hidden rounded-xl p-3 text-xs sm:text-sm font-medium leading-relaxed"></div>
+            </section>
+
+            <!-- ================= TAB 5 : CHRONO ================= -->
+            <section id="view-chrono" class="hidden space-y-4 animate-pop">
+                <div id="chrono-lobby" class="bg-gradient-to-br from-slate-900 to-slate-800 border border-indigo-500/30 rounded-2xl p-5 space-y-4 text-center shadow-md">
+                    <div class="text-2xl">⏱️</div>
+                    <div>
+                        <h2 class="text-base font-extrabold">Défi Chrono — Carrés, Racines &amp; Pythagore</h2>
+                        <p class="text-xs text-slate-400 mt-1">Enchaîne un maximum de carrés parfaits, racines carrées et triplets de Pythagore !</p>
+                    </div>
+                    <div class="inline-flex items-center gap-2 bg-slate-950 border border-slate-800 px-3.5 py-1.5 rounded-full text-xs">
+                        <span class="text-slate-400">🏆 Record :</span>
+                        <span id="chrono-best-score" class="font-extrabold text-amber-400 math-font">0 pts</span>
+                    </div>
+                    <div class="space-y-2 text-left bg-slate-950 p-3 rounded-xl border border-slate-800 max-w-md mx-auto">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-bold text-slate-300">Durée :</span>
+                            <div class="flex gap-1.5">
+                                <button type="button" onclick="setChronoDuration(60)" id="cdur-60" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-indigo-600 text-white">60s</button>
+                                <button type="button" onclick="setChronoDuration(90)" id="cdur-90" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-slate-800 text-slate-400">90s</button>
+                                <button type="button" onclick="setChronoDuration(120)" id="cdur-120" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-slate-800 text-slate-400">120s</button>
+                            </div>
+                        </div>
+                    </div>
+                    <button type="button" onclick="startChronoGame()" class="w-full max-w-md mx-auto py-3 rounded-xl bg-gradient-to-r from-amber-500 to-orange-600 active:scale-95 font-extrabold text-sm shadow-lg transition">
+                        🚀 Lancer le chrono !
+                    </button>
+                </div>
+
+                <div id="chrono-arena" class="hidden space-y-3.5">
+                    <div class="bg-slate-900 border border-slate-800 rounded-2xl p-3 space-y-2">
+                        <div class="flex items-center justify-between">
+                            <div class="flex items-center gap-2">
+                                <span class="text-xs font-bold text-slate-400">⏱️ Temps :</span>
+                                <span id="chrono-timer-text" class="math-font text-base font-extrabold">60s</span>
+                                <span id="chrono-bonus-pop" class="hidden text-xs font-extrabold text-emerald-400 animate-bounce">+4s !</span>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <span id="chrono-streak-badge" class="px-2 py-0.5 rounded-full text-xs font-extrabold bg-slate-800 text-slate-400">🔥 Série : 0</span>
+                                <span id="chrono-score-text" class="math-font text-sm font-extrabold text-amber-300 bg-amber-500/10 border border-amber-500/30 px-2.5 py-0.5 rounded-lg">0 pts</span>
+                            </div>
+                        </div>
+                        <div class="w-full h-2 bg-slate-950 rounded-full overflow-hidden">
+                            <div id="chrono-progress-bar" class="h-full bg-gradient-to-r from-emerald-500 to-indigo-500 transition-all duration-300" style="width:100%"></div>
+                        </div>
+                    </div>
+
+                    <div class="bg-slate-900 border border-indigo-500/40 rounded-2xl p-5 space-y-4 shadow-md text-center">
+                        <div class="flex items-center justify-between">
+                            <span id="chrono-q-tag" class="text-xs font-bold text-indigo-300 uppercase">Calcul rapide :</span>
+                            <button type="button" onclick="skipChronoQuestion()" class="text-xs text-slate-400 hover:text-rose-300 px-2.5 py-1 rounded-lg bg-slate-800">Passer ⏭️</button>
+                        </div>
+                        <div id="chrono-expr-box" class="math-font text-xl sm:text-2xl font-extrabold py-2"></div>
+                        <div class="flex items-center justify-center gap-3">
+                            <span class="math-font text-base font-bold">=</span>
+                            <button type="button" onclick="openKeypadFor('chrono-ans')" id="btn-chrono-ans" class="math-font min-w-[82px] h-10 px-3 rounded-xl bg-amber-500/20 border-2 border-amber-400 text-amber-300 font-extrabold text-lg">?</button>
+                        </div>
+                    </div>
+                    <div id="chrono-feedback" class="hidden rounded-xl p-2.5 text-xs font-bold text-center"></div>
+                </div>
+
+                <div id="chrono-gameover" class="hidden bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-4 animate-pop">
+                    <div class="text-center space-y-1">
+                        <div class="text-2xl">🏁</div>
+                        <h3 class="text-base font-extrabold">Temps écoulé !</h3>
+                        <p id="chrono-final-summary" class="text-xs text-slate-300"></p>
+                    </div>
+                    <div class="grid grid-cols-3 gap-2 text-center">
+                        <div class="bg-slate-950 border border-slate-800 p-2.5 rounded-xl">
+                            <div class="text-[10px] text-slate-400 uppercase">Score</div>
+                            <div id="chrono-end-score" class="math-font text-base font-extrabold text-amber-400">0</div>
+                        </div>
+                        <div class="bg-slate-950 border border-slate-800 p-2.5 rounded-xl">
+                            <div class="text-[10px] text-slate-400 uppercase">Réussis</div>
+                            <div id="chrono-end-correct" class="math-font text-base font-extrabold text-emerald-400">0</div>
+                        </div>
+                        <div class="bg-slate-950 border border-slate-800 p-2.5 rounded-xl">
+                            <div class="text-[10px] text-slate-400 uppercase">Max Série</div>
+                            <div id="chrono-end-streak" class="math-font text-base font-extrabold text-indigo-400">0</div>
+                        </div>
+                    </div>
+                    <div id="chrono-history-list" class="max-h-48 overflow-y-auto space-y-1.5 pr-1"></div>
+                    <div class="flex gap-2">
+                        <button type="button" onclick="resetChronoLobby()" class="flex-1 py-2.5 rounded-xl bg-slate-800 font-bold text-xs">⚙️ Réglages</button>
+                        <button type="button" onclick="startChronoGame()" class="flex-1 py-2.5 rounded-xl bg-indigo-600 text-white font-bold text-xs">🔄 Rejouer</button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ================= TAB 6 : DUEL 2 JOUEURS ================= -->
+            <section id="view-duel" class="hidden space-y-3.5 animate-pop">
+                <div class="bg-gradient-to-r from-sky-950/90 via-slate-900 to-rose-950/90 border border-slate-700 rounded-2xl p-3.5 flex items-center justify-between gap-2 flex-wrap">
+                    <div class="flex items-center gap-2">
+                        <span class="text-lg">⚔️</span>
+                        <div>
+                            <h2 class="text-xs sm:text-sm font-extrabold">Duel Rapide — Théorème de Pythagore</h2>
+                            <p class="text-[11px] text-slate-300">Premier à <b>5 points</b> gagne ! (+1 pt si juste, −1 pt si erreur)</p>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-2 flex-wrap">
+                        <select id="duel-mode" onchange="nextDuelRound()" class="bg-slate-950 border border-slate-700 font-bold rounded-xl px-2.5 py-1.5 text-xs">
+                            <option value="mix">🔀 Mélange complet</option>
+                            <option value="sq">√ Carrés &amp; Racines</option>
+                            <option value="tri">📐 Triangles &amp; Égalité</option>
+                        </select>
+                        <button type="button" onclick="window.ExerciceurCore && window.ExerciceurCore.openPickerModal('duel')" class="bg-indigo-600 hover:bg-indigo-500 active:scale-95 text-xs font-bold text-white px-3 py-1.5 rounded-xl shadow">
+                            🎲 Tirer 2 duellistes
+                        </button>
+                        <button type="button" onclick="resetDuelGame()" class="bg-slate-800 hover:bg-slate-700 active:scale-95 text-xs font-bold px-3 py-1.5 rounded-xl border border-slate-700">
+                            🔄 À zéro
+                        </button>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-3">
+                    <div class="bg-sky-950/50 border-2 border-sky-500/50 rounded-2xl p-3 flex items-center justify-between">
+                        <div>
+                            <span id="duel-p1-name" class="text-xs font-extrabold uppercase tracking-wider text-sky-300 block">🔵 Joueur 1</span>
+                            <span id="duel-p1-status" class="text-xs text-slate-300">Prêt</span>
+                        </div>
+                        <span id="duel-p1-score" class="math-font text-2xl font-extrabold text-sky-300">0</span>
+                    </div>
+                    <div class="bg-rose-950/50 border-2 border-rose-500/50 rounded-2xl p-3 flex items-center justify-between">
+                        <div>
+                            <span id="duel-p2-name" class="text-xs font-extrabold uppercase tracking-wider text-rose-300 block">🔴 Joueur 2</span>
+                            <span id="duel-p2-status" class="text-xs text-slate-300">Prêt</span>
+                        </div>
+                        <span id="duel-p2-score" class="math-font text-2xl font-extrabold text-rose-300">0</span>
+                    </div>
+                </div>
+
+                <div class="bg-slate-900 border-2 border-indigo-500/50 rounded-2xl p-4 text-center space-y-1 shadow-xl">
+                    <div class="flex items-center justify-between text-xs font-bold text-indigo-300 uppercase tracking-wider px-1">
+                        <span id="duel-round-badge">Manche 1</span>
+                        <span id="duel-task-label">Trouve la bonne réponse !</span>
+                    </div>
+                    <div id="duel-question-box" class="math-font text-lg sm:text-2xl font-extrabold py-3 flex items-center justify-center gap-2"></div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-3">
+                    <div class="bg-sky-950/25 border border-sky-500/40 rounded-2xl p-3 space-y-2">
+                        <div id="duel-p1-camp" class="text-xs font-extrabold text-center text-sky-300 border-b border-sky-500/20 pb-1">🔵 Camp Bleu</div>
+                        <div id="duel-p1-choices" class="grid grid-cols-2 gap-2"></div>
+                    </div>
+                    <div class="bg-rose-950/25 border border-rose-500/40 rounded-2xl p-3 space-y-2">
+                        <div id="duel-p2-camp" class="text-xs font-extrabold text-center text-rose-300 border-b border-rose-500/20 pb-1">🔴 Camp Rouge</div>
+                        <div id="duel-p2-choices" class="grid grid-cols-2 gap-2"></div>
+                    </div>
+                </div>
+
+                <div id="duel-feedback" class="hidden rounded-xl p-3 text-xs font-bold text-center leading-relaxed"></div>
+            </section>
+        </main>
+
+        <!-- Pavé numérique flottant (déplaçable automatiquement via exerciceur_core.js) -->
+        <div id="keypad-drawer" class="hidden fixed inset-x-0 bottom-0 sm:bottom-4 sm:max-w-md sm:mx-auto bg-slate-900/95 backdrop-blur-lg border-t sm:border border-slate-700 sm:rounded-2xl p-3 z-30 shadow-2xl animate-pop">
+            <div class="flex items-center justify-between mb-2 px-1">
+                <span id="keypad-label" class="text-xs font-bold text-indigo-300">Entre ta valeur :</span>
+                <div class="flex items-center gap-2">
+                    <span id="keypad-preview" class="math-font text-base font-extrabold bg-slate-950 border border-indigo-500/50 text-amber-300 px-3 py-0.5 rounded-lg min-w-[64px] text-center">_</span>
+                    <button type="button" onclick="closeKeypad()" class="text-slate-400 hover:text-white text-xs px-2 py-1 rounded-lg bg-slate-800">Fermer ✕</button>
+                </div>
+            </div>
+            <div class="grid grid-cols-4 gap-1.5 math-font">
+                <button type="button" onclick="keypadPress('7')" class="h-11 rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-95 text-white font-bold text-base">7</button>
+                <button type="button" onclick="keypadPress('8')" class="h-11 rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-95 text-white font-bold text-base">8</button>
+                <button type="button" onclick="keypadPress('9')" class="h-11 rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-95 text-white font-bold text-base">9</button>
+                <button type="button" onclick="keypadPress('del')" class="h-11 rounded-xl bg-rose-500/20 border border-rose-500/30 active:scale-95 font-bold text-sm">⌫ Effacer</button>
+
+                <button type="button" onclick="keypadPress('4')" class="h-11 rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-95 text-white font-bold text-base">4</button>
+                <button type="button" onclick="keypadPress('5')" class="h-11 rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-95 text-white font-bold text-base">5</button>
+                <button type="button" onclick="keypadPress('6')" class="h-11 rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-95 text-white font-bold text-base">6</button>
+                <button type="button" onclick="keypadPress('.')" class="h-11 rounded-xl bg-amber-500/20 border border-amber-500/40 active:scale-95 font-extrabold text-base">, Virgule</button>
+
+                <button type="button" onclick="keypadPress('1')" class="h-11 rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-95 text-white font-bold text-base">1</button>
+                <button type="button" onclick="keypadPress('2')" class="h-11 rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-95 text-white font-bold text-base">2</button>
+                <button type="button" onclick="keypadPress('3')" class="h-11 rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-95 text-white font-bold text-base">3</button>
+                <button type="button" onclick="keypadSubmit()" class="row-span-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 active:scale-95 text-white font-extrabold text-sm flex flex-col items-center justify-center shadow-lg">
+                    <span>✓</span><span>Valider</span>
+                </button>
+
+                <button type="button" onclick="keypadPress('0')" class="col-span-3 h-11 rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-95 text-white font-bold text-base">0</button>
+            </div>
+        </div>
+
+        <!-- Modale Mémo -->
+        <div id="memo-modal" class="hidden fixed inset-0 bg-slate-950/85 backdrop-blur-sm z-40 flex items-center justify-center p-4 animate-pop">
+            <div class="bg-slate-900 border border-slate-700 rounded-2xl p-5 w-full max-w-2xl space-y-3.5 shadow-2xl max-h-[90vh] overflow-y-auto">
+                <div class="flex items-center justify-between border-b border-slate-800 pb-2.5">
+                    <h3 class="font-bold text-base text-indigo-300">📌 MÉMO — Théorème de Pythagore (4e)</h3>
+                    <button type="button" onclick="toggleMemo()" class="bg-slate-800 px-2.5 py-1 rounded-lg text-xs font-bold">✕ Fermer</button>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs leading-relaxed">
+                    <div class="bg-slate-950 border border-slate-800 rounded-xl p-3 space-y-1">
+                        <p class="font-bold text-sky-300">1. Calculer l'hypoténuse (côté le plus grand)</p>
+                        <p>Si ABC est rectangle en A, alors :</p>
+                        <p class="math-font font-bold">BC² = AB² + AC²</p>
+                        <p>On <b>additionne</b> les carrés puis on applique la <b>racine carrée (<math class="math-native math-sqrt" display="inline"><msqrt><mo>□</mo></msqrt></math>)</b>.</p>
+                    </div>
+                    <div class="bg-slate-950 border border-slate-800 rounded-xl p-3 space-y-1">
+                        <p class="font-bold text-emerald-300">2. Calculer un côté de l'angle droit</p>
+                        <p>On <b>soustrait</b> au carré de l'hypoténuse :</p>
+                        <p class="math-font font-bold">AB² = BC² − AC²</p>
+                        <p>Puis on fait <b>√</b> pour trouver AB.</p>
+                    </div>
+                    <div class="bg-slate-950 border border-slate-800 rounded-xl p-3 space-y-1 sm:col-span-2">
+                        <p class="font-bold text-purple-300">3. Prouver qu'un triangle est rectangle (ou non)</p>
+                        <p>• On calcule <b>séparément</b> : (plus grand côté)² et (côté 1)² + (côté 2)².</p>
+                        <p>• S'ils sont <b>égaux</b> ➔ le triangle est rectangle (<b>réciproque</b> de Pythagore).</p>
+                        <p>• S'ils sont <b>différents</b> ➔ le triangle n'est pas rectangle (<b>contraposée</b>).</p>
+                    </div>
+                </div>
+                <button type="button" onclick="toggleMemo()" class="w-full py-2.5 bg-indigo-600 text-white font-bold text-xs rounded-xl">J'ai compris, retour à l'exercice</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modale Générateur de Fiche Papier -->
+    <div id="worksheet-modal" class="hidden fixed inset-0 bg-slate-950/90 backdrop-blur-md z-50 overflow-y-auto p-3 sm:p-6">
+        <div class="max-w-4xl mx-auto space-y-4">
+            <div id="worksheet-modal-toolbar" class="bg-slate-900 border border-slate-700 rounded-2xl p-3.5 flex flex-wrap items-center justify-between gap-3 sticky top-2 z-10 shadow-2xl">
+                <div class="flex items-center gap-2">
+                    <span class="text-xl">🖨️</span>
+                    <div>
+                        <h2 class="text-sm font-bold">Fiche d'exercices — Théorème de Pythagore (4e)</h2>
+                        <p class="text-[11px] text-slate-400">Prête à imprimer, modifier ou copier dans Docs/Word</p>
+                    </div>
+                </div>
+                <div class="flex flex-wrap items-center gap-2">
+                    <button type="button" onclick="generatePaperWorksheet()" class="bg-indigo-600 text-white text-xs font-bold px-3 py-2 rounded-xl shadow">🎲 Nouveaux nombres</button>
+                    <label class="flex items-center gap-1.5 bg-slate-800 border border-slate-700 px-3 py-2 rounded-xl text-xs font-semibold cursor-pointer">
+                        <input type="checkbox" id="toggle-corrige-check" onchange="renderPaperWorksheet()">
+                        <span>Inclure le corrigé</span>
+                    </label>
+                    <button type="button" onclick="toggleWorksheetEditMode()" id="btn-edit-doc" class="bg-amber-500/20 border border-amber-500/40 text-amber-300 text-xs font-bold px-3 py-2 rounded-xl">
+                        <span id="edit-doc-icon">✏️</span> <span id="edit-doc-label">Modifier le texte</span>
+                    </button>
+                    <button type="button" onclick="copyWorksheetForDocs()" id="btn-copy-doc" class="bg-indigo-600/20 border border-indigo-500/40 text-indigo-300 text-xs font-bold px-3 py-2 rounded-xl">
+                        📋 <span id="copy-doc-label">Copier Docs/Word</span>
+                    </button>
+                    <button type="button" onclick="window.print()" class="bg-emerald-600 text-white text-xs font-bold px-3.5 py-2 rounded-xl shadow">🖨️ Imprimer / PDF</button>
+                    <button type="button" onclick="closeWorksheetModal()" class="bg-slate-800 text-xs font-bold px-3 py-2 rounded-xl">✕ Fermer</button>
+                </div>
+            </div>
+            <div id="worksheet-paper" class="bg-white text-slate-900 rounded-2xl shadow-2xl p-6 sm:p-10 max-w-[210mm] mx-auto text-sm leading-relaxed"></div>
+        </div>
+    </div>
+
+    <script>
+        let xp = 0, activeKeypadTarget = null, currentKeypadBuffer = '', projectorEnabled = false;
+        let pythBarsOn = true;
+        const sqrt = (v) => {
+            if (window.ExerciceurCore && window.ExerciceurCore.math) return window.ExerciceurCore.math.sqrt(v);
+            const s = String(v).trim();
+            let inner;
+            if (/^\d+(?:[.,\s\u00a0]\d+)*$/.test(s)) inner = `<mn>${s}</mn>`;
+            else if (s === 'n²') inner = `<msup><mi>n</mi><mn>2</mn></msup>`;
+            else inner = `<mtext>${s}</mtext>`;
+            return `<math class="math-native math-sqrt" display="inline"><msqrt>${inner}</msqrt></math>`;
+        };
+        function togglePythBars() {
+            pythBarsOn = !pythBarsOn;
+            const lbl = pythBarsOn ? '🧩 Barres : ON' : '🧩 Barres : OFF';
+            const b0 = document.getElementById('btn-drill-bars');
+            const b1 = document.getElementById('btn-hyp-bars');
+            const b2 = document.getElementById('btn-cote-bars');
+            if (b0) b0.textContent = lbl;
+            if (b1) b1.textContent = lbl;
+            if (b2) b2.textContent = lbl;
+            if (drillState) renderDrill();
+            if (hypState) renderHyp();
+            if (coteState) renderCote();
+        }
+        function renderPythBarModel({ topLabel, topClass, leftLabel, leftClass, rightLabel, rightClass, ratio, note }) {
+            if (!pythBarsOn) return '';
+            const pctL = Math.max(25, Math.min(75, Math.round(ratio * 100)));
+            const pctR = 100 - pctL;
+            return `
+                <div class="pyth-bar-box">
+                    <div class="pyth-bar-title">📊 Modèle en barres Pythagore (aires des carrés)</div>
+                    <div class="pyth-bar-row">
+                        <div class="pyth-bar-cell ${topClass}">${topLabel}</div>
+                    </div>
+                    <div class="pyth-bar-row">
+                        <div class="pyth-bar-cell ${leftClass}" style="flex:${pctL};">${leftLabel}</div>
+                        <div class="pyth-bar-cell ${rightClass}" style="flex:${pctR};">${rightLabel}</div>
+                    </div>
+                    <div class="text-xs text-slate-400 text-left">${note}</div>
+                </div>`;
+        }
+        const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
+        const fmtFr = (n) => String(Math.round(n * 100) / 100).replace('.', ',');
+
+        const TRIPLETS = [
+            [3, 4, 5], [6, 8, 10], [5, 12, 13], [8, 15, 17],
+            [9, 12, 15], [12, 16, 20], [7, 24, 25], [15, 20, 25]
+        ];
+        const VERTEX_SETS = [
+            ['A', 'B', 'C'], ['D', 'E', 'F'], ['M', 'N', 'P'], ['R', 'S', 'T'], ['I', 'J', 'K']
+        ];
+
+        function addXP(pts) {
+            xp += pts;
+            const el = document.getElementById('xp-counter');
+            el.textContent = xp;
+            el.parentElement.classList.add('scale-110');
+            setTimeout(() => el.parentElement.classList.remove('scale-110'), 200);
+            if (window.ExerciceurCore) window.ExerciceurCore.saveStats('ex_pythagore', { xp });
+        }
+        function toggleProjectorMode() {
+            projectorEnabled = !projectorEnabled;
+            document.body.classList.toggle('projector-mode', projectorEnabled);
+            document.getElementById('projector-btn-label').textContent = projectorEnabled ? 'Projection : ON' : 'Projection';
+        }
+        function toggleMemo() { document.getElementById('memo-modal').classList.toggle('hidden'); }
+        function showFeedback(id, html, type) {
+            const box = document.getElementById(id);
+            box.classList.remove('hidden', 'bg-emerald-950/70', 'border-emerald-500/50', 'text-emerald-200', 'bg-rose-950/70', 'border-rose-500/50', 'text-rose-200');
+            if (type === 'success') box.classList.add('bg-emerald-950/70', 'border', 'border-emerald-500/50', 'text-emerald-200');
+            else {
+                box.classList.add('bg-rose-950/70', 'border', 'border-rose-500/50', 'text-rose-200', 'animate-shake');
+                setTimeout(() => box.classList.remove('animate-shake'), 350);
+            }
+            box.innerHTML = html;
+        }
+        function hideFeedback(id) { document.getElementById(id).classList.add('hidden'); }
+        function buildErrorHtml(explanation, course, method) {
+            return `
+                <div class="ph-err-explain">${explanation}</div>
+                <div class="ph-err-reminder">
+                    <div class="ph-err-reminder-title">📌 Rappel de cours &amp; Méthode</div>
+                    <div><b>Cours :</b> ${course}</div>
+                    <div><b>Méthode :</b> ${method}</div>
+                </div>`;
+        }
+
+        function switchTab(tabId) {
+            closeKeypad();
+            if (tabId !== 'chrono' && chronoTimerInterval) stopChronoTimer();
+            const tabs = ['drill', 'hyp', 'cote', 'recip', 'racines', 'comp', 'erreur', 'chrono', 'duel'];
+            tabs.forEach(t => {
+                document.getElementById(`view-${t}`).classList.add('hidden');
+                document.getElementById(`tab-${t}`).className = 'tab-btn flex-1 min-w-[78px] py-2 px-2 rounded-xl text-xs font-bold transition flex flex-col items-center gap-0.5 bg-slate-800/70 text-slate-400 hover:text-slate-200';
+            });
+            document.getElementById(`view-${tabId}`).classList.remove('hidden');
+            document.getElementById(`tab-${tabId}`).className = 'tab-btn flex-1 min-w-[78px] py-2 px-2 rounded-xl text-xs font-bold transition flex flex-col items-center gap-0.5 bg-indigo-600 text-white shadow-md';
+        }
+
+        function drawRightTriangleSVG(v0, v1, v2, lblLeg1, lblLeg2, lblHyp, unknownSide) {
+            const cLeg1 = unknownSide === 'leg1' ? '#d97706' : '#0284c7';
+            const cLeg2 = unknownSide === 'leg2' ? '#d97706' : '#16a34a';
+            const cHyp  = unknownSide === 'hyp'  ? '#d97706' : '#7c3aed';
+            return `
+                <svg viewBox="0 0 320 212" style="width:100%; max-width:320px; height:auto;">
+                    <!-- Triangle fill -->
+                    <polygon points="88,166 88,34 268,166" fill="#eef2ff" stroke="none" />
+                    <!-- Angle droit en v0 (88,166) -->
+                    <polyline points="88,148 106,148 106,166" fill="none" stroke="#dc2626" stroke-width="2.5" />
+                    <!-- Côté vertical v0-v1 -->
+                    <line x1="88" y1="166" x2="88" y2="34" stroke="${cLeg1}" stroke-width="3.6" stroke-linecap="round" />
+                    <!-- Côté horizontal v0-v2 -->
+                    <line x1="88" y1="166" x2="268" y2="166" stroke="${cLeg2}" stroke-width="3.6" stroke-linecap="round" />
+                    <!-- Hypoténuse v1-v2 -->
+                    <line x1="88" y1="34" x2="268" y2="166" stroke="${cHyp}" stroke-width="3.6" stroke-linecap="round" />
+                    <!-- Sommets -->
+                    <text x="74" y="180" text-anchor="end" font-size="15" font-weight="900" fill="#0f172a">${v0}</text>
+                    <text x="78" y="26" text-anchor="end" font-size="15" font-weight="900" fill="#0f172a">${v1}</text>
+                    <text x="278" y="180" text-anchor="start" font-size="15" font-weight="900" fill="#0f172a">${v2}</text>
+                    <!-- Longueurs (positionnées à l'extérieur sans aucun chevauchement) -->
+                    <text x="76" y="105" text-anchor="end" font-size="13.5" font-weight="800" fill="${cLeg1}" paint-order="stroke" stroke="#f8fafc" stroke-width="4">${lblLeg1}</text>
+                    <text x="178" y="191" text-anchor="middle" font-size="13.5" font-weight="800" fill="${cLeg2}">${lblLeg2}</text>
+                    <text x="192" y="88" text-anchor="start" font-size="14" font-weight="900" fill="${cHyp}" paint-order="stroke" stroke="#f8fafc" stroke-width="4">${lblHyp}</text>
+                </svg>
+                <div class="text-xs text-slate-400 font-semibold">Triangle ${v0}${v1}${v2} rectangle en <b>${v0}</b> (hypoténuse : <b>[${v1}${v2}]</b>)</div>
+            `;
+        }
+
+        /* ==================== TAB 0 : DRILL GUIDÉ ÉTAPE PAR ÉTAPE ==================== */
+        let drillKind = 'mix'; // 'mix' | 'hyp' | 'cote' | 'recip'
+        let drillDiff = 1;     // 1 = exact, 2 = arrondi 0.1
+        let drillStreak = 0;
+        let drillState = null;
+
+        function setDrillKind(k) {
+            drillKind = k;
+            ['mix', 'hyp', 'cote', 'recip'].forEach(id => {
+                const el = document.getElementById(`drill-k-${id}`);
+                if (!el) return;
+                el.className = id === k
+                    ? 'px-3 py-1.5 rounded-lg text-xs font-bold bg-indigo-500/25 text-indigo-200 border border-indigo-400/50'
+                    : 'px-3 py-1.5 rounded-lg text-xs font-bold text-slate-400 hover:bg-slate-800';
+            });
+            const showDiff = k !== 'recip';
+            const d1 = document.getElementById('drill-d-1');
+            const d2 = document.getElementById('drill-d-2');
+            if (d1) d1.style.display = showDiff ? '' : 'none';
+            if (d2) d2.style.display = showDiff ? '' : 'none';
+            generateDrill();
+        }
+
+        function setDrillDiff(d) {
+            drillDiff = d;
+            [1, 2].forEach(i => {
+                const el = document.getElementById(`drill-d-${i}`);
+                if (!el) return;
+                el.className = i === d
+                    ? 'px-2.5 py-1.5 rounded-lg text-xs font-bold bg-sky-500/20 text-sky-300 border border-sky-500/40'
+                    : 'px-2.5 py-1.5 rounded-lg text-xs font-bold text-slate-400 hover:bg-slate-800';
+            });
+            generateDrill();
+        }
+
+        function updateDrillStreak(ok) {
+            drillStreak = ok ? drillStreak + 1 : 0;
+            const el = document.getElementById('drill-streak-pill');
+            if (el) el.textContent = `🔥 Série : ${drillStreak}`;
+        }
+
+        function drawInteractiveDrillSVG(st) {
+            const { v0, v1, v2, leg1Name, leg2Name, hypName, unknownRole, step } = st;
+            const lblLeg1 = unknownRole === 'leg1' ? `${leg1Name} = ?` : `${st.a} cm`;
+            const lblLeg2 = unknownRole === 'leg2' ? `${leg2Name} = ?` : `${st.b} cm`;
+            const lblHyp  = unknownRole === 'hyp'  ? `${hypName} = ?`  : `${st.c} cm`;
+
+            const cLeg1 = step === 1 ? '#64748b' : (unknownRole === 'leg1' ? '#d97706' : '#0284c7');
+            const cLeg2 = step === 1 ? '#64748b' : (unknownRole === 'leg2' ? '#d97706' : '#16a34a');
+            const cHyp  = step === 1 ? '#64748b' : (step >= 2 ? '#7c3aed' : '#64748b');
+            const hypHighlight = step >= 2 ? 'stroke-width="4.6"' : 'stroke-width="3.6"';
+
+            const clickAttr = (sideKey) => step === 1 ? `class="drill-svg-hit" onclick="drillPickHyp('${sideKey}')"` : '';
+
+            return `
+                <svg viewBox="0 0 320 212" style="width:100%; max-width:330px; height:auto;">
+                    <polygon points="88,166 88,34 268,166" fill="#eef2ff" stroke="none" />
+                    <polyline points="88,148 106,148 106,166" fill="none" stroke="#dc2626" stroke-width="2.5" />
+                    <!-- Côté vertical v0-v1 -->
+                    <line x1="88" y1="166" x2="88" y2="34" stroke="${cLeg1}" stroke-width="3.6" stroke-linecap="round" />
+                    ${step === 1 ? `<line x1="88" y1="166" x2="88" y2="34" stroke="#6366f1" stroke-width="16" opacity="0.01" ${clickAttr('leg1')} />` : ''}
+                    <!-- Côté horizontal v0-v2 -->
+                    <line x1="88" y1="166" x2="268" y2="166" stroke="${cLeg2}" stroke-width="3.6" stroke-linecap="round" />
+                    ${step === 1 ? `<line x1="88" y1="166" x2="268" y2="166" stroke="#6366f1" stroke-width="16" opacity="0.01" ${clickAttr('leg2')} />` : ''}
+                    <!-- Hypoténuse v1-v2 -->
+                    <line x1="88" y1="34" x2="268" y2="166" stroke="${cHyp}" ${hypHighlight} stroke-linecap="round" />
+                    ${step === 1 ? `<line x1="88" y1="34" x2="268" y2="166" stroke="#6366f1" stroke-width="18" opacity="0.01" ${clickAttr('hyp')} />` : ''}
+                    <!-- Sommets -->
+                    <text x="74" y="180" text-anchor="end" font-size="15" font-weight="900" fill="#0f172a">${v0}</text>
+                    <text x="78" y="26" text-anchor="end" font-size="15" font-weight="900" fill="#0f172a">${v1}</text>
+                    <text x="278" y="180" text-anchor="start" font-size="15" font-weight="900" fill="#0f172a">${v2}</text>
+                    <!-- Longueurs -->
+                    <text x="76" y="105" text-anchor="end" font-size="13.5" font-weight="800" fill="${unknownRole === 'leg1' ? '#d97706' : '#0284c7'}" paint-order="stroke" stroke="#f8fafc" stroke-width="4" style="${step === 1 ? 'cursor:pointer;' : ''}" ${step === 1 ? `onclick="drillPickHyp('leg1')"` : ''}>${lblLeg1}</text>
+                    <text x="178" y="191" text-anchor="middle" font-size="13.5" font-weight="800" fill="${unknownRole === 'leg2' ? '#d97706' : '#16a34a'}" style="${step === 1 ? 'cursor:pointer;' : ''}" ${step === 1 ? `onclick="drillPickHyp('leg2')"` : ''}>${lblLeg2}</text>
+                    <text x="192" y="88" text-anchor="start" font-size="14" font-weight="900" fill="${unknownRole === 'hyp' ? '#d97706' : '#7c3aed'}" paint-order="stroke" stroke="#f8fafc" stroke-width="4" style="${step === 1 ? 'cursor:pointer;' : ''}" ${step === 1 ? `onclick="drillPickHyp('hyp')"` : ''}>${lblHyp}</text>
+                </svg>
+                <div class="text-xs text-slate-400 font-semibold mt-1">
+                    Triangle <b>${v0}${v1}${v2}</b> rectangle en <b class="text-rose-400">${v0}</b>
+                    ${step === 1 ? ' — 👆 Clique sur l’hypoténuse !' : ` — Hypoténuse : <b class="text-violet-400">[${hypName}]</b>`}
+                </div>
+            `;
+        }
+
+        function generateDrill() {
+            closeKeypad();
+            hideFeedback('drill-feedback');
+            const [v0, v1, v2] = pick(VERTEX_SETS);
+            const leg1Name = `${v0}${v1}`, leg2Name = `${v0}${v2}`, hypName = `${v1}${v2}`;
+
+            if (drillKind === 'recip') {
+                const isRect = Math.random() < 0.52;
+                let a, b, c;
+                if (isRect) {
+                    [a, b, c] = pick(TRIPLETS.slice(0, 6));
+                } else {
+                    const nonRect = [[4, 5, 7], [5, 6, 8], [6, 7, 9], [5, 8, 10], [6, 9, 11], [7, 8, 11], [4, 6, 8]];
+                    [a, b, c] = pick(nonRect);
+                }
+                const shuffledSides = [
+                    { name: leg1Name, len: a, isMax: false },
+                    { name: leg2Name, len: b, isMax: false },
+                    { name: hypName,  len: c, isMax: true }
+                ].sort(() => Math.random() - 0.5);
+
+                drillState = {
+                    mode: 'recip',
+                    tri: `${v0}${v1}${v2}`, v0, v1, v2,
+                    leg1Name, leg2Name, hypName,
+                    a, b, c, sides: shuffledSides, isRect,
+                    maxSq: c * c, sumSq: a * a + b * b,
+                    step: 1, // 1: plus grand côté, 2: 2 colonnes (s1 & s2), 3: comparaison = / ≠ + conclusion
+                    col1Done: false, col2Done: false,
+                    cmpPicked: null, finished: false
+                };
+                renderDrill();
+                return;
+            }
+
+            // Mode direct (hyp ou cote)
+            const targetType = drillKind === 'mix' ? (Math.random() < 0.5 ? 'hyp' : 'cote') : drillKind;
+            const isExact = drillDiff === 1;
+            let a, b, c, unknownRole, targetName, targetSq, ans;
+
+            if (targetType === 'hyp') {
+                unknownRole = 'hyp';
+                targetName = hypName;
+                if (isExact) {
+                    [a, b, c] = pick(TRIPLETS.slice(0, 6));
+                    targetSq = c * c;
+                    ans = c;
+                } else {
+                    [a, b] = pick([[4, 5], [5, 7], [6, 9], [3, 7], [7, 8], [5, 9], [8, 10]]);
+                    targetSq = a * a + b * b;
+                    c = Math.round(Math.sqrt(targetSq) * 10) / 10;
+                    ans = c;
+                }
+            } else {
+                unknownRole = Math.random() < 0.5 ? 'leg1' : 'leg2';
+                targetName = unknownRole === 'leg1' ? leg1Name : leg2Name;
+                if (isExact) {
+                    const [t1, t2, t3] = pick(TRIPLETS.slice(0, 6));
+                    a = t1; b = t2; c = t3;
+                    targetSq = unknownRole === 'leg1' ? a * a : b * b;
+                    ans = unknownRole === 'leg1' ? a : b;
+                } else {
+                    const [known, hypVal] = pick([[4, 7], [5, 9], [6, 11], [7, 10], [8, 13], [5, 8], [6, 10]]);
+                    c = hypVal;
+                    targetSq = c * c - known * known;
+                    const miss = Math.round(Math.sqrt(targetSq) * 10) / 10;
+                    if (unknownRole === 'leg1') { a = miss; b = known; }
+                    else { a = known; b = miss; }
+                    ans = miss;
+                }
+            }
+
+            drillState = {
+                mode: 'direct',
+                targetType, unknownRole, isExact,
+                tri: `${v0}${v1}${v2}`, v0, v1, v2,
+                leg1Name, leg2Name, hypName, targetName,
+                a, b, c, targetSq, ans,
+                step: 1, // 1: hyp, 2: égalité à trous, 3: + ou -, 4: carré manquant, 5: racine carrée, 6: terminé
+                slots: [null, null, null], // [hypSlot, legASlot, legBSlot]
+                activeSlot: 0,
+                sideButtons: [leg1Name, leg2Name, hypName].sort(() => Math.random() - 0.5),
+                chosenOp: null
+            };
+            renderDrill();
+        }
+
+        function drillPickHyp(sideKey) {
+            const st = drillState;
+            if (!st || st.mode !== 'direct' || st.step !== 1) return;
+            if (sideKey === 'hyp') {
+                st.step = 2;
+                addXP(5);
+                renderDrill();
+                showFeedback('drill-feedback', `✅ <b>Bravo !</b> L'hypoténuse est bien <b>[${st.hypName}]</b> (le côté en face de l'angle droit en ${st.v0}). Complète maintenant l'égalité à trous !`, 'success');
+            } else {
+                const clickedName = sideKey === 'leg1' ? st.leg1Name : st.leg2Name;
+                updateDrillStreak(false);
+                showFeedback('drill-feedback', buildErrorHtml(
+                    `❌ <b>[${clickedName}]</b> n'est pas l'hypoténuse : ce côté touche l'angle droit en <b>${st.v0}</b> !`,
+                    `L'hypoténuse est le plus grand côté, toujours situé <b>en face de l'angle droit</b>.`,
+                    `Astuce : cherche le côté qui <b>ne contient pas la lettre ${st.v0}</b>.`
+                ), 'error');
+            }
+        }
+
+        function drillSelectSlot(idx) {
+            const st = drillState;
+            if (!st || st.step !== 2) return;
+            st.activeSlot = idx;
+            renderDrill();
+        }
+
+        function drillFillSlot(sideName) {
+            const st = drillState;
+            if (!st || st.step !== 2) return;
+            // Si déjà présent dans un autre trou, on le retire
+            st.slots = st.slots.map(v => v === sideName ? null : v);
+            st.slots[st.activeSlot] = sideName;
+            const nextEmpty = st.slots.findIndex(v => v === null);
+            if (nextEmpty !== -1) st.activeSlot = nextEmpty;
+            renderDrill();
+        }
+
+        function drillClearSlots() {
+            const st = drillState;
+            if (!st || st.step !== 2) return;
+            st.slots = [null, null, null];
+            st.activeSlot = 0;
+            renderDrill();
+        }
+
+        function drillCheckEquality() {
+            const st = drillState;
+            if (!st || st.step !== 2) return;
+            const [s0, s1, s2] = st.slots;
+            if (!s0 || !s1 || !s2) {
+                showFeedback('drill-feedback', `⚠️ Remplis les <b>3 cases</b> avant de valider l'égalité.`, 'error');
+                return;
+            }
+            const legsOk = (s1 === st.leg1Name && s2 === st.leg2Name) || (s1 === st.leg2Name && s2 === st.leg1Name);
+            if (s0 === st.hypName && legsOk) {
+                st.step = 3;
+                addXP(5);
+                renderDrill();
+                showFeedback('drill-feedback', `✅ <b>Parfait !</b> <b>${st.hypName}² = ${s1}² + ${s2}²</b>. Regarde maintenant le modèle en barres : faut-il additionner ou soustraire ?`, 'success');
+            } else if (s0 !== st.hypName) {
+                updateDrillStreak(false);
+                showFeedback('drill-feedback', buildErrorHtml(
+                    `❌ Attention à la case seule à gauche du <b>=</b> : tu as mis <b>${s0}²</b> !`,
+                    `Dans l'égalité de Pythagore, c'est toujours l'<b>hypoténuse au carré</b> qui est seule d'un côté du signe =.`,
+                    `Place <b>${st.hypName}</b> dans la première case, et les deux côtés de l'angle droit (${st.leg1Name} et ${st.leg2Name}) après le =.`
+                ), 'error');
+            } else {
+                updateDrillStreak(false);
+                showFeedback('drill-feedback', `❌ Vérifie les deux côtés après le signe = : tu dois utiliser <b>${st.leg1Name}</b> et <b>${st.leg2Name}</b>.`, 'error');
+            }
+        }
+
+        function drillPickOp(op) {
+            const st = drillState;
+            if (!st || st.mode !== 'direct' || st.step !== 3) return;
+            const expectedOp = st.targetType === 'hyp' ? '+' : '-';
+            if (op === expectedOp) {
+                st.chosenOp = op;
+                st.step = 4;
+                addXP(5);
+                renderDrill();
+                openKeypadFor('drill-s4');
+                showFeedback('drill-feedback', op === '+'
+                    ? `✅ <b>Exact !</b> On cherche l'hypoténuse (en haut du modèle en barres) ➔ on <b>additionne</b> les carrés ! Calcule <b>${st.targetName}²</b>.`
+                    : `✅ <b>Exact !</b> On cherche un côté de l'angle droit (en bas du modèle en barres) ➔ on <b>soustrait</b> : Hypoténuse² − Autre côté² ! Calcule <b>${st.targetName}²</b>.`, 'success');
+            } else {
+                updateDrillStreak(false);
+                showFeedback('drill-feedback', buildErrorHtml(
+                    op === '+'
+                        ? `⚠️ <b>Piège !</b> On connaît déjà l'hypoténuse (${st.c} cm) et on cherche un côté <b>plus petit</b> (${st.targetName}).`
+                        : `⚠️ <b>Piège !</b> On cherche l'<b>hypoténuse</b> (${st.targetName}), qui est le <b>plus grand côté</b> du triangle.`,
+                    `Sur le modèle en barres : case <b>en haut</b> inconnue ➔ <b>Addition (+)</b> ; case <b>en bas</b> inconnue ➔ <b>Soustraction (−)</b>.`,
+                    `Observe où se trouve le <b>?</b> dans le modèle en barres à gauche.`
+                ), 'error');
+            }
+        }
+
+        /* ----- Drill Réciproque (2 colonnes guidées) ----- */
+        function drillRecipPickMax(sideName) {
+            const st = drillState;
+            if (!st || st.mode !== 'recip' || st.step !== 1) return;
+            if (sideName === st.hypName) {
+                st.step = 2;
+                addXP(5);
+                renderDrill();
+                openKeypadFor('drill-rec-c1');
+                showFeedback('drill-feedback', `✅ <b>Exact !</b> Le plus grand côté est bien <b>[${st.hypName}]</b> (${st.c} cm). Calcule maintenant les deux colonnes séparément !`, 'success');
+            } else {
+                updateDrillStreak(false);
+                showFeedback('drill-feedback', buildErrorHtml(
+                    `❌ <b>[${sideName}]</b> n'est pas le plus grand côté !`,
+                    `Avant d'appliquer la réciproque ou la contraposée, on repère toujours le côté qui a la <b>plus grande longueur</b>.`,
+                    `Compare les 3 longueurs données : ${st.sides.map(s => `${s.name} = ${s.len} cm`).join(' ; ')}.`
+                ), 'error');
+            }
+        }
+
+        function drillRecipPickCmp(isEq) {
+            const st = drillState;
+            if (!st || st.mode !== 'recip' || st.step !== 3) return;
+            if (isEq === st.isRect) {
+                st.cmpPicked = isEq ? '=' : '≠';
+                addXP(5);
+                renderDrill();
+                showFeedback('drill-feedback', isEq
+                    ? `✅ Oui, <b>${st.maxSq} = ${st.sumSq}</b> ! Choisis maintenant la bonne conclusion.`
+                    : `✅ Oui, <b>${st.maxSq} ≠ ${st.sumSq}</b> ! Choisis maintenant la bonne conclusion.`, 'success');
+            } else {
+                updateDrillStreak(false);
+                showFeedback('drill-feedback', `❌ Regarde bien les deux colonnes : <b>${st.maxSq}</b> et <b>${st.sumSq}</b> sont-ils égaux ou différents ?`, 'error');
+            }
+        }
+
+        function drillRecipConclude(choiceYes) {
+            const st = drillState;
+            if (!st || st.mode !== 'recip' || st.step !== 3 || !st.cmpPicked) return;
+            if (choiceYes === st.isRect) {
+                st.finished = true;
+                st.step = 4;
+                addXP(15);
+                updateDrillStreak(true);
+                renderDrill();
+                showFeedback('drill-feedback', `🏆 <b>Parfait !</b> Réciproque / Contraposée maîtrisée (+25 XP au total). Lis bien la rédaction complète ci-dessous !`, 'success');
+            } else {
+                updateDrillStreak(false);
+                showFeedback('drill-feedback', buildErrorHtml(
+                    `❌ Attention à la conclusion !`,
+                    `Égalité vérifiée (=) ➔ triangle <b>rectangle</b> (réciproque). Égalité fausse (≠) ➔ triangle <b>non rectangle</b> (contraposée).`,
+                    `Tu as trouvé <b>${st.maxSq} ${st.cmpPicked} ${st.sumSq}</b>.`
+                ), 'error');
+            }
+        }
+
+        function renderDrill() {
+            const st = drillState;
+            if (!st) return;
+            const figEl = document.getElementById('drill-figure');
+            const stepsEl = document.getElementById('drill-steps');
+            const banner = document.getElementById('drill-intro-banner');
+
+            if (st.mode === 'recip') {
+                banner.innerHTML = `
+                    <div class="text-xs font-extrabold text-purple-300 uppercase tracking-wider">⚖️ Drill guidé — Réciproque &amp; Contraposée (méthode en 2 colonnes séparées)</div>
+                    <p class="text-xs sm:text-sm text-slate-200">On n'écrit <b>jamais</b> l'égalité avant de savoir si le triangle est rectangle : repère d'abord le plus grand côté, puis calcule chaque colonne séparément.</p>`;
+
+                figEl.innerHTML = `
+                    <div class="w-full space-y-3 text-center">
+                        <div class="text-xs font-extrabold text-purple-300 uppercase">Triangle ${st.tri} — Mesures données</div>
+                        <div class="flex flex-col gap-2">
+                            ${st.sides.map(s => `
+                                <div class="flex items-center justify-between px-4 py-2.5 rounded-xl border ${st.step >= 2 && s.isMax ? 'bg-purple-950/60 border-purple-400 text-purple-100' : 'bg-slate-950 border-slate-700 text-slate-100'} font-extrabold text-base">
+                                    <span>${s.name} = ${s.len} cm</span>
+                                    ${st.step >= 2 && s.isMax ? '<span class="text-xs px-2 py-0.5 rounded-full bg-purple-600 text-white">Plus grand côté</span>' : ''}
+                                </div>`).join('')}
+                        </div>
+                        <div class="text-xs text-slate-400">⚠️ Figure volontairement non tracée : on ne suppose jamais l'angle droit avant de l'avoir prouvé !</div>
+                    </div>`;
+
+                const s1Cls = st.step === 1 ? 'drill-step-active bg-slate-900' : 'drill-step-done';
+                const s2Cls = st.step < 2 ? 'drill-step-locked bg-slate-900/40' : (st.step === 2 ? 'drill-step-active bg-slate-900' : 'drill-step-done');
+                const s3Cls = st.step < 3 ? 'drill-step-locked bg-slate-900/40' : (st.step === 3 ? 'drill-step-active bg-slate-900' : 'drill-step-done');
+
+                stepsEl.innerHTML = `
+                    <!-- Étape 1 : Plus grand côté -->
+                    <div class="drill-step-card ${s1Cls} space-y-2">
+                        <div class="flex justify-between text-xs font-bold">
+                            <span>Étape 1 — Quel est le plus grand côté du triangle ${st.tri} ?</span>
+                            <span>${st.step > 1 ? '✅' : '⏳'}</span>
+                        </div>
+                        <div class="grid grid-cols-3 gap-2">
+                            ${st.sides.map(s => `
+                                <button type="button" ${st.step !== 1 ? 'disabled' : ''} onclick="drillRecipPickMax('${s.name}')" class="py-2.5 px-2 rounded-xl font-extrabold text-xs sm:text-sm border ${st.step > 1 && s.isMax ? 'bg-emerald-600/25 border-emerald-500 text-emerald-300' : 'bg-slate-950 hover:bg-indigo-600/25 border-slate-700 text-slate-100'}">[${s.name}] (${s.len})</button>
+                            `).join('')}
+                        </div>
+                    </div>
+
+                    <!-- Étape 2 : Calcul en 2 colonnes séparées -->
+                    <div class="drill-step-card ${s2Cls} space-y-2.5">
+                        <div class="flex justify-between text-xs font-bold">
+                            <span>Étape 2 — Calculs séparés (2 colonnes)</span>
+                            <span>${st.step > 2 ? '✅' : st.step === 2 ? '⏳' : '🔒'}</span>
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                            <div class="p-3 rounded-xl bg-slate-950 border ${st.col1Done ? 'border-emerald-500/60' : 'border-indigo-500/50'} space-y-1.5 text-center">
+                                <div class="text-[11px] font-extrabold uppercase text-purple-300">D'une part (plus grand côté²)</div>
+                                <div class="flex items-center justify-center gap-2 math-font text-base font-extrabold">
+                                    <span>${st.hypName}² = ${st.c}² =</span>
+                                    <button type="button" ${st.step !== 2 || st.col1Done ? 'disabled' : ''} onclick="openKeypadFor('drill-rec-c1')" class="min-w-[60px] h-9 px-2 rounded-lg font-extrabold ${st.col1Done ? 'bg-emerald-600/20 border border-emerald-500 text-emerald-300' : 'bg-indigo-600/20 border-2 border-indigo-500 text-amber-300'}">${st.col1Done ? st.maxSq : '?'}</button>
+                                </div>
+                            </div>
+                            <div class="p-3 rounded-xl bg-slate-950 border ${st.col2Done ? 'border-emerald-500/60' : 'border-indigo-500/50'} space-y-1.5 text-center">
+                                <div class="text-[11px] font-extrabold uppercase text-sky-300">D'autre part (somme des 2 autres²)</div>
+                                <div class="flex items-center justify-center gap-2 math-font text-base font-extrabold">
+                                    <span>${st.leg1Name}² + ${st.leg2Name}² = ${st.a}² + ${st.b}² =</span>
+                                    <button type="button" ${st.step !== 2 || st.col2Done ? 'disabled' : ''} onclick="openKeypadFor('drill-rec-c2')" class="min-w-[60px] h-9 px-2 rounded-lg font-extrabold ${st.col2Done ? 'bg-emerald-600/20 border border-emerald-500 text-emerald-300' : 'bg-indigo-600/20 border-2 border-indigo-500 text-amber-300'}">${st.col2Done ? st.sumSq : '?'}</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Étape 3 : Comparaison & Conclusion -->
+                    <div class="drill-step-card ${s3Cls} space-y-2.5">
+                        <div class="flex justify-between text-xs font-bold">
+                            <span>Étape 3 — Comparer puis conclure</span>
+                            <span>${st.finished ? '✅' : st.step === 3 ? '⏳' : '🔒'}</span>
+                        </div>
+                        <div class="flex items-center justify-center gap-3 bg-slate-950 p-2.5 rounded-xl border border-slate-800 math-font font-extrabold text-base">
+                            <span>${st.hypName}² (${st.col1Done ? st.maxSq : '…'})</span>
+                            <button type="button" ${st.step !== 3 || st.cmpPicked ? 'disabled' : ''} onclick="drillRecipPickCmp(true)" class="px-3.5 py-1 rounded-lg border font-black ${st.cmpPicked === '=' ? 'bg-emerald-600 text-white border-emerald-400' : 'bg-slate-800 hover:bg-indigo-600 border-slate-600 text-white'}">=</button>
+                            <button type="button" ${st.step !== 3 || st.cmpPicked ? 'disabled' : ''} onclick="drillRecipPickCmp(false)" class="px-3.5 py-1 rounded-lg border font-black ${st.cmpPicked === '≠' ? 'bg-rose-600 text-white border-rose-400' : 'bg-slate-800 hover:bg-indigo-600 border-slate-600 text-white'}">≠</button>
+                            <span>${st.leg1Name}² + ${st.leg2Name}² (${st.col2Done ? st.sumSq : '…'})</span>
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 ${!st.cmpPicked ? 'opacity-45 pointer-events-none' : ''}">
+                            <button type="button" ${st.finished ? 'disabled' : ''} onclick="drillRecipConclude(true)" class="py-2.5 px-3 rounded-xl bg-emerald-600/20 hover:bg-emerald-600/35 border border-emerald-500/50 text-emerald-300 font-extrabold text-xs sm:text-sm">✅ Rectangle en ${st.v0} (Réciproque)</button>
+                            <button type="button" ${st.finished ? 'disabled' : ''} onclick="drillRecipConclude(false)" class="py-2.5 px-3 rounded-xl bg-rose-950/50 hover:bg-rose-900/45 border border-rose-500/50 text-rose-300 font-extrabold text-xs sm:text-sm">❌ Non rectangle (Contraposée)</button>
+                        </div>
+                    </div>
+
+                    ${st.finished ? `
+                    <div class="drill-redac-card text-xs sm:text-sm space-y-1">
+                        <div class="font-extrabold text-emerald-300 uppercase text-xs">📝 Rédaction modèle (à recopier dans le cahier)</div>
+                        <div>Dans le triangle <b>${st.tri}</b>, le plus grand côté est <b>[${st.hypName}]</b>.</div>
+                        <div>• D'une part : <b>${st.hypName}² = ${st.c}² = ${st.maxSq}</b>.</div>
+                        <div>• D'autre part : <b>${st.leg1Name}² + ${st.leg2Name}² = ${st.a}² + ${st.b}² = ${st.a * st.a} + ${st.b * st.b} = ${st.sumSq}</b>.</div>
+                        <div>On constate que <b>${st.hypName}² ${st.isRect ? '=' : '≠'} ${st.leg1Name}² + ${st.leg2Name}²</b>.</div>
+                        <div>Donc, d'après la <b>${st.isRect ? 'réciproque' : 'contraposée'}</b> du théorème de Pythagore, le triangle ${st.tri} ${st.isRect ? `<b>est rectangle en ${st.v0}</b>` : `<b>n'est pas rectangle</b>`}.</div>
+                        <div class="pt-2"><button type="button" onclick="generateDrill()" class="bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold px-4 py-2 rounded-xl">⏭ Exercice suivant</button></div>
+                    </div>` : ''}
+                `;
+                return;
+            }
+
+            // Mode direct (5 micro-étapes verrouillées)
+            banner.innerHTML = `
+                <div class="text-xs font-extrabold text-indigo-300 uppercase tracking-wider">🧭 Drill guidé en 5 micro-étapes verrouillées (${st.isExact ? '⭐ Valeurs exactes' : '⭐⭐ Arrondi au dixième'})</div>
+                <p class="text-xs sm:text-sm text-slate-200">On ne te dit pas à l'avance s'il faut additionner ou soustraire : suis les 5 étapes dans l'ordre !</p>`;
+
+            // Modèle en barres visible dès l'étape 3
+            let barHtml = '';
+            if (st.step >= 3) {
+                const hypSqStr = st.unknownRole === 'hyp'
+                    ? (st.step >= 5 ? `${st.hypName}² = ${st.targetSq}` : `${st.hypName}² = ?`)
+                    : `${st.hypName}² = ${st.c}² = ${st.c * st.c}`;
+                const leg1SqStr = st.unknownRole === 'leg1'
+                    ? (st.step >= 5 ? `${st.leg1Name}² = ${st.targetSq}` : `${st.leg1Name}² = ?`)
+                    : `${st.leg1Name}² = ${st.a}² = ${st.a * st.a}`;
+                const leg2SqStr = st.unknownRole === 'leg2'
+                    ? (st.step >= 5 ? `${st.leg2Name}² = ${st.targetSq}` : `${st.leg2Name}² = ?`)
+                    : `${st.leg2Name}² = ${st.b}² = ${st.b * st.b}`;
+                const totalSq = st.unknownRole === 'hyp' ? st.targetSq : st.c * st.c;
+                const l1Num = st.unknownRole === 'leg1' ? st.targetSq : st.a * st.a;
+                barHtml = renderPythBarModel({
+                    topLabel: hypSqStr,
+                    topClass: st.unknownRole === 'hyp' ? (st.step >= 5 ? 'pyth-bar-top pyth-bar-solved' : 'pyth-bar-top pyth-bar-unk') : 'pyth-bar-top',
+                    leftLabel: leg1SqStr,
+                    leftClass: st.unknownRole === 'leg1' ? (st.step >= 5 ? 'pyth-bar-leg1 pyth-bar-solved' : 'pyth-bar-leg1 pyth-bar-unk') : 'pyth-bar-leg1',
+                    rightLabel: leg2SqStr,
+                    rightClass: st.unknownRole === 'leg2' ? (st.step >= 5 ? 'pyth-bar-leg2 pyth-bar-solved' : 'pyth-bar-leg2 pyth-bar-unk') : 'pyth-bar-leg2',
+                    ratio: totalSq > 0 ? l1Num / totalSq : 0.5,
+                    note: st.step === 3
+                        ? `Regarde où est le <b>?</b> : en haut ➔ <b>+</b> ; en bas ➔ <b>−</b> !`
+                        : (st.targetType === 'hyp' ? `Case du haut = somme des deux cases du bas.` : `Case du bas = case du haut − l'autre case du bas.`)
+                });
+            }
+
+            figEl.innerHTML = drawInteractiveDrillSVG(st) + barHtml;
+
+            const clsOf = (n) => st.step < n ? 'drill-step-locked bg-slate-900/40' : (st.step === n ? 'drill-step-active bg-slate-900' : 'drill-step-done');
+            const iconOf = (n) => st.step > n ? '✅' : (st.step === n ? '⏳' : '🔒');
+
+            const knownOther = st.unknownRole === 'leg1' ? st.b : st.a;
+            const step4Expr = st.targetType === 'hyp'
+                ? `${st.targetName}² = ${st.a}² + ${st.b}² =`
+                : `${st.targetName}² = ${st.c}² − ${knownOther}² =`;
+
+            stepsEl.innerHTML = `
+                <!-- Étape 1 : Repérer l'hypoténuse -->
+                <div class="drill-step-card ${clsOf(1)} space-y-2">
+                    <div class="flex justify-between text-xs font-bold">
+                        <span>Étape 1 — Repérer l'hypoténuse (clique sur la figure ou ci-dessous)</span>
+                        <span>${iconOf(1)}</span>
+                    </div>
+                    <div class="grid grid-cols-3 gap-2">
+                        ${st.sideButtons.map(name => {
+                            const key = name === st.hypName ? 'hyp' : (name === st.leg1Name ? 'leg1' : 'leg2');
+                            const isDoneHyp = st.step > 1 && key === 'hyp';
+                            return `<button type="button" ${st.step !== 1 ? 'disabled' : ''} onclick="drillPickHyp('${key}')" class="py-2 rounded-xl font-extrabold text-sm border ${isDoneHyp ? 'bg-emerald-600/25 border-emerald-500 text-emerald-300' : 'bg-slate-950 hover:bg-indigo-600/25 border-slate-700 text-slate-100'}">[${name}]</button>`;
+                        }).join('')}
+                    </div>
+                </div>
+
+                <!-- Étape 2 : Égalité à trous -->
+                <div class="drill-step-card ${clsOf(2)} space-y-2.5">
+                    <div class="flex justify-between text-xs font-bold">
+                        <span>Étape 2 — Compléter l'égalité de Pythagore avec les lettres</span>
+                        <span>${iconOf(2)}</span>
+                    </div>
+                    <div class="flex items-center justify-center flex-wrap gap-1.5 bg-slate-950 p-3 rounded-xl border border-slate-800 math-font font-extrabold text-base">
+                        <button type="button" ${st.step !== 2 ? 'disabled' : ''} onclick="drillSelectSlot(0)" class="drill-slot ${st.step > 2 ? 'is-done' : (st.activeSlot === 0 ? 'is-selected' : '')} ${st.slots[0] ? 'is-filled' : ''}">${st.slots[0] || '___'}</button><span>²</span>
+                        <span class="mx-1">=</span>
+                        <button type="button" ${st.step !== 2 ? 'disabled' : ''} onclick="drillSelectSlot(1)" class="drill-slot ${st.step > 2 ? 'is-done' : (st.activeSlot === 1 ? 'is-selected' : '')} ${st.slots[1] ? 'is-filled' : ''}">${st.slots[1] || '___'}</button><span>²</span>
+                        <span class="mx-1">+</span>
+                        <button type="button" ${st.step !== 2 ? 'disabled' : ''} onclick="drillSelectSlot(2)" class="drill-slot ${st.step > 2 ? 'is-done' : (st.activeSlot === 2 ? 'is-selected' : '')} ${st.slots[2] ? 'is-filled' : ''}">${st.slots[2] || '___'}</button><span>²</span>
+                    </div>
+                    ${st.step === 2 ? `
+                    <div class="flex items-center justify-between flex-wrap gap-2">
+                        <div class="flex items-center gap-2 flex-wrap">
+                            ${st.sideButtons.map(name => `<button type="button" onclick="drillFillSlot('${name}')" class="drill-side-chip">${name}</button>`).join('')}
+                            <button type="button" onclick="drillClearSlots()" class="px-2.5 py-1.5 rounded-lg text-xs font-bold bg-slate-800 text-slate-300 hover:bg-slate-700">↺ Effacer</button>
+                        </div>
+                        <button type="button" onclick="drillCheckEquality()" class="bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold px-4 py-2 rounded-xl shadow">✓ Valider l'égalité</button>
+                    </div>` : ''}
+                </div>
+
+                <!-- Étape 3 : Choix de l'opération (+ ou −) -->
+                <div class="drill-step-card ${clsOf(3)} space-y-2">
+                    <div class="flex justify-between text-xs font-bold">
+                        <span>Étape 3 — Pour calculer ${st.targetName}², quelle opération fait-on ?</span>
+                        <span>${iconOf(3)}</span>
+                    </div>
+                    <div class="grid grid-cols-2 gap-2.5">
+                        <button type="button" ${st.step !== 3 ? 'disabled' : ''} onclick="drillPickOp('+')" class="py-2.5 px-3 rounded-xl font-extrabold text-xs sm:text-sm border ${st.chosenOp === '+' ? 'bg-emerald-600/25 border-emerald-500 text-emerald-300' : 'bg-slate-950 hover:bg-sky-600/25 border-slate-700 text-sky-200'}">➕ Additionner les carrés</button>
+                        <button type="button" ${st.step !== 3 ? 'disabled' : ''} onclick="drillPickOp('-')" class="py-2.5 px-3 rounded-xl font-extrabold text-xs sm:text-sm border ${st.chosenOp === '-' ? 'bg-emerald-600/25 border-emerald-500 text-emerald-300' : 'bg-slate-950 hover:bg-amber-600/25 border-slate-700 text-amber-200'}">➖ Soustraire les carrés</button>
+                    </div>
+                </div>
+
+                <!-- Étape 4 : Calcul du carré manquant -->
+                <div class="drill-step-card ${clsOf(4)} space-y-2">
+                    <div class="flex justify-between text-xs font-bold">
+                        <span>Étape 4 — Calculer le carré manquant (${st.targetName}²)</span>
+                        <span>${iconOf(4)}</span>
+                    </div>
+                    <div class="flex items-center justify-center flex-wrap gap-2 bg-slate-950 p-3 rounded-xl border border-slate-800 math-font text-base font-extrabold">
+                        <span>${step4Expr}</span>
+                        <button type="button" ${st.step !== 4 ? 'disabled' : ''} onclick="openKeypadFor('drill-s4')" class="min-w-[68px] h-9 px-3 rounded-lg font-extrabold ${st.step > 4 ? 'bg-emerald-600/20 border border-emerald-500 text-emerald-300' : 'bg-indigo-600/20 border-2 border-indigo-500 text-amber-300'}">${st.step > 4 ? st.targetSq : '?'}</button>
+                    </div>
+                </div>
+
+                <!-- Étape 5 : Racine carrée -->
+                <div class="drill-step-card ${clsOf(5)} space-y-2">
+                    <div class="flex justify-between text-xs font-bold">
+                        <span>Étape 5 — Prendre la racine carrée ${st.isExact ? '(valeur exacte)' : '(arrondi au dixième)'}</span>
+                        <span>${iconOf(5)}</span>
+                    </div>
+                    <div class="flex items-center justify-center flex-wrap gap-2 bg-slate-950 p-3 rounded-xl border border-slate-800 math-font text-base font-extrabold">
+                        <span>${st.targetName} = ${sqrt(st.step >= 5 ? st.targetSq : '…')} ${st.isExact ? '=' : '≈'}</span>
+                        <button type="button" ${st.step !== 5 ? 'disabled' : ''} onclick="openKeypadFor('drill-s5')" class="min-w-[68px] h-9 px-3 rounded-lg font-extrabold ${st.step > 5 ? 'bg-emerald-600/20 border border-emerald-500 text-emerald-300' : 'bg-indigo-600/20 border-2 border-indigo-500 text-amber-300'}">${st.step > 5 ? fmtFr(st.ans) : '?'}</button>
+                        <span>cm</span>
+                    </div>
+                </div>
+
+                ${st.step >= 6 ? `
+                <div class="drill-redac-card text-xs sm:text-sm space-y-1">
+                    <div class="font-extrabold text-emerald-300 uppercase text-xs">📝 Rédaction complète (type Brevet)</div>
+                    <div>Le triangle <b>${st.tri}</b> est rectangle en <b>${st.v0}</b>. D'après le théorème de Pythagore :</div>
+                    <div><b>${st.hypName}² = ${st.leg1Name}² + ${st.leg2Name}²</b></div>
+                    <div>${st.targetType === 'hyp'
+                        ? `${st.hypName}² = ${st.a}² + ${st.b}² = ${st.a * st.a} + ${st.b * st.b} = <b>${st.targetSq}</b>`
+                        : `${st.c}² = ${st.unknownRole === 'leg1' ? `${st.leg1Name}² + ${st.b}²` : `${st.a}² + ${st.leg2Name}²`} ➔ ${st.targetName}² = ${st.c * st.c} − ${knownOther * knownOther} = <b>${st.targetSq}</b>`}</div>
+                    <div>Donc ${st.targetName} = ${sqrt(st.targetSq)} ${st.isExact ? '=' : '≈'} <b>${fmtFr(st.ans)} cm</b>.</div>
+                    <div class="pt-2"><button type="button" onclick="generateDrill()" class="bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold px-4 py-2 rounded-xl">⏭ Exercice suivant</button></div>
+                </div>` : ''}
+            `;
+        }
+
+        /* ==================== TAB 1 : HYPOTÉNUSE ==================== */
+        let hypMode = 1, hypState = null;
+        function setHypMode(m) {
+            hypMode = m;
+            [1, 2].forEach(i => document.getElementById(`hyp-m-${i}`).className = i === m
+                ? 'px-3 py-1.5 rounded-lg text-xs font-bold bg-sky-500/20 text-sky-300 border border-sky-500/40'
+                : 'px-3 py-1.5 rounded-lg text-xs font-bold text-slate-400 hover:bg-slate-800');
+            generateHyp();
+        }
+        function generateHyp() {
+            closeKeypad(); hideFeedback('hyp-feedback');
+            const [v0, v1, v2] = pick(VERTEX_SETS);
+            let a, b, cExact, cRound;
+            if (hypMode === 1) {
+                const [t1, t2, t3] = pick(TRIPLETS);
+                a = t1; b = t2; cExact = t3; cRound = t3;
+            } else {
+                const pairs = [[4, 5], [5, 7], [6, 9], [3, 7], [7, 8], [5, 9], [8, 10]];
+                [a, b] = pick(pairs);
+                cExact = Math.sqrt(a * a + b * b);
+                cRound = Math.round(cExact * 10) / 10;
+            }
+            hypState = {
+                v0, v1, v2, a, b,
+                s1: a * a + b * b,
+                ans: cRound,
+                isExact: hypMode === 1,
+                step1Done: false, step2Done: false
+            };
+            renderHyp();
+        }
+        function renderHyp() {
+            const st = hypState;
+            const hypName = `${st.v1}${st.v2}`, leg1 = `${st.v0}${st.v1}`, leg2 = `${st.v0}${st.v2}`;
+            const barHtml = renderPythBarModel({
+                topLabel: `${hypName}² = ${st.step1Done ? st.s1 : '?'}`,
+                topClass: st.step1Done ? 'pyth-bar-top pyth-bar-solved' : 'pyth-bar-top pyth-bar-unk',
+                leftLabel: `${leg1}² = ${st.a}² = ${st.a * st.a}`,
+                leftClass: 'pyth-bar-leg1',
+                rightLabel: `${leg2}² = ${st.b}² = ${st.b * st.b}`,
+                rightClass: 'pyth-bar-leg2',
+                ratio: (st.a * st.a) / st.s1,
+                note: st.step1Done
+                    ? `✅ Total du haut trouvé (${st.s1}). Il reste à calculer ${sqrt(st.s1)} !`
+                    : `💡 La case manquante est <b>en haut</b> : on <b>additionne</b> les deux aires du bas (${st.a * st.a} + ${st.b * st.b}).`
+            });
+            document.getElementById('hyp-figure').innerHTML = drawRightTriangleSVG(st.v0, st.v1, st.v2, `${st.a} cm`, `${st.b} cm`, `${hypName} = ?`, 'hyp') + barHtml;
+            document.getElementById('hyp-steps').innerHTML = `
+                <div class="p-4 rounded-2xl border ${st.step1Done ? 'bg-emerald-950/25 border-emerald-500/40' : 'bg-slate-900 border-indigo-500/50 shadow-md'} space-y-2">
+                    <div class="flex items-center justify-between text-xs font-bold">
+                        <span>Étape 1 : Calculer ${hypName}² = ${leg1}² + ${leg2}²</span>
+                        <span>${st.step1Done ? '✅' : '⏳'}</span>
+                    </div>
+                    <div class="flex items-center justify-center flex-wrap gap-2 bg-slate-950 p-3 rounded-xl border border-slate-800 math-font text-base font-extrabold">
+                        <span>${hypName}² = ${st.a}² + ${st.b}² =</span>
+                        <button type="button" ${st.step1Done ? 'disabled' : ''} onclick="openKeypadFor('hyp-s1')" class="min-w-[68px] h-9 px-3 rounded-lg font-extrabold ${st.step1Done ? 'bg-emerald-600/20 border border-emerald-500 text-emerald-300' : 'bg-indigo-600/20 border-2 border-indigo-500 text-amber-300'}">${st.step1Done ? st.s1 : '?'}</button>
+                    </div>
+                </div>
+                <div class="p-4 rounded-2xl border ${!st.step1Done ? 'opacity-45 bg-slate-900/40 border-slate-800' : st.step2Done ? 'bg-emerald-950/25 border-emerald-500/40' : 'bg-slate-900 border-indigo-500/50 shadow-md'} space-y-2">
+                    <div class="flex items-center justify-between text-xs font-bold">
+                        <span>Étape 2 : Prendre la racine carrée ${st.isExact ? '(valeur exacte)' : '(arrondi au dixième)'}</span>
+                        <span>${st.step2Done ? '✅' : st.step1Done ? '⏳' : '🔒'}</span>
+                    </div>
+                    <div class="flex items-center justify-center flex-wrap gap-2 bg-slate-950 p-3 rounded-xl border border-slate-800 math-font text-base font-extrabold">
+                        <span>${hypName} = ${sqrt(st.step1Done ? st.s1 : '…')} ${st.isExact ? '=' : '≈'}</span>
+                        <button type="button" ${!st.step1Done || st.step2Done ? 'disabled' : ''} onclick="openKeypadFor('hyp-s2')" class="min-w-[68px] h-9 px-3 rounded-lg font-extrabold ${st.step2Done ? 'bg-emerald-600/20 border border-emerald-500 text-emerald-300' : 'bg-indigo-600/20 border-2 border-indigo-500 text-amber-300'}">${st.step2Done ? fmtFr(st.ans) : '?'}</button>
+                        <span>cm</span>
+                    </div>
+                </div>`;
+        }
+
+        /* ==================== TAB 2 : CÔTÉ DE L'ANGLE DROIT ==================== */
+        let coteMode = 1, coteState = null;
+        function setCoteMode(m) {
+            coteMode = m;
+            [1, 2].forEach(i => document.getElementById(`cote-m-${i}`).className = i === m
+                ? 'px-3 py-1.5 rounded-lg text-xs font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40'
+                : 'px-3 py-1.5 rounded-lg text-xs font-bold text-slate-400 hover:bg-slate-800');
+            generateCote();
+        }
+        function generateCote() {
+            closeKeypad(); hideFeedback('cote-feedback');
+            const [v0, v1, v2] = pick(VERTEX_SETS);
+            let knownLeg, hyp, ansExact, ansRound;
+            if (coteMode === 1) {
+                const [t1, t2, t3] = pick(TRIPLETS);
+                knownLeg = t2; hyp = t3; ansExact = t1; ansRound = t1;
+            } else {
+                const pairs = [[6, 10], [5, 9], [4, 7], [7, 11], [8, 13], [5, 8]];
+                [knownLeg, hyp] = pick(pairs);
+                ansExact = Math.sqrt(hyp * hyp - knownLeg * knownLeg);
+                ansRound = Math.round(ansExact * 10) / 10;
+            }
+            coteState = {
+                v0, v1, v2, knownLeg, hyp,
+                s1: hyp * hyp - knownLeg * knownLeg,
+                addTrap: hyp * hyp + knownLeg * knownLeg,
+                ans: ansRound,
+                isExact: coteMode === 1,
+                step1Done: false, step2Done: false
+            };
+            renderCote();
+        }
+        function renderCote() {
+            const st = coteState;
+            const hypName = `${st.v1}${st.v2}`, unkLeg = `${st.v0}${st.v1}`, knLeg = `${st.v0}${st.v2}`;
+            const barHtml = renderPythBarModel({
+                topLabel: `${hypName}² = ${st.hyp}² = ${st.hyp * st.hyp}`,
+                topClass: 'pyth-bar-top',
+                leftLabel: `${unkLeg}² = ${st.step1Done ? st.s1 : '?'}`,
+                leftClass: st.step1Done ? 'pyth-bar-solved' : 'pyth-bar-unk',
+                rightLabel: `${knLeg}² = ${st.knownLeg}² = ${st.knownLeg * st.knownLeg}`,
+                rightClass: 'pyth-bar-leg2',
+                ratio: st.s1 / (st.hyp * st.hyp),
+                note: st.step1Done
+                    ? `✅ Aire manquante trouvée (${st.s1}). Il reste à calculer ${sqrt(st.s1)} !`
+                    : `💡 La case manquante est <b>en bas</b> : on <b>soustrait</b> au total du haut (${st.hyp * st.hyp} − ${st.knownLeg * st.knownLeg}).`
+            });
+            document.getElementById('cote-figure').innerHTML = drawRightTriangleSVG(st.v0, st.v1, st.v2, `${unkLeg} = ?`, `${st.knownLeg} cm`, `${st.hyp} cm`, 'leg1') + barHtml;
+            document.getElementById('cote-steps').innerHTML = `
+                <div class="p-4 rounded-2xl border ${st.step1Done ? 'bg-emerald-950/25 border-emerald-500/40' : 'bg-slate-900 border-indigo-500/50 shadow-md'} space-y-2">
+                    <div class="flex items-center justify-between text-xs font-bold">
+                        <span>Étape 1 : Soustraire les carrés : ${unkLeg}² = ${hypName}² − ${knLeg}²</span>
+                        <span>${st.step1Done ? '✅' : '⏳'}</span>
+                    </div>
+                    <div class="flex items-center justify-center flex-wrap gap-2 bg-slate-950 p-3 rounded-xl border border-slate-800 math-font text-base font-extrabold">
+                        <span>${unkLeg}² = ${st.hyp}² − ${st.knownLeg}² =</span>
+                        <button type="button" ${st.step1Done ? 'disabled' : ''} onclick="openKeypadFor('cote-s1')" class="min-w-[68px] h-9 px-3 rounded-lg font-extrabold ${st.step1Done ? 'bg-emerald-600/20 border border-emerald-500 text-emerald-300' : 'bg-indigo-600/20 border-2 border-indigo-500 text-amber-300'}">${st.step1Done ? st.s1 : '?'}</button>
+                    </div>
+                </div>
+                <div class="p-4 rounded-2xl border ${!st.step1Done ? 'opacity-45 bg-slate-900/40 border-slate-800' : st.step2Done ? 'bg-emerald-950/25 border-emerald-500/40' : 'bg-slate-900 border-indigo-500/50 shadow-md'} space-y-2">
+                    <div class="flex items-center justify-between text-xs font-bold">
+                        <span>Étape 2 : Prendre la racine carrée ${st.isExact ? '(valeur exacte)' : '(arrondi au dixième)'}</span>
+                        <span>${st.step2Done ? '✅' : st.step1Done ? '⏳' : '🔒'}</span>
+                    </div>
+                    <div class="flex items-center justify-center flex-wrap gap-2 bg-slate-950 p-3 rounded-xl border border-slate-800 math-font text-base font-extrabold">
+                        <span>${unkLeg} = ${sqrt(st.step1Done ? st.s1 : '…')} ${st.isExact ? '=' : '≈'}</span>
+                        <button type="button" ${!st.step1Done || st.step2Done ? 'disabled' : ''} onclick="openKeypadFor('cote-s2')" class="min-w-[68px] h-9 px-3 rounded-lg font-extrabold ${st.step2Done ? 'bg-emerald-600/20 border border-emerald-500 text-emerald-300' : 'bg-indigo-600/20 border-2 border-indigo-500 text-amber-300'}">${st.step2Done ? fmtFr(st.ans) : '?'}</button>
+                        <span>cm</span>
+                    </div>
+                </div>`;
+        }
+
+        /* ==================== TAB 3 : RÉCIPROQUE / CONTRAPOSÉE ==================== */
+        let recipState = null;
+        function generateRecip() {
+            closeKeypad(); hideFeedback('recip-feedback');
+            const [v0, v1, v2] = pick(VERTEX_SETS);
+            const isRect = Math.random() < 0.5;
+            let a, b, c;
+            if (isRect) {
+                [a, b, c] = pick(TRIPLETS.slice(0, 6));
+            } else {
+                const nonRect = [[4, 5, 7], [5, 6, 8], [6, 7, 9], [5, 8, 10], [6, 9, 11], [7, 8, 11]];
+                [a, b, c] = pick(nonRect);
+            }
+            const sides = [
+                { name: `${v0}${v1}`, len: a },
+                { name: `${v0}${v2}`, len: b },
+                { name: `${v1}${v2}`, len: c }
+            ].sort(() => Math.random() - 0.5);
+            recipState = {
+                tri: `${v0}${v1}${v2}`, rightVertex: v0,
+                maxName: `${v1}${v2}`, leg1Name: `${v0}${v1}`, leg2Name: `${v0}${v2}`,
+                a, b, c, sides, isRect,
+                maxSq: c * c, sumSq: a * a + b * b,
+                s1Done: false, s2Done: false, s3Done: false
+            };
+            renderRecip();
+        }
+        function renderRecip() {
+            const st = recipState;
+            document.getElementById('recip-banner').innerHTML = `
+                <div class="text-xs font-extrabold text-purple-300 uppercase">Triangle ${st.tri} — Mesures données :</div>
+                <div class="flex items-center justify-center gap-3 flex-wrap math-font text-base sm:text-lg font-extrabold">
+                    ${st.sides.map(s => `<span class="bg-slate-950 border border-slate-700 px-3 py-1.5 rounded-xl">${s.name} = ${s.len} cm</span>`).join('')}
+                </div>
+                <div class="text-xs text-slate-300">Le plus grand côté est <b>[${st.maxName}]</b> (${st.c} cm).</div>`;
+
+            document.getElementById('recip-steps').innerHTML = `
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div class="p-4 rounded-2xl border ${st.s1Done ? 'bg-emerald-950/25 border-emerald-500/40' : 'bg-slate-900 border-indigo-500/50 shadow-md'} space-y-2">
+                        <div class="flex justify-between text-xs font-bold"><span>1. Carré du plus grand côté :</span><span>${st.s1Done ? '✅' : '⏳'}</span></div>
+                        <div class="flex items-center justify-center gap-2 bg-slate-950 p-3 rounded-xl border border-slate-800 math-font text-base font-extrabold">
+                            <span>${st.maxName}² = ${st.c}² =</span>
+                            <button type="button" ${st.s1Done ? 'disabled' : ''} onclick="openKeypadFor('rec-s1')" class="min-w-[64px] h-9 px-2 rounded-lg font-extrabold ${st.s1Done ? 'bg-emerald-600/20 border border-emerald-500 text-emerald-300' : 'bg-indigo-600/20 border-2 border-indigo-500 text-amber-300'}">${st.s1Done ? st.maxSq : '?'}</button>
+                        </div>
+                    </div>
+                    <div class="p-4 rounded-2xl border ${st.s2Done ? 'bg-emerald-950/25 border-emerald-500/40' : 'bg-slate-900 border-indigo-500/50 shadow-md'} space-y-2">
+                        <div class="flex justify-between text-xs font-bold"><span>2. Somme des carrés des 2 autres :</span><span>${st.s2Done ? '✅' : '⏳'}</span></div>
+                        <div class="flex items-center justify-center gap-2 bg-slate-950 p-3 rounded-xl border border-slate-800 math-font text-base font-extrabold">
+                            <span>${st.a}² + ${st.b}² =</span>
+                            <button type="button" ${st.s2Done ? 'disabled' : ''} onclick="openKeypadFor('rec-s2')" class="min-w-[64px] h-9 px-2 rounded-lg font-extrabold ${st.s2Done ? 'bg-emerald-600/20 border border-emerald-500 text-emerald-300' : 'bg-indigo-600/20 border-2 border-indigo-500 text-amber-300'}">${st.s2Done ? st.sumSq : '?'}</button>
+                        </div>
+                    </div>
+                </div>
+                <div class="p-4 rounded-2xl border ${!(st.s1Done && st.s2Done) ? 'opacity-45 bg-slate-900/40 border-slate-800' : st.s3Done ? 'bg-emerald-950/25 border-emerald-500/40' : 'bg-slate-900 border-purple-500/50 shadow-md'} space-y-2.5">
+                    <div class="flex justify-between text-xs font-bold"><span>3. Conclusion : Le triangle ${st.tri} est-il rectangle ?</span><span>${st.s3Done ? '✅' : (st.s1Done && st.s2Done) ? '⏳' : '🔒'}</span></div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                        <button type="button" ${!(st.s1Done && st.s2Done) || st.s3Done ? 'disabled' : ''} onclick="answerRecip(true)" class="py-3 px-4 rounded-xl bg-emerald-600/20 hover:bg-emerald-600/30 border border-emerald-500/40 text-emerald-300 font-extrabold text-xs sm:text-sm">✅ OUI, rectangle en ${st.rightVertex} (Réciproque)</button>
+                        <button type="button" ${!(st.s1Done && st.s2Done) || st.s3Done ? 'disabled' : ''} onclick="answerRecip(false)" class="py-3 px-4 rounded-xl bg-rose-950/50 hover:bg-rose-900/40 border border-rose-500/40 text-rose-300 font-extrabold text-xs sm:text-sm">❌ NON, pas rectangle (Contraposée)</button>
+                    </div>
+                </div>`;
+        }
+        function answerRecip(choiceYes) {
+            const st = recipState;
+            if (choiceYes === st.isRect) {
+                st.s3Done = true; addXP(15); renderRecip();
+                const msg = st.isRect
+                    ? `🏆 <b>Exact !</b> Comme ${st.maxSq} = ${st.sumSq}, d'après la <b>réciproque</b> du théorème de Pythagore, le triangle ${st.tri} est rectangle en <b>${st.rightVertex}</b>.`
+                    : `🏆 <b>Exact !</b> Comme ${st.maxSq} ≠ ${st.sumSq}, d'après la <b>contraposée</b> du théorème de Pythagore, le triangle ${st.tri} n'est pas rectangle.`;
+                showFeedback('recip-feedback', msg, 'success');
+            } else {
+                showFeedback('recip-feedback', buildErrorHtml(
+                    `❌ Regarde bien tes deux résultats : <b>${st.maxSq}</b> et <b>${st.sumSq}</b> !`,
+                    `Si les deux nombres sont <b>égaux</b> ➔ rectangle (réciproque). S'ils sont <b>différents</b> ➔ non rectangle (contraposée).`,
+                    `Compare ${st.maxSq} et ${st.sumSq} : sont-ils égaux ou différents ?`
+                ), 'error');
+            }
+        }
+
+        /* ==================== TAB 3b : RACINES CARRÉES & ENCADREMENTS ==================== */
+        let racMode = 'parfaits'; // 'parfaits' | 'encadrer' | 'arrondi'
+        let racStreak = 0;
+        let racState = null;
+
+        function setRacMode(m) {
+            racMode = m;
+            ['parfaits', 'encadrer', 'arrondi'].forEach(id => {
+                const el = document.getElementById(`rac-m-${id}`);
+                if (!el) return;
+                el.className = id === m
+                    ? 'px-3 py-1.5 rounded-lg text-xs font-bold bg-sky-500/20 text-sky-300 border border-sky-500/40'
+                    : 'px-3 py-1.5 rounded-lg text-xs font-bold text-slate-400 hover:bg-slate-800';
+            });
+            generateRacine();
+        }
+
+        function toggleRacTable() {
+            document.getElementById('rac-table-box').classList.toggle('hidden');
+        }
+
+        function updateRacStreak(ok) {
+            racStreak = ok ? racStreak + 1 : 0;
+            const el = document.getElementById('rac-streak-pill');
+            if (el) el.textContent = `🔥 Série : ${racStreak}`;
+        }
+
+        function generateRacine() {
+            closeKeypad();
+            hideFeedback('rac-feedback');
+            if (racMode === 'parfaits') {
+                const n = pick([2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]);
+                const askRoot = Math.random() < 0.55;
+                racState = {
+                    mode: 'parfaits', n, sq: n * n, askRoot,
+                    expected: askRoot ? n : n * n,
+                    solved: false
+                };
+            } else if (racMode === 'encadrer') {
+                const low = pick([2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14]);
+                const n = Math.floor(Math.random() * ((low + 1) * (low + 1) - low * low - 1)) + low * low + 1;
+                racState = {
+                    mode: 'encadrer', n, low, high: low + 1,
+                    uLow: null, uHigh: null
+                };
+            } else {
+                const low = pick([3, 4, 5, 6, 7, 8, 9, 10, 11]);
+                const n = Math.floor(Math.random() * ((low + 1) * (low + 1) - low * low - 1)) + low * low + 1;
+                const ans = Math.round(Math.sqrt(n) * 10) / 10;
+                racState = {
+                    mode: 'arrondi', n, low, high: low + 1, ans, solved: false
+                };
+            }
+            renderRacine();
+        }
+
+        function renderRacine() {
+            const st = racState;
+            if (!st) return;
+            const bCls = (done) => done
+                ? 'bg-emerald-600/20 border border-emerald-500 text-emerald-300'
+                : 'bg-indigo-600/20 border-2 border-indigo-500 text-amber-300';
+
+            if (st.mode === 'parfaits') {
+                document.getElementById('rac-stage').innerHTML = `
+                    <div class="text-xs font-extrabold text-sky-300 uppercase">${st.askRoot ? 'Calcule cette racine carrée (sans calculatrice)' : 'Calcule ce carré parfait (sans calculatrice)'}</div>
+                    <div class="flex items-center justify-center gap-3 bg-slate-950 border border-slate-800 rounded-xl p-5 math-font text-2xl sm:text-3xl font-extrabold">
+                        <span>${st.askRoot ? sqrt(st.sq) : `${st.n}²`} =</span>
+                        <button type="button" ${st.solved ? 'disabled' : ''} onclick="openKeypadFor('rac-parf')" class="min-w-[82px] h-12 px-3 rounded-xl font-extrabold text-xl ${bCls(st.solved)}">${st.solved ? st.expected : '?'}</button>
+                    </div>
+                    ${st.solved ? `<div><button type="button" onclick="generateRacine()" class="bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold px-4 py-2 rounded-xl">⏭ Suivant</button></div>` : ''}`;
+            } else if (st.mode === 'encadrer') {
+                const allDone = st.uLow !== null && st.uHigh !== null;
+                document.getElementById('rac-stage').innerHTML = `
+                    <div class="text-xs font-extrabold text-sky-300 uppercase">Encadre ${sqrt(st.n)} entre deux entiers consécutifs (sans calculatrice)</div>
+                    <div class="flex items-center justify-center flex-wrap gap-3 bg-slate-950 border border-slate-800 rounded-xl p-5 math-font text-2xl sm:text-3xl font-extrabold">
+                        <button type="button" ${st.uLow !== null ? 'disabled' : ''} onclick="openKeypadFor('rac-low')" class="min-w-[64px] h-11 px-3 rounded-xl font-extrabold text-xl ${bCls(st.uLow !== null)}">${st.uLow !== null ? st.uLow : '?'}</button>
+                        <span>&lt;</span>
+                        <span class="text-indigo-300">${sqrt(st.n)}</span>
+                        <span>&lt;</span>
+                        <button type="button" ${st.uHigh !== null ? 'disabled' : ''} onclick="openKeypadFor('rac-high')" class="min-w-[64px] h-11 px-3 rounded-xl font-extrabold text-xl ${bCls(st.uHigh !== null)}">${st.uHigh !== null ? st.uHigh : '?'}</button>
+                    </div>
+                    <div class="text-xs text-slate-400">Astuce : cherche les deux carrés parfaits juste avant et juste après <b>${st.n}</b>.</div>
+                    ${allDone ? `<div><button type="button" onclick="generateRacine()" class="bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold px-4 py-2 rounded-xl">⏭ Suivant</button></div>` : ''}`;
+            } else {
+                document.getElementById('rac-stage').innerHTML = `
+                    <div class="text-xs font-extrabold text-sky-300 uppercase">Donne la valeur arrondie au dixième (1 chiffre après la virgule)</div>
+                    <div class="flex items-center justify-center gap-3 bg-slate-950 border border-slate-800 rounded-xl p-5 math-font text-2xl sm:text-3xl font-extrabold">
+                        <span>${sqrt(st.n)} ≈</span>
+                        <button type="button" ${st.solved ? 'disabled' : ''} onclick="openKeypadFor('rac-arr')" class="min-w-[82px] h-12 px-3 rounded-xl font-extrabold text-xl ${bCls(st.solved)}">${st.solved ? fmtFr(st.ans) : '?'}</button>
+                    </div>
+                    <div class="text-xs text-slate-400">Indice : comme ${st.low}² = ${st.low * st.low} et ${st.high}² = ${st.high * st.high}, la réponse est entre <b>${st.low}</b> et <b>${st.high}</b>.</div>
+                    ${st.solved ? `<div><button type="button" onclick="generateRacine()" class="bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold px-4 py-2 rounded-xl">⏭ Suivant</button></div>` : ''}`;
+            }
+        }
+
+        /* ==================== TAB 3c : FIGURES COMPOSITES ==================== */
+        let compType = 'rect', compState = null;
+
+        function setCompType(t) {
+            compType = t;
+            ['rect', 'iso', 'double'].forEach(id => {
+                const el = document.getElementById(`comp-t-${id}`);
+                if (!el) return;
+                el.className = id === t
+                    ? 'px-3 py-1.5 rounded-lg text-xs font-bold bg-indigo-500/25 text-indigo-200 border border-indigo-400/50'
+                    : 'px-3 py-1.5 rounded-lg text-xs font-bold text-slate-400 hover:bg-slate-800';
+            });
+            generateComposite();
+        }
+
+        function generateComposite() {
+            closeKeypad(); hideFeedback('comp-feedback');
+            if (compType === 'rect') {
+                const [L, l, d] = pick([[8, 6, 10], [12, 5, 13], [15, 8, 17], [16, 12, 20], [24, 7, 25]]);
+                compState = {
+                    type: 'rect', L, l, d, sq: d * d,
+                    s1Done: false, s2Done: false
+                };
+            } else if (compType === 'iso') {
+                const [half, h, side] = pick([[3, 4, 5], [6, 8, 10], [5, 12, 13], [8, 15, 17]]);
+                compState = {
+                    type: 'iso', base: half * 2, half, h, side,
+                    s1Done: false, s2Done: false
+                };
+            } else {
+                // Double triangle rectangle: ABD rectangle en A (AB, AD -> BD), puis BCD rectangle en B (BD, BC -> CD)
+                const [ab, ad, bd, bc, cd] = pick([
+                    [3, 4, 5, 12, 13],
+                    [6, 8, 10, 24, 26]
+                ]);
+                compState = {
+                    type: 'double', ab, ad, bd, bc, cd,
+                    s1Done: false, s2Done: false
+                };
+            }
+            renderComposite();
+        }
+
+        function renderComposite() {
+            const st = compState;
+            if (!st) return;
+            const fig = document.getElementById('comp-figure');
+            const steps = document.getElementById('comp-steps');
+            const bCls = (done) => done ? 'bg-emerald-600/20 border border-emerald-500 text-emerald-300' : 'bg-indigo-600/20 border-2 border-indigo-500 text-amber-300';
+
+            if (st.type === 'rect') {
+                fig.innerHTML = `
+                    <svg viewBox="0 0 320 190" style="width:100%; max-width:320px; height:auto;">
+                        <rect x="48" y="34" width="224" height="122" fill="#eef2ff" stroke="#1e293b" stroke-width="2.4"/>
+                        <line x1="48" y1="34" x2="272" y2="156" stroke="#d97706" stroke-width="3" stroke-dasharray="6,3"/>
+                        <polyline points="48,140 64,140 64,156" fill="none" stroke="#dc2626" stroke-width="2.2"/>
+                        <text x="38" y="34" font-size="13" font-weight="900">B</text>
+                        <text x="38" y="164" font-size="13" font-weight="900">A</text>
+                        <text x="278" y="164" font-size="13" font-weight="900">D</text>
+                        <text x="278" y="34" font-size="13" font-weight="900">C</text>
+                        <text x="160" y="176" text-anchor="middle" font-size="13" font-weight="800" fill="#16a34a">AD = ${st.L} cm</text>
+                        <text x="36" y="100" text-anchor="end" font-size="13" font-weight="800" fill="#0284c7">${st.l} cm</text>
+                        <text x="168" y="88" font-size="13" font-weight="900" fill="#d97706">BD = ?</text>
+                    </svg>
+                    <div class="text-xs text-slate-400 font-semibold mt-1">Rectangle ABCD : calculer la diagonale <b>BD</b>.</div>`;
+                steps.innerHTML = `
+                    <div class="p-4 rounded-2xl border ${st.s1Done ? 'bg-emerald-950/25 border-emerald-500/40' : 'bg-slate-900 border-indigo-500/50'} space-y-2">
+                        <div class="flex justify-between text-xs font-bold"><span>Étape 1 — Dans ABD rectangle en A : BD² = AB² + AD²</span><span>${st.s1Done ? '✅' : '⏳'}</span></div>
+                        <div class="flex items-center justify-center gap-2 bg-slate-950 p-3 rounded-xl math-font font-extrabold text-base">
+                            <span>BD² = ${st.l}² + ${st.L}² =</span>
+                            <button type="button" ${st.s1Done ? 'disabled' : ''} onclick="openKeypadFor('comp-s1')" class="min-w-[68px] h-9 px-3 rounded-lg font-extrabold ${bCls(st.s1Done)}">${st.s1Done ? st.sq : '?'}</button>
+                        </div>
+                    </div>
+                    <div class="p-4 rounded-2xl border ${!st.s1Done ? 'opacity-45 bg-slate-900/40 border-slate-800' : st.s2Done ? 'bg-emerald-950/25 border-emerald-500/40' : 'bg-slate-900 border-indigo-500/50'} space-y-2">
+                        <div class="flex justify-between text-xs font-bold"><span>Étape 2 — Longueur de la diagonale BD</span><span>${st.s2Done ? '✅' : st.s1Done ? '⏳' : '🔒'}</span></div>
+                        <div class="flex items-center justify-center gap-2 bg-slate-950 p-3 rounded-xl math-font font-extrabold text-base">
+                            <span>BD = ${sqrt(st.s1Done ? st.sq : '…')} =</span>
+                            <button type="button" ${!st.s1Done || st.s2Done ? 'disabled' : ''} onclick="openKeypadFor('comp-s2')" class="min-w-[68px] h-9 px-3 rounded-lg font-extrabold ${bCls(st.s2Done)}">${st.s2Done ? st.d : '?'}</button>
+                            <span>cm</span>
+                        </div>
+                    </div>`;
+            } else if (st.type === 'iso') {
+                fig.innerHTML = `
+                    <svg viewBox="0 0 320 200" style="width:100%; max-width:320px; height:auto;">
+                        <polygon points="160,26 56,166 264,166" fill="#eef2ff" stroke="#1e293b" stroke-width="2.4"/>
+                        <line x1="160" y1="26" x2="160" y2="166" stroke="#d97706" stroke-width="2.8" stroke-dasharray="5,3"/>
+                        <polyline points="160,152 174,152 174,166" fill="none" stroke="#dc2626" stroke-width="2"/>
+                        <text x="160" y="18" text-anchor="middle" font-size="13" font-weight="900">S</text>
+                        <text x="44" y="176" font-size="13" font-weight="900">A</text>
+                        <text x="270" y="176" font-size="13" font-weight="900">B</text>
+                        <text x="160" y="182" text-anchor="middle" font-size="12" font-weight="900" fill="#dc2626">H</text>
+                        <text x="92" y="90" font-size="12.5" font-weight="800" fill="#7c3aed">${st.side} cm</text>
+                        <text x="228" y="90" font-size="12.5" font-weight="800" fill="#7c3aed">${st.side} cm</text>
+                        <text x="168" y="106" font-size="12.5" font-weight="900" fill="#d97706">h = ?</text>
+                    </svg>
+                    <div class="text-xs text-slate-400 font-semibold mt-1">Triangle isocèle SAB (SA = SB = <b>${st.side} cm</b>, base AB = <b>${st.base} cm</b>). H est le milieu de [AB].</div>`;
+                steps.innerHTML = `
+                    <div class="p-4 rounded-2xl border ${st.s1Done ? 'bg-emerald-950/25 border-emerald-500/40' : 'bg-slate-900 border-indigo-500/50'} space-y-2">
+                        <div class="flex justify-between text-xs font-bold"><span>Étape 1 — Demi-base AH = AB ÷ 2</span><span>${st.s1Done ? '✅' : '⏳'}</span></div>
+                        <div class="flex items-center justify-center gap-2 bg-slate-950 p-3 rounded-xl math-font font-extrabold text-base">
+                            <span>AH = ${st.base} ÷ 2 =</span>
+                            <button type="button" ${st.s1Done ? 'disabled' : ''} onclick="openKeypadFor('comp-s1')" class="min-w-[68px] h-9 px-3 rounded-lg font-extrabold ${bCls(st.s1Done)}">${st.s1Done ? st.half : '?'}</button>
+                            <span>cm</span>
+                        </div>
+                    </div>
+                    <div class="p-4 rounded-2xl border ${!st.s1Done ? 'opacity-45 bg-slate-900/40 border-slate-800' : st.s2Done ? 'bg-emerald-950/25 border-emerald-500/40' : 'bg-slate-900 border-indigo-500/50'} space-y-2">
+                        <div class="flex justify-between text-xs font-bold"><span>Étape 2 — Hauteur SH dans SHA rectangle en H (SH² = SA² − AH²)</span><span>${st.s2Done ? '✅' : st.s1Done ? '⏳' : '🔒'}</span></div>
+                        <div class="flex items-center justify-center gap-2 bg-slate-950 p-3 rounded-xl math-font font-extrabold text-base">
+                            <span>SH =</span>
+                            <button type="button" ${!st.s1Done || st.s2Done ? 'disabled' : ''} onclick="openKeypadFor('comp-s2')" class="min-w-[68px] h-9 px-3 rounded-lg font-extrabold ${bCls(st.s2Done)}">${st.s2Done ? st.h : '?'}</button>
+                            <span>cm</span>
+                        </div>
+                    </div>`;
+            } else {
+                fig.innerHTML = `
+                    <svg viewBox="0 0 320 200" style="width:100%; max-width:320px; height:auto;">
+                        <polygon points="44,158 44,72 150,158" fill="#e0f2fe" stroke="#0284c7" stroke-width="2.2"/>
+                        <polygon points="150,158 44,72 276,44" fill="#f3e8ff" fill-opacity="0.55" stroke="#7c3aed" stroke-width="2.2"/>
+                        <polyline points="44,144 58,144 58,158" fill="none" stroke="#dc2626" stroke-width="2"/>
+                        <text x="34" y="166" font-size="13" font-weight="900">A</text>
+                        <text x="34" y="68" font-size="13" font-weight="900">B</text>
+                        <text x="154" y="174" font-size="13" font-weight="900">D</text>
+                        <text x="282" y="44" font-size="13" font-weight="900">C</text>
+                        <text x="34" y="118" text-anchor="end" font-size="12" font-weight="800" fill="#0284c7">${st.ab}</text>
+                        <text x="96" y="174" text-anchor="middle" font-size="12" font-weight="800" fill="#0284c7">${st.ad}</text>
+                        <text x="164" y="48" font-size="12" font-weight="800" fill="#7c3aed">BC = ${st.bc}</text>
+                        <text x="228" y="118" font-size="12.5" font-weight="900" fill="#d97706">CD = ?</text>
+                    </svg>
+                    <div class="text-xs text-slate-400 font-semibold mt-1">ABD rectangle en A (AB = ${st.ab}, AD = ${st.ad}) puis BCD rectangle en B (BC = ${st.bc}).</div>`;
+                steps.innerHTML = `
+                    <div class="p-4 rounded-2xl border ${st.s1Done ? 'bg-emerald-950/25 border-emerald-500/40' : 'bg-slate-900 border-indigo-500/50'} space-y-2">
+                        <div class="flex justify-between text-xs font-bold"><span>Étape 1 — Calculer le côté commun BD (dans ABD rectangle en A)</span><span>${st.s1Done ? '✅' : '⏳'}</span></div>
+                        <div class="flex items-center justify-center gap-2 bg-slate-950 p-3 rounded-xl math-font font-extrabold text-base">
+                            <span>BD =</span>
+                            <button type="button" ${st.s1Done ? 'disabled' : ''} onclick="openKeypadFor('comp-s1')" class="min-w-[68px] h-9 px-3 rounded-lg font-extrabold ${bCls(st.s1Done)}">${st.s1Done ? st.bd : '?'}</button>
+                            <span>cm</span>
+                        </div>
+                    </div>
+                    <div class="p-4 rounded-2xl border ${!st.s1Done ? 'opacity-45 bg-slate-900/40 border-slate-800' : st.s2Done ? 'bg-emerald-950/25 border-emerald-500/40' : 'bg-slate-900 border-indigo-500/50'} space-y-2">
+                        <div class="flex justify-between text-xs font-bold"><span>Étape 2 — Calculer l'hypoténuse CD (dans BCD rectangle en B)</span><span>${st.s2Done ? '✅' : st.s1Done ? '⏳' : '🔒'}</span></div>
+                        <div class="flex items-center justify-center gap-2 bg-slate-950 p-3 rounded-xl math-font font-extrabold text-base">
+                            <span>CD =</span>
+                            <button type="button" ${!st.s1Done || st.s2Done ? 'disabled' : ''} onclick="openKeypadFor('comp-s2')" class="min-w-[68px] h-9 px-3 rounded-lg font-extrabold ${bCls(st.s2Done)}">${st.s2Done ? st.cd : '?'}</button>
+                            <span>cm</span>
+                        </div>
+                    </div>`;
+            }
+        }
+
+        /* ==================== TAB 4 : CHASSE À L'ERREUR ==================== */
+        let errIdx = 0;
+        const ERR_BANK = [
+            { title: "Erreur n°1 — Oublier d'élever au carré", copy: "ABC rectangle en A, AB = 3 cm, AC = 4 cm ➔ BC = 3 + 4 = 7 cm", corr: `✅ <b>Correction :</b> BC² = 3² + 4² = 9 + 16 = 25, donc BC = ${sqrt(25)} = <b>5 cm</b>.`, options: [
+                { t: "Le théorème utilise les CARRÉS des longueurs (BC² = AB² + AC²), pas les longueurs directement.", ok: true, r: `Exact ! 3² + 4² = 25 puis ${sqrt(25)} = 5 cm.` },
+                { t: "Il fallait soustraire 4 − 3 = 1 cm.", ok: false, r: "Non, pour l'hypoténuse on additionne les carrés." },
+                { t: "Le calcul est juste.", ok: false, r: "Dans un triangle, un côté ne peut jamais être égal à la somme des deux autres !" }
+            ]},
+            { title: "Erreur n°2 — Oublier la racine carrée à la fin", copy: "BC² = 6² + 8² = 36 + 64 = 100 ➔ donc BC = 100 cm", corr: `✅ <b>Correction :</b> 100 est la valeur de BC², donc BC = ${sqrt(100)} = <b>10 cm</b>.`, options: [
+                { t: `100 est le carré de BC (BC² = 100) ; il manque l'étape de la racine carrée : BC = ${sqrt(100)} = 10 cm.`, ok: true, r: "Bravo ! Toujours vérifier que le résultat final est cohérent avec les autres côtés (6 cm et 8 cm)." },
+                { t: "Il fallait diviser 100 par 2 pour trouver 50 cm.", ok: false, r: "Attention, l'inverse du carré est la racine carrée (√), pas la division par 2 !" },
+                { t: "6² vaut 12 et 8² vaut 16.", ok: false, r: "Non, 6² = 6×6 = 36 et 8² = 8×8 = 64." }
+            ]},
+            { title: "Erreur n°3 — Additionner au lieu de soustraire pour un côté de l'angle droit", copy: "ABC rectangle en A, hypoténuse BC = 10 cm, AC = 6 cm ➔ AB² = 10² + 6² = 136", corr: "✅ <b>Correction :</b> Comme BC est l'hypoténuse, on soustrait : AB² = 10² − 6² = 100 − 36 = 64, donc AB = <b>8 cm</b>.", options: [
+                { t: "On cherche un côté de l'angle droit (plus petit que l'hypoténuse) : il faut SOUSTRAIRE (10² − 6²).", ok: true, r: "Parfait ! Si on additionnait, AB serait plus grand que l'hypoténuse 10 cm, ce qui est impossible." },
+                { t: "Il fallait faire 6² − 10².", ok: false, r: "On met toujours l'hypoténuse (la plus grande longueur) en premier dans la soustraction." },
+                { t: "Le calcul est juste.", ok: false, r: `${sqrt(136)} ≈ 11,7 cm > 10 cm : un côté de l'angle droit ne peut pas dépasser l'hypoténuse !` }
+            ]},
+            { title: "Erreur n°4 — Confondre a² et a × 2", copy: "BC² = 5² + 12² = 10 + 24 = 34", corr: "✅ <b>Correction :</b> 5² = 5×5 = 25 et 12² = 12×12 = 144, donc BC² = 169 et BC = <b>13 cm</b>.", options: [
+                { t: "On a multiplié par 2 au lieu d'élever au carré (5² = 5×5 = 25, et 12² = 12×12 = 144).", ok: true, r: "Exact ! Élever au carré, c'est multiplier le nombre par lui-même." },
+                { t: "Il fallait faire 5² − 12².", ok: false, r: "Non, c'est bien une addition, mais les carrés sont faux." },
+                { t: "10 + 24 fait 36.", ok: false, r: "L'erreur vient du calcul de 5² et 12²." }
+            ]},
+            { title: "Erreur n°5 — Écrire l'égalité de Pythagore avant de savoir s'il est rectangle", copy: "Je veux prouver que DEF est rectangle : « D'après Pythagore, EF² = DE² + DF², donc 10² = 6² + 8² »", corr: "✅ <b>Correction :</b> On calcule <b>séparément</b> EF² = 100 et DE² + DF² = 100, puis on constate l'égalité et on conclut par la <b>réciproque</b>.", options: [
+                { t: "On ne peut pas utiliser le théorème direct si on ne sait pas encore que le triangle est rectangle : il faut calculer les deux membres séparément.", ok: true, r: "Parfait ! C'est la rédaction attendue au Brevet pour la réciproque." },
+                { t: "10² n'est pas égal à 6² + 8².", ok: false, r: "Si, 100 = 36 + 64 = 100, mais la méthode de rédaction est incorrecte." },
+                { t: "Il faut utiliser la contraposée.", ok: false, r: "La contraposée sert uniquement quand les deux résultats sont différents." }
+            ]},
+            { title: "Erreur n°6 — Mal repérer l'hypoténuse", copy: "MNP est rectangle en M, donc MN² = MP² + NP²", corr: "✅ <b>Correction :</b> L'angle droit est en M, donc l'hypoténuse est le côté opposé <b>[NP]</b> : <b>NP² = MN² + MP²</b>.", options: [
+                { t: "L'angle droit est en M : l'hypoténuse est le côté qui ne contient pas la lettre M, c'est [NP].", ok: true, r: "Astuce en or : l'hypoténuse est toujours le côté qui ne porte PAS la lettre de l'angle droit !" },
+                { t: "Il fallait écrire MP² = MN² + NP².", ok: false, r: "[MP] touche l'angle droit M, ce n'est pas l'hypoténuse." },
+                { t: "L'ordre des côtés n'a pas d'importance.", ok: false, r: "Si ! L'hypoténuse doit toujours être seule d'un côté du signe =." }
+            ]}
+        ];
+        function renderErrorQ() {
+            const q = ERR_BANK[errIdx % ERR_BANK.length];
+            document.getElementById('err-title').textContent = `⚠️ ${q.title}`;
+            document.getElementById('err-counter').textContent = `${(errIdx % ERR_BANK.length) + 1}/${ERR_BANK.length}`;
+            document.getElementById('err-copy').innerHTML = q.copy;
+            const cDiv = document.getElementById('err-choices'); cDiv.innerHTML = '';
+            [...q.options].sort(() => Math.random() - 0.5).forEach(opt => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'w-full text-left p-3.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 transition text-xs sm:text-sm flex items-center justify-between gap-2';
+                btn.innerHTML = `<span>${opt.t}</span><span class="text-indigo-400 font-bold shrink-0">→</span>`;
+                btn.onclick = () => {
+                    if (opt.ok) {
+                        addXP(10); showFeedback('err-feedback', `✅ ${opt.r}`, 'success');
+                        const cb = document.getElementById('err-correction-box');
+                        cb.innerHTML = `<div class="text-xs sm:text-sm">${q.corr}</div>`; cb.classList.remove('hidden');
+                    } else {
+                        showFeedback('err-feedback', buildErrorHtml(
+                            `❌ ${opt.r}`,
+                            `Hypoténuse² = Côté1² + Côté2² (addition pour l'hypoténuse, soustraction pour un côté droit, puis √).`,
+                            `Relis la copie fautive en vérifiant quel côté est l'hypoténuse et si les carrés et la racine carrée sont bien appliqués.`
+                        ), 'error');
+                    }
+                };
+                cDiv.appendChild(btn);
+            });
+            document.getElementById('err-correction-box').classList.add('hidden');
+            hideFeedback('err-feedback');
+        }
+        function nextErrorQ() { errIdx++; renderErrorQ(); }
+
+        /* ==================== TAB 5 : CHRONO ==================== */
+        let chronoDuration = 60, chronoTimeLeft = 60, chronoTimerInterval = null;
+        let chronoScore = 0, chronoStreak = 0, chronoMaxStreak = 0, chronoCorrect = 0, chronoBestScore = 0;
+        let currentChronoQ = null, chronoHistory = [];
+        function setChronoDuration(s) {
+            chronoDuration = s;
+            [60, 90, 120].forEach(d => document.getElementById(`cdur-${d}`).className = d === s ? 'px-2.5 py-1 rounded-lg text-xs font-bold bg-indigo-600 text-white' : 'px-2.5 py-1 rounded-lg text-xs font-bold bg-slate-800 text-slate-400');
+        }
+        function stopChronoTimer() { if (chronoTimerInterval) { clearInterval(chronoTimerInterval); chronoTimerInterval = null; } }
+        function resetChronoLobby() {
+            stopChronoTimer(); closeKeypad();
+            document.getElementById('chrono-lobby').classList.remove('hidden');
+            document.getElementById('chrono-arena').classList.add('hidden');
+            document.getElementById('chrono-gameover').classList.add('hidden');
+        }
+        function startChronoGame() {
+            stopChronoTimer(); closeKeypad();
+            chronoTimeLeft = chronoDuration; chronoScore = 0; chronoStreak = 0; chronoMaxStreak = 0; chronoCorrect = 0; chronoHistory = [];
+            document.getElementById('chrono-lobby').classList.add('hidden');
+            document.getElementById('chrono-gameover').classList.add('hidden');
+            document.getElementById('chrono-arena').classList.remove('hidden');
+            hideFeedback('chrono-feedback'); updateChronoHUD(); nextChronoQuestion();
+            chronoTimerInterval = setInterval(() => { chronoTimeLeft--; updateChronoHUD(); if (chronoTimeLeft <= 0) endChronoGame(); }, 1000);
+        }
+        function updateChronoHUD() {
+            document.getElementById('chrono-timer-text').textContent = `${Math.max(0, chronoTimeLeft)}s`;
+            document.getElementById('chrono-score-text').textContent = `${chronoScore} pts`;
+            document.getElementById('chrono-streak-badge').textContent = `🔥 Série : ${chronoStreak}`;
+            document.getElementById('chrono-progress-bar').style.width = `${Math.max(0, Math.min(100, (chronoTimeLeft / chronoDuration) * 100))}%`;
+        }
+        function nextChronoQuestion() {
+            const kind = pick(['sq', 'sqrt', 'tri']);
+            if (kind === 'sq') {
+                const n = pick([3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 15]);
+                currentChronoQ = { expected: n * n, trace: `${n}² = ${n * n}` };
+                document.getElementById('chrono-q-tag').textContent = 'Carré parfait :';
+                document.getElementById('chrono-expr-box').innerHTML = `${n}²`;
+            } else if (kind === 'sqrt') {
+                const n = pick([2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13]);
+                currentChronoQ = { expected: n, trace: `${sqrt(n * n)} = ${n}` };
+                document.getElementById('chrono-q-tag').textContent = 'Racine carrée :';
+                document.getElementById('chrono-expr-box').innerHTML = sqrt(n * n);
+            } else {
+                const [a, b, c] = pick(TRIPLETS.slice(0, 5));
+                currentChronoQ = { expected: c, trace: `Côtés ${a} et ${b} ➔ Hypoténuse = ${c}` };
+                document.getElementById('chrono-q-tag').textContent = 'Triangle rectangle (hypoténuse) :';
+                document.getElementById('chrono-expr-box').innerHTML = `Côtés droits : ${a} cm et ${b} cm ➔ Hypoténuse`;
+            }
+            document.getElementById('btn-chrono-ans').textContent = '?';
+            openKeypadFor('chrono-ans');
+        }
+        function skipChronoQuestion() {
+            if (!currentChronoQ) return;
+            chronoStreak = 0; chronoHistory.unshift({ ok: false, trace: currentChronoQ.trace });
+            updateChronoHUD(); nextChronoQuestion();
+        }
+        function endChronoGame() {
+            stopChronoTimer(); closeKeypad();
+            document.getElementById('chrono-arena').classList.add('hidden');
+            document.getElementById('chrono-gameover').classList.remove('hidden');
+            if (chronoScore > chronoBestScore) {
+                chronoBestScore = chronoScore;
+                document.getElementById('chrono-best-score').textContent = `${chronoBestScore} pts`;
+                if (window.ExerciceurCore) window.ExerciceurCore.saveStats('ex_pythagore', { bestScore: chronoBestScore });
+            }
+            document.getElementById('chrono-end-score').textContent = chronoScore;
+            document.getElementById('chrono-end-correct').textContent = chronoCorrect;
+            document.getElementById('chrono-end-streak').textContent = chronoMaxStreak;
+            document.getElementById('chrono-final-summary').textContent = `Tu as validé ${chronoCorrect} réponse(s) en ${chronoDuration} s.`;
+            document.getElementById('chrono-history-list').innerHTML = chronoHistory.map(it =>
+                `<div class="p-2 rounded-lg border text-xs ${it.ok ? 'bg-emerald-950/30 border-emerald-500/30 text-emerald-200' : 'bg-rose-950/30 border-rose-500/30 text-rose-200'}">${it.ok ? '✅' : '⏭️'} <span class="math-font">${it.trace}</span></div>`
+            ).join('') || '<div class="text-xs text-slate-400">Aucun calcul terminé.</div>';
+        }
+
+        /* ==================== TAB 6 : DUEL 2 JOUEURS ==================== */
+        let duelState = { p1Score: 0, p2Score: 0, round: 1, locked: false, currentQ: null };
+        function resetDuelGame() {
+            duelState.p1Score = 0; duelState.p2Score = 0; duelState.round = 1; duelState.locked = false;
+            document.getElementById('duel-p1-score').textContent = '0';
+            document.getElementById('duel-p2-score').textContent = '0';
+            document.getElementById('duel-p1-status').textContent = 'Prêt';
+            document.getElementById('duel-p2-status').textContent = 'Prêt';
+            hideFeedback('duel-feedback'); nextDuelRound();
+        }
+        function nextDuelRound() {
+            duelState.locked = false;
+            document.getElementById('duel-round-badge').textContent = `Manche ${duelState.round}`;
+            const mode = document.getElementById('duel-mode')?.value || 'mix';
+            const kind = mode === 'sq' ? 'sq' : (mode === 'tri' ? 'tri' : pick(['sq', 'tri']));
+            let q = '', ans = '', traps = [], task = '';
+            if (kind === 'sq') {
+                const pool = [
+                    { q: sqrt(64), a: '8', t: ['32', '6', '16'] }, { q: sqrt(144), a: '12', t: ['72', '14', '11'] },
+                    { q: sqrt(81), a: '9', t: ['40,5', '8', '7'] }, { q: '12²', a: '144', t: ['24', '122', '124'] },
+                    { q: '9²', a: '81', t: ['18', '72', '91'] }, { q: sqrt(169), a: '13', t: ['14', '16', '84,5'] }
+                ];
+                const p = pick(pool); task = 'Calcule :'; q = p.q; ans = p.a; traps = p.t;
+            } else {
+                const pool = [
+                    { q: 'Triangle rectangle : côtés 3 et 4 ➔ Hypoténuse ?', a: '5', t: ['7', '25', '6'] },
+                    { q: 'Triangle rectangle : côtés 6 et 8 ➔ Hypoténuse ?', a: '10', t: ['14', '100', '12'] },
+                    { q: 'Hypoténuse 10, côté droit 6 ➔ Autre côté ?', a: '8', t: ['4', '64', '16'] },
+                    { q: 'Triangle ABC rectangle en B ➔ Hypoténuse ?', a: '[AC]', t: ['[AB]', '[BC]', '[BA]'] },
+                    { q: 'Côtés 5, 12 et 13 ➔ Est-il rectangle ?', a: 'Oui (169 = 169)', t: ['Non', 'Oui (17 = 17)', 'Impossible'] }
+                ];
+                const p = pick(pool); task = 'Pythagore :'; q = p.q; ans = p.a; traps = p.t;
+            }
+            const choices = [ans, ...traps].map(t => ({ text: t, correct: t === ans })).sort(() => Math.random() - 0.5);
+            duelState.currentQ = { q, ans, choices };
+            document.getElementById('duel-task-label').textContent = task;
+            document.getElementById('duel-question-box').innerHTML = q;
+            renderDuelChoices('duel-p1-choices', 1, 'sky');
+            renderDuelChoices('duel-p2-choices', 2, 'rose');
+        }
+        function renderDuelChoices(id, pNum, color) {
+            const box = document.getElementById(id); box.innerHTML = '';
+            const cls = color === 'sky' ? 'hover:bg-sky-900/40 border-sky-500/40' : 'hover:bg-rose-900/40 border-rose-500/40';
+            duelState.currentQ.choices.forEach((ch, idx) => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = `h-14 rounded-xl bg-slate-900 ${cls} active:scale-95 border font-extrabold text-sm math-font flex items-center justify-center shadow transition px-2`;
+                btn.textContent = ch.text;
+                btn.onclick = () => handleDuelTap(pNum, idx);
+                box.appendChild(btn);
+            });
+        }
+        function handleDuelTap(pNum, idx) {
+            if (duelState.locked) return;
+            const ch = duelState.currentQ.choices[idx];
+            const isP1 = pNum === 1;
+            const custom = window.duelPlayerNames || {};
+            const pName = isP1 ? `🔵 ${custom.p1 || 'Joueur 1'}` : `🔴 ${custom.p2 || 'Joueur 2'}`;
+            if (ch.correct) {
+                duelState.locked = true;
+                if (isP1) duelState.p1Score++; else duelState.p2Score++;
+                addXP(5);
+                document.getElementById('duel-p1-score').textContent = duelState.p1Score;
+                document.getElementById('duel-p2-score').textContent = duelState.p2Score;
+                document.getElementById(isP1 ? 'duel-p1-status' : 'duel-p2-status').textContent = '⚡ +1 pt !';
+                if (duelState.p1Score >= 5 || duelState.p2Score >= 5) {
+                    showFeedback('duel-feedback', `🏆 <b>VICTOIRE DE ${pName.toUpperCase()} !</b> (${duelState.p1Score} à ${duelState.p2Score})`, 'success');
+                } else {
+                    showFeedback('duel-feedback', `✅ <b>${pName} marque le point !</b> (${duelState.currentQ.ans})`, 'success');
+                    duelState.round++;
+                    setTimeout(() => { hideFeedback('duel-feedback'); nextDuelRound(); }, 1200);
+                }
+            } else {
+                if (isP1) duelState.p1Score = Math.max(0, duelState.p1Score - 1);
+                else duelState.p2Score = Math.max(0, duelState.p2Score - 1);
+                document.getElementById('duel-p1-score').textContent = duelState.p1Score;
+                document.getElementById('duel-p2-score').textContent = duelState.p2Score;
+                document.getElementById(isP1 ? 'duel-p1-status' : 'duel-p2-status').textContent = '❌ Oups (−1)';
+                showFeedback('duel-feedback', `⚠️ Faux pour ${pName} ! L'autre camp peut encore répondre !`, 'error');
+            }
+        }
+
+        /* ==================== PAVÉ NUMÉRIQUE & VALIDATIONS ==================== */
+        function openKeypadFor(t) {
+            activeKeypadTarget = t; currentKeypadBuffer = '';
+            document.getElementById('keypad-preview').textContent = '_';
+            document.getElementById('keypad-drawer').classList.remove('hidden');
+        }
+        function closeKeypad() { activeKeypadTarget = null; document.getElementById('keypad-drawer').classList.add('hidden'); }
+        function keypadPress(k) {
+            if (k === 'del') currentKeypadBuffer = currentKeypadBuffer.slice(0, -1);
+            else if (k === '.') { if (!currentKeypadBuffer.includes('.')) currentKeypadBuffer = currentKeypadBuffer === '' ? '0.' : currentKeypadBuffer + '.'; }
+            else if (currentKeypadBuffer.length < 7) currentKeypadBuffer += k;
+            document.getElementById('keypad-preview').textContent = currentKeypadBuffer === '' ? '_' : currentKeypadBuffer.replace('.', ',');
+        }
+        function keypadSubmit() {
+            if (!activeKeypadTarget) return;
+            const val = parseFloat(currentKeypadBuffer);
+            if (isNaN(val)) return;
+
+            if (activeKeypadTarget === 'drill-s4') {
+                const st = drillState;
+                const knownOther = st.unknownRole === 'leg1' ? st.b : st.a;
+                if (Math.abs(val - st.targetSq) < 0.01) {
+                    st.step = 5; addXP(5); renderDrill(); openKeypadFor('drill-s5');
+                    showFeedback('drill-feedback', `✅ Étape 4 validée (<b>${st.targetName}² = ${st.targetSq}</b>) ! Il reste à prendre la racine carrée ${sqrt(st.targetSq)}.`, 'success');
+                } else if (st.targetType === 'hyp' && val === st.a + st.b) {
+                    updateDrillStreak(false);
+                    showFeedback('drill-feedback', buildErrorHtml(
+                        `⚠️ <b>Piège classique !</b> Tu as fait ${st.a} + ${st.b} = ${val} sans élever au carré !`,
+                        `Théorème de Pythagore : on additionne les <b>carrés</b>.`,
+                        `Calcule <b>${st.a}² + ${st.b}²</b> = ${st.a * st.a} + ${st.b * st.b}.`
+                    ), 'error');
+                } else if (st.targetType === 'cote' && Math.abs(val - (st.c * st.c + knownOther * knownOther)) < 0.01) {
+                    updateDrillStreak(false);
+                    showFeedback('drill-feedback', buildErrorHtml(
+                        `⚠️ <b>Piège classique !</b> Tu as additionné (${st.c}² + ${knownOther}² = ${val}) au lieu de soustraire !`,
+                        `Pour un côté de l'angle droit, on fait <b>Hypoténuse² − Autre côté²</b>.`,
+                        `Calcule <b>${st.c * st.c} − ${knownOther * knownOther}</b>.`
+                    ), 'error');
+                } else {
+                    updateDrillStreak(false);
+                    showFeedback('drill-feedback', buildErrorHtml(
+                        `❌ Ce n'est pas <b>${fmtFr(val)}</b>.`,
+                        st.targetType === 'hyp' ? `Calcule ${st.a} × ${st.a} + ${st.b} × ${st.b}.` : `Calcule ${st.c} × ${st.c} − ${knownOther} × ${knownOther}.`,
+                        st.targetType === 'hyp' ? `${st.a * st.a} + ${st.b * st.b}` : `${st.c * st.c} − ${knownOther * knownOther}`
+                    ), 'error');
+                }
+            } else if (activeKeypadTarget === 'drill-s5') {
+                const st = drillState;
+                if (Math.abs(val - st.ans) < 0.06) {
+                    st.step = 6; addXP(15); updateDrillStreak(true); closeKeypad(); renderDrill();
+                    showFeedback('drill-feedback', `🏆 <b>Parfait !</b> ${st.targetName} ${st.isExact ? '=' : '≈'} <b>${fmtFr(st.ans)} cm</b>. Toutes les 5 étapes sont réussies !`, 'success');
+                } else if (Math.abs(val - st.targetSq) < 0.01) {
+                    updateDrillStreak(false);
+                    showFeedback('drill-feedback', buildErrorHtml(
+                        `⚠️ Tu as remis <b>${st.targetSq}</b> : n'oublie pas la <b>racine carrée (√)</b> !`,
+                        `${st.targetSq} est la valeur de ${st.targetName}².`,
+                        `Calcule <b>${sqrt(st.targetSq)}</b>${st.isExact ? '' : ' (arrondi au dixième)'}.`
+                    ), 'error');
+                } else {
+                    updateDrillStreak(false);
+                    showFeedback('drill-feedback', buildErrorHtml(
+                        `❌ Ce n'est pas <b>${fmtFr(val)} cm</b>.`,
+                        `Prends la racine carrée de <b>${st.targetSq}</b>.`,
+                        `Calcule <b>${sqrt(st.targetSq)}</b>${st.isExact ? '' : ' (1 chiffre après la virgule)'}.`
+                    ), 'error');
+                }
+            } else if (activeKeypadTarget === 'drill-rec-c1') {
+                const st = drillState;
+                if (val === st.maxSq) {
+                    st.col1Done = true; addXP(5);
+                    if (st.col1Done && st.col2Done) { st.step = 3; closeKeypad(); }
+                    else openKeypadFor('drill-rec-c2');
+                    renderDrill();
+                    hideFeedback('drill-feedback');
+                } else {
+                    updateDrillStreak(false);
+                    showFeedback('drill-feedback', buildErrorHtml(
+                        `❌ Ce n'est pas <b>${val}</b>.`,
+                        `Élever au carré, c'est multiplier le nombre par lui-même.`,
+                        `Calcule <b>${st.c} × ${st.c}</b>.`
+                    ), 'error');
+                }
+            } else if (activeKeypadTarget === 'drill-rec-c2') {
+                const st = drillState;
+                if (val === st.sumSq) {
+                    st.col2Done = true; addXP(5);
+                    if (st.col1Done && st.col2Done) { st.step = 3; closeKeypad(); }
+                    else openKeypadFor('drill-rec-c1');
+                    renderDrill();
+                    hideFeedback('drill-feedback');
+                } else {
+                    updateDrillStreak(false);
+                    showFeedback('drill-feedback', buildErrorHtml(
+                        `❌ Ce n'est pas <b>${val}</b>.`,
+                        `On additionne les <b>carrés</b> des deux petits côtés.`,
+                        `Calcule <b>${st.a}² + ${st.b}²</b> = ${st.a * st.a} + ${st.b * st.b}.`
+                    ), 'error');
+                }
+            } else if (activeKeypadTarget === 'rac-parf') {
+                const st = racState;
+                if (val === st.expected) {
+                    st.solved = true; addXP(5); updateRacStreak(true); closeKeypad(); renderRacine();
+                    showFeedback('rac-feedback', `✅ <b>Exact !</b> ${st.askRoot ? `${sqrt(st.sq)} = <b>${st.n}</b> (car ${st.n}² = ${st.sq})` : `${st.n}² = ${st.n} × ${st.n} = <b>${st.sq}</b>`}.`, 'success');
+                } else {
+                    updateRacStreak(false);
+                    showFeedback('rac-feedback', buildErrorHtml(
+                        `❌ Ce n'est pas <b>${fmtFr(val)}</b>.`,
+                        st.askRoot ? `${sqrt(st.sq)} est le nombre positif dont le carré vaut ${st.sq}.` : `${st.n}² = ${st.n} × ${st.n} (pas ${st.n} × 2 !).`,
+                        `Ouvre la <b>💡 Table des carrés</b> si tu hésites.`
+                    ), 'error');
+                }
+            } else if (activeKeypadTarget === 'rac-low') {
+                const st = racState;
+                if (val === st.low) {
+                    st.uLow = val; addXP(5); renderRacine();
+                    if (st.uHigh === null) openKeypadFor('rac-high');
+                    else { updateRacStreak(true); closeKeypad(); showFeedback('rac-feedback', `🏆 <b>Parfait !</b> ${st.low}² = ${st.low * st.low} &lt; ${st.n} &lt; ${st.high * st.high} = ${st.high}², donc <b>${st.low} &lt; ${sqrt(st.n)} &lt; ${st.high}</b> !`, 'success'); }
+                } else {
+                    updateRacStreak(false);
+                    showFeedback('rac-feedback', buildErrorHtml(
+                        `❌ <b>${fmtFr(val)}</b> n'est pas la borne inférieure.`,
+                        `On cherche le plus grand entier dont le carré reste <b>inférieur à ${st.n}</b>.`,
+                        `Teste ${val}² = ${Math.round(val * val)} et compare avec <b>${st.n}</b>.`
+                    ), 'error');
+                }
+            } else if (activeKeypadTarget === 'rac-high') {
+                const st = racState;
+                if (val === st.high) {
+                    st.uHigh = val; addXP(5); renderRacine();
+                    if (st.uLow === null) openKeypadFor('rac-low');
+                    else { updateRacStreak(true); closeKeypad(); showFeedback('rac-feedback', `🏆 <b>Parfait !</b> ${st.low}² = ${st.low * st.low} &lt; ${st.n} &lt; ${st.high * st.high} = ${st.high}², donc <b>${st.low} &lt; ${sqrt(st.n)} &lt; ${st.high}</b> !`, 'success'); }
+                } else {
+                    updateRacStreak(false);
+                    showFeedback('rac-feedback', buildErrorHtml(
+                        `❌ <b>${fmtFr(val)}</b> n'est pas la borne supérieure.`,
+                        `On cherche le plus petit entier dont le carré <b>dépasse ${st.n}</b> (juste après la borne inférieure).`,
+                        `Teste ${val}² = ${Math.round(val * val)} et compare avec <b>${st.n}</b>.`
+                    ), 'error');
+                }
+            } else if (activeKeypadTarget === 'rac-arr') {
+                const st = racState;
+                if (Math.abs(val - st.ans) < 0.06) {
+                    st.solved = true; addXP(10); updateRacStreak(true); closeKeypad(); renderRacine();
+                    showFeedback('rac-feedback', `🏆 <b>Exact !</b> ${sqrt(st.n)} ≈ <b>${fmtFr(st.ans)}</b>.`, 'success');
+                } else {
+                    updateRacStreak(false);
+                    showFeedback('rac-feedback', buildErrorHtml(
+                        `❌ Ce n'est pas <b>${fmtFr(val)}</b>.`,
+                        `Utilise la touche √ de ta calculatrice et arrondis au dixième (1 chiffre après la virgule).`,
+                        `Le résultat doit être compris entre <b>${st.low}</b> et <b>${st.high}</b>.`
+                    ), 'error');
+                }
+            } else if (activeKeypadTarget === 'comp-s1') {
+                const st = compState;
+                const exp1 = st.type === 'rect' ? st.sq : (st.type === 'iso' ? st.half : st.bd);
+                if (Math.abs(val - exp1) < 0.05) {
+                    st.s1Done = true; addXP(10); renderComposite(); openKeypadFor('comp-s2');
+                    showFeedback('comp-feedback', `✅ Étape 1 validée (<b>${fmtFr(exp1)}</b>) ! Passe à l'étape 2.`, 'success');
+                } else {
+                    showFeedback('comp-feedback', `❌ Ce n'est pas <b>${fmtFr(val)}</b>. Vérifie ton calcul de l'étape 1 !`, 'error');
+                }
+            } else if (activeKeypadTarget === 'comp-s2') {
+                const st = compState;
+                const exp2 = st.type === 'rect' ? st.d : (st.type === 'iso' ? st.h : st.cd);
+                if (Math.abs(val - exp2) < 0.05) {
+                    st.s2Done = true; addXP(15); closeKeypad(); renderComposite();
+                    showFeedback('comp-feedback', `🏆 <b>Bravo !</b> Figure composite résolue (<b>${fmtFr(exp2)} cm</b>) !`, 'success');
+                } else {
+                    showFeedback('comp-feedback', `❌ Ce n'est pas <b>${fmtFr(val)} cm</b>. Vérifie l'étape 2 avec Pythagore !`, 'error');
+                }
+            } else if (activeKeypadTarget === 'hyp-s1') {
+                const st = hypState;
+                if (Math.abs(val - st.s1) < 0.01) {
+                    st.step1Done = true; addXP(5); renderHyp(); openKeypadFor('hyp-s2');
+                    showFeedback('hyp-feedback', `✅ Étape 1 validée (${st.s1}) ! Calcule maintenant la racine carrée ${sqrt(st.s1)}.`, 'success');
+                } else if (val === st.a + st.b) {
+                    showFeedback('hyp-feedback', buildErrorHtml(
+                        `⚠️ <b>Piège classique !</b> Tu as additionné ${st.a} + ${st.b} = ${val} sans élever au carré !`,
+                        `Théorème de Pythagore : <b>Hypoténuse² = Côté1² + Côté2²</b>.`,
+                        `Calcule d'abord <b>${st.a}² = ${st.a * st.a}</b> et <b>${st.b}² = ${st.b * st.b}</b>, puis additionne-les.`
+                    ), 'error');
+                } else {
+                    showFeedback('hyp-feedback', buildErrorHtml(
+                        `❌ Ce n'est pas <b>${fmtFr(val)}</b>.`,
+                        `Pour l'hypoténuse, on additionne les <b>carrés</b> des deux côtés de l'angle droit.`,
+                        `Calcule <b>${st.a} × ${st.a} + ${st.b} × ${st.b}</b> = ${st.a * st.a} + ${st.b * st.b}.`
+                    ), 'error');
+                }
+            } else if (activeKeypadTarget === 'hyp-s2') {
+                const st = hypState;
+                if (Math.abs(val - st.ans) < 0.06) {
+                    st.step2Done = true; addXP(15); closeKeypad(); renderHyp();
+                    showFeedback('hyp-feedback', `🏆 <b>Bravo !</b> L'hypoténuse mesure <b>${fmtFr(st.ans)} cm</b>.`, 'success');
+                } else if (Math.abs(val - st.s1) < 0.01) {
+                    showFeedback('hyp-feedback', buildErrorHtml(
+                        `⚠️ Tu as remis <b>${st.s1}</b> : tu as oublié de prendre la <b>racine carrée (<math class="math-native math-sqrt" display="inline"><msqrt><mo>□</mo></msqrt></math>)</b> !`,
+                        `${st.s1} est la longueur <b>au carré</b>. Pour revenir à la longueur, on utilise la touche <b>√</b>.`,
+                        `Calcule <b>${sqrt(st.s1)}</b> ${st.isExact ? '' : 'et arrondis au dixième (1 chiffre après la virgule)'}.`
+                    ), 'error');
+                } else {
+                    showFeedback('hyp-feedback', buildErrorHtml(
+                        `❌ Ce n'est pas <b>${fmtFr(val)} cm</b>.`,
+                        `La racine carrée ${sqrt(st.s1)} est le nombre positif dont le carré vaut ${st.s1}.`,
+                        `Utilise la touche <b>√</b> pour calculer ${sqrt(st.s1)}${st.isExact ? '' : ' (arrondi au dixième)'}.`
+                    ), 'error');
+                }
+            } else if (activeKeypadTarget === 'cote-s1') {
+                const st = coteState;
+                if (Math.abs(val - st.s1) < 0.01) {
+                    st.step1Done = true; addXP(5); renderCote(); openKeypadFor('cote-s2');
+                    showFeedback('cote-feedback', `✅ Étape 1 validée (${st.s1}) ! Calcule maintenant ${sqrt(st.s1)}.`, 'success');
+                } else if (Math.abs(val - st.addTrap) < 0.01) {
+                    showFeedback('cote-feedback', buildErrorHtml(
+                        `⚠️ <b>Piège classique !</b> Tu as <b>additionné</b> les carrés (${st.hyp}² + ${st.knownLeg}² = ${val}) alors qu'on connaît déjà l'hypoténuse !`,
+                        `Pour trouver un <b>côté de l'angle droit</b> (plus petit que l'hypoténuse), on <b>soustrait</b> : Hypoténuse² − Côté².`,
+                        `Calcule <b>${st.hyp}² − ${st.knownLeg}²</b> = ${st.hyp * st.hyp} − ${st.knownLeg * st.knownLeg}.`
+                    ), 'error');
+                } else {
+                    showFeedback('cote-feedback', buildErrorHtml(
+                        `❌ Ce n'est pas <b>${fmtFr(val)}</b>.`,
+                        `Côté² = Hypoténuse² − Autre côté².`,
+                        `Calcule <b>${st.hyp * st.hyp} − ${st.knownLeg * st.knownLeg}</b>.`
+                    ), 'error');
+                }
+            } else if (activeKeypadTarget === 'cote-s2') {
+                const st = coteState;
+                if (Math.abs(val - st.ans) < 0.06) {
+                    st.step2Done = true; addXP(15); closeKeypad(); renderCote();
+                    showFeedback('cote-feedback', `🏆 <b>Bravo !</b> Le côté de l'angle droit mesure <b>${fmtFr(st.ans)} cm</b>.`, 'success');
+                } else {
+                    showFeedback('cote-feedback', buildErrorHtml(
+                        `❌ Ce n'est pas <b>${fmtFr(val)} cm</b>.`,
+                        `Il faut prendre la <b>racine carrée (<math class="math-native math-sqrt" display="inline"><msqrt><mo>□</mo></msqrt></math>)</b> du résultat trouvé à l'étape 1.`,
+                        `Calcule <b>${sqrt(st.s1)}</b>${st.isExact ? '' : ' (arrondi au dixième)'}.`
+                    ), 'error');
+                }
+            } else if (activeKeypadTarget === 'rec-s1') {
+                const st = recipState;
+                if (val === st.maxSq) {
+                    st.s1Done = true; addXP(5); renderRecip();
+                    if (!st.s2Done) openKeypadFor('rec-s2'); else closeKeypad();
+                    hideFeedback('recip-feedback');
+                } else showFeedback('recip-feedback', buildErrorHtml(
+                    `❌ Ce n'est pas <b>${val}</b>.`,
+                    `Le carré d'un nombre c'est ce nombre multiplié par lui-même.`,
+                    `Calcule <b>${st.c} × ${st.c}</b>.`
+                ), 'error');
+            } else if (activeKeypadTarget === 'rec-s2') {
+                const st = recipState;
+                if (val === st.sumSq) {
+                    st.s2Done = true; addXP(5); renderRecip();
+                    if (!st.s1Done) openKeypadFor('rec-s1'); else closeKeypad();
+                    hideFeedback('recip-feedback');
+                } else showFeedback('recip-feedback', buildErrorHtml(
+                    `❌ Ce n'est pas <b>${val}</b>.`,
+                    `On additionne les <b>carrés</b> des deux petits côtés.`,
+                    `Calcule <b>${st.a}² + ${st.b}²</b> = ${st.a * st.a} + ${st.b * st.b}.`
+                ), 'error');
+            } else if (activeKeypadTarget === 'chrono-ans') {
+                if (val === currentChronoQ.expected) {
+                    chronoStreak++; chronoMaxStreak = Math.max(chronoMaxStreak, chronoStreak); chronoCorrect++;
+                    const pts = 15 + (chronoStreak >= 3 ? 10 : 0); chronoScore += pts; addXP(10);
+                    if (chronoStreak % 3 === 0) {
+                        chronoTimeLeft += 4;
+                        const pop = document.getElementById('chrono-bonus-pop'); pop.classList.remove('hidden');
+                        setTimeout(() => pop.classList.add('hidden'), 1100);
+                    }
+                    chronoHistory.unshift({ ok: true, trace: currentChronoQ.trace });
+                    showFeedback('chrono-feedback', `✅ Exact ! +${pts} pts`, 'success');
+                    updateChronoHUD(); nextChronoQuestion();
+                } else {
+                    chronoStreak = 0; updateChronoHUD();
+                    showFeedback('chrono-feedback', buildErrorHtml(
+                        `❌ Faux (${fmtFr(val)}). Réessaie !`,
+                        `Rappels : n² = n × n, ${sqrt('n²')} = n, et Hypoténuse² = a² + b².`,
+                        `Vérifie tes carrés parfaits (3²=9, 4²=16, 5²=25, 6²=36, 8²=64, 10²=100, 12²=144).`
+                    ), 'error');
+                    currentKeypadBuffer = ''; document.getElementById('keypad-preview').textContent = '_';
+                }
+            }
+        }
+
+        window.addEventListener('keydown', (e) => {
+            if (!activeKeypadTarget) return;
+            if (e.key >= '0' && e.key <= '9') keypadPress(e.key);
+            else if (e.key === '.' || e.key === ',') keypadPress('.');
+            else if (e.key === 'Backspace') keypadPress('del');
+            else if (e.key === 'Enter') keypadSubmit();
+            else if (e.key === 'Escape') closeKeypad();
+        });
+
+        /* ==================== FICHE PAPIER ==================== */
+        let wsData = null, isEditMode = false;
+        function openWorksheetModal() { closeKeypad(); if (!wsData) generatePaperWorksheet(); document.getElementById('worksheet-modal').classList.remove('hidden'); }
+        function closeWorksheetModal() { document.getElementById('worksheet-modal').classList.add('hidden'); }
+        function generatePaperWorksheet() {
+            const t1 = pick(TRIPLETS.slice(0, 5)), t2 = pick(TRIPLETS.slice(1, 6));
+            wsData = {
+                hyp: { a: t1[0], b: t1[1], c: t1[2] },
+                cote: { a: t2[0], b: t2[1], c: t2[2] },
+                rec1: { a: 5, b: 12, c: 13, ok: true },
+                rec2: { a: 6, b: 7, c: 9, ok: false }
+            };
+            renderPaperWorksheet();
+        }
+        function renderPaperWorksheet() {
+            const d = wsData;
+            const showCorr = document.getElementById('toggle-corrige-check').checked;
+            document.getElementById('worksheet-paper').innerHTML = `
+                <div style="font-family:Arial,sans-serif; color:#111827;">
+                    <table style="width:100%; border-collapse:collapse; margin-bottom:10px; font-size:10.5pt;">
+                        <tr>
+                            <td style="border:1px solid #9ca3af; padding:6px 10px;"><b>Nom &amp; Prénom :</b> ...................................................</td>
+                            <td style="border:1px solid #9ca3af; padding:6px 10px;"><b>Classe :</b> 4<sup>e</sup> ......</td>
+                            <td style="border:1px solid #9ca3af; padding:6px 10px;"><b>Date :</b> ........................</td>
+                        </tr>
+                    </table>
+                    <h1 style="text-align:center; font-size:14.5pt; color:#1e3a8a; border-bottom:2px solid #1e3a8a; padding-bottom:5px; margin-bottom:12px;">
+                        🎯 Séance 4<sup>e</sup> : Théorème de Pythagore (Direct, Réciproque &amp; Contraposée)
+                    </h1>
+                    <h2 style="font-size:11.5pt; color:#fff; background:#0284c7; padding:4px 10px; margin-bottom:8px;">📐 Exercice 1 : Calculer l'hypoténuse</h2>
+                    <div style="border:1px solid #d1d5db; padding:10px; margin-bottom:12px;">
+                        Soit ABC un triangle rectangle en A tel que <b>AB = ${d.hyp.a} cm</b> et <b>AC = ${d.hyp.b} cm</b>. Calculer la longueur <b>BC</b>.<br>
+                        ............................................................................................................................................................<br>
+                        ............................................................................................................................................................
+                    </div>
+                    <h2 style="font-size:11.5pt; color:#fff; background:#16a34a; padding:4px 10px; margin-bottom:8px;">📏 Exercice 2 : Calculer un côté de l'angle droit</h2>
+                    <div style="border:1px solid #d1d5db; padding:10px; margin-bottom:12px;">
+                        Soit DEF un triangle rectangle en D tel que l'hypoténuse <b>EF = ${d.cote.c} cm</b> et <b>DF = ${d.cote.b} cm</b>. Calculer la longueur <b>DE</b>.<br>
+                        ............................................................................................................................................................<br>
+                        ............................................................................................................................................................
+                    </div>
+                    <h2 style="font-size:11.5pt; color:#fff; background:#7e22ce; padding:4px 10px; margin-bottom:8px;">⚖️ Exercice 3 : Les triangles suivants sont-ils rectangles ?</h2>
+                    <div style="border:1px solid #d1d5db; padding:10px; margin-bottom:12px;">
+                        <b>1)</b> Triangle MNP : MN = ${d.rec1.a} cm, MP = ${d.rec1.b} cm et NP = ${d.rec1.c} cm.<br>
+                        ............................................................................................................................................................<br>
+                        <b>2)</b> Triangle RST : RS = ${d.rec2.a} cm, RT = ${d.rec2.b} cm et ST = ${d.rec2.c} cm.<br>
+                        ............................................................................................................................................................
+                    </div>
+                    ${showCorr ? `
+                    <div class="page-break-before" style="margin-top:20px; padding-top:12px; border-top:2px dashed #6b7280;">
+                        <h2 style="font-size:12.5pt; color:#065f46; margin-bottom:6px;">✅ CORRIGÉ DÉTAILLÉ</h2>
+                        <p><b>Ex 1 :</b> BC² = ${d.hyp.a}² + ${d.hyp.b}² = ${d.hyp.a*d.hyp.a} + ${d.hyp.b*d.hyp.b} = ${d.hyp.c*d.hyp.c} ➔ BC = ${sqrt(d.hyp.c*d.hyp.c)} = <b>${d.hyp.c} cm</b>.</p>
+                        <p><b>Ex 2 :</b> DE² = ${d.cote.c}² − ${d.cote.b}² = ${d.cote.c*d.cote.c} − ${d.cote.b*d.cote.b} = ${d.cote.a*d.cote.a} ➔ DE = ${sqrt(d.cote.a*d.cote.a)} = <b>${d.cote.a} cm</b>.</p>
+                        <p><b>Ex 3 :</b> 1) NP² = 169 et MN² + MP² = 25 + 144 = 169 ➔ <b>Rectangle en M</b> (réciproque). &nbsp; 2) ST² = 81 et RS² + RT² = 36 + 49 = 85 ≠ 81 ➔ <b>Non rectangle</b> (contraposée).</p>
+                    </div>` : ''}
+                </div>`;
+        }
+        function toggleWorksheetEditMode() {
+            const paper = document.getElementById('worksheet-paper'); isEditMode = !isEditMode;
+            paper.contentEditable = isEditMode ? 'true' : 'false';
+            paper.style.userSelect = isEditMode ? 'text' : '';
+            paper.classList.toggle('ring-4', isEditMode);
+            document.getElementById('edit-doc-icon').textContent = isEditMode ? '✅' : '✏️';
+            document.getElementById('edit-doc-label').textContent = isEditMode ? 'Terminer' : 'Modifier le texte';
+        }
+        function copyWorksheetForDocs() {
+            const paper = document.getElementById('worksheet-paper');
+            const range = document.createRange(); range.selectNodeContents(paper);
+            const sel = window.getSelection(); sel.removeAllRanges(); sel.addRange(range);
+            try { document.execCommand('copy'); } catch (e) {}
+            sel.removeAllRanges();
+            const lbl = document.getElementById('copy-doc-label'); lbl.textContent = 'Copié ✓';
+            setTimeout(() => { lbl.textContent = 'Copier Docs/Word'; }, 2200);
+        }
+
+        function initApp() {
+            if (window.ExerciceurCore) {
+                const s = window.ExerciceurCore.loadStats('ex_pythagore');
+                xp = s.xp || 0; chronoBestScore = s.bestScore || 0;
+                document.getElementById('xp-counter').textContent = xp;
+                document.getElementById('chrono-best-score').textContent = `${chronoBestScore} pts`;
+            }
+            generateDrill(); generateHyp(); generateCote(); generateRecip(); generateRacine(); generateComposite(); renderErrorQ(); resetDuelGame(); generatePaperWorksheet();
+        }
+        if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initApp);
+        else initApp();
+    </script>
+</body>
+</html>

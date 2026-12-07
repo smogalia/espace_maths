@@ -1,0 +1,712 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Exerciceur 4e - Statistiques & Probabilités</title>
+    <link rel="stylesheet" href="exerciceur_theme.css">
+    <style>
+        .fig-box {
+            background: var(--bg-subtle);
+            border: 1.5px solid var(--border-strong);
+            border-radius: 14px;
+            padding: 12px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+        }
+        
+    </style>
+    <script src="exerciceur_core.js" defer></script>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen w-full m-0 p-0 overflow-x-hidden">
+    <div id="app-shell" class="w-full max-w-5xl mx-auto bg-slate-950 flex flex-col min-h-screen relative">
+        <header class="bg-slate-900/95 backdrop-blur-md border-b border-slate-800 px-3 sm:px-6 py-2.5 flex items-center justify-between gap-2 sticky top-0 z-20">
+            <div class="flex items-center gap-2.5 min-w-0">
+                <div class="w-8 h-8 rounded-xl bg-gradient-to-br from-indigo-500 to-violet-600 flex items-center justify-center font-extrabold text-xs text-white shrink-0 shadow">4e</div>
+                <div class="truncate"><h1 class="font-bold text-xs sm:text-base text-white truncate">Statistiques & Probabilités</h1></div>
+            </div>
+            <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+                <div class="bg-amber-500/15 border border-amber-500/30 text-amber-300 px-2.5 py-1 rounded-full text-xs font-bold flex items-center gap-1">
+                    <span>⭐</span><span id="xp-counter">0</span>
+                </div>
+                <button type="button" onclick="window.ExerciceurCore && window.ExerciceurCore.toggleDysMode()" id="btn-dys-toggle" class="bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-100 px-2.5 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1 transition" title="Mode Confort / Dys">
+                    <span>👁️</span><span class="hidden sm:inline">Confort / Dys</span>
+                </button>
+                <button type="button" onclick="toggleProjectorMode()" id="btn-projector-toggle" class="bg-violet-600/25 hover:bg-violet-600/40 border border-violet-400/50 text-violet-100 px-2.5 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1 transition" title="Mode grand écran TBI">
+                    <span>📺</span><span id="projector-btn-label" class="hidden sm:inline">Projection</span>
+                </button>
+                <button type="button" onclick="openWorksheetModal()" class="bg-emerald-600/20 hover:bg-emerald-600/30 border border-emerald-500/40 text-emerald-300 px-2.5 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1 transition" title="Générer une fiche papier">
+                    <span>🖨️</span><span class="hidden sm:inline">Fiche</span>
+                </button>
+                <button type="button" onclick="toggleMemo()" class="bg-indigo-600/20 hover:bg-indigo-600/30 border border-indigo-500/40 text-indigo-300 px-2.5 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1 transition" title="Mémo de cours">
+                    <span>📌</span><span class="hidden sm:inline">Mémo</span>
+                </button>
+            </div>
+        </header>
+
+        <nav class="bg-slate-900 px-3 sm:px-6 py-2.5 border-b border-slate-800 flex gap-1.5 overflow-x-auto no-scrollbar">
+            <button type="button" onclick="switchTab('moy')" id="tab-moy" class="tab-btn flex-1 min-w-[78px] py-2 px-2 rounded-xl text-xs font-bold transition flex flex-col items-center gap-0.5 bg-indigo-600 text-white shadow-md">
+                <span class="text-sm">📊</span>
+                <span>Moy. & Étendue</span>
+            </button>
+            <button type="button" onclick="switchTab('med')" id="tab-med" class="tab-btn flex-1 min-w-[78px] py-2 px-2 rounded-xl text-xs font-bold transition flex flex-col items-center gap-0.5 bg-slate-800/70 text-slate-400 hover:text-slate-200">
+                <span class="text-sm">🎯</span>
+                <span>Médiane</span>
+            </button>
+            <button type="button" onclick="switchTab('proba')" id="tab-proba" class="tab-btn flex-1 min-w-[78px] py-2 px-2 rounded-xl text-xs font-bold transition flex flex-col items-center gap-0.5 bg-slate-800/70 text-slate-400 hover:text-slate-200">
+                <span class="text-sm">🎲</span>
+                <span>Probabilités</span>
+            </button>
+            <button type="button" onclick="switchTab('erreur')" id="tab-erreur" class="tab-btn flex-1 min-w-[78px] py-2 px-2 rounded-xl text-xs font-bold transition flex flex-col items-center gap-0.5 bg-slate-800/70 text-slate-400 hover:text-slate-200">
+                <span class="text-sm">🔍</span>
+                <span>Erreurs</span>
+            </button>
+            <button type="button" onclick="switchTab('chrono')" id="tab-chrono" class="tab-btn flex-1 min-w-[78px] py-2 px-2 rounded-xl text-xs font-bold transition flex flex-col items-center gap-0.5 bg-slate-800/70 text-slate-400 hover:text-slate-200">
+                <span class="text-sm">⏱️</span>
+                <span>Chrono</span>
+            </button>
+            <button type="button" onclick="switchTab('duel')" id="tab-duel" class="tab-btn flex-1 min-w-[78px] py-2 px-2 rounded-xl text-xs font-bold transition flex flex-col items-center gap-0.5 bg-slate-800/70 text-slate-400 hover:text-slate-200">
+                <span class="text-sm">⚔️</span>
+                <span>Duel 2J</span>
+            </button>
+        </nav>
+
+        <main id="main-content" class="flex-1 p-3 sm:p-6 space-y-4 pb-44 w-full mx-auto">
+
+            <section id="view-moy" class="space-y-4 animate-pop">
+                <div class="bg-slate-900 border border-slate-800 rounded-2xl p-3 flex items-center justify-between flex-wrap gap-2">
+                    <div><h2 class="text-sm font-bold">📊 Moyenne &amp; Étendue d'une série</h2><p class="text-xs text-slate-400">Moyenne = Somme ÷ Effectif • Étendue = Max − Min.</p></div>
+                    <button type="button" onclick="generateMoy()" class="bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold px-3.5 py-2 rounded-xl shadow">🎲 Nouvelle série</button>
+                </div>
+                <div id="moy-stage" class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-4 shadow-md text-center"></div>
+                <div id="moy-feedback" class="hidden rounded-xl p-3.5 text-xs sm:text-sm font-medium leading-relaxed"></div>
+            </section>
+            <section id="view-med" class="hidden space-y-4 animate-pop">
+                <div class="bg-slate-900 border border-slate-800 rounded-2xl p-3 flex items-center justify-between flex-wrap gap-2">
+                    <div><h2 class="text-sm font-bold">🎯 Trouver la Médiane (Toujours trier d'abord !)</h2><p class="text-xs text-slate-400">Range la série dans l'ordre croissant puis repère la valeur centrale.</p></div>
+                    <button type="button" onclick="generateMed()" class="bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold px-3.5 py-2 rounded-xl shadow">🎲 Nouvelle série</button>
+                </div>
+                <div id="med-stage" class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-4 shadow-md text-center"></div>
+                <div id="med-feedback" class="hidden rounded-xl p-3.5 text-xs sm:text-sm font-medium leading-relaxed"></div>
+            </section>
+            <section id="view-proba" class="hidden space-y-4 animate-pop">
+                <div class="bg-slate-900 border border-slate-800 rounded-2xl p-3 flex items-center justify-between flex-wrap gap-2">
+                    <div><h2 class="text-sm font-bold">🎲 Probabilités dans une urne (Équiprobabilité &amp; Contraire)</h2><p class="text-xs text-slate-400">P(A) = Issues favorables ÷ Total des issues • P(non A) = 1 − P(A).</p></div>
+                    <button type="button" onclick="generateProba()" class="bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold px-3.5 py-2 rounded-xl shadow">🎲 Nouvelle urne</button>
+                </div>
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 items-start">
+                    <div id="proba-fig" class="fig-box"></div>
+                    <div id="proba-steps" class="space-y-3"></div>
+                </div>
+                <div id="proba-feedback" class="hidden rounded-xl p-3.5 text-xs sm:text-sm font-medium leading-relaxed"></div>
+            </section>
+
+            <section id="view-erreur" class="hidden space-y-4 animate-pop">
+                <div class="bg-slate-900 border border-slate-800 rounded-2xl p-3.5 flex items-center justify-between">
+                    <div>
+                        <h2 class="text-sm font-bold">🔍 Chasse à l'erreur (Pièges classiques)</h2>
+                        <p class="text-xs text-slate-400">Identifie l'erreur commise par l'élève puis valide le bon diagnostic !</p>
+                    </div>
+                    <button type="button" onclick="nextErrorQ()" class="bg-indigo-600 hover:bg-indigo-500 active:scale-95 text-white text-xs font-bold px-3.5 py-2 rounded-xl">🎲 Autre copie</button>
+                </div>
+                <div class="bg-gradient-to-br from-rose-950/40 to-slate-900 border border-amber-500/40 rounded-2xl p-4 space-y-2.5 shadow-md">
+                    <div class="flex items-center justify-between">
+                        <span id="err-title" class="text-xs font-extrabold text-amber-300 uppercase tracking-wider"></span>
+                        <span id="err-counter" class="text-xs text-slate-400 font-bold">1/6</span>
+                    </div>
+                    <div class="bg-slate-950 border border-rose-500/30 rounded-xl p-3.5">
+                        <div class="text-[11px] font-bold text-rose-400 uppercase mb-1">❌ Copie fautive :</div>
+                        <div id="err-copy" class="math-font text-sm sm:text-base font-extrabold text-center py-1"></div>
+                    </div>
+                </div>
+                <p class="text-xs font-bold text-slate-300 px-1">Quel est le bon diagnostic ?</p>
+                <div id="err-choices" class="space-y-2"></div>
+                <div id="err-correction-box" class="hidden bg-emerald-950/30 border border-emerald-500/40 rounded-2xl p-4 animate-pop"></div>
+                <div id="err-feedback" class="hidden rounded-xl p-3 text-xs sm:text-sm font-medium leading-relaxed"></div>
+            </section>
+
+            <section id="view-chrono" class="hidden space-y-4 animate-pop">
+                <div id="chrono-lobby" class="bg-gradient-to-br from-slate-900 to-slate-800 border border-indigo-500/30 rounded-2xl p-5 space-y-4 text-center shadow-md">
+                    <div class="text-2xl">⏱️</div>
+                    <div>
+                        <h2 class="text-base font-extrabold">Défi Chrono — Automatismes du chapitre</h2>
+                        <p class="text-xs text-slate-400 mt-1">Résous un maximum de questions rapides avant la fin du temps !</p>
+                    </div>
+                    <div class="inline-flex items-center gap-2 bg-slate-950 border border-slate-800 px-3.5 py-1.5 rounded-full text-xs">
+                        <span class="text-slate-400">🏆 Record :</span>
+                        <span id="chrono-best-score" class="font-extrabold text-amber-400 math-font">0 pts</span>
+                    </div>
+                    <div class="space-y-2 text-left bg-slate-950 p-3 rounded-xl border border-slate-800 max-w-md mx-auto">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-bold text-slate-300">Durée :</span>
+                            <div class="flex gap-1.5">
+                                <button type="button" onclick="setChronoDuration(60)" id="cdur-60" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-indigo-600 text-white">60s</button>
+                                <button type="button" onclick="setChronoDuration(90)" id="cdur-90" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-slate-800 text-slate-400">90s</button>
+                                <button type="button" onclick="setChronoDuration(120)" id="cdur-120" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-slate-800 text-slate-400">120s</button>
+                            </div>
+                        </div>
+                    </div>
+                    <button type="button" onclick="startChronoGame()" class="w-full max-w-md mx-auto py-3 rounded-xl bg-gradient-to-r from-amber-500 to-orange-600 active:scale-95 font-extrabold text-sm shadow-lg transition">🚀 Lancer le chrono !</button>
+                </div>
+                <div id="chrono-arena" class="hidden space-y-3.5">
+                    <div class="bg-slate-900 border border-slate-800 rounded-2xl p-3 space-y-2">
+                        <div class="flex items-center justify-between">
+                            <div class="flex items-center gap-2">
+                                <span class="text-xs font-bold text-slate-400">⏱️ Temps :</span>
+                                <span id="chrono-timer-text" class="math-font text-base font-extrabold">60s</span>
+                                <span id="chrono-bonus-pop" class="hidden text-xs font-extrabold text-emerald-400 animate-bounce">+4s !</span>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <span id="chrono-streak-badge" class="px-2 py-0.5 rounded-full text-xs font-extrabold bg-slate-800 text-slate-400">🔥 Série : 0</span>
+                                <span id="chrono-score-text" class="math-font text-sm font-extrabold text-amber-300 bg-amber-500/10 border border-amber-500/30 px-2.5 py-0.5 rounded-lg">0 pts</span>
+                            </div>
+                        </div>
+                        <div class="w-full h-2 bg-slate-950 rounded-full overflow-hidden">
+                            <div id="chrono-progress-bar" class="h-full bg-gradient-to-r from-emerald-500 to-indigo-500 transition-all duration-300" style="width:100%"></div>
+                        </div>
+                    </div>
+                    <div class="bg-slate-900 border border-indigo-500/40 rounded-2xl p-5 space-y-4 shadow-md text-center">
+                        <div class="flex items-center justify-between">
+                            <span id="chrono-q-tag" class="text-xs font-bold text-indigo-300 uppercase">Calcul rapide :</span>
+                            <button type="button" onclick="skipChronoQuestion()" class="text-xs text-slate-400 hover:text-rose-300 px-2.5 py-1 rounded-lg bg-slate-800">Passer ⏭️</button>
+                        </div>
+                        <div id="chrono-expr-box" class="math-font text-xl sm:text-2xl font-extrabold py-2"></div>
+                        <div class="flex items-center justify-center gap-3">
+                            <span class="math-font text-base font-bold">=</span>
+                            <button type="button" onclick="openKeypadFor('chrono-ans')" id="btn-chrono-ans" class="math-font min-w-[82px] h-10 px-3 rounded-xl bg-amber-500/20 border-2 border-amber-400 text-amber-300 font-extrabold text-lg">?</button>
+                            <span id="chrono-unit" class="text-sm font-bold text-slate-400"></span>
+                        </div>
+                    </div>
+                    <div id="chrono-feedback" class="hidden rounded-xl p-2.5 text-xs font-bold text-center"></div>
+                </div>
+                <div id="chrono-gameover" class="hidden bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-4 animate-pop">
+                    <div class="text-center space-y-1"><div class="text-2xl">🏁</div><h3 class="text-base font-extrabold">Temps écoulé !</h3><p id="chrono-final-summary" class="text-xs text-slate-300"></p></div>
+                    <div class="grid grid-cols-3 gap-2 text-center">
+                        <div class="bg-slate-950 border border-slate-800 p-2.5 rounded-xl"><div class="text-[10px] text-slate-400 uppercase">Score</div><div id="chrono-end-score" class="math-font text-base font-extrabold text-amber-400">0</div></div>
+                        <div class="bg-slate-950 border border-slate-800 p-2.5 rounded-xl"><div class="text-[10px] text-slate-400 uppercase">Réussis</div><div id="chrono-end-correct" class="math-font text-base font-extrabold text-emerald-400">0</div></div>
+                        <div class="bg-slate-950 border border-slate-800 p-2.5 rounded-xl"><div class="text-[10px] text-slate-400 uppercase">Max Série</div><div id="chrono-end-streak" class="math-font text-base font-extrabold text-indigo-400">0</div></div>
+                    </div>
+                    <div id="chrono-history-list" class="max-h-48 overflow-y-auto space-y-1.5 pr-1"></div>
+                    <div class="flex gap-2">
+                        <button type="button" onclick="resetChronoLobby()" class="flex-1 py-2.5 rounded-xl bg-slate-800 font-bold text-xs">⚙️ Réglages</button>
+                        <button type="button" onclick="startChronoGame()" class="flex-1 py-2.5 rounded-xl bg-indigo-600 text-white font-bold text-xs">🔄 Rejouer</button>
+                    </div>
+                </div>
+            </section>
+
+            <section id="view-duel" class="hidden space-y-3.5 animate-pop">
+                <div class="bg-gradient-to-r from-sky-950/90 via-slate-900 to-rose-950/90 border border-slate-700 rounded-2xl p-3.5 flex items-center justify-between gap-2 flex-wrap">
+                    <div class="flex items-center gap-2"><span class="text-lg">⚔️</span><div><h2 class="text-xs sm:text-sm font-extrabold">Duel Rapide — 2 Joueurs</h2><p class="text-[11px] text-slate-300">Premier à <b>5 points</b> gagne ! (+1 pt si juste, −1 pt si erreur)</p></div></div>
+                    <div class="flex items-center gap-2 flex-wrap">
+                        <button type="button" onclick="window.ExerciceurCore && window.ExerciceurCore.openPickerModal('duel')" class="bg-indigo-600 hover:bg-indigo-500 active:scale-95 text-xs font-bold text-white px-3 py-1.5 rounded-xl shadow">🎲 Tirer 2 duellistes</button>
+                        <button type="button" onclick="resetDuelGame()" class="bg-slate-800 hover:bg-slate-700 active:scale-95 text-xs font-bold px-3 py-1.5 rounded-xl border border-slate-700">🔄 À zéro</button>
+                    </div>
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div class="bg-sky-950/50 border-2 border-sky-500/50 rounded-2xl p-3 flex items-center justify-between"><div><span id="duel-p1-name" class="text-xs font-extrabold uppercase tracking-wider text-sky-300 block">🔵 Joueur 1</span><span id="duel-p1-status" class="text-xs text-slate-300">Prêt</span></div><span id="duel-p1-score" class="math-font text-2xl font-extrabold text-sky-300">0</span></div>
+                    <div class="bg-rose-950/50 border-2 border-rose-500/50 rounded-2xl p-3 flex items-center justify-between"><div><span id="duel-p2-name" class="text-xs font-extrabold uppercase tracking-wider text-rose-300 block">🔴 Joueur 2</span><span id="duel-p2-status" class="text-xs text-slate-300">Prêt</span></div><span id="duel-p2-score" class="math-font text-2xl font-extrabold text-rose-300">0</span></div>
+                </div>
+                <div class="bg-slate-900 border-2 border-indigo-500/50 rounded-2xl p-4 text-center space-y-1 shadow-xl">
+                    <div class="flex items-center justify-between text-xs font-bold text-indigo-300 uppercase tracking-wider px-1"><span id="duel-round-badge">Manche 1</span><span id="duel-task-label">Trouve la bonne réponse !</span></div>
+                    <div id="duel-question-box" class="math-font text-lg sm:text-2xl font-extrabold py-3 flex items-center justify-center gap-2"></div>
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div class="bg-sky-950/25 border border-sky-500/40 rounded-2xl p-3 space-y-2"><div id="duel-p1-camp" class="text-xs font-extrabold text-center text-sky-300 border-b border-sky-500/20 pb-1">🔵 Camp Bleu</div><div id="duel-p1-choices" class="grid grid-cols-2 gap-2"></div></div>
+                    <div class="bg-rose-950/25 border border-rose-500/40 rounded-2xl p-3 space-y-2"><div id="duel-p2-camp" class="text-xs font-extrabold text-center text-rose-300 border-b border-rose-500/20 pb-1">🔴 Camp Rouge</div><div id="duel-p2-choices" class="grid grid-cols-2 gap-2"></div></div>
+                </div>
+                <div id="duel-feedback" class="hidden rounded-xl p-3 text-xs font-bold text-center leading-relaxed"></div>
+            </section>
+
+        </main>
+
+        <!-- Pavé numérique flottant déplaçable -->
+        <div id="keypad-drawer" class="hidden fixed inset-x-0 bottom-0 sm:bottom-4 sm:max-w-md sm:mx-auto bg-slate-900/95 backdrop-blur-lg border-t sm:border border-slate-700 sm:rounded-2xl p-3 z-30 shadow-2xl animate-pop">
+            <div class="flex items-center justify-between mb-2 px-1">
+                <span id="keypad-label" class="text-xs font-bold text-indigo-300">Entre ta valeur :</span>
+                <div class="flex items-center gap-2">
+                    <span id="keypad-preview" class="math-font text-base font-extrabold bg-slate-950 border border-indigo-500/50 text-amber-300 px-3 py-0.5 rounded-lg min-w-[64px] text-center">_</span>
+                    <button type="button" onclick="closeKeypad()" class="text-slate-400 hover:text-white text-xs px-2 py-1 rounded-lg bg-slate-800">Fermer ✕</button>
+                </div>
+            </div>
+            <div class="grid grid-cols-4 gap-1.5 math-font">
+                <button type="button" onclick="keypadPress('7')" class="h-11 rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-95 text-white font-bold text-base">7</button>
+                <button type="button" onclick="keypadPress('8')" class="h-11 rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-95 text-white font-bold text-base">8</button>
+                <button type="button" onclick="keypadPress('9')" class="h-11 rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-95 text-white font-bold text-base">9</button>
+                <button type="button" onclick="keypadPress('del')" class="h-11 rounded-xl bg-rose-500/20 border border-rose-500/30 active:scale-95 font-bold text-sm">⌫ Effacer</button>
+                <button type="button" onclick="keypadPress('4')" class="h-11 rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-95 text-white font-bold text-base">4</button>
+                <button type="button" onclick="keypadPress('5')" class="h-11 rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-95 text-white font-bold text-base">5</button>
+                <button type="button" onclick="keypadPress('6')" class="h-11 rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-95 text-white font-bold text-base">6</button>
+                <button type="button" onclick="keypadPress('.')" class="h-11 rounded-xl bg-amber-500/20 border border-amber-500/40 active:scale-95 font-extrabold text-base">, Virgule</button>
+                <button type="button" onclick="keypadPress('1')" class="h-11 rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-95 text-white font-bold text-base">1</button>
+                <button type="button" onclick="keypadPress('2')" class="h-11 rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-95 text-white font-bold text-base">2</button>
+                <button type="button" onclick="keypadPress('3')" class="h-11 rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-95 text-white font-bold text-base">3</button>
+                <button type="button" onclick="keypadSubmit()" class="row-span-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 active:scale-95 text-white font-extrabold text-sm flex flex-col items-center justify-center shadow-lg">
+                    <span>✓</span><span>Valider</span>
+                </button>
+                <button type="button" onclick="keypadPress('0')" class="col-span-3 h-11 rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-95 text-white font-bold text-base">0</button>
+            </div>
+        </div>
+
+        <!-- Modale Mémo -->
+        <div id="memo-modal" class="hidden fixed inset-0 bg-slate-950/85 backdrop-blur-sm z-40 flex items-center justify-center p-4 animate-pop">
+            <div class="bg-slate-900 border border-slate-700 rounded-2xl p-5 w-full max-w-2xl space-y-3.5 shadow-2xl max-h-[90vh] overflow-y-auto">
+                <div class="flex items-center justify-between border-b border-slate-800 pb-2.5">
+                    <h3 class="font-bold text-base text-indigo-300">📌 MÉMO — Statistiques & Probabilités (4e)</h3>
+                    <button type="button" onclick="toggleMemo()" class="bg-slate-800 px-2.5 py-1 rounded-lg text-xs font-bold">✕ Fermer</button>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs leading-relaxed">
+    <div class="bg-slate-950 border border-slate-800 rounded-xl p-3 space-y-1">
+        <p class="font-bold text-sky-300">1. Statistiques</p>
+        <p>• <b>Moyenne</b> = Somme des valeurs ÷ Effectif total.<br>• <b>Médiane</b> : on range dans l'ordre croissant puis on prend la valeur du milieu.<br>• <b>Étendue</b> = Valeur max − Valeur min.</p>
+    </div>
+    <div class="bg-slate-950 border border-slate-800 rounded-xl p-3 space-y-1">
+        <p class="font-bold text-emerald-300">2. Probabilités</p>
+        <p>• <b>0 ≤ P(A) ≤ 1</b> (0 = impossible, 1 = certain).<br>• <b>P(non A) = 1 − P(A)</b>.<br>• <b>A ∩ B</b> = « A et B » ; <b>A ∪ B</b> = « A ou B ».</p>
+    </div>
+</div>
+                <button type="button" onclick="toggleMemo()" class="w-full py-2.5 bg-indigo-600 text-white font-bold text-xs rounded-xl">J'ai compris, retour à l'exercice</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modale Générateur de Fiche Papier -->
+    <div id="worksheet-modal" class="hidden fixed inset-0 bg-slate-950/90 backdrop-blur-md z-50 overflow-y-auto p-3 sm:p-6">
+        <div class="max-w-4xl mx-auto space-y-4">
+            <div id="worksheet-modal-toolbar" class="bg-slate-900 border border-slate-700 rounded-2xl p-3.5 flex flex-wrap items-center justify-between gap-3 sticky top-2 z-10 shadow-2xl">
+                <div class="flex items-center gap-2">
+                    <span class="text-xl">🖨️</span>
+                    <div>
+                        <h2 class="text-sm font-bold">Fiche d'exercices — Statistiques & Probabilités (4e)</h2>
+                        <p class="text-[11px] text-slate-400">Prête à imprimer, modifier ou copier dans Docs/Word</p>
+                    </div>
+                </div>
+                <div class="flex flex-wrap items-center gap-2">
+                    <button type="button" onclick="generatePaperWorksheet()" class="bg-indigo-600 text-white text-xs font-bold px-3 py-2 rounded-xl shadow">🎲 Nouveaux nombres</button>
+                    <label class="flex items-center gap-1.5 bg-slate-800 border border-slate-700 px-3 py-2 rounded-xl text-xs font-semibold cursor-pointer">
+                        <input type="checkbox" id="toggle-corrige-check" onchange="renderPaperWorksheet()">
+                        <span>Inclure le corrigé</span>
+                    </label>
+                    <button type="button" onclick="toggleWorksheetEditMode()" id="btn-edit-doc" class="bg-amber-500/20 border border-amber-500/40 text-amber-300 text-xs font-bold px-3 py-2 rounded-xl">
+                        <span id="edit-doc-icon">✏️</span> <span id="edit-doc-label">Modifier le texte</span>
+                    </button>
+                    <button type="button" onclick="copyWorksheetForDocs()" id="btn-copy-doc" class="bg-indigo-600/20 border border-indigo-500/40 text-indigo-300 text-xs font-bold px-3 py-2 rounded-xl">
+                        📋 <span id="copy-doc-label">Copier Docs/Word</span>
+                    </button>
+                    <button type="button" onclick="window.print()" class="bg-emerald-600 text-white text-xs font-bold px-3.5 py-2 rounded-xl shadow">🖨️ Imprimer / PDF</button>
+                    <button type="button" onclick="closeWorksheetModal()" class="bg-slate-800 text-xs font-bold px-3 py-2 rounded-xl">✕ Fermer</button>
+                </div>
+            </div>
+            <div id="worksheet-paper" class="bg-white text-slate-900 rounded-2xl shadow-2xl p-6 sm:p-10 max-w-[210mm] mx-auto text-sm leading-relaxed"></div>
+        </div>
+    </div>
+
+    <script>
+        const STAT_ID = 'ex_stats_probas';
+        const ALL_TABS = ['moy', 'med', 'proba', 'erreur', 'chrono', 'duel'];
+        let xp = 0, activeKeypadTarget = null, currentKeypadBuffer = '', projectorEnabled = false;
+        const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
+        const fmtFr = (n) => String(Math.round(n * 100) / 100).replace('.', ',');
+        const mFrac = (n, d) => (window.ExerciceurCore && window.ExerciceurCore.math) ? window.ExerciceurCore.math.frac(n, d) : `<math class="math-native math-frac" display="inline"><mfrac><mn>${n}</mn><mn>${d}</mn></mfrac></math>`;
+        const mSqrt = (v) => (window.ExerciceurCore && window.ExerciceurCore.math) ? window.ExerciceurCore.math.sqrt(v) : `<math class="math-native math-sqrt" display="inline"><msqrt><mn>${v}</mn></msqrt></math>`;
+
+        function addXP(pts) {
+            xp += pts;
+            const el = document.getElementById('xp-counter');
+            el.textContent = xp;
+            el.parentElement.classList.add('scale-110');
+            setTimeout(() => el.parentElement.classList.remove('scale-110'), 200);
+            if (window.ExerciceurCore) window.ExerciceurCore.saveStats(STAT_ID, { xp });
+        }
+        function toggleProjectorMode() {
+            projectorEnabled = !projectorEnabled;
+            document.body.classList.toggle('projector-mode', projectorEnabled);
+            document.getElementById('projector-btn-label').textContent = projectorEnabled ? 'Projection : ON' : 'Projection';
+        }
+        function toggleMemo() { document.getElementById('memo-modal').classList.toggle('hidden'); }
+        function showFeedback(id, html, type) {
+            const box = document.getElementById(id);
+            box.classList.remove('hidden', 'bg-emerald-950/70', 'border-emerald-500/50', 'text-emerald-200', 'bg-rose-950/70', 'border-rose-500/50', 'text-rose-200');
+            if (type === 'success') box.classList.add('bg-emerald-950/70', 'border', 'border-emerald-500/50', 'text-emerald-200');
+            else {
+                box.classList.add('bg-rose-950/70', 'border', 'border-rose-500/50', 'text-rose-200', 'animate-shake');
+                setTimeout(() => box.classList.remove('animate-shake'), 350);
+            }
+            box.innerHTML = html;
+        }
+        function hideFeedback(id) { document.getElementById(id).classList.add('hidden'); }
+        function buildErrorHtml(explanation, course, method) {
+            return `<div class="ph-err-explain">${explanation}</div>
+                <div class="ph-err-reminder">
+                    <div class="ph-err-reminder-title">📌 Rappel de cours &amp; Méthode</div>
+                    <div><b>Cours :</b> ${course}</div>
+                    <div><b>Méthode :</b> ${method}</div>
+                </div>`;
+        }
+        function switchTab(tabId) {
+            closeKeypad();
+            if (tabId !== 'chrono' && typeof stopChronoTimer === 'function') stopChronoTimer();
+            ALL_TABS.forEach(t => {
+                document.getElementById(`view-${t}`).classList.add('hidden');
+                document.getElementById(`tab-${t}`).className = 'tab-btn flex-1 min-w-[78px] py-2 px-2 rounded-xl text-xs font-bold transition flex flex-col items-center gap-0.5 bg-slate-800/70 text-slate-400 hover:text-slate-200';
+            });
+            document.getElementById(`view-${tabId}`).classList.remove('hidden');
+            document.getElementById(`tab-${tabId}`).className = 'tab-btn flex-1 min-w-[78px] py-2 px-2 rounded-xl text-xs font-bold transition flex flex-col items-center gap-0.5 bg-indigo-600 text-white shadow-md';
+        }
+        function openKeypadFor(t) {
+            activeKeypadTarget = t; currentKeypadBuffer = '';
+            document.getElementById('keypad-preview').textContent = '_';
+            document.getElementById('keypad-drawer').classList.remove('hidden');
+        }
+        function closeKeypad() { activeKeypadTarget = null; document.getElementById('keypad-drawer').classList.add('hidden'); }
+        function keypadPress(k) {
+            if (k === 'del') currentKeypadBuffer = currentKeypadBuffer.slice(0, -1);
+            else if (k === 'sign') currentKeypadBuffer = currentKeypadBuffer.startsWith('-') ? currentKeypadBuffer.slice(1) : '-' + currentKeypadBuffer;
+            else if (k === '.') { if (!currentKeypadBuffer.includes('.')) currentKeypadBuffer = (currentKeypadBuffer === '' || currentKeypadBuffer === '-') ? currentKeypadBuffer + '0.' : currentKeypadBuffer + '.'; }
+            else if (currentKeypadBuffer.length < 7) currentKeypadBuffer += k;
+            document.getElementById('keypad-preview').textContent = currentKeypadBuffer === '' ? '_' : currentKeypadBuffer.replace('.', ',');
+        }
+        window.addEventListener('keydown', (e) => {
+            if (!activeKeypadTarget) return;
+            if (e.key >= '0' && e.key <= '9') keypadPress(e.key);
+            else if (e.key === '-') keypadPress('sign');
+            else if (e.key === '.' || e.key === ',') keypadPress('.');
+            else if (e.key === 'Backspace') keypadPress('del');
+            else if (e.key === 'Enter') keypadSubmit();
+            else if (e.key === 'Escape') closeKeypad();
+        });
+        let isEditMode = false;
+        function openWorksheetModal() { closeKeypad(); if (!window._wsReady) { generatePaperWorksheet(); window._wsReady = true; } document.getElementById('worksheet-modal').classList.remove('hidden'); }
+        function closeWorksheetModal() { document.getElementById('worksheet-modal').classList.add('hidden'); }
+        function toggleWorksheetEditMode() {
+            const paper = document.getElementById('worksheet-paper'); isEditMode = !isEditMode;
+            paper.contentEditable = isEditMode ? 'true' : 'false';
+            paper.style.userSelect = isEditMode ? 'text' : '';
+            paper.classList.toggle('ring-4', isEditMode);
+            document.getElementById('edit-doc-icon').textContent = isEditMode ? '✅' : '✏️';
+            document.getElementById('edit-doc-label').textContent = isEditMode ? 'Terminer' : 'Modifier le texte';
+        }
+        function copyWorksheetForDocs() {
+            const paper = document.getElementById('worksheet-paper');
+            const range = document.createRange(); range.selectNodeContents(paper);
+            const sel = window.getSelection(); sel.removeAllRanges(); sel.addRange(range);
+            try { document.execCommand('copy'); } catch (e) {}
+            sel.removeAllRanges();
+            const lbl = document.getElementById('copy-doc-label'); lbl.textContent = 'Copié ✓';
+            setTimeout(() => { lbl.textContent = 'Copier Docs/Word'; }, 2200);
+        }
+
+        let chronoDuration = 60, chronoTimeLeft = 60, chronoTimerInterval = null;
+        let chronoScore = 0, chronoStreak = 0, chronoMaxStreak = 0, chronoCorrect = 0, chronoBestScore = 0;
+        let currentChronoQ = null, chronoHistory = [];
+        function setChronoDuration(s) {
+            chronoDuration = s;
+            [60, 90, 120].forEach(d => document.getElementById(`cdur-${d}`).className = d === s ? 'px-2.5 py-1 rounded-lg text-xs font-bold bg-indigo-600 text-white' : 'px-2.5 py-1 rounded-lg text-xs font-bold bg-slate-800 text-slate-400');
+        }
+        function stopChronoTimer() { if (chronoTimerInterval) { clearInterval(chronoTimerInterval); chronoTimerInterval = null; } }
+        function resetChronoLobby() {
+            stopChronoTimer(); closeKeypad();
+            document.getElementById('chrono-lobby').classList.remove('hidden');
+            document.getElementById('chrono-arena').classList.add('hidden');
+            document.getElementById('chrono-gameover').classList.add('hidden');
+        }
+        function startChronoGame() {
+            stopChronoTimer(); closeKeypad();
+            chronoTimeLeft = chronoDuration; chronoScore = 0; chronoStreak = 0; chronoMaxStreak = 0; chronoCorrect = 0; chronoHistory = [];
+            document.getElementById('chrono-lobby').classList.add('hidden');
+            document.getElementById('chrono-gameover').classList.add('hidden');
+            document.getElementById('chrono-arena').classList.remove('hidden');
+            hideFeedback('chrono-feedback'); updateChronoHUD(); nextChronoQuestion();
+            chronoTimerInterval = setInterval(() => { chronoTimeLeft--; updateChronoHUD(); if (chronoTimeLeft <= 0) endChronoGame(); }, 1000);
+        }
+        function updateChronoHUD() {
+            document.getElementById('chrono-timer-text').textContent = `${Math.max(0, chronoTimeLeft)}s`;
+            document.getElementById('chrono-score-text').textContent = `${chronoScore} pts`;
+            document.getElementById('chrono-streak-badge').textContent = `🔥 Série : ${chronoStreak}`;
+            document.getElementById('chrono-progress-bar').style.width = `${Math.max(0, Math.min(100, (chronoTimeLeft / chronoDuration) * 100))}%`;
+        }
+        function skipChronoQuestion() {
+            if (!currentChronoQ) return;
+            chronoStreak = 0; chronoHistory.unshift({ ok: false, trace: currentChronoQ.trace });
+            updateChronoHUD(); nextChronoQuestion();
+        }
+        function endChronoGame() {
+            stopChronoTimer(); closeKeypad();
+            document.getElementById('chrono-arena').classList.add('hidden');
+            document.getElementById('chrono-gameover').classList.remove('hidden');
+            if (chronoScore > chronoBestScore) {
+                chronoBestScore = chronoScore;
+                document.getElementById('chrono-best-score').textContent = `${chronoBestScore} pts`;
+                if (window.ExerciceurCore) window.ExerciceurCore.saveStats(STAT_ID, { bestScore: chronoBestScore });
+            }
+            document.getElementById('chrono-end-score').textContent = chronoScore;
+            document.getElementById('chrono-end-correct').textContent = chronoCorrect;
+            document.getElementById('chrono-end-streak').textContent = chronoMaxStreak;
+            document.getElementById('chrono-final-summary').textContent = `Tu as validé ${chronoCorrect} réponse(s) en ${chronoDuration} s.`;
+            document.getElementById('chrono-history-list').innerHTML = chronoHistory.map(it =>
+                `<div class="p-2 rounded-lg border text-xs ${it.ok ? 'bg-emerald-950/30 border-emerald-500/30 text-emerald-200' : 'bg-rose-950/30 border-rose-500/30 text-rose-200'}">${it.ok ? '✅' : '⏭️'} <span class="math-font">${it.trace}</span></div>`
+            ).join('') || '<div class="text-xs text-slate-400">Aucun calcul terminé.</div>';
+        }
+
+        let duelState = { p1Score: 0, p2Score: 0, round: 1, locked: false, currentQ: null };
+        function resetDuelGame() {
+            duelState.p1Score = 0; duelState.p2Score = 0; duelState.round = 1; duelState.locked = false;
+            document.getElementById('duel-p1-score').textContent = '0';
+            document.getElementById('duel-p2-score').textContent = '0';
+            document.getElementById('duel-p1-status').textContent = 'Prêt';
+            document.getElementById('duel-p2-status').textContent = 'Prêt';
+            hideFeedback('duel-feedback'); nextDuelRound();
+        }
+        function renderDuelChoices(id, pNum, color) {
+            const box = document.getElementById(id); box.innerHTML = '';
+            const cls = color === 'sky' ? 'hover:bg-sky-900/40 border-sky-500/40' : 'hover:bg-rose-900/40 border-rose-500/40';
+            duelState.currentQ.choices.forEach((ch, idx) => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = `h-14 rounded-xl bg-slate-900 ${cls} active:scale-95 border font-extrabold text-sm math-font flex items-center justify-center shadow transition px-2`;
+                btn.innerHTML = ch.text;
+                btn.onclick = () => handleDuelTap(pNum, idx);
+                box.appendChild(btn);
+            });
+        }
+        function handleDuelTap(pNum, idx) {
+            if (duelState.locked) return;
+            const ch = duelState.currentQ.choices[idx];
+            const isP1 = pNum === 1;
+            const custom = window.duelPlayerNames || {};
+            const pName = isP1 ? `🔵 ${custom.p1 || 'Joueur 1'}` : `🔴 ${custom.p2 || 'Joueur 2'}`;
+            if (ch.correct) {
+                duelState.locked = true;
+                if (isP1) duelState.p1Score++; else duelState.p2Score++;
+                addXP(5);
+                document.getElementById('duel-p1-score').textContent = duelState.p1Score;
+                document.getElementById('duel-p2-score').textContent = duelState.p2Score;
+                document.getElementById(isP1 ? 'duel-p1-status' : 'duel-p2-status').textContent = '⚡ +1 pt !';
+                if (duelState.p1Score >= 5 || duelState.p2Score >= 5) {
+                    showFeedback('duel-feedback', `🏆 <b>VICTOIRE DE ${pName.toUpperCase()} !</b> (${duelState.p1Score} à ${duelState.p2Score})`, 'success');
+                } else {
+                    showFeedback('duel-feedback', `✅ <b>${pName} marque le point !</b> (${duelState.currentQ.ans})`, 'success');
+                    duelState.round++;
+                    setTimeout(() => { hideFeedback('duel-feedback'); nextDuelRound(); }, 1200);
+                }
+            } else {
+                if (isP1) duelState.p1Score = Math.max(0, duelState.p1Score - 1);
+                else duelState.p2Score = Math.max(0, duelState.p2Score - 1);
+                document.getElementById('duel-p1-score').textContent = duelState.p1Score;
+                document.getElementById('duel-p2-score').textContent = duelState.p2Score;
+                document.getElementById(isP1 ? 'duel-p1-status' : 'duel-p2-status').textContent = '❌ Oups (−1)';
+                showFeedback('duel-feedback', `⚠️ Faux pour ${pName} ! L'autre camp peut encore répondre !`, 'error');
+            }
+        }
+
+        let errIdx = 0;
+        function renderErrorQ() {
+            const q = ERR_BANK[errIdx % ERR_BANK.length];
+            document.getElementById('err-title').textContent = `⚠️ ${q.title}`;
+            document.getElementById('err-counter').textContent = `${(errIdx % ERR_BANK.length) + 1}/${ERR_BANK.length}`;
+            document.getElementById('err-copy').innerHTML = q.copy;
+            const cDiv = document.getElementById('err-choices'); cDiv.innerHTML = '';
+            [...q.options].sort(() => Math.random() - 0.5).forEach(opt => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'w-full text-left p-3.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 transition text-xs sm:text-sm flex items-center justify-between gap-2';
+                btn.innerHTML = `<span>${opt.t}</span><span class="text-indigo-400 font-bold shrink-0">→</span>`;
+                btn.onclick = () => {
+                    if (opt.ok) {
+                        addXP(10); showFeedback('err-feedback', `✅ ${opt.r}`, 'success');
+                        const cb = document.getElementById('err-correction-box');
+                        cb.innerHTML = `<div class="text-xs sm:text-sm">${q.corr}</div>`; cb.classList.remove('hidden');
+                    } else {
+                        showFeedback('err-feedback', buildErrorHtml(`❌ ${opt.r}`, q.course || 'Relis bien la propriété du chapitre.', q.method || 'Vérifie l’ordre de grandeur et la formule utilisée.'), 'error');
+                    }
+                };
+                cDiv.appendChild(btn);
+            });
+            document.getElementById('err-correction-box').classList.add('hidden');
+            hideFeedback('err-feedback');
+        }
+        function nextErrorQ() { errIdx++; renderErrorQ(); }
+
+
+        let moyState = null, medState = null, probaState = null;
+        function generateMoy() {
+            closeKeypad(); hideFeedback('moy-feedback');
+            const m = pick([10, 11, 12, 13, 14, 15]), d1 = pick([2, 3, 4]), d2 = pick([1, 2, 3]);
+            const arr = [m - d1, m + d1, m - d2, m + d2, m].sort(() => Math.random() - 0.5);
+            moyState = { arr, mean: m, range: Math.max(...arr) - Math.min(...arr), s1Done: false, s2Done: false };
+            renderMoy();
+        }
+        function renderMoy() {
+            const st = moyState;
+            document.getElementById('moy-stage').innerHTML = `
+                <div class="text-xs font-bold uppercase text-sky-300">Notes d'un élève (/20) :</div>
+                <div class="flex items-center justify-center gap-2 flex-wrap math-font text-xl font-extrabold">${st.arr.map(v => `<span class="bg-slate-950 border border-slate-700 px-3.5 py-2 rounded-xl">${v}</span>`).join('')}</div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
+                    <div class="p-3.5 rounded-xl border bg-slate-950 border-indigo-500/40 flex items-center justify-center gap-2 math-font text-base font-extrabold"><span>Moyenne =</span><button type="button" ${st.s1Done ? 'disabled' : ''} onclick="openKeypadFor('moy-m')" class="min-w-[60px] h-9 px-2 rounded-lg ${st.s1Done ? 'bg-emerald-600/20 border border-emerald-500 text-emerald-300' : 'bg-indigo-600/20 border-2 border-indigo-500 text-amber-300'}">${st.s1Done ? st.mean : '?'}</button></div>
+                    <div class="p-3.5 rounded-xl border bg-slate-950 border-emerald-500/40 flex items-center justify-center gap-2 math-font text-base font-extrabold"><span>Étendue =</span><button type="button" ${st.s2Done ? 'disabled' : ''} onclick="openKeypadFor('moy-r')" class="min-w-[60px] h-9 px-2 rounded-lg ${st.s2Done ? 'bg-emerald-600/20 border border-emerald-500 text-emerald-300' : 'bg-indigo-600/20 border-2 border-indigo-500 text-amber-300'}">${st.s2Done ? st.range : '?'}</button></div>
+                </div>`;
+        }
+        function generateMed() {
+            closeKeypad(); hideFeedback('med-feedback');
+            const isOdd = Math.random() < 0.6;
+            let sorted = [], cur = pick([4, 5, 6, 7]);
+            for (let i = 0; i < (isOdd ? 5 : 6); i++) { cur += pick([1, 2, 3]); sorted.push(cur); }
+            const med = isOdd ? sorted[2] : (sorted[2] + sorted[3]) / 2;
+            medState = { shown: [...sorted].sort(() => Math.random() - 0.5), sorted, med, isOdd, solved: false };
+            renderMed();
+        }
+        function renderMed() {
+            const st = medState;
+            document.getElementById('med-stage').innerHTML = `
+                <div class="text-xs font-bold uppercase text-emerald-300">Série de ${st.shown.length} valeurs (${st.isOdd ? 'effectif impair' : 'effectif pair'}) :</div>
+                <div class="flex items-center justify-center gap-2 flex-wrap math-font text-xl font-extrabold">${st.shown.map(v => `<span class="bg-slate-950 border border-slate-700 px-3.5 py-2 rounded-xl">${v}</span>`).join('')}</div>
+                <div class="flex items-center justify-center gap-3 bg-slate-950 border border-slate-800 rounded-xl p-4 math-font text-lg font-extrabold"><span>Médiane =</span><button type="button" ${st.solved ? 'disabled' : ''} onclick="openKeypadFor('med-ans')" class="min-w-[68px] h-10 px-3 rounded-lg ${st.solved ? 'bg-emerald-600/20 border border-emerald-500 text-emerald-300' : 'bg-indigo-600/20 border-2 border-indigo-500 text-amber-300'}">${st.solved ? fmtFr(st.med) : '?'}</button></div>`;
+        }
+        function generateProba() {
+            closeKeypad(); hideFeedback('proba-feedback');
+            const r = pick([2, 3, 4]), b = pick([2, 3, 4, 5]), v = pick([1, 2, 3]);
+            probaState = { r, b, v, tot: r + b + v, s1Done: false, s2Done: false };
+            renderProba();
+        }
+        function renderProba() {
+            const st = probaState;
+            const flat = [...Array(st.r).fill(['#ef4444','R']), ...Array(st.b).fill(['#3b82f6','B']), ...Array(st.v).fill(['#16a34a','V'])];
+            const ballsSvg = flat.map(([col, lbl], i) => {
+                const cx = 42 + (i % 5) * 34, cy = 112 - Math.floor(i / 5) * 30;
+                return `<circle cx="${cx}" cy="${cy}" r="13" fill="${col}" stroke="#0f172a" stroke-width="1.5"/><text x="${cx}" y="${cy+4}" text-anchor="middle" font-size="11" font-weight="800" fill="#fff">${lbl}</text>`;
+            }).join('');
+            document.getElementById('proba-fig').innerHTML = `<svg viewBox="0 0 220 138" style="width:100%;max-width:230px;height:auto;"><path d="M22,22 L22,126 Q22,132 30,132 L190,132 Q198,132 198,126 L198,22" fill="#f8fafc" stroke="#1e293b" stroke-width="2.4"/><line x1="14" y1="22" x2="206" y2="22" stroke="#1e293b" stroke-width="2.4"/>${ballsSvg}</svg><div class="text-xs text-slate-400 font-semibold">${st.r} Rouges • ${st.b} Bleues • ${st.v} Vertes (Total = <b>${st.tot}</b>)</div>`;
+            document.getElementById('proba-steps').innerHTML = `
+                <div class="p-4 rounded-2xl border bg-slate-900 border-indigo-500/40 space-y-2"><div class="text-xs font-bold">1. Probabilité de tirer une boule <b>Rouge</b> : P(R) = ? / ${st.tot}</div><div class="flex items-center justify-center gap-2 bg-slate-950 p-3 rounded-xl border border-slate-800 math-font text-base font-extrabold"><span>Numérateur =</span><button type="button" ${st.s1Done ? 'disabled' : ''} onclick="openKeypadFor('pr-r')" class="min-w-[54px] h-9 px-2 rounded-lg ${st.s1Done ? 'bg-emerald-600/20 border border-emerald-500 text-emerald-300' : 'bg-indigo-600/20 border-2 border-indigo-500 text-amber-300'}">${st.s1Done ? st.r : '?'}</button><span>/ ${st.tot}</span></div></div>
+                <div class="p-4 rounded-2xl border bg-slate-900 border-purple-500/40 space-y-2"><div class="text-xs font-bold">2. Événement contraire : P(<b>non Rouge</b>) = ? / ${st.tot}</div><div class="flex items-center justify-center gap-2 bg-slate-950 p-3 rounded-xl border border-slate-800 math-font text-base font-extrabold"><span>Numérateur =</span><button type="button" ${st.s2Done ? 'disabled' : ''} onclick="openKeypadFor('pr-nr')" class="min-w-[54px] h-9 px-2 rounded-lg ${st.s2Done ? 'bg-emerald-600/20 border border-emerald-500 text-emerald-300' : 'bg-indigo-600/20 border-2 border-indigo-500 text-amber-300'}">${st.s2Done ? (st.tot - st.r) : '?'}</button><span>/ ${st.tot}</span></div></div>`;
+        }
+        const ERR_BANK = [
+            { title: "Médiane — Oublier de trier la série", copy: "Série : 18 ; 9 ; 20 ; 11 ; 14 ➔ Médiane = 20 (car au milieu)", corr: "✅ <b>Correction :</b> Ordre croissant : 9 ; 11 ; <b>14</b> ; 18 ; 20 ➔ Médiane = <b>14</b>.", options: [
+                { t: "Il faut TOUJOURS ranger les valeurs dans l'ordre croissant avant de chercher la médiane.", ok: true, r: "Exact ! 20 est même la valeur maximale." },
+                { t: "La médiane vaut (18+14)/2 = 16.", ok: false, r: "Non, il faut trier toute la série d'abord." },
+                { t: "Le résultat 20 est juste.", ok: false, r: "La médiane partage la série en deux moitiés : elle ne peut pas être le maximum !" }
+            ]},
+            { title: "Probabilité — Diviser par les autres boules", copy: "3 rouges et 5 bleues ➔ P(Rouge) = 3/5", corr: "✅ <b>Correction :</b> Total = 3 + 5 = 8 boules, donc P(Rouge) = <b>3/8</b>.", options: [
+                { t: "Il faut diviser par le nombre TOTAL de boules (3 + 5 = 8), pas par les boules bleues.", ok: true, r: "Parfait ! P(R) = 3/8 = 37,5 %." },
+                { t: "Il fallait faire 5/3.", ok: false, r: "5/3 > 1 est impossible pour une probabilité !" },
+                { t: "Le calcul est juste.", ok: false, r: "Non, 3/5 + 5/5 dépasserait 1." }
+            ]},
+            { title: "Probabilité — Résultat supérieur à 1", copy: "P(A) = 1,25", corr: "✅ <b>Correction :</b> Une probabilité est toujours comprise entre <b>0 et 1</b>.", options: [
+                { t: "C'est impossible : toute probabilité vérifie 0 ≤ P(A) ≤ 1.", ok: true, r: "Exact ! 1 correspond déjà à 100 % (événement certain)." },
+                { t: "C'est possible si l'événement est très probable.", ok: false, r: "Même certain, un événement vaut au maximum 1." },
+                { t: "Il faut enlever 1 pour trouver 0,25.", ok: false, r: "Non, il faut vérifier le calcul de départ." }
+            ]},
+            { title: "Hasard — Croire que le dé a une mémoire", copy: "5 lancers sans 6 ➔ plus de chances d'avoir 6 au 6e lancer !", corr: "✅ <b>Correction :</b> Le hasard n'a pas de mémoire : P(6) reste toujours <b>1/6</b>.", options: [
+                { t: "Les lancers sont indépendants : la probabilité d'avoir 6 reste exactement 1/6.", ok: true, r: "Bien vu ! C'est un grand classique." },
+                { t: "La probabilité passe à 5/6.", ok: false, r: "Non, le dé ne se souvient pas des lancers précédents !" },
+                { t: "La probabilité devient 1.", ok: false, r: "On peut très bien ne pas faire 6 au 6e lancer." }
+            ]},
+            { title: "Moyenne pondérée — Oublier les effectifs", copy: "Notes 10 (coeff 1) et 16 (coeff 3) ➔ Moyenne = (10+16)/2 = 13", corr: "✅ <b>Correction :</b> (10×1 + 16×3) ÷ (1 + 3) = 58 ÷ 4 = <b>14,5</b>.", options: [
+                { t: "Il faut pondérer chaque note par son coefficient et diviser par la somme des coefficients (4).", ok: true, r: "Parfait !" },
+                { t: "Il fallait diviser par 2 mais faire 16×3.", ok: false, r: "Non, on divise par la somme des coefficients (1+3 = 4)." },
+                { t: "La moyenne est bien 13.", ok: false, r: "Le 16 compte 3 fois plus que le 10." }
+            ]},
+            { title: "Réunion P(A ∪ B) — Compter deux fois l'intersection", copy: "Dé : A={3;6} et B={2;4;6} ➔ P(A ∪ B) = 2/6 + 3/6 = 5/6", corr: "✅ <b>Correction :</b> L'issue 6 est dans A et B : A ∪ B = {2;3;4;6} ➔ <b>4/6 = 2/3</b>.", options: [
+                { t: "L'issue 6 a été comptée deux fois : il faut soustraire P(A ∩ B) = 1/6.", ok: true, r: "Exact ! P(A ∪ B) = P(A) + P(B) − P(A ∩ B)." },
+                { t: "Il fallait multiplier 2/6 × 3/6.", ok: false, r: "Non, on liste les issues dans A ou B." },
+                { t: "Le résultat 5/6 est juste.", ok: false, r: "A ∪ B ne contient que 4 issues : 2, 3, 4 et 6." }
+            ]}
+        ];
+        function nextChronoQuestion() {
+            const kind = pick(['range', 'contraire', 'mean']);
+            if (kind === 'range') {
+                const lo = pick([4, 6, 8, 9]), ext = pick([5, 7, 8, 10, 11]), hi = lo + ext;
+                currentChronoQ = { expected: ext, trace: `Étendue(${lo}..${hi}) = ${ext}` };
+                document.getElementById('chrono-q-tag').textContent = 'Étendue (Max − Min) :';
+                document.getElementById('chrono-expr-box').textContent = `Min = ${lo} ; Max = ${hi} ➔ Étendue`;
+                document.getElementById('chrono-unit').textContent = '';
+            } else if (kind === 'contraire') {
+                const p = pick([15, 20, 25, 30, 35, 40, 65, 72, 85]);
+                currentChronoQ = { expected: 100 - p, trace: `100% − ${p}% = ${100 - p}%` };
+                document.getElementById('chrono-q-tag').textContent = 'Événement contraire (%) :';
+                document.getElementById('chrono-expr-box').textContent = `P(A) = ${p} % ➔ P(non A)`;
+                document.getElementById('chrono-unit').textContent = '%';
+            } else {
+                const m = pick([10, 12, 14, 15]), d = pick([2, 3, 4]);
+                currentChronoQ = { expected: m, trace: `Moy(${m-d}; ${m+d}) = ${m}` };
+                document.getElementById('chrono-q-tag').textContent = 'Moyenne mentale :';
+                document.getElementById('chrono-expr-box').textContent = `Notes : ${m - d} et ${m + d} ➔ Moyenne`;
+                document.getElementById('chrono-unit').textContent = '/20';
+            }
+            document.getElementById('btn-chrono-ans').textContent = '?';
+            openKeypadFor('chrono-ans');
+        }
+        function nextDuelRound() {
+            duelState.locked = false;
+            document.getElementById('duel-round-badge').textContent = `Manche ${duelState.round}`;
+            const pool = [
+                { q: `Étendue de 5 ; 18 ; 9 ; 12 ?`, a: '13', t: ['7', '18', '11'] },
+                { q: `Médiane de 4 ; 15 ; 9 ; 7 ; 12 ?`, a: '9', t: ['7', '15', '12'] },
+                { q: `P(A) = 0,35 ➔ P(non A) = ?`, a: '0,65', t: ['0,75', '1,35', '0,35'] },
+                { q: `Dé à 6 faces : P(pair) = ?`, a: mFrac(1,2), t: [mFrac(1,3), mFrac(1,6), mFrac(2,3)] },
+                { q: `A={2;4;6}, B={3;6} ➔ A ∩ B = ?`, a: '{6}', t: ['{2;3;4;6}', '∅', '{3;6}'] }
+            ];
+            const p = pick(pool);
+            const choices = [p.a, ...p.t].map(x => ({ text: x, correct: x === p.a })).sort(() => Math.random() - 0.5);
+            duelState.currentQ = { q: p.q, ans: p.a, choices };
+            document.getElementById('duel-question-box').innerHTML = p.q;
+            renderDuelChoices('duel-p1-choices', 1, 'sky');
+            renderDuelChoices('duel-p2-choices', 2, 'rose');
+        }
+        function keypadSubmit() {
+            if (!activeKeypadTarget) return;
+            const val = parseFloat(currentKeypadBuffer);
+            if (isNaN(val)) return;
+            if (activeKeypadTarget === 'moy-m') {
+                if (Math.abs(val - moyState.mean) < 0.05) { moyState.s1Done = true; addXP(10); renderMoy(); if (!moyState.s2Done) openKeypadFor('moy-r'); else closeKeypad(); showFeedback('moy-feedback', `✅ Moyenne validée (${moyState.mean}) !`, 'success'); }
+                else showFeedback('moy-feedback', buildErrorHtml(`❌ Ce n'est pas ${fmtFr(val)}.`, `Moyenne = Somme ÷ Effectif.`, `Additionne les 5 notes puis divise par 5.`), 'error');
+            } else if (activeKeypadTarget === 'moy-r') {
+                if (val === moyState.range) { moyState.s2Done = true; addXP(10); renderMoy(); if (!moyState.s1Done) openKeypadFor('moy-m'); else closeKeypad(); showFeedback('moy-feedback', `🏆 Étendue validée (${moyState.range}) !`, 'success'); }
+                else showFeedback('moy-feedback', buildErrorHtml(`❌ Ce n'est pas ${val}.`, `Étendue = Valeur max − Valeur min.`, `Calcule ${Math.max(...moyState.arr)} − ${Math.min(...moyState.arr)}.`), 'error');
+            } else if (activeKeypadTarget === 'med-ans') {
+                if (Math.abs(val - medState.med) < 0.05) { medState.solved = true; addXP(15); closeKeypad(); renderMed(); showFeedback('med-feedback', `🏆 <b>Parfait !</b> Série triée : ${medState.sorted.join(' ; ')} ➔ Médiane = <b>${fmtFr(medState.med)}</b>.`, 'success'); }
+                else showFeedback('med-feedback', buildErrorHtml(`❌ Ce n'est pas ${fmtFr(val)}.`, `Range d'abord les valeurs dans l'ordre croissant.`, `Série triée : ${medState.sorted.join(' ; ')}.`), 'error');
+            } else if (activeKeypadTarget === 'pr-r') {
+                if (val === probaState.r) { probaState.s1Done = true; addXP(10); renderProba(); if (!probaState.s2Done) openKeypadFor('pr-nr'); else closeKeypad(); showFeedback('proba-feedback', `✅ P(R) = ${probaState.r}/${probaState.tot} !`, 'success'); }
+                else showFeedback('proba-feedback', buildErrorHtml(`❌ Compte bien les boules rouges.`, `P(R) = nombre de rouges ÷ total.`, `Il y a ${probaState.r} boules rouges.`), 'error');
+            } else if (activeKeypadTarget === 'pr-nr') {
+                if (val === probaState.tot - probaState.r) { probaState.s2Done = true; addXP(10); renderProba(); closeKeypad(); showFeedback('proba-feedback', `🏆 P(non R) = ${probaState.tot - probaState.r}/${probaState.tot} !`, 'success'); }
+                else showFeedback('proba-feedback', buildErrorHtml(`❌ Ce n'est pas ${val}.`, `P(non R) = 1 − P(R).`, `Calcule ${probaState.tot} − ${probaState.r}.`), 'error');
+            } else if (activeKeypadTarget === 'chrono-ans') {
+                if (Math.abs(val - currentChronoQ.expected) < 0.05) {
+                    chronoStreak++; chronoMaxStreak = Math.max(chronoMaxStreak, chronoStreak); chronoCorrect++;
+                    const pts = 15 + (chronoStreak >= 3 ? 10 : 0); chronoScore += pts; addXP(10);
+                    if (chronoStreak % 3 === 0) { chronoTimeLeft += 4; const pop = document.getElementById('chrono-bonus-pop'); pop.classList.remove('hidden'); setTimeout(() => pop.classList.add('hidden'), 1100); }
+                    chronoHistory.unshift({ ok: true, trace: currentChronoQ.trace });
+                    showFeedback('chrono-feedback', `✅ Exact ! +${pts} pts`, 'success');
+                    updateChronoHUD(); nextChronoQuestion();
+                } else {
+                    chronoStreak = 0; updateChronoHUD();
+                    showFeedback('chrono-feedback', `❌ Faux (${fmtFr(val)}). Réessaie !`, 'error');
+                    currentKeypadBuffer = ''; document.getElementById('keypad-preview').textContent = '_';
+                }
+            }
+        }
+        function generatePaperWorksheet() { renderPaperWorksheet(); }
+        function renderPaperWorksheet() {
+            const sc = document.getElementById('toggle-corrige-check').checked;
+            document.getElementById('worksheet-paper').innerHTML = `<div style="font-family:Arial,sans-serif;color:#111827;">
+                <h1 style="text-align:center;font-size:14.5pt;color:#1e3a8a;border-bottom:2px solid #1e3a8a;padding-bottom:5px;">🎯 Séance 4<sup>e</sup> : Statistiques &amp; Probabilités</h1>
+                <h2 style="font-size:11.5pt;color:#fff;background:#0284c7;padding:4px 10px;">📊 Exercice 1 : Moyenne, Médiane et Étendue</h2>
+                <div style="border:1px solid #d1d5db;padding:10px;margin-bottom:12px;">Voici les 5 notes d'un élève : <b>14 ; 9 ; 17 ; 11 ; 14</b>. Calculer la moyenne, la médiane et l'étendue.<br>......................................................................................................................................</div>
+                <h2 style="font-size:11.5pt;color:#fff;background:#7e22ce;padding:4px 10px;">🎲 Exercice 2 : Probabilités</h2>
+                <div style="border:1px solid #d1d5db;padding:10px;margin-bottom:12px;">Une urne contient 3 boules rouges, 5 bleues et 2 vertes. Calculer P(Rouge) et P(non Rouge).<br>......................................................................................................................................</div>
+                ${sc ? `<div class="page-break-before" style="margin-top:18px;border-top:2px dashed #6b7280;padding-top:10px;"><h2 style="color:#065f46;">✅ CORRIGÉ</h2><p><b>Ex 1 :</b> Moyenne = 65 ÷ 5 = <b>13</b> ; Médiane = <b>14</b> ; Étendue = 17 − 9 = <b>8</b>.</p><p><b>Ex 2 :</b> P(Rouge) = <b>3/10 = 0,3</b> ; P(non Rouge) = <b>7/10 = 0,7</b>.</p></div>` : ''}
+            </div>`;
+        }
+        function initApp() {
+            if (window.ExerciceurCore) { const s = window.ExerciceurCore.loadStats(STAT_ID); xp = s.xp || 0; chronoBestScore = s.bestScore || 0; document.getElementById('xp-counter').textContent = xp; document.getElementById('chrono-best-score').textContent = `${chronoBestScore} pts`; }
+            generateMoy(); generateMed(); generateProba(); renderErrorQ(); resetDuelGame();
+        }
+        if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initApp); else initApp();
+
+    </script>
+</body>
+</html>

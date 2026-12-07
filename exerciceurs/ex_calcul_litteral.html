@@ -1,0 +1,2301 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Exerciceur 4e - Calcul littéral & Équations</title>
+    <link rel="stylesheet" href="exerciceur_theme.css">
+    <style>
+        .x-sym { font-style: italic; font-weight: 800; color: var(--indigo-700); }
+        .arrow-arc { display: inline-flex; align-items: center; gap: 4px; font-size: 0.78rem; font-weight: 800; padding: 2px 8px; border-radius: 999px; background: var(--amber-100); color: var(--amber-800); border: 1px solid #fcd34d; }
+        .eq-bar-wrap { background: var(--bg-subtle); border: 1.5px solid var(--border-strong); border-radius: 12px; padding: 12px; display: flex; flex-direction: column; gap: 6px; }
+        .eq-bar-row { display: flex; gap: 4px; width: 100%; }
+        .eq-bar-cell { padding: 8px 6px; border-radius: 8px; text-align: center; font-weight: 800; font-size: 0.92rem; display: flex; align-items: center; justify-content: center; }
+        .eq-bar-total { width: 100%; background: #e0e7ff; color: #312e81; border: 2px solid #4f46e5; }
+        .eq-bar-x { background: #dcfce7; color: #166534; border: 2px solid #16a34a; }
+        .eq-bar-const { background: #fef3c7; color: #92400e; border: 2px solid #d97706; }
+        .dist-expr-wrap {
+            position: relative;
+            display: inline-flex;
+            align-items: baseline;
+            justify-content: center;
+            padding: 50px 24px 50px 24px;
+            line-height: 1.35;
+            letter-spacing: 0.03em;
+        }
+        .dist-arrows-svg {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            overflow: visible;
+        }
+        .dist-tok {
+            display: inline-block;
+            padding: 2px 7px;
+            margin: 0 3px;
+            border-radius: 6px;
+            transition: background 0.15s ease;
+        }
+        .dist-op-gap {
+            display: inline-block;
+            margin: 0 6px;
+        }
+        .dist-paren {
+            display: inline-block;
+            margin: 0 2px;
+        }
+        .dist-tok-k { background: #eef2ff; color: #3730a3; border-bottom: 2.5px solid #4f46e5; }
+        .dist-tok-c1 { border-bottom: 2.5px solid #0284c7; }
+        .dist-tok-c2 { border-bottom: 2.5px solid #ea580c; }
+        .dist-tok-c3 { border-bottom: 2.5px solid #16a34a; }
+        .dist-tok-c4 { border-bottom: 2.5px solid #9333ea; }
+        .dist-legend-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 0.78rem;
+            font-weight: 800;
+            padding: 3px 10px;
+            border-radius: 999px;
+            border-width: 1.5px;
+            border-style: solid;
+        }
+
+    </style>
+    <script src="exerciceur_core.js" defer></script>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen w-full m-0 p-0 overflow-x-hidden">
+
+    <div id="app-shell" class="w-full max-w-5xl mx-auto bg-slate-950 flex flex-col min-h-screen relative">
+
+        <!-- Header unifié Collège Paul Hermann -->
+        <header class="bg-slate-900/95 backdrop-blur-md border-b border-slate-800 px-3 sm:px-6 py-2.5 flex items-center justify-between gap-2 sticky top-0 z-20">
+            <div class="flex items-center gap-2.5 min-w-0">
+                <div class="w-8 h-8 rounded-xl bg-gradient-to-br from-indigo-500 to-violet-600 flex items-center justify-center font-extrabold text-xs text-white shrink-0 shadow">
+                    4e
+                </div>
+                <div class="truncate">
+                    <h1 class="font-bold text-xs sm:text-base text-white truncate">Calcul littéral &amp; Équations</h1>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+                <div class="bg-amber-500/15 border border-amber-500/30 text-amber-300 px-2.5 py-1 rounded-full text-xs font-bold flex items-center gap-1">
+                    <span>⭐</span>
+                    <span id="xp-counter">0</span>
+                </div>
+                <button type="button" onclick="window.ExerciceurCore && window.ExerciceurCore.toggleDysMode()" id="btn-dys-toggle" class="bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-100 px-2.5 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1 transition" title="Mode Confort / Dys">
+                    <span>👁️</span>
+                    <span class="hidden sm:inline">Confort / Dys</span>
+                </button>
+                <button type="button" onclick="toggleProjectorMode()" id="btn-projector-toggle" class="bg-violet-600/25 hover:bg-violet-600/40 border border-violet-400/50 text-violet-100 px-2.5 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1 transition" title="Mode grand écran TBI">
+                    <span>📺</span>
+                    <span id="projector-btn-label" class="hidden sm:inline">Projection</span>
+                </button>
+                <button type="button" onclick="openWorksheetModal()" class="bg-emerald-600/20 hover:bg-emerald-600/30 border border-emerald-500/40 text-emerald-300 px-2.5 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1 transition" title="Générer une fiche papier">
+                    <span>🖨️</span>
+                    <span class="hidden sm:inline">Fiche</span>
+                </button>
+                <button type="button" onclick="toggleMemo()" class="bg-indigo-600/20 hover:bg-indigo-600/30 border border-indigo-500/40 text-indigo-300 px-2.5 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1 transition" title="Mémo de cours">
+                    <span>📌</span>
+                    <span class="hidden sm:inline">Mémo</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- Navigation 6 activités -->
+        <nav class="bg-slate-900 px-3 sm:px-6 py-2.5 border-b border-slate-800 flex gap-1.5 overflow-x-auto no-scrollbar">
+            <button type="button" onclick="switchTab('reduire')" id="tab-reduire" class="tab-btn flex-1 min-w-[78px] py-2 px-2 rounded-xl text-xs font-bold transition flex flex-col items-center gap-0.5 bg-indigo-600 text-white shadow-md">
+                <span class="text-sm">🧩</span>
+                <span>Réduire</span>
+            </button>
+            <button type="button" onclick="switchTab('developper')" id="tab-developper" class="tab-btn flex-1 min-w-[78px] py-2 px-2 rounded-xl text-xs font-bold transition flex flex-col items-center gap-0.5 bg-slate-800/70 text-slate-400 hover:text-slate-200">
+                <span class="text-sm">🏹</span>
+                <span>Développer</span>
+            </button>
+            <button type="button" onclick="switchTab('equations')" id="tab-equations" class="tab-btn flex-1 min-w-[78px] py-2 px-2 rounded-xl text-xs font-bold transition flex flex-col items-center gap-0.5 bg-slate-800/70 text-slate-400 hover:text-slate-200">
+                <span class="text-sm">⚖️</span>
+                <span>Équations</span>
+            </button>
+            <button type="button" onclick="switchTab('eqdrill')" id="tab-eqdrill" class="tab-btn flex-1 min-w-[84px] py-2 px-2 rounded-xl text-xs font-bold transition flex flex-col items-center gap-0.5 bg-slate-800/70 text-slate-400 hover:text-slate-200">
+                <span class="text-sm">🧭</span>
+                <span>Drill Éq.</span>
+            </button>
+            <button type="button" onclick="switchTab('formules')" id="tab-formules" class="tab-btn flex-1 min-w-[78px] py-2 px-2 rounded-xl text-xs font-bold transition flex flex-col items-center gap-0.5 bg-slate-800/70 text-slate-400 hover:text-slate-200">
+                <span class="text-sm">🔄</span>
+                <span>Formules</span>
+            </button>
+            <button type="button" onclick="switchTab('erreur')" id="tab-erreur" class="tab-btn flex-1 min-w-[78px] py-2 px-2 rounded-xl text-xs font-bold transition flex flex-col items-center gap-0.5 bg-slate-800/70 text-slate-400 hover:text-slate-200">
+                <span class="text-sm">🔍</span>
+                <span>Erreurs</span>
+            </button>
+            <button type="button" onclick="switchTab('chrono')" id="tab-chrono" class="tab-btn flex-1 min-w-[78px] py-2 px-2 rounded-xl text-xs font-bold transition flex flex-col items-center gap-0.5 bg-slate-800/70 text-slate-400 hover:text-slate-200">
+                <span class="text-sm">⏱️</span>
+                <span>Chrono</span>
+            </button>
+            <button type="button" onclick="switchTab('duel')" id="tab-duel" class="tab-btn flex-1 min-w-[78px] py-2 px-2 rounded-xl text-xs font-bold transition flex flex-col items-center gap-0.5 bg-slate-800/70 text-slate-400 hover:text-slate-200">
+                <span class="text-sm">⚔️</span>
+                <span>Duel 2J</span>
+            </button>
+        </nav>
+
+        <!-- Contenu principal -->
+        <main id="main-content" class="flex-1 p-3 sm:p-6 space-y-4 pb-44 w-full mx-auto">
+
+            <!-- ================= TAB 1 : RÉDUIRE ================= -->
+            <section id="view-reduire" class="space-y-4 animate-pop">
+                <div class="bg-slate-900 border border-slate-800 rounded-2xl p-3 flex items-center justify-between flex-wrap gap-2">
+                    <div class="flex items-center gap-1.5 flex-wrap">
+                        <button type="button" onclick="setRedLevel(1)" id="red-lvl-1" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-sky-500/20 text-sky-300 border border-sky-500/40">⭐ Positifs</button>
+                        <button type="button" onclick="setRedLevel(2)" id="red-lvl-2" class="px-3 py-1.5 rounded-lg text-xs font-bold text-slate-400 hover:bg-slate-800">⭐⭐ Relatifs</button>
+                        <button type="button" onclick="setRedLevel(3)" id="red-lvl-3" class="px-3 py-1.5 rounded-lg text-xs font-bold text-slate-400 hover:bg-slate-800">⭐⭐⭐ Avec x²</button>
+                    </div>
+                    <button type="button" onclick="generateReduire()" class="bg-indigo-600 hover:bg-indigo-500 active:scale-95 text-white text-xs font-bold px-3.5 py-2 rounded-xl flex items-center gap-1.5 shadow">
+                        <span>🎲</span> <span>Autre expression</span>
+                    </button>
+                </div>
+
+                <div class="bg-gradient-to-br from-sky-950/70 to-indigo-950/70 border border-sky-500/30 rounded-2xl p-4 space-y-2 shadow-md">
+                    <div class="text-xs font-extrabold text-sky-300 uppercase tracking-wider">🧩 Regrouper par familles</div>
+                    <p class="text-xs sm:text-sm text-slate-200">On rassemble les <b>termes en <span class="x-sym">x</span> ensemble</b> et les <b>nombres seuls ensemble</b>. On ne mélange jamais les familles !</p>
+                </div>
+
+                <div id="reduire-stage" class="bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-6 space-y-4 shadow-md"></div>
+                <div id="reduire-feedback" class="hidden rounded-xl p-3.5 text-xs sm:text-sm font-medium leading-relaxed"></div>
+            </section>
+
+            <!-- ================= TAB 2 : DÉVELOPPER (SIMPLE DISTRIBUTIVITÉ) ================= -->
+            <section id="view-developper" class="hidden space-y-4 animate-pop">
+                <div class="bg-slate-900 border border-slate-800 rounded-2xl p-3 flex items-center justify-between flex-wrap gap-2">
+                    <div class="flex items-center gap-1.5 flex-wrap">
+                        <button type="button" onclick="setDevLevel(1)" id="dev-lvl-1" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">⭐ k positif</button>
+                        <button type="button" onclick="setDevLevel(2)" id="dev-lvl-2" class="px-3 py-1.5 rounded-lg text-xs font-bold text-slate-400 hover:bg-slate-800">⭐⭐ k négatif</button>
+                        <button type="button" onclick="setDevLevel(3)" id="dev-lvl-3" class="px-3 py-1.5 rounded-lg text-xs font-bold text-slate-400 hover:bg-slate-800">⭐⭐⭐ Facteur ax</button>
+                        <button type="button" onclick="setDevLevel(4)" id="dev-lvl-4" class="px-3 py-1.5 rounded-lg text-xs font-bold text-slate-400 hover:bg-slate-800">⭐⭐⭐⭐ Développer &amp; réduire</button>
+                    </div>
+                    <button type="button" onclick="generateDevelopper()" class="bg-indigo-600 hover:bg-indigo-500 active:scale-95 text-white text-xs font-bold px-3.5 py-2 rounded-xl flex items-center gap-1.5 shadow">
+                        <span>🎲</span> <span>Nouveau</span>
+                    </button>
+                </div>
+
+                <div class="bg-gradient-to-br from-emerald-950/60 to-slate-900 border border-emerald-500/40 rounded-2xl p-4 space-y-1.5 shadow-md">
+                    <div class="text-xs font-extrabold text-emerald-300 uppercase tracking-wider">🏹 Simple distributivité : k(a + b) = k × a + k × b</div>
+                    <p class="text-xs sm:text-sm text-slate-200">Distribue le facteur devant la parenthèse sur <b>chaque terme</b> à l'intérieur, en faisant bien attention aux signes !</p>
+                </div>
+
+                <div id="dev-stage" class="bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-6 space-y-4 shadow-md"></div>
+                <div id="dev-feedback" class="hidden rounded-xl p-3.5 text-xs sm:text-sm font-medium leading-relaxed"></div>
+            </section>
+
+            <!-- ================= TAB 3 : ÉQUATIONS + MODÈLE EN BARRES ================= -->
+            <section id="view-equations" class="hidden space-y-4 animate-pop">
+                <div class="bg-slate-900 border border-slate-800 rounded-2xl p-3 flex items-center justify-between flex-wrap gap-2">
+                    <div class="flex items-center gap-1.5 flex-wrap">
+                        <button type="button" onclick="setEqLevel(1)" id="eq-lvl-1" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">⭐ ax + b = c</button>
+                        <button type="button" onclick="setEqLevel(2)" id="eq-lvl-2" class="px-3 py-1.5 rounded-lg text-xs font-bold text-slate-400 hover:bg-slate-800">⭐⭐ ax − b = c (relatifs)</button>
+                        <button type="button" onclick="setEqLevel(3)" id="eq-lvl-3" class="px-3 py-1.5 rounded-lg text-xs font-bold text-slate-400 hover:bg-slate-800">⭐⭐⭐ ax + b = cx + d</button>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <button type="button" onclick="toggleEqBars()" id="btn-eq-bars" class="bg-sky-500/20 border border-sky-400/50 text-sky-200 px-3 py-1.5 rounded-xl text-xs font-bold">
+                            🧩 Barres : ON
+                        </button>
+                        <button type="button" onclick="generateEquation()" class="bg-indigo-600 hover:bg-indigo-500 active:scale-95 text-white text-xs font-bold px-3.5 py-2 rounded-xl flex items-center gap-1.5 shadow">
+                            <span>🎲</span> <span>Nouvelle équation</span>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="bg-gradient-to-br from-slate-900 to-slate-800 border border-indigo-500/40 rounded-2xl p-4 flex items-center justify-between flex-wrap gap-3 shadow-md">
+                    <div>
+                        <span class="text-xs font-bold uppercase tracking-wider text-indigo-400 block">Équation à résoudre :</span>
+                        <span class="text-xs text-slate-400">Trouve la valeur de <span class="x-sym">x</span> étape par étape</span>
+                    </div>
+                    <div id="eq-display" class="math-font text-xl sm:text-2xl font-extrabold bg-slate-950 border border-slate-700 px-4 py-2 rounded-xl"></div>
+                </div>
+
+                <div id="eq-layout" class="grid grid-cols-1 lg:grid-cols-2 gap-4 items-start">
+                    <div id="eq-bar-box" class="bg-slate-900 border border-sky-500/30 rounded-2xl p-4 space-y-2.5 shadow-sm"></div>
+                    <div id="eq-steps-box" class="space-y-3"></div>
+                </div>
+
+                <div id="eq-feedback" class="hidden rounded-xl p-3.5 text-xs sm:text-sm font-medium leading-relaxed"></div>
+            </section>
+
+            <!-- ================= TAB 3b : TRANSFORMER UNE FORMULE ================= -->
+            <section id="view-eqdrill" class="hidden space-y-4 animate-pop">
+                <div class="bg-slate-900 border border-slate-800 rounded-2xl p-3 flex items-center justify-between flex-wrap gap-2">
+                    <div class="flex items-center gap-1.5 flex-wrap">
+                        <button type="button" onclick="setEqDrillType('axbc')" id="eqd-t-axbc" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-indigo-500/25 text-indigo-200 border border-indigo-400/50">⭐ ax + b = c</button>
+                        <button type="button" onclick="setEqDrillType('axbcxd')" id="eqd-t-axbcxd" class="px-3 py-1.5 rounded-lg text-xs font-bold text-slate-400 hover:bg-slate-800">⭐⭐ ax + b = cx + d</button>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <span id="eqd-streak" class="px-2.5 py-1 rounded-full text-xs font-extrabold bg-amber-500/15 border border-amber-500/30 text-amber-300">🔥 Série : 0</span>
+                        <button type="button" onclick="generateEqDrill()" class="bg-indigo-600 hover:bg-indigo-500 active:scale-95 text-white text-xs font-bold px-3.5 py-2 rounded-xl shadow">🎲 Nouvelle équation</button>
+                    </div>
+                </div>
+                <div id="eqd-stage" class="space-y-3"></div>
+                <div id="eqd-feedback" class="hidden rounded-xl p-3.5 text-xs sm:text-sm font-medium leading-relaxed"></div>
+            </section>
+
+            <section id="view-formules" class="hidden space-y-4 animate-pop">
+                <div class="bg-slate-900 border border-slate-800 rounded-2xl p-3 flex items-center justify-between flex-wrap gap-2">
+                    <div class="flex items-center gap-1.5 flex-wrap">
+                        <button type="button" onclick="setFormCat('mix')" id="form-cat-mix" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-indigo-500/25 text-indigo-200 border border-indigo-400/50">🔀 Toutes</button>
+                        <button type="button" onclick="setFormCat('phys')" id="form-cat-phys" class="px-3 py-1.5 rounded-lg text-xs font-bold text-slate-400 hover:bg-slate-800">⚡ Physique &amp; Vitesse</button>
+                        <button type="button" onclick="setFormCat('geom')" id="form-cat-geom" class="px-3 py-1.5 rounded-lg text-xs font-bold text-slate-400 hover:bg-slate-800">📐 Aires &amp; Volumes</button>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <span id="form-streak-pill" class="px-2.5 py-1 rounded-full text-xs font-extrabold bg-amber-500/15 border border-amber-500/30 text-amber-300">🔥 Série : 0</span>
+                        <button type="button" onclick="generateFormule()" class="bg-indigo-600 hover:bg-indigo-500 active:scale-95 text-white text-xs font-bold px-3.5 py-2 rounded-xl flex items-center gap-1.5 shadow">
+                            <span>🎲</span> <span>Autre formule</span>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="bg-gradient-to-br from-teal-950/70 to-indigo-950/70 border border-teal-500/35 rounded-2xl p-4 space-y-1 shadow-md">
+                    <div class="text-xs font-extrabold text-teal-300 uppercase tracking-wider">🔄 Transformer une formule (Isoler une grandeur)</div>
+                    <p class="text-xs sm:text-sm text-slate-200">On utilise exactement les mêmes règles que pour les équations : pour neutraliser une multiplication (×), on <b>divise (÷)</b> ; pour neutraliser une division (÷), on <b>multiplie (×)</b> des deux côtés.</p>
+                </div>
+
+                <div id="formules-stage" class="space-y-3"></div>
+                <div id="formules-feedback" class="hidden rounded-xl p-3.5 text-xs sm:text-sm font-medium leading-relaxed"></div>
+            </section>
+
+            <!-- ================= TAB 4 : CHASSE À L'ERREUR ================= -->
+            <section id="view-erreur" class="hidden space-y-4 animate-pop">
+                <div class="bg-slate-900 border border-slate-800 rounded-2xl p-3.5 flex items-center justify-between">
+                    <div>
+                        <h2 class="text-sm font-bold text-white">🔍 Chasse à l'erreur (Pièges classiques de 4e)</h2>
+                        <p class="text-xs text-slate-400">Identifie l'erreur sur la copie puis choisis la bonne correction !</p>
+                    </div>
+                    <button type="button" onclick="nextErrorQ()" class="bg-indigo-600 hover:bg-indigo-500 active:scale-95 text-white text-xs font-bold px-3.5 py-2 rounded-xl">
+                        🎲 Autre copie
+                    </button>
+                </div>
+
+                <div class="bg-gradient-to-br from-rose-950/40 to-slate-900 border border-amber-500/40 rounded-2xl p-4 space-y-2.5 shadow-md">
+                    <div class="flex items-center justify-between">
+                        <span id="err-title" class="text-xs font-extrabold text-amber-300 uppercase tracking-wider"></span>
+                        <span id="err-counter" class="text-xs text-slate-400 font-bold">1/6</span>
+                    </div>
+                    <div class="bg-slate-950 border border-rose-500/30 rounded-xl p-3.5">
+                        <div class="text-[11px] font-bold text-rose-400 uppercase mb-1">❌ Copie fautive :</div>
+                        <div id="err-copy" class="math-font text-base sm:text-lg font-extrabold text-center py-1"></div>
+                    </div>
+                </div>
+
+                <p class="text-xs font-bold text-slate-300 px-1">Quel est le bon diagnostic ?</p>
+                <div id="err-choices" class="space-y-2"></div>
+                <div id="err-correction-box" class="hidden bg-emerald-950/30 border border-emerald-500/40 rounded-2xl p-4 space-y-2 animate-pop"></div>
+                <div id="err-feedback" class="hidden rounded-xl p-3 text-xs sm:text-sm font-medium leading-relaxed"></div>
+            </section>
+
+            <!-- ================= TAB 5 : DÉFI CHRONO ================= -->
+            <section id="view-chrono" class="hidden space-y-4 animate-pop">
+                <div id="chrono-lobby" class="bg-gradient-to-br from-slate-900 to-slate-800 border border-indigo-500/30 rounded-2xl p-5 space-y-4 text-center shadow-md">
+                    <div class="text-2xl">⏱️</div>
+                    <div>
+                        <h2 class="text-base font-extrabold text-white">Défi Chrono — Calcul littéral &amp; Équations</h2>
+                        <p class="text-xs text-slate-400 mt-1">Résous un maximum d'équations et de calculs littéraux avant la fin du temps !</p>
+                    </div>
+                    <div class="inline-flex items-center gap-2 bg-slate-950 border border-slate-800 px-3.5 py-1.5 rounded-full text-xs">
+                        <span class="text-slate-400">🏆 Record :</span>
+                        <span id="chrono-best-score" class="font-extrabold text-amber-400 math-font">0 pts</span>
+                    </div>
+                    <div class="space-y-2 text-left bg-slate-950 p-3 rounded-xl border border-slate-800 max-w-md mx-auto">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-bold text-slate-300">Durée :</span>
+                            <div class="flex gap-1.5">
+                                <button type="button" onclick="setChronoDuration(60)" id="cdur-60" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-indigo-600 text-white">60s</button>
+                                <button type="button" onclick="setChronoDuration(90)" id="cdur-90" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-slate-800 text-slate-400">90s</button>
+                                <button type="button" onclick="setChronoDuration(120)" id="cdur-120" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-slate-800 text-slate-400">120s</button>
+                            </div>
+                        </div>
+                        <div class="flex items-center justify-between pt-2 border-t border-slate-800">
+                            <span class="text-xs font-bold text-slate-300">Thème :</span>
+                            <div class="flex gap-1.5">
+                                <button type="button" onclick="setChronoTheme('eq')" id="cthm-eq" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-emerald-600 text-white">Équations</button>
+                                <button type="button" onclick="setChronoTheme('eval')" id="cthm-eval" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-slate-800 text-slate-400">Substituer x</button>
+                            </div>
+                        </div>
+                    </div>
+                    <button type="button" onclick="startChronoGame()" class="w-full max-w-md mx-auto py-3 rounded-xl bg-gradient-to-r from-amber-500 to-orange-600 active:scale-95 font-extrabold text-sm shadow-lg transition">
+                        🚀 Lancer le chrono !
+                    </button>
+                </div>
+
+                <div id="chrono-arena" class="hidden space-y-3.5">
+                    <div class="bg-slate-900 border border-slate-800 rounded-2xl p-3 space-y-2">
+                        <div class="flex items-center justify-between">
+                            <div class="flex items-center gap-2">
+                                <span class="text-xs font-bold text-slate-400">⏱️ Temps :</span>
+                                <span id="chrono-timer-text" class="math-font text-base font-extrabold">60s</span>
+                                <span id="chrono-bonus-pop" class="hidden text-xs font-extrabold text-emerald-400 animate-bounce">+4s !</span>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <span id="chrono-streak-badge" class="px-2 py-0.5 rounded-full text-xs font-extrabold bg-slate-800 text-slate-400">🔥 Série : 0</span>
+                                <span id="chrono-score-text" class="math-font text-sm font-extrabold text-amber-300 bg-amber-500/10 border border-amber-500/30 px-2.5 py-0.5 rounded-lg">0 pts</span>
+                            </div>
+                        </div>
+                        <div class="w-full h-2 bg-slate-950 rounded-full overflow-hidden">
+                            <div id="chrono-progress-bar" class="h-full bg-gradient-to-r from-emerald-500 to-indigo-500 transition-all duration-300" style="width:100%"></div>
+                        </div>
+                    </div>
+
+                    <div class="bg-slate-900 border border-indigo-500/40 rounded-2xl p-5 space-y-4 shadow-md text-center">
+                        <div class="flex items-center justify-between">
+                            <span id="chrono-q-tag" class="text-xs font-bold text-indigo-300 uppercase">Résous l'équation :</span>
+                            <button type="button" onclick="skipChronoQuestion()" class="text-xs text-slate-400 hover:text-rose-300 px-2.5 py-1 rounded-lg bg-slate-800">Passer ⏭️</button>
+                        </div>
+                        <div id="chrono-expr-box" class="math-font text-xl sm:text-2xl font-extrabold py-2"></div>
+                        <div class="flex items-center justify-center gap-3">
+                            <span id="chrono-ans-label" class="math-font text-base font-bold">x =</span>
+                            <button type="button" onclick="openKeypadFor('chrono-ans')" id="btn-chrono-ans" class="math-font min-w-[82px] h-10 px-3 rounded-xl bg-amber-500/20 border-2 border-amber-400 text-amber-300 font-extrabold text-lg">?</button>
+                        </div>
+                    </div>
+                    <div id="chrono-feedback" class="hidden rounded-xl p-2.5 text-xs font-bold text-center"></div>
+                </div>
+
+                <div id="chrono-gameover" class="hidden bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-4 animate-pop">
+                    <div class="text-center space-y-1">
+                        <div class="text-2xl">🏁</div>
+                        <h3 class="text-base font-extrabold">Temps écoulé !</h3>
+                        <p id="chrono-final-summary" class="text-xs text-slate-300"></p>
+                    </div>
+                    <div class="grid grid-cols-3 gap-2 text-center">
+                        <div class="bg-slate-950 border border-slate-800 p-2.5 rounded-xl">
+                            <div class="text-[10px] text-slate-400 uppercase">Score</div>
+                            <div id="chrono-end-score" class="math-font text-base font-extrabold text-amber-400">0</div>
+                        </div>
+                        <div class="bg-slate-950 border border-slate-800 p-2.5 rounded-xl">
+                            <div class="text-[10px] text-slate-400 uppercase">Réussis</div>
+                            <div id="chrono-end-correct" class="math-font text-base font-extrabold text-emerald-400">0</div>
+                        </div>
+                        <div class="bg-slate-950 border border-slate-800 p-2.5 rounded-xl">
+                            <div class="text-[10px] text-slate-400 uppercase">Max Série</div>
+                            <div id="chrono-end-streak" class="math-font text-base font-extrabold text-indigo-400">0</div>
+                        </div>
+                    </div>
+                    <div id="chrono-history-list" class="max-h-48 overflow-y-auto space-y-1.5 pr-1"></div>
+                    <div class="flex gap-2">
+                        <button type="button" onclick="resetChronoLobby()" class="flex-1 py-2.5 rounded-xl bg-slate-800 font-bold text-xs">⚙️ Réglages</button>
+                        <button type="button" onclick="startChronoGame()" class="flex-1 py-2.5 rounded-xl bg-indigo-600 text-white font-bold text-xs">🔄 Rejouer</button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ================= TAB 6 : DUEL 2 JOUEURS ================= -->
+            <section id="view-duel" class="hidden space-y-3.5 animate-pop">
+                <div class="bg-gradient-to-r from-sky-950/90 via-slate-900 to-rose-950/90 border border-slate-700 rounded-2xl p-3.5 flex items-center justify-between gap-2 flex-wrap">
+                    <div class="flex items-center gap-2">
+                        <span class="text-lg">⚔️</span>
+                        <div>
+                            <h2 class="text-xs sm:text-sm font-extrabold">Duel Rapide — Calcul littéral &amp; Équations</h2>
+                            <p class="text-[11px] text-slate-300">Premier à <b>5 points</b> gagne ! (+1 pt si juste, −1 pt si erreur)</p>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-2 flex-wrap">
+                        <select id="duel-mode" onchange="nextDuelRound()" class="bg-slate-950 border border-slate-700 font-bold rounded-xl px-2.5 py-1.5 text-xs">
+                            <option value="mix">🔀 Mélange (Réduire, Développer, Équations)</option>
+                            <option value="lit">🧩 Réduire &amp; Développer</option>
+                            <option value="eq">⚖️ Équations</option>
+                        </select>
+                        <button type="button" onclick="window.ExerciceurCore && window.ExerciceurCore.openPickerModal('duel')" class="bg-indigo-600 hover:bg-indigo-500 active:scale-95 text-xs font-bold text-white px-3 py-1.5 rounded-xl shadow">
+                            🎲 Tirer 2 duellistes
+                        </button>
+                        <button type="button" onclick="resetDuelGame()" class="bg-slate-800 hover:bg-slate-700 active:scale-95 text-xs font-bold px-3 py-1.5 rounded-xl border border-slate-700">
+                            🔄 À zéro
+                        </button>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-3">
+                    <div class="bg-sky-950/50 border-2 border-sky-500/50 rounded-2xl p-3 flex items-center justify-between">
+                        <div>
+                            <span id="duel-p1-name" class="text-xs font-extrabold uppercase tracking-wider text-sky-300 block">🔵 Joueur 1</span>
+                            <span id="duel-p1-status" class="text-xs text-slate-300">Prêt</span>
+                        </div>
+                        <span id="duel-p1-score" class="math-font text-2xl font-extrabold text-sky-300">0</span>
+                    </div>
+                    <div class="bg-rose-950/50 border-2 border-rose-500/50 rounded-2xl p-3 flex items-center justify-between">
+                        <div>
+                            <span id="duel-p2-name" class="text-xs font-extrabold uppercase tracking-wider text-rose-300 block">🔴 Joueur 2</span>
+                            <span id="duel-p2-status" class="text-xs text-slate-300">Prêt</span>
+                        </div>
+                        <span id="duel-p2-score" class="math-font text-2xl font-extrabold text-rose-300">0</span>
+                    </div>
+                </div>
+
+                <div class="bg-slate-900 border-2 border-indigo-500/50 rounded-2xl p-4 text-center space-y-1 shadow-xl">
+                    <div class="flex items-center justify-between text-xs font-bold text-indigo-300 uppercase tracking-wider px-1">
+                        <span id="duel-round-badge">Manche 1</span>
+                        <span id="duel-task-label">Trouve la bonne réponse !</span>
+                    </div>
+                    <div id="duel-question-box" class="math-font text-xl sm:text-2xl font-extrabold py-3 flex items-center justify-center gap-2"></div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-3">
+                    <div class="bg-sky-950/25 border border-sky-500/40 rounded-2xl p-3 space-y-2">
+                        <div id="duel-p1-camp" class="text-xs font-extrabold text-center text-sky-300 border-b border-sky-500/20 pb-1">🔵 Camp Bleu</div>
+                        <div id="duel-p1-choices" class="grid grid-cols-2 gap-2"></div>
+                    </div>
+                    <div class="bg-rose-950/25 border border-rose-500/40 rounded-2xl p-3 space-y-2">
+                        <div id="duel-p2-camp" class="text-xs font-extrabold text-center text-rose-300 border-b border-rose-500/20 pb-1">🔴 Camp Rouge</div>
+                        <div id="duel-p2-choices" class="grid grid-cols-2 gap-2"></div>
+                    </div>
+                </div>
+
+                <div id="duel-feedback" class="hidden rounded-xl p-3 text-xs font-bold text-center leading-relaxed"></div>
+            </section>
+
+        </main>
+
+        <!-- Pavé numérique flottant -->
+        <div id="keypad-drawer" class="hidden fixed inset-x-0 bottom-0 sm:bottom-4 sm:max-w-md sm:mx-auto bg-slate-900/95 backdrop-blur-lg border-t sm:border border-slate-700 sm:rounded-2xl p-3 z-30 shadow-2xl animate-pop">
+            <div class="flex items-center justify-between mb-2 px-1">
+                <span id="keypad-label" class="text-xs font-bold text-indigo-300">Entre ta valeur :</span>
+                <div class="flex items-center gap-2">
+                    <span id="keypad-preview" class="math-font text-base font-extrabold bg-slate-950 border border-indigo-500/50 text-amber-300 px-3 py-0.5 rounded-lg min-w-[64px] text-center">_</span>
+                    <button type="button" onclick="closeKeypad()" class="text-slate-400 hover:text-white text-xs px-2 py-1 rounded-lg bg-slate-800">Fermer ✕</button>
+                </div>
+            </div>
+            <div class="grid grid-cols-4 gap-1.5 math-font">
+                <button type="button" onclick="keypadPress('7')" class="h-11 rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-95 text-white font-bold text-base">7</button>
+                <button type="button" onclick="keypadPress('8')" class="h-11 rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-95 text-white font-bold text-base">8</button>
+                <button type="button" onclick="keypadPress('9')" class="h-11 rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-95 text-white font-bold text-base">9</button>
+                <button type="button" onclick="keypadPress('sign')" class="h-11 rounded-xl bg-amber-500/20 border border-amber-500/40 active:scale-95 font-extrabold text-base">± Signe</button>
+
+                <button type="button" onclick="keypadPress('4')" class="h-11 rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-95 text-white font-bold text-base">4</button>
+                <button type="button" onclick="keypadPress('5')" class="h-11 rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-95 text-white font-bold text-base">5</button>
+                <button type="button" onclick="keypadPress('6')" class="h-11 rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-95 text-white font-bold text-base">6</button>
+                <button type="button" onclick="keypadPress('del')" class="h-11 rounded-xl bg-rose-500/20 border border-rose-500/30 active:scale-95 font-bold text-sm">⌫ Effacer</button>
+
+                <button type="button" onclick="keypadPress('1')" class="h-11 rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-95 text-white font-bold text-base">1</button>
+                <button type="button" onclick="keypadPress('2')" class="h-11 rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-95 text-white font-bold text-base">2</button>
+                <button type="button" onclick="keypadPress('3')" class="h-11 rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-95 text-white font-bold text-base">3</button>
+                <button type="button" onclick="keypadSubmit()" class="row-span-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 active:scale-95 text-white font-extrabold text-sm flex flex-col items-center justify-center shadow-lg">
+                    <span>✓</span><span>Valider</span>
+                </button>
+
+                <button type="button" onclick="keypadPress('-')" class="h-11 rounded-xl bg-indigo-500/20 border border-indigo-500/40 active:scale-95 font-extrabold text-lg">−</button>
+                <button type="button" onclick="keypadPress('0')" class="col-span-2 h-11 rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-95 text-white font-bold text-base">0</button>
+            </div>
+        </div>
+
+        <!-- Modale Mémo -->
+        <div id="memo-modal" class="hidden fixed inset-0 bg-slate-950/85 backdrop-blur-sm z-40 flex items-center justify-center p-4 animate-pop">
+            <div class="bg-slate-900 border border-slate-700 rounded-2xl p-5 w-full max-w-2xl space-y-3.5 shadow-2xl max-h-[90vh] overflow-y-auto">
+                <div class="flex items-center justify-between border-b border-slate-800 pb-2.5">
+                    <h3 class="font-bold text-base text-indigo-300">📌 MÉMO — Calcul littéral &amp; Équations (4e)</h3>
+                    <button type="button" onclick="toggleMemo()" class="bg-slate-800 px-2.5 py-1 rounded-lg text-xs font-bold">✕ Fermer</button>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs leading-relaxed">
+                    <div class="bg-slate-950 border border-slate-800 rounded-xl p-3 space-y-1">
+                        <p class="font-bold text-sky-300">1. Réduire une expression</p>
+                        <p>On additionne les termes de <b>même famille</b> (les <span class="x-sym">x²</span> ensemble, les <span class="x-sym">x</span> ensemble, les nombres seuls ensemble).</p>
+                        <p class="math-font font-bold">5x + 3 + 2x − 7 = 7x − 4</p>
+                        <p class="text-rose-300">⚠️ <b>3x + 2</b> ne peut PAS se réduire en 5x !</p>
+                    </div>
+                    <div class="bg-slate-950 border border-slate-800 rounded-xl p-3 space-y-1">
+                        <p class="font-bold text-emerald-300">2. Simple distributivité</p>
+                        <p>On multiplie le facteur devant la parenthèse par <b>chaque terme</b> à l'intérieur.</p>
+                        <p class="math-font font-bold">k(a + b) = k×a + k×b</p>
+                        <p class="math-font font-bold">−3(2x − 5) = −6x + 15</p>
+                    </div>
+                    <div class="bg-slate-950 border border-slate-800 rounded-xl p-3 space-y-1 sm:col-span-2">
+                        <p class="font-bold text-amber-300">3. Résoudre une équation ax + b = c</p>
+                        <p>• Étape 1 : On neutralise <b>+ b</b> (en faisant <b>− b</b> des deux côtés) pour isoler <b>ax</b>.</p>
+                        <p>• Étape 2 : On divise des deux côtés par <b>a</b> pour trouver <b>x</b>.</p>
+                        <p class="math-font font-bold">Exemple : 3x + 5 = 17 ➔ 3x = 12 ➔ x = 12 ÷ 3 = 4.</p>
+                    </div>
+                </div>
+                <button type="button" onclick="toggleMemo()" class="w-full py-2.5 bg-indigo-600 text-white font-bold text-xs rounded-xl">J'ai compris, retour à l'exercice</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modale Générateur de Fiche Papier -->
+    <div id="worksheet-modal" class="hidden fixed inset-0 bg-slate-950/90 backdrop-blur-md z-50 overflow-y-auto p-3 sm:p-6">
+        <div class="max-w-4xl mx-auto space-y-4">
+            <div id="worksheet-modal-toolbar" class="bg-slate-900 border border-slate-700 rounded-2xl p-3.5 flex flex-wrap items-center justify-between gap-3 sticky top-2 z-10 shadow-2xl">
+                <div class="flex items-center gap-2">
+                    <span class="text-xl">🖨️</span>
+                    <div>
+                        <h2 class="text-sm font-bold">Fiche d'exercices — Calcul littéral &amp; Équations (4e)</h2>
+                        <p class="text-[11px] text-slate-400">Prête à imprimer, modifier ou copier dans Docs/Word</p>
+                    </div>
+                </div>
+                <div class="flex flex-wrap items-center gap-2">
+                    <button type="button" onclick="generatePaperWorksheet()" class="bg-indigo-600 text-white text-xs font-bold px-3 py-2 rounded-xl shadow">🎲 Nouveaux nombres</button>
+                    <label class="flex items-center gap-1.5 bg-slate-800 border border-slate-700 px-3 py-2 rounded-xl text-xs font-semibold cursor-pointer">
+                        <input type="checkbox" id="toggle-corrige-check" onchange="renderPaperWorksheet()">
+                        <span>Inclure le corrigé</span>
+                    </label>
+                    <button type="button" onclick="toggleWorksheetEditMode()" id="btn-edit-doc" class="bg-amber-500/20 border border-amber-500/40 text-amber-300 text-xs font-bold px-3 py-2 rounded-xl">
+                        <span id="edit-doc-icon">✏️</span> <span id="edit-doc-label">Modifier le texte</span>
+                    </button>
+                    <button type="button" onclick="copyWorksheetForDocs()" id="btn-copy-doc" class="bg-indigo-600/20 border border-indigo-500/40 text-indigo-300 text-xs font-bold px-3 py-2 rounded-xl">
+                        📋 <span id="copy-doc-label">Copier Docs/Word</span>
+                    </button>
+                    <button type="button" onclick="window.print()" class="bg-emerald-600 text-white text-xs font-bold px-3.5 py-2 rounded-xl shadow">🖨️ Imprimer / PDF</button>
+                    <button type="button" onclick="closeWorksheetModal()" class="bg-slate-800 text-xs font-bold px-3 py-2 rounded-xl">✕ Fermer</button>
+                </div>
+            </div>
+            <div id="worksheet-paper" class="bg-white text-slate-900 rounded-2xl shadow-2xl p-6 sm:p-10 max-w-[210mm] mx-auto text-sm leading-relaxed"></div>
+        </div>
+    </div>
+
+    <script>
+        /* ==================== HELPERS ==================== */
+        let xp = 0;
+        let activeKeypadTarget = null;
+        let currentKeypadBuffer = '';
+        let projectorEnabled = false;
+
+        const rInt = (min, max) => Math.floor(Math.random() * (max - min + 1)) + min;
+        const rNZ = (min, max, excl = [0]) => {
+            let v = 0;
+            while (excl.includes(v)) v = rInt(min, max);
+            return v;
+        };
+        const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
+
+        function fmtTerm(coef, varName, isFirst = false) {
+            if (coef === 0) return '';
+            const sign = coef < 0 ? (isFirst ? '−' : ' − ') : (isFirst ? '' : ' + ');
+            const absC = Math.abs(coef);
+            if (!varName) return `${sign}${absC}`;
+            return `${sign}${absC === 1 ? '' : absC}${varName}`;
+        }
+
+        function fmtLin(a, b) {
+            const p1 = fmtTerm(a, 'x', true);
+            const p2 = fmtTerm(b, '', !p1);
+            return (p1 + p2) || '0';
+        }
+
+        function fmtQuad(q, a, b) {
+            let s = '';
+            if (q !== 0) s += fmtTerm(q, 'x²', true);
+            if (a !== 0) s += fmtTerm(a, 'x', !s);
+            if (b !== 0) s += fmtTerm(b, '', !s);
+            return s || '0';
+        }
+
+        function addXP(pts) {
+            xp += pts;
+            const el = document.getElementById('xp-counter');
+            el.textContent = xp;
+            el.parentElement.classList.add('scale-110');
+            setTimeout(() => el.parentElement.classList.remove('scale-110'), 200);
+            if (window.ExerciceurCore) window.ExerciceurCore.saveStats('ex_calcul_litteral', { xp });
+        }
+
+        function toggleProjectorMode() {
+            projectorEnabled = !projectorEnabled;
+            document.body.classList.toggle('projector-mode', projectorEnabled);
+            document.getElementById('projector-btn-label').textContent = projectorEnabled ? 'Projection : ON' : 'Projection';
+            requestAnimationFrame(drawDistArrows);
+        }
+
+        function toggleMemo() { document.getElementById('memo-modal').classList.toggle('hidden'); }
+
+        function showFeedback(id, html, type) {
+            const box = document.getElementById(id);
+            box.classList.remove('hidden', 'bg-emerald-950/70', 'border-emerald-500/50', 'text-emerald-200', 'bg-rose-950/70', 'border-rose-500/50', 'text-rose-200');
+            if (type === 'success') box.classList.add('bg-emerald-950/70', 'border', 'border-emerald-500/50', 'text-emerald-200');
+            else {
+                box.classList.add('bg-rose-950/70', 'border', 'border-rose-500/50', 'text-rose-200', 'animate-shake');
+                setTimeout(() => box.classList.remove('animate-shake'), 350);
+            }
+            box.innerHTML = html;
+        }
+        function hideFeedback(id) { document.getElementById(id).classList.add('hidden'); }
+        function buildErrorHtml(explanation, course, method) {
+            return `
+                <div class="ph-err-explain">${explanation}</div>
+                <div class="ph-err-reminder">
+                    <div class="ph-err-reminder-title">📌 Rappel de cours &amp; Méthode</div>
+                    <div><b>Cours :</b> ${course}</div>
+                    <div><b>Méthode :</b> ${method}</div>
+                </div>`;
+        }
+
+        function switchTab(tabId) {
+            closeKeypad();
+            if (tabId !== 'chrono' && chronoTimerInterval) stopChronoTimer();
+            const tabs = ['reduire', 'developper', 'equations', 'eqdrill', 'formules', 'erreur', 'chrono', 'duel'];
+            tabs.forEach(t => {
+                document.getElementById(`view-${t}`).classList.add('hidden');
+                document.getElementById(`tab-${t}`).className = 'tab-btn flex-1 min-w-[78px] py-2 px-2 rounded-xl text-xs font-bold transition flex flex-col items-center gap-0.5 bg-slate-800/70 text-slate-400 hover:text-slate-200';
+            });
+            document.getElementById(`view-${tabId}`).classList.remove('hidden');
+            document.getElementById(`tab-${tabId}`).className = 'tab-btn flex-1 min-w-[78px] py-2 px-2 rounded-xl text-xs font-bold transition flex flex-col items-center gap-0.5 bg-indigo-600 text-white shadow-md';
+            if (tabId === 'developper') requestAnimationFrame(drawDistArrows);
+        }
+
+        /* ==================== TAB 1 : RÉDUIRE ==================== */
+        let redLevel = 1;
+        let redState = null;
+
+        function setRedLevel(lvl) {
+            redLevel = lvl;
+            [1, 2, 3].forEach(i => {
+                document.getElementById(`red-lvl-${i}`).className = i === lvl
+                    ? 'px-3 py-1.5 rounded-lg text-xs font-bold bg-sky-500/20 text-sky-300 border border-sky-500/40'
+                    : 'px-3 py-1.5 rounded-lg text-xs font-bold text-slate-400 hover:bg-slate-800';
+            });
+            generateReduire(); generateEqDrill();
+        }
+
+        function generateReduire() {
+            closeKeypad();
+            hideFeedback('reduire-feedback');
+            if (redLevel === 1) {
+                const a = rInt(2, 7), b = rInt(1, 8), c = rInt(1, 6), d = rInt(1, 8);
+                redState = {
+                    lvl: 1,
+                    expr: `${a}x + ${b} + ${c}x + ${d}`,
+                    ansQ: null, ansX: a + c, ansC: b + d,
+                    uQ: null, uX: null, uC: null,
+                    raw: { a, b, c, d }
+                };
+            } else if (redLevel === 2) {
+                const a = rNZ(-6, 8, [0]), b = rNZ(-8, 9, [0]), c = rNZ(-7, 7, [0, -a]), d = rNZ(-8, 8, [0, -b]);
+                const expr = fmtTerm(a, 'x', true) + fmtTerm(b, '', false) + fmtTerm(c, 'x', false) + fmtTerm(d, '', false);
+                redState = {
+                    lvl: 2, expr,
+                    ansQ: null, ansX: a + c, ansC: b + d,
+                    uQ: null, uX: null, uC: null,
+                    raw: { a, b, c, d }
+                };
+            } else {
+                const q1 = rInt(2, 5), a = rNZ(-5, 6, [0]), q2 = rNZ(-4, 5, [0, -q1]), b = rNZ(-6, 7, [0, -a]);
+                const expr = fmtTerm(q1, 'x²', true) + fmtTerm(a, 'x', false) + fmtTerm(q2, 'x²', false) + fmtTerm(b, 'x', false);
+                redState = {
+                    lvl: 3, expr,
+                    ansQ: q1 + q2, ansX: a + b, ansC: null,
+                    uQ: null, uX: null, uC: null,
+                    raw: { q1, a, q2, b }
+                };
+            }
+            renderReduire();
+        }
+
+        function renderReduire() {
+            const st = redState;
+            const box = document.getElementById('reduire-stage');
+            const btnCls = (done) => done
+                ? 'bg-emerald-600/20 border border-emerald-500 text-emerald-300'
+                : 'bg-indigo-600/20 border-2 border-indigo-500 text-amber-300';
+
+            if (st.lvl < 3) {
+                box.innerHTML = `
+                    <div class="text-center space-y-2">
+                        <div class="text-xs font-bold uppercase text-slate-400">Réduis l'expression suivante :</div>
+                        <div class="math-font text-xl sm:text-2xl font-extrabold bg-slate-950 border border-slate-800 rounded-xl p-4">A = ${st.expr}</div>
+                    </div>
+                    <div class="flex items-center justify-center flex-wrap gap-2 bg-slate-950 border border-slate-800 rounded-xl p-4 math-font text-lg font-extrabold">
+                        <span>A =</span>
+                        <button type="button" onclick="openKeypadFor('red-x')" class="min-w-[54px] h-10 px-2 rounded-lg font-extrabold ${btnCls(st.uX !== null)}">${st.uX !== null ? st.uX : '?'}</button>
+                        <span class="x-sym">x</span>
+                        <span>+</span>
+                        <button type="button" onclick="openKeypadFor('red-c')" class="min-w-[54px] h-10 px-2 rounded-lg font-extrabold ${btnCls(st.uC !== null)}">${st.uC !== null ? (st.uC < 0 ? `(${st.uC})` : st.uC) : '?'}</button>
+                    </div>
+                    <div class="text-center text-xs text-slate-400">Astuce : si la constante est négative (ex : −4), entre <b>−4</b> dans la 2<sup>e</sup> case.</div>
+                `;
+            } else {
+                box.innerHTML = `
+                    <div class="text-center space-y-2">
+                        <div class="text-xs font-bold uppercase text-slate-400">Réduis en séparant la famille x² et la famille x :</div>
+                        <div class="math-font text-xl sm:text-2xl font-extrabold bg-slate-950 border border-slate-800 rounded-xl p-4">B = ${st.expr}</div>
+                    </div>
+                    <div class="flex items-center justify-center flex-wrap gap-2 bg-slate-950 border border-slate-800 rounded-xl p-4 math-font text-lg font-extrabold">
+                        <span>B =</span>
+                        <button type="button" onclick="openKeypadFor('red-q')" class="min-w-[54px] h-10 px-2 rounded-lg font-extrabold ${btnCls(st.uQ !== null)}">${st.uQ !== null ? st.uQ : '?'}</button>
+                        <span class="x-sym">x²</span>
+                        <span>+</span>
+                        <button type="button" onclick="openKeypadFor('red-x')" class="min-w-[54px] h-10 px-2 rounded-lg font-extrabold ${btnCls(st.uX !== null)}">${st.uX !== null ? (st.uX < 0 ? `(${st.uX})` : st.uX) : '?'}</button>
+                        <span class="x-sym">x</span>
+                    </div>
+                `;
+            }
+        }
+
+        /* ==================== TAB 2 : DÉVELOPPER (FLÈCHES SVG COULEURS + GAUCHE -> DROITE) ==================== */
+        let devLevel = 1;
+        let devState = null;
+
+        const ARROW_PALETTE = [
+            { color: '#0284c7', bg: '#e0f2fe', text: '#0369a1', badge: '①', tokCls: 'dist-tok-c1' }, // Bleu
+            { color: '#ea580c', bg: '#ffedd5', text: '#9a3412', badge: '②', tokCls: 'dist-tok-c2' }, // Orange
+            { color: '#16a34a', bg: '#dcfce7', text: '#166534', badge: '③', tokCls: 'dist-tok-c3' }, // Vert
+            { color: '#9333ea', bg: '#f3e8ff', text: '#6b21a8', badge: '④', tokCls: 'dist-tok-c4' }  // Violet
+        ];
+
+        function fmtParenLin(a, b, reversed) {
+            if (reversed) {
+                const p1 = fmtTerm(b, '', true);
+                const p2 = fmtTerm(a, 'x', !p1);
+                return (p1 + p2) || '0';
+            }
+            return fmtLin(a, b);
+        }
+
+        function fmtFactor(k, withX) {
+            if (!withX) return k < 0 ? `−${Math.abs(k)}` : `${k}`;
+            if (k === 1) return 'x';
+            if (k === -1) return '−x';
+            return k < 0 ? `−${Math.abs(k)}x` : `${k}x`;
+        }
+
+        function fmtSignedFactor(k, withX, isFirst) {
+            if (isFirst) return fmtFactor(k, withX);
+            const sign = k < 0 ? ' − ' : ' + ';
+            const absK = Math.abs(k);
+            if (!withX) return `${sign}${absK}`;
+            return `${sign}${absK === 1 ? '' : absK}x`;
+        }
+
+        // Construit le HTML d'un bloc distributif k(T1 + T2) avec tokens cibles pour les flèches SVG
+        function buildParenGroup(k, withX, a, b, reversed, groupIdx, isFirstInExpr) {
+            const kTok = `k${groupIdx}`;
+            const t1Tok = `t${groupIdx}a`;
+            const t2Tok = `t${groupIdx}b`;
+            const p1 = ARROW_PALETTE[groupIdx === 1 ? 0 : 2];
+            const p2 = ARROW_PALETTE[groupIdx === 1 ? 1 : 3];
+
+            const kDisplay = fmtFactor(k, withX);
+            const prefixSign = isFirstInExpr ? '' : (k < 0 ? ' ' : ' + ');
+            const kInner = isFirstInExpr ? kDisplay : (k < 0 ? `−${Math.abs(k)}${withX ? 'x' : ''}` : `${withX && k === 1 ? 'x' : (Math.abs(k) + (withX ? 'x' : ''))}`);
+            const kSpan = `${prefixSign}<span class="dist-tok dist-tok-k" data-dtok="${kTok}">${kInner}</span>`;
+
+            // Termes dans l'ordre gauche -> droite
+            const term1 = reversed ? { coef: b, varName: '', pow: 0 } : { coef: a, varName: 'x', pow: 1 };
+            const term2 = reversed ? { coef: a, varName: 'x', pow: 1 } : { coef: b, varName: '', pow: 0 };
+
+            const t1Str = fmtTerm(term1.coef, term1.varName, true);
+            const t2Sign = term2.coef < 0 ? ' − ' : ' + ';
+            const t2Abs = Math.abs(term2.coef);
+            const t2ValStr = term2.varName ? `${t2Abs === 1 ? '' : t2Abs}${term2.varName}` : `${t2Abs}`;
+            const t2SpanText = term2.coef < 0 ? `−${t2ValStr}` : t2ValStr;
+
+            const midOp = term2.coef < 0 ? '<span class="dist-op-gap"></span>' : '<span class="dist-op-gap">+</span>';
+            const html = `${kSpan}<span class="dist-paren">(</span><span class="dist-tok ${p1.tokCls}" data-dtok="${t1Tok}">${t1Str}</span>${midOp}<span class="dist-tok ${p2.tokCls}" data-dtok="${t2Tok}">${t2SpanText}</span><span class="dist-paren">)</span>`;
+
+            const kPow = withX ? 1 : 0;
+            const resPow1 = kPow + term1.pow;
+            const resPow2 = kPow + term2.pow;
+            const powToSym = (p) => p === 2 ? 'x²' : (p === 1 ? 'x' : '');
+
+            const arrows = [
+                {
+                    from: kTok, to: t1Tok, color: p1.color, bg: p1.bg, text: p1.text, badge: p1.badge,
+                    side: 'top', height: 34,
+                    legend: `${p1.badge} (${kDisplay}) × (${t1Str})`
+                },
+                {
+                    from: kTok, to: t2Tok, color: p2.color, bg: p2.bg, text: p2.text, badge: p2.badge,
+                    side: 'bottom', height: 38,
+                    legend: `${p2.badge} (${kDisplay}) × (${term2.coef < 0 ? '−' + t2ValStr : t2ValStr})`
+                }
+            ];
+
+            const slots = [
+                {
+                    kind: 'input',
+                    pow: resPow1,
+                    varSym: powToSym(resPow1),
+                    expected: k * term1.coef,
+                    userVal: null,
+                    color: p1.color, bg: p1.bg, text: p1.text, badge: p1.badge,
+                    hint: `Suis la flèche ${p1.badge} : calcule le produit <b>(${k}) × (${term1.coef})</b>${resPow1 === 2 ? ' (et x × x = x²)' : ''}.`,
+                    trapForgot: term1.coef,
+                    trapAdd: (resPow1 === 2) ? (k + term1.coef) : null
+                },
+                {
+                    kind: 'input',
+                    pow: resPow2,
+                    varSym: powToSym(resPow2),
+                    expected: k * term2.coef,
+                    userVal: null,
+                    color: p2.color, bg: p2.bg, text: p2.text, badge: p2.badge,
+                    hint: `Suis la flèche ${p2.badge} : calcule le produit <b>(${k}) × (${term2.coef})</b>${resPow2 === 2 ? ' (et x × x = x²)' : ''}.`,
+                    trapForgot: term2.coef,
+                    trapAdd: (resPow2 === 2) ? (k + term2.coef) : null
+                }
+            ];
+
+            return { html, arrows, slots };
+        }
+
+        function setDevLevel(lvl) {
+            devLevel = lvl;
+            [1, 2, 3, 4].forEach(i => {
+                document.getElementById(`dev-lvl-${i}`).className = i === lvl
+                    ? 'px-3 py-1.5 rounded-lg text-xs font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40'
+                    : 'px-3 py-1.5 rounded-lg text-xs font-bold text-slate-400 hover:bg-slate-800';
+            });
+            generateDevelopper();
+        }
+
+        function generateDevelopper() {
+            closeKeypad();
+            hideFeedback('dev-feedback');
+            const reversed = Math.random() < 0.5;
+
+            let exprHtml = '';
+            let arrowDefs = [];
+            let step1Slots = [];
+            let coefQ = 0, coefX = 0, coefC = 0;
+            let hasQ = false, hasX = false, hasC = false;
+            let forceStep2 = false;
+
+            if (devLevel === 1 || devLevel === 2) {
+                const k = devLevel === 1 ? rInt(2, 6) : rInt(-5, -2);
+                const a = devLevel === 1 ? rInt(1, 5) : rNZ(-4, 5, [0]);
+                const b = devLevel === 1 ? rInt(2, 7) : rNZ(-6, 6, [0]);
+                const grp = buildParenGroup(k, false, a, b, reversed, 1, true);
+                exprHtml = grp.html;
+                arrowDefs = grp.arrows;
+                step1Slots = grp.slots;
+                coefX = k * a; coefC = k * b;
+                hasX = true; hasC = true;
+                forceStep2 = reversed; // Si (b + ax), il faudra ranger dans l'ordre décroissant
+            } else if (devLevel === 3) {
+                const k = pick([1, 2, 3, 4, -1, -2, -3]);
+                const a = rNZ(-4, 5, [0]);
+                const b = rNZ(-6, 6, [0]);
+                const grp = buildParenGroup(k, true, a, b, reversed, 1, true);
+                exprHtml = grp.html;
+                arrowDefs = grp.arrows;
+                step1Slots = grp.slots;
+                coefQ = k * a; coefX = k * b;
+                hasQ = true; hasX = true;
+                forceStep2 = reversed; // Si ax(b + cx), l'étape 1 donne bx + acx², étape 2 range x² puis x
+            } else {
+                forceStep2 = true;
+                const variant = pick([
+                    'k_plus_c', 'k_plus_ex', 'c_plus_k', 'ex_plus_k', 'k_plus_ex_c',
+                    'ax_plus_ex', 'ax_plus_qx2', 'ax_plus_c', 'ex_plus_ax', 'qx2_plus_ax', 'double_simple'
+                ]);
+
+                if (variant === 'k_plus_c') {
+                    const k = rNZ(-4, 5, [0, 1, -1]), a = rNZ(-4, 5, [0]), b = rNZ(-6, 6, [0]);
+                    const c = rNZ(-9, 9, [0, -(k * b)]);
+                    const grp = buildParenGroup(k, false, a, b, reversed, 1, true);
+                    exprHtml = `${grp.html}${fmtTerm(c, '', false)}`;
+                    arrowDefs = grp.arrows;
+                    step1Slots = [...grp.slots, { kind: 'static', html: fmtTerm(c, '', false), isSuffix: true }];
+                    coefX = k * a; coefC = k * b + c; hasX = true; hasC = true;
+                } else if (variant === 'k_plus_ex') {
+                    const k = rNZ(-4, 5, [0, 1, -1]), a = rNZ(-4, 4, [0]), b = rNZ(-6, 6, [0]);
+                    const e = rNZ(-7, 7, [0, -(k * a)]);
+                    const grp = buildParenGroup(k, false, a, b, reversed, 1, true);
+                    exprHtml = `${grp.html}${fmtTerm(e, 'x', false)}`;
+                    arrowDefs = grp.arrows;
+                    step1Slots = [...grp.slots, { kind: 'static', html: fmtTerm(e, 'x', false), isSuffix: true }];
+                    coefX = k * a + e; coefC = k * b; hasX = true; hasC = true;
+                } else if (variant === 'c_plus_k') {
+                    const k = rNZ(-4, 5, [0, 1, -1]), a = rNZ(-4, 5, [0]), b = rNZ(-6, 6, [0]);
+                    const c = rNZ(-9, 9, [0, -(k * b)]);
+                    const grp = buildParenGroup(k, false, a, b, reversed, 1, false);
+                    exprHtml = `<span>${fmtTerm(c, '', true)}</span>${grp.html}`;
+                    arrowDefs = grp.arrows;
+                    step1Slots = [{ kind: 'static', html: fmtTerm(c, '', true), isPrefix: true }, ...grp.slots];
+                    coefX = k * a; coefC = c + k * b; hasX = true; hasC = true;
+                } else if (variant === 'ex_plus_k') {
+                    const k = rNZ(-4, 5, [0, 1, -1]), a = rNZ(-4, 4, [0]), b = rNZ(-6, 6, [0]);
+                    const e = rNZ(-7, 7, [0, -(k * a)]);
+                    const grp = buildParenGroup(k, false, a, b, reversed, 1, false);
+                    exprHtml = `<span>${fmtTerm(e, 'x', true)}</span>${grp.html}`;
+                    arrowDefs = grp.arrows;
+                    step1Slots = [{ kind: 'static', html: fmtTerm(e, 'x', true), isPrefix: true }, ...grp.slots];
+                    coefX = e + k * a; coefC = k * b; hasX = true; hasC = true;
+                } else if (variant === 'k_plus_ex_c') {
+                    const k = rNZ(-3, 4, [0, 1, -1]), a = rNZ(-4, 4, [0]), b = rNZ(-5, 5, [0]);
+                    const e = rNZ(-6, 6, [0, -(k * a)]), c = rNZ(-7, 7, [0, -(k * b)]);
+                    const grp = buildParenGroup(k, false, a, b, reversed, 1, true);
+                    exprHtml = `${grp.html}${fmtTerm(e, 'x', false)}${fmtTerm(c, '', false)}`;
+                    arrowDefs = grp.arrows;
+                    step1Slots = [...grp.slots, { kind: 'static', html: `${fmtTerm(e, 'x', false)}${fmtTerm(c, '', false)}`, isSuffix: true }];
+                    coefX = k * a + e; coefC = k * b + c; hasX = true; hasC = true;
+                } else if (variant === 'ax_plus_ex') {
+                    const k = pick([2, 3, -2, -3]), a = rNZ(-4, 4, [0]), b = rNZ(-5, 5, [0]);
+                    const e = rNZ(-7, 7, [0, -(k * b)]);
+                    const grp = buildParenGroup(k, true, a, b, reversed, 1, true);
+                    exprHtml = `${grp.html}${fmtTerm(e, 'x', false)}`;
+                    arrowDefs = grp.arrows;
+                    step1Slots = [...grp.slots, { kind: 'static', html: fmtTerm(e, 'x', false), isSuffix: true }];
+                    coefQ = k * a; coefX = k * b + e; hasQ = true; hasX = true;
+                } else if (variant === 'ax_plus_qx2') {
+                    const k = pick([1, 2, 3, -2, -3]), a = rNZ(-4, 4, [0]), b = rNZ(-5, 5, [0]);
+                    const q = rNZ(-6, 6, [0, -(k * a)]);
+                    const grp = buildParenGroup(k, true, a, b, reversed, 1, true);
+                    exprHtml = `${grp.html}${fmtTerm(q, 'x²', false)}`;
+                    arrowDefs = grp.arrows;
+                    step1Slots = [...grp.slots, { kind: 'static', html: fmtTerm(q, 'x²', false), isSuffix: true }];
+                    coefQ = k * a + q; coefX = k * b; hasQ = true; hasX = true;
+                } else if (variant === 'ax_plus_c') {
+                    const k = pick([1, 2, 3, -2, -3]), a = rNZ(-4, 4, [0]), b = rNZ(-5, 5, [0]);
+                    const c = rNZ(-9, 9, [0]);
+                    const grp = buildParenGroup(k, true, a, b, reversed, 1, true);
+                    exprHtml = `${grp.html}${fmtTerm(c, '', false)}`;
+                    arrowDefs = grp.arrows;
+                    step1Slots = [...grp.slots, { kind: 'static', html: fmtTerm(c, '', false), isSuffix: true }];
+                    coefQ = k * a; coefX = k * b; coefC = c; hasQ = true; hasX = true; hasC = true;
+                    forceStep2 = reversed; // Si déjà ax² + bx + c, c'est déjà réduit et rangé !
+                } else if (variant === 'ex_plus_ax') {
+                    const k = pick([2, 3, -2, -3]), a = rNZ(-4, 4, [0]), b = rNZ(-5, 5, [0]);
+                    const e = rNZ(-7, 7, [0, -(k * b)]);
+                    const grp = buildParenGroup(k, true, a, b, reversed, 1, false);
+                    exprHtml = `<span>${fmtTerm(e, 'x', true)}</span>${grp.html}`;
+                    arrowDefs = grp.arrows;
+                    step1Slots = [{ kind: 'static', html: fmtTerm(e, 'x', true), isPrefix: true }, ...grp.slots];
+                    coefQ = k * a; coefX = e + k * b; hasQ = true; hasX = true;
+                } else if (variant === 'qx2_plus_ax') {
+                    const k = pick([2, 3, -2, -3]), a = rNZ(-4, 4, [0]), b = rNZ(-5, 5, [0]);
+                    const q = rNZ(-6, 6, [0, -(k * a)]);
+                    const grp = buildParenGroup(k, true, a, b, reversed, 1, false);
+                    exprHtml = `<span>${fmtTerm(q, 'x²', true)}</span>${grp.html}`;
+                    arrowDefs = grp.arrows;
+                    step1Slots = [{ kind: 'static', html: fmtTerm(q, 'x²', true), isPrefix: true }, ...grp.slots];
+                    coefQ = q + k * a; coefX = k * b; hasQ = true; hasX = true;
+                } else {
+                    const rev2 = Math.random() < 0.5;
+                    const k1 = pick([2, 3, 4, -2, -3]), a1 = rInt(1, 4), b1 = rNZ(-5, 5, [0]);
+                    const k2 = pick([2, 3, -2, -3]), a2 = rInt(1, 4), b2 = rNZ(-5, 5, [0]);
+                    if (k1 * a1 + k2 * a2 === 0) return generateDevelopper();
+                    const g1 = buildParenGroup(k1, false, a1, b1, reversed, 1, true);
+                    const g2 = buildParenGroup(k2, false, a2, b2, rev2, 2, false);
+                    exprHtml = `${g1.html}${g2.html}`;
+                    arrowDefs = [...g1.arrows, ...g2.arrows];
+                    step1Slots = [...g1.slots, ...g2.slots];
+                    coefX = k1 * a1 + k2 * a2; coefC = k1 * b1 + k2 * b2; hasX = true; hasC = true;
+                }
+            }
+
+            // Assigner un id unique à chaque case de l'étape 1
+            let inputIdx = 0;
+            step1Slots.forEach(sl => {
+                if (sl.kind === 'input') sl.id = `dev1-${inputIdx++}`;
+            });
+
+            devState = {
+                exprHtml,
+                arrowDefs,
+                step1Slots,
+                step1Done: false,
+                needsStep2: forceStep2,
+                hasQ, hasX, hasC,
+                ansQ: hasQ ? coefQ : null,
+                ansX: hasX ? coefX : null,
+                ansC: hasC ? coefC : null,
+                uQ: null, uX: null, uC: null
+            };
+            renderDevelopper();
+        }
+
+        function drawDistArrows() {
+            const wrap = document.getElementById('dev-expr-wrap');
+            const svg = document.getElementById('dev-arrows-svg');
+            if (!wrap || !svg || !devState) return;
+            const wRect = wrap.getBoundingClientRect();
+            if (wRect.width === 0) return;
+
+            let defsHtml = '<defs>';
+            let pathsHtml = '';
+
+            devState.arrowDefs.forEach((ar, idx) => {
+                const elFrom = wrap.querySelector(`[data-dtok="${ar.from}"]`);
+                const elTo = wrap.querySelector(`[data-dtok="${ar.to}"]`);
+                if (!elFrom || !elTo) return;
+                const r1 = elFrom.getBoundingClientRect();
+                const r2 = elTo.getBoundingClientRect();
+
+                const isBottom = ar.side === 'bottom';
+                const x1 = (r1.left + r1.width / 2) - wRect.left;
+                const x2 = (r2.left + r2.width / 2) - wRect.left;
+                const y1 = isBottom ? (r1.bottom - wRect.top + 4) : (r1.top - wRect.top - 3);
+                const y2 = isBottom ? (r2.bottom - wRect.top + 6) : (r2.top - wRect.top - 5);
+                const cx = (x1 + x2) / 2;
+                const cy = isBottom ? (Math.max(y1, y2) + ar.height) : (Math.min(y1, y2) - ar.height);
+
+                // Point exact au milieu de la courbe de Bézier quadratique (t = 0.5)
+                const midY = (y1 + 2 * cy + y2) / 4;
+                const badgeY = isBottom ? (midY + 2) : (midY - 2);
+
+                const markerId = `dist-arr-${idx}`;
+                defsHtml += `
+                    <marker id="${markerId}" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto">
+                        <path d="M0,1 L7,4 L0,7 Z" fill="${ar.color}" />
+                    </marker>`;
+                pathsHtml += `
+                    <path d="M ${x1.toFixed(1)} ${y1.toFixed(1)} Q ${cx.toFixed(1)} ${cy.toFixed(1)} ${x2.toFixed(1)} ${y2.toFixed(1)}"
+                          fill="none" stroke="${ar.color}" stroke-width="2.6" stroke-linecap="round"
+                          marker-end="url(#${markerId})" />
+                    <circle cx="${cx.toFixed(1)}" cy="${badgeY.toFixed(1)}" r="9.5" fill="${ar.bg}" stroke="${ar.color}" stroke-width="1.6" />
+                    <text x="${cx.toFixed(1)}" y="${(badgeY + 3.5).toFixed(1)}" text-anchor="middle" font-size="10.5" font-weight="900" fill="${ar.text}" font-family="Inter, sans-serif">${idx + 1}</text>
+                `;
+            });
+            defsHtml += '</defs>';
+            svg.innerHTML = defsHtml + pathsHtml;
+        }
+
+        window.addEventListener('resize', () => requestAnimationFrame(drawDistArrows));
+
+        function renderDevelopper() {
+            const st = devState;
+            const btnDoneCls = 'bg-emerald-600/20 border border-emerald-500 text-emerald-300';
+            const btnWaitCls = 'bg-indigo-600/20 border-2 border-indigo-500 text-amber-300';
+
+            // Légende colorée des flèches
+            const legendsHtml = st.arrowDefs.map(ar =>
+                `<span class="dist-legend-pill" style="background:${ar.bg}; color:${ar.text}; border-color:${ar.color};">${ar.legend}</span>`
+            ).join('');
+
+            // Étape 1 : cases de gauche à droite dans l'ordre exact des flèches
+            const s1Parts = [];
+            st.step1Slots.forEach((sl, idx) => {
+                if (sl.kind === 'static') {
+                    s1Parts.push(`<span class="font-extrabold">${sl.html}</span>`);
+                } else {
+                    const needPlus = idx > 0;
+                    if (needPlus) s1Parts.push('<span>+</span>');
+                    const solved = sl.userVal !== null;
+                    const disp = solved ? (needPlus && sl.userVal < 0 ? `(${sl.userVal})` : sl.userVal) : '?';
+                    const styleAttr = solved
+                        ? ''
+                        : `style="border:2px solid ${sl.color}; background:${sl.bg}; color:${sl.text};"`;
+                    s1Parts.push(`
+                        <span class="inline-flex items-center gap-1">
+                            <button type="button" ${solved ? 'disabled' : ''} onclick="openKeypadFor('${sl.id}')" ${styleAttr} class="min-w-[54px] h-10 px-2 rounded-lg font-extrabold ${solved ? btnDoneCls : ''}">
+                                ${!solved ? `<span style="font-size:0.72em; opacity:0.85;">${sl.badge}</span> ` : ''}${disp}
+                            </button>
+                            ${sl.varSym ? `<span class="x-sym">${sl.varSym}</span>` : ''}
+                        </span>
+                    `);
+                }
+            });
+
+            // Étape 2 : Réduire et ranger dans l'ordre décroissant (uniquement si nécessaire)
+            let step2Html = '';
+            if (st.needsStep2) {
+                const s2Parts = [];
+                if (st.hasQ) {
+                    s2Parts.push(`
+                        <button type="button" ${!st.step1Done || st.uQ !== null ? 'disabled' : ''} onclick="openKeypadFor('dev2-q')" class="min-w-[54px] h-10 px-2 rounded-lg font-extrabold ${st.uQ !== null ? btnDoneCls : btnWaitCls}">${st.uQ !== null ? st.uQ : '?'}</button>
+                        <span class="x-sym">x²</span>
+                    `);
+                }
+                if (st.hasX) {
+                    if (s2Parts.length) s2Parts.push('<span>+</span>');
+                    s2Parts.push(`
+                        <button type="button" ${!st.step1Done || st.uX !== null ? 'disabled' : ''} onclick="openKeypadFor('dev2-x')" class="min-w-[54px] h-10 px-2 rounded-lg font-extrabold ${st.uX !== null ? btnDoneCls : btnWaitCls}">${st.uX !== null ? (st.hasQ && st.uX < 0 ? `(${st.uX})` : st.uX) : '?'}</button>
+                        <span class="x-sym">x</span>
+                    `);
+                }
+                if (st.hasC) {
+                    if (s2Parts.length) s2Parts.push('<span>+</span>');
+                    s2Parts.push(`
+                        <button type="button" ${!st.step1Done || st.uC !== null ? 'disabled' : ''} onclick="openKeypadFor('dev2-c')" class="min-w-[54px] h-10 px-2 rounded-lg font-extrabold ${st.uC !== null ? btnDoneCls : btnWaitCls}">${st.uC !== null ? (st.uC < 0 ? `(${st.uC})` : st.uC) : '?'}</button>
+                    `);
+                }
+                const s2Done = (!st.hasQ || st.uQ !== null) && (!st.hasX || st.uX !== null) && (!st.hasC || st.uC !== null);
+                step2Html = `
+                    <div class="p-4 rounded-2xl border transition ${!st.step1Done ? 'opacity-45 bg-slate-900/40 border-slate-800' : s2Done ? 'bg-emerald-950/25 border-emerald-500/40' : 'bg-slate-900 border-indigo-500/50 shadow-md'} space-y-2.5">
+                        <div class="flex items-center justify-between text-xs font-bold">
+                            <span>Étape 2 : Réduire et ranger dans l'ordre des puissances de <i>x</i> (x² ➔ x ➔ nombre)</span>
+                            <span>${s2Done ? '✅' : st.step1Done ? '⏳' : '🔒'}</span>
+                        </div>
+                        <div class="flex items-center justify-center flex-wrap gap-2 bg-slate-950 border border-slate-800 rounded-xl p-4 math-font text-lg font-extrabold">
+                            <span>D =</span>
+                            ${s2Parts.join('')}
+                        </div>
+                    </div>
+                `;
+            }
+
+            document.getElementById('dev-stage').innerHTML = `
+                <div class="text-center space-y-2.5">
+                    <div class="bg-slate-950 border border-slate-800 rounded-xl px-3 pb-3 overflow-x-auto">
+                        <div id="dev-expr-wrap" class="dist-expr-wrap math-font text-xl sm:text-2xl font-extrabold">
+                            <svg id="dev-arrows-svg" class="dist-arrows-svg"></svg>
+                            <span>D =&nbsp;</span>${st.exprHtml}
+                        </div>
+                    </div>
+                    <div class="flex items-center justify-center gap-2 flex-wrap">${legendsHtml}</div>
+                </div>
+
+                <div class="p-4 rounded-2xl border ${st.step1Done ? 'bg-emerald-950/25 border-emerald-500/40' : 'bg-slate-900 border-indigo-500/50 shadow-md'} space-y-2.5">
+                    <div class="flex items-center justify-between text-xs font-bold">
+                        <span>Étape 1 : Développer de gauche à droite (en suivant les flèches)</span>
+                        <span>${st.step1Done ? '✅' : '⏳'}</span>
+                    </div>
+                    <div class="flex items-center justify-center flex-wrap gap-2 bg-slate-950 border border-slate-800 rounded-xl p-4 math-font text-lg font-extrabold">
+                        <span>D =</span>
+                        ${s1Parts.join('')}
+                    </div>
+                </div>
+
+                ${step2Html}
+            `;
+
+            requestAnimationFrame(drawDistArrows);
+        }
+
+        /* ==================== TAB 3 : ÉQUATIONS + MODÈLE EN BARRES ==================== */
+        let eqLevel = 1;
+        let eqBarsOn = true;
+        let eqState = null;
+
+        function setEqLevel(lvl) {
+            eqLevel = lvl;
+            [1, 2, 3].forEach(i => {
+                document.getElementById(`eq-lvl-${i}`).className = i === lvl
+                    ? 'px-3 py-1.5 rounded-lg text-xs font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40'
+                    : 'px-3 py-1.5 rounded-lg text-xs font-bold text-slate-400 hover:bg-slate-800';
+            });
+            generateEquation();
+        }
+
+        function toggleEqBars() {
+            eqBarsOn = !eqBarsOn;
+            document.getElementById('btn-eq-bars').textContent = eqBarsOn ? '🧩 Barres : ON' : '🧩 Barres : OFF';
+            renderEquation();
+        }
+
+        function generateEquation() {
+            closeKeypad();
+            hideFeedback('eq-feedback');
+            if (eqLevel === 1) {
+                const a = rInt(2, 6), x = rInt(2, 9), b = rInt(2, 12);
+                const c = a * x + b;
+                eqState = { lvl: 1, a, b, c, cx: 0, x, rhs1: a * x, step1Done: false, step2Done: false };
+            } else if (eqLevel === 2) {
+                const a = rInt(2, 7), x = rNZ(-7, 8, [0]), b = -rInt(2, 12);
+                const c = a * x + b;
+                eqState = { lvl: 2, a, b, c, cx: 0, x, rhs1: a * x, step1Done: false, step2Done: false };
+            } else {
+                const cx = rInt(1, 4), diffA = rInt(2, 5), a = cx + diffA;
+                const x = rNZ(-5, 8, [0]), b = rNZ(-9, 9, [0]);
+                const d = a * x + b - cx * x;
+                eqState = { lvl: 3, a, b, c: d, cx, diffA, x, rhs1: diffA * x, step1Done: false, step2Done: false };
+            }
+            renderEquation();
+        }
+
+        function renderEquation() {
+            const st = eqState;
+            const leftStr = fmtLin(st.a, st.b);
+            const rightStr = st.lvl === 3 ? fmtLin(st.cx, st.c) : String(st.c);
+            document.getElementById('eq-display').innerHTML = `${leftStr} = ${rightStr}`;
+
+            const layout = document.getElementById('eq-layout');
+            const barBox = document.getElementById('eq-bar-box');
+            if (!eqBarsOn) {
+                barBox.classList.add('hidden');
+                layout.classList.remove('lg:grid-cols-2');
+            } else {
+                barBox.classList.remove('hidden');
+                layout.classList.add('lg:grid-cols-2');
+                if (st.lvl === 1) {
+                    const xCells = Array.from({ length: st.a }, () => `<div class="eq-bar-cell eq-bar-x" style="flex:1;">x</div>`).join('');
+                    barBox.innerHTML = `
+                        <div class="text-xs font-bold text-sky-300 uppercase">📊 Modèle en barres (Singapour)</div>
+                        <div class="eq-bar-wrap">
+                            <div class="eq-bar-row"><div class="eq-bar-cell eq-bar-total">Total = ${st.c}</div></div>
+                            <div class="eq-bar-row">
+                                <div style="flex:2; display:flex; gap:3px;">${xCells}</div>
+                                <div class="eq-bar-cell eq-bar-const" style="flex:1;">+ ${st.b}</div>
+                            </div>
+                        </div>
+                        <div class="text-xs text-slate-300">
+                            ${!st.step1Done ? `💡 Retire la partie connue <b>${st.b}</b> au total <b>${st.c}</b> pour savoir combien valent les <b>${st.a}</b> blocs <i>x</i>.`
+                                : `✅ Les <b>${st.a}</b> blocs <i>x</i> valent <b>${st.rhs1}</b>. Partage en <b>${st.a}</b> parts égales !`}
+                        </div>
+                    `;
+                } else if (st.lvl === 2) {
+                    const absB = Math.abs(st.b);
+                    barBox.innerHTML = `
+                        <div class="text-xs font-bold text-sky-300 uppercase">⚖️ Balance d'équilibre</div>
+                        <div class="eq-bar-wrap">
+                            <div class="eq-bar-row"><div class="eq-bar-cell eq-bar-total">${st.a}x = ${st.step1Done ? st.rhs1 : '?'}</div></div>
+                            <div class="eq-bar-row">
+                                <div class="eq-bar-cell eq-bar-x" style="flex:2;">Reste = ${st.c}</div>
+                                <div class="eq-bar-cell eq-bar-const" style="flex:1;">Retiré = ${absB}</div>
+                            </div>
+                        </div>
+                        <div class="text-xs text-slate-300">
+                            💡 Pour neutraliser <b>− ${absB}</b>, on <b>ajoute ${absB}</b> des deux côtés de l'égalité !
+                        </div>
+                    `;
+                } else {
+                    barBox.innerHTML = `
+                        <div class="text-xs font-bold text-sky-300 uppercase">⚖️ Méthode : Regrouper les x à gauche</div>
+                        <div class="bg-slate-950 border border-slate-800 rounded-xl p-3 text-xs space-y-1.5 leading-relaxed">
+                            <div><b>1)</b> Enlève <b>${st.cx}x</b> des deux côtés : il reste <b>${st.diffA}x</b> à gauche.</div>
+                            <div><b>2)</b> Neutralise <b>${fmtTerm(st.b, '', true)}</b> pour isoler <b>${st.diffA}x</b> : calcule <b>${st.c} ${st.b > 0 ? '− ' + st.b : '+ ' + Math.abs(st.b)}</b>.</div>
+                            <div><b>3)</b> Divise par <b>${st.diffA}</b> pour trouver <b>x</b>.</div>
+                        </div>
+                    `;
+                }
+            }
+
+            const coefLeft = st.lvl === 3 ? st.diffA : st.a;
+            const opNeutral = st.b > 0 ? `− ${st.b}` : `+ ${Math.abs(st.b)}`;
+            document.getElementById('eq-steps-box').innerHTML = `
+                <div class="p-3.5 rounded-2xl border ${st.step1Done ? 'bg-emerald-950/25 border-emerald-500/40' : 'bg-slate-900 border-indigo-500/50 shadow-md'} space-y-2">
+                    <div class="flex items-center justify-between text-xs font-bold">
+                        <span>Étape 1 : Isoler ${coefLeft}x (en faisant ${opNeutral}${st.lvl === 3 ? ` et − ${st.cx}x` : ''})</span>
+                        <span>${st.step1Done ? '✅' : '⏳'}</span>
+                    </div>
+                    <div class="flex items-center justify-center gap-3 bg-slate-950 p-3 rounded-xl border border-slate-800 math-font text-base font-extrabold">
+                        <span>${coefLeft}x =</span>
+                        <button type="button" ${st.step1Done ? 'disabled' : ''} onclick="openKeypadFor('eq-s1')" class="min-w-[66px] h-9 px-3 rounded-lg font-extrabold ${st.step1Done ? 'bg-emerald-600/20 border border-emerald-500 text-emerald-300' : 'bg-indigo-600/20 border-2 border-indigo-500 text-amber-300'}">${st.step1Done ? st.rhs1 : '?'}</button>
+                    </div>
+                </div>
+
+                <div class="p-3.5 rounded-2xl border ${!st.step1Done ? 'opacity-45 bg-slate-900/40 border-slate-800' : st.step2Done ? 'bg-emerald-950/25 border-emerald-500/40' : 'bg-slate-900 border-indigo-500/50 shadow-md'} space-y-2">
+                    <div class="flex items-center justify-between text-xs font-bold">
+                        <span>Étape 2 : Diviser par ${coefLeft} pour trouver x</span>
+                        <span>${st.step2Done ? '✅' : st.step1Done ? '⏳' : '🔒'}</span>
+                    </div>
+                    <div class="flex items-center justify-center gap-3 bg-slate-950 p-3 rounded-xl border border-slate-800 math-font text-base font-extrabold">
+                        <span>x = ${st.step1Done ? `${st.rhs1} ÷ ${coefLeft} =` : '... ='}</span>
+                        <button type="button" ${!st.step1Done || st.step2Done ? 'disabled' : ''} onclick="openKeypadFor('eq-s2')" class="min-w-[66px] h-9 px-3 rounded-lg font-extrabold ${st.step2Done ? 'bg-emerald-600/20 border border-emerald-500 text-emerald-300' : 'bg-indigo-600/20 border-2 border-indigo-500 text-amber-300'}">${st.step2Done ? st.x : '?'}</button>
+                    </div>
+                </div>
+            `;
+        }
+
+        /* ==================== TAB 3b : TRANSFORMER UNE FORMULE ==================== */
+        let formCat = 'mix';
+        let formStreak = 0;
+        let formState = null;
+
+        function fFrac(n, d) {
+            if (window.ExerciceurCore && window.ExerciceurCore.math) return window.ExerciceurCore.math.frac(n, d);
+            return `<math class="math-native math-frac" display="inline"><mfrac><mi>${n}</mi><mi>${d}</mi></mfrac></math>`;
+        }
+
+        const FORMULES_BANK = [
+            {
+                cat: 'phys', context: 'Vitesse moyenne',
+                formulaHtml: () => `v = ${fFrac('d', 't')}`,
+                target: 'd', targetLabel: 'la distance d',
+                step1Prompt: 'Pour isoler d, quelle opération fait-on des deux côtés ?',
+                step1Ok: 'Multiplier par t (× t)',
+                step1Opts: ['Multiplier par t (× t)', 'Diviser par t (÷ t)', 'Soustraire t (− t)', 'Diviser par v (÷ v)'],
+                step1Explain: 'd est divisé par t : l’opération inverse de ÷ t est × t.',
+                step2Ok: () => `d = v × t`,
+                step2Opts: () => [`d = v × t`, `d = ${fFrac('v', 't')}`, `d = ${fFrac('t', 'v')}`, `d = v + t`]
+            },
+            {
+                cat: 'phys', context: 'Vitesse moyenne',
+                formulaHtml: () => `v = ${fFrac('d', 't')}`,
+                target: 't', targetLabel: 'la durée t',
+                step1Prompt: 'Sachant que d = v × t, quelle opération isole t ?',
+                step1Ok: 'Diviser par v (÷ v)',
+                step1Opts: ['Diviser par v (÷ v)', 'Multiplier par v (× v)', 'Soustraire v (− v)', 'Diviser par d (÷ d)'],
+                step1Explain: 'Dans d = v × t, t est multiplié par v : on divise donc par v des deux côtés.',
+                step2Ok: () => `t = ${fFrac('d', 'v')}`,
+                step2Opts: () => [`t = ${fFrac('d', 'v')}`, `t = d × v`, `t = ${fFrac('v', 'd')}`, `t = d − v`]
+            },
+            {
+                cat: 'phys', context: "Loi d'Ohm (Physique-Chimie)",
+                formulaHtml: () => `U = R × I`,
+                target: 'R', targetLabel: 'la résistance R',
+                step1Prompt: 'Pour isoler R dans U = R × I, quelle opération fait-on des deux côtés ?',
+                step1Ok: 'Diviser par I (÷ I)',
+                step1Opts: ['Diviser par I (÷ I)', 'Multiplier par I (× I)', 'Soustraire I (− I)', 'Diviser par U (÷ U)'],
+                step1Explain: 'R est multiplié par I : l’opération inverse est ÷ I.',
+                step2Ok: () => `R = ${fFrac('U', 'I')}`,
+                step2Opts: () => [`R = ${fFrac('U', 'I')}`, `R = U × I`, `R = ${fFrac('I', 'U')}`, `R = U − I`]
+            },
+            {
+                cat: 'phys', context: "Puissance électrique (Physique-Chimie)",
+                formulaHtml: () => `P = U × I`,
+                target: 'I', targetLabel: "l'intensité I",
+                step1Prompt: 'Pour isoler I dans P = U × I, quelle opération fait-on des deux côtés ?',
+                step1Ok: 'Diviser par U (÷ U)',
+                step1Opts: ['Diviser par U (÷ U)', 'Multiplier par U (× U)', 'Soustraire U (− U)', 'Diviser par P (÷ P)'],
+                step1Explain: 'I est multiplié par U : on divise par U des deux côtés.',
+                step2Ok: () => `I = ${fFrac('P', 'U')}`,
+                step2Opts: () => [`I = ${fFrac('P', 'U')}`, `I = P × U`, `I = ${fFrac('U', 'P')}`, `I = P − U`]
+            },
+            {
+                cat: 'phys', context: 'Masse volumique',
+                formulaHtml: () => `ρ = ${fFrac('m', 'V')}`,
+                target: 'm', targetLabel: 'la masse m',
+                step1Prompt: 'Pour isoler m dans ρ = m ÷ V, quelle opération fait-on des deux côtés ?',
+                step1Ok: 'Multiplier par V (× V)',
+                step1Opts: ['Multiplier par V (× V)', 'Diviser par V (÷ V)', 'Ajouter V (+ V)', 'Diviser par ρ (÷ ρ)'],
+                step1Explain: 'm est divisé par V : l’opération inverse est × V.',
+                step2Ok: () => `m = ρ × V`,
+                step2Opts: () => [`m = ρ × V`, `m = ${fFrac('ρ', 'V')}`, `m = ${fFrac('V', 'ρ')}`, `m = ρ + V`]
+            },
+            {
+                cat: 'geom', context: 'Aire d’un rectangle',
+                formulaHtml: () => `A = L × l`,
+                target: 'L', targetLabel: 'la longueur L',
+                step1Prompt: 'Pour isoler L dans A = L × l, quelle opération fait-on des deux côtés ?',
+                step1Ok: 'Diviser par l (÷ l)',
+                step1Opts: ['Diviser par l (÷ l)', 'Multiplier par l (× l)', 'Soustraire l (− l)', 'Diviser par A (÷ A)'],
+                step1Explain: 'L est multiplié par l : on divise donc par l.',
+                step2Ok: () => `L = ${fFrac('A', 'l')}`,
+                step2Opts: () => [`L = ${fFrac('A', 'l')}`, `L = A × l`, `L = ${fFrac('l', 'A')}`, `L = A − l`]
+            },
+            {
+                cat: 'geom', context: 'Aire d’un triangle',
+                formulaHtml: () => `A = ${fFrac('b × h', '2')}`,
+                target: 'h', targetLabel: 'la hauteur h',
+                step1Prompt: 'Pour isoler h, quelles opérations inverses fait-on dans l’ordre ?',
+                step1Ok: 'Multiplier par 2, puis diviser par b',
+                step1Opts: ['Multiplier par 2, puis diviser par b', 'Diviser par 2, puis multiplier par b', 'Soustraire b, puis diviser par 2', 'Multiplier par b, puis diviser par 2'],
+                step1Explain: 'On neutralise d’abord ÷ 2 (en faisant × 2 → 2A = b × h), puis × b (en divisant par b).',
+                step2Ok: () => `h = ${fFrac('2 × A', 'b')}`,
+                step2Opts: () => [`h = ${fFrac('2 × A', 'b')}`, `h = ${fFrac('A', '2 × b')}`, `h = 2 × A × b`, `h = ${fFrac('b', '2 × A')}`]
+            },
+            {
+                cat: 'geom', context: 'Périmètre d’un rectangle',
+                formulaHtml: () => `P = 2 × (L + l)`,
+                target: 'L', targetLabel: 'la longueur L',
+                step1Prompt: 'Pour isoler L dans P = 2 × (L + l), quelles opérations fait-on ?',
+                step1Ok: 'Diviser par 2, puis soustraire l',
+                step1Opts: ['Diviser par 2, puis soustraire l', 'Soustraire l, puis multiplier par 2', 'Multiplier par 2, puis ajouter l', 'Diviser par l, puis soustraire 2'],
+                step1Explain: 'On divise d’abord par 2 (P ÷ 2 = L + l), puis on enlève l.',
+                step2Ok: () => `L = ${fFrac('P', '2')} − l`,
+                step2Opts: () => [`L = ${fFrac('P', '2')} − l`, `L = ${fFrac('P', '2')} + l`, `L = 2P − l`, `L = P − 2l`]
+            },
+            {
+                cat: 'geom', context: 'Volume d’un pavé droit',
+                formulaHtml: () => `V = L × l × h`,
+                target: 'h', targetLabel: 'la hauteur h',
+                step1Prompt: 'Pour isoler h dans V = L × l × h, par quoi divise-t-on des deux côtés ?',
+                step1Ok: 'Diviser par (L × l)',
+                step1Opts: ['Diviser par (L × l)', 'Soustraire (L + l)', 'Multiplier par (L × l)', 'Diviser par V'],
+                step1Explain: 'h est multiplié par (L × l) : on divise donc par (L × l).',
+                step2Ok: () => `h = ${fFrac('V', 'L × l')}`,
+                step2Opts: () => [`h = ${fFrac('V', 'L × l')}`, `h = V − L × l`, `h = ${fFrac('L × l', 'V')}`, `h = V × L × l`]
+            }
+        ];
+
+        function setFormCat(cat) {
+            formCat = cat;
+            ['mix', 'phys', 'geom'].forEach(c => {
+                const el = document.getElementById(`form-cat-${c}`);
+                if (!el) return;
+                el.className = c === cat
+                    ? 'px-3 py-1.5 rounded-lg text-xs font-bold bg-indigo-500/25 text-indigo-200 border border-indigo-400/50'
+                    : 'px-3 py-1.5 rounded-lg text-xs font-bold text-slate-400 hover:bg-slate-800';
+            });
+            generateFormule();
+        }
+
+        function generateFormule() {
+            hideFeedback('formules-feedback');
+            const pool = formCat === 'mix' ? FORMULES_BANK : FORMULES_BANK.filter(f => f.cat === formCat);
+            const item = pick(pool);
+            formState = {
+                item,
+                step: 1, // 1: choisir opération inverse, 2: choisir formule isolée, 3: validé
+                s1Opts: [...item.step1Opts].sort(() => Math.random() - 0.5),
+                s2Opts: [...item.step2Opts()].sort(() => Math.random() - 0.5)
+            };
+            renderFormule();
+        }
+
+        function answerFormStep1(optText) {
+            const st = formState;
+            if (!st || st.step !== 1) return;
+            if (optText === st.item.step1Ok) {
+                st.step = 2;
+                addXP(5);
+                renderFormule();
+                showFeedback('formules-feedback', `✅ <b>Exact !</b> ${st.item.step1Explain} Choisis maintenant la formule finale !`, 'success');
+            } else {
+                formStreak = 0;
+                document.getElementById('form-streak-pill').textContent = `🔥 Série : 0`;
+                showFeedback('formules-feedback', buildErrorHtml(
+                    `❌ Ce n'est pas « <b>${optText}</b> ».`,
+                    `Pour isoler une lettre, on applique toujours l'<b>opération inverse</b> (× ↔ ÷ ; + ↔ −) des deux côtés.`,
+                    `Observe comment <b>${st.item.target}</b> est relié aux autres lettres dans ${st.item.formulaHtml()}.`
+                ), 'error');
+            }
+        }
+
+        function answerFormStep2(idx) {
+            const st = formState;
+            if (!st || st.step !== 2) return;
+            const chosen = st.s2Opts[idx];
+            if (chosen === st.item.step2Ok()) {
+                st.step = 3;
+                formStreak++;
+                document.getElementById('form-streak-pill').textContent = `🔥 Série : ${formStreak}`;
+                addXP(15);
+                renderFormule();
+                showFeedback('formules-feedback', `🏆 <b>Parfait !</b> Formule transformée : <b>${st.item.step2Ok()}</b>.`, 'success');
+            } else {
+                formStreak = 0;
+                document.getElementById('form-streak-pill').textContent = `🔥 Série : 0`;
+                showFeedback('formules-feedback', buildErrorHtml(
+                    `❌ Attention, ce n'est pas <b>${chosen}</b> !`,
+                    `Rappel de l'étape 1 : ${st.item.step1Explain}`,
+                    `Vérifie bien ce qui passe au numérateur et au dénominateur.`
+                ), 'error');
+            }
+        }
+
+        function renderFormule() {
+            const st = formState;
+            if (!st) return;
+            const it = st.item;
+            document.getElementById('formules-stage').innerHTML = `
+                <div class="bg-slate-900 border border-indigo-500/40 rounded-2xl p-4 text-center space-y-2 shadow-md">
+                    <div class="text-xs font-extrabold text-teal-300 uppercase tracking-wider">${it.context}</div>
+                    <div class="math-font text-2xl sm:text-3xl font-extrabold bg-slate-950 border border-slate-800 rounded-xl p-4 inline-block px-8">${it.formulaHtml()}</div>
+                    <div class="text-sm font-bold text-slate-200">🎯 Objectif : exprimer <span class="text-amber-300 font-extrabold">${it.targetLabel}</span> en fonction des autres grandeurs.</div>
+                </div>
+
+                <div class="p-4 rounded-2xl border ${st.step > 1 ? 'bg-emerald-950/25 border-emerald-500/40' : 'bg-slate-900 border-indigo-500/50 shadow-md'} space-y-2.5">
+                    <div class="flex justify-between text-xs font-bold">
+                        <span>Étape 1 — ${it.step1Prompt}</span>
+                        <span>${st.step > 1 ? '✅' : '⏳'}</span>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                        ${st.s1Opts.map(opt => {
+                            const isOk = st.step > 1 && opt === it.step1Ok;
+                            return `<button type="button" ${st.step !== 1 ? 'disabled' : ''} onclick="answerFormStep1('${opt.replace(/'/g, "\\'")}')" class="py-2.5 px-3 rounded-xl font-bold text-xs sm:text-sm border text-left transition ${isOk ? 'bg-emerald-600/25 border-emerald-500 text-emerald-200' : 'bg-slate-950 hover:bg-indigo-600/25 border-slate-700 text-slate-100'}">${opt}</button>`;
+                        }).join('')}
+                    </div>
+                </div>
+
+                <div class="p-4 rounded-2xl border ${st.step < 2 ? 'opacity-45 bg-slate-900/40 border-slate-800 pointer-events-none' : st.step === 3 ? 'bg-emerald-950/25 border-emerald-500/40' : 'bg-slate-900 border-indigo-500/50 shadow-md'} space-y-2.5">
+                    <div class="flex justify-between text-xs font-bold">
+                        <span>Étape 2 — Choisir la bonne formule isolée :</span>
+                        <span>${st.step === 3 ? '✅' : st.step === 2 ? '⏳' : '🔒'}</span>
+                    </div>
+                    <div class="grid grid-cols-2 gap-2.5">
+                        ${st.s2Opts.map((optHtml, idx) => {
+                            const isOk = st.step === 3 && optHtml === it.step2Ok();
+                            return `<button type="button" ${st.step !== 2 ? 'disabled' : ''} onclick="answerFormStep2(${idx})" class="py-3 px-3 rounded-xl math-font font-extrabold text-base sm:text-lg border transition ${isOk ? 'bg-emerald-600/25 border-emerald-500 text-emerald-200' : 'bg-slate-950 hover:bg-teal-600/25 border-slate-700 text-slate-100'}">${optHtml}</button>`;
+                        }).join('')}
+                    </div>
+                    ${st.step === 3 ? `<div class="pt-1 text-center"><button type="button" onclick="generateFormule()" class="bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold px-4 py-2 rounded-xl">⏭ Formule suivante</button></div>` : ''}
+                </div>`;
+        }
+
+        /* ==================== TAB 4 : CHASSE À L'ERREUR ==================== */
+        let errIdx = 0;
+        const ERR_BANK = [
+            {
+                title: "Erreur n°1 — Mélanger les x et les nombres seuls",
+                copy: "3x + 2 = 5x",
+                corr: "✅ <b>Correction :</b> <b>3x + 2</b> est déjà réduite ! On ne peut pas additionner des <i>x</i> et des unités.",
+                options: [
+                    { t: "On ne peut pas additionner 3x et 2 car ils ne sont pas de la même famille.", ok: true, r: "Exact ! 3x + 2 reste 3x + 2 (contrairement à 3x + 2x = 5x)." },
+                    { t: "Il fallait faire 3 × 2 = 6x.", ok: false, r: "Non, c'est une addition (+), pas une multiplication." },
+                    { t: "Le calcul est correct.", ok: false, r: "Teste avec x = 1 : 3×1 + 2 = 5, mais avec x = 10 : 3×10 + 2 = 32 ≠ 50 !" }
+                ]
+            },
+            {
+                title: "Erreur n°2 — Oublier de distribuer au second terme",
+                copy: "3(x + 5) = 3x + 5",
+                corr: "✅ <b>Correction :</b> 3(x + 5) = 3×x + 3×5 = <b>3x + 15</b>.",
+                options: [
+                    { t: "Le facteur 3 n'a été multiplié que par x ; on a oublié de faire 3 × 5 = 15.", ok: true, r: "Bravo ! Il faut distribuer le 3 sur TOUS les termes de la parenthèse." },
+                    { t: "Il fallait additionner 3 + 5 = 8.", ok: false, r: "Entre 3 et la parenthèse, c'est une multiplication !" },
+                    { t: "Il fallait trouver 3x² + 5.", ok: false, r: "3 × x fait 3x, pas 3x²." }
+                ]
+            },
+            {
+                title: "Erreur n°3 — Piège du signe moins devant la parenthèse",
+                copy: "−2(x − 4) = −2x − 8",
+                corr: "✅ <b>Correction :</b> (−2)×(−4) = +8, donc −2(x − 4) = <b>−2x + 8</b>.",
+                options: [
+                    { t: "Erreur de règle des signes : (−2) × (−4) donne +8 et non −8.", ok: true, r: "Parfait ! Deux nombres négatifs multipliés entre eux donnent un résultat positif." },
+                    { t: "Il fallait trouver +2x − 8.", ok: false, r: "−2 × x fait bien −2x." },
+                    { t: "On ne peut pas développer avec un nombre négatif.", ok: false, r: "Si, en appliquant la règle des signes !" }
+                ]
+            },
+            {
+                title: "Erreur n°4 — Confondre x + x et x × x",
+                copy: "x + x = x²",
+                corr: "✅ <b>Correction :</b> x + x = <b>2x</b> (c'est x × x qui vaut x²).",
+                options: [
+                    { t: "On a confondu addition et multiplication : x + x = 2x, tandis que x × x = x².", ok: true, r: "Exact ! 1 pomme + 1 pomme = 2 pommes (2x)." },
+                    { t: "x + x fait 2x².", ok: false, r: "Toujours pas de carré dans une addition de x !" },
+                    { t: "C'est juste car il y a deux x.", ok: false, r: "Teste avec x = 5 : 5 + 5 = 10, alors que 5² = 25 !" }
+                ]
+            },
+            {
+                title: "Erreur n°5 — Soustraire au lieu de diviser à la fin d'une équation",
+                copy: "4x = 20  ➔  x = 20 − 4 = 16",
+                corr: "✅ <b>Correction :</b> 4x signifie 4 × x, donc x = 20 ÷ 4 = <b>5</b>.",
+                options: [
+                    { t: "Entre 4 et x c'est une multiplication : l'opération inverse est la division (20 ÷ 4 = 5).", ok: true, r: "Bien vu ! On vérifie : 4 × 5 = 20." },
+                    { t: "Il fallait faire 20 + 4 = 24.", ok: false, r: "Non, 4 × 24 = 96 ≠ 20." },
+                    { t: "Il fallait diviser 4 par 20.", ok: false, r: "On divise toujours par le nombre qui multiplie x (ici 4)." }
+                ]
+            },
+            {
+                title: "Erreur n°7 — Oublier le carré en développant avec un facteur ax",
+                copy: "2x(3x + 4) = 6x + 8x = 14x",
+                corr: "✅ <b>Correction :</b> 2x × 3x = <b>6x²</b> (car x × x = x²), donc 2x(3x + 4) = <b>6x² + 8x</b>.",
+                course: "Quand on multiplie x par x, on obtient <b>x²</b> (et non x).",
+                method: "Calcule 1) (2x) × (3x) = (2×3) × (x×x) = 6x² ; 2) (2x) × 4 = 8x. Les x² et les x ne s'additionnent pas !",
+                options: [
+                    { t: "2x × 3x donne 6x² (car x × x = x²), on ne peut donc pas additionner 6x² et 8x.", ok: true, r: "Parfait ! 2x(3x + 4) = 6x² + 8x." },
+                    { t: "Il fallait faire 2 + 3 = 5x et 2 + 4 = 6.", ok: false, r: "Entre 2x et la parenthèse, c'est une multiplication !" },
+                    { t: "Le calcul est juste car 6 + 8 = 14.", ok: false, r: "Attention : 2x × 3x = 6x², pas 6x !" }
+                ]
+            },
+            {
+                title: "Erreur n°6 — Oublier le coefficient 1 devant x",
+                copy: "5x − x = 5",
+                corr: "✅ <b>Correction :</b> x = 1x, donc 5x − 1x = <b>4x</b>.",
+                options: [
+                    { t: "x tout seul vaut 1x : donc 5x − 1x = 4x (les x ne disparaissent pas !).", ok: true, r: "Parfait ! 5 stylos moins 1 stylo = 4 stylos (4x)." },
+                    { t: "5x − x fait 6x.", ok: false, r: "Attention, c'est une soustraction (−)." },
+                    { t: "C'est juste, on a barré les deux x.", ok: false, r: "On ne barre pas les x dans une soustraction !" }
+                ]
+            }
+        ];
+
+        function renderErrorQ() {
+            const q = ERR_BANK[errIdx % ERR_BANK.length];
+            document.getElementById('err-title').textContent = `⚠️ ${q.title}`;
+            document.getElementById('err-counter').textContent = `${(errIdx % ERR_BANK.length) + 1}/${ERR_BANK.length}`;
+            document.getElementById('err-copy').textContent = q.copy;
+            const cDiv = document.getElementById('err-choices');
+            cDiv.innerHTML = '';
+            const shuffledOpts = [...q.options].sort(() => Math.random() - 0.5);
+            shuffledOpts.forEach((opt) => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'w-full text-left p-3.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 transition text-xs sm:text-sm flex items-center justify-between gap-2';
+                btn.innerHTML = `<span>${opt.t}</span><span class="text-indigo-400 font-bold shrink-0">→</span>`;
+                btn.onclick = () => {
+                    if (opt.ok) {
+                        addXP(10);
+                        showFeedback('err-feedback', `✅ ${opt.r}`, 'success');
+                        const cb = document.getElementById('err-correction-box');
+                        cb.innerHTML = `<div class="text-xs sm:text-sm">${q.corr}</div>`;
+                        cb.classList.remove('hidden');
+                    } else {
+                        const courseTxt = q.course || "Vérifie bien l'opération (addition ou multiplication), la famille des termes (x², x, nombres) et la règle des signes.";
+                        const methodTxt = q.method || "Relis la copie fautive étape par étape et teste éventuellement avec x = 2 pour vérifier si les deux expressions sont égales.";
+                        showFeedback('err-feedback', buildErrorHtml(`❌ ${opt.r}`, courseTxt, methodTxt), 'error');
+                    }
+                };
+                cDiv.appendChild(btn);
+            });
+            document.getElementById('err-correction-box').classList.add('hidden');
+            hideFeedback('err-feedback');
+        }
+        function nextErrorQ() { errIdx++; renderErrorQ(); }
+
+        /* ==================== TAB 5 : CHRONO ==================== */
+        let chronoDuration = 60, chronoTheme = 'eq', chronoTimeLeft = 60, chronoTimerInterval = null;
+        let chronoScore = 0, chronoStreak = 0, chronoMaxStreak = 0, chronoCorrect = 0, chronoBestScore = 0;
+        let currentChronoQ = null, chronoHistory = [];
+
+        function setChronoDuration(s) {
+            chronoDuration = s;
+            [60, 90, 120].forEach(d => document.getElementById(`cdur-${d}`).className = d === s ? 'px-2.5 py-1 rounded-lg text-xs font-bold bg-indigo-600 text-white' : 'px-2.5 py-1 rounded-lg text-xs font-bold bg-slate-800 text-slate-400');
+        }
+        function setChronoTheme(t) {
+            chronoTheme = t;
+            ['eq', 'eval'].forEach(k => document.getElementById(`cthm-${k}`).className = k === t ? 'px-2.5 py-1 rounded-lg text-xs font-bold bg-emerald-600 text-white' : 'px-2.5 py-1 rounded-lg text-xs font-bold bg-slate-800 text-slate-400');
+        }
+        function stopChronoTimer() { if (chronoTimerInterval) { clearInterval(chronoTimerInterval); chronoTimerInterval = null; } }
+        function resetChronoLobby() {
+            stopChronoTimer(); closeKeypad();
+            document.getElementById('chrono-lobby').classList.remove('hidden');
+            document.getElementById('chrono-arena').classList.add('hidden');
+            document.getElementById('chrono-gameover').classList.add('hidden');
+        }
+        function startChronoGame() {
+            stopChronoTimer(); closeKeypad();
+            chronoTimeLeft = chronoDuration; chronoScore = 0; chronoStreak = 0; chronoMaxStreak = 0; chronoCorrect = 0; chronoHistory = [];
+            document.getElementById('chrono-lobby').classList.add('hidden');
+            document.getElementById('chrono-gameover').classList.add('hidden');
+            document.getElementById('chrono-arena').classList.remove('hidden');
+            hideFeedback('chrono-feedback');
+            updateChronoHUD(); nextChronoQuestion();
+            chronoTimerInterval = setInterval(() => {
+                chronoTimeLeft--; updateChronoHUD();
+                if (chronoTimeLeft <= 0) endChronoGame();
+            }, 1000);
+        }
+        function updateChronoHUD() {
+            document.getElementById('chrono-timer-text').textContent = `${Math.max(0, chronoTimeLeft)}s`;
+            document.getElementById('chrono-score-text').textContent = `${chronoScore} pts`;
+            document.getElementById('chrono-streak-badge').textContent = `🔥 Série : ${chronoStreak}`;
+            const pct = Math.max(0, Math.min(100, (chronoTimeLeft / chronoDuration) * 100));
+            document.getElementById('chrono-progress-bar').style.width = `${pct}%`;
+        }
+        function nextChronoQuestion() {
+            if (chronoTheme === 'eq') {
+                const a = rInt(2, 6), x = rNZ(-6, 9, [0]), b = rNZ(-10, 10, [0]);
+                const c = a * x + b;
+                const expr = `${fmtLin(a, b)} = ${c}`;
+                currentChronoQ = { expected: x, trace: `${expr}  ➔  x = ${x}` };
+                document.getElementById('chrono-q-tag').textContent = "Résous l'équation :";
+                document.getElementById('chrono-expr-box').textContent = expr;
+                document.getElementById('chrono-ans-label').textContent = 'x =';
+            } else {
+                const a = rInt(2, 6), b = rNZ(-9, 9, [0]), x = rNZ(-4, 6, [0]);
+                const val = a * x + b;
+                const expr = `A = ${fmtLin(a, b)}   pour x = ${x}`;
+                currentChronoQ = { expected: val, trace: `${expr}  ➔  A = ${val}` };
+                document.getElementById('chrono-q-tag').textContent = 'Calcule la valeur de A :';
+                document.getElementById('chrono-expr-box').textContent = expr;
+                document.getElementById('chrono-ans-label').textContent = 'A =';
+            }
+            document.getElementById('btn-chrono-ans').textContent = '?';
+            openKeypadFor('chrono-ans');
+        }
+        function skipChronoQuestion() {
+            if (!currentChronoQ) return;
+            chronoStreak = 0; chronoHistory.unshift({ ok: false, trace: currentChronoQ.trace });
+            updateChronoHUD(); nextChronoQuestion();
+        }
+        function endChronoGame() {
+            stopChronoTimer(); closeKeypad();
+            document.getElementById('chrono-arena').classList.add('hidden');
+            document.getElementById('chrono-gameover').classList.remove('hidden');
+            if (chronoScore > chronoBestScore) {
+                chronoBestScore = chronoScore;
+                document.getElementById('chrono-best-score').textContent = `${chronoBestScore} pts`;
+                if (window.ExerciceurCore) window.ExerciceurCore.saveStats('ex_calcul_litteral', { bestScore: chronoBestScore });
+            }
+            document.getElementById('chrono-end-score').textContent = chronoScore;
+            document.getElementById('chrono-end-correct').textContent = chronoCorrect;
+            document.getElementById('chrono-end-streak').textContent = chronoMaxStreak;
+            document.getElementById('chrono-final-summary').textContent = `Tu as validé ${chronoCorrect} réponse(s) en ${chronoDuration} s.`;
+            document.getElementById('chrono-history-list').innerHTML = chronoHistory.map(it =>
+                `<div class="p-2 rounded-lg border text-xs ${it.ok ? 'bg-emerald-950/30 border-emerald-500/30 text-emerald-200' : 'bg-rose-950/30 border-rose-500/30 text-rose-200'}">${it.ok ? '✅' : '⏭️'} <span class="math-font">${it.trace}</span></div>`
+            ).join('') || '<div class="text-xs text-slate-400">Aucun calcul terminé.</div>';
+        }
+
+        /* ==================== TAB 6 : DUEL 2 JOUEURS ==================== */
+        let duelState = { p1Score: 0, p2Score: 0, round: 1, locked: false, currentQ: null };
+
+        function resetDuelGame() {
+            duelState.p1Score = 0; duelState.p2Score = 0; duelState.round = 1; duelState.locked = false;
+            document.getElementById('duel-p1-score').textContent = '0';
+            document.getElementById('duel-p2-score').textContent = '0';
+            document.getElementById('duel-p1-status').textContent = 'Prêt';
+            document.getElementById('duel-p2-status').textContent = 'Prêt';
+            hideFeedback('duel-feedback');
+            nextDuelRound();
+        }
+
+        function nextDuelRound() {
+            duelState.locked = false;
+            document.getElementById('duel-round-badge').textContent = `Manche ${duelState.round}`;
+            const mode = document.getElementById('duel-mode')?.value || 'mix';
+            const kind = mode === 'lit' ? pick(['red', 'dev']) : (mode === 'eq' ? 'eq' : pick(['red', 'dev', 'eq']));
+
+            let taskLabel = '', expr = '', ans = '', traps = [];
+            if (kind === 'red') {
+                const a = rInt(2, 6), b = rInt(1, 6), c = rInt(1, 5), d = rInt(1, 6);
+                taskLabel = 'Réduis :';
+                expr = `${a}x + ${b} + ${c}x + ${d}`;
+                ans = `${a + c}x + ${b + d}`;
+                traps = [`${a + b + c + d}x`, `${a + c}x² + ${b + d}`, `${a + c}x + ${Math.abs(b - d) + 1}`];
+            } else if (kind === 'dev') {
+                taskLabel = 'Développe :';
+                const rev = Math.random() < 0.5;
+                if (Math.random() < 0.45) {
+                    const k = pick([1, 2, 3, -2, -3]);
+                    const a = rInt(1, 4), b = rNZ(-5, 5, [0]);
+                    const kStr = fmtFactor(k, true);
+                    expr = `${kStr}(${fmtParenLin(a, b, rev)})`;
+                    ans = fmtQuad(k * a, k * b, 0);
+                    traps = [fmtLin(k * a + k * b, 0), fmtQuad(k * a, b, 0), fmtQuad(k * a, -k * b, 0)];
+                } else {
+                    const k = pick([2, 3, 4, -2, -3]);
+                    const a = rInt(1, 4), b = rNZ(-5, 5, [0]);
+                    expr = `${fmtFactor(k, false)}(${fmtParenLin(a, b, rev)})`;
+                    ans = fmtLin(k * a, k * b);
+                    traps = [fmtLin(k * a, b), fmtLin(k * a, -k * b), fmtLin(k + a, k + b)];
+                }
+            } else {
+                const a = rInt(2, 6), x = rInt(2, 9), b = rInt(2, 10);
+                const c = a * x + b;
+                taskLabel = "Résous l'équation :";
+                expr = `${a}x + ${b} = ${c}`;
+                ans = `x = ${x}`;
+                traps = [`x = ${c - b}`, `x = ${x + 2}`, `x = ${Math.max(1, x - 1)}`];
+            }
+
+            const uniq = [ans];
+            traps.forEach(t => { if (uniq.length < 4 && !uniq.includes(t)) uniq.push(t); });
+            while (uniq.length < 4) uniq.push(`x = ${rInt(10, 19)}`);
+            const choices = uniq.map(t => ({ text: t, correct: t === ans })).sort(() => Math.random() - 0.5);
+
+            duelState.currentQ = { expr, ans, choices };
+            document.getElementById('duel-task-label').textContent = taskLabel;
+            document.getElementById('duel-question-box').textContent = expr;
+            renderDuelChoices('duel-p1-choices', 1, 'sky');
+            renderDuelChoices('duel-p2-choices', 2, 'rose');
+        }
+
+        function renderDuelChoices(id, pNum, color) {
+            const box = document.getElementById(id);
+            box.innerHTML = '';
+            const cls = color === 'sky' ? 'hover:bg-sky-900/40 border-sky-500/40' : 'hover:bg-rose-900/40 border-rose-500/40';
+            duelState.currentQ.choices.forEach((ch, idx) => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = `h-14 rounded-xl bg-slate-900 ${cls} active:scale-95 border font-extrabold text-sm sm:text-base math-font flex items-center justify-center shadow transition px-2`;
+                btn.textContent = ch.text;
+                btn.onclick = () => handleDuelTap(pNum, idx);
+                box.appendChild(btn);
+            });
+        }
+
+        function handleDuelTap(pNum, idx) {
+            if (duelState.locked) return;
+            const ch = duelState.currentQ.choices[idx];
+            const isP1 = pNum === 1;
+            const custom = window.duelPlayerNames || {};
+            const pName = isP1 ? `🔵 ${custom.p1 || 'Joueur 1'}` : `🔴 ${custom.p2 || 'Joueur 2'}`;
+            if (ch.correct) {
+                duelState.locked = true;
+                if (isP1) duelState.p1Score++; else duelState.p2Score++;
+                addXP(5);
+                document.getElementById('duel-p1-score').textContent = duelState.p1Score;
+                document.getElementById('duel-p2-score').textContent = duelState.p2Score;
+                document.getElementById(isP1 ? 'duel-p1-status' : 'duel-p2-status').textContent = '⚡ +1 pt !';
+                if (duelState.p1Score >= 5 || duelState.p2Score >= 5) {
+                    showFeedback('duel-feedback', `🏆 <b>VICTOIRE DE ${pName.toUpperCase()} !</b> (${duelState.p1Score} à ${duelState.p2Score})`, 'success');
+                } else {
+                    showFeedback('duel-feedback', `✅ <b>${pName} marque le point !</b> (${duelState.currentQ.ans})`, 'success');
+                    duelState.round++;
+                    setTimeout(() => { hideFeedback('duel-feedback'); nextDuelRound(); }, 1200);
+                }
+            } else {
+                if (isP1) duelState.p1Score = Math.max(0, duelState.p1Score - 1);
+                else duelState.p2Score = Math.max(0, duelState.p2Score - 1);
+                document.getElementById('duel-p1-score').textContent = duelState.p1Score;
+                document.getElementById('duel-p2-score').textContent = duelState.p2Score;
+                document.getElementById(isP1 ? 'duel-p1-status' : 'duel-p2-status').textContent = '❌ Oups (−1)';
+                showFeedback('duel-feedback', `⚠️ Faux pour ${pName} (${ch.text}) ! L'autre camp peut encore répondre !`, 'error');
+            }
+        }
+
+        /* ==================== PAVÉ NUMÉRIQUE & VALIDATIONS ==================== */
+        function openKeypadFor(target) {
+            activeKeypadTarget = target;
+            currentKeypadBuffer = '';
+            document.getElementById('keypad-preview').textContent = '_';
+            document.getElementById('keypad-drawer').classList.remove('hidden');
+        }
+        function closeKeypad() {
+            activeKeypadTarget = null;
+            document.getElementById('keypad-drawer').classList.add('hidden');
+        }
+        function keypadPress(k) {
+            if (k === 'del') currentKeypadBuffer = currentKeypadBuffer.slice(0, -1);
+            else if (k === 'sign') currentKeypadBuffer = currentKeypadBuffer.startsWith('-') ? currentKeypadBuffer.slice(1) : '-' + currentKeypadBuffer;
+            else if (k === '-') { if (currentKeypadBuffer === '') currentKeypadBuffer = '-'; }
+            else if (currentKeypadBuffer.length < 6) currentKeypadBuffer += k;
+            document.getElementById('keypad-preview').textContent = currentKeypadBuffer === '' ? '_' : currentKeypadBuffer;
+        }
+
+        function keypadSubmit() {
+            if (!activeKeypadTarget) return;
+            const val = parseInt(currentKeypadBuffer, 10);
+            if (isNaN(val)) return;
+            if (activeKeypadTarget === 'eqd-val') {
+                const st = eqdState;
+                const cur = st.steps[st.stepIdx];
+                if (val === cur.ans) {
+                    cur.valDone = true;
+                    addXP(10);
+                    st.stepIdx++;
+                    closeKeypad();
+                    if (st.stepIdx >= st.steps.length) {
+                        eqdStreak++;
+                        document.getElementById('eqd-streak').textContent = `🔥 Série : ${eqdStreak}`;
+                        addXP(10);
+                        showFeedback('eqd-feedback', `🏆 <b>Bravo !</b> L'équation est résolue : <b>x = ${st.sol}</b> (vérification : ${st.checkText}).`, 'success');
+                    } else {
+                        showFeedback('eqd-feedback', `✅ <b>Exact !</b> Choisis maintenant l'opération suivante à appliquer des deux côtés.`, 'success');
+                    }
+                    renderEqDrill();
+                } else {
+                    eqdStreak = 0; document.getElementById('eqd-streak').textContent = `🔥 Série : 0`;
+                    showFeedback('eqd-feedback', `❌ Ce n'est pas <b>${val}</b>. Applique bien <b>${cur.opLabel}</b> à droite !`, 'error');
+                }
+                return;
+            }
+
+            if (activeKeypadTarget === 'red-q') {
+                if (val === redState.ansQ) {
+                    redState.uQ = val; addXP(5); renderReduire();
+                    if (redState.uX === null) openKeypadFor('red-x'); else { closeKeypad(); showFeedback('reduire-feedback', `🎉 <b>Bravo !</b> B = <b>${fmtQuad(redState.ansQ, redState.ansX, 0)}</b>.`, 'success'); }
+                } else {
+                    showFeedback('reduire-feedback', buildErrorHtml(
+                        `❌ Tu as entré <b>${val}</b> pour le coefficient de x², ce n'est pas exact.`,
+                        `On ne peut additionner ou soustraire que les termes de <b>même famille</b> (les <i>x²</i> ensemble, les <i>x</i> ensemble).`,
+                        `Repère les nombres devant <b>x²</b> : calcule <b>${redState.raw.q1} ${fmtTerm(redState.raw.q2, '', false)}</b> (règle de l'ascenseur).`
+                    ), 'error');
+                }
+            } else if (activeKeypadTarget === 'red-x') {
+                if (val === redState.ansX) {
+                    redState.uX = val; addXP(5); renderReduire();
+                    if (redState.lvl < 3) {
+                        if (redState.uC === null) openKeypadFor('red-c');
+                        else { closeKeypad(); showFeedback('reduire-feedback', `🎉 <b>Parfait !</b> A = <b>${fmtLin(redState.ansX, redState.ansC)}</b>.`, 'success'); }
+                    } else {
+                        if (redState.uQ === null) openKeypadFor('red-q');
+                        else { closeKeypad(); showFeedback('reduire-feedback', `🎉 <b>Bravo !</b> B = <b>${fmtQuad(redState.ansQ, redState.ansX, 0)}</b>.`, 'success'); }
+                    }
+                } else if (redState.lvl < 3 && val === redState.raw.a + redState.raw.b + redState.raw.c + redState.raw.d) {
+                    showFeedback('reduire-feedback', buildErrorHtml(
+                        `⚠️ <b>Piège classique !</b> Tu as tout additionné ensemble (${val}), en mélangeant les <i>x</i> et les nombres seuls.`,
+                        `On ne mélange <b>jamais</b> les familles : <b>3x + 2</b> ne fait pas 5x !`,
+                        `Regroupe uniquement les coefficients devant <b>x</b> : calcule <b>${redState.raw.a} ${fmtTerm(redState.raw.c, '', false)}</b>.`
+                    ), 'error');
+                } else {
+                    const mStr = redState.lvl < 3
+                        ? `Repère uniquement les nombres devant <b>x</b> : calcule <b>${redState.raw.a} ${fmtTerm(redState.raw.c, '', false)}</b>.`
+                        : `Repère uniquement les nombres devant <b>x</b> (sans x²) : calcule <b>${redState.raw.a} ${fmtTerm(redState.raw.b, '', false)}</b>.`;
+                    showFeedback('reduire-feedback', buildErrorHtml(
+                        `❌ Ce n'est pas <b>${val}</b> devant <i>x</i>.`,
+                        `Pour réduire, on additionne les coefficients des termes de la <b>même famille</b> en gardant leur signe devant.`,
+                        mStr
+                    ), 'error');
+                }
+            } else if (activeKeypadTarget === 'red-c') {
+                if (val === redState.ansC) {
+                    redState.uC = val; addXP(5); renderReduire();
+                    if (redState.uX === null) openKeypadFor('red-x');
+                    else { closeKeypad(); showFeedback('reduire-feedback', `🎉 <b>Parfait !</b> A = <b>${fmtLin(redState.ansX, redState.ansC)}</b>.`, 'success'); }
+                } else {
+                    showFeedback('reduire-feedback', buildErrorHtml(
+                        `❌ Ce n'est pas <b>${val}</b> pour la partie numérique (sans <i>x</i>).`,
+                        `Les nombres seuls forment une famille séparée des termes en <i>x</i>.`,
+                        `Additionne uniquement les nombres sans lettre avec leur signe : <b>${redState.raw.b} ${fmtTerm(redState.raw.d, '', false)}</b>.`
+                    ), 'error');
+                }
+            } else if (activeKeypadTarget.startsWith('dev1-')) {
+                const st = devState;
+                const slot = st.step1Slots.find(s => s.kind === 'input' && s.id === activeKeypadTarget);
+                if (!slot) return;
+                if (val === slot.expected) {
+                    slot.userVal = val;
+                    addXP(5);
+                    const nextSlot = st.step1Slots.find(s => s.kind === 'input' && s.userVal === null);
+                    if (!nextSlot) {
+                        st.step1Done = true;
+                        renderDevelopper();
+                        if (!st.needsStep2) {
+                            closeKeypad();
+                            const finalStr = fmtQuad(st.hasQ ? st.ansQ : 0, st.hasX ? st.ansX : 0, st.hasC ? st.ansC : 0);
+                            showFeedback('dev-feedback', `🎉 <b>Parfait !</b> D = <b>${finalStr}</b> (déjà réduit et rangé dans l'ordre décroissant !).`, 'success');
+                        } else {
+                            const firstS2 = st.hasQ ? 'dev2-q' : (st.hasX ? 'dev2-x' : 'dev2-c');
+                            openKeypadFor(firstS2);
+                            showFeedback('dev-feedback', `✅ <b>Étape 1 réussie !</b> Maintenant réduis et range dans l'ordre décroissant (<b>x²</b>, puis <b>x</b>, puis <b>nombre seul</b>).`, 'success');
+                        }
+                    } else {
+                        renderDevelopper();
+                        openKeypadFor(nextSlot.id);
+                        hideFeedback('dev-feedback');
+                    }
+                } else if (slot.trapAdd !== null && val === slot.trapAdd) {
+                    showFeedback('dev-feedback', buildErrorHtml(
+                        `⚠️ <b>Piège classique !</b> Tu as additionné (${val}) au lieu de <b>multiplier</b> !`,
+                        `La flèche ${slot.badge} représente une <b>multiplication</b> : (ax) × (bx) = (a × b)x².`,
+                        slot.hint
+                    ), 'error');
+                } else if (slot.trapForgot !== null && val === slot.trapForgot) {
+                    showFeedback('dev-feedback', buildErrorHtml(
+                        `⚠️ <b>Piège classique !</b> Tu as recopié <b>${val}</b> sans multiplier par le facteur devant la parenthèse !`,
+                        `Simple distributivité : <b>k(a + b) = k × a + k × b</b>. Chaque flèche est une multiplication.`,
+                        slot.hint
+                    ), 'error');
+                } else if (Math.abs(val) === Math.abs(slot.expected) && slot.expected !== 0) {
+                    showFeedback('dev-feedback', buildErrorHtml(
+                        `⚠️ <b>Erreur de signe !</b> Tu as trouvé <b>${val}</b> au lieu de <b>${slot.expected}</b> pour la flèche ${slot.badge}.`,
+                        `Règle des signes du produit : même signe ➔ <b>+</b> ; signes contraires ➔ <b>−</b>.`,
+                        slot.hint
+                    ), 'error');
+                } else {
+                    showFeedback('dev-feedback', buildErrorHtml(
+                        `❌ Ce n'est pas <b>${val}</b> pour la flèche ${slot.badge}.`,
+                        `On développe de gauche à droite en multipliant le facteur devant la parenthèse par chaque terme.`,
+                        slot.hint
+                    ), 'error');
+                }
+            } else if (activeKeypadTarget === 'dev2-q' || activeKeypadTarget === 'dev2-x' || activeKeypadTarget === 'dev2-c') {
+                const st = devState;
+                const checkStep2Complete = () => {
+                    const doneQ = !st.hasQ || st.uQ !== null;
+                    const doneX = !st.hasX || st.uX !== null;
+                    const doneC = !st.hasC || st.uC !== null;
+                    if (doneQ && doneX && doneC) {
+                        closeKeypad();
+                        const finalStr = fmtQuad(st.hasQ ? st.ansQ : 0, st.hasX ? st.ansX : 0, st.hasC ? st.ansC : 0);
+                        showFeedback('dev-feedback', `🏆 <b>Parfait !</b> Expression développée, réduite et ordonnée : <b>D = ${finalStr}</b> !`, 'success');
+                        return true;
+                    }
+                    if (!doneQ) openKeypadFor('dev2-q');
+                    else if (!doneX) openKeypadFor('dev2-x');
+                    else if (!doneC) openKeypadFor('dev2-c');
+                    return false;
+                };
+
+                if (activeKeypadTarget === 'dev2-q') {
+                    if (val === st.ansQ) { st.uQ = val; addXP(5); renderDevelopper(); checkStep2Complete(); }
+                    else showFeedback('dev-feedback', buildErrorHtml(
+                        `❌ Ce n'est pas <b>${val}</b> pour la famille des <i>x²</i>.`,
+                        `Pour réduire et ordonner, on regroupe uniquement les termes en <b>x²</b> de la ligne précédente.`,
+                        `Additionne les coefficients devant <b>x²</b> dans l'Étape 1 (attention aux signes !).`
+                    ), 'error');
+                } else if (activeKeypadTarget === 'dev2-x') {
+                    if (val === st.ansX) { st.uX = val; addXP(5); renderDevelopper(); checkStep2Complete(); }
+                    else showFeedback('dev-feedback', buildErrorHtml(
+                        `❌ Ce n'est pas <b>${val}</b> pour la famille des <i>x</i>.`,
+                        `On regroupe ensemble tous les termes en <b>x</b> (sans mélanger avec les x² ni les nombres seuls).`,
+                        `Additionne les coefficients devant <b>x</b> dans l'Étape 1 en gardant leur signe.`
+                    ), 'error');
+                } else if (activeKeypadTarget === 'dev2-c') {
+                    if (val === st.ansC) { st.uC = val; addXP(10); renderDevelopper(); checkStep2Complete(); }
+                    else showFeedback('dev-feedback', buildErrorHtml(
+                        `❌ Ce n'est pas <b>${val}</b> pour les nombres seuls (constante).`,
+                        `Les nombres sans lettre se regroupent ensemble à la fin de l'expression ordonnée.`,
+                        `Additionne uniquement les nombres sans <b>x</b> de l'Étape 1.`
+                    ), 'error');
+                }
+            } else if (activeKeypadTarget === 'eq-s1') {
+                if (val === eqState.rhs1) {
+                    eqState.step1Done = true; addXP(5); renderEquation(); openKeypadFor('eq-s2');
+                    showFeedback('eq-feedback', `✅ Étape 1 validée ! Divise maintenant <b>${eqState.rhs1}</b> par <b>${eqState.lvl === 3 ? eqState.diffA : eqState.a}</b>.`, 'success');
+                } else {
+                    const invOp = eqState.b > 0 ? `soustraire ${eqState.b}` : `ajouter ${Math.abs(eqState.b)}`;
+                    showFeedback('eq-feedback', buildErrorHtml(
+                        `❌ Tu as trouvé <b>${val}</b>, ce n'est pas la bonne valeur pour isoler les <i>x</i>.`,
+                        `Dans une équation, pour garder l'équilibre, on effectue la <b>même opération inverse</b> des deux côtés.`,
+                        `Pour neutraliser <b>${fmtTerm(eqState.b, '', true)}</b>, il faut <b>${invOp}</b> : calcule <b>${eqState.c} ${eqState.b > 0 ? '− ' + eqState.b : '+ ' + Math.abs(eqState.b)}</b>.`
+                    ), 'error');
+                }
+            } else if (activeKeypadTarget === 'eq-s2') {
+                const div = eqState.lvl === 3 ? eqState.diffA : eqState.a;
+                if (val === eqState.x) {
+                    eqState.step2Done = true; addXP(15); closeKeypad(); renderEquation();
+                    showFeedback('eq-feedback', `🏆 <b>Équation résolue !</b> La solution est <b>x = ${eqState.x}</b>.`, 'success');
+                } else if (val === eqState.rhs1 - div) {
+                    showFeedback('eq-feedback', buildErrorHtml(
+                        `⚠️ <b>Piège classique !</b> Tu as soustrait ${div} (${eqState.rhs1} − ${div} = ${val}) au lieu de <b>diviser</b> !`,
+                        `L'écriture <b>${div}x</b> signifie <b>${div} × x</b>. L'opération inverse de la multiplication est la <b>division</b>.`,
+                        `Divise des deux côtés par <b>${div}</b> : calcule <b>${eqState.rhs1} ÷ ${div}</b>.`
+                    ), 'error');
+                } else {
+                    showFeedback('eq-feedback', buildErrorHtml(
+                        `❌ Ce n'est pas <b>x = ${val}</b>.`,
+                        `Pour passer de <b>${div}x = ${eqState.rhs1}</b> à <b>x</b>, on divise par le nombre qui multiplie <i>x</i>.`,
+                        `Calcule <b>${eqState.rhs1} ÷ ${div}</b> (attention au signe si le nombre est négatif !).`
+                    ), 'error');
+                }
+            } else if (activeKeypadTarget === 'chrono-ans') {
+                if (val === currentChronoQ.expected) {
+                    chronoStreak++; chronoMaxStreak = Math.max(chronoMaxStreak, chronoStreak); chronoCorrect++;
+                    const pts = 15 + (chronoStreak >= 3 ? 10 : 0); chronoScore += pts; addXP(10);
+                    if (chronoStreak % 3 === 0) {
+                        chronoTimeLeft += 4;
+                        const pop = document.getElementById('chrono-bonus-pop'); pop.classList.remove('hidden');
+                        setTimeout(() => pop.classList.add('hidden'), 1100);
+                    }
+                    chronoHistory.unshift({ ok: true, trace: currentChronoQ.trace });
+                    showFeedback('chrono-feedback', `✅ Exact ! +${pts} pts`, 'success');
+                    updateChronoHUD(); nextChronoQuestion();
+                } else {
+                    chronoStreak = 0; updateChronoHUD();
+                    const courseMsg = chronoTheme === 'eq'
+                        ? `Pour résoudre <b>ax + b = c</b> : neutralise d'abord <b>b</b>, puis divise par <b>a</b>.`
+                        : `Pour substituer, remplace <b>x</b> par sa valeur en n'oubliant pas le signe <b>×</b> (ex : 3x = 3 × x).`;
+                    showFeedback('chrono-feedback', buildErrorHtml(
+                        `❌ Faux (${val}). Vérifie ton calcul et réessaie !`,
+                        courseMsg,
+                        `Fais bien attention aux signes sur les nombres relatifs.`
+                    ), 'error');
+                    currentKeypadBuffer = ''; document.getElementById('keypad-preview').textContent = '_';
+                }
+            }
+        }
+
+        window.addEventListener('keydown', (e) => {
+            if (!activeKeypadTarget) return;
+            if (e.key >= '0' && e.key <= '9') keypadPress(e.key);
+            else if (e.key === '-') keypadPress('sign');
+            else if (e.key === 'Backspace') keypadPress('del');
+            else if (e.key === 'Enter') keypadSubmit();
+            else if (e.key === 'Escape') closeKeypad();
+        });
+
+        /* ==================== GÉNÉRATEUR DE FICHE PAPIER ==================== */
+        let wsData = null, isEditMode = false;
+        function openWorksheetModal() { closeKeypad(); if (!wsData) generatePaperWorksheet(); document.getElementById('worksheet-modal').classList.remove('hidden'); }
+        function closeWorksheetModal() { document.getElementById('worksheet-modal').classList.add('hidden'); }
+
+        function generatePaperWorksheet() {
+            const reds = Array.from({ length: 4 }, (_, i) => {
+                const a = rNZ(-5, 7, [0]), b = rNZ(-7, 8, [0]), c = rNZ(-6, 6, [0, -a]), d = rNZ(-7, 7, [0, -b]);
+                return { name: String.fromCharCode(65 + i), expr: fmtTerm(a, 'x', true) + fmtTerm(b, '', false) + fmtTerm(c, 'x', false) + fmtTerm(d, '', false), ans: fmtLin(a + c, b + d) };
+            });
+            const devs = Array.from({ length: 4 }, (_, i) => {
+                const rev = (i % 2 === 1);
+                if (i === 2) {
+                    const k = rInt(2, 4), a = rInt(1, 5), b = rNZ(-6, 6, [0]);
+                    return { name: 'G', expr: `${fmtFactor(k, true)}(${fmtParenLin(a, b, rev)})`, ans: fmtQuad(k * a, k * b, 0) };
+                }
+                if (i === 3) {
+                    const k = rInt(-3, -2), a = rInt(1, 4), b = rNZ(-5, 5, [0]), e = rNZ(-6, 6, [0, -(k * b)]);
+                    return { name: 'H', expr: `${fmtFactor(k, true)}(${fmtParenLin(a, b, rev)})${fmtTerm(e, 'x', false)}`, ans: fmtQuad(k * a, k * b + e, 0) };
+                }
+                const k = i === 0 ? rInt(2, 6) : rInt(-5, -2);
+                const a = rInt(1, 5), b = rNZ(-6, 6, [0]);
+                return { name: String.fromCharCode(69 + i), expr: `${fmtFactor(k, false)}(${fmtParenLin(a, b, rev)})`, ans: fmtLin(k * a, k * b) };
+            });
+            const eqs = Array.from({ length: 4 }, (_, i) => {
+                const a = rInt(2, 6), x = i < 2 ? rInt(2, 9) : rNZ(-6, 7, [0]), b = rNZ(-10, 10, [0]);
+                const c = a * x + b;
+                return { idx: i + 1, expr: `${fmtLin(a, b)} = ${c}`, ans: `x = ${x}` };
+            });
+            wsData = { reds, devs, eqs };
+            renderPaperWorksheet();
+        }
+
+        function renderPaperWorksheet() {
+            const d = wsData;
+            const showCorr = document.getElementById('toggle-corrige-check').checked;
+            document.getElementById('worksheet-paper').innerHTML = `
+                <div style="font-family:Arial,sans-serif; color:#111827;">
+                    <table style="width:100%; border-collapse:collapse; margin-bottom:10px; font-size:10.5pt;">
+                        <tr>
+                            <td style="border:1px solid #9ca3af; padding:6px 10px;"><b>Nom &amp; Prénom :</b> ...................................................</td>
+                            <td style="border:1px solid #9ca3af; padding:6px 10px;"><b>Classe :</b> 4<sup>e</sup> ......</td>
+                            <td style="border:1px solid #9ca3af; padding:6px 10px;"><b>Date :</b> ........................</td>
+                        </tr>
+                    </table>
+                    <h1 style="text-align:center; font-size:14.5pt; color:#1e3a8a; border-bottom:2px solid #1e3a8a; padding-bottom:5px; margin-bottom:12px;">
+                        🎯 Séance 4<sup>e</sup> : Calcul littéral &amp; Équations
+                    </h1>
+                    <h2 style="font-size:11.5pt; color:#fff; background:#0284c7; padding:4px 10px; margin-bottom:8px;">🧩 Exercice 1 : Réduire les expressions</h2>
+                    <div style="border:1px solid #d1d5db; padding:10px; margin-bottom:12px; display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+                        ${d.reds.map(r => `<div><b>${r.name}</b> = ${r.expr} = ...........................</div>`).join('')}
+                    </div>
+                    <h2 style="font-size:11.5pt; color:#fff; background:#16a34a; padding:4px 10px; margin-bottom:8px;">🏹 Exercice 2 : Développer (Simple distributivité)</h2>
+                    <div style="border:1px solid #d1d5db; padding:10px; margin-bottom:12px; display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+                        ${d.devs.map(r => `<div><b>${r.name}</b> = ${r.expr} = ...........................</div>`).join('')}
+                    </div>
+                    <h2 style="font-size:11.5pt; color:#fff; background:#4f46e5; padding:4px 10px; margin-bottom:8px;">⚖️ Exercice 3 : Résoudre les équations</h2>
+                    <div style="border:1px solid #d1d5db; padding:10px; margin-bottom:12px; display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+                        ${d.eqs.map(e => `<div><b>${e.idx})</b> ${e.expr}<br>..............................................<br>..............................................</div>`).join('')}
+                    </div>
+                    ${showCorr ? `
+                    <div class="page-break-before" style="margin-top:20px; padding-top:12px; border-top:2px dashed #6b7280;">
+                        <h2 style="font-size:12.5pt; color:#065f46; margin-bottom:6px;">✅ CORRIGÉ DÉTAILLÉ</h2>
+                        <p><b>Ex 1 (Réduire) :</b> ${d.reds.map(r => `<b>${r.name}</b> = ${r.ans}`).join(' &nbsp;|&nbsp; ')}</p>
+                        <p><b>Ex 2 (Développer) :</b> ${d.devs.map(r => `<b>${r.name}</b> = ${r.ans}`).join(' &nbsp;|&nbsp; ')}</p>
+                        <p><b>Ex 3 (Équations) :</b> ${d.eqs.map(e => `<b>${e.idx})</b> ${e.ans}`).join(' &nbsp;|&nbsp; ')}</p>
+                    </div>` : ''}
+                </div>`;
+        }
+
+        function toggleWorksheetEditMode() {
+            const paper = document.getElementById('worksheet-paper');
+            isEditMode = !isEditMode;
+            paper.contentEditable = isEditMode ? 'true' : 'false';
+            paper.style.userSelect = isEditMode ? 'text' : '';
+            paper.classList.toggle('ring-4', isEditMode);
+            document.getElementById('edit-doc-icon').textContent = isEditMode ? '✅' : '✏️';
+            document.getElementById('edit-doc-label').textContent = isEditMode ? 'Terminer' : 'Modifier le texte';
+        }
+
+        function copyWorksheetForDocs() {
+            const paper = document.getElementById('worksheet-paper');
+            const range = document.createRange(); range.selectNodeContents(paper);
+            const sel = window.getSelection(); sel.removeAllRanges(); sel.addRange(range);
+            try { document.execCommand('copy'); } catch (e) {}
+            sel.removeAllRanges();
+            const lbl = document.getElementById('copy-doc-label');
+            lbl.textContent = 'Copié ✓';
+            setTimeout(() => { lbl.textContent = 'Copier Docs/Word'; }, 2200);
+        }
+
+        /* ==================== DRILL GUIDÉ ÉQUATIONS (OPÉRATION DES DEUX CÔTÉS) ==================== */
+        let eqdType = 'axbc', eqdStreak = 0, eqdState = null;
+
+        function setEqDrillType(t) {
+            eqdType = t;
+            ['axbc', 'axbcxd'].forEach(id => {
+                const el = document.getElementById(`eqd-t-${id}`);
+                if (!el) return;
+                el.className = id === t
+                    ? 'px-3 py-1.5 rounded-lg text-xs font-bold bg-indigo-500/25 text-indigo-200 border border-indigo-400/50'
+                    : 'px-3 py-1.5 rounded-lg text-xs font-bold text-slate-400 hover:bg-slate-800';
+            });
+            generateEqDrill();
+        }
+
+        function fmtSigned(n) { return n >= 0 ? `+ ${n}` : `− ${Math.abs(n)}`; }
+        function fmtInv(n) { return n >= 0 ? `− ${n}` : `+ ${Math.abs(n)}`; }
+
+        function generateEqDrill() {
+            closeKeypad(); hideFeedback('eqd-feedback');
+            const sol = [-5, -4, -3, -2, 2, 3, 4, 5, 6, 7][Math.floor(Math.random() * 10)];
+            if (eqdType === 'axbc') {
+                const a = [2, 3, 4, 5][Math.floor(Math.random() * 4)];
+                const b = [-9, -7, -5, -4, -3, 3, 4, 5, 6, 8][Math.floor(Math.random() * 10)];
+                const c = a * sol + b;
+                const rhs1 = c - b;
+                const op1 = fmtInv(b);
+                const eq0 = `${a}x ${fmtSigned(b)} = ${c}`;
+                const steps = [
+                    {
+                        prompt: `Éliminer ${fmtSigned(b)} à gauche (opération des deux côtés) :`,
+                        opLabel: op1,
+                        opOpts: [op1, fmtSigned(b), `÷ ${a}`, `× ${a}`].sort(() => Math.random() - 0.5),
+                        eqPrompt: `${a}x = ${c} ${op1} =`,
+                        ans: rhs1,
+                        afterEq: `${a}x = ${rhs1}`,
+                        opDone: false, valDone: false
+                    },
+                    {
+                        prompt: `Isoler x (opération des deux côtés) :`,
+                        opLabel: `÷ ${a}`,
+                        opOpts: [`÷ ${a}`, `× ${a}`, `− ${a}`, `+ ${a}`].sort(() => Math.random() - 0.5),
+                        eqPrompt: `x = ${rhs1} ÷ ${a} =`,
+                        ans: sol,
+                        afterEq: `x = ${sol}`,
+                        opDone: false, valDone: false
+                    }
+                ];
+                eqdState = { eq0, sol, steps, stepIdx: 0, checkText: `${a}×(${sol}) ${fmtSigned(b)} = ${c}` };
+            } else {
+                const c = [2, 3, 4][Math.floor(Math.random() * 3)];
+                const diff = [2, 3, 4][Math.floor(Math.random() * 3)];
+                const a = c + diff;
+                const b = [-8, -5, -3, 3, 5, 7][Math.floor(Math.random() * 6)];
+                const d = (a - c) * sol + b;
+                const rhs2 = d - b;
+                const opX = `− ${c}x`;
+                const opB = fmtInv(b);
+                const eq0 = `${a}x ${fmtSigned(b)} = ${c}x ${fmtSigned(d)}`;
+                const steps = [
+                    {
+                        prompt: `Regrouper les x à gauche (enlever ${c}x des deux côtés) :`,
+                        opLabel: opX,
+                        opOpts: [opX, `+ ${c}x`, `÷ ${c}`, `− ${a}x`].sort(() => Math.random() - 0.5),
+                        eqPrompt: `Combien de x reste-t-il à gauche (${a}x − ${c}x) ?`,
+                        ans: diff,
+                        afterEq: `${diff}x ${fmtSigned(b)} = ${d}`,
+                        opDone: false, valDone: false
+                    },
+                    {
+                        prompt: `Éliminer ${fmtSigned(b)} à gauche (opération des deux côtés) :`,
+                        opLabel: opB,
+                        opOpts: [opB, fmtSigned(b), `÷ ${diff}`, `× ${diff}`].sort(() => Math.random() - 0.5),
+                        eqPrompt: `${diff}x = ${d} ${opB} =`,
+                        ans: rhs2,
+                        afterEq: `${diff}x = ${rhs2}`,
+                        opDone: false, valDone: false
+                    },
+                    {
+                        prompt: `Isoler x (opération des deux côtés) :`,
+                        opLabel: `÷ ${diff}`,
+                        opOpts: [`÷ ${diff}`, `× ${diff}`, `− ${diff}`, `+ ${diff}`].sort(() => Math.random() - 0.5),
+                        eqPrompt: `x = ${rhs2} ÷ ${diff} =`,
+                        ans: sol,
+                        afterEq: `x = ${sol}`,
+                        opDone: false, valDone: false
+                    }
+                ];
+                eqdState = { eq0, sol, steps, stepIdx: 0, checkText: `x = ${sol}` };
+            }
+            renderEqDrill();
+        }
+
+        function eqdPickOp(op) {
+            const st = eqdState;
+            if (!st || st.stepIdx >= st.steps.length) return;
+            const cur = st.steps[st.stepIdx];
+            if (cur.opDone) return;
+            if (op === cur.opLabel) {
+                cur.opDone = true; addXP(5); renderEqDrill(); openKeypadFor('eqd-val');
+                showFeedback('eqd-feedback', `✅ <b>Bien joué !</b> On applique <b>${op}</b> des deux côtés. Calcule maintenant le résultat !`, 'success');
+            } else {
+                eqdStreak = 0; document.getElementById('eqd-streak').textContent = `🔥 Série : 0`;
+                showFeedback('eqd-feedback', `❌ <b>${op}</b> ne permet pas de simplifier cette étape. Choisis l'opération inverse !`, 'error');
+            }
+        }
+
+        function renderEqDrill() {
+            const st = eqdState;
+            if (!st) return;
+            let html = `
+                <div class="bg-gradient-to-br from-indigo-950/70 to-slate-900 border border-indigo-500/40 rounded-2xl p-4 text-center">
+                    <div class="text-xs font-extrabold text-indigo-300 uppercase mb-1">⚖️ Résoudre l'équation par la méthode de la balance</div>
+                    <div class="math-font text-xl sm:text-2xl font-extrabold text-white">${st.eq0}</div>
+                </div>`;
+
+            st.steps.forEach((s, idx) => {
+                const locked = idx > st.stepIdx;
+                const active = idx === st.stepIdx;
+                const done = idx < st.stepIdx;
+                const cls = locked ? 'opacity-45 pointer-events-none bg-slate-900/40 border-slate-800' : (active ? 'bg-slate-900 border-indigo-500 shadow-md' : 'bg-emerald-950/25 border-emerald-500/50');
+                html += `
+                    <div class="p-3.5 rounded-2xl border ${cls} space-y-2.5">
+                        <div class="flex justify-between text-xs font-bold">
+                            <span>Étape ${idx + 1} — ${s.prompt}</span>
+                            <span>${done ? '✅' : (active ? '⏳' : '🔒')}</span>
+                        </div>
+                        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                            ${s.opOpts.map(o => `<button type="button" ${(!active || s.opDone) ? 'disabled' : ''} onclick="eqdPickOp('${o.replace(/'/g, "\\'")}')" class="py-2 rounded-xl font-extrabold text-xs sm:text-sm border ${((done || s.opDone) && o === s.opLabel) ? 'bg-emerald-600/25 border-emerald-500 text-emerald-300' : 'bg-slate-950 hover:bg-indigo-600/25 border-slate-700 text-slate-100'}">${o}</button>`).join('')}
+                        </div>
+                        ${(s.opDone || done) ? `
+                        <div class="flex items-center justify-center flex-wrap gap-2 bg-slate-950 p-2.5 rounded-xl border border-slate-800 math-font font-extrabold text-sm sm:text-base">
+                            <span>${s.eqPrompt}</span>
+                            <button type="button" ${!active ? 'disabled' : ''} onclick="openKeypadFor('eqd-val')" class="min-w-[64px] h-9 px-3 rounded-lg font-extrabold ${done ? 'bg-emerald-600/20 border border-emerald-500 text-emerald-300' : 'bg-indigo-600/20 border-2 border-indigo-500 text-amber-300'}">${done ? s.ans : '?'}</button>
+                            ${done ? `<span class="text-emerald-300 text-xs sm:text-sm ml-2">➔ ${s.afterEq}</span>` : ''}
+                        </div>` : ''}
+                    </div>`;
+            });
+
+            if (st.stepIdx >= st.steps.length) {
+                html += `<div class="text-center pt-1"><button type="button" onclick="generateEqDrill()" class="bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold px-5 py-2.5 rounded-xl shadow">⏭ Équation suivante</button></div>`;
+            }
+            document.getElementById('eqd-stage').innerHTML = html;
+        }
+
+        function initApp() {
+            if (window.ExerciceurCore) {
+                const s = window.ExerciceurCore.loadStats('ex_calcul_litteral');
+                xp = s.xp || 0; chronoBestScore = s.bestScore || 0;
+                document.getElementById('xp-counter').textContent = xp;
+                document.getElementById('chrono-best-score').textContent = `${chronoBestScore} pts`;
+            }
+            generateReduire();
+            generateDevelopper();
+            generateEquation();
+            generateFormule();
+            renderErrorQ();
+            resetDuelGame();
+            generatePaperWorksheet();
+        }
+        if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initApp);
+        else initApp();
+    </script>
+</body>
+</html>

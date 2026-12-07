@@ -1,0 +1,1237 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Exerciceur 4e - Puissances &amp; Notation scientifique</title>
+    <link rel="stylesheet" href="exerciceur_theme.css">
+    <style>
+        .pow-sup { font-size: 0.68em; vertical-align: super; font-weight: 800; color: var(--indigo-700); }
+        .sci-chip { display: inline-flex; align-items: center; gap: 4px; padding: 3px 10px; border-radius: 999px; font-size: 0.78rem; font-weight: 800; background: var(--sky-100); color: var(--sky-700); border: 1px solid #7dd3fc; }
+    </style>
+    <script src="exerciceur_core.js" defer></script>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen w-full m-0 p-0 overflow-x-hidden">
+
+    <div id="app-shell" class="w-full max-w-5xl mx-auto bg-slate-950 flex flex-col min-h-screen relative">
+
+        <!-- Header unifié Collège Paul Hermann -->
+        <header class="bg-slate-900/95 backdrop-blur-md border-b border-slate-800 px-3 sm:px-6 py-2.5 flex items-center justify-between gap-2 sticky top-0 z-20">
+            <div class="flex items-center gap-2.5 min-w-0">
+                <div class="w-8 h-8 rounded-xl bg-gradient-to-br from-indigo-500 to-violet-600 flex items-center justify-center font-extrabold text-xs text-white shrink-0 shadow">
+                    4e
+                </div>
+                <div class="truncate">
+                    <h1 class="font-bold text-xs sm:text-base text-white truncate">Puissances &amp; Notation scientifique</h1>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+                <div class="bg-amber-500/15 border border-amber-500/30 text-amber-300 px-2.5 py-1 rounded-full text-xs font-bold flex items-center gap-1">
+                    <span>⭐</span>
+                    <span id="xp-counter">0</span>
+                </div>
+                <button type="button" onclick="window.ExerciceurCore && window.ExerciceurCore.toggleDysMode()" id="btn-dys-toggle" class="bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-100 px-2.5 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1 transition" title="Mode Confort / Dys">
+                    <span>👁️</span>
+                    <span class="hidden sm:inline">Confort / Dys</span>
+                </button>
+                <button type="button" onclick="toggleProjectorMode()" id="btn-projector-toggle" class="bg-violet-600/25 hover:bg-violet-600/40 border border-violet-400/50 text-violet-100 px-2.5 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1 transition" title="Mode grand écran TBI">
+                    <span>📺</span>
+                    <span id="projector-btn-label" class="hidden sm:inline">Projection</span>
+                </button>
+                <button type="button" onclick="openWorksheetModal()" class="bg-emerald-600/20 hover:bg-emerald-600/30 border border-emerald-500/40 text-emerald-300 px-2.5 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1 transition" title="Générer une fiche papier">
+                    <span>🖨️</span>
+                    <span class="hidden sm:inline">Fiche</span>
+                </button>
+                <button type="button" onclick="toggleMemo()" class="bg-indigo-600/20 hover:bg-indigo-600/30 border border-indigo-500/40 text-indigo-300 px-2.5 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1 transition" title="Mémo de cours">
+                    <span>📌</span>
+                    <span class="hidden sm:inline">Mémo</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- Navigation 6 activités -->
+        <nav class="bg-slate-900 px-3 sm:px-6 py-2.5 border-b border-slate-800 flex gap-1.5 overflow-x-auto no-scrollbar">
+            <button type="button" onclick="switchTab('calcul')" id="tab-calcul" class="tab-btn flex-1 min-w-[78px] py-2 px-2 rounded-xl text-xs font-bold transition flex flex-col items-center gap-0.5 bg-indigo-600 text-white shadow-md">
+                <span class="text-sm">⚡</span>
+                <span>Calcul &amp; Signes</span>
+            </button>
+            <button type="button" onclick="switchTab('p10')" id="tab-p10" class="tab-btn flex-1 min-w-[78px] py-2 px-2 rounded-xl text-xs font-bold transition flex flex-col items-center gap-0.5 bg-slate-800/70 text-slate-400 hover:text-slate-200">
+                <span class="text-sm">🔟</span>
+                <span>Puissances 10</span>
+            </button>
+            <button type="button" onclick="switchTab('scientifique')" id="tab-scientifique" class="tab-btn flex-1 min-w-[78px] py-2 px-2 rounded-xl text-xs font-bold transition flex flex-col items-center gap-0.5 bg-slate-800/70 text-slate-400 hover:text-slate-200">
+                <span class="text-sm">🔬</span>
+                <span>Scientifique</span>
+            </button>
+            <button type="button" onclick="switchTab('drill')" id="tab-drill" class="tab-btn flex-1 min-w-[84px] py-2 px-2 rounded-xl text-xs font-bold transition flex flex-col items-center gap-0.5 bg-slate-800/70 text-slate-400 hover:text-slate-200">
+                <span class="text-sm">🧭</span>
+                <span>Drill guidé</span>
+            </button>
+            <button type="button" onclick="switchTab('erreur')" id="tab-erreur" class="tab-btn flex-1 min-w-[78px] py-2 px-2 rounded-xl text-xs font-bold transition flex flex-col items-center gap-0.5 bg-slate-800/70 text-slate-400 hover:text-slate-200">
+                <span class="text-sm">🔍</span>
+                <span>Erreurs</span>
+            </button>
+            <button type="button" onclick="switchTab('chrono')" id="tab-chrono" class="tab-btn flex-1 min-w-[78px] py-2 px-2 rounded-xl text-xs font-bold transition flex flex-col items-center gap-0.5 bg-slate-800/70 text-slate-400 hover:text-slate-200">
+                <span class="text-sm">⏱️</span>
+                <span>Chrono</span>
+            </button>
+            <button type="button" onclick="switchTab('duel')" id="tab-duel" class="tab-btn flex-1 min-w-[78px] py-2 px-2 rounded-xl text-xs font-bold transition flex flex-col items-center gap-0.5 bg-slate-800/70 text-slate-400 hover:text-slate-200">
+                <span class="text-sm">⚔️</span>
+                <span>Duel 2J</span>
+            </button>
+        </nav>
+
+        <main id="main-content" class="flex-1 p-3 sm:p-6 space-y-4 pb-44 w-full mx-auto">
+
+            <!-- ================= TAB 1 : CALCUL & SIGNES ================= -->
+            <section id="view-calcul" class="space-y-4 animate-pop">
+                <div class="bg-slate-900 border border-slate-800 rounded-2xl p-3 flex items-center justify-between flex-wrap gap-2">
+                    <div class="flex items-center gap-1.5 flex-wrap">
+                        <button type="button" onclick="setCalcLevel(1)" id="calc-lvl-1" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-sky-500/20 text-sky-300 border border-sky-500/40">⭐ Bases positives</button>
+                        <button type="button" onclick="setCalcLevel(2)" id="calc-lvl-2" class="px-3 py-1.5 rounded-lg text-xs font-bold text-slate-400 hover:bg-slate-800">⭐⭐ Pièges (−a)ⁿ vs −aⁿ</button>
+                        <button type="button" onclick="setCalcLevel(3)" id="calc-lvl-3" class="px-3 py-1.5 rounded-lg text-xs font-bold text-slate-400 hover:bg-slate-800">⭐⭐⭐ Exposants 0 et 1</button>
+                    </div>
+                    <button type="button" onclick="generateCalc()" class="bg-indigo-600 hover:bg-indigo-500 active:scale-95 text-white text-xs font-bold px-3.5 py-2 rounded-xl flex items-center gap-1.5 shadow">
+                        <span>🎲</span> <span>Nouveau calcul</span>
+                    </button>
+                </div>
+
+                <div class="bg-gradient-to-br from-sky-950/70 to-indigo-950/70 border border-sky-500/30 rounded-2xl p-4 space-y-1.5 shadow-md">
+                    <div class="text-xs font-extrabold text-sky-300 uppercase tracking-wider">⚡ Définition &amp; Piège des parenthèses</div>
+                    <p class="text-xs sm:text-sm text-slate-200"><b>a<sup>n</sup></b> signifie qu'on multiplie <b>a par lui-même n fois</b> (jamais a × n !). Attention : <b>(−3)² = (−3)×(−3) = +9</b>, mais <b>−3² = −(3×3) = −9</b>.</p>
+                </div>
+
+                <div id="calc-stage" class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-4 shadow-md text-center"></div>
+                <div id="calc-feedback" class="hidden rounded-xl p-3.5 text-xs sm:text-sm font-medium leading-relaxed"></div>
+            </section>
+
+            <!-- ================= TAB 2 : PUISSANCES DE 10 ================= -->
+            <section id="view-p10" class="hidden space-y-4 animate-pop">
+                <div class="bg-slate-900 border border-slate-800 rounded-2xl p-3 flex items-center justify-between flex-wrap gap-2">
+                    <div class="flex items-center gap-1.5 flex-wrap">
+                        <button type="button" onclick="setP10Mode('mul')" id="p10-mul" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">× Produit</button>
+                        <button type="button" onclick="setP10Mode('div')" id="p10-div" class="px-3 py-1.5 rounded-lg text-xs font-bold text-slate-400 hover:bg-slate-800">÷ Quotient</button>
+                        <button type="button" onclick="setP10Mode('pow')" id="p10-pow" class="px-3 py-1.5 rounded-lg text-xs font-bold text-slate-400 hover:bg-slate-800">(10ᵃ)ᵇ Puissance</button>
+                        <button type="button" onclick="setP10Mode('mix')" id="p10-mix" class="px-3 py-1.5 rounded-lg text-xs font-bold text-slate-400 hover:bg-slate-800">🔀 Mélange</button>
+                    </div>
+                    <button type="button" onclick="generateP10()" class="bg-indigo-600 hover:bg-indigo-500 active:scale-95 text-white text-xs font-bold px-3.5 py-2 rounded-xl flex items-center gap-1.5 shadow">
+                        <span>🎲</span> <span>Autre</span>
+                    </button>
+                </div>
+
+                <div id="p10-rule-banner" class="bg-gradient-to-br from-emerald-950/60 to-slate-900 border border-emerald-500/40 rounded-2xl p-4 space-y-1 shadow-md"></div>
+                <div id="p10-stage" class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-4 shadow-md text-center"></div>
+                <div id="p10-feedback" class="hidden rounded-xl p-3.5 text-xs sm:text-sm font-medium leading-relaxed"></div>
+            </section>
+
+            <!-- ================= TAB 3 : NOTATION SCIENTIFIQUE ================= -->
+            <section id="view-scientifique" class="hidden space-y-4 animate-pop">
+                <div class="bg-slate-900 border border-slate-800 rounded-2xl p-3 flex items-center justify-between flex-wrap gap-2">
+                    <div class="flex items-center gap-1.5 flex-wrap">
+                        <button type="button" onclick="setSciMode('big')" id="sci-big" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-sky-500/20 text-sky-300 border border-sky-500/40">Grands nombres (10⁺ⁿ)</button>
+                        <button type="button" onclick="setSciMode('small')" id="sci-small" class="px-3 py-1.5 rounded-lg text-xs font-bold text-slate-400 hover:bg-slate-800">Petits nombres (10⁻ⁿ)</button>
+                        <button type="button" onclick="setSciMode('mix')" id="sci-mix" class="px-3 py-1.5 rounded-lg text-xs font-bold text-slate-400 hover:bg-slate-800">🔀 Mélange</button>
+                        <button type="button" onclick="setSciMode('toDec')" id="sci-toDec" class="px-3 py-1.5 rounded-lg text-xs font-bold text-slate-400 hover:bg-slate-800">🔄 Scientifique → Décimale</button>
+                    </div>
+                    <button type="button" onclick="generateSci()" class="bg-indigo-600 hover:bg-indigo-500 active:scale-95 text-white text-xs font-bold px-3.5 py-2 rounded-xl flex items-center gap-1.5 shadow">
+                        <span>🎲</span> <span>Autre nombre</span>
+                    </button>
+                </div>
+
+                <div class="bg-gradient-to-br from-purple-950/80 to-indigo-950/80 border border-purple-500/40 rounded-2xl p-4 space-y-1.5 shadow-md">
+                    <div class="text-xs font-extrabold text-purple-300 uppercase tracking-wider">🔬 Notation scientifique : a × 10ⁿ (avec 1 ≤ a &lt; 10)</div>
+                    <p class="text-xs sm:text-sm text-slate-200">On place la virgule après le <b>1<sup>er</sup> chiffre non nul</b>, puis on compte le nombre de décalages : <b>exposant positif</b> pour un grand nombre (&gt; 10), <b>exposant négatif</b> pour un petit nombre (0,00…).</p>
+                </div>
+
+                <div id="sci-stage" class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-4 shadow-md text-center"></div>
+                <div id="sci-feedback" class="hidden rounded-xl p-3.5 text-xs sm:text-sm font-medium leading-relaxed"></div>
+            </section>
+
+            <!-- ================= TAB 4 : CHASSE À L'ERREUR ================= -->
+            <section id="view-drill" class="hidden space-y-4 animate-pop">
+                <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                        <h2 class="text-sm font-black text-white uppercase tracking-wider">🧭 Drill guidé — Écriture scientifique étape par étape</h2>
+                        <p class="text-xs text-slate-400 mt-0.5">Valide chaque étape : 1) Mantisse entre 1 et 10 → 2) Signe de l'exposant → 3) Nombre de rangs décalés.</p>
+                    </div>
+                    <button type="button" onclick="generatePuiDrill()" class="bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold px-3.5 py-2 rounded-xl shadow">🎲 Nouveau nombre</button>
+                </div>
+                <div id="pui-drill-stage" class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-4 shadow-md"></div>
+                <div id="pui-drill-feedback" class="hidden rounded-xl p-3.5 text-xs sm:text-sm font-medium leading-relaxed"></div>
+            </section>
+
+            <section id="view-erreur" class="hidden space-y-4 animate-pop">
+                <div class="bg-slate-900 border border-slate-800 rounded-2xl p-3.5 flex items-center justify-between">
+                    <div>
+                        <h2 class="text-sm font-bold text-white">🔍 Chasse à l'erreur (Pièges sur les puissances)</h2>
+                        <p class="text-xs text-slate-400">Repère la faute classique et valide le bon diagnostic !</p>
+                    </div>
+                    <button type="button" onclick="nextErrorQ()" class="bg-indigo-600 hover:bg-indigo-500 active:scale-95 text-white text-xs font-bold px-3.5 py-2 rounded-xl">
+                        🎲 Autre copie
+                    </button>
+                </div>
+
+                <div class="bg-gradient-to-br from-rose-950/40 to-slate-900 border border-amber-500/40 rounded-2xl p-4 space-y-2.5 shadow-md">
+                    <div class="flex items-center justify-between">
+                        <span id="err-title" class="text-xs font-extrabold text-amber-300 uppercase tracking-wider"></span>
+                        <span id="err-counter" class="text-xs text-slate-400 font-bold">1/6</span>
+                    </div>
+                    <div class="bg-slate-950 border border-rose-500/30 rounded-xl p-3.5">
+                        <div class="text-[11px] font-bold text-rose-400 uppercase mb-1">❌ Copie fautive :</div>
+                        <div id="err-copy" class="math-font text-base sm:text-lg font-extrabold text-center py-1"></div>
+                    </div>
+                </div>
+
+                <p class="text-xs font-bold text-slate-300 px-1">Quel est le bon diagnostic ?</p>
+                <div id="err-choices" class="space-y-2"></div>
+                <div id="err-correction-box" class="hidden bg-emerald-950/30 border border-emerald-500/40 rounded-2xl p-4 animate-pop"></div>
+                <div id="err-feedback" class="hidden rounded-xl p-3 text-xs sm:text-sm font-medium leading-relaxed"></div>
+            </section>
+
+            <!-- ================= TAB 5 : CHRONO ================= -->
+            <section id="view-chrono" class="hidden space-y-4 animate-pop">
+                <div id="chrono-lobby" class="bg-gradient-to-br from-slate-900 to-slate-800 border border-indigo-500/30 rounded-2xl p-5 space-y-4 text-center shadow-md">
+                    <div class="text-2xl">⏱️</div>
+                    <div>
+                        <h2 class="text-base font-extrabold">Défi Chrono — Puissances</h2>
+                        <p class="text-xs text-slate-400 mt-1">Enchaîne un maximum de calculs de puissances avant la fin du chrono !</p>
+                    </div>
+                    <div class="inline-flex items-center gap-2 bg-slate-950 border border-slate-800 px-3.5 py-1.5 rounded-full text-xs">
+                        <span class="text-slate-400">🏆 Record :</span>
+                        <span id="chrono-best-score" class="font-extrabold text-amber-400 math-font">0 pts</span>
+                    </div>
+                    <div class="space-y-2 text-left bg-slate-950 p-3 rounded-xl border border-slate-800 max-w-md mx-auto">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-bold text-slate-300">Durée :</span>
+                            <div class="flex gap-1.5">
+                                <button type="button" onclick="setChronoDuration(60)" id="cdur-60" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-indigo-600 text-white">60s</button>
+                                <button type="button" onclick="setChronoDuration(90)" id="cdur-90" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-slate-800 text-slate-400">90s</button>
+                                <button type="button" onclick="setChronoDuration(120)" id="cdur-120" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-slate-800 text-slate-400">120s</button>
+                            </div>
+                        </div>
+                    </div>
+                    <button type="button" onclick="startChronoGame()" class="w-full max-w-md mx-auto py-3 rounded-xl bg-gradient-to-r from-amber-500 to-orange-600 active:scale-95 font-extrabold text-sm shadow-lg transition">
+                        🚀 Lancer le chrono !
+                    </button>
+                </div>
+
+                <div id="chrono-arena" class="hidden space-y-3.5">
+                    <div class="bg-slate-900 border border-slate-800 rounded-2xl p-3 space-y-2">
+                        <div class="flex items-center justify-between">
+                            <div class="flex items-center gap-2">
+                                <span class="text-xs font-bold text-slate-400">⏱️ Temps :</span>
+                                <span id="chrono-timer-text" class="math-font text-base font-extrabold">60s</span>
+                                <span id="chrono-bonus-pop" class="hidden text-xs font-extrabold text-emerald-400 animate-bounce">+4s !</span>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <span id="chrono-streak-badge" class="px-2 py-0.5 rounded-full text-xs font-extrabold bg-slate-800 text-slate-400">🔥 Série : 0</span>
+                                <span id="chrono-score-text" class="math-font text-sm font-extrabold text-amber-300 bg-amber-500/10 border border-amber-500/30 px-2.5 py-0.5 rounded-lg">0 pts</span>
+                            </div>
+                        </div>
+                        <div class="w-full h-2 bg-slate-950 rounded-full overflow-hidden">
+                            <div id="chrono-progress-bar" class="h-full bg-gradient-to-r from-emerald-500 to-indigo-500 transition-all duration-300" style="width:100%"></div>
+                        </div>
+                    </div>
+
+                    <div class="bg-slate-900 border border-indigo-500/40 rounded-2xl p-5 space-y-4 shadow-md text-center">
+                        <div class="flex items-center justify-between">
+                            <span id="chrono-q-tag" class="text-xs font-bold text-indigo-300 uppercase">Calcul rapide :</span>
+                            <button type="button" onclick="skipChronoQuestion()" class="text-xs text-slate-400 hover:text-rose-300 px-2.5 py-1 rounded-lg bg-slate-800">Passer ⏭️</button>
+                        </div>
+                        <div id="chrono-expr-box" class="math-font text-2xl font-extrabold py-2"></div>
+                        <div class="flex items-center justify-center gap-3">
+                            <span id="chrono-ans-label" class="math-font text-base font-bold">=</span>
+                            <button type="button" onclick="openKeypadFor('chrono-ans')" id="btn-chrono-ans" class="math-font min-w-[82px] h-10 px-3 rounded-xl bg-amber-500/20 border-2 border-amber-400 text-amber-300 font-extrabold text-lg">?</button>
+                        </div>
+                    </div>
+                    <div id="chrono-feedback" class="hidden rounded-xl p-2.5 text-xs font-bold text-center"></div>
+                </div>
+
+                <div id="chrono-gameover" class="hidden bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-4 animate-pop">
+                    <div class="text-center space-y-1">
+                        <div class="text-2xl">🏁</div>
+                        <h3 class="text-base font-extrabold">Temps écoulé !</h3>
+                        <p id="chrono-final-summary" class="text-xs text-slate-300"></p>
+                    </div>
+                    <div class="grid grid-cols-3 gap-2 text-center">
+                        <div class="bg-slate-950 border border-slate-800 p-2.5 rounded-xl">
+                            <div class="text-[10px] text-slate-400 uppercase">Score</div>
+                            <div id="chrono-end-score" class="math-font text-base font-extrabold text-amber-400">0</div>
+                        </div>
+                        <div class="bg-slate-950 border border-slate-800 p-2.5 rounded-xl">
+                            <div class="text-[10px] text-slate-400 uppercase">Réussis</div>
+                            <div id="chrono-end-correct" class="math-font text-base font-extrabold text-emerald-400">0</div>
+                        </div>
+                        <div class="bg-slate-950 border border-slate-800 p-2.5 rounded-xl">
+                            <div class="text-[10px] text-slate-400 uppercase">Max Série</div>
+                            <div id="chrono-end-streak" class="math-font text-base font-extrabold text-indigo-400">0</div>
+                        </div>
+                    </div>
+                    <div id="chrono-history-list" class="max-h-48 overflow-y-auto space-y-1.5 pr-1"></div>
+                    <div class="flex gap-2">
+                        <button type="button" onclick="resetChronoLobby()" class="flex-1 py-2.5 rounded-xl bg-slate-800 font-bold text-xs">⚙️ Réglages</button>
+                        <button type="button" onclick="startChronoGame()" class="flex-1 py-2.5 rounded-xl bg-indigo-600 text-white font-bold text-xs">🔄 Rejouer</button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ================= TAB 6 : DUEL 2 JOUEURS ================= -->
+            <section id="view-duel" class="hidden space-y-3.5 animate-pop">
+                <div class="bg-gradient-to-r from-sky-950/90 via-slate-900 to-rose-950/90 border border-slate-700 rounded-2xl p-3.5 flex items-center justify-between gap-2 flex-wrap">
+                    <div class="flex items-center gap-2">
+                        <span class="text-lg">⚔️</span>
+                        <div>
+                            <h2 class="text-xs sm:text-sm font-extrabold">Duel Rapide — Puissances &amp; Notation scientifique</h2>
+                            <p class="text-[11px] text-slate-300">Premier à <b>5 points</b> gagne ! (+1 pt si juste, −1 pt si erreur)</p>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-2 flex-wrap">
+                        <select id="duel-mode" onchange="nextDuelRound()" class="bg-slate-950 border border-slate-700 font-bold rounded-xl px-2.5 py-1.5 text-xs">
+                            <option value="mix">🔀 Mélange complet</option>
+                            <option value="sign">⚡ Puissances &amp; Signes</option>
+                            <option value="p10">🔟 Puissances de 10 &amp; Scientifique</option>
+                        </select>
+                        <button type="button" onclick="window.ExerciceurCore && window.ExerciceurCore.openPickerModal('duel')" class="bg-indigo-600 hover:bg-indigo-500 active:scale-95 text-xs font-bold text-white px-3 py-1.5 rounded-xl shadow">
+                            🎲 Tirer 2 duellistes
+                        </button>
+                        <button type="button" onclick="resetDuelGame()" class="bg-slate-800 hover:bg-slate-700 active:scale-95 text-xs font-bold px-3 py-1.5 rounded-xl border border-slate-700">
+                            🔄 À zéro
+                        </button>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-3">
+                    <div class="bg-sky-950/50 border-2 border-sky-500/50 rounded-2xl p-3 flex items-center justify-between">
+                        <div>
+                            <span id="duel-p1-name" class="text-xs font-extrabold uppercase tracking-wider text-sky-300 block">🔵 Joueur 1</span>
+                            <span id="duel-p1-status" class="text-xs text-slate-300">Prêt</span>
+                        </div>
+                        <span id="duel-p1-score" class="math-font text-2xl font-extrabold text-sky-300">0</span>
+                    </div>
+                    <div class="bg-rose-950/50 border-2 border-rose-500/50 rounded-2xl p-3 flex items-center justify-between">
+                        <div>
+                            <span id="duel-p2-name" class="text-xs font-extrabold uppercase tracking-wider text-rose-300 block">🔴 Joueur 2</span>
+                            <span id="duel-p2-status" class="text-xs text-slate-300">Prêt</span>
+                        </div>
+                        <span id="duel-p2-score" class="math-font text-2xl font-extrabold text-rose-300">0</span>
+                    </div>
+                </div>
+
+                <div class="bg-slate-900 border-2 border-indigo-500/50 rounded-2xl p-4 text-center space-y-1 shadow-xl">
+                    <div class="flex items-center justify-between text-xs font-bold text-indigo-300 uppercase tracking-wider px-1">
+                        <span id="duel-round-badge">Manche 1</span>
+                        <span id="duel-task-label">Trouve la bonne réponse !</span>
+                    </div>
+                    <div id="duel-question-box" class="math-font text-xl sm:text-2xl font-extrabold py-3 flex items-center justify-center gap-2"></div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-3">
+                    <div class="bg-sky-950/25 border border-sky-500/40 rounded-2xl p-3 space-y-2">
+                        <div id="duel-p1-camp" class="text-xs font-extrabold text-center text-sky-300 border-b border-sky-500/20 pb-1">🔵 Camp Bleu</div>
+                        <div id="duel-p1-choices" class="grid grid-cols-2 gap-2"></div>
+                    </div>
+                    <div class="bg-rose-950/25 border border-rose-500/40 rounded-2xl p-3 space-y-2">
+                        <div id="duel-p2-camp" class="text-xs font-extrabold text-center text-rose-300 border-b border-rose-500/20 pb-1">🔴 Camp Rouge</div>
+                        <div id="duel-p2-choices" class="grid grid-cols-2 gap-2"></div>
+                    </div>
+                </div>
+
+                <div id="duel-feedback" class="hidden rounded-xl p-3 text-xs font-bold text-center leading-relaxed"></div>
+            </section>
+        </main>
+
+        <!-- Pavé numérique flottant (avec virgule pour notation scientifique) -->
+        <div id="keypad-drawer" class="hidden fixed inset-x-0 bottom-0 sm:bottom-4 sm:max-w-md sm:mx-auto bg-slate-900/95 backdrop-blur-lg border-t sm:border border-slate-700 sm:rounded-2xl p-3 z-30 shadow-2xl animate-pop">
+            <div class="flex items-center justify-between mb-2 px-1">
+                <span id="keypad-label" class="text-xs font-bold text-indigo-300">Entre ta valeur :</span>
+                <div class="flex items-center gap-2">
+                    <span id="keypad-preview" class="math-font text-base font-extrabold bg-slate-950 border border-indigo-500/50 text-amber-300 px-3 py-0.5 rounded-lg min-w-[64px] text-center">_</span>
+                    <button type="button" onclick="closeKeypad()" class="text-slate-400 hover:text-white text-xs px-2 py-1 rounded-lg bg-slate-800">Fermer ✕</button>
+                </div>
+            </div>
+            <div class="grid grid-cols-4 gap-1.5 math-font">
+                <button type="button" onclick="keypadPress('7')" class="h-11 rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-95 text-white font-bold text-base">7</button>
+                <button type="button" onclick="keypadPress('8')" class="h-11 rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-95 text-white font-bold text-base">8</button>
+                <button type="button" onclick="keypadPress('9')" class="h-11 rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-95 text-white font-bold text-base">9</button>
+                <button type="button" onclick="keypadPress('sign')" class="h-11 rounded-xl bg-amber-500/20 border border-amber-500/40 active:scale-95 font-extrabold text-base">± Signe</button>
+
+                <button type="button" onclick="keypadPress('4')" class="h-11 rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-95 text-white font-bold text-base">4</button>
+                <button type="button" onclick="keypadPress('5')" class="h-11 rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-95 text-white font-bold text-base">5</button>
+                <button type="button" onclick="keypadPress('6')" class="h-11 rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-95 text-white font-bold text-base">6</button>
+                <button type="button" onclick="keypadPress('del')" class="h-11 rounded-xl bg-rose-500/20 border border-rose-500/30 active:scale-95 font-bold text-sm">⌫ Effacer</button>
+
+                <button type="button" onclick="keypadPress('1')" class="h-11 rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-95 text-white font-bold text-base">1</button>
+                <button type="button" onclick="keypadPress('2')" class="h-11 rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-95 text-white font-bold text-base">2</button>
+                <button type="button" onclick="keypadPress('3')" class="h-11 rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-95 text-white font-bold text-base">3</button>
+                <button type="button" onclick="keypadSubmit()" class="row-span-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 active:scale-95 text-white font-extrabold text-sm flex flex-col items-center justify-center shadow-lg">
+                    <span>✓</span><span>Valider</span>
+                </button>
+
+                <button type="button" onclick="keypadPress('-')" class="h-11 rounded-xl bg-indigo-500/20 border border-indigo-500/40 active:scale-95 font-extrabold text-lg">−</button>
+                <button type="button" onclick="keypadPress('0')" class="h-11 rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-95 text-white font-bold text-base">0</button>
+                <button type="button" onclick="keypadPress('.')" class="h-11 rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-95 text-white font-bold text-base">,</button>
+            </div>
+        </div>
+
+        <!-- Modale Mémo -->
+        <div id="memo-modal" class="hidden fixed inset-0 bg-slate-950/85 backdrop-blur-sm z-40 flex items-center justify-center p-4 animate-pop">
+            <div class="bg-slate-900 border border-slate-700 rounded-2xl p-5 w-full max-w-2xl space-y-3.5 shadow-2xl max-h-[90vh] overflow-y-auto">
+                <div class="flex items-center justify-between border-b border-slate-800 pb-2.5">
+                    <h3 class="font-bold text-base text-indigo-300">📌 MÉMO — Puissances &amp; Notation scientifique (4e)</h3>
+                    <button type="button" onclick="toggleMemo()" class="bg-slate-800 px-2.5 py-1 rounded-lg text-xs font-bold">✕ Fermer</button>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs leading-relaxed">
+                    <div class="bg-slate-950 border border-slate-800 rounded-xl p-3 space-y-1">
+                        <p class="font-bold text-sky-300">1. Définition &amp; Signes</p>
+                        <p class="math-font font-bold">2³ = 2 × 2 × 2 = 8 (≠ 6 !)</p>
+                        <p class="math-font font-bold">(−3)² = +9 &nbsp; mais &nbsp; −3² = −9</p>
+                        <p class="math-font font-bold">a⁰ = 1 &nbsp; et &nbsp; a¹ = a</p>
+                    </div>
+                    <div class="bg-slate-950 border border-slate-800 rounded-xl p-3 space-y-1">
+                        <p class="font-bold text-emerald-300">2. Règles sur les puissances de 10</p>
+                        <p class="math-font font-bold">10ᵃ × 10ᵇ = 10ᵃ⁺ᵇ</p>
+                        <p class="math-font font-bold">10ᵃ ÷ 10ᵇ = 10ᵃ⁻ᵇ</p>
+                        <p class="math-font font-bold">(10ᵃ)ᵇ = 10ᵃˣᵇ</p>
+                    </div>
+                    <div class="bg-slate-950 border border-slate-800 rounded-xl p-3 space-y-1 sm:col-span-2">
+                        <p class="font-bold text-purple-300">3. Notation scientifique : a × 10ⁿ (avec 1 ≤ a &lt; 10)</p>
+                        <p class="math-font font-bold">45 000 = 4,5 × 10⁴ &nbsp;•&nbsp; 0,0032 = 3,2 × 10⁻³</p>
+                        <p class="text-rose-300">⚠️ <b>45 × 10³</b> n'est PAS une notation scientifique car 45 ≥ 10 !</p>
+                    </div>
+                </div>
+                <button type="button" onclick="toggleMemo()" class="w-full py-2.5 bg-indigo-600 text-white font-bold text-xs rounded-xl">J'ai compris, retour à l'exercice</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modale Générateur de Fiche Papier -->
+    <div id="worksheet-modal" class="hidden fixed inset-0 bg-slate-950/90 backdrop-blur-md z-50 overflow-y-auto p-3 sm:p-6">
+        <div class="max-w-4xl mx-auto space-y-4">
+            <div id="worksheet-modal-toolbar" class="bg-slate-900 border border-slate-700 rounded-2xl p-3.5 flex flex-wrap items-center justify-between gap-3 sticky top-2 z-10 shadow-2xl">
+                <div class="flex items-center gap-2">
+                    <span class="text-xl">🖨️</span>
+                    <div>
+                        <h2 class="text-sm font-bold">Fiche d'exercices — Puissances &amp; Notation scientifique (4e)</h2>
+                        <p class="text-[11px] text-slate-400">Prête à imprimer, modifier ou copier dans Docs/Word</p>
+                    </div>
+                </div>
+                <div class="flex flex-wrap items-center gap-2">
+                    <button type="button" onclick="generatePaperWorksheet()" class="bg-indigo-600 text-white text-xs font-bold px-3 py-2 rounded-xl shadow">🎲 Nouveaux nombres</button>
+                    <label class="flex items-center gap-1.5 bg-slate-800 border border-slate-700 px-3 py-2 rounded-xl text-xs font-semibold cursor-pointer">
+                        <input type="checkbox" id="toggle-corrige-check" onchange="renderPaperWorksheet()">
+                        <span>Inclure le corrigé</span>
+                    </label>
+                    <button type="button" onclick="toggleWorksheetEditMode()" id="btn-edit-doc" class="bg-amber-500/20 border border-amber-500/40 text-amber-300 text-xs font-bold px-3 py-2 rounded-xl">
+                        <span id="edit-doc-icon">✏️</span> <span id="edit-doc-label">Modifier le texte</span>
+                    </button>
+                    <button type="button" onclick="copyWorksheetForDocs()" id="btn-copy-doc" class="bg-indigo-600/20 border border-indigo-500/40 text-indigo-300 text-xs font-bold px-3 py-2 rounded-xl">
+                        📋 <span id="copy-doc-label">Copier Docs/Word</span>
+                    </button>
+                    <button type="button" onclick="window.print()" class="bg-emerald-600 text-white text-xs font-bold px-3.5 py-2 rounded-xl shadow">🖨️ Imprimer / PDF</button>
+                    <button type="button" onclick="closeWorksheetModal()" class="bg-slate-800 text-xs font-bold px-3 py-2 rounded-xl">✕ Fermer</button>
+                </div>
+            </div>
+            <div id="worksheet-paper" class="bg-white text-slate-900 rounded-2xl shadow-2xl p-6 sm:p-10 max-w-[210mm] mx-auto text-sm leading-relaxed"></div>
+        </div>
+    </div>
+
+    <script>
+        let xp = 0, activeKeypadTarget = null, currentKeypadBuffer = '', projectorEnabled = false;
+        const rInt = (a, b) => Math.floor(Math.random() * (b - a + 1)) + a;
+        const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
+        const fmtFr = (n) => String(Math.round(n * 10000) / 10000).replace('.', ',');
+        const sup = (n) => `<sup class="pow-sup">${n}</sup>`;
+
+        function addXP(pts) {
+            xp += pts;
+            const el = document.getElementById('xp-counter');
+            el.textContent = xp;
+            el.parentElement.classList.add('scale-110');
+            setTimeout(() => el.parentElement.classList.remove('scale-110'), 200);
+            if (window.ExerciceurCore) window.ExerciceurCore.saveStats('ex_puissances', { xp });
+        }
+        function toggleProjectorMode() {
+            projectorEnabled = !projectorEnabled;
+            document.body.classList.toggle('projector-mode', projectorEnabled);
+            document.getElementById('projector-btn-label').textContent = projectorEnabled ? 'Projection : ON' : 'Projection';
+        }
+        function toggleMemo() { document.getElementById('memo-modal').classList.toggle('hidden'); }
+        function showFeedback(id, html, type) {
+            const box = document.getElementById(id);
+            box.classList.remove('hidden', 'bg-emerald-950/70', 'border-emerald-500/50', 'text-emerald-200', 'bg-rose-950/70', 'border-rose-500/50', 'text-rose-200');
+            if (type === 'success') box.classList.add('bg-emerald-950/70', 'border', 'border-emerald-500/50', 'text-emerald-200');
+            else {
+                box.classList.add('bg-rose-950/70', 'border', 'border-rose-500/50', 'text-rose-200', 'animate-shake');
+                setTimeout(() => box.classList.remove('animate-shake'), 350);
+            }
+            box.innerHTML = html;
+        }
+        function hideFeedback(id) { document.getElementById(id).classList.add('hidden'); }
+        function buildErrorHtml(explanation, course, method) {
+            return `
+                <div class="ph-err-explain">${explanation}</div>
+                <div class="ph-err-reminder">
+                    <div class="ph-err-reminder-title">📌 Rappel de cours &amp; Méthode</div>
+                    <div><b>Cours :</b> ${course}</div>
+                    <div><b>Méthode :</b> ${method}</div>
+                </div>`;
+        }
+
+        function switchTab(tabId) {
+            closeKeypad();
+            if (tabId !== 'chrono' && chronoTimerInterval) stopChronoTimer();
+            const tabs = ['calcul', 'p10', 'scientifique', 'drill', 'erreur', 'chrono', 'duel'];
+            tabs.forEach(t => {
+                document.getElementById(`view-${t}`).classList.add('hidden');
+                document.getElementById(`tab-${t}`).className = 'tab-btn flex-1 min-w-[78px] py-2 px-2 rounded-xl text-xs font-bold transition flex flex-col items-center gap-0.5 bg-slate-800/70 text-slate-400 hover:text-slate-200';
+            });
+            document.getElementById(`view-${tabId}`).classList.remove('hidden');
+            document.getElementById(`tab-${tabId}`).className = 'tab-btn flex-1 min-w-[78px] py-2 px-2 rounded-xl text-xs font-bold transition flex flex-col items-center gap-0.5 bg-indigo-600 text-white shadow-md';
+        }
+
+        /* ==================== TAB 1 : CALCUL & SIGNES ==================== */
+        let calcLevel = 1, calcState = null;
+        function setCalcLevel(lvl) {
+            calcLevel = lvl;
+            [1, 2, 3].forEach(i => document.getElementById(`calc-lvl-${i}`).className = i === lvl
+                ? 'px-3 py-1.5 rounded-lg text-xs font-bold bg-sky-500/20 text-sky-300 border border-sky-500/40'
+                : 'px-3 py-1.5 rounded-lg text-xs font-bold text-slate-400 hover:bg-slate-800');
+            generateCalc();
+        }
+        function generateCalc() {
+            closeKeypad(); hideFeedback('calc-feedback');
+            if (calcLevel === 1) {
+                const pairs = [[2,3],[2,4],[2,5],[3,2],[3,3],[4,2],[4,3],[5,2],[5,3],[6,2],[7,2],[8,2],[9,2],[10,3]];
+                const [base, exp] = pick(pairs);
+                calcState = { html: `${base}${sup(exp)}`, base, exp, ans: Math.pow(base, exp), mulTrap: base * exp, parTrap: null, solved: false };
+            } else if (calcLevel === 2) {
+                const base = pick([2, 3, 4, 5, 6]);
+                const exp = pick([2, 3]);
+                const hasPar = Math.random() < 0.5;
+                const ans = hasPar ? Math.pow(-base, exp) : -Math.pow(base, exp);
+                const html = hasPar ? `(−${base})${sup(exp)}` : `−${base}${sup(exp)}`;
+                calcState = { html, base, exp, hasPar, ans, mulTrap: -base * exp, parTrap: -ans, solved: false };
+            } else {
+                const base = pick([2, 5, 7, 10, 12, -4, -9]);
+                const exp = pick([0, 1]);
+                const ans = exp === 0 ? 1 : base;
+                const html = base < 0 ? `(−${Math.abs(base)})${sup(exp)}` : `${base}${sup(exp)}`;
+                calcState = { html, base, exp, ans, mulTrap: base * exp, parTrap: null, solved: false };
+            }
+            renderCalc();
+        }
+        function renderCalc() {
+            const st = calcState;
+            document.getElementById('calc-stage').innerHTML = `
+                <div class="text-xs font-bold uppercase text-slate-400">Calcule la valeur exacte :</div>
+                <div class="flex items-center justify-center gap-4 bg-slate-950 border border-slate-800 rounded-xl p-5 math-font text-2xl font-extrabold">
+                    <span>${st.html}</span>
+                    <span>=</span>
+                    <button type="button" ${st.solved ? 'disabled' : ''} onclick="openKeypadFor('calc-ans')" class="min-w-[82px] h-11 px-3 rounded-xl font-extrabold text-xl ${st.solved ? 'bg-emerald-600/20 border border-emerald-500 text-emerald-300' : 'bg-indigo-600/20 border-2 border-indigo-500 text-amber-300'}">${st.solved ? st.ans : '?'}</button>
+                </div>`;
+        }
+
+        /* ==================== TAB 2 : PUISSANCES DE 10 ==================== */
+        let p10Mode = 'mul', p10State = null;
+        function setP10Mode(m) {
+            p10Mode = m;
+            ['mul', 'div', 'pow', 'mix'].forEach(k => document.getElementById(`p10-${k}`).className = k === m
+                ? 'px-3 py-1.5 rounded-lg text-xs font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40'
+                : 'px-3 py-1.5 rounded-lg text-xs font-bold text-slate-400 hover:bg-slate-800');
+            generateP10();
+        }
+        function generateP10() {
+            closeKeypad(); hideFeedback('p10-feedback');
+            const kind = p10Mode === 'mix' ? pick(['mul', 'div', 'pow']) : p10Mode;
+            const ruleEl = document.getElementById('p10-rule-banner');
+            if (kind === 'mul') {
+                const a = rInt(-4, 7), b = rInt(-4, 7);
+                p10State = { kind, a, b, ans: a + b, html: `10${sup(a)} × 10${sup(b)}`, solved: false };
+                ruleEl.innerHTML = `<div class="text-xs font-extrabold text-emerald-300 uppercase">🔟 Produit : 10ᵃ × 10ᵇ = 10ᵃ⁺ᵇ</div><p class="text-xs text-slate-200">On <b>additionne</b> les exposants !</p>`;
+            } else if (kind === 'div') {
+                const a = rInt(-3, 8), b = rInt(-4, 6);
+                p10State = { kind, a, b, ans: a - b, html: (window.ExerciceurCore && window.ExerciceurCore.math) ? window.ExerciceurCore.math.frac(`10<sup>${a}</sup>`, `10<sup>${b}</sup>`) : `<math class="math-native math-frac" display="inline"><mfrac><msup><mn>10</mn><mn>${a}</mn></msup><msup><mn>10</mn><mn>${b}</mn></msup></mfrac></math>`, solved: false };
+                ruleEl.innerHTML = `<div class="text-xs font-extrabold text-emerald-300 uppercase">🔟 Quotient : 10ᵃ ÷ 10ᵇ = 10ᵃ⁻ᵇ</div><p class="text-xs text-slate-200">On <b>soustrait</b> l'exposant du bas à celui du haut (attention à « moins par moins » si b est négatif) !</p>`;
+            } else {
+                const a = rInt(-4, 5), b = rInt(2, 4);
+                p10State = { kind, a, b, ans: a * b, html: `(10${sup(a)})${sup(b)}`, solved: false };
+                ruleEl.innerHTML = `<div class="text-xs font-extrabold text-emerald-300 uppercase">🔟 Puissance de puissance : (10ᵃ)ᵇ = 10ᵃˣᵇ</div><p class="text-xs text-slate-200">On <b>multiplie</b> les exposants !</p>`;
+            }
+            renderP10();
+        }
+        function renderP10() {
+            const st = p10State;
+            document.getElementById('p10-stage').innerHTML = `
+                <div class="text-xs font-bold uppercase text-slate-400">Écris sous la forme d'une seule puissance de 10 :</div>
+                <div class="flex items-center justify-center gap-3 bg-slate-950 border border-slate-800 rounded-xl p-5 math-font text-2xl font-extrabold">
+                    <span>${st.html}</span>
+                    <span>=</span>
+                    <span>10</span>
+                    <button type="button" ${st.solved ? 'disabled' : ''} onclick="openKeypadFor('p10-exp')" style="margin-top:-18px;" class="min-w-[52px] h-9 px-2 rounded-lg font-extrabold text-base ${st.solved ? 'bg-emerald-600/20 border border-emerald-500 text-emerald-300' : 'bg-indigo-600/20 border-2 border-indigo-500 text-amber-300'}">${st.solved ? st.ans : '?'}</button>
+                </div>`;
+        }
+
+        /* ==================== TAB 3 : NOTATION SCIENTIFIQUE ==================== */
+        let sciMode = 'big', sciState = null;
+        function setSciMode(m) {
+            sciMode = m;
+            ['big', 'small', 'mix', 'toDec'].forEach(k => document.getElementById(`sci-${k}`).className = k === m
+                ? 'px-3 py-1.5 rounded-lg text-xs font-bold bg-sky-500/20 text-sky-300 border border-sky-500/40'
+                : 'px-3 py-1.5 rounded-lg text-xs font-bold text-slate-400 hover:bg-slate-800');
+            generateSci(); generatePuiDrill();
+        }
+        function generateSci() {
+            closeKeypad(); hideFeedback('sci-feedback');
+            const isToDec = sciMode === 'toDec';
+            const isBig = sciMode === 'big' ? true : (sciMode === 'small' ? false : Math.random() < 0.5);
+            const digits = pick([12, 25, 34, 48, 52, 65, 73, 81, 94, 15, 28, 36]);
+            const mantissa = digits / 10; // 1.2 .. 9.4
+            let exp, decStr, decVal;
+            if (isBig) {
+                exp = isToDec ? rInt(2, 5) : rInt(2, 6);
+                const full = Math.round(mantissa * Math.pow(10, exp));
+                decVal = full;
+                decStr = String(full).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+            } else {
+                exp = isToDec ? -rInt(1, 4) : -rInt(2, 5);
+                const zeros = '0'.repeat(Math.abs(exp) - 1);
+                decStr = `0,${zeros}${digits}`;
+                decVal = Number((mantissa * Math.pow(10, exp)).toPrecision(4));
+            }
+            sciState = { isToDec, decStr, decVal, mantissa, exp, uMant: null, uExp: null, uDec: null };
+            renderSci();
+        }
+        function renderSci() {
+            const st = sciState;
+            const bCls = (done) => done ? 'bg-emerald-600/20 border border-emerald-500 text-emerald-300' : 'bg-indigo-600/20 border-2 border-indigo-500 text-amber-300';
+            if (st.isToDec) {
+                document.getElementById('sci-stage').innerHTML = `
+                    <div class="text-xs font-bold uppercase text-slate-400">Écris ce nombre en écriture décimale :</div>
+                    <div class="math-font text-2xl sm:text-3xl font-extrabold bg-slate-950 border border-slate-800 rounded-xl p-4">${fmtFr(st.mantissa)} × 10${sup(st.exp)}</div>
+                    <div class="flex items-center justify-center flex-wrap gap-2 bg-slate-950 border border-slate-800 rounded-xl p-5 math-font text-xl font-extrabold">
+                        <span>=</span>
+                        <button type="button" onclick="openKeypadFor('sci-dec')" class="min-w-[130px] h-11 px-4 rounded-lg font-extrabold ${bCls(st.uDec !== null)}">${st.uDec !== null ? st.decStr : '?'}</button>
+                    </div>`;
+                return;
+            }
+            document.getElementById('sci-stage').innerHTML = `
+                <div class="text-xs font-bold uppercase text-slate-400">Écris ce nombre en notation scientifique :</div>
+                <div class="math-font text-2xl sm:text-3xl font-extrabold bg-slate-950 border border-slate-800 rounded-xl p-4">${st.decStr}</div>
+                <div class="flex items-center justify-center flex-wrap gap-2 bg-slate-950 border border-slate-800 rounded-xl p-5 math-font text-xl font-extrabold">
+                    <span>=</span>
+                    <button type="button" onclick="openKeypadFor('sci-m')" class="min-w-[68px] h-10 px-2.5 rounded-lg font-extrabold ${bCls(st.uMant !== null)}">${st.uMant !== null ? fmtFr(st.uMant) : '?'}</button>
+                    <span>× 10</span>
+                    <button type="button" onclick="openKeypadFor('sci-e')" style="margin-top:-18px;" class="min-w-[48px] h-9 px-2 rounded-lg font-extrabold text-base ${bCls(st.uExp !== null)}">${st.uExp !== null ? st.uExp : '?'}</button>
+                </div>`;
+        }
+
+        /* ==================== TAB 4 : CHASSE À L'ERREUR ==================== */
+        let errIdx = 0;
+        const ERR_BANK = [
+            { title: "Erreur n°1 — Multiplier la base par l'exposant", copy: "2³ = 2 × 3 = 6", corr: "✅ <b>Correction :</b> 2³ = 2 × 2 × 2 = <b>8</b>.", options: [
+                { t: "2³ signifie 2 × 2 × 2 = 8 (et non 2 × 3).", ok: true, r: "Exact ! L'exposant indique combien de fois on multiplie la base par elle-même." },
+                { t: "Il fallait faire 3 × 3 = 9.", ok: false, r: "Non, c'est 2 qui est répété 3 fois." },
+                { t: "Le calcul est juste.", ok: false, r: "2 × 2 = 4, et 4 × 2 = 8 ≠ 6 !" }
+            ]},
+            { title: "Erreur n°2 — Oublier le rôle des parenthèses sur −5²", copy: "−5² = 25", corr: "✅ <b>Correction :</b> Sans parenthèses, le carré ne porte que sur le 5 : −5² = −(5×5) = <b>−25</b>.", options: [
+                { t: "Sans parenthèses, le signe − n'est pas mis au carré : −5² = −(5×5) = −25.", ok: true, r: "Bravo ! C'est (−5)² qui vaut +25." },
+                { t: "Il fallait faire −5 × 2 = −10.", ok: false, r: "Non, 5² vaut 5 × 5 = 25." },
+                { t: "Un carré est toujours positif donc −5² = 25.", ok: false, r: "Piège ! Ici on prend l'opposé du carré de 5." }
+            ]},
+            { title: "Erreur n°3 — Multiplier les exposants dans un produit", copy: "10³ × 10² = 10⁶", corr: "✅ <b>Correction :</b> Dans un produit, on additionne les exposants : 10³⁺² = <b>10⁵</b>.", options: [
+                { t: "On a multiplié 3 × 2 au lieu d'additionner 3 + 2 = 5.", ok: true, r: "Parfait ! 1 000 × 100 = 100 000 = 10⁵." },
+                { t: "Il fallait faire 10 × 10 = 100⁵.", ok: false, r: "Non, on garde la base 10." },
+                { t: "Le résultat est 10¹.", ok: false, r: "On additionne pour un produit, on soustrait pour un quotient." }
+            ]},
+            { title: "Erreur n°4 — Oublier le double signe moins dans un quotient", copy: "10⁵ ÷ 10⁻² = 10³", corr: "✅ <b>Correction :</b> 5 − (−2) = 5 + 2 = 7, donc <b>10⁷</b>.", options: [
+                { t: "Soustraire −2 revient à ajouter +2 : 5 − (−2) = 7, donc 10⁷.", ok: true, r: "Bien vu ! C'est un grand classique du Brevet." },
+                { t: "Il fallait diviser 5 par −2.", ok: false, r: "Non, on soustrait les exposants." },
+                { t: "Le résultat est 10⁻¹⁰.", ok: false, r: "On ne multiplie pas les exposants ici." }
+            ]},
+            { title: "Erreur n°5 — Fausse notation scientifique", copy: "42 000 = 42 × 10³  (en notation scientifique)", corr: "✅ <b>Correction :</b> 42 est ≥ 10 ! La vraie notation scientifique est <b>4,2 × 10⁴</b>.", options: [
+                { t: "42 × 10³ vaut bien 42 000, mais ce n'est pas une notation scientifique car 42 ≥ 10.", ok: true, r: "Exact ! Le nombre devant × 10ⁿ doit être entre 1 et 10 exclu : 4,2 × 10⁴." },
+                { t: "42 × 10³ ne vaut pas 42 000.", ok: false, r: "42 × 1 000 vaut bien 42 000, mais la forme n'est pas scientifique." },
+                { t: "Il fallait écrire 0,42 × 10⁵.", ok: false, r: "0,42 est plus petit que 1 !" }
+            ]},
+            { title: "Erreur n°6 — Confondre a⁰ et 0", copy: "10⁰ = 0", corr: "✅ <b>Correction :</b> Tout nombre non nul à la puissance 0 vaut <b>1</b> (10⁰ = 1).", options: [
+                { t: "Par convention, tout nombre non nul à la puissance 0 est égal à 1 (10⁰ = 1).", ok: true, r: "Parfait ! 10² = 100, 10¹ = 10, 10⁰ = 1." },
+                { t: "10⁰ vaut 10.", ok: false, r: "C'est 10¹ qui vaut 10." },
+                { t: "10⁰ n'existe pas.", ok: false, r: "Si, 10⁰ = 1 !" }
+            ]}
+        ];
+
+        function renderErrorQ() {
+            const q = ERR_BANK[errIdx % ERR_BANK.length];
+            document.getElementById('err-title').textContent = `⚠️ ${q.title}`;
+            document.getElementById('err-counter').textContent = `${(errIdx % ERR_BANK.length) + 1}/${ERR_BANK.length}`;
+            document.getElementById('err-copy').textContent = q.copy;
+            const cDiv = document.getElementById('err-choices');
+            cDiv.innerHTML = '';
+            const shuffledOpts = [...q.options].sort(() => Math.random() - 0.5);
+            shuffledOpts.forEach(opt => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'w-full text-left p-3.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 transition text-xs sm:text-sm flex items-center justify-between gap-2';
+                btn.innerHTML = `<span>${opt.t}</span><span class="text-indigo-400 font-bold shrink-0">→</span>`;
+                btn.onclick = () => {
+                    if (opt.ok) {
+                        addXP(10);
+                        showFeedback('err-feedback', `✅ ${opt.r}`, 'success');
+                        const cb = document.getElementById('err-correction-box');
+                        cb.innerHTML = `<div class="text-xs sm:text-sm">${q.corr}</div>`;
+                        cb.classList.remove('hidden');
+                    } else {
+                        showFeedback('err-feedback', buildErrorHtml(
+                            `❌ ${opt.r}`,
+                            `Rappel : aⁿ = a × a × … × a (n fois), (−a)² = +a² mais −a² = −(a²), et 10ᵃ × 10ᵇ = 10ᵃ⁺ᵇ.`,
+                            `Observe bien les parenthèses et l'opération entre les puissances avant de conclure.`
+                        ), 'error');
+                    }
+                };
+                cDiv.appendChild(btn);
+            });
+            document.getElementById('err-correction-box').classList.add('hidden');
+            hideFeedback('err-feedback');
+        }
+        function nextErrorQ() { errIdx++; renderErrorQ(); }
+
+        /* ==================== TAB 5 : CHRONO ==================== */
+        let chronoDuration = 60, chronoTimeLeft = 60, chronoTimerInterval = null;
+        let chronoScore = 0, chronoStreak = 0, chronoMaxStreak = 0, chronoCorrect = 0, chronoBestScore = 0;
+        let currentChronoQ = null, chronoHistory = [];
+
+        function setChronoDuration(s) {
+            chronoDuration = s;
+            [60, 90, 120].forEach(d => document.getElementById(`cdur-${d}`).className = d === s ? 'px-2.5 py-1 rounded-lg text-xs font-bold bg-indigo-600 text-white' : 'px-2.5 py-1 rounded-lg text-xs font-bold bg-slate-800 text-slate-400');
+        }
+        function stopChronoTimer() { if (chronoTimerInterval) { clearInterval(chronoTimerInterval); chronoTimerInterval = null; } }
+        function resetChronoLobby() {
+            stopChronoTimer(); closeKeypad();
+            document.getElementById('chrono-lobby').classList.remove('hidden');
+            document.getElementById('chrono-arena').classList.add('hidden');
+            document.getElementById('chrono-gameover').classList.add('hidden');
+        }
+        function startChronoGame() {
+            stopChronoTimer(); closeKeypad();
+            chronoTimeLeft = chronoDuration; chronoScore = 0; chronoStreak = 0; chronoMaxStreak = 0; chronoCorrect = 0; chronoHistory = [];
+            document.getElementById('chrono-lobby').classList.add('hidden');
+            document.getElementById('chrono-gameover').classList.add('hidden');
+            document.getElementById('chrono-arena').classList.remove('hidden');
+            hideFeedback('chrono-feedback');
+            updateChronoHUD(); nextChronoQuestion();
+            chronoTimerInterval = setInterval(() => {
+                chronoTimeLeft--; updateChronoHUD();
+                if (chronoTimeLeft <= 0) endChronoGame();
+            }, 1000);
+        }
+        function updateChronoHUD() {
+            document.getElementById('chrono-timer-text').textContent = `${Math.max(0, chronoTimeLeft)}s`;
+            document.getElementById('chrono-score-text').textContent = `${chronoScore} pts`;
+            document.getElementById('chrono-streak-badge').textContent = `🔥 Série : ${chronoStreak}`;
+            document.getElementById('chrono-progress-bar').style.width = `${Math.max(0, Math.min(100, (chronoTimeLeft / chronoDuration) * 100))}%`;
+        }
+        function nextChronoQuestion() {
+            if (Math.random() < 0.5) {
+                const items = [
+                    { h: `2${sup(3)}`, a: 8, t: '2³ = 8' }, { h: `2${sup(4)}`, a: 16, t: '2⁴ = 16' },
+                    { h: `3${sup(3)}`, a: 27, t: '3³ = 27' }, { h: `(−3)${sup(2)}`, a: 9, t: '(−3)² = 9' },
+                    { h: `−3${sup(2)}`, a: -9, t: '−3² = −9' }, { h: `(−2)${sup(3)}`, a: -8, t: '(−2)³ = −8' },
+                    { h: `−4${sup(2)}`, a: -16, t: '−4² = −16' }, { h: `5${sup(2)}`, a: 25, t: '5² = 25' },
+                    { h: `7${sup(0)}`, a: 1, t: '7⁰ = 1' }, { h: `(−5)${sup(2)}`, a: 25, t: '(−5)² = 25' }
+                ];
+                const it = pick(items);
+                currentChronoQ = { expected: it.a, trace: it.t };
+                document.getElementById('chrono-q-tag').textContent = 'Calcule :';
+                document.getElementById('chrono-expr-box').innerHTML = it.h;
+                document.getElementById('chrono-ans-label').textContent = '=';
+            } else {
+                const a = rInt(-3, 7), b = rInt(-3, 6);
+                const isMul = Math.random() < 0.6;
+                const ans = isMul ? a + b : a - b;
+                const h = isMul ? `10${sup(a)} × 10${sup(b)}` : `10${sup(a)} ÷ 10${sup(b)}`;
+                currentChronoQ = { expected: ans, trace: `${isMul ? `10^${a} × 10^${b}` : `10^${a} ÷ 10^${b}`} = 10^${ans}` };
+                document.getElementById('chrono-q-tag').textContent = 'Trouve l’exposant de 10 :';
+                document.getElementById('chrono-expr-box').innerHTML = h;
+                document.getElementById('chrono-ans-label').textContent = '= 10 ^';
+            }
+            document.getElementById('btn-chrono-ans').textContent = '?';
+            openKeypadFor('chrono-ans');
+        }
+        function skipChronoQuestion() {
+            if (!currentChronoQ) return;
+            chronoStreak = 0; chronoHistory.unshift({ ok: false, trace: currentChronoQ.trace });
+            updateChronoHUD(); nextChronoQuestion();
+        }
+        function endChronoGame() {
+            stopChronoTimer(); closeKeypad();
+            document.getElementById('chrono-arena').classList.add('hidden');
+            document.getElementById('chrono-gameover').classList.remove('hidden');
+            if (chronoScore > chronoBestScore) {
+                chronoBestScore = chronoScore;
+                document.getElementById('chrono-best-score').textContent = `${chronoBestScore} pts`;
+                if (window.ExerciceurCore) window.ExerciceurCore.saveStats('ex_puissances', { bestScore: chronoBestScore });
+            }
+            document.getElementById('chrono-end-score').textContent = chronoScore;
+            document.getElementById('chrono-end-correct').textContent = chronoCorrect;
+            document.getElementById('chrono-end-streak').textContent = chronoMaxStreak;
+            document.getElementById('chrono-final-summary').textContent = `Tu as validé ${chronoCorrect} réponse(s) en ${chronoDuration} s.`;
+            document.getElementById('chrono-history-list').innerHTML = chronoHistory.map(it =>
+                `<div class="p-2 rounded-lg border text-xs ${it.ok ? 'bg-emerald-950/30 border-emerald-500/30 text-emerald-200' : 'bg-rose-950/30 border-rose-500/30 text-rose-200'}">${it.ok ? '✅' : '⏭️'} <span class="math-font">${it.trace}</span></div>`
+            ).join('') || '<div class="text-xs text-slate-400">Aucun calcul terminé.</div>';
+        }
+
+        /* ==================== TAB 6 : DUEL 2 JOUEURS ==================== */
+        let duelState = { p1Score: 0, p2Score: 0, round: 1, locked: false, currentQ: null };
+        function resetDuelGame() {
+            duelState.p1Score = 0; duelState.p2Score = 0; duelState.round = 1; duelState.locked = false;
+            document.getElementById('duel-p1-score').textContent = '0';
+            document.getElementById('duel-p2-score').textContent = '0';
+            document.getElementById('duel-p1-status').textContent = 'Prêt';
+            document.getElementById('duel-p2-status').textContent = 'Prêt';
+            hideFeedback('duel-feedback');
+            nextDuelRound();
+        }
+        function nextDuelRound() {
+            duelState.locked = false;
+            document.getElementById('duel-round-badge').textContent = `Manche ${duelState.round}`;
+            const mode = document.getElementById('duel-mode')?.value || 'mix';
+            const kind = mode === 'sign' ? 'sign' : (mode === 'p10' ? pick(['p10', 'sci']) : pick(['sign', 'p10', 'sci']));
+            let qHtml = '', ansHtml = '', traps = [], task = '';
+            if (kind === 'sign') {
+                const pool = [
+                    { q: `−4${sup(2)}`, a: '−16', t: ['16', '−8', '8'] },
+                    { q: `(−4)${sup(2)}`, a: '16', t: ['−16', '−8', '8'] },
+                    { q: `2${sup(3)}`, a: '8', t: ['6', '9', '16'] },
+                    { q: `(−2)${sup(3)}`, a: '−8', t: ['8', '−6', '6'] },
+                    { q: `−3${sup(2)}`, a: '−9', t: ['9', '−6', '6'] },
+                    { q: `5${sup(0)}`, a: '1', t: ['0', '5', '−1'] }
+                ];
+                const p = pick(pool); task = 'Calcule :'; qHtml = p.q; ansHtml = p.a; traps = p.t;
+            } else if (kind === 'p10') {
+                const a = rInt(2, 6), b = rInt(-3, 5);
+                const isMul = Math.random() < 0.55;
+                task = 'Écris sous forme 10ⁿ :';
+                qHtml = isMul ? `10${sup(a)} × 10${sup(b)}` : `10${sup(a)} ÷ 10${sup(b)}`;
+                const res = isMul ? a + b : a - b;
+                ansHtml = `10${sup(res)}`;
+                traps = [`10${sup(a * b)}`, `10${sup(isMul ? a - b : a + b)}`, `10${sup(res + 1)}`];
+            } else {
+                const pool = [
+                    { q: '45 000', a: `4,5 × 10${sup(4)}`, t: [`45 × 10${sup(3)}`, `4,5 × 10${sup(3)}`, `4,5 × 10${sup(-4)}`] },
+                    { q: '0,0032', a: `3,2 × 10${sup(-3)}`, t: [`3,2 × 10${sup(3)}`, `32 × 10${sup(-4)}`, `3,2 × 10${sup(-2)}`] },
+                    { q: '7 200 000', a: `7,2 × 10${sup(6)}`, t: [`72 × 10${sup(5)}`, `7,2 × 10${sup(5)}`, `7,2 × 10${sup(7)}`] },
+                    { q: '0,054', a: `5,4 × 10${sup(-2)}`, t: [`5,4 × 10${sup(2)}`, `54 × 10${sup(-3)}`, `5,4 × 10${sup(-3)}`] }
+                ];
+                const p = pick(pool); task = 'Notation scientifique :'; qHtml = p.q; ansHtml = p.a; traps = p.t;
+            }
+            const uniq = [ansHtml];
+            traps.forEach(t => { if (uniq.length < 4 && !uniq.includes(t)) uniq.push(t); });
+            const choices = uniq.map(h => ({ html: h, correct: h === ansHtml })).sort(() => Math.random() - 0.5);
+            duelState.currentQ = { qHtml, ansHtml, choices };
+            document.getElementById('duel-task-label').textContent = task;
+            document.getElementById('duel-question-box').innerHTML = qHtml;
+            renderDuelChoices('duel-p1-choices', 1, 'sky');
+            renderDuelChoices('duel-p2-choices', 2, 'rose');
+        }
+        function renderDuelChoices(id, pNum, color) {
+            const box = document.getElementById(id); box.innerHTML = '';
+            const cls = color === 'sky' ? 'hover:bg-sky-900/40 border-sky-500/40' : 'hover:bg-rose-900/40 border-rose-500/40';
+            duelState.currentQ.choices.forEach((ch, idx) => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = `h-14 rounded-xl bg-slate-900 ${cls} active:scale-95 border font-extrabold text-sm sm:text-base math-font flex items-center justify-center shadow transition px-2`;
+                btn.innerHTML = ch.html;
+                btn.onclick = () => handleDuelTap(pNum, idx);
+                box.appendChild(btn);
+            });
+        }
+        function handleDuelTap(pNum, idx) {
+            if (duelState.locked) return;
+            const ch = duelState.currentQ.choices[idx];
+            const isP1 = pNum === 1;
+            const custom = window.duelPlayerNames || {};
+            const pName = isP1 ? `🔵 ${custom.p1 || 'Joueur 1'}` : `🔴 ${custom.p2 || 'Joueur 2'}`;
+            if (ch.correct) {
+                duelState.locked = true;
+                if (isP1) duelState.p1Score++; else duelState.p2Score++;
+                addXP(5);
+                document.getElementById('duel-p1-score').textContent = duelState.p1Score;
+                document.getElementById('duel-p2-score').textContent = duelState.p2Score;
+                document.getElementById(isP1 ? 'duel-p1-status' : 'duel-p2-status').textContent = '⚡ +1 pt !';
+                if (duelState.p1Score >= 5 || duelState.p2Score >= 5) {
+                    showFeedback('duel-feedback', `🏆 <b>VICTOIRE DE ${pName.toUpperCase()} !</b> (${duelState.p1Score} à ${duelState.p2Score})`, 'success');
+                } else {
+                    showFeedback('duel-feedback', `✅ <b>${pName} marque le point !</b> (${duelState.currentQ.ansHtml})`, 'success');
+                    duelState.round++;
+                    setTimeout(() => { hideFeedback('duel-feedback'); nextDuelRound(); }, 1200);
+                }
+            } else {
+                if (isP1) duelState.p1Score = Math.max(0, duelState.p1Score - 1);
+                else duelState.p2Score = Math.max(0, duelState.p2Score - 1);
+                document.getElementById('duel-p1-score').textContent = duelState.p1Score;
+                document.getElementById('duel-p2-score').textContent = duelState.p2Score;
+                document.getElementById(isP1 ? 'duel-p1-status' : 'duel-p2-status').textContent = '❌ Oups (−1)';
+                showFeedback('duel-feedback', `⚠️ Faux pour ${pName} ! L'autre camp peut encore répondre !`, 'error');
+            }
+        }
+
+        /* ==================== PAVÉ NUMÉRIQUE & VALIDATIONS ==================== */
+        function openKeypadFor(t) {
+            activeKeypadTarget = t; currentKeypadBuffer = '';
+            document.getElementById('keypad-preview').textContent = '_';
+            document.getElementById('keypad-drawer').classList.remove('hidden');
+        }
+        function closeKeypad() { activeKeypadTarget = null; document.getElementById('keypad-drawer').classList.add('hidden'); }
+        function keypadPress(k) {
+            if (k === 'del') currentKeypadBuffer = currentKeypadBuffer.slice(0, -1);
+            else if (k === 'sign') currentKeypadBuffer = currentKeypadBuffer.startsWith('-') ? currentKeypadBuffer.slice(1) : '-' + currentKeypadBuffer;
+            else if (k === '-') { if (currentKeypadBuffer === '') currentKeypadBuffer = '-'; }
+            else if (k === '.') { if (!currentKeypadBuffer.includes('.')) currentKeypadBuffer = (currentKeypadBuffer === '' || currentKeypadBuffer === '-') ? currentKeypadBuffer + '0.' : currentKeypadBuffer + '.'; }
+            else if (currentKeypadBuffer.length < 7) currentKeypadBuffer += k;
+            document.getElementById('keypad-preview').textContent = currentKeypadBuffer === '' ? '_' : currentKeypadBuffer.replace('.', ',');
+        }
+        function keypadSubmit() {
+            if (!activeKeypadTarget) return;
+            const val = parseFloat(currentKeypadBuffer);
+            if (isNaN(val)) return;
+
+            if (activeKeypadTarget === 'pui-d-a') {
+                if (Math.abs(val - puiDrillState.a) < 0.001) {
+                    puiDrillState.s1Done = true; addXP(5); closeKeypad(); renderPuiDrill();
+                    showFeedback('pui-drill-feedback', `✅ Étape 1 validée ! La mantisse est bien <b>${String(puiDrillState.a).replace('.', ',')}</b> (comprise entre 1 et 10). Choisis maintenant le signe de l'exposant.`, 'success');
+                } else {
+                    showFeedback('pui-drill-feedback', buildErrorHtml(`❌ Ce n'est pas <b>${String(val).replace('.', ',')}</b>.`, `En écriture scientifique <b>a × 10ⁿ</b>, le nombre <b>a</b> doit avoir un seul chiffre non nul avant la virgule (1 ≤ a &lt; 10).`, `Place la virgule juste après le premier chiffre non nul de <b>${puiDrillState.rawStr}</b>.`), 'error');
+                }
+                return;
+            } else if (activeKeypadTarget === 'pui-d-n') {
+                if (Math.abs(val) === Math.abs(puiDrillState.exp)) {
+                    puiDrillState.s3Done = true; addXP(15); closeKeypad(); renderPuiDrill();
+                    showFeedback('pui-drill-feedback', `🏆 <b>Parfait ! (+15 XP)</b> ${puiDrillState.rawStr} = <b>${String(puiDrillState.a).replace('.', ',')} × 10<sup>${puiDrillState.exp}</sup></b>.`, 'success');
+                } else {
+                    showFeedback('pui-drill-feedback', buildErrorHtml(`❌ Ce n'est pas <b>${val}</b> rang(s).`, `L'exposant compte exactement le nombre de rangs dont la virgule s'est déplacée.`, `Compte le décalage entre <b>${puiDrillState.rawStr}</b> et <b>${String(puiDrillState.a).replace('.', ',')}</b>.`), 'error');
+                }
+                return;
+            } else if (activeKeypadTarget === 'calc-ans') {
+                const st = calcState;
+                if (val === st.ans) {
+                    st.solved = true; addXP(10); closeKeypad(); renderCalc();
+                    showFeedback('calc-feedback', `🎉 <b>Parfait !</b> ${st.html} = <b>${st.ans}</b>.`, 'success');
+                } else if (val === st.mulTrap) {
+                    showFeedback('calc-feedback', buildErrorHtml(
+                        `⚠️ <b>Piège classique !</b> Tu as multiplié la base par l'exposant (${val}).`,
+                        `<b>aⁿ</b> signifie qu'on multiplie <b>a par lui-même n fois</b> (jamais a × n !).`,
+                        `Calcule le produit répété de <b>${st.base}</b> répété <b>${st.exp} fois</b>.`
+                    ), 'error');
+                } else if (st.parTrap !== null && val === st.parTrap) {
+                    showFeedback('calc-feedback', buildErrorHtml(
+                        `⚠️ <b>Piège des parenthèses !</b> Erreur de signe (${val}).`,
+                        `<b>(−a)² = (−a) × (−a) = +a²</b>, mais sans parenthèses <b>−a² = −(a × a)</b> reste négatif.`,
+                        st.hasPar ? `Ici il y a des parenthèses : le signe − est répété ${st.exp} fois.` : `Ici il n'y a pas de parenthèses : calcule ${st.base}${sup(st.exp)} puis garde le signe − devant.`
+                    ), 'error');
+                } else {
+                    showFeedback('calc-feedback', buildErrorHtml(
+                        `❌ Ce n'est pas <b>${fmtFr(val)}</b>.`,
+                        `<b>aⁿ = a × a × … × a</b> (n facteurs), avec <b>a⁰ = 1</b> et <b>a¹ = a</b>.`,
+                        `Décompose le produit étape par étape pour calculer ${st.html}.`
+                    ), 'error');
+                }
+            } else if (activeKeypadTarget === 'p10-exp') {
+                const st = p10State;
+                if (val === st.ans) {
+                    st.solved = true; addXP(10); closeKeypad(); renderP10();
+                    showFeedback('p10-feedback', `🎉 <b>Exact !</b> ${st.html} = <b>10${sup(st.ans)}</b>.`, 'success');
+                } else if (st.kind === 'mul' && val === st.a * st.b) {
+                    showFeedback('p10-feedback', buildErrorHtml(
+                        `⚠️ <b>Piège classique !</b> Tu as multiplié les exposants (${st.a} × ${st.b} = ${val}).`,
+                        `Pour un <b>produit</b> de puissances de 10 : <b>10ᵃ × 10ᵇ = 10ᵃ⁺ᵇ</b>.`,
+                        `Additionne les exposants : calcule <b>${st.a} + (${st.b})</b>.`
+                    ), 'error');
+                } else if (st.kind === 'div' && val === st.a + st.b) {
+                    showFeedback('p10-feedback', buildErrorHtml(
+                        `⚠️ Tu as additionné les exposants alors que c'est un <b>quotient</b>.`,
+                        `Pour un <b>quotient</b> de puissances de 10 : <b>10ᵃ ÷ 10ᵇ = 10ᵃ⁻ᵇ</b>.`,
+                        `Soustrais l'exposant du bas à celui du haut : calcule <b>${st.a} − (${st.b})</b>.`
+                    ), 'error');
+                } else {
+                    const rule = st.kind === 'mul' ? '10ᵃ × 10ᵇ = 10ᵃ⁺ᵇ (on additionne)'
+                        : st.kind === 'div' ? '10ᵃ ÷ 10ᵇ = 10ᵃ⁻ᵇ (on soustrait)'
+                        : '(10ᵃ)ᵇ = 10ᵃˣᵇ (on multiplie)';
+                    const opM = st.kind === 'mul' ? `${st.a} + (${st.b})` : (st.kind === 'div' ? `${st.a} − (${st.b})` : `${st.a} × ${st.b}`);
+                    showFeedback('p10-feedback', buildErrorHtml(
+                        `❌ Ce n'est pas l'exposant <b>${fmtFr(val)}</b>.`,
+                        `Règle du cours : <b>${rule}</b>.`,
+                        `Calcule bien <b>${opM}</b> (attention aux nombres relatifs).`
+                    ), 'error');
+                }
+            } else if (activeKeypadTarget === 'sci-dec') {
+                const st = sciState;
+                const tol = Math.max(1e-9, Math.abs(st.decVal) * 1e-6);
+                if (Math.abs(val - st.decVal) <= tol) {
+                    st.uDec = st.decVal; addXP(10); renderSci(); closeKeypad();
+                    showFeedback('sci-feedback', `🏆 <b>Parfait !</b> ${fmtFr(st.mantissa)} × 10${sup(st.exp)} = <b>${st.decStr}</b>.`, 'success');
+                } else if (st.exp > 0 && val < st.mantissa) {
+                    showFeedback('sci-feedback', buildErrorHtml(
+                        `⚠️ Tu as décalé la virgule dans le mauvais sens !`,
+                        `L'exposant <b>+${st.exp}</b> est <b>positif</b> : le nombre doit devenir <b>plus grand</b> (décalage vers la droite).`,
+                        `Décale la virgule de <b>${st.exp} rangs vers la droite</b> à partir de ${fmtFr(st.mantissa)}.`
+                    ), 'error');
+                } else if (st.exp < 0 && val > st.mantissa) {
+                    showFeedback('sci-feedback', buildErrorHtml(
+                        `⚠️ Tu as décalé la virgule dans le mauvais sens !`,
+                        `L'exposant <b>${st.exp}</b> est <b>négatif</b> : le nombre doit devenir <b>plus petit</b> (0,00… : décalage vers la gauche).`,
+                        `Décale la virgule de <b>${Math.abs(st.exp)} rang${Math.abs(st.exp) > 1 ? 's' : ''} vers la gauche</b> à partir de ${fmtFr(st.mantissa)}.`
+                    ), 'error');
+                } else {
+                    showFeedback('sci-feedback', buildErrorHtml(
+                        `❌ Ce n'est pas <b>${fmtFr(val)}</b>.`,
+                        `Compte bien le nombre de rangs de décalage indiqué par l'exposant <b>${st.exp}</b>.`,
+                        st.exp > 0
+                            ? `Pars de ${fmtFr(st.mantissa)} et décale la virgule de ${st.exp} rangs vers la droite (en complétant avec des zéros).`
+                            : `Pars de ${fmtFr(st.mantissa)} et décale la virgule de ${Math.abs(st.exp)} rang${Math.abs(st.exp) > 1 ? 's' : ''} vers la gauche (0,${'0'.repeat(Math.abs(st.exp)-1)}…).`
+                    ), 'error');
+                }
+            } else if (activeKeypadTarget === 'sci-m') {
+                const st = sciState;
+                if (Math.abs(val - st.mantissa) < 0.001) {
+                    st.uMant = st.mantissa; addXP(5); renderSci();
+                    if (st.uExp === null) openKeypadFor('sci-e');
+                    else { closeKeypad(); showFeedback('sci-feedback', `🏆 <b>Parfait !</b> ${st.decStr} = <b>${fmtFr(st.mantissa)} × 10${sup(st.exp)}</b>.`, 'success'); }
+                } else if (val >= 10 || val < 1) {
+                    showFeedback('sci-feedback', buildErrorHtml(
+                        `⚠️ <b>${fmtFr(val)}</b> n'est pas compris entre 1 et 10 (exclu) !`,
+                        `En notation scientifique <b>a × 10ⁿ</b>, on doit toujours avoir <b>1 ≤ a &lt; 10</b>.`,
+                        `Place la virgule juste après le <b>1<sup>er</sup> chiffre non nul</b> de <b>${st.decStr}</b>.`
+                    ), 'error');
+                } else {
+                    showFeedback('sci-feedback', buildErrorHtml(
+                        `❌ Ce n'est pas <b>${fmtFr(val)}</b>.`,
+                        `Le nombre <i>a</i> garde les mêmes chiffres significatifs que le nombre de départ, avec <b>1 ≤ a &lt; 10</b>.`,
+                        `Lis les chiffres non nuls de <b>${st.decStr}</b> et place la virgule après le premier.`
+                    ), 'error');
+                }
+            } else if (activeKeypadTarget === 'sci-e') {
+                const st = sciState;
+                if (val === st.exp) {
+                    st.uExp = val; addXP(10); renderSci();
+                    if (st.uMant === null) openKeypadFor('sci-m');
+                    else { closeKeypad(); showFeedback('sci-feedback', `🏆 <b>Parfait !</b> ${st.decStr} = <b>${fmtFr(st.mantissa)} × 10${sup(st.exp)}</b>.`, 'success'); }
+                } else if (val === -st.exp) {
+                    showFeedback('sci-feedback', buildErrorHtml(
+                        `⚠️ <b>Erreur de signe sur l'exposant !</b> Tu as entré <b>${val}</b> au lieu de <b>${st.exp}</b>.`,
+                        `Un <b>grand nombre</b> (&gt; 10) a un exposant <b>positif</b> ; un <b>petit nombre</b> (0,00…) a un exposant <b>négatif</b>.`,
+                        `Regarde <b>${st.decStr}</b> : est-il plus grand que 10 ou plus petit que 1 ?`
+                    ), 'error');
+                } else {
+                    showFeedback('sci-feedback', buildErrorHtml(
+                        `❌ Ce n'est pas l'exposant <b>${val}</b>.`,
+                        `L'exposant <b>n</b> correspond au nombre de rangs dont la virgule se déplace.`,
+                        `Compte le nombre de décalages entre <b>${fmtFr(st.mantissa)}</b> et <b>${st.decStr}</b>.`
+                    ), 'error');
+                }
+            } else if (activeKeypadTarget === 'chrono-ans') {
+                if (val === currentChronoQ.expected) {
+                    chronoStreak++; chronoMaxStreak = Math.max(chronoMaxStreak, chronoStreak); chronoCorrect++;
+                    const pts = 15 + (chronoStreak >= 3 ? 10 : 0); chronoScore += pts; addXP(10);
+                    if (chronoStreak % 3 === 0) {
+                        chronoTimeLeft += 4;
+                        const pop = document.getElementById('chrono-bonus-pop'); pop.classList.remove('hidden');
+                        setTimeout(() => pop.classList.add('hidden'), 1100);
+                    }
+                    chronoHistory.unshift({ ok: true, trace: currentChronoQ.trace });
+                    showFeedback('chrono-feedback', `✅ Exact ! +${pts} pts`, 'success');
+                    updateChronoHUD(); nextChronoQuestion();
+                } else {
+                    chronoStreak = 0; updateChronoHUD();
+                    showFeedback('chrono-feedback', buildErrorHtml(
+                        `❌ Faux (${fmtFr(val)}). Réessaie !`,
+                        `Rappels : (−a)² = +a², −a² = −(a²), 10ᵃ × 10ᵇ = 10ᵃ⁺ᵇ, 10ᵃ ÷ 10ᵇ = 10ᵃ⁻ᵇ.`,
+                        `Vérifie les parenthèses et l'opération sur les exposants.`
+                    ), 'error');
+                    currentKeypadBuffer = ''; document.getElementById('keypad-preview').textContent = '_';
+                }
+            }
+        }
+
+        window.addEventListener('keydown', (e) => {
+            if (!activeKeypadTarget) return;
+            if (e.key >= '0' && e.key <= '9') keypadPress(e.key);
+            else if (e.key === '-') keypadPress('sign');
+            else if (e.key === '.' || e.key === ',') keypadPress('.');
+            else if (e.key === 'Backspace') keypadPress('del');
+            else if (e.key === 'Enter') keypadSubmit();
+            else if (e.key === 'Escape') closeKeypad();
+        });
+
+        /* ==================== FICHE PAPIER ==================== */
+        let wsData = null, isEditMode = false;
+        function openWorksheetModal() { closeKeypad(); if (!wsData) generatePaperWorksheet(); document.getElementById('worksheet-modal').classList.remove('hidden'); }
+        function closeWorksheetModal() { document.getElementById('worksheet-modal').classList.add('hidden'); }
+
+        function generatePaperWorksheet() {
+            const calcs = [
+                { n: 'A', h: '2<sup>4</sup>', a: '16' }, { n: 'B', h: '(−3)<sup>2</sup>', a: '9' },
+                { n: 'C', h: '−3<sup>2</sup>', a: '−9' }, { n: 'D', h: '(−2)<sup>3</sup>', a: '−8' }
+            ];
+            const p10s = [
+                { n: 'E', a: rInt(2, 6), b: rInt(-3, 5), op: '×' },
+                { n: 'F', a: rInt(3, 8), b: rInt(-4, 4), op: '÷' },
+                { n: 'G', a: rInt(-3, 5), b: rInt(2, 4), op: 'pow' }
+            ].map(it => {
+                if (it.op === '×') return { n: it.n, h: `10<sup>${it.a}</sup> × 10<sup>${it.b}</sup>`, a: `10<sup>${it.a + it.b}</sup>` };
+                if (it.op === '÷') return { n: it.n, h: `10<sup>${it.a}</sup> ÷ 10<sup>${it.b}</sup>`, a: `10<sup>${it.a - it.b}</sup>` };
+                return { n: it.n, h: `(10<sup>${it.a}</sup>)<sup>${it.b}</sup>`, a: `10<sup>${it.a * it.b}</sup>` };
+            });
+            const scis = [
+                { v: `${pick([2,3,4,5,7])}${pick([1,4,6,8])} 000`, m: null, e: 4 },
+                { v: `0,00${pick([15,24,38,62,75])}`, m: null, e: -3 }
+            ].map((it, idx) => {
+                if (idx === 0) {
+                    const num = parseInt(it.v.replace(/\s/g, ''), 10);
+                    return { v: it.v, a: `${fmtFr(num / 10000)} × 10<sup>4</sup>` };
+                }
+                const digits = it.v.slice(-2);
+                return { v: it.v, a: `${digits[0]},${digits[1]} × 10<sup>−3</sup>` };
+            });
+            wsData = { calcs, p10s, scis };
+            renderPaperWorksheet();
+        }
+
+        function renderPaperWorksheet() {
+            const d = wsData;
+            const showCorr = document.getElementById('toggle-corrige-check').checked;
+            document.getElementById('worksheet-paper').innerHTML = `
+                <div style="font-family:Arial,sans-serif; color:#111827;">
+                    <table style="width:100%; border-collapse:collapse; margin-bottom:10px; font-size:10.5pt;">
+                        <tr>
+                            <td style="border:1px solid #9ca3af; padding:6px 10px;"><b>Nom &amp; Prénom :</b> ...................................................</td>
+                            <td style="border:1px solid #9ca3af; padding:6px 10px;"><b>Classe :</b> 4<sup>e</sup> ......</td>
+                            <td style="border:1px solid #9ca3af; padding:6px 10px;"><b>Date :</b> ........................</td>
+                        </tr>
+                    </table>
+                    <h1 style="text-align:center; font-size:14.5pt; color:#1e3a8a; border-bottom:2px solid #1e3a8a; padding-bottom:5px; margin-bottom:12px;">
+                        🎯 Séance 4<sup>e</sup> : Puissances &amp; Notation scientifique
+                    </h1>
+                    <h2 style="font-size:11.5pt; color:#fff; background:#0284c7; padding:4px 10px; margin-bottom:8px;">⚡ Exercice 1 : Calculer (attention aux parenthèses !)</h2>
+                    <div style="border:1px solid #d1d5db; padding:10px; margin-bottom:12px; display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+                        ${d.calcs.map(c => `<div><b>${c.n}</b> = ${c.h} = ...........................</div>`).join('')}
+                    </div>
+                    <h2 style="font-size:11.5pt; color:#fff; background:#16a34a; padding:4px 10px; margin-bottom:8px;">🔟 Exercice 2 : Écrire sous la forme d'une seule puissance de 10</h2>
+                    <div style="border:1px solid #d1d5db; padding:10px; margin-bottom:12px; display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+                        ${d.p10s.map(c => `<div><b>${c.n}</b> = ${c.h} = ...........................</div>`).join('')}
+                    </div>
+                    <h2 style="font-size:11.5pt; color:#fff; background:#7e22ce; padding:4px 10px; margin-bottom:8px;">🔬 Exercice 3 : Écrire en notation scientifique</h2>
+                    <div style="border:1px solid #d1d5db; padding:10px; margin-bottom:12px; display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+                        ${d.scis.map((s, i) => `<div><b>${i + 1})</b> ${s.v} = ...........................</div>`).join('')}
+                    </div>
+                    ${showCorr ? `
+                    <div class="page-break-before" style="margin-top:20px; padding-top:12px; border-top:2px dashed #6b7280;">
+                        <h2 style="font-size:12.5pt; color:#065f46; margin-bottom:6px;">✅ CORRIGÉ DÉTAILLÉ</h2>
+                        <p><b>Ex 1 :</b> ${d.calcs.map(c => `<b>${c.n}</b> = ${c.a}`).join(' &nbsp;|&nbsp; ')}</p>
+                        <p><b>Ex 2 :</b> ${d.p10s.map(c => `<b>${c.n}</b> = ${c.a}`).join(' &nbsp;|&nbsp; ')}</p>
+                        <p><b>Ex 3 :</b> ${d.scis.map((s, i) => `<b>${i + 1})</b> ${s.a}`).join(' &nbsp;|&nbsp; ')}</p>
+                    </div>` : ''}
+                </div>`;
+        }
+
+        function toggleWorksheetEditMode() {
+            const paper = document.getElementById('worksheet-paper');
+            isEditMode = !isEditMode;
+            paper.contentEditable = isEditMode ? 'true' : 'false';
+            paper.style.userSelect = isEditMode ? 'text' : '';
+            paper.classList.toggle('ring-4', isEditMode);
+            document.getElementById('edit-doc-icon').textContent = isEditMode ? '✅' : '✏️';
+            document.getElementById('edit-doc-label').textContent = isEditMode ? 'Terminer' : 'Modifier le texte';
+        }
+        function copyWorksheetForDocs() {
+            const paper = document.getElementById('worksheet-paper');
+            const range = document.createRange(); range.selectNodeContents(paper);
+            const sel = window.getSelection(); sel.removeAllRanges(); sel.addRange(range);
+            try { document.execCommand('copy'); } catch (e) {}
+            sel.removeAllRanges();
+            const lbl = document.getElementById('copy-doc-label');
+            lbl.textContent = 'Copié ✓';
+            setTimeout(() => { lbl.textContent = 'Copier Docs/Word'; }, 2200);
+        }
+
+
+        /* ==================== DRILL GUIDÉ ÉCRITURE SCIENTIFIQUE ==================== */
+        let puiDrillState = null;
+        function generatePuiDrill() {
+            closeKeypad(); hideFeedback('pui-drill-feedback');
+            const cases = [
+                { rawStr: '45 000', a: 4.5, exp: 4 },
+                { rawStr: '320 000', a: 3.2, exp: 5 },
+                { rawStr: '7 800', a: 7.8, exp: 3 },
+                { rawStr: '6 400 000', a: 6.4, exp: 6 },
+                { rawStr: '0,0042', a: 4.2, exp: -3 },
+                { rawStr: '0,00085', a: 8.5, exp: -4 },
+                { rawStr: '0,056', a: 5.6, exp: -2 },
+                { rawStr: '0,000019', a: 1.9, exp: -5 }
+            ];
+            const c = cases[Math.floor(Math.random() * cases.length)];
+            puiDrillState = { ...c, s1Done: false, s2Done: false, s3Done: false };
+            renderPuiDrill();
+        }
+        function pickPuiDrillSign(sign) {
+            if (!puiDrillState || !puiDrillState.s1Done || puiDrillState.s2Done) return;
+            const expected = puiDrillState.exp >= 0 ? '+' : '-';
+            if (sign === expected) {
+                puiDrillState.s2Done = true; addXP(5); renderPuiDrill(); openKeypadFor('pui-d-n');
+                showFeedback('pui-drill-feedback', `✅ Étape 2 validée ! Comme ${puiDrillState.rawStr} est ${expected === '+' ? 'grand (≥ 10)' : 'petit (< 1)'}, l'exposant est <b>${expected === '+' ? 'positif' : 'négatif'}</b>. Compte maintenant le nombre de rangs !`, 'success');
+            } else {
+                showFeedback('pui-drill-feedback', buildErrorHtml(`❌ Mauvais signe !`, `Un nombre ≥ 10 a un exposant <b>positif (+)</b> ; un nombre compris entre 0 et 1 a un exposant <b>négatif (−)</b>.`, `Compare <b>${puiDrillState.rawStr}</b> à 1.`), 'error');
+            }
+        }
+        function renderPuiDrill() {
+            const st = puiDrillState;
+            const aFmt = String(st.a).replace('.', ',');
+            const sgn = st.exp >= 0 ? '+' : '−';
+            document.getElementById('pui-drill-stage').innerHTML = `
+                <div class="text-center bg-slate-950 border border-slate-800 rounded-xl p-4">
+                    <div class="text-xs font-bold uppercase text-indigo-300 mb-1">Écrire en notation scientifique</div>
+                    <div class="math-font text-2xl sm:text-3xl font-extrabold text-white">${st.rawStr}</div>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+                    <div class="p-3.5 rounded-2xl border ${st.s1Done ? 'bg-emerald-950/25 border-emerald-500/40' : 'bg-slate-950 border-indigo-500/50'} space-y-2 text-center">
+                        <div class="text-xs font-bold flex justify-between"><span>1. Nombre a (1 ≤ a &lt; 10)</span><span>${st.s1Done ? '✅' : '⏳'}</span></div>
+                        <button type="button" ${st.s1Done ? 'disabled' : ''} onclick="openKeypadFor('pui-d-a')" class="min-w-[84px] h-10 px-3 rounded-xl font-extrabold math-font text-lg ${st.s1Done ? 'bg-emerald-600/20 border border-emerald-500 text-emerald-300' : 'bg-indigo-600/20 border-2 border-indigo-500 text-amber-300'}">${st.s1Done ? aFmt : '?'}</button>
+                    </div>
+                    <div class="p-3.5 rounded-2xl border ${!st.s1Done ? 'opacity-45 bg-slate-950/40 border-slate-800' : st.s2Done ? 'bg-emerald-950/25 border-emerald-500/40' : 'bg-slate-950 border-indigo-500/50'} space-y-2 text-center">
+                        <div class="text-xs font-bold flex justify-between"><span>2. Signe de l'exposant</span><span>${st.s2Done ? '✅' : st.s1Done ? '⏳' : '🔒'}</span></div>
+                        <div class="flex justify-center gap-2">
+                            <button type="button" ${!st.s1Done || st.s2Done ? 'disabled' : ''} onclick="pickPuiDrillSign('+')" class="px-4 py-2 rounded-xl font-black text-sm ${st.s2Done && st.exp >= 0 ? 'bg-emerald-600 text-white' : 'bg-slate-800 hover:bg-indigo-600 text-white'}">Positif (+)</button>
+                            <button type="button" ${!st.s1Done || st.s2Done ? 'disabled' : ''} onclick="pickPuiDrillSign('-')" class="px-4 py-2 rounded-xl font-black text-sm ${st.s2Done && st.exp < 0 ? 'bg-emerald-600 text-white' : 'bg-slate-800 hover:bg-indigo-600 text-white'}">Négatif (−)</button>
+                        </div>
+                    </div>
+                    <div class="p-3.5 rounded-2xl border ${!st.s2Done ? 'opacity-45 bg-slate-950/40 border-slate-800' : st.s3Done ? 'bg-emerald-950/25 border-emerald-500/40' : 'bg-slate-950 border-indigo-500/50'} space-y-2 text-center">
+                        <div class="text-xs font-bold flex justify-between"><span>3. Décalage (rangs)</span><span>${st.s3Done ? '✅' : st.s2Done ? '⏳' : '🔒'}</span></div>
+                        <div class="flex items-center justify-center gap-1.5 math-font font-extrabold text-base">
+                            <span>${st.s1Done ? aFmt : 'a'} × 10<sup>${st.s2Done ? (st.exp < 0 ? '−' : '') : ''}</sup></span>
+                            <button type="button" ${!st.s2Done || st.s3Done ? 'disabled' : ''} onclick="openKeypadFor('pui-d-n')" class="min-w-[54px] h-9 px-2 rounded-lg font-extrabold ${st.s3Done ? 'bg-emerald-600/20 border border-emerald-500 text-emerald-300' : 'bg-indigo-600/20 border-2 border-indigo-500 text-amber-300'}">${st.s3Done ? Math.abs(st.exp) : '?'}</button>
+                        </div>
+                    </div>
+                </div>
+                ${st.s3Done ? `<div class="bg-emerald-950/40 border border-emerald-500/50 rounded-xl p-3 text-center math-font text-lg font-black text-emerald-300">✅ ${st.rawStr} = ${aFmt} × 10<sup>${st.exp}</sup></div>` : ''}`;
+        }
+
+        function initApp() {
+            if (window.ExerciceurCore) {
+                const s = window.ExerciceurCore.loadStats('ex_puissances');
+                xp = s.xp || 0; chronoBestScore = s.bestScore || 0;
+                document.getElementById('xp-counter').textContent = xp;
+                document.getElementById('chrono-best-score').textContent = `${chronoBestScore} pts`;
+            }
+            generateCalc();
+            generateP10();
+            generateSci();
+            generatePuiDrill();
+            renderErrorQ();
+            resetDuelGame();
+            generatePaperWorksheet();
+        }
+        if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initApp);
+        else initApp();
+    </script>
+</body>
+</html>

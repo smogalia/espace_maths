@@ -1,0 +1,1329 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Exerciceur 4e - Proportionnalité, Pourcentages &amp; Vitesses</title>
+    <link rel="stylesheet" href="exerciceur_theme.css">
+    <style>
+        .prop-table {
+            width: 100%;
+            max-width: 460px;
+            margin: 0 auto;
+            border-collapse: collapse;
+            background: var(--bg-card);
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: var(--shadow-sm);
+        }
+        .prop-table th, .prop-table td {
+            border: 1.5px solid var(--border-strong);
+            padding: 12px 14px;
+            text-align: center;
+            font-weight: 800;
+        }
+        .prop-table th {
+            background: var(--indigo-50);
+            color: var(--indigo-700);
+            text-align: left;
+            font-size: 0.88rem;
+            width: 44%;
+        }
+        .prop-cell-diag { background: #eff6ff; color: #0369a1; }
+        .prop-cell-div  { background: #fffbeb; color: #92400e; }
+        .prop-cell-unk  { background: #f0fdf4; color: #166534; }
+        .vdt-tri {
+            display: inline-flex;
+            flex-direction: column;
+            align-items: center;
+            border: 2px solid #4f46e5;
+            border-radius: 12px;
+            overflow: hidden;
+            background: var(--bg-card);
+            min-width: 150px;
+        }
+        .vdt-top {
+            width: 100%;
+            text-align: center;
+            padding: 6px 14px;
+            font-weight: 900;
+            background: var(--indigo-50);
+            color: var(--indigo-700);
+            border-bottom: 2px solid #4f46e5;
+        }
+        .vdt-bot {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            width: 100%;
+        }
+        .vdt-bot div {
+            padding: 6px 10px;
+            text-align: center;
+            font-weight: 900;
+            color: var(--text-main);
+        }
+        .vdt-bot div:first-child { border-right: 2px solid #4f46e5; }
+    </style>
+    <script src="exerciceur_core.js" defer></script>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen w-full m-0 p-0 overflow-x-hidden">
+
+    <div id="app-shell" class="w-full max-w-5xl mx-auto bg-slate-950 flex flex-col min-h-screen relative">
+
+        <!-- Header unifié Collège Paul Hermann -->
+        <header class="bg-slate-900/95 backdrop-blur-md border-b border-slate-800 px-3 sm:px-6 py-2.5 flex items-center justify-between gap-2 sticky top-0 z-20">
+            <div class="flex items-center gap-2.5 min-w-0">
+                <div class="w-8 h-8 rounded-xl bg-gradient-to-br from-indigo-500 to-violet-600 flex items-center justify-center font-extrabold text-xs text-white shrink-0 shadow">
+                    4e
+                </div>
+                <div class="truncate">
+                    <h1 class="font-bold text-xs sm:text-base text-white truncate">Proportionnalité, Pourcentages &amp; Vitesses</h1>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+                <div class="bg-amber-500/15 border border-amber-500/30 text-amber-300 px-2.5 py-1 rounded-full text-xs font-bold flex items-center gap-1">
+                    <span>⭐</span>
+                    <span id="xp-counter">0</span>
+                </div>
+                <button type="button" onclick="window.ExerciceurCore && window.ExerciceurCore.toggleDysMode()" id="btn-dys-toggle" class="bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-100 px-2.5 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1 transition" title="Mode Confort / Dys">
+                    <span>👁️</span>
+                    <span class="hidden sm:inline">Confort / Dys</span>
+                </button>
+                <button type="button" onclick="toggleProjectorMode()" id="btn-projector-toggle" class="bg-violet-600/25 hover:bg-violet-600/40 border border-violet-400/50 text-violet-100 px-2.5 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1 transition" title="Mode grand écran TBI">
+                    <span>📺</span>
+                    <span id="projector-btn-label" class="hidden sm:inline">Projection</span>
+                </button>
+                <button type="button" onclick="openWorksheetModal()" class="bg-emerald-600/20 hover:bg-emerald-600/30 border border-emerald-500/40 text-emerald-300 px-2.5 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1 transition" title="Générer une fiche papier">
+                    <span>🖨️</span>
+                    <span class="hidden sm:inline">Fiche</span>
+                </button>
+                <button type="button" onclick="toggleMemo()" class="bg-indigo-600/20 hover:bg-indigo-600/30 border border-indigo-500/40 text-indigo-300 px-2.5 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1 transition" title="Mémo de cours">
+                    <span>📌</span>
+                    <span class="hidden sm:inline">Mémo</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- Navigation 6 activités -->
+        <nav class="bg-slate-900 px-3 sm:px-6 py-2.5 border-b border-slate-800 flex gap-1.5 overflow-x-auto no-scrollbar">
+            <button type="button" onclick="switchTab('croix')" id="tab-croix" class="tab-btn flex-1 min-w-[78px] py-2 px-2 rounded-xl text-xs font-bold transition flex flex-col items-center gap-0.5 bg-indigo-600 text-white shadow-md">
+                <span class="text-sm">✖️</span>
+                <span>Produit en croix</span>
+            </button>
+            <button type="button" onclick="switchTab('pct')" id="tab-pct" class="tab-btn flex-1 min-w-[78px] py-2 px-2 rounded-xl text-xs font-bold transition flex flex-col items-center gap-0.5 bg-slate-800/70 text-slate-400 hover:text-slate-200">
+                <span class="text-sm">🏷️</span>
+                <span>Pourcentages</span>
+            </button>
+            <button type="button" onclick="switchTab('vitesse')" id="tab-vitesse" class="tab-btn flex-1 min-w-[78px] py-2 px-2 rounded-xl text-xs font-bold transition flex flex-col items-center gap-0.5 bg-slate-800/70 text-slate-400 hover:text-slate-200">
+                <span class="text-sm">🚗</span>
+                <span>Vitesses</span>
+            </button>
+            <button type="button" onclick="switchTab('echelles')" id="tab-echelles" class="tab-btn flex-1 min-w-[78px] py-2 px-2 rounded-xl text-xs font-bold transition flex flex-col items-center gap-0.5 bg-slate-800/70 text-slate-400 hover:text-slate-200">
+                <span class="text-sm">🗺️</span>
+                <span>Échelles</span>
+            </button>
+            <button type="button" onclick="switchTab('erreur')" id="tab-erreur" class="tab-btn flex-1 min-w-[78px] py-2 px-2 rounded-xl text-xs font-bold transition flex flex-col items-center gap-0.5 bg-slate-800/70 text-slate-400 hover:text-slate-200">
+                <span class="text-sm">🔍</span>
+                <span>Erreurs</span>
+            </button>
+            <button type="button" onclick="switchTab('chrono')" id="tab-chrono" class="tab-btn flex-1 min-w-[78px] py-2 px-2 rounded-xl text-xs font-bold transition flex flex-col items-center gap-0.5 bg-slate-800/70 text-slate-400 hover:text-slate-200">
+                <span class="text-sm">⏱️</span>
+                <span>Chrono</span>
+            </button>
+            <button type="button" onclick="switchTab('duel')" id="tab-duel" class="tab-btn flex-1 min-w-[78px] py-2 px-2 rounded-xl text-xs font-bold transition flex flex-col items-center gap-0.5 bg-slate-800/70 text-slate-400 hover:text-slate-200">
+                <span class="text-sm">⚔️</span>
+                <span>Duel 2J</span>
+            </button>
+        </nav>
+
+        <main id="main-content" class="flex-1 p-3 sm:p-6 space-y-4 pb-44 w-full mx-auto">
+
+            <!-- ================= TAB 1 : PRODUIT EN CROIX ================= -->
+            <section id="view-croix" class="space-y-4 animate-pop">
+                <div class="bg-slate-900 border border-slate-800 rounded-2xl p-3 flex items-center justify-between flex-wrap gap-2">
+                    <div>
+                        <h2 class="text-sm font-bold">✖️ Quatrième proportionnelle (Produit en croix)</h2>
+                        <p class="text-xs text-slate-400">On multiplie les deux nombres de la <b>diagonale bleue</b>, puis on divise par le <b>nombre jaune</b>.</p>
+                    </div>
+                    <button type="button" onclick="generateCroix()" class="bg-indigo-600 hover:bg-indigo-500 active:scale-95 text-white text-xs font-bold px-3.5 py-2 rounded-xl flex items-center gap-1.5 shadow">
+                        <span>🎲</span> <span>Nouveau tableau</span>
+                    </button>
+                </div>
+
+                <div id="croix-stage" class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-4 shadow-md"></div>
+                <div id="croix-feedback" class="hidden rounded-xl p-3.5 text-xs sm:text-sm font-medium leading-relaxed"></div>
+            </section>
+
+            <!-- ================= TAB 2 : POURCENTAGES ================= -->
+            <section id="view-pct" class="hidden space-y-4 animate-pop">
+                <div class="bg-slate-900 border border-slate-800 rounded-2xl p-3 flex items-center justify-between flex-wrap gap-2">
+                    <div class="flex items-center gap-1.5 flex-wrap">
+                        <button type="button" onclick="setPctMode(1)" id="pct-m-1" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">⭐ Appliquer p %</button>
+                        <button type="button" onclick="setPctMode(2)" id="pct-m-2" class="px-3 py-1.5 rounded-lg text-xs font-bold text-slate-400 hover:bg-slate-800">⭐⭐ Soldes (−p % / +p %)</button>
+                        <button type="button" onclick="setPctMode(3)" id="pct-m-3" class="px-3 py-1.5 rounded-lg text-xs font-bold text-slate-400 hover:bg-slate-800">⭐⭐⭐ Trouver le %</button>
+                    </div>
+                    <button type="button" onclick="generatePct()" class="bg-indigo-600 hover:bg-indigo-500 active:scale-95 text-white text-xs font-bold px-3.5 py-2 rounded-xl flex items-center gap-1.5 shadow">
+                        <span>🎲</span> <span>Nouveau problème</span>
+                    </button>
+                </div>
+
+                <div id="pct-stage" class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-4 shadow-md"></div>
+                <div id="pct-feedback" class="hidden rounded-xl p-3.5 text-xs sm:text-sm font-medium leading-relaxed"></div>
+            </section>
+
+            <!-- ================= TAB 3 : VITESSES, DISTANCES & TEMPS ================= -->
+            <section id="view-vitesse" class="hidden space-y-4 animate-pop">
+                <div class="bg-slate-900 border border-slate-800 rounded-2xl p-3 flex items-center justify-between flex-wrap gap-2">
+                    <div class="flex items-center gap-1.5 flex-wrap">
+                        <button type="button" onclick="setVitMode('v')" id="vit-m-v" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-sky-500/20 text-sky-300 border border-sky-500/40">🚗 Vitesse (v = d ÷ t)</button>
+                        <button type="button" onclick="setVitMode('d')" id="vit-m-d" class="px-3 py-1.5 rounded-lg text-xs font-bold text-slate-400 hover:bg-slate-800">🛣️ Distance (d = v × t)</button>
+                        <button type="button" onclick="setVitMode('t')" id="vit-m-t" class="px-3 py-1.5 rounded-lg text-xs font-bold text-slate-400 hover:bg-slate-800">⏱️ Durée (t = d ÷ v)</button>
+                    </div>
+                    <button type="button" onclick="generateVit()" class="bg-indigo-600 hover:bg-indigo-500 active:scale-95 text-white text-xs font-bold px-3.5 py-2 rounded-xl flex items-center gap-1.5 shadow">
+                        <span>🎲</span> <span>Autre trajet</span>
+                    </button>
+                </div>
+
+                <div class="bg-gradient-to-br from-sky-950/70 to-indigo-950/70 border border-sky-500/30 rounded-2xl p-4 flex items-center justify-between flex-wrap gap-4 shadow-md">
+                    <div class="space-y-1 flex-1 min-w-[220px]">
+                        <div class="text-xs font-extrabold text-sky-300 uppercase tracking-wider">🚗 Triangle magique &amp; Conversions d'heures</div>
+                        <p class="text-xs sm:text-sm text-slate-200"><b>v = d ÷ t</b> &nbsp;|&nbsp; <b>d = v × t</b> &nbsp;|&nbsp; <b>t = d ÷ v</b>.<br>⚠️ Piège classique : <b>30 min = 0,5 h</b> (jamais 0,30 h !) et <b>1 h 30 = 1,5 h</b>.</p>
+                    </div>
+                    <div class="vdt-tri">
+                        <div class="vdt-top">d (km)</div>
+                        <div class="vdt-bot"><div>v (km/h)</div><div>t (h)</div></div>
+                    </div>
+                </div>
+
+                <div id="vit-stage" class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-4 shadow-md"></div>
+                <div id="vit-feedback" class="hidden rounded-xl p-3.5 text-xs sm:text-sm font-medium leading-relaxed"></div>
+            </section>
+
+            <!-- ================= TAB 3B : PLANS, CARTES & ÉCHELLES ================= -->
+            <section id="view-echelles" class="hidden space-y-4 animate-pop">
+                <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div>
+                        <h2 class="text-sm font-black text-white uppercase tracking-wider">🗺️ Plans, cartes &amp; échelles</h2>
+                        <p class="text-xs text-slate-400 mt-0.5">Une échelle <strong class="text-sky-300">1 / N</strong> signifie que <strong class="text-white">1 cm</strong> sur le plan représente <strong class="text-white">N cm</strong> en réalité (1 km = 100 000 cm).</p>
+                    </div>
+                    <div class="flex flex-wrap gap-1.5">
+                        <button type="button" onclick="setEchMode('reel')" id="ech-mode-reel" class="px-2.5 py-1.5 rounded-lg text-xs font-bold bg-indigo-600 text-white">Distance réelle</button>
+                        <button type="button" onclick="setEchMode('plan')" id="ech-mode-plan" class="px-2.5 py-1.5 rounded-lg text-xs font-bold bg-slate-800 text-slate-300">Sur le plan</button>
+                        <button type="button" onclick="setEchMode('scale')" id="ech-mode-scale" class="px-2.5 py-1.5 rounded-lg text-xs font-bold bg-slate-800 text-slate-300">Trouver l'échelle</button>
+                    </div>
+                </div>
+
+                <div id="ech-stage" class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-4 shadow-md"></div>
+                <div id="ech-feedback" class="hidden rounded-xl p-3.5 text-xs sm:text-sm font-medium leading-relaxed"></div>
+            </section>
+
+            <!-- ================= TAB 4 : CHASSE À L'ERREUR ================= -->
+            <section id="view-erreur" class="hidden space-y-4 animate-pop">
+                <div class="bg-slate-900 border border-slate-800 rounded-2xl p-3.5 flex items-center justify-between">
+                    <div>
+                        <h2 class="text-sm font-bold">🔍 Chasse à l'erreur (Proportionnalité, % &amp; Vitesses)</h2>
+                        <p class="text-xs text-slate-400">Repère le piège classique puis valide le bon diagnostic !</p>
+                    </div>
+                    <button type="button" onclick="nextErrorQ()" class="bg-indigo-600 hover:bg-indigo-500 active:scale-95 text-white text-xs font-bold px-3.5 py-2 rounded-xl">
+                        🎲 Autre copie
+                    </button>
+                </div>
+
+                <div class="bg-gradient-to-br from-rose-950/40 to-slate-900 border border-amber-500/40 rounded-2xl p-4 space-y-2.5 shadow-md">
+                    <div class="flex items-center justify-between">
+                        <span id="err-title" class="text-xs font-extrabold text-amber-300 uppercase tracking-wider"></span>
+                        <span id="err-counter" class="text-xs text-slate-400 font-bold">1/6</span>
+                    </div>
+                    <div class="bg-slate-950 border border-rose-500/30 rounded-xl p-3.5">
+                        <div class="text-[11px] font-bold text-rose-400 uppercase mb-1">❌ Copie fautive :</div>
+                        <div id="err-copy" class="math-font text-sm sm:text-base font-extrabold text-center py-1"></div>
+                    </div>
+                </div>
+
+                <p class="text-xs font-bold text-slate-300 px-1">Quel est le bon diagnostic ?</p>
+                <div id="err-choices" class="space-y-2"></div>
+                <div id="err-correction-box" class="hidden bg-emerald-950/30 border border-emerald-500/40 rounded-2xl p-4 animate-pop"></div>
+                <div id="err-feedback" class="hidden rounded-xl p-3 text-xs sm:text-sm font-medium leading-relaxed"></div>
+            </section>
+
+            <!-- ================= TAB 5 : CHRONO ================= -->
+            <section id="view-chrono" class="hidden space-y-4 animate-pop">
+                <div id="chrono-lobby" class="bg-gradient-to-br from-slate-900 to-slate-800 border border-indigo-500/30 rounded-2xl p-5 space-y-4 text-center shadow-md">
+                    <div class="text-2xl">⏱️</div>
+                    <div>
+                        <h2 class="text-base font-extrabold">Défi Chrono — Pourcentages, Croix &amp; Vitesses</h2>
+                        <p class="text-xs text-slate-400 mt-1">Résous un maximum de calculs mentaux avant la fin du temps !</p>
+                    </div>
+                    <div class="inline-flex items-center gap-2 bg-slate-950 border border-slate-800 px-3.5 py-1.5 rounded-full text-xs">
+                        <span class="text-slate-400">🏆 Record :</span>
+                        <span id="chrono-best-score" class="font-extrabold text-amber-400 math-font">0 pts</span>
+                    </div>
+                    <div class="space-y-2 text-left bg-slate-950 p-3 rounded-xl border border-slate-800 max-w-md mx-auto">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-bold text-slate-300">Durée :</span>
+                            <div class="flex gap-1.5">
+                                <button type="button" onclick="setChronoDuration(60)" id="cdur-60" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-indigo-600 text-white">60s</button>
+                                <button type="button" onclick="setChronoDuration(90)" id="cdur-90" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-slate-800 text-slate-400">90s</button>
+                                <button type="button" onclick="setChronoDuration(120)" id="cdur-120" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-slate-800 text-slate-400">120s</button>
+                            </div>
+                        </div>
+                    </div>
+                    <button type="button" onclick="startChronoGame()" class="w-full max-w-md mx-auto py-3 rounded-xl bg-gradient-to-r from-amber-500 to-orange-600 active:scale-95 font-extrabold text-sm shadow-lg transition">
+                        🚀 Lancer le chrono !
+                    </button>
+                </div>
+
+                <div id="chrono-arena" class="hidden space-y-3.5">
+                    <div class="bg-slate-900 border border-slate-800 rounded-2xl p-3 space-y-2">
+                        <div class="flex items-center justify-between">
+                            <div class="flex items-center gap-2">
+                                <span class="text-xs font-bold text-slate-400">⏱️ Temps :</span>
+                                <span id="chrono-timer-text" class="math-font text-base font-extrabold">60s</span>
+                                <span id="chrono-bonus-pop" class="hidden text-xs font-extrabold text-emerald-400 animate-bounce">+4s !</span>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <span id="chrono-streak-badge" class="px-2 py-0.5 rounded-full text-xs font-extrabold bg-slate-800 text-slate-400">🔥 Série : 0</span>
+                                <span id="chrono-score-text" class="math-font text-sm font-extrabold text-amber-300 bg-amber-500/10 border border-amber-500/30 px-2.5 py-0.5 rounded-lg">0 pts</span>
+                            </div>
+                        </div>
+                        <div class="w-full h-2 bg-slate-950 rounded-full overflow-hidden">
+                            <div id="chrono-progress-bar" class="h-full bg-gradient-to-r from-emerald-500 to-indigo-500 transition-all duration-300" style="width:100%"></div>
+                        </div>
+                    </div>
+
+                    <div class="bg-slate-900 border border-indigo-500/40 rounded-2xl p-5 space-y-4 shadow-md text-center">
+                        <div class="flex items-center justify-between">
+                            <span id="chrono-q-tag" class="text-xs font-bold text-indigo-300 uppercase">Calcul rapide :</span>
+                            <button type="button" onclick="skipChronoQuestion()" class="text-xs text-slate-400 hover:text-rose-300 px-2.5 py-1 rounded-lg bg-slate-800">Passer ⏭️</button>
+                        </div>
+                        <div id="chrono-expr-box" class="math-font text-xl sm:text-2xl font-extrabold py-2"></div>
+                        <div class="flex items-center justify-center gap-3">
+                            <span class="math-font text-base font-bold">=</span>
+                            <button type="button" onclick="openKeypadFor('chrono-ans')" id="btn-chrono-ans" class="math-font min-w-[82px] h-10 px-3 rounded-xl bg-amber-500/20 border-2 border-amber-400 text-amber-300 font-extrabold text-lg">?</button>
+                            <span id="chrono-unit" class="text-sm font-bold text-slate-400"></span>
+                        </div>
+                    </div>
+                    <div id="chrono-feedback" class="hidden rounded-xl p-2.5 text-xs font-bold text-center"></div>
+                </div>
+
+                <div id="chrono-gameover" class="hidden bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-4 animate-pop">
+                    <div class="text-center space-y-1">
+                        <div class="text-2xl">🏁</div>
+                        <h3 class="text-base font-extrabold">Temps écoulé !</h3>
+                        <p id="chrono-final-summary" class="text-xs text-slate-300"></p>
+                    </div>
+                    <div class="grid grid-cols-3 gap-2 text-center">
+                        <div class="bg-slate-950 border border-slate-800 p-2.5 rounded-xl">
+                            <div class="text-[10px] text-slate-400 uppercase">Score</div>
+                            <div id="chrono-end-score" class="math-font text-base font-extrabold text-amber-400">0</div>
+                        </div>
+                        <div class="bg-slate-950 border border-slate-800 p-2.5 rounded-xl">
+                            <div class="text-[10px] text-slate-400 uppercase">Réussis</div>
+                            <div id="chrono-end-correct" class="math-font text-base font-extrabold text-emerald-400">0</div>
+                        </div>
+                        <div class="bg-slate-950 border border-slate-800 p-2.5 rounded-xl">
+                            <div class="text-[10px] text-slate-400 uppercase">Max Série</div>
+                            <div id="chrono-end-streak" class="math-font text-base font-extrabold text-indigo-400">0</div>
+                        </div>
+                    </div>
+                    <div id="chrono-history-list" class="max-h-48 overflow-y-auto space-y-1.5 pr-1"></div>
+                    <div class="flex gap-2">
+                        <button type="button" onclick="resetChronoLobby()" class="flex-1 py-2.5 rounded-xl bg-slate-800 font-bold text-xs">⚙️ Réglages</button>
+                        <button type="button" onclick="startChronoGame()" class="flex-1 py-2.5 rounded-xl bg-indigo-600 text-white font-bold text-xs">🔄 Rejouer</button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ================= TAB 6 : DUEL 2 JOUEURS ================= -->
+            <section id="view-duel" class="hidden space-y-3.5 animate-pop">
+                <div class="bg-gradient-to-r from-sky-950/90 via-slate-900 to-rose-950/90 border border-slate-700 rounded-2xl p-3.5 flex items-center justify-between gap-2 flex-wrap">
+                    <div class="flex items-center gap-2">
+                        <span class="text-lg">⚔️</span>
+                        <div>
+                            <h2 class="text-xs sm:text-sm font-extrabold">Duel Rapide — Proportionnalité, % &amp; Vitesses</h2>
+                            <p class="text-[11px] text-slate-300">Premier à <b>5 points</b> gagne ! (+1 pt si juste, −1 pt si erreur)</p>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-2 flex-wrap">
+                        <select id="duel-mode" onchange="nextDuelRound()" class="bg-slate-950 border border-slate-700 font-bold rounded-xl px-2.5 py-1.5 text-xs">
+                            <option value="mix">🔀 Mélange complet</option>
+                            <option value="pct">🏷️ Pourcentages &amp; Soldes</option>
+                            <option value="vit">🚗 Vitesses &amp; Croix</option>
+                        </select>
+                        <button type="button" onclick="window.ExerciceurCore && window.ExerciceurCore.openPickerModal('duel')" class="bg-indigo-600 hover:bg-indigo-500 active:scale-95 text-xs font-bold text-white px-3 py-1.5 rounded-xl shadow">
+                            🎲 Tirer 2 duellistes
+                        </button>
+                        <button type="button" onclick="resetDuelGame()" class="bg-slate-800 hover:bg-slate-700 active:scale-95 text-xs font-bold px-3 py-1.5 rounded-xl border border-slate-700">
+                            🔄 À zéro
+                        </button>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-3">
+                    <div class="bg-sky-950/50 border-2 border-sky-500/50 rounded-2xl p-3 flex items-center justify-between">
+                        <div>
+                            <span id="duel-p1-name" class="text-xs font-extrabold uppercase tracking-wider text-sky-300 block">🔵 Joueur 1</span>
+                            <span id="duel-p1-status" class="text-xs text-slate-300">Prêt</span>
+                        </div>
+                        <span id="duel-p1-score" class="math-font text-2xl font-extrabold text-sky-300">0</span>
+                    </div>
+                    <div class="bg-rose-950/50 border-2 border-rose-500/50 rounded-2xl p-3 flex items-center justify-between">
+                        <div>
+                            <span id="duel-p2-name" class="text-xs font-extrabold uppercase tracking-wider text-rose-300 block">🔴 Joueur 2</span>
+                            <span id="duel-p2-status" class="text-xs text-slate-300">Prêt</span>
+                        </div>
+                        <span id="duel-p2-score" class="math-font text-2xl font-extrabold text-rose-300">0</span>
+                    </div>
+                </div>
+
+                <div class="bg-slate-900 border-2 border-indigo-500/50 rounded-2xl p-4 text-center space-y-1 shadow-xl">
+                    <div class="flex items-center justify-between text-xs font-bold text-indigo-300 uppercase tracking-wider px-1">
+                        <span id="duel-round-badge">Manche 1</span>
+                        <span id="duel-task-label">Trouve la bonne réponse !</span>
+                    </div>
+                    <div id="duel-question-box" class="math-font text-lg sm:text-2xl font-extrabold py-3 flex items-center justify-center gap-2"></div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-3">
+                    <div class="bg-sky-950/25 border border-sky-500/40 rounded-2xl p-3 space-y-2">
+                        <div id="duel-p1-camp" class="text-xs font-extrabold text-center text-sky-300 border-b border-sky-500/20 pb-1">🔵 Camp Bleu</div>
+                        <div id="duel-p1-choices" class="grid grid-cols-2 gap-2"></div>
+                    </div>
+                    <div class="bg-rose-950/25 border border-rose-500/40 rounded-2xl p-3 space-y-2">
+                        <div id="duel-p2-camp" class="text-xs font-extrabold text-center text-rose-300 border-b border-rose-500/20 pb-1">🔴 Camp Rouge</div>
+                        <div id="duel-p2-choices" class="grid grid-cols-2 gap-2"></div>
+                    </div>
+                </div>
+
+                <div id="duel-feedback" class="hidden rounded-xl p-3 text-xs font-bold text-center leading-relaxed"></div>
+            </section>
+        </main>
+
+        <!-- Pavé numérique flottant (déplaçable via exerciceur_core.js) -->
+        <div id="keypad-drawer" class="hidden fixed inset-x-0 bottom-0 sm:bottom-4 sm:max-w-md sm:mx-auto bg-slate-900/95 backdrop-blur-lg border-t sm:border border-slate-700 sm:rounded-2xl p-3 z-30 shadow-2xl animate-pop">
+            <div class="flex items-center justify-between mb-2 px-1">
+                <span id="keypad-label" class="text-xs font-bold text-indigo-300">Entre ta valeur :</span>
+                <div class="flex items-center gap-2">
+                    <span id="keypad-preview" class="math-font text-base font-extrabold bg-slate-950 border border-indigo-500/50 text-amber-300 px-3 py-0.5 rounded-lg min-w-[64px] text-center">_</span>
+                    <button type="button" onclick="closeKeypad()" class="text-slate-400 hover:text-white text-xs px-2 py-1 rounded-lg bg-slate-800">Fermer ✕</button>
+                </div>
+            </div>
+            <div class="grid grid-cols-4 gap-1.5 math-font">
+                <button type="button" onclick="keypadPress('7')" class="h-11 rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-95 text-white font-bold text-base">7</button>
+                <button type="button" onclick="keypadPress('8')" class="h-11 rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-95 text-white font-bold text-base">8</button>
+                <button type="button" onclick="keypadPress('9')" class="h-11 rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-95 text-white font-bold text-base">9</button>
+                <button type="button" onclick="keypadPress('del')" class="h-11 rounded-xl bg-rose-500/20 border border-rose-500/30 active:scale-95 font-bold text-sm">⌫ Effacer</button>
+
+                <button type="button" onclick="keypadPress('4')" class="h-11 rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-95 text-white font-bold text-base">4</button>
+                <button type="button" onclick="keypadPress('5')" class="h-11 rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-95 text-white font-bold text-base">5</button>
+                <button type="button" onclick="keypadPress('6')" class="h-11 rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-95 text-white font-bold text-base">6</button>
+                <button type="button" onclick="keypadPress('.')" class="h-11 rounded-xl bg-amber-500/20 border border-amber-500/40 active:scale-95 font-extrabold text-base">, Virgule</button>
+
+                <button type="button" onclick="keypadPress('1')" class="h-11 rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-95 text-white font-bold text-base">1</button>
+                <button type="button" onclick="keypadPress('2')" class="h-11 rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-95 text-white font-bold text-base">2</button>
+                <button type="button" onclick="keypadPress('3')" class="h-11 rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-95 text-white font-bold text-base">3</button>
+                <button type="button" onclick="keypadSubmit()" class="row-span-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 active:scale-95 text-white font-extrabold text-sm flex flex-col items-center justify-center shadow-lg">
+                    <span>✓</span><span>Valider</span>
+                </button>
+
+                <button type="button" onclick="keypadPress('0')" class="col-span-3 h-11 rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-95 text-white font-bold text-base">0</button>
+            </div>
+        </div>
+
+        <!-- Modale Mémo -->
+        <div id="memo-modal" class="hidden fixed inset-0 bg-slate-950/85 backdrop-blur-sm z-40 flex items-center justify-center p-4 animate-pop">
+            <div class="bg-slate-900 border border-slate-700 rounded-2xl p-5 w-full max-w-2xl space-y-3.5 shadow-2xl max-h-[90vh] overflow-y-auto">
+                <div class="flex items-center justify-between border-b border-slate-800 pb-2.5">
+                    <h3 class="font-bold text-base text-indigo-300">📌 MÉMO — Proportionnalité, Pourcentages &amp; Vitesses (4e)</h3>
+                    <button type="button" onclick="toggleMemo()" class="bg-slate-800 px-2.5 py-1 rounded-lg text-xs font-bold">✕ Fermer</button>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs leading-relaxed">
+                    <div class="bg-slate-950 border border-slate-800 rounded-xl p-3 space-y-1">
+                        <p class="font-bold text-sky-300">1. Produit en croix</p>
+                        <p>Dans un tableau de proportionnalité : on <b>multiplie les deux nombres en diagonale</b>, puis on <b>divise par le 3<sup>e</sup> nombre</b>.</p>
+                    </div>
+                    <div class="bg-slate-950 border border-slate-800 rounded-xl p-3 space-y-1">
+                        <p class="font-bold text-emerald-300">2. Pourcentages</p>
+                        <p>• Prendre <b>p %</b> de N : <b>(p ÷ 100) × N</b>.</p>
+                        <p>• Retrouver un % : <b>(partie ÷ total) × 100</b>.</p>
+                        <p>• Soldes (−p %) : calculer la réduction puis la soustraire.</p>
+                    </div>
+                    <div class="bg-slate-950 border border-slate-800 rounded-xl p-3 space-y-1 sm:col-span-2">
+                        <p class="font-bold text-amber-300">3. Vitesse, Distance, Temps</p>
+                        <p class="math-font font-bold">v = d ÷ t &nbsp;•&nbsp; d = v × t &nbsp;•&nbsp; t = d ÷ v</p>
+                        <p class="text-rose-300">⚠️ <b>Heures décimales :</b> 15 min = 0,25 h | 30 min = 0,5 h | 45 min = 0,75 h | 1 h 30 = 1,5 h !</p>
+                    </div>
+                </div>
+                <button type="button" onclick="toggleMemo()" class="w-full py-2.5 bg-indigo-600 text-white font-bold text-xs rounded-xl">J'ai compris, retour à l'exercice</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modale Générateur de Fiche Papier -->
+    <div id="worksheet-modal" class="hidden fixed inset-0 bg-slate-950/90 backdrop-blur-md z-50 overflow-y-auto p-3 sm:p-6">
+        <div class="max-w-4xl mx-auto space-y-4">
+            <div id="worksheet-modal-toolbar" class="bg-slate-900 border border-slate-700 rounded-2xl p-3.5 flex flex-wrap items-center justify-between gap-3 sticky top-2 z-10 shadow-2xl">
+                <div class="flex items-center gap-2">
+                    <span class="text-xl">🖨️</span>
+                    <div>
+                        <h2 class="text-sm font-bold">Fiche d'exercices — Proportionnalité, % &amp; Vitesses (4e)</h2>
+                        <p class="text-[11px] text-slate-400">Prête à imprimer, modifier ou copier dans Docs/Word</p>
+                    </div>
+                </div>
+                <div class="flex flex-wrap items-center gap-2">
+                    <button type="button" onclick="generatePaperWorksheet()" class="bg-indigo-600 text-white text-xs font-bold px-3 py-2 rounded-xl shadow">🎲 Nouveaux nombres</button>
+                    <label class="flex items-center gap-1.5 bg-slate-800 border border-slate-700 px-3 py-2 rounded-xl text-xs font-semibold cursor-pointer">
+                        <input type="checkbox" id="toggle-corrige-check" onchange="renderPaperWorksheet()">
+                        <span>Inclure le corrigé</span>
+                    </label>
+                    <button type="button" onclick="toggleWorksheetEditMode()" id="btn-edit-doc" class="bg-amber-500/20 border border-amber-500/40 text-amber-300 text-xs font-bold px-3 py-2 rounded-xl">
+                        <span id="edit-doc-icon">✏️</span> <span id="edit-doc-label">Modifier le texte</span>
+                    </button>
+                    <button type="button" onclick="copyWorksheetForDocs()" id="btn-copy-doc" class="bg-indigo-600/20 border border-indigo-500/40 text-indigo-300 text-xs font-bold px-3 py-2 rounded-xl">
+                        📋 <span id="copy-doc-label">Copier Docs/Word</span>
+                    </button>
+                    <button type="button" onclick="window.print()" class="bg-emerald-600 text-white text-xs font-bold px-3.5 py-2 rounded-xl shadow">🖨️ Imprimer / PDF</button>
+                    <button type="button" onclick="closeWorksheetModal()" class="bg-slate-800 text-xs font-bold px-3 py-2 rounded-xl">✕ Fermer</button>
+                </div>
+            </div>
+            <div id="worksheet-paper" class="bg-white text-slate-900 rounded-2xl shadow-2xl p-6 sm:p-10 max-w-[210mm] mx-auto text-sm leading-relaxed"></div>
+        </div>
+    </div>
+
+    <script>
+        let xp = 0, activeKeypadTarget = null, currentKeypadBuffer = '', projectorEnabled = false;
+        const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
+        const fmtFr = (n) => String(Math.round(n * 100) / 100).replace('.', ',');
+
+        function addXP(pts) {
+            xp += pts;
+            const el = document.getElementById('xp-counter');
+            el.textContent = xp;
+            el.parentElement.classList.add('scale-110');
+            setTimeout(() => el.parentElement.classList.remove('scale-110'), 200);
+            if (window.ExerciceurCore) window.ExerciceurCore.saveStats('ex_proportionnalite', { xp });
+        }
+        function toggleProjectorMode() {
+            projectorEnabled = !projectorEnabled;
+            document.body.classList.toggle('projector-mode', projectorEnabled);
+            document.getElementById('projector-btn-label').textContent = projectorEnabled ? 'Projection : ON' : 'Projection';
+        }
+        function toggleMemo() { document.getElementById('memo-modal').classList.toggle('hidden'); }
+        function showFeedback(id, html, type) {
+            const box = document.getElementById(id);
+            box.classList.remove('hidden', 'bg-emerald-950/70', 'border-emerald-500/50', 'text-emerald-200', 'bg-rose-950/70', 'border-rose-500/50', 'text-rose-200');
+            if (type === 'success') box.classList.add('bg-emerald-950/70', 'border', 'border-emerald-500/50', 'text-emerald-200');
+            else {
+                box.classList.add('bg-rose-950/70', 'border', 'border-rose-500/50', 'text-rose-200', 'animate-shake');
+                setTimeout(() => box.classList.remove('animate-shake'), 350);
+            }
+            box.innerHTML = html;
+        }
+        function hideFeedback(id) { document.getElementById(id).classList.add('hidden'); }
+        function buildErrorHtml(explanation, course, method) {
+            return `
+                <div class="ph-err-explain">${explanation}</div>
+                <div class="ph-err-reminder">
+                    <div class="ph-err-reminder-title">📌 Rappel de cours &amp; Méthode</div>
+                    <div><b>Cours :</b> ${course}</div>
+                    <div><b>Méthode :</b> ${method}</div>
+                </div>`;
+        }
+
+        function switchTab(tabId) {
+            closeKeypad();
+            if (tabId !== 'chrono' && chronoTimerInterval) stopChronoTimer();
+            const tabs = ['croix', 'pct', 'vitesse', 'echelles', 'erreur', 'chrono', 'duel'];
+            tabs.forEach(t => {
+                document.getElementById(`view-${t}`).classList.add('hidden');
+                document.getElementById(`tab-${t}`).className = 'tab-btn flex-1 min-w-[78px] py-2 px-2 rounded-xl text-xs font-bold transition flex flex-col items-center gap-0.5 bg-slate-800/70 text-slate-400 hover:text-slate-200';
+            });
+            document.getElementById(`view-${tabId}`).classList.remove('hidden');
+            document.getElementById(`tab-${tabId}`).className = 'tab-btn flex-1 min-w-[78px] py-2 px-2 rounded-xl text-xs font-bold transition flex flex-col items-center gap-0.5 bg-indigo-600 text-white shadow-md';
+        }
+
+        /* ==================== TAB 1 : PRODUIT EN CROIX ==================== */
+        let croixState = null;
+        const CROIX_THEMES = [
+            {
+                r1: 'Masse de mangues (kg)', r2: 'Prix (€)',
+                x1Pool: [2, 3, 4, 5], x2Pool: [3, 4, 5, 6, 8],
+                coeffPool: [2.5, 3, 3.5, 4, 4.5, 5] // 2,50 à 5 €/kg
+            },
+            {
+                r1: 'Nombre de samoussas', r2: 'Prix (€)',
+                x1Pool: [4, 6, 8, 10, 12], x2Pool: [6, 8, 10, 12, 16, 20],
+                coeffPool: [0.5, 0.75, 1] // 0,50 à 1 € pièce
+            },
+            {
+                r1: 'Distance parcourue (km)', r2: 'Carburant consommé (L)',
+                x1Pool: [50, 100, 150, 200], x2Pool: [100, 150, 200, 250, 300, 400],
+                coeffPool: [0.05, 0.06, 0.07, 0.08] // 5 à 8 L / 100 km
+            },
+            {
+                r1: 'Nombre de crêpes', r2: 'Farine nécessaire (g)',
+                x1Pool: [4, 6, 8, 10, 12], x2Pool: [6, 8, 10, 12, 16, 20],
+                coeffPool: [20, 25, 30] // 20 à 30 g de farine par crêpe
+            },
+            {
+                r1: 'Temps de téléchargement (s)', r2: 'Données reçues (Mo)',
+                x1Pool: [2, 4, 5, 6, 8], x2Pool: [4, 5, 6, 8, 10, 12, 15],
+                coeffPool: [5, 8, 10, 12, 15, 20] // 5 à 20 Mo/s
+            },
+            {
+                r1: 'Nombre de cahiers', r2: 'Prix (€)',
+                x1Pool: [2, 3, 4, 5], x2Pool: [3, 4, 5, 6, 8, 10],
+                coeffPool: [1.5, 2, 2.5, 3] // 1,50 à 3 €/cahier
+            }
+        ];
+        function generateCroix() {
+            closeKeypad(); hideFeedback('croix-feedback');
+            const theme = pick(CROIX_THEMES);
+            const coeff = pick(theme.coeffPool);
+            const x1 = pick(theme.x1Pool);
+            const x2 = pick(theme.x2Pool.filter(v => v !== x1));
+            const y1 = Math.round(x1 * coeff * 100) / 100;
+            const y2 = Math.round(x2 * coeff * 100) / 100;
+            // Position de l'inconnue : 3 (en bas à droite) ou 2 (en bas à gauche) ou 1 (en haut à droite)
+            const unkPos = pick([1, 2, 3]);
+            // Cells: [0: x1, 1: x2, 2: y1, 3: y2]
+            let d1, d2, div, ans;
+            if (unkPos === 3) { d1 = y1; d2 = x2; div = x1; ans = y2; }
+            else if (unkPos === 2) { d1 = x1; d2 = y2; div = x2; ans = y1; }
+            else { d1 = x1; d2 = y2; div = y1; ans = x2; }
+            croixState = {
+                theme, cells: [x1, x2, y1, y2], unkPos,
+                d1, d2, div,
+                prod: Math.round(d1 * d2 * 100) / 100,
+                ans,
+                s1Done: false, s2Done: false
+            };
+            renderCroix();
+        }
+        function renderCroix() {
+            const st = croixState;
+            const clsOf = (idx) => {
+                if (idx === st.unkPos) return 'prop-cell-unk';
+                if ((st.unkPos === 3 && (idx === 1 || idx === 2)) ||
+                    (st.unkPos === 2 && (idx === 0 || idx === 3)) ||
+                    (st.unkPos === 1 && (idx === 0 || idx === 3))) return 'prop-cell-diag';
+                return 'prop-cell-div';
+            };
+            const valOf = (idx) => idx === st.unkPos ? (st.s2Done ? fmtFr(st.ans) : '?') : fmtFr(st.cells[idx]);
+
+            document.getElementById('croix-stage').innerHTML = `
+                <table class="prop-table math-font text-base sm:text-lg">
+                    <tr><th>${st.theme.r1}</th><td class="${clsOf(0)}">${valOf(0)}</td><td class="${clsOf(1)}">${valOf(1)}</td></tr>
+                    <tr><th>${st.theme.r2}</th><td class="${clsOf(2)}">${valOf(2)}</td><td class="${clsOf(3)}">${valOf(3)}</td></tr>
+                </table>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
+                    <div class="p-3.5 rounded-2xl border ${st.s1Done ? 'bg-emerald-950/25 border-emerald-500/40' : 'bg-slate-950 border-indigo-500/50'} space-y-2">
+                        <div class="flex justify-between text-xs font-bold"><span>1. Produit de la diagonale bleue :</span><span>${st.s1Done ? '✅' : '⏳'}</span></div>
+                        <div class="flex items-center justify-center gap-2 math-font text-base font-extrabold">
+                            <span>${fmtFr(st.d1)} × ${fmtFr(st.d2)} =</span>
+                            <button type="button" ${st.s1Done ? 'disabled' : ''} onclick="openKeypadFor('crx-s1')" class="min-w-[68px] h-9 px-2.5 rounded-lg font-extrabold ${st.s1Done ? 'bg-emerald-600/20 border border-emerald-500 text-emerald-300' : 'bg-indigo-600/20 border-2 border-indigo-500 text-amber-300'}">${st.s1Done ? fmtFr(st.prod) : '?'}</button>
+                        </div>
+                    </div>
+                    <div class="p-3.5 rounded-2xl border ${!st.s1Done ? 'opacity-45 bg-slate-950/40 border-slate-800' : st.s2Done ? 'bg-emerald-950/25 border-emerald-500/40' : 'bg-slate-950 border-indigo-500/50'} space-y-2">
+                        <div class="flex justify-between text-xs font-bold"><span>2. Diviser par le nombre jaune (${fmtFr(st.div)}) :</span><span>${st.s2Done ? '✅' : st.s1Done ? '⏳' : '🔒'}</span></div>
+                        <div class="flex items-center justify-center gap-2 math-font text-base font-extrabold">
+                            <span>${st.s1Done ? fmtFr(st.prod) : '...'} ÷ ${fmtFr(st.div)} =</span>
+                            <button type="button" ${!st.s1Done || st.s2Done ? 'disabled' : ''} onclick="openKeypadFor('crx-s2')" class="min-w-[68px] h-9 px-2.5 rounded-lg font-extrabold ${st.s2Done ? 'bg-emerald-600/20 border border-emerald-500 text-emerald-300' : 'bg-indigo-600/20 border-2 border-indigo-500 text-amber-300'}">${st.s2Done ? fmtFr(st.ans) : '?'}</button>
+                        </div>
+                    </div>
+                </div>`;
+        }
+
+        /* ==================== TAB 2 : POURCENTAGES ==================== */
+        let pctMode = 1, pctState = null;
+        function setPctMode(m) {
+            pctMode = m;
+            [1, 2, 3].forEach(i => document.getElementById(`pct-m-${i}`).className = i === m
+                ? 'px-3 py-1.5 rounded-lg text-xs font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40'
+                : 'px-3 py-1.5 rounded-lg text-xs font-bold text-slate-400 hover:bg-slate-800');
+            generatePct();
+        }
+        function generatePct() {
+            closeKeypad(); hideFeedback('pct-feedback');
+            if (pctMode === 1) {
+                const p = pick([10, 15, 20, 25, 30, 40, 50, 75]);
+                const total = pick([40, 60, 80, 120, 160, 200, 240, 300]);
+                const ans = (p * total) / 100;
+                pctState = { mode: 1, p, total, ans, solved: false };
+            } else if (pctMode === 2) {
+                const isRed = Math.random() < 0.65;
+                const p = pick([10, 20, 25, 30, 50]);
+                const price = pick([40, 50, 60, 80, 100, 120, 160, 200]);
+                const delta = (p * price) / 100;
+                const finalP = isRed ? price - delta : price + delta;
+                pctState = { mode: 2, isRed, p, price, delta, finalP, s1Done: false, s2Done: false };
+            } else {
+                const pairs = [[6, 20, 30], [12, 30, 40], [15, 25, 60], [7, 28, 25], [14, 20, 70], [18, 24, 75], [9, 30, 30], [12, 25, 48]];
+                const [part, total, pct] = pick(pairs);
+                pctState = { mode: 3, part, total, ans: pct, solved: false };
+            }
+            renderPct();
+        }
+        function renderPct() {
+            const st = pctState;
+            const box = document.getElementById('pct-stage');
+            if (st.mode === 1) {
+                box.innerHTML = `
+                    <div class="text-center space-y-2">
+                        <div class="text-xs font-bold uppercase text-emerald-300">Appliquer un pourcentage</div>
+                        <div class="text-base sm:text-lg font-bold bg-slate-950 border border-slate-800 rounded-xl p-4">Calcule <b>${st.p} %</b> de <b>${st.total} €</b>.</div>
+                    </div>
+                    <div class="flex items-center justify-center gap-3 bg-slate-950 border border-slate-800 rounded-xl p-4 math-font text-lg font-extrabold">
+                        <span>(${st.p} ÷ 100) × ${st.total} =</span>
+                        <button type="button" ${st.solved ? 'disabled' : ''} onclick="openKeypadFor('pct-1')" class="min-w-[74px] h-10 px-3 rounded-lg font-extrabold ${st.solved ? 'bg-emerald-600/20 border border-emerald-500 text-emerald-300' : 'bg-indigo-600/20 border-2 border-indigo-500 text-amber-300'}">${st.solved ? fmtFr(st.ans) : '?'}</button>
+                        <span>€</span>
+                    </div>`;
+            } else if (st.mode === 2) {
+                const action = st.isRed ? `une réduction de <b>${st.p} %</b>` : `une augmentation de <b>${st.p} %</b>`;
+                const opSym = st.isRed ? '−' : '+';
+                box.innerHTML = `
+                    <div class="text-center space-y-2">
+                        <div class="text-xs font-bold uppercase text-emerald-300">${st.isRed ? '🏷️ Soldes (Réduction)' : '📈 Augmentation'}</div>
+                        <div class="text-base sm:text-lg font-bold bg-slate-950 border border-slate-800 rounded-xl p-4">Un article coûte <b>${st.price} €</b>. On applique ${action}. Quel est le nouveau prix ?</div>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div class="p-3.5 rounded-2xl border ${st.s1Done ? 'bg-emerald-950/25 border-emerald-500/40' : 'bg-slate-950 border-indigo-500/50'} space-y-2">
+                            <div class="flex justify-between text-xs font-bold"><span>1. Montant de ${st.isRed ? 'la réduction' : 'la hausse'} (${st.p} % de ${st.price} €) :</span><span>${st.s1Done ? '✅' : '⏳'}</span></div>
+                            <div class="flex items-center justify-center gap-2 math-font text-base font-extrabold">
+                                <button type="button" ${st.s1Done ? 'disabled' : ''} onclick="openKeypadFor('pct-2a')" class="min-w-[68px] h-9 px-3 rounded-lg font-extrabold ${st.s1Done ? 'bg-emerald-600/20 border border-emerald-500 text-emerald-300' : 'bg-indigo-600/20 border-2 border-indigo-500 text-amber-300'}">${st.s1Done ? fmtFr(st.delta) : '?'}</button>
+                                <span>€</span>
+                            </div>
+                        </div>
+                        <div class="p-3.5 rounded-2xl border ${!st.s1Done ? 'opacity-45 bg-slate-950/40 border-slate-800' : st.s2Done ? 'bg-emerald-950/25 border-emerald-500/40' : 'bg-slate-950 border-indigo-500/50'} space-y-2">
+                            <div class="flex justify-between text-xs font-bold"><span>2. Nouveau prix (${st.price} ${opSym} ${st.s1Done ? fmtFr(st.delta) : '...'}) :</span><span>${st.s2Done ? '✅' : st.s1Done ? '⏳' : '🔒'}</span></div>
+                            <div class="flex items-center justify-center gap-2 math-font text-base font-extrabold">
+                                <button type="button" ${!st.s1Done || st.s2Done ? 'disabled' : ''} onclick="openKeypadFor('pct-2b')" class="min-w-[68px] h-9 px-3 rounded-lg font-extrabold ${st.s2Done ? 'bg-emerald-600/20 border border-emerald-500 text-emerald-300' : 'bg-indigo-600/20 border-2 border-indigo-500 text-amber-300'}">${st.s2Done ? fmtFr(st.finalP) : '?'}</button>
+                                <span>€</span>
+                            </div>
+                        </div>
+                    </div>`;
+            } else {
+                box.innerHTML = `
+                    <div class="text-center space-y-2">
+                        <div class="text-xs font-bold uppercase text-emerald-300">Calculer un pourcentage</div>
+                        <div class="text-base sm:text-lg font-bold bg-slate-950 border border-slate-800 rounded-xl p-4">Dans une classe de <b>${st.total} élèves</b>, <b>${st.part}</b> font partie du club maths. Quel pourcentage cela représente-t-il ?</div>
+                    </div>
+                    <div class="flex items-center justify-center gap-3 bg-slate-950 border border-slate-800 rounded-xl p-4 math-font text-lg font-extrabold">
+                        <span>(${st.part} ÷ ${st.total}) × 100 =</span>
+                        <button type="button" ${st.solved ? 'disabled' : ''} onclick="openKeypadFor('pct-3')" class="min-w-[74px] h-10 px-3 rounded-lg font-extrabold ${st.solved ? 'bg-emerald-600/20 border border-emerald-500 text-emerald-300' : 'bg-indigo-600/20 border-2 border-indigo-500 text-amber-300'}">${st.solved ? fmtFr(st.ans) : '?'}</button>
+                        <span>%</span>
+                    </div>`;
+            }
+        }
+
+        /* ==================== TAB 3 : VITESSES, DISTANCES & TEMPS ==================== */
+        let vitMode = 'v', vitState = null;
+        function setVitMode(m) {
+            vitMode = m;
+            ['v', 'd', 't'].forEach(k => document.getElementById(`vit-m-${k}`).className = k === m
+                ? 'px-3 py-1.5 rounded-lg text-xs font-bold bg-sky-500/20 text-sky-300 border border-sky-500/40'
+                : 'px-3 py-1.5 rounded-lg text-xs font-bold text-slate-400 hover:bg-slate-800');
+            generateVit();
+        }
+        function generateVit() {
+            closeKeypad(); hideFeedback('vit-feedback');
+            const times = [
+                { h: 2, label: '2 h' }, { h: 3, label: '3 h' }, { h: 0.5, label: '30 min (0,5 h)' },
+                { h: 1.5, label: '1 h 30 (1,5 h)' }, { h: 2.5, label: '2 h 30 (2,5 h)' }, { h: 4, label: '4 h' }
+            ];
+            const tObj = pick(times);
+            const vehicles = [
+                { name: 'Une voiture', speeds: [60, 70, 80, 90, 100, 110] },
+                { name: 'Un Car Jaune', speeds: [50, 60, 70, 80] },
+                { name: 'Un cycliste', speeds: [16, 20, 24, 28, 30] },
+                { name: 'Un train', speeds: [120, 140, 160, 200] }
+            ];
+            const veh = pick(vehicles);
+            const v = pick(veh.speeds);
+            const d = Math.round(v * tObj.h * 10) / 10;
+            vitState = { mode: vitMode, vehicle: veh.name, v, d, t: tObj.h, tLabel: tObj.label, solved: false };
+            renderVit();
+        }
+        function renderVit() {
+            const st = vitState;
+            let story = '', formula = '', unit = '';
+            if (st.mode === 'v') {
+                story = `${st.vehicle} parcourt <b>${fmtFr(st.d)} km</b> en <b>${st.tLabel}</b>. Quelle est sa vitesse moyenne ?`;
+                formula = `v = d ÷ t = ${fmtFr(st.d)} ÷ ${fmtFr(st.t)} =`;
+                unit = 'km/h';
+            } else if (st.mode === 'd') {
+                story = `${st.vehicle} roule à <b>${st.v} km/h</b> pendant <b>${st.tLabel}</b>. Quelle distance parcourt-${st.vehicle.startsWith('Une') ? 'elle' : 'il'} ?`;
+                formula = `d = v × t = ${st.v} × ${fmtFr(st.t)} =`;
+                unit = 'km';
+            } else {
+                story = `${st.vehicle} parcourt <b>${fmtFr(st.d)} km</b> à la vitesse moyenne de <b>${st.v} km/h</b>. Combien de temps (en heures décimales) met-${st.vehicle.startsWith('Une') ? 'elle' : 'il'} ?`;
+                formula = `t = d ÷ v = ${fmtFr(st.d)} ÷ ${st.v} =`;
+                unit = 'h';
+            }
+            const ans = st.mode === 'v' ? st.v : (st.mode === 'd' ? st.d : st.t);
+            document.getElementById('vit-stage').innerHTML = `
+                <div class="text-base sm:text-lg font-bold bg-slate-950 border border-slate-800 rounded-xl p-4 text-center">${story}</div>
+                <div class="flex items-center justify-center flex-wrap gap-3 bg-slate-950 border border-slate-800 rounded-xl p-4 math-font text-lg font-extrabold">
+                    <span>${formula}</span>
+                    <button type="button" ${st.solved ? 'disabled' : ''} onclick="openKeypadFor('vit-ans')" class="min-w-[76px] h-10 px-3 rounded-lg font-extrabold ${st.solved ? 'bg-emerald-600/20 border border-emerald-500 text-emerald-300' : 'bg-indigo-600/20 border-2 border-indigo-500 text-amber-300'}">${st.solved ? fmtFr(ans) : '?'}</button>
+                    <span>${unit}</span>
+                </div>`;
+        }
+
+        /* ==================== TAB 4 : CHASSE À L'ERREUR ==================== */
+        let errIdx = 0;
+        const ERR_BANK = [
+            { title: "Erreur n°1 — Confondre 1 h 30 et 1,30 h", copy: "Je roule à 80 km/h pendant 1 h 30 ➔ d = 80 × 1,30 = 104 km", corr: "✅ <b>Correction :</b> 30 min = la moitié d'une heure = <b>0,5 h</b> ! Donc 1 h 30 = <b>1,5 h</b> et d = 80 × 1,5 = <b>120 km</b>.", options: [
+                { t: "1 h 30 vaut 1,5 h (car 30 ÷ 60 = 0,5) et non 1,30 h !", ok: true, r: "Exact ! Il y a 60 minutes dans une heure, pas 100." },
+                { t: "Il fallait diviser 80 par 1,30.", ok: false, r: "Non, la formule d = v × t est juste, c'est la conversion de 1 h 30 qui est fausse." },
+                { t: "Le calcul est juste.", ok: false, r: "En 1 h on fait 80 km, en 30 min on fait 40 km, soit 80 + 40 = 120 km ≠ 104 km !" }
+            ]},
+            { title: "Erreur n°2 — Confondre −20 % et −20 €", copy: "Un jean à 60 € est soldé à −20 % ➔ Nouveau prix : 60 − 20 = 40 €", corr: "✅ <b>Correction :</b> 20 % de 60 € = 0,20 × 60 = <b>12 €</b> de réduction. Nouveau prix : 60 − 12 = <b>48 €</b>.", options: [
+                { t: "−20 % signifie 20 € de moins pour 100 €, pas pour 60 € ! Il faut calculer 20 % de 60 € (= 12 €).", ok: true, r: "Bravo ! 20 % de 60 € = 12 €, donc 60 − 12 = 48 €." },
+                { t: "Il fallait faire 60 + 20 = 80 €.", ok: false, r: "C'est une réduction, le prix doit diminuer." },
+                { t: "Il fallait diviser 60 par 20.", ok: false, r: "Non, pour 20 % on multiplie par 20 puis on divise par 100." }
+            ]},
+            { title: "Erreur n°3 — Additionner au lieu de multiplier dans un tableau de proportionnalité", copy: "3 kg coûtent 9 €. Pour 5 kg (+2 kg), je fais 9 + 2 = 11 €.", corr: "✅ <b>Correction :</b> 1 kg coûte 9 ÷ 3 = 3 €, donc 5 kg coûtent 5 × 3 = <b>15 €</b> (ou produit en croix : 9 × 5 ÷ 3 = 15 €).", options: [
+                { t: "Dans une situation de proportionnalité, on multiplie (ou on fait un produit en croix) ; on n'ajoute pas le même nombre aux deux lignes.", ok: true, r: "Parfait ! +2 kg coûtent 2 × 3 € = +6 €, donc 9 + 6 = 15 €." },
+                { t: "Il fallait faire 9 − 2 = 7 €.", ok: false, r: "Plus on achète de kg, plus on paie cher !" },
+                { t: "Le calcul est juste.", ok: false, r: "9 ÷ 3 = 3 €/kg, alors que 11 ÷ 5 = 2,20 €/kg : ce n'est plus proportionnel." }
+            ]},
+            { title: "Erreur n°4 — Inverser la formule de la vitesse", copy: "Un train parcourt 180 km en 2 h ➔ v = 2 ÷ 180 ≈ 0,011 km/h", corr: "✅ <b>Correction :</b> La vitesse est en <b>km par heure</b> : v = d ÷ t = 180 ÷ 2 = <b>90 km/h</b>.", options: [
+                { t: "On a divisé le temps par la distance au lieu de diviser la distance par le temps (v = d ÷ t).", ok: true, r: "Astuce : l'unité « km/h » te rappelle l'ordre : kilomètres ÷ heures !" },
+                { t: "Il fallait multiplier 180 × 2 = 360 km/h.", ok: false, r: "Si le train fait 180 km en 2 h, il fait 90 km en 1 h." },
+                { t: "Le calcul est correct.", ok: false, r: "0,011 km/h, c'est plus lent qu'un escargot pour un train !" }
+            ]},
+            { title: "Erreur n°5 — Mauvaise diagonale dans le produit en croix", copy: "Tableau : [4 | 10] en haut et [6 | ?] en bas ➔ ? = (4 × 6) ÷ 10 = 2,4", corr: "✅ <b>Correction :</b> La diagonale complète est <b>6 et 10</b> : ? = (6 × 10) ÷ 4 = 60 ÷ 4 = <b>15</b>.", options: [
+                { t: "4 et 6 sont dans la même colonne, pas en diagonale ! La vraie diagonale est 6 × 10, puis on divise par 4.", ok: true, r: "Bien vu ! On multiplie toujours les deux nombres en diagonale." },
+                { t: "Il fallait faire (4 × 10) ÷ 6.", ok: false, r: "4 et 10 sont sur la même ligne, pas en diagonale." },
+                { t: "Le résultat est bien 2,4.", ok: false, r: "Quand la 1re ligne augmente de 4 à 10, la 2e ligne doit aussi augmenter au-dessus de 6 !" }
+            ]},
+            { title: "Erreur n°6 — Hausse de 50 % puis baisse de 50 %", copy: "Un prix de 100 € augmente de 50 %, puis baisse de 50 % ➔ il revient à 100 € !", corr: "✅ <b>Correction :</b> 100 € + 50 % = 150 €. Puis 50 % de 150 € = 75 € de baisse ➔ 150 − 75 = <b>75 €</b> !", options: [
+                { t: "La baisse de 50 % s'applique sur le NOUVEAU prix (150 €), ce qui enlève 75 € et donne 75 € (et non 100 €).", ok: true, r: "Grand classique ! Les pourcentages successifs ne s'additionnent pas." },
+                { t: "Le prix final est de 125 €.", ok: false, r: "50 % de 150 € vaut 75 €, et 150 − 75 = 75 €." },
+                { t: "C'est vrai, +50 % et −50 % s'annulent toujours.", ok: false, r: "Non, car la base de calcul a changé entre les deux étapes !" }
+            ]}
+        ];
+        function renderErrorQ() {
+            const q = ERR_BANK[errIdx % ERR_BANK.length];
+            document.getElementById('err-title').textContent = `⚠️ ${q.title}`;
+            document.getElementById('err-counter').textContent = `${(errIdx % ERR_BANK.length) + 1}/${ERR_BANK.length}`;
+            document.getElementById('err-copy').textContent = q.copy;
+            const cDiv = document.getElementById('err-choices'); cDiv.innerHTML = '';
+            [...q.options].sort(() => Math.random() - 0.5).forEach(opt => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'w-full text-left p-3.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 transition text-xs sm:text-sm flex items-center justify-between gap-2';
+                btn.innerHTML = `<span>${opt.t}</span><span class="text-indigo-400 font-bold shrink-0">→</span>`;
+                btn.onclick = () => {
+                    if (opt.ok) {
+                        addXP(10); showFeedback('err-feedback', `✅ ${opt.r}`, 'success');
+                        const cb = document.getElementById('err-correction-box');
+                        cb.innerHTML = `<div class="text-xs sm:text-sm">${q.corr}</div>`; cb.classList.remove('hidden');
+                    } else {
+                        showFeedback('err-feedback', buildErrorHtml(
+                            `❌ ${opt.r}`,
+                            `Rappels : 1 h 30 = 1,5 h ; v = d ÷ t ; p % de N = (p ÷ 100) × N ; produit en croix = diagonale ÷ 3ᵉ nombre.`,
+                            `Vérifie toujours l'ordre de grandeur de ton résultat pour repérer une erreur.`
+                        ), 'error');
+                    }
+                };
+                cDiv.appendChild(btn);
+            });
+            document.getElementById('err-correction-box').classList.add('hidden');
+            hideFeedback('err-feedback');
+        }
+        function nextErrorQ() { errIdx++; renderErrorQ(); }
+
+        /* ==================== TAB 5 : CHRONO ==================== */
+        let chronoDuration = 60, chronoTimeLeft = 60, chronoTimerInterval = null;
+        let chronoScore = 0, chronoStreak = 0, chronoMaxStreak = 0, chronoCorrect = 0, chronoBestScore = 0;
+        let currentChronoQ = null, chronoHistory = [];
+        function setChronoDuration(s) {
+            chronoDuration = s;
+            [60, 90, 120].forEach(d => document.getElementById(`cdur-${d}`).className = d === s ? 'px-2.5 py-1 rounded-lg text-xs font-bold bg-indigo-600 text-white' : 'px-2.5 py-1 rounded-lg text-xs font-bold bg-slate-800 text-slate-400');
+        }
+        function stopChronoTimer() { if (chronoTimerInterval) { clearInterval(chronoTimerInterval); chronoTimerInterval = null; } }
+        function resetChronoLobby() {
+            stopChronoTimer(); closeKeypad();
+            document.getElementById('chrono-lobby').classList.remove('hidden');
+            document.getElementById('chrono-arena').classList.add('hidden');
+            document.getElementById('chrono-gameover').classList.add('hidden');
+        }
+        function startChronoGame() {
+            stopChronoTimer(); closeKeypad();
+            chronoTimeLeft = chronoDuration; chronoScore = 0; chronoStreak = 0; chronoMaxStreak = 0; chronoCorrect = 0; chronoHistory = [];
+            document.getElementById('chrono-lobby').classList.add('hidden');
+            document.getElementById('chrono-gameover').classList.add('hidden');
+            document.getElementById('chrono-arena').classList.remove('hidden');
+            hideFeedback('chrono-feedback'); updateChronoHUD(); nextChronoQuestion();
+            chronoTimerInterval = setInterval(() => { chronoTimeLeft--; updateChronoHUD(); if (chronoTimeLeft <= 0) endChronoGame(); }, 1000);
+        }
+        function updateChronoHUD() {
+            document.getElementById('chrono-timer-text').textContent = `${Math.max(0, chronoTimeLeft)}s`;
+            document.getElementById('chrono-score-text').textContent = `${chronoScore} pts`;
+            document.getElementById('chrono-streak-badge').textContent = `🔥 Série : ${chronoStreak}`;
+            document.getElementById('chrono-progress-bar').style.width = `${Math.max(0, Math.min(100, (chronoTimeLeft / chronoDuration) * 100))}%`;
+        }
+        function nextChronoQuestion() {
+            const kind = pick(['pct', 'vit', 'croix']);
+            if (kind === 'pct') {
+                const p = pick([10, 20, 25, 50]);
+                const n = pick([40, 60, 80, 120, 200]);
+                const a = (p * n) / 100;
+                currentChronoQ = { expected: a, trace: `${p} % de ${n} = ${a}` };
+                document.getElementById('chrono-q-tag').textContent = 'Pourcentage mental :';
+                document.getElementById('chrono-expr-box').textContent = `${p} % de ${n} €`;
+                document.getElementById('chrono-unit').textContent = '€';
+            } else if (kind === 'vit') {
+                const v = pick([50, 60, 80, 90, 100]);
+                const t = pick([2, 3, 0.5, 1.5]);
+                const d = v * t;
+                const tStr = t === 0.5 ? '30 min' : (t === 1.5 ? '1 h 30' : `${t} h`);
+                currentChronoQ = { expected: d, trace: `${v} km/h pendant ${tStr} = ${d} km` };
+                document.getElementById('chrono-q-tag').textContent = 'Distance (d = v × t) :';
+                document.getElementById('chrono-expr-box').textContent = `${v} km/h pendant ${tStr}`;
+                document.getElementById('chrono-unit').textContent = 'km';
+            } else {
+                const u = pick([2, 3, 4, 5]), q1 = pick([2, 3, 4]), q2 = pick([5, 6, 7, 8]);
+                const p1 = u * q1, p2 = u * q2;
+                currentChronoQ = { expected: p2, trace: `${q1} objets → ${p1} € ; ${q2} objets → ${p2} €` };
+                document.getElementById('chrono-q-tag').textContent = 'Proportionnalité :';
+                document.getElementById('chrono-expr-box').textContent = `${q1} articles = ${p1} €  ➔  ${q2} articles`;
+                document.getElementById('chrono-unit').textContent = '€';
+            }
+            document.getElementById('btn-chrono-ans').textContent = '?';
+            openKeypadFor('chrono-ans');
+        }
+        function skipChronoQuestion() {
+            if (!currentChronoQ) return;
+            chronoStreak = 0; chronoHistory.unshift({ ok: false, trace: currentChronoQ.trace });
+            updateChronoHUD(); nextChronoQuestion();
+        }
+        function endChronoGame() {
+            stopChronoTimer(); closeKeypad();
+            document.getElementById('chrono-arena').classList.add('hidden');
+            document.getElementById('chrono-gameover').classList.remove('hidden');
+            if (chronoScore > chronoBestScore) {
+                chronoBestScore = chronoScore;
+                document.getElementById('chrono-best-score').textContent = `${chronoBestScore} pts`;
+                if (window.ExerciceurCore) window.ExerciceurCore.saveStats('ex_proportionnalite', { bestScore: chronoBestScore });
+            }
+            document.getElementById('chrono-end-score').textContent = chronoScore;
+            document.getElementById('chrono-end-correct').textContent = chronoCorrect;
+            document.getElementById('chrono-end-streak').textContent = chronoMaxStreak;
+            document.getElementById('chrono-final-summary').textContent = `Tu as validé ${chronoCorrect} réponse(s) en ${chronoDuration} s.`;
+            document.getElementById('chrono-history-list').innerHTML = chronoHistory.map(it =>
+                `<div class="p-2 rounded-lg border text-xs ${it.ok ? 'bg-emerald-950/30 border-emerald-500/30 text-emerald-200' : 'bg-rose-950/30 border-rose-500/30 text-rose-200'}">${it.ok ? '✅' : '⏭️'} <span class="math-font">${it.trace}</span></div>`
+            ).join('') || '<div class="text-xs text-slate-400">Aucun calcul terminé.</div>';
+        }
+
+        /* ==================== TAB 6 : DUEL 2 JOUEURS ==================== */
+        let duelState = { p1Score: 0, p2Score: 0, round: 1, locked: false, currentQ: null };
+        function resetDuelGame() {
+            duelState.p1Score = 0; duelState.p2Score = 0; duelState.round = 1; duelState.locked = false;
+            document.getElementById('duel-p1-score').textContent = '0';
+            document.getElementById('duel-p2-score').textContent = '0';
+            document.getElementById('duel-p1-status').textContent = 'Prêt';
+            document.getElementById('duel-p2-status').textContent = 'Prêt';
+            hideFeedback('duel-feedback'); nextDuelRound();
+        }
+        function nextDuelRound() {
+            duelState.locked = false;
+            document.getElementById('duel-round-badge').textContent = `Manche ${duelState.round}`;
+            const mode = document.getElementById('duel-mode')?.value || 'mix';
+            const kind = mode === 'pct' ? 'pct' : (mode === 'vit' ? 'vit' : pick(['pct', 'vit']));
+            let q = '', ans = '', traps = [], task = '';
+            if (kind === 'pct') {
+                const pool = [
+                    { q: '25 % de 80 €', a: '20 €', t: ['25 €', '40 €', '15 €'] },
+                    { q: '10 % de 150 €', a: '15 €', t: ['10 €', '30 €', '1,5 €'] },
+                    { q: '60 € avec −20 % de réduction', a: '48 €', t: ['40 €', '52 €', '12 €'] },
+                    { q: '12 élèves sur 24 = ? %', a: '50 %', t: ['25 %', '12 %', '40 %'] },
+                    { q: '20 % de 50 €', a: '10 €', t: ['20 €', '25 €', '5 €'] }
+                ];
+                const p = pick(pool); task = 'Pourcentages :'; q = p.q; ans = p.a; traps = p.t;
+            } else {
+                const pool = [
+                    { q: '120 km en 2 h ➔ Vitesse ?', a: '60 km/h', t: ['240 km/h', '80 km/h', '122 km/h'] },
+                    { q: '80 km/h pendant 1 h 30 ➔ Distance ?', a: '120 km', t: ['104 km', '160 km', '95 km'] },
+                    { q: '1 h 30 en heure décimale ?', a: '1,5 h', t: ['1,30 h', '1,3 h', '1,25 h'] },
+                    { q: '3 kg = 12 € ➔ 5 kg = ?', a: '20 €', t: ['14 €', '15 €', '24 €'] },
+                    { q: '90 km à 60 km/h ➔ Durée ?', a: '1,5 h', t: ['1,3 h', '2 h', '0,5 h'] }
+                ];
+                const p = pick(pool); task = 'Vitesses & Proportionnalité :'; q = p.q; ans = p.a; traps = p.t;
+            }
+            const choices = [ans, ...traps].map(t => ({ text: t, correct: t === ans })).sort(() => Math.random() - 0.5);
+            duelState.currentQ = { q, ans, choices };
+            document.getElementById('duel-task-label').textContent = task;
+            document.getElementById('duel-question-box').textContent = q;
+            renderDuelChoices('duel-p1-choices', 1, 'sky');
+            renderDuelChoices('duel-p2-choices', 2, 'rose');
+        }
+        function renderDuelChoices(id, pNum, color) {
+            const box = document.getElementById(id); box.innerHTML = '';
+            const cls = color === 'sky' ? 'hover:bg-sky-900/40 border-sky-500/40' : 'hover:bg-rose-900/40 border-rose-500/40';
+            duelState.currentQ.choices.forEach((ch, idx) => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = `h-14 rounded-xl bg-slate-900 ${cls} active:scale-95 border font-extrabold text-sm math-font flex items-center justify-center shadow transition px-2`;
+                btn.textContent = ch.text;
+                btn.onclick = () => handleDuelTap(pNum, idx);
+                box.appendChild(btn);
+            });
+        }
+        function handleDuelTap(pNum, idx) {
+            if (duelState.locked) return;
+            const ch = duelState.currentQ.choices[idx];
+            const isP1 = pNum === 1;
+            const custom = window.duelPlayerNames || {};
+            const pName = isP1 ? `🔵 ${custom.p1 || 'Joueur 1'}` : `🔴 ${custom.p2 || 'Joueur 2'}`;
+            if (ch.correct) {
+                duelState.locked = true;
+                if (isP1) duelState.p1Score++; else duelState.p2Score++;
+                addXP(5);
+                document.getElementById('duel-p1-score').textContent = duelState.p1Score;
+                document.getElementById('duel-p2-score').textContent = duelState.p2Score;
+                document.getElementById(isP1 ? 'duel-p1-status' : 'duel-p2-status').textContent = '⚡ +1 pt !';
+                if (duelState.p1Score >= 5 || duelState.p2Score >= 5) {
+                    showFeedback('duel-feedback', `🏆 <b>VICTOIRE DE ${pName.toUpperCase()} !</b> (${duelState.p1Score} à ${duelState.p2Score})`, 'success');
+                } else {
+                    showFeedback('duel-feedback', `✅ <b>${pName} marque le point !</b> (${duelState.currentQ.ans})`, 'success');
+                    duelState.round++;
+                    setTimeout(() => { hideFeedback('duel-feedback'); nextDuelRound(); }, 1200);
+                }
+            } else {
+                if (isP1) duelState.p1Score = Math.max(0, duelState.p1Score - 1);
+                else duelState.p2Score = Math.max(0, duelState.p2Score - 1);
+                document.getElementById('duel-p1-score').textContent = duelState.p1Score;
+                document.getElementById('duel-p2-score').textContent = duelState.p2Score;
+                document.getElementById(isP1 ? 'duel-p1-status' : 'duel-p2-status').textContent = '❌ Oups (−1)';
+                showFeedback('duel-feedback', `⚠️ Faux pour ${pName} ! L'autre camp peut encore répondre !`, 'error');
+            }
+        }
+
+        /* ==================== PAVÉ NUMÉRIQUE & VALIDATIONS ==================== */
+        function openKeypadFor(t) {
+            activeKeypadTarget = t; currentKeypadBuffer = '';
+            document.getElementById('keypad-preview').textContent = '_';
+            document.getElementById('keypad-drawer').classList.remove('hidden');
+        }
+        function closeKeypad() { activeKeypadTarget = null; document.getElementById('keypad-drawer').classList.add('hidden'); }
+        function keypadPress(k) {
+            if (k === 'del') currentKeypadBuffer = currentKeypadBuffer.slice(0, -1);
+            else if (k === '.') { if (!currentKeypadBuffer.includes('.')) currentKeypadBuffer = currentKeypadBuffer === '' ? '0.' : currentKeypadBuffer + '.'; }
+            else if (currentKeypadBuffer.length < 7) currentKeypadBuffer += k;
+            document.getElementById('keypad-preview').textContent = currentKeypadBuffer === '' ? '_' : currentKeypadBuffer.replace('.', ',');
+        }
+        function keypadSubmit() {
+            if (!activeKeypadTarget) return;
+            const val = parseFloat(currentKeypadBuffer);
+            if (isNaN(val)) return;
+
+            if (activeKeypadTarget === 'ech-ans') {
+                if (!echState || echState.solved) return;
+                const fb = document.getElementById('ech-feedback');
+                if (Math.abs(val - echState.answer) < 0.01) {
+                    echState.solved = true;
+                    addXP(15);
+                    closeKeypad();
+                    const b = document.getElementById('btn-ech-ans');
+                    if (b) { b.textContent = fmtFr(echState.answer); b.disabled = true; b.className = 'min-w-[110px] h-11 px-4 rounded-xl bg-emerald-600/20 border border-emerald-500 text-emerald-300 font-extrabold text-lg math-font'; }
+                    showFeedback('ech-feedback', `✅ <b>Bravo ! (+15 XP)</b><br>${echState.explain}`, 'success');
+                } else {
+                    showFeedback('ech-feedback', buildErrorHtml(
+                        `❌ Ce n'est pas <b>${fmtFr(val)}</b>.`,
+                        `Échelle 1 / N : 1 cm sur le plan = N cm en réalité (1 km = 100 000 cm).`,
+                        echState.explain
+                    ), 'error');
+                }
+                return;
+            } else if (activeKeypadTarget === 'crx-s1') {
+                const st = croixState;
+                if (Math.abs(val - st.prod) < 0.01) {
+                    st.s1Done = true; addXP(5); renderCroix(); openKeypadFor('crx-s2');
+                    showFeedback('croix-feedback', `✅ Produit validé (${fmtFr(st.prod)}) ! Divise maintenant par <b>${fmtFr(st.div)}</b>.`, 'success');
+                } else showFeedback('croix-feedback', buildErrorHtml(
+                    `❌ Ce n'est pas <b>${fmtFr(val)}</b>.`,
+                    `Produit en croix : on multiplie d'abord les deux nombres situés en <b>diagonale</b>.`,
+                    `Calcule <b>${fmtFr(st.d1)} × ${fmtFr(st.d2)}</b>.`
+                ), 'error');
+            } else if (activeKeypadTarget === 'crx-s2') {
+                const st = croixState;
+                if (Math.abs(val - st.ans) < 0.01) {
+                    st.s2Done = true; addXP(15); closeKeypad(); renderCroix();
+                    showFeedback('croix-feedback', `🏆 <b>Parfait !</b> La quatrième proportionnelle vaut <b>${fmtFr(st.ans)}</b>.`, 'success');
+                } else showFeedback('croix-feedback', buildErrorHtml(
+                    `❌ Ce n'est pas <b>${fmtFr(val)}</b>.`,
+                    `Après le produit en diagonale, on <b>divise</b> par le 3<sup>e</sup> nombre restant.`,
+                    `Calcule <b>${fmtFr(st.prod)} ÷ ${fmtFr(st.div)}</b>.`
+                ), 'error');
+            } else if (activeKeypadTarget === 'pct-1') {
+                const st = pctState;
+                if (Math.abs(val - st.ans) < 0.01) {
+                    st.solved = true; addXP(10); closeKeypad(); renderPct();
+                    showFeedback('pct-feedback', `🏆 <b>Parfait !</b> ${st.p} % de ${st.total} € = <b>${fmtFr(st.ans)} €</b>.`, 'success');
+                } else showFeedback('pct-feedback', buildErrorHtml(
+                    `❌ Ce n'est pas <b>${fmtFr(val)} €</b>.`,
+                    `Prendre <b>p %</b> d'une quantité, c'est multiplier par <b>p ÷ 100</b>.`,
+                    `Calcule <b>(${st.p} × ${st.total}) ÷ 100</b>.`
+                ), 'error');
+            } else if (activeKeypadTarget === 'pct-2a') {
+                const st = pctState;
+                if (Math.abs(val - st.delta) < 0.01) {
+                    st.s1Done = true; addXP(5); renderPct(); openKeypadFor('pct-2b');
+                    showFeedback('pct-feedback', `✅ Montant validé (${fmtFr(st.delta)} €) ! Calcule maintenant le nouveau prix.`, 'success');
+                } else if (val === st.p) {
+                    showFeedback('pct-feedback', buildErrorHtml(
+                        `⚠️ <b>Piège classique !</b> ${st.p} % ne veut pas dire ${st.p} € !`,
+                        `Il faut calculer <b>${st.p} % de ${st.price} €</b> = (${st.p} ÷ 100) × ${st.price}.`,
+                        `Calcule <b>(${st.p} × ${st.price}) ÷ 100</b>.`
+                    ), 'error');
+                } else showFeedback('pct-feedback', buildErrorHtml(
+                    `❌ Ce n'est pas <b>${fmtFr(val)} €</b>.`,
+                    `Pour trouver le montant de la variation, calcule <b>(${st.p} ÷ 100) × ${st.price}</b>.`,
+                    `Multiplie ${st.p} par ${st.price} puis divise par 100.`
+                ), 'error');
+            } else if (activeKeypadTarget === 'pct-2b') {
+                const st = pctState;
+                if (Math.abs(val - st.finalP) < 0.01) {
+                    st.s2Done = true; addXP(15); closeKeypad(); renderPct();
+                    showFeedback('pct-feedback', `🏆 <b>Bravo !</b> Le nouveau prix est <b>${fmtFr(st.finalP)} €</b>.`, 'success');
+                } else showFeedback('pct-feedback', buildErrorHtml(
+                    `❌ Ce n'est pas <b>${fmtFr(val)} €</b>.`,
+                    st.isRed ? `Pour une <b>réduction</b>, on <b>soustrait</b> le montant au prix de départ.` : `Pour une <b>augmentation</b>, on <b>ajoute</b> le montant au prix de départ.`,
+                    `Calcule <b>${st.price} ${st.isRed ? '−' : '+'} ${fmtFr(st.delta)}</b>.`
+                ), 'error');
+            } else if (activeKeypadTarget === 'pct-3') {
+                const st = pctState;
+                if (Math.abs(val - st.ans) < 0.01) {
+                    st.solved = true; addXP(15); closeKeypad(); renderPct();
+                    showFeedback('pct-feedback', `🏆 <b>Exact !</b> ${st.part} sur ${st.total} représente <b>${fmtFr(st.ans)} %</b>.`, 'success');
+                } else showFeedback('pct-feedback', buildErrorHtml(
+                    `❌ Ce n'est pas <b>${fmtFr(val)} %</b>.`,
+                    `Pour calculer un pourcentage : <b>(partie ÷ total) × 100</b>.`,
+                    `Divise <b>${st.part}</b> par <b>${st.total}</b>, puis multiplie par <b>100</b>.`
+                ), 'error');
+            } else if (activeKeypadTarget === 'vit-ans') {
+                const st = vitState;
+                const ans = st.mode === 'v' ? st.v : (st.mode === 'd' ? st.d : st.t);
+                if (Math.abs(val - ans) < 0.05) {
+                    st.solved = true; addXP(15); closeKeypad(); renderVit();
+                    showFeedback('vit-feedback', `🏆 <b>Bravo !</b> La réponse est bien <b>${fmtFr(ans)} ${st.mode === 'v' ? 'km/h' : (st.mode === 'd' ? 'km' : 'h')}</b>.`, 'success');
+                } else {
+                    const cMsg = st.mode === 'v' ? 'v = d ÷ t (distance divisée par la durée en heures décimales).'
+                        : (st.mode === 'd' ? 'd = v × t (vitesse multipliée par la durée en heures décimales).' : 't = d ÷ v (distance divisée par la vitesse).');
+                    const mMsg = st.mode === 'v' ? `Calcule <b>${fmtFr(st.d)} ÷ ${fmtFr(st.t)}</b> (rappel : 30 min = 0,5 h).`
+                        : (st.mode === 'd' ? `Calcule <b>${st.v} × ${fmtFr(st.t)}</b> (rappel : 1 h 30 = 1,5 h).` : `Calcule <b>${fmtFr(st.d)} ÷ ${st.v}</b>.`);
+                    showFeedback('vit-feedback', buildErrorHtml(`❌ Ce n'est pas <b>${fmtFr(val)}</b>.`, cMsg, mMsg), 'error');
+                }
+            } else if (activeKeypadTarget === 'chrono-ans') {
+                if (Math.abs(val - currentChronoQ.expected) < 0.05) {
+                    chronoStreak++; chronoMaxStreak = Math.max(chronoMaxStreak, chronoStreak); chronoCorrect++;
+                    const pts = 15 + (chronoStreak >= 3 ? 10 : 0); chronoScore += pts; addXP(10);
+                    if (chronoStreak % 3 === 0) {
+                        chronoTimeLeft += 4;
+                        const pop = document.getElementById('chrono-bonus-pop'); pop.classList.remove('hidden');
+                        setTimeout(() => pop.classList.add('hidden'), 1100);
+                    }
+                    chronoHistory.unshift({ ok: true, trace: currentChronoQ.trace });
+                    showFeedback('chrono-feedback', `✅ Exact ! +${pts} pts`, 'success');
+                    updateChronoHUD(); nextChronoQuestion();
+                } else {
+                    chronoStreak = 0; updateChronoHUD();
+                    showFeedback('chrono-feedback', buildErrorHtml(
+                        `❌ Faux (${fmtFr(val)}). Réessaie !`,
+                        `Rappels : 10 % = ÷10 ; 25 % = ÷4 ; 50 % = ÷2 ; 1 h 30 = 1,5 h.`,
+                        `Vérifie ton calcul mental ou pose le produit en croix.`
+                    ), 'error');
+                    currentKeypadBuffer = ''; document.getElementById('keypad-preview').textContent = '_';
+                }
+            }
+        }
+
+        window.addEventListener('keydown', (e) => {
+            if (!activeKeypadTarget) return;
+            if (e.key >= '0' && e.key <= '9') keypadPress(e.key);
+            else if (e.key === '.' || e.key === ',') keypadPress('.');
+            else if (e.key === 'Backspace') keypadPress('del');
+            else if (e.key === 'Enter') keypadSubmit();
+            else if (e.key === 'Escape') closeKeypad();
+        });
+
+        /* ==================== FICHE PAPIER ==================== */
+        let wsData = null, isEditMode = false;
+        function openWorksheetModal() { closeKeypad(); if (!wsData) generatePaperWorksheet(); document.getElementById('worksheet-modal').classList.remove('hidden'); }
+        function closeWorksheetModal() { document.getElementById('worksheet-modal').classList.add('hidden'); }
+        function generatePaperWorksheet() {
+            const c = pick([2, 3, 4]), x1 = pick([3, 4, 5]), x2 = pick([6, 7, 8]);
+            const price = pick([60, 80, 120]), redP = pick([20, 25]);
+            const v = pick([60, 80, 90]), d = v * 1.5;
+            wsData = {
+                crx: { x1, x2, y1: x1 * c, y2: x2 * c },
+                pct: { price, redP, delta: (price * redP) / 100, fin: price - (price * redP) / 100 },
+                vit: { v, d, tStr: '1 h 30' }
+            };
+            renderPaperWorksheet();
+        }
+        function renderPaperWorksheet() {
+            const d = wsData;
+            const showCorr = document.getElementById('toggle-corrige-check').checked;
+            document.getElementById('worksheet-paper').innerHTML = `
+                <div style="font-family:Arial,sans-serif; color:#111827;">
+                    <table style="width:100%; border-collapse:collapse; margin-bottom:10px; font-size:10.5pt;">
+                        <tr>
+                            <td style="border:1px solid #9ca3af; padding:6px 10px;"><b>Nom &amp; Prénom :</b> ...................................................</td>
+                            <td style="border:1px solid #9ca3af; padding:6px 10px;"><b>Classe :</b> 4<sup>e</sup> ......</td>
+                            <td style="border:1px solid #9ca3af; padding:6px 10px;"><b>Date :</b> ........................</td>
+                        </tr>
+                    </table>
+                    <h1 style="text-align:center; font-size:14.5pt; color:#1e3a8a; border-bottom:2px solid #1e3a8a; padding-bottom:5px; margin-bottom:12px;">
+                        🎯 Séance 4<sup>e</sup> : Proportionnalité, Pourcentages &amp; Vitesses
+                    </h1>
+                    <h2 style="font-size:11.5pt; color:#fff; background:#0284c7; padding:4px 10px; margin-bottom:8px;">✖️ Exercice 1 : Produit en croix</h2>
+                    <div style="border:1px solid #d1d5db; padding:10px; margin-bottom:12px;">
+                        Complète ce tableau de proportionnalité en détaillant le produit en croix :<br>
+                        <b>${d.crx.x1} kg</b> de fruits coûtent <b>${d.crx.y1} €</b>. Combien coûtent <b>${d.crx.x2} kg</b> ?<br>
+                        Calcul : ................................................................................................................................................
+                    </div>
+                    <h2 style="font-size:11.5pt; color:#fff; background:#16a34a; padding:4px 10px; margin-bottom:8px;">🏷️ Exercice 2 : Pourcentages &amp; Soldes</h2>
+                    <div style="border:1px solid #d1d5db; padding:10px; margin-bottom:12px;">
+                        Une paire de baskets coûte <b>${d.pct.price} €</b>. Elle bénéficie d'une réduction de <b>${d.pct.redP} %</b>.<br>
+                        1) Calculer le montant de la réduction : ..............................................................................................<br>
+                        2) En déduire le nouveau prix soldé : .................................................................................................
+                    </div>
+                    <h2 style="font-size:11.5pt; color:#fff; background:#4f46e5; padding:4px 10px; margin-bottom:8px;">🚗 Exercice 3 : Vitesse, Distance &amp; Temps</h2>
+                    <div style="border:1px solid #d1d5db; padding:10px; margin-bottom:12px;">
+                        Une voiture roule à la vitesse moyenne de <b>${d.vit.v} km/h</b> pendant <b>${d.vit.tStr}</b>.<br>
+                        1) Convertir ${d.vit.tStr} en heures décimales : ........................................................................................<br>
+                        2) Calculer la distance parcourue : .....................................................................................................
+                    </div>
+                    ${showCorr ? `
+                    <div class="page-break-before" style="margin-top:20px; padding-top:12px; border-top:2px dashed #6b7280;">
+                        <h2 style="font-size:12.5pt; color:#065f46; margin-bottom:6px;">✅ CORRIGÉ DÉTAILLÉ</h2>
+                        <p><b>Ex 1 :</b> (${d.crx.y1} × ${d.crx.x2}) ÷ ${d.crx.x1} = <b>${d.crx.y2} €</b>.</p>
+                        <p><b>Ex 2 :</b> 1) (${d.pct.redP} ÷ 100) × ${d.pct.price} = <b>${d.pct.delta} €</b>. &nbsp; 2) ${d.pct.price} − ${d.pct.delta} = <b>${d.pct.fin} €</b>.</p>
+                        <p><b>Ex 3 :</b> 1) 1 h 30 = <b>1,5 h</b>. &nbsp; 2) d = v × t = ${d.vit.v} × 1,5 = <b>${d.vit.d} km</b>.</p>
+                    </div>` : ''}
+                </div>`;
+        }
+        function toggleWorksheetEditMode() {
+            const paper = document.getElementById('worksheet-paper'); isEditMode = !isEditMode;
+            paper.contentEditable = isEditMode ? 'true' : 'false';
+            paper.style.userSelect = isEditMode ? 'text' : '';
+            paper.classList.toggle('ring-4', isEditMode);
+            document.getElementById('edit-doc-icon').textContent = isEditMode ? '✅' : '✏️';
+            document.getElementById('edit-doc-label').textContent = isEditMode ? 'Terminer' : 'Modifier le texte';
+        }
+        function copyWorksheetForDocs() {
+            const paper = document.getElementById('worksheet-paper');
+            const range = document.createRange(); range.selectNodeContents(paper);
+            const sel = window.getSelection(); sel.removeAllRanges(); sel.addRange(range);
+            try { document.execCommand('copy'); } catch (e) {}
+            sel.removeAllRanges();
+            const lbl = document.getElementById('copy-doc-label'); lbl.textContent = 'Copié ✓';
+            setTimeout(() => { lbl.textContent = 'Copier Docs/Word'; }, 2200);
+        }
+
+
+        /* ==================== TAB 3B : PLANS, CARTES & ÉCHELLES ==================== */
+        let echMode = 'reel';
+        let echState = null;
+
+        function setEchMode(m) {
+            echMode = m;
+            ['reel', 'plan', 'scale'].forEach(k => {
+                const b = document.getElementById('ech-mode-' + k);
+                if (b) b.className = k === m
+                    ? 'px-2.5 py-1.5 rounded-lg text-xs font-bold bg-indigo-600 text-white'
+                    : 'px-2.5 py-1.5 rounded-lg text-xs font-bold bg-slate-800 text-slate-300';
+            });
+            generateEch();
+        }
+
+        function generateEch() {
+            const fb = document.getElementById('ech-feedback');
+            if (fb) fb.classList.add('hidden');
+            const scales = [10000, 20000, 25000, 50000, 100000, 200000];
+            const N = scales[Math.floor(Math.random() * scales.length)];
+            const fmtN = String(N).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+
+            if (echMode === 'reel') {
+                const cm = [2, 3, 4, 5, 6, 8, 10, 12][Math.floor(Math.random() * 8)];
+                const km = Math.round(((cm * N) / 100000) * 1000) / 1000;
+                echState = {
+                    prompt: `Sur une carte à l'échelle <strong class="text-sky-300">1 / ${fmtN}</strong>, deux villes sont distantes de <strong class="text-amber-300">${cm} cm</strong>.<br>Quelle est la <strong>distance réelle</strong> en <strong>km</strong> ?`,
+                    unit: 'km',
+                    answer: km,
+                    explain: `${cm} cm × ${fmtN} = ${String(cm * N).replace(/\B(?=(\d{3})+(?!\d))/g, ' ')} cm = <strong>${String(km).replace('.', ',')} km</strong> (on divise par 100 000 pour passer des cm aux km).`,
+                    solved: false
+                };
+            } else if (echMode === 'plan') {
+                const cmAns = [2, 3, 4, 5, 6, 7, 8, 10][Math.floor(Math.random() * 8)];
+                const km = Math.round(((cmAns * N) / 100000) * 1000) / 1000;
+                echState = {
+                    prompt: `Sur une carte à l'échelle <strong class="text-sky-300">1 / ${fmtN}</strong>, deux villages sont éloignés de <strong class="text-amber-300">${String(km).replace('.', ',')} km</strong> en réalité.<br>Quelle est la <strong>distance sur la carte</strong> en <strong>cm</strong> ?`,
+                    unit: 'cm',
+                    answer: cmAns,
+                    explain: `${String(km).replace('.', ',')} km = ${String(Math.round(km * 100000)).replace(/\B(?=(\d{3})+(?!\d))/g, ' ')} cm. Puis ${String(Math.round(km * 100000)).replace(/\B(?=(\d{3})+(?!\d))/g, ' ')} ÷ ${fmtN} = <strong>${cmAns} cm</strong>.`,
+                    solved: false
+                };
+            } else {
+                const cm = [2, 4, 5, 8, 10][Math.floor(Math.random() * 5)];
+                const km = Math.round(((cm * N) / 100000) * 1000) / 1000;
+                echState = {
+                    prompt: `Sur un plan, un segment de <strong class="text-amber-300">${cm} cm</strong> représente une distance réelle de <strong class="text-sky-300">${String(km).replace('.', ',')} km</strong>.<br>L'échelle s'écrit <strong>1 / N</strong>. Quelle est la valeur de <strong>N</strong> ?`,
+                    unit: '(1 / N)',
+                    answer: N,
+                    explain: `${String(km).replace('.', ',')} km = ${String(Math.round(km * 100000)).replace(/\B(?=(\d{3})+(?!\d))/g, ' ')} cm. On divise par ${cm} cm : N = ${String(Math.round(km * 100000)).replace(/\B(?=(\d{3})+(?!\d))/g, ' ')} ÷ ${cm} = <strong>${fmtN}</strong> (échelle 1 / ${fmtN}).`,
+                    solved: false
+                };
+            }
+
+            document.getElementById('ech-stage').innerHTML = `
+                <div class="text-sm sm:text-base text-slate-100 leading-relaxed">${echState.prompt}</div>
+                <div class="flex flex-wrap items-center gap-3 pt-2">
+                    <button type="button" id="btn-ech-ans" onclick="openKeypadFor('ech-ans')" class="min-w-[110px] h-11 px-4 rounded-xl bg-indigo-600/20 border-2 border-indigo-500 text-amber-300 font-extrabold text-lg math-font">?</button>
+                    <span class="text-sm font-black text-slate-300">${echState.unit}</span>
+                    <button type="button" onclick="generateEch()" class="bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-xs px-3.5 py-2.5 rounded-xl transition">Nouvelle question 🎲</button>
+                </div>`;
+        }
+
+        function checkEch() {
+            if (!echState || echState.solved) return;
+            const raw = (document.getElementById('ech-input')?.value || '').trim().replace(/\s+/g, '').replace(',', '.');
+            const val = parseFloat(raw);
+            const fb = document.getElementById('ech-feedback');
+            if (isNaN(val)) {
+                fb.className = 'rounded-xl p-3.5 text-xs sm:text-sm font-medium bg-amber-950/70 border border-amber-500/50 text-amber-200';
+                fb.innerHTML = '⚠️ Saisis un nombre avant de valider.';
+                fb.classList.remove('hidden');
+                return;
+            }
+            if (Math.abs(val - echState.answer) < 0.01) {
+                echState.solved = true;
+                addXP(15);
+                fb.className = 'rounded-xl p-3.5 text-xs sm:text-sm font-medium bg-emerald-950/70 border border-emerald-500/50 text-emerald-200';
+                fb.innerHTML = `✅ <strong>Bravo ! (+15 XP)</strong><br>${echState.explain}`;
+            } else {
+                fb.className = 'rounded-xl p-3.5 text-xs sm:text-sm font-medium bg-rose-950/70 border border-rose-500/50 text-rose-200';
+                fb.innerHTML = `❌ <strong>Pas tout à fait.</strong><br>${echState.explain}`;
+            }
+            fb.classList.remove('hidden');
+        }
+
+        function initApp() {
+            if (window.ExerciceurCore) {
+                const s = window.ExerciceurCore.loadStats('ex_proportionnalite');
+                xp = s.xp || 0; chronoBestScore = s.bestScore || 0;
+                document.getElementById('xp-counter').textContent = xp;
+                document.getElementById('chrono-best-score').textContent = `${chronoBestScore} pts`;
+            }
+            generateCroix(); generatePct(); generateVit(); generateEch(); renderErrorQ(); resetDuelGame(); generatePaperWorksheet();
+        }
+        if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initApp);
+        else initApp();
+    </script>
+</body>
+</html>

@@ -1,0 +1,63 @@
+ESPACE VIDÉOPROJECTION MATHS 4e — COLLÈGE PAUL HERMANN
+Architecture modulaire légère (fonctionne hors ligne, sans serveur)
+===================================================================
+
+1. CONTENU DU DOSSIER
+---------------------
+- index.html                      : Interface principale (Hub, vidéoprojection, outils, PDF, Pronote)
+- chapitres/ch01_produit_en_croix.js : Chapitre 1 (Le produit en croix — 24 exercices)
+- chapitres/ch02_pythagore.js        : Chapitre 2 (Le théorème de Pythagore — 24 exercices)
+- chapitres/_modele_chapitre.js      : Modèle vierge commenté pour créer un nouveau chapitre
+
+2. UTILISATION AU COLLÈGE
+-------------------------
+Décompresse l'archive complète dans un dossier (ou sur clé USB), puis ouvre simplement
+« index.html » dans ton navigateur (Chrome, Edge, Firefox).
+Important : garde toujours le dossier « chapitres/ » dans le même dossier que « index.html ».
+
+3. AJOUTER UN NOUVEAU CHAPITRE EN 2 ÉTAPES
+------------------------------------------
+1) Duplique « chapitres/_modele_chapitre.js » (par exemple : « chapitres/ch03_relatifs.js »)
+   et remplis le titre, les feuilles et les exercices.
+2) Ouvre « index.html » dans un éditeur de texte, repère le commentaire
+   « CHAPITRES CHARGÉS » et ajoute une seule ligne :
+   <script src="chapitres/ch03_relatifs.js"></script>
+
+L'accueil, la barre de progression, le suivi par classe, l'export Pronote et le PDF
+s'adaptent automatiquement au nouveau chapitre et à son nombre d'exercices.
+
+4. BOUTON « 🎲 NOUVELLES VALEURS » (RACCOURCI R)
+------------------------------------------------
+Sur les exercices d'automatisation (F1, F2, F3, F4 selon les chapitres), clique sur
+« 🎲 Nouvelles valeurs » (ou appuie sur la touche R) pour générer instantanément un
+nouvel énoncé et sa correction complète, sans modifier l'énoncé d'origine (bouton
+« ↺ Original » pour revenir à la fiche imprimée).
+
+5. RITUELS « ⚡ QUESTIONS FLASH » (RACCOURCI F)
+----------------------------------------------
+Accessible dès la page d'accueil (sur chaque carte chapitre) ou depuis la barre du haut
+en séance (bouton « ⚡ Flash » ou touche F).
+Choisis 3, 4 ou 5 questions, la durée par diapo (20 s à 60 s), le thème (chapitre actif
+ou Mix Automatismes 4e) et le mode de correction (groupée à la fin du décompte ou après
+chaque question). Les chapitres peuvent définir leur propre tableau `flashGenerators`.
+
+6. FICHE MÉTHODE (M), FILTRE PAR NIVEAU & ÉVALUATION PDF (E)
+------------------------------------------------------------
+- « 📖 Méthode » (touche M) : projette la fiche méthode visuelle du chapitre en classe
+  ou imprime-la en PDF pour le cahier de cours.
+- Filtre par niveau dans le panneau latéral et dans l'export PDF complet : isole en un
+  clic les exercices « Mise en route », « En action » ou « Défi bonus ».
+- « 📝 Évaluation » (touche E) : coche les exercices voulus, règle le barème (presets
+  /10 ou /20 inclus) et génère le sujet élève + le corrigé barémé en PDF (avec option
+  coups de pouce pour les sujets adaptés PAP/PPS).
+
+- chapitres/progression_spiralee.js   : Progression spiralée 4e Réunion (Août → Juillet — 65 micro-séquences de 6 exercices, conforme BO 2026)
+- chapitres/automatismes_4e_flash.js  : Banque des 39 automatismes 4e (Questions Flash alignées sur le fichier de suivi & P1–P5 Réunion)
+- chapitres/ch19_modeles_en_barres.js : Chapitre 19 (Modèles en barres — Égalités & Résolution de problèmes, 12 exercices)
+
+7. EXERCICEURS AUTONOMES (DOSSIER exerciceurs/)
+-----------------------------------------------
+- exerciceurs/registre_exerciceurs.js : Registre des exerciceurs interactifs (reliés au Hub et aux chapitres)
+- exerciceurs/exerciceur_core.js      : Socle commun (sauvegarde localStorage XP/Records + bouton Retour Espace 4e)
+- exerciceurs/ex_fractions.html       : Exerciceur autonome 4e — Fractions (10 activités, Duel 2J, Mode TBI)
+- exerciceurs/ex_relatifs_prog.html   : Exerciceur autonome 4e — Relatifs & Programmes de calculs (5 activités)

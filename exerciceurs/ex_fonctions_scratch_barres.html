@@ -1,0 +1,707 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Exerciceur 4e - Fonctions, Scratch & Modèles en barres</title>
+    <link rel="stylesheet" href="exerciceur_theme.css">
+    <style>
+        .fig-box {
+            background: var(--bg-subtle);
+            border: 1.5px solid var(--border-strong);
+            border-radius: 14px;
+            padding: 12px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+        }
+        
+.sb { display:inline-block; padding:5px 10px; border-radius:7px; color:#fff; font-weight:800; font-size:0.82rem; margin:2px 0; text-align:left; }
+.sb-ev { background:#eab308; color:#0f172a; }
+.sb-var { background:#ea580c; }
+.sb-ctl { background:#d97706; }
+.sb-mot { background:#2563eb; }
+.sb-look { background:#7c3aed; }
+
+    </style>
+    <script src="exerciceur_core.js" defer></script>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen w-full m-0 p-0 overflow-x-hidden">
+    <div id="app-shell" class="w-full max-w-5xl mx-auto bg-slate-950 flex flex-col min-h-screen relative">
+        <header class="bg-slate-900/95 backdrop-blur-md border-b border-slate-800 px-3 sm:px-6 py-2.5 flex items-center justify-between gap-2 sticky top-0 z-20">
+            <div class="flex items-center gap-2.5 min-w-0">
+                <div class="w-8 h-8 rounded-xl bg-gradient-to-br from-indigo-500 to-violet-600 flex items-center justify-center font-extrabold text-xs text-white shrink-0 shadow">4e</div>
+                <div class="truncate"><h1 class="font-bold text-xs sm:text-base text-white truncate">Fonctions, Scratch & Modèles en barres</h1></div>
+            </div>
+            <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+                <div class="bg-amber-500/15 border border-amber-500/30 text-amber-300 px-2.5 py-1 rounded-full text-xs font-bold flex items-center gap-1">
+                    <span>⭐</span><span id="xp-counter">0</span>
+                </div>
+                <button type="button" onclick="window.ExerciceurCore && window.ExerciceurCore.toggleDysMode()" id="btn-dys-toggle" class="bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-100 px-2.5 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1 transition" title="Mode Confort / Dys">
+                    <span>👁️</span><span class="hidden sm:inline">Confort / Dys</span>
+                </button>
+                <button type="button" onclick="toggleProjectorMode()" id="btn-projector-toggle" class="bg-violet-600/25 hover:bg-violet-600/40 border border-violet-400/50 text-violet-100 px-2.5 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1 transition" title="Mode grand écran TBI">
+                    <span>📺</span><span id="projector-btn-label" class="hidden sm:inline">Projection</span>
+                </button>
+                <button type="button" onclick="openWorksheetModal()" class="bg-emerald-600/20 hover:bg-emerald-600/30 border border-emerald-500/40 text-emerald-300 px-2.5 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1 transition" title="Générer une fiche papier">
+                    <span>🖨️</span><span class="hidden sm:inline">Fiche</span>
+                </button>
+                <button type="button" onclick="toggleMemo()" class="bg-indigo-600/20 hover:bg-indigo-600/30 border border-indigo-500/40 text-indigo-300 px-2.5 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1 transition" title="Mémo de cours">
+                    <span>📌</span><span class="hidden sm:inline">Mémo</span>
+                </button>
+            </div>
+        </header>
+
+        <nav class="bg-slate-900 px-3 sm:px-6 py-2.5 border-b border-slate-800 flex gap-1.5 overflow-x-auto no-scrollbar">
+            <button type="button" onclick="switchTab('fonc')" id="tab-fonc" class="tab-btn flex-1 min-w-[78px] py-2 px-2 rounded-xl text-xs font-bold transition flex flex-col items-center gap-0.5 bg-indigo-600 text-white shadow-md">
+                <span class="text-sm">📈</span>
+                <span>Fonctions</span>
+            </button>
+            <button type="button" onclick="switchTab('scratch')" id="tab-scratch" class="tab-btn flex-1 min-w-[78px] py-2 px-2 rounded-xl text-xs font-bold transition flex flex-col items-center gap-0.5 bg-slate-800/70 text-slate-400 hover:text-slate-200">
+                <span class="text-sm">🐱</span>
+                <span>Scratch</span>
+            </button>
+            <button type="button" onclick="switchTab('barres')" id="tab-barres" class="tab-btn flex-1 min-w-[78px] py-2 px-2 rounded-xl text-xs font-bold transition flex flex-col items-center gap-0.5 bg-slate-800/70 text-slate-400 hover:text-slate-200">
+                <span class="text-sm">🧩</span>
+                <span>Barres</span>
+            </button>
+            <button type="button" onclick="switchTab('erreur')" id="tab-erreur" class="tab-btn flex-1 min-w-[78px] py-2 px-2 rounded-xl text-xs font-bold transition flex flex-col items-center gap-0.5 bg-slate-800/70 text-slate-400 hover:text-slate-200">
+                <span class="text-sm">🔍</span>
+                <span>Erreurs</span>
+            </button>
+            <button type="button" onclick="switchTab('chrono')" id="tab-chrono" class="tab-btn flex-1 min-w-[78px] py-2 px-2 rounded-xl text-xs font-bold transition flex flex-col items-center gap-0.5 bg-slate-800/70 text-slate-400 hover:text-slate-200">
+                <span class="text-sm">⏱️</span>
+                <span>Chrono</span>
+            </button>
+            <button type="button" onclick="switchTab('duel')" id="tab-duel" class="tab-btn flex-1 min-w-[78px] py-2 px-2 rounded-xl text-xs font-bold transition flex flex-col items-center gap-0.5 bg-slate-800/70 text-slate-400 hover:text-slate-200">
+                <span class="text-sm">⚔️</span>
+                <span>Duel 2J</span>
+            </button>
+        </nav>
+
+        <main id="main-content" class="flex-1 p-3 sm:p-6 space-y-4 pb-44 w-full mx-auto">
+
+            <section id="view-fonc" class="space-y-4 animate-pop">
+                <div class="bg-slate-900 border border-slate-800 rounded-2xl p-3 flex items-center justify-between flex-wrap gap-2">
+                    <div><h2 class="text-sm font-bold">📈 Notion de fonction (Image &amp; Antécédent)</h2><p class="text-xs text-slate-400">Image de x = valeur de f(x) • Antécédent de y = valeur de x qui donne y.</p></div>
+                    <button type="button" onclick="generateFonc()" class="bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold px-3.5 py-2 rounded-xl shadow">🎲 Autre fonction</button>
+                </div>
+                <div id="fonc-stage" class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-4 shadow-md text-center"></div>
+                <div id="fonc-feedback" class="hidden rounded-xl p-3.5 text-xs sm:text-sm font-medium leading-relaxed"></div>
+            </section>
+            <section id="view-scratch" class="hidden space-y-4 animate-pop">
+                <div class="bg-slate-900 border border-slate-800 rounded-2xl p-3 flex items-center justify-between flex-wrap gap-2">
+                    <div><h2 class="text-sm font-bold">🐱 Scratch (Variables, Conditions Si...Sinon &amp; Boucles)</h2><p class="text-xs text-slate-400">Exécute le script pas à pas dans ta tête et trouve la valeur finale !</p></div>
+                    <button type="button" onclick="generateScratch()" class="bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold px-3.5 py-2 rounded-xl shadow">🎲 Autre script</button>
+                </div>
+                <div id="scratch-stage" class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-4 shadow-md text-center"></div>
+                <div id="scratch-feedback" class="hidden rounded-xl p-3.5 text-xs sm:text-sm font-medium leading-relaxed"></div>
+            </section>
+            <section id="view-barres" class="hidden space-y-4 animate-pop">
+                <div class="bg-slate-900 border border-slate-800 rounded-2xl p-3 flex items-center justify-between flex-wrap gap-2">
+                    <div><h2 class="text-sm font-bold">🧩 Modèles en barres (Méthode de Singapour)</h2><p class="text-xs text-slate-400">Observe le schéma en barres pour trouver la valeur d'une part puis le résultat.</p></div>
+                    <button type="button" onclick="generateBarres()" class="bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold px-3.5 py-2 rounded-xl shadow">🎲 Autre problème</button>
+                </div>
+                <div id="barres-stage" class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-4 shadow-md text-center"></div>
+                <div id="barres-feedback" class="hidden rounded-xl p-3.5 text-xs sm:text-sm font-medium leading-relaxed"></div>
+            </section>
+
+            <section id="view-erreur" class="hidden space-y-4 animate-pop">
+                <div class="bg-slate-900 border border-slate-800 rounded-2xl p-3.5 flex items-center justify-between">
+                    <div>
+                        <h2 class="text-sm font-bold">🔍 Chasse à l'erreur (Pièges classiques)</h2>
+                        <p class="text-xs text-slate-400">Identifie l'erreur commise par l'élève puis valide le bon diagnostic !</p>
+                    </div>
+                    <button type="button" onclick="nextErrorQ()" class="bg-indigo-600 hover:bg-indigo-500 active:scale-95 text-white text-xs font-bold px-3.5 py-2 rounded-xl">🎲 Autre copie</button>
+                </div>
+                <div class="bg-gradient-to-br from-rose-950/40 to-slate-900 border border-amber-500/40 rounded-2xl p-4 space-y-2.5 shadow-md">
+                    <div class="flex items-center justify-between">
+                        <span id="err-title" class="text-xs font-extrabold text-amber-300 uppercase tracking-wider"></span>
+                        <span id="err-counter" class="text-xs text-slate-400 font-bold">1/6</span>
+                    </div>
+                    <div class="bg-slate-950 border border-rose-500/30 rounded-xl p-3.5">
+                        <div class="text-[11px] font-bold text-rose-400 uppercase mb-1">❌ Copie fautive :</div>
+                        <div id="err-copy" class="math-font text-sm sm:text-base font-extrabold text-center py-1"></div>
+                    </div>
+                </div>
+                <p class="text-xs font-bold text-slate-300 px-1">Quel est le bon diagnostic ?</p>
+                <div id="err-choices" class="space-y-2"></div>
+                <div id="err-correction-box" class="hidden bg-emerald-950/30 border border-emerald-500/40 rounded-2xl p-4 animate-pop"></div>
+                <div id="err-feedback" class="hidden rounded-xl p-3 text-xs sm:text-sm font-medium leading-relaxed"></div>
+            </section>
+
+            <section id="view-chrono" class="hidden space-y-4 animate-pop">
+                <div id="chrono-lobby" class="bg-gradient-to-br from-slate-900 to-slate-800 border border-indigo-500/30 rounded-2xl p-5 space-y-4 text-center shadow-md">
+                    <div class="text-2xl">⏱️</div>
+                    <div>
+                        <h2 class="text-base font-extrabold">Défi Chrono — Automatismes du chapitre</h2>
+                        <p class="text-xs text-slate-400 mt-1">Résous un maximum de questions rapides avant la fin du temps !</p>
+                    </div>
+                    <div class="inline-flex items-center gap-2 bg-slate-950 border border-slate-800 px-3.5 py-1.5 rounded-full text-xs">
+                        <span class="text-slate-400">🏆 Record :</span>
+                        <span id="chrono-best-score" class="font-extrabold text-amber-400 math-font">0 pts</span>
+                    </div>
+                    <div class="space-y-2 text-left bg-slate-950 p-3 rounded-xl border border-slate-800 max-w-md mx-auto">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-bold text-slate-300">Durée :</span>
+                            <div class="flex gap-1.5">
+                                <button type="button" onclick="setChronoDuration(60)" id="cdur-60" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-indigo-600 text-white">60s</button>
+                                <button type="button" onclick="setChronoDuration(90)" id="cdur-90" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-slate-800 text-slate-400">90s</button>
+                                <button type="button" onclick="setChronoDuration(120)" id="cdur-120" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-slate-800 text-slate-400">120s</button>
+                            </div>
+                        </div>
+                    </div>
+                    <button type="button" onclick="startChronoGame()" class="w-full max-w-md mx-auto py-3 rounded-xl bg-gradient-to-r from-amber-500 to-orange-600 active:scale-95 font-extrabold text-sm shadow-lg transition">🚀 Lancer le chrono !</button>
+                </div>
+                <div id="chrono-arena" class="hidden space-y-3.5">
+                    <div class="bg-slate-900 border border-slate-800 rounded-2xl p-3 space-y-2">
+                        <div class="flex items-center justify-between">
+                            <div class="flex items-center gap-2">
+                                <span class="text-xs font-bold text-slate-400">⏱️ Temps :</span>
+                                <span id="chrono-timer-text" class="math-font text-base font-extrabold">60s</span>
+                                <span id="chrono-bonus-pop" class="hidden text-xs font-extrabold text-emerald-400 animate-bounce">+4s !</span>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <span id="chrono-streak-badge" class="px-2 py-0.5 rounded-full text-xs font-extrabold bg-slate-800 text-slate-400">🔥 Série : 0</span>
+                                <span id="chrono-score-text" class="math-font text-sm font-extrabold text-amber-300 bg-amber-500/10 border border-amber-500/30 px-2.5 py-0.5 rounded-lg">0 pts</span>
+                            </div>
+                        </div>
+                        <div class="w-full h-2 bg-slate-950 rounded-full overflow-hidden">
+                            <div id="chrono-progress-bar" class="h-full bg-gradient-to-r from-emerald-500 to-indigo-500 transition-all duration-300" style="width:100%"></div>
+                        </div>
+                    </div>
+                    <div class="bg-slate-900 border border-indigo-500/40 rounded-2xl p-5 space-y-4 shadow-md text-center">
+                        <div class="flex items-center justify-between">
+                            <span id="chrono-q-tag" class="text-xs font-bold text-indigo-300 uppercase">Calcul rapide :</span>
+                            <button type="button" onclick="skipChronoQuestion()" class="text-xs text-slate-400 hover:text-rose-300 px-2.5 py-1 rounded-lg bg-slate-800">Passer ⏭️</button>
+                        </div>
+                        <div id="chrono-expr-box" class="math-font text-xl sm:text-2xl font-extrabold py-2"></div>
+                        <div class="flex items-center justify-center gap-3">
+                            <span class="math-font text-base font-bold">=</span>
+                            <button type="button" onclick="openKeypadFor('chrono-ans')" id="btn-chrono-ans" class="math-font min-w-[82px] h-10 px-3 rounded-xl bg-amber-500/20 border-2 border-amber-400 text-amber-300 font-extrabold text-lg">?</button>
+                            <span id="chrono-unit" class="text-sm font-bold text-slate-400"></span>
+                        </div>
+                    </div>
+                    <div id="chrono-feedback" class="hidden rounded-xl p-2.5 text-xs font-bold text-center"></div>
+                </div>
+                <div id="chrono-gameover" class="hidden bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-4 animate-pop">
+                    <div class="text-center space-y-1"><div class="text-2xl">🏁</div><h3 class="text-base font-extrabold">Temps écoulé !</h3><p id="chrono-final-summary" class="text-xs text-slate-300"></p></div>
+                    <div class="grid grid-cols-3 gap-2 text-center">
+                        <div class="bg-slate-950 border border-slate-800 p-2.5 rounded-xl"><div class="text-[10px] text-slate-400 uppercase">Score</div><div id="chrono-end-score" class="math-font text-base font-extrabold text-amber-400">0</div></div>
+                        <div class="bg-slate-950 border border-slate-800 p-2.5 rounded-xl"><div class="text-[10px] text-slate-400 uppercase">Réussis</div><div id="chrono-end-correct" class="math-font text-base font-extrabold text-emerald-400">0</div></div>
+                        <div class="bg-slate-950 border border-slate-800 p-2.5 rounded-xl"><div class="text-[10px] text-slate-400 uppercase">Max Série</div><div id="chrono-end-streak" class="math-font text-base font-extrabold text-indigo-400">0</div></div>
+                    </div>
+                    <div id="chrono-history-list" class="max-h-48 overflow-y-auto space-y-1.5 pr-1"></div>
+                    <div class="flex gap-2">
+                        <button type="button" onclick="resetChronoLobby()" class="flex-1 py-2.5 rounded-xl bg-slate-800 font-bold text-xs">⚙️ Réglages</button>
+                        <button type="button" onclick="startChronoGame()" class="flex-1 py-2.5 rounded-xl bg-indigo-600 text-white font-bold text-xs">🔄 Rejouer</button>
+                    </div>
+                </div>
+            </section>
+
+            <section id="view-duel" class="hidden space-y-3.5 animate-pop">
+                <div class="bg-gradient-to-r from-sky-950/90 via-slate-900 to-rose-950/90 border border-slate-700 rounded-2xl p-3.5 flex items-center justify-between gap-2 flex-wrap">
+                    <div class="flex items-center gap-2"><span class="text-lg">⚔️</span><div><h2 class="text-xs sm:text-sm font-extrabold">Duel Rapide — 2 Joueurs</h2><p class="text-[11px] text-slate-300">Premier à <b>5 points</b> gagne ! (+1 pt si juste, −1 pt si erreur)</p></div></div>
+                    <div class="flex items-center gap-2 flex-wrap">
+                        <button type="button" onclick="window.ExerciceurCore && window.ExerciceurCore.openPickerModal('duel')" class="bg-indigo-600 hover:bg-indigo-500 active:scale-95 text-xs font-bold text-white px-3 py-1.5 rounded-xl shadow">🎲 Tirer 2 duellistes</button>
+                        <button type="button" onclick="resetDuelGame()" class="bg-slate-800 hover:bg-slate-700 active:scale-95 text-xs font-bold px-3 py-1.5 rounded-xl border border-slate-700">🔄 À zéro</button>
+                    </div>
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div class="bg-sky-950/50 border-2 border-sky-500/50 rounded-2xl p-3 flex items-center justify-between"><div><span id="duel-p1-name" class="text-xs font-extrabold uppercase tracking-wider text-sky-300 block">🔵 Joueur 1</span><span id="duel-p1-status" class="text-xs text-slate-300">Prêt</span></div><span id="duel-p1-score" class="math-font text-2xl font-extrabold text-sky-300">0</span></div>
+                    <div class="bg-rose-950/50 border-2 border-rose-500/50 rounded-2xl p-3 flex items-center justify-between"><div><span id="duel-p2-name" class="text-xs font-extrabold uppercase tracking-wider text-rose-300 block">🔴 Joueur 2</span><span id="duel-p2-status" class="text-xs text-slate-300">Prêt</span></div><span id="duel-p2-score" class="math-font text-2xl font-extrabold text-rose-300">0</span></div>
+                </div>
+                <div class="bg-slate-900 border-2 border-indigo-500/50 rounded-2xl p-4 text-center space-y-1 shadow-xl">
+                    <div class="flex items-center justify-between text-xs font-bold text-indigo-300 uppercase tracking-wider px-1"><span id="duel-round-badge">Manche 1</span><span id="duel-task-label">Trouve la bonne réponse !</span></div>
+                    <div id="duel-question-box" class="math-font text-lg sm:text-2xl font-extrabold py-3 flex items-center justify-center gap-2"></div>
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div class="bg-sky-950/25 border border-sky-500/40 rounded-2xl p-3 space-y-2"><div id="duel-p1-camp" class="text-xs font-extrabold text-center text-sky-300 border-b border-sky-500/20 pb-1">🔵 Camp Bleu</div><div id="duel-p1-choices" class="grid grid-cols-2 gap-2"></div></div>
+                    <div class="bg-rose-950/25 border border-rose-500/40 rounded-2xl p-3 space-y-2"><div id="duel-p2-camp" class="text-xs font-extrabold text-center text-rose-300 border-b border-rose-500/20 pb-1">🔴 Camp Rouge</div><div id="duel-p2-choices" class="grid grid-cols-2 gap-2"></div></div>
+                </div>
+                <div id="duel-feedback" class="hidden rounded-xl p-3 text-xs font-bold text-center leading-relaxed"></div>
+            </section>
+
+        </main>
+
+        <!-- Pavé numérique flottant déplaçable -->
+        <div id="keypad-drawer" class="hidden fixed inset-x-0 bottom-0 sm:bottom-4 sm:max-w-md sm:mx-auto bg-slate-900/95 backdrop-blur-lg border-t sm:border border-slate-700 sm:rounded-2xl p-3 z-30 shadow-2xl animate-pop">
+            <div class="flex items-center justify-between mb-2 px-1">
+                <span id="keypad-label" class="text-xs font-bold text-indigo-300">Entre ta valeur :</span>
+                <div class="flex items-center gap-2">
+                    <span id="keypad-preview" class="math-font text-base font-extrabold bg-slate-950 border border-indigo-500/50 text-amber-300 px-3 py-0.5 rounded-lg min-w-[64px] text-center">_</span>
+                    <button type="button" onclick="closeKeypad()" class="text-slate-400 hover:text-white text-xs px-2 py-1 rounded-lg bg-slate-800">Fermer ✕</button>
+                </div>
+            </div>
+            <div class="grid grid-cols-4 gap-1.5 math-font">
+                <button type="button" onclick="keypadPress('7')" class="h-11 rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-95 text-white font-bold text-base">7</button>
+                <button type="button" onclick="keypadPress('8')" class="h-11 rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-95 text-white font-bold text-base">8</button>
+                <button type="button" onclick="keypadPress('9')" class="h-11 rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-95 text-white font-bold text-base">9</button>
+                <button type="button" onclick="keypadPress('del')" class="h-11 rounded-xl bg-rose-500/20 border border-rose-500/30 active:scale-95 font-bold text-sm">⌫ Effacer</button>
+                <button type="button" onclick="keypadPress('4')" class="h-11 rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-95 text-white font-bold text-base">4</button>
+                <button type="button" onclick="keypadPress('5')" class="h-11 rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-95 text-white font-bold text-base">5</button>
+                <button type="button" onclick="keypadPress('6')" class="h-11 rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-95 text-white font-bold text-base">6</button>
+                <button type="button" onclick="keypadPress('sign')" class="h-11 rounded-xl bg-amber-500/20 border border-amber-500/40 active:scale-95 font-extrabold text-base">± Signe</button>
+                <button type="button" onclick="keypadPress('1')" class="h-11 rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-95 text-white font-bold text-base">1</button>
+                <button type="button" onclick="keypadPress('2')" class="h-11 rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-95 text-white font-bold text-base">2</button>
+                <button type="button" onclick="keypadPress('3')" class="h-11 rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-95 text-white font-bold text-base">3</button>
+                <button type="button" onclick="keypadSubmit()" class="row-span-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 active:scale-95 text-white font-extrabold text-sm flex flex-col items-center justify-center shadow-lg">
+                    <span>✓</span><span>Valider</span>
+                </button>
+                <button type="button" onclick="keypadPress('.')" class="h-11 rounded-xl bg-indigo-500/20 border border-indigo-500/40 active:scale-95 font-extrabold text-base">, Virgule</button>
+                <button type="button" onclick="keypadPress('0')" class="col-span-2 h-11 rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-95 text-white font-bold text-base">0</button>
+            </div>
+        </div>
+
+        <!-- Modale Mémo -->
+        <div id="memo-modal" class="hidden fixed inset-0 bg-slate-950/85 backdrop-blur-sm z-40 flex items-center justify-center p-4 animate-pop">
+            <div class="bg-slate-900 border border-slate-700 rounded-2xl p-5 w-full max-w-2xl space-y-3.5 shadow-2xl max-h-[90vh] overflow-y-auto">
+                <div class="flex items-center justify-between border-b border-slate-800 pb-2.5">
+                    <h3 class="font-bold text-base text-indigo-300">📌 MÉMO — Fonctions, Scratch & Modèles en barres (4e)</h3>
+                    <button type="button" onclick="toggleMemo()" class="bg-slate-800 px-2.5 py-1 rounded-lg text-xs font-bold">✕ Fermer</button>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs leading-relaxed">
+    <div class="bg-slate-950 border border-slate-800 rounded-xl p-3 space-y-1">
+        <p class="font-bold text-sky-300">1. Fonctions &amp; Scratch</p>
+        <p>• <b>f(x) = y</b> : y est l'<b>image</b> de x ; x est un <b>antécédent</b> de y.<br>• Scratch : « mettre x à » remplace ; « ajouter à x » additionne.<br>• Polygone régulier à n côtés : tourner de <b>360 ÷ n</b> degrés.</p>
+    </div>
+    <div class="bg-slate-950 border border-slate-800 rounded-xl p-3 space-y-1">
+        <p class="font-bold text-emerald-300">2. Modèles en barres</p>
+        <p>• <b>Partage inégal :</b> on retire l'écart au total, puis on divise par le nombre de parts égales.<br>• <b>Partage multiple :</b> on compte le nombre total de parts égales.</p>
+    </div>
+</div>
+                <button type="button" onclick="toggleMemo()" class="w-full py-2.5 bg-indigo-600 text-white font-bold text-xs rounded-xl">J'ai compris, retour à l'exercice</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modale Générateur de Fiche Papier -->
+    <div id="worksheet-modal" class="hidden fixed inset-0 bg-slate-950/90 backdrop-blur-md z-50 overflow-y-auto p-3 sm:p-6">
+        <div class="max-w-4xl mx-auto space-y-4">
+            <div id="worksheet-modal-toolbar" class="bg-slate-900 border border-slate-700 rounded-2xl p-3.5 flex flex-wrap items-center justify-between gap-3 sticky top-2 z-10 shadow-2xl">
+                <div class="flex items-center gap-2">
+                    <span class="text-xl">🖨️</span>
+                    <div>
+                        <h2 class="text-sm font-bold">Fiche d'exercices — Fonctions, Scratch & Modèles en barres (4e)</h2>
+                        <p class="text-[11px] text-slate-400">Prête à imprimer, modifier ou copier dans Docs/Word</p>
+                    </div>
+                </div>
+                <div class="flex flex-wrap items-center gap-2">
+                    <button type="button" onclick="generatePaperWorksheet()" class="bg-indigo-600 text-white text-xs font-bold px-3 py-2 rounded-xl shadow">🎲 Nouveaux nombres</button>
+                    <label class="flex items-center gap-1.5 bg-slate-800 border border-slate-700 px-3 py-2 rounded-xl text-xs font-semibold cursor-pointer">
+                        <input type="checkbox" id="toggle-corrige-check" onchange="renderPaperWorksheet()">
+                        <span>Inclure le corrigé</span>
+                    </label>
+                    <button type="button" onclick="toggleWorksheetEditMode()" id="btn-edit-doc" class="bg-amber-500/20 border border-amber-500/40 text-amber-300 text-xs font-bold px-3 py-2 rounded-xl">
+                        <span id="edit-doc-icon">✏️</span> <span id="edit-doc-label">Modifier le texte</span>
+                    </button>
+                    <button type="button" onclick="copyWorksheetForDocs()" id="btn-copy-doc" class="bg-indigo-600/20 border border-indigo-500/40 text-indigo-300 text-xs font-bold px-3 py-2 rounded-xl">
+                        📋 <span id="copy-doc-label">Copier Docs/Word</span>
+                    </button>
+                    <button type="button" onclick="window.print()" class="bg-emerald-600 text-white text-xs font-bold px-3.5 py-2 rounded-xl shadow">🖨️ Imprimer / PDF</button>
+                    <button type="button" onclick="closeWorksheetModal()" class="bg-slate-800 text-xs font-bold px-3 py-2 rounded-xl">✕ Fermer</button>
+                </div>
+            </div>
+            <div id="worksheet-paper" class="bg-white text-slate-900 rounded-2xl shadow-2xl p-6 sm:p-10 max-w-[210mm] mx-auto text-sm leading-relaxed"></div>
+        </div>
+    </div>
+
+    <script>
+        const STAT_ID = 'ex_fonctions_scratch_barres';
+        const ALL_TABS = ['fonc', 'scratch', 'barres', 'erreur', 'chrono', 'duel'];
+        let xp = 0, activeKeypadTarget = null, currentKeypadBuffer = '', projectorEnabled = false;
+        const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
+        const fmtFr = (n) => String(Math.round(n * 100) / 100).replace('.', ',');
+        const mFrac = (n, d) => (window.ExerciceurCore && window.ExerciceurCore.math) ? window.ExerciceurCore.math.frac(n, d) : `<math class="math-native math-frac" display="inline"><mfrac><mn>${n}</mn><mn>${d}</mn></mfrac></math>`;
+        const mSqrt = (v) => (window.ExerciceurCore && window.ExerciceurCore.math) ? window.ExerciceurCore.math.sqrt(v) : `<math class="math-native math-sqrt" display="inline"><msqrt><mn>${v}</mn></msqrt></math>`;
+
+        function addXP(pts) {
+            xp += pts;
+            const el = document.getElementById('xp-counter');
+            el.textContent = xp;
+            el.parentElement.classList.add('scale-110');
+            setTimeout(() => el.parentElement.classList.remove('scale-110'), 200);
+            if (window.ExerciceurCore) window.ExerciceurCore.saveStats(STAT_ID, { xp });
+        }
+        function toggleProjectorMode() {
+            projectorEnabled = !projectorEnabled;
+            document.body.classList.toggle('projector-mode', projectorEnabled);
+            document.getElementById('projector-btn-label').textContent = projectorEnabled ? 'Projection : ON' : 'Projection';
+        }
+        function toggleMemo() { document.getElementById('memo-modal').classList.toggle('hidden'); }
+        function showFeedback(id, html, type) {
+            const box = document.getElementById(id);
+            box.classList.remove('hidden', 'bg-emerald-950/70', 'border-emerald-500/50', 'text-emerald-200', 'bg-rose-950/70', 'border-rose-500/50', 'text-rose-200');
+            if (type === 'success') box.classList.add('bg-emerald-950/70', 'border', 'border-emerald-500/50', 'text-emerald-200');
+            else {
+                box.classList.add('bg-rose-950/70', 'border', 'border-rose-500/50', 'text-rose-200', 'animate-shake');
+                setTimeout(() => box.classList.remove('animate-shake'), 350);
+            }
+            box.innerHTML = html;
+        }
+        function hideFeedback(id) { document.getElementById(id).classList.add('hidden'); }
+        function buildErrorHtml(explanation, course, method) {
+            return `<div class="ph-err-explain">${explanation}</div>
+                <div class="ph-err-reminder">
+                    <div class="ph-err-reminder-title">📌 Rappel de cours &amp; Méthode</div>
+                    <div><b>Cours :</b> ${course}</div>
+                    <div><b>Méthode :</b> ${method}</div>
+                </div>`;
+        }
+        function switchTab(tabId) {
+            closeKeypad();
+            if (tabId !== 'chrono' && typeof stopChronoTimer === 'function') stopChronoTimer();
+            ALL_TABS.forEach(t => {
+                document.getElementById(`view-${t}`).classList.add('hidden');
+                document.getElementById(`tab-${t}`).className = 'tab-btn flex-1 min-w-[78px] py-2 px-2 rounded-xl text-xs font-bold transition flex flex-col items-center gap-0.5 bg-slate-800/70 text-slate-400 hover:text-slate-200';
+            });
+            document.getElementById(`view-${tabId}`).classList.remove('hidden');
+            document.getElementById(`tab-${tabId}`).className = 'tab-btn flex-1 min-w-[78px] py-2 px-2 rounded-xl text-xs font-bold transition flex flex-col items-center gap-0.5 bg-indigo-600 text-white shadow-md';
+        }
+        function openKeypadFor(t) {
+            activeKeypadTarget = t; currentKeypadBuffer = '';
+            document.getElementById('keypad-preview').textContent = '_';
+            document.getElementById('keypad-drawer').classList.remove('hidden');
+        }
+        function closeKeypad() { activeKeypadTarget = null; document.getElementById('keypad-drawer').classList.add('hidden'); }
+        function keypadPress(k) {
+            if (k === 'del') currentKeypadBuffer = currentKeypadBuffer.slice(0, -1);
+            else if (k === 'sign') currentKeypadBuffer = currentKeypadBuffer.startsWith('-') ? currentKeypadBuffer.slice(1) : '-' + currentKeypadBuffer;
+            else if (k === '.') { if (!currentKeypadBuffer.includes('.')) currentKeypadBuffer = (currentKeypadBuffer === '' || currentKeypadBuffer === '-') ? currentKeypadBuffer + '0.' : currentKeypadBuffer + '.'; }
+            else if (currentKeypadBuffer.length < 7) currentKeypadBuffer += k;
+            document.getElementById('keypad-preview').textContent = currentKeypadBuffer === '' ? '_' : currentKeypadBuffer.replace('.', ',');
+        }
+        window.addEventListener('keydown', (e) => {
+            if (!activeKeypadTarget) return;
+            if (e.key >= '0' && e.key <= '9') keypadPress(e.key);
+            else if (e.key === '-') keypadPress('sign');
+            else if (e.key === '.' || e.key === ',') keypadPress('.');
+            else if (e.key === 'Backspace') keypadPress('del');
+            else if (e.key === 'Enter') keypadSubmit();
+            else if (e.key === 'Escape') closeKeypad();
+        });
+        let isEditMode = false;
+        function openWorksheetModal() { closeKeypad(); if (!window._wsReady) { generatePaperWorksheet(); window._wsReady = true; } document.getElementById('worksheet-modal').classList.remove('hidden'); }
+        function closeWorksheetModal() { document.getElementById('worksheet-modal').classList.add('hidden'); }
+        function toggleWorksheetEditMode() {
+            const paper = document.getElementById('worksheet-paper'); isEditMode = !isEditMode;
+            paper.contentEditable = isEditMode ? 'true' : 'false';
+            paper.style.userSelect = isEditMode ? 'text' : '';
+            paper.classList.toggle('ring-4', isEditMode);
+            document.getElementById('edit-doc-icon').textContent = isEditMode ? '✅' : '✏️';
+            document.getElementById('edit-doc-label').textContent = isEditMode ? 'Terminer' : 'Modifier le texte';
+        }
+        function copyWorksheetForDocs() {
+            const paper = document.getElementById('worksheet-paper');
+            const range = document.createRange(); range.selectNodeContents(paper);
+            const sel = window.getSelection(); sel.removeAllRanges(); sel.addRange(range);
+            try { document.execCommand('copy'); } catch (e) {}
+            sel.removeAllRanges();
+            const lbl = document.getElementById('copy-doc-label'); lbl.textContent = 'Copié ✓';
+            setTimeout(() => { lbl.textContent = 'Copier Docs/Word'; }, 2200);
+        }
+
+        let chronoDuration = 60, chronoTimeLeft = 60, chronoTimerInterval = null;
+        let chronoScore = 0, chronoStreak = 0, chronoMaxStreak = 0, chronoCorrect = 0, chronoBestScore = 0;
+        let currentChronoQ = null, chronoHistory = [];
+        function setChronoDuration(s) {
+            chronoDuration = s;
+            [60, 90, 120].forEach(d => document.getElementById(`cdur-${d}`).className = d === s ? 'px-2.5 py-1 rounded-lg text-xs font-bold bg-indigo-600 text-white' : 'px-2.5 py-1 rounded-lg text-xs font-bold bg-slate-800 text-slate-400');
+        }
+        function stopChronoTimer() { if (chronoTimerInterval) { clearInterval(chronoTimerInterval); chronoTimerInterval = null; } }
+        function resetChronoLobby() {
+            stopChronoTimer(); closeKeypad();
+            document.getElementById('chrono-lobby').classList.remove('hidden');
+            document.getElementById('chrono-arena').classList.add('hidden');
+            document.getElementById('chrono-gameover').classList.add('hidden');
+        }
+        function startChronoGame() {
+            stopChronoTimer(); closeKeypad();
+            chronoTimeLeft = chronoDuration; chronoScore = 0; chronoStreak = 0; chronoMaxStreak = 0; chronoCorrect = 0; chronoHistory = [];
+            document.getElementById('chrono-lobby').classList.add('hidden');
+            document.getElementById('chrono-gameover').classList.add('hidden');
+            document.getElementById('chrono-arena').classList.remove('hidden');
+            hideFeedback('chrono-feedback'); updateChronoHUD(); nextChronoQuestion();
+            chronoTimerInterval = setInterval(() => { chronoTimeLeft--; updateChronoHUD(); if (chronoTimeLeft <= 0) endChronoGame(); }, 1000);
+        }
+        function updateChronoHUD() {
+            document.getElementById('chrono-timer-text').textContent = `${Math.max(0, chronoTimeLeft)}s`;
+            document.getElementById('chrono-score-text').textContent = `${chronoScore} pts`;
+            document.getElementById('chrono-streak-badge').textContent = `🔥 Série : ${chronoStreak}`;
+            document.getElementById('chrono-progress-bar').style.width = `${Math.max(0, Math.min(100, (chronoTimeLeft / chronoDuration) * 100))}%`;
+        }
+        function skipChronoQuestion() {
+            if (!currentChronoQ) return;
+            chronoStreak = 0; chronoHistory.unshift({ ok: false, trace: currentChronoQ.trace });
+            updateChronoHUD(); nextChronoQuestion();
+        }
+        function endChronoGame() {
+            stopChronoTimer(); closeKeypad();
+            document.getElementById('chrono-arena').classList.add('hidden');
+            document.getElementById('chrono-gameover').classList.remove('hidden');
+            if (chronoScore > chronoBestScore) {
+                chronoBestScore = chronoScore;
+                document.getElementById('chrono-best-score').textContent = `${chronoBestScore} pts`;
+                if (window.ExerciceurCore) window.ExerciceurCore.saveStats(STAT_ID, { bestScore: chronoBestScore });
+            }
+            document.getElementById('chrono-end-score').textContent = chronoScore;
+            document.getElementById('chrono-end-correct').textContent = chronoCorrect;
+            document.getElementById('chrono-end-streak').textContent = chronoMaxStreak;
+            document.getElementById('chrono-final-summary').textContent = `Tu as validé ${chronoCorrect} réponse(s) en ${chronoDuration} s.`;
+            document.getElementById('chrono-history-list').innerHTML = chronoHistory.map(it =>
+                `<div class="p-2 rounded-lg border text-xs ${it.ok ? 'bg-emerald-950/30 border-emerald-500/30 text-emerald-200' : 'bg-rose-950/30 border-rose-500/30 text-rose-200'}">${it.ok ? '✅' : '⏭️'} <span class="math-font">${it.trace}</span></div>`
+            ).join('') || '<div class="text-xs text-slate-400">Aucun calcul terminé.</div>';
+        }
+
+        let duelState = { p1Score: 0, p2Score: 0, round: 1, locked: false, currentQ: null };
+        function resetDuelGame() {
+            duelState.p1Score = 0; duelState.p2Score = 0; duelState.round = 1; duelState.locked = false;
+            document.getElementById('duel-p1-score').textContent = '0';
+            document.getElementById('duel-p2-score').textContent = '0';
+            document.getElementById('duel-p1-status').textContent = 'Prêt';
+            document.getElementById('duel-p2-status').textContent = 'Prêt';
+            hideFeedback('duel-feedback'); nextDuelRound();
+        }
+        function renderDuelChoices(id, pNum, color) {
+            const box = document.getElementById(id); box.innerHTML = '';
+            const cls = color === 'sky' ? 'hover:bg-sky-900/40 border-sky-500/40' : 'hover:bg-rose-900/40 border-rose-500/40';
+            duelState.currentQ.choices.forEach((ch, idx) => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = `h-14 rounded-xl bg-slate-900 ${cls} active:scale-95 border font-extrabold text-sm math-font flex items-center justify-center shadow transition px-2`;
+                btn.innerHTML = ch.text;
+                btn.onclick = () => handleDuelTap(pNum, idx);
+                box.appendChild(btn);
+            });
+        }
+        function handleDuelTap(pNum, idx) {
+            if (duelState.locked) return;
+            const ch = duelState.currentQ.choices[idx];
+            const isP1 = pNum === 1;
+            const custom = window.duelPlayerNames || {};
+            const pName = isP1 ? `🔵 ${custom.p1 || 'Joueur 1'}` : `🔴 ${custom.p2 || 'Joueur 2'}`;
+            if (ch.correct) {
+                duelState.locked = true;
+                if (isP1) duelState.p1Score++; else duelState.p2Score++;
+                addXP(5);
+                document.getElementById('duel-p1-score').textContent = duelState.p1Score;
+                document.getElementById('duel-p2-score').textContent = duelState.p2Score;
+                document.getElementById(isP1 ? 'duel-p1-status' : 'duel-p2-status').textContent = '⚡ +1 pt !';
+                if (duelState.p1Score >= 5 || duelState.p2Score >= 5) {
+                    showFeedback('duel-feedback', `🏆 <b>VICTOIRE DE ${pName.toUpperCase()} !</b> (${duelState.p1Score} à ${duelState.p2Score})`, 'success');
+                } else {
+                    showFeedback('duel-feedback', `✅ <b>${pName} marque le point !</b> (${duelState.currentQ.ans})`, 'success');
+                    duelState.round++;
+                    setTimeout(() => { hideFeedback('duel-feedback'); nextDuelRound(); }, 1200);
+                }
+            } else {
+                if (isP1) duelState.p1Score = Math.max(0, duelState.p1Score - 1);
+                else duelState.p2Score = Math.max(0, duelState.p2Score - 1);
+                document.getElementById('duel-p1-score').textContent = duelState.p1Score;
+                document.getElementById('duel-p2-score').textContent = duelState.p2Score;
+                document.getElementById(isP1 ? 'duel-p1-status' : 'duel-p2-status').textContent = '❌ Oups (−1)';
+                showFeedback('duel-feedback', `⚠️ Faux pour ${pName} ! L'autre camp peut encore répondre !`, 'error');
+            }
+        }
+
+        let errIdx = 0;
+        function renderErrorQ() {
+            const q = ERR_BANK[errIdx % ERR_BANK.length];
+            document.getElementById('err-title').textContent = `⚠️ ${q.title}`;
+            document.getElementById('err-counter').textContent = `${(errIdx % ERR_BANK.length) + 1}/${ERR_BANK.length}`;
+            document.getElementById('err-copy').innerHTML = q.copy;
+            const cDiv = document.getElementById('err-choices'); cDiv.innerHTML = '';
+            [...q.options].sort(() => Math.random() - 0.5).forEach(opt => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'w-full text-left p-3.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 transition text-xs sm:text-sm flex items-center justify-between gap-2';
+                btn.innerHTML = `<span>${opt.t}</span><span class="text-indigo-400 font-bold shrink-0">→</span>`;
+                btn.onclick = () => {
+                    if (opt.ok) {
+                        addXP(10); showFeedback('err-feedback', `✅ ${opt.r}`, 'success');
+                        const cb = document.getElementById('err-correction-box');
+                        cb.innerHTML = `<div class="text-xs sm:text-sm">${q.corr}</div>`; cb.classList.remove('hidden');
+                    } else {
+                        showFeedback('err-feedback', buildErrorHtml(`❌ ${opt.r}`, q.course || 'Relis bien la propriété du chapitre.', q.method || 'Vérifie l’ordre de grandeur et la formule utilisée.'), 'error');
+                    }
+                };
+                cDiv.appendChild(btn);
+            });
+            document.getElementById('err-correction-box').classList.add('hidden');
+            hideFeedback('err-feedback');
+        }
+        function nextErrorQ() { errIdx++; renderErrorQ(); }
+
+
+        let fState = null, scState = null, barState = null;
+        function generateFonc() {
+            closeKeypad(); hideFeedback('fonc-feedback');
+            const a = pick([2, 3, 4, -2]), b = pick([1, 3, 5, -2]), x = pick([2, 3, 4, 5, -1]);
+            const y = a * x + b;
+            fState = { a, b, x, y };
+            const bStr = b >= 0 ? `+ ${b}` : `− ${Math.abs(b)}`;
+            document.getElementById('fonc-stage').innerHTML = `
+                <div class="text-base font-bold bg-slate-950 border border-slate-800 rounded-xl p-4">Soit la fonction <span class="math-font text-indigo-400">f(x) = ${a}x ${bStr}</span>. Calcule l'image de <b>${x}</b>, c'est-à-dire <b>f(${x})</b> :</div>
+                <div class="flex items-center justify-center gap-3 bg-slate-950 border border-slate-800 rounded-xl p-4 math-font text-lg font-extrabold">
+                    <span>f(${x}) =</span>
+                    <button type="button" onclick="openKeypadFor('f-ans')" class="min-w-[74px] h-10 px-3 rounded-lg bg-indigo-600/20 border-2 border-indigo-500 text-amber-300">?</button>
+                </div>`;
+        }
+        function generateScratch() {
+            closeKeypad(); hideFeedback('scratch-feedback');
+            const x = pick([3, 4, 5, 6, 8]), add = pick([2, 3, 4]), mult = pick([2, 3]);
+            const ans = (x + add) * mult;
+            scState = { x, add, mult, ans };
+            document.getElementById('scratch-stage').innerHTML = `
+                <div class="inline-flex flex-col items-start bg-slate-950 border border-slate-800 rounded-xl p-4 mx-auto">
+                    <div class="sb sb-ev">🏁 Quand le drapeau vert est cliqué</div>
+                    <div class="sb sb-var">mettre [x] à (${x})</div>
+                    <div class="sb sb-var">ajouter (${add}) à [x]</div>
+                    <div class="sb sb-var">mettre [x] à ( [x] * ${mult} )</div>
+                    <div class="sb sb-look">dire [x]</div>
+                </div>
+                <div class="flex items-center justify-center gap-3 bg-slate-950 border border-slate-800 rounded-xl p-4 math-font text-lg font-extrabold">
+                    <span>Le lutin dit :</span>
+                    <button type="button" onclick="openKeypadFor('sc-ans')" class="min-w-[74px] h-10 px-3 rounded-lg bg-indigo-600/20 border-2 border-indigo-500 text-amber-300">?</button>
+                </div>`;
+        }
+        function generateBarres() {
+            closeKeypad(); hideFeedback('barres-feedback');
+            const part = pick([8, 10, 12, 15, 20]), diff = pick([4, 6, 8, 10]), tot = 2 * part + diff;
+            barState = { part, diff, tot };
+            document.getElementById('barres-stage').innerHTML = `
+                <div class="text-sm sm:text-base font-bold bg-slate-950 border border-slate-800 rounded-xl p-4">Léa et Hugo ont <b>${tot} €</b> à eux deux. Hugo a <b>${diff} € de plus</b> que Léa. Combien a <b>Léa</b> ?</div>
+                <div class="max-w-md mx-auto space-y-2 text-xs font-extrabold">
+                    <div class="flex items-center gap-2"><span class="w-12 text-right">Léa :</span><div class="h-8 rounded-lg bg-sky-500/30 border-2 border-sky-500 flex items-center justify-center" style="width:55%;">?</div></div>
+                    <div class="flex items-center gap-2"><span class="w-12 text-right">Hugo :</span><div class="h-8 rounded-lg bg-sky-500/30 border-2 border-sky-500 flex items-center justify-center" style="width:55%;">?</div><div class="h-8 rounded-lg bg-amber-500/30 border-2 border-amber-500 flex items-center justify-center" style="width:28%;">+${diff} €</div></div>
+                </div>
+                <div class="flex items-center justify-center gap-3 bg-slate-950 border border-slate-800 rounded-xl p-4 math-font text-lg font-extrabold">
+                    <span>Part de Léa =</span>
+                    <button type="button" onclick="openKeypadFor('bar-ans')" class="min-w-[74px] h-10 px-3 rounded-lg bg-indigo-600/20 border-2 border-indigo-500 text-amber-300">?</button>
+                    <span>€</span>
+                </div>`;
+        }
+        const ERR_BANK = [
+            { title: "Fonctions — Confondre image et antécédent", copy: "f(3) = 10 ➔ donc 3 est l'image de 10", corr: "✅ <b>Correction :</b> Dans f(3) = 10, <b>10 est l'image de 3</b> (et 3 est un antécédent de 10).", options: [
+                { t: "Le résultat (10) est l'image ; le nombre de départ (3) est l'antécédent.", ok: true, r: "Exact ! Pense à antécédent = avant." },
+                { t: "3 et 10 sont tous les deux des images.", ok: false, r: "Non, 3 est en entrée, 10 est en sortie." },
+                { t: "La phrase est juste.", ok: false, r: "Elle est inversée !" }
+            ]},
+            { title: "Scratch — Confondre « mettre à » et « ajouter à »", copy: "x = 5 ; « mettre x à 3 » ➔ donc x vaut 8", corr: "✅ <b>Correction :</b> « mettre x à 3 » <b>remplace</b> l'ancienne valeur : x vaut <b>3</b> !", options: [
+                { t: "« mettre x à 3 » écrase 5 et range 3 ; c'est « ajouter 3 à x » qui donnerait 8.", ok: true, r: "Parfait !" },
+                { t: "x vaut 15.", ok: false, r: "Non, il n'y a pas de multiplication." },
+                { t: "C'est juste.", ok: false, r: "Ne pas confondre mettre et ajouter !" }
+            ]},
+            { title: "Scratch — Angle du triangle équilatéral", copy: "répéter 3 fois : avancer de 100 ; tourner de 60° ➔ trace un triangle équilatéral", corr: "✅ <b>Correction :</b> Il faut tourner de l'angle <b>extérieur</b> : 360 ÷ 3 = <b>120°</b> (60° trace un hexagone !).", options: [
+                { t: "Le lutin tourne de l'angle extérieur (180° − 60° = 120° = 360° ÷ 3).", ok: true, r: "Piège classique du Brevet !" },
+                { t: "Il faut répéter 4 fois.", ok: false, r: "Un triangle a bien 3 côtés." },
+                { t: "60° trace bien un triangle.", ok: false, r: "Non, 60° trace un demi-hexagone !" }
+            ]},
+            { title: "Modèle en barres — Diviser avant de retirer l'écart", copy: "Total = 30 €, Hugo a 6 € de plus que Léa ➔ Léa = 30 ÷ 2 = 15 € et Hugo = 21 €", corr: "✅ <b>Correction :</b> 15 + 21 = 36 ≠ 30 ! On retire d'abord 6 € : (30 − 6) ÷ 2 = <b>12 €</b> (et Hugo = 18 €).", options: [
+                { t: "Il faut d'abord soustraire l'écart (30 − 6 = 24), puis diviser par 2 (12 €).", ok: true, r: "Exact ! 12 + 18 = 30 €." },
+                { t: "Il fallait faire 30 + 6 = 36 puis diviser par 2.", ok: false, r: "Ça donne la part d'Hugo (18 €), pas celle de Léa." },
+                { t: "C'est juste.", ok: false, r: "15 + 21 = 36 €, pas 30 € !" }
+            ]},
+            { title: "Graphique — Confondre abscisse et ordonnée", copy: "Pour lire l'image de 2, je pars de 2 sur l'axe vertical", corr: "✅ <b>Correction :</b> Les antécédents (x) se lisent sur l'axe <b>horizontal</b>, les images f(x) sur l'axe <b>vertical</b>.", options: [
+                { t: "Pour trouver l'image de 2, on part de 2 sur l'axe HORIZONTAL (abscisses) et on lit la hauteur.", ok: true, r: "Bravo !" },
+                { t: "Peu importe l'axe.", ok: false, r: "Non, x est toujours horizontal et f(x) vertical." },
+                { t: "C'est juste.", ok: false, r: "Partir de l'axe vertical sert à chercher les antécédents." }
+            ]},
+            { title: "Modèle en barres — Oublier la part de référence", copy: "Paul a 3 fois plus que Tom, total = 40 € ➔ Tom = 40 ÷ 3", corr: "✅ <b>Correction :</b> Tom = 1 part, Paul = 3 parts ➔ Total = <b>4 parts</b> ! Tom = 40 ÷ 4 = <b>10 €</b>.", options: [
+                { t: "Il y a 1 + 3 = 4 parts égales en tout, donc on divise 40 par 4 (et non par 3).", ok: true, r: "Exact ! Tom = 10 €, Paul = 30 €, total = 40 €." },
+                { t: "Il fallait diviser par 2.", ok: false, r: "Non, 1 part + 3 parts = 4 parts." },
+                { t: "C'est juste.", ok: false, r: "40 ÷ 3 ne tombe même pas juste !" }
+            ]}
+        ];
+        function nextChronoQuestion() {
+            const kind = pick(['f', 'sc', 'bar']);
+            if (kind === 'f') {
+                const a = pick([2, 3, 4]), b = pick([1, 2, 5]), x = pick([2, 3, 4, 5]);
+                currentChronoQ = { expected: a * x + b, trace: `f(${x}) = ${a}×${x}+${b} = ${a*x+b}` };
+                document.getElementById('chrono-q-tag').textContent = 'Image par une fonction :';
+                document.getElementById('chrono-expr-box').textContent = `f(x) = ${a}x + ${b} ➔ f(${x})`;
+                document.getElementById('chrono-unit').textContent = '';
+            } else if (kind === 'sc') {
+                const n = pick([3, 4, 5, 6, 8, 9, 10]);
+                currentChronoQ = { expected: 360 / n, trace: `Scratch ${n} côtés ➔ tourner ${360/n}°` };
+                document.getElementById('chrono-q-tag').textContent = 'Scratch (polygone régulier) :';
+                document.getElementById('chrono-expr-box').textContent = `Polygone à ${n} côtés ➔ Tourner de`;
+                document.getElementById('chrono-unit').textContent = '°';
+            } else {
+                const p = pick([5, 8, 10, 12]), tot = 4 * p;
+                currentChronoQ = { expected: p, trace: `4 parts = ${tot} ➔ 1 part = ${p}` };
+                document.getElementById('chrono-q-tag').textContent = 'Modèle en barres (1 part + 3 parts) :';
+                document.getElementById('chrono-expr-box').textContent = `Total = ${tot} (1 part + 3 parts) ➔ 1 part`;
+                document.getElementById('chrono-unit').textContent = '';
+            }
+            document.getElementById('btn-chrono-ans').textContent = '?';
+            openKeypadFor('chrono-ans');
+        }
+        function nextDuelRound() {
+            duelState.locked = false;
+            document.getElementById('duel-round-badge').textContent = `Manche ${duelState.round}`;
+            const pool = [
+                { q: `f(x) = 3x − 1 ➔ f(4) = ?`, a: '11', t: ['13', '6', '12'] },
+                { q: `Scratch : triangle équilatéral ➔ tourner de ?`, a: '120°', t: ['60°', '90°', '180°'] },
+                { q: `f(2) = 7 ➔ quel est l'antécédent de 7 ?`, a: '2', t: ['7', '9', '14'] },
+                { q: `Total 36 € (1 part + 3 parts) ➔ 1 part = ?`, a: '9 €', t: ['12 €', '18 €', '6 €'] },
+                { q: `x = 10 ; « mettre x à 4 » ➔ x vaut ?`, a: '4', t: ['14', '6', '40'] }
+            ];
+            const p = pick(pool);
+            const choices = [p.a, ...p.t].map(x => ({ text: x, correct: x === p.a })).sort(() => Math.random() - 0.5);
+            duelState.currentQ = { q: p.q, ans: p.a, choices };
+            document.getElementById('duel-question-box').innerHTML = p.q;
+            renderDuelChoices('duel-p1-choices', 1, 'sky');
+            renderDuelChoices('duel-p2-choices', 2, 'rose');
+        }
+        function keypadSubmit() {
+            if (!activeKeypadTarget) return;
+            const val = parseFloat(currentKeypadBuffer);
+            if (isNaN(val)) return;
+            if (activeKeypadTarget === 'f-ans') {
+                if (val === fState.y) { addXP(15); closeKeypad(); showFeedback('fonc-feedback', `🏆 <b>Parfait !</b> f(${fState.x}) = <b>${fState.y}</b>.`, 'success'); }
+                else showFeedback('fonc-feedback', buildErrorHtml(`❌ Ce n'est pas ${val}.`, `Remplace x par ${fState.x} dans l'expression.`, `Calcule ${fState.a} × (${fState.x}) + (${fState.b}).`), 'error');
+            } else if (activeKeypadTarget === 'sc-ans') {
+                if (val === scState.ans) { addXP(15); closeKeypad(); showFeedback('scratch-feedback', `🏆 <b>Exact !</b> (${scState.x} + ${scState.add}) × ${scState.mult} = <b>${scState.ans}</b>.`, 'success'); }
+                else showFeedback('scratch-feedback', buildErrorHtml(`❌ Ce n'est pas ${val}.`, `Suis les blocs dans l'ordre du haut vers le bas.`, `x part de ${scState.x}, puis +${scState.add} = ${scState.x + scState.add}, puis ×${scState.mult}.`), 'error');
+            } else if (activeKeypadTarget === 'bar-ans') {
+                if (val === barState.part) { addXP(15); closeKeypad(); showFeedback('barres-feedback', `🏆 <b>Bravo !</b> (${barState.tot} − ${barState.diff}) ÷ 2 = <b>${barState.part} €</b>.`, 'success'); }
+                else showFeedback('barres-feedback', buildErrorHtml(`❌ Ce n'est pas ${val} €.`, `Retire d'abord l'écart (+${barState.diff} €) au total.`, `Calcule (${barState.tot} − ${barState.diff}) ÷ 2.`), 'error');
+            } else if (activeKeypadTarget === 'chrono-ans') {
+                if (Math.abs(val - currentChronoQ.expected) < 0.05) {
+                    chronoStreak++; chronoMaxStreak = Math.max(chronoMaxStreak, chronoStreak); chronoCorrect++;
+                    const pts = 15 + (chronoStreak >= 3 ? 10 : 0); chronoScore += pts; addXP(10);
+                    if (chronoStreak % 3 === 0) { chronoTimeLeft += 4; const pop = document.getElementById('chrono-bonus-pop'); pop.classList.remove('hidden'); setTimeout(() => pop.classList.add('hidden'), 1100); }
+                    chronoHistory.unshift({ ok: true, trace: currentChronoQ.trace });
+                    showFeedback('chrono-feedback', `✅ Exact ! +${pts} pts`, 'success');
+                    updateChronoHUD(); nextChronoQuestion();
+                } else {
+                    chronoStreak = 0; updateChronoHUD();
+                    showFeedback('chrono-feedback', `❌ Faux (${val}). Réessaie !`, 'error');
+                    currentKeypadBuffer = ''; document.getElementById('keypad-preview').textContent = '_';
+                }
+            }
+        }
+        function generatePaperWorksheet() { renderPaperWorksheet(); }
+        function renderPaperWorksheet() {
+            const sc = document.getElementById('toggle-corrige-check').checked;
+            document.getElementById('worksheet-paper').innerHTML = `<div style="font-family:Arial,sans-serif;color:#111827;">
+                <h1 style="text-align:center;font-size:14.5pt;color:#1e3a8a;border-bottom:2px solid #1e3a8a;padding-bottom:5px;">🎯 Séance 4<sup>e</sup> : Fonctions, Scratch &amp; Modèles en barres</h1>
+                <h2 style="font-size:11.5pt;color:#fff;background:#0284c7;padding:4px 10px;">📈 Exercice 1 : Fonction</h2>
+                <div style="border:1px solid #d1d5db;padding:10px;margin-bottom:12px;">Soit f(x) = 3x − 4. Calculer l'image de 5 et l'image de −2.<br>......................................................................................................................................</div>
+                <h2 style="font-size:11.5pt;color:#fff;background:#d97706;padding:4px 10px;">🧩 Exercice 2 : Modèle en barres</h2>
+                <div style="border:1px solid #d1d5db;padding:10px;margin-bottom:12px;">Deux amis ont 46 € ensemble. L'un a 8 € de plus que l'autre. Trouver la somme de chacun à l'aide d'un schéma en barres.<br>......................................................................................................................................</div>
+                ${sc ? `<div class="page-break-before" style="margin-top:18px;border-top:2px dashed #6b7280;padding-top:10px;"><h2 style="color:#065f46;">✅ CORRIGÉ</h2><p><b>Ex 1 :</b> f(5) = <b>11</b> ; f(−2) = <b>−10</b>.</p><p><b>Ex 2 :</b> (46 − 8) ÷ 2 = <b>19 €</b> et 19 + 8 = <b>27 €</b>.</p></div>` : ''}
+            </div>`;
+        }
+        function initApp() {
+            if (window.ExerciceurCore) { const s = window.ExerciceurCore.loadStats(STAT_ID); xp = s.xp || 0; chronoBestScore = s.bestScore || 0; document.getElementById('xp-counter').textContent = xp; document.getElementById('chrono-best-score').textContent = `${chronoBestScore} pts`; }
+            generateFonc(); generateScratch(); generateBarres(); renderErrorQ(); resetDuelGame();
+        }
+        if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initApp); else initApp();
+
+    </script>
+</body>
+</html>
