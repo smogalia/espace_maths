@@ -1,0 +1,4348 @@
+/* ==================== RITUELS QUESTIONS FLASH (ÉCHAUFFEMENT 5 MIN) ==================== */
+const GLOBAL_FLASH_GENERATORS = [
+  function flashTables() {
+    const a = pick([4, 6, 7, 8, 9, 12]);
+    const b = pick([3, 4, 5, 6, 7, 8, 9]);
+    return {
+      category: 'Tables de multiplication',
+      question: `Calcule mentalement : <strong>${a} × ${b}</strong>`,
+      answer: `${a * b}`,
+      detail: `${a} × ${b} = ${a * b}`
+    };
+  },
+  function flashSquare() {
+    const n = pick([3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 15]);
+    return {
+      category: 'Carrés parfaits',
+      question: `Calcule : <strong>${n}²</strong>`,
+      answer: `${n * n}`,
+      detail: `${n} × ${n} = ${n * n}`
+    };
+  },
+  function flashSqrt() {
+    const n = pick([3, 4, 5, 6, 7, 8, 9, 10, 11, 12]);
+    return {
+      category: 'Racines carrées',
+      question: `Calcule : <strong>${sqrt(String(n * n))}</strong>`,
+      answer: `${n}`,
+      detail: `car ${n}² = ${n * n}`
+    };
+  },
+  function flashSimpleProp() {
+    const a = pick([2, 3, 4, 5]);
+    const k = pick([2, 3, 4, 5]);
+    let b = pick([3, 4, 5, 6, 7, 8]);
+    while (b === a) b = pick([3, 4, 5, 6, 7, 8]);
+    const c = a * k, d = b * k;
+    return {
+      category: '4e proportionnelle',
+      question: `<div>Trouve ${xVar()} dans ce tableau de proportionnalité :</div>
+        <table class="flash-mini-table"><tr><td>${a}</td><td>${b}</td></tr><tr><td>${c}</td><td>${xVar()}</td></tr></table>`,
+      answer: `${xVar()} = ${d}`,
+      detail: `${frac(`${b} × ${c}`, String(a))} = ${d}`
+    };
+  },
+  function flashPercent() {
+    const p = pick([10, 20, 25, 50]);
+    const base = p === 25 ? pick([20, 40, 60, 80, 120, 200]) : pick([30, 40, 50, 60, 80, 90, 120, 150, 200]);
+    const res = (base * p) / 100;
+    return {
+      category: 'Pourcentages usuels',
+      question: `Calcule <strong>${p} % de ${base} €</strong>`,
+      answer: `${fmtFr(res)} €`,
+      detail: `${frac(`${base} × ${p}`, '100')} = ${fmtFr(res)} €`
+    };
+  },
+  function flashConversions() {
+    const mode = pick(['hm', 'kg', 'km']);
+    if (mode === 'hm') {
+      const h = pick([1, 2]);
+      const m = pick([15, 20, 30, 45]);
+      return {
+        category: 'Conversions de durées',
+        question: `Convertis en minutes : <strong>${h} h ${m} min</strong>`,
+        answer: `${h * 60 + m} min`,
+        detail: `${h} × 60 + ${m} = ${h * 60 + m} min`
+      };
+    }
+    if (mode === 'kg') {
+      const kg = pick([1.5, 2.5, 0.4, 0.75, 1.2]);
+      return {
+        category: 'Conversions de masses',
+        question: `Convertis en grammes : <strong>${fmtFr(kg)} kg</strong>`,
+        answer: `${fmtSp(kg * 1000)} g`,
+        detail: `${fmtFr(kg)} × 1 000 = ${fmtSp(kg * 1000)} g`
+      };
+    }
+    const km = pick([1.5, 2.4, 0.6, 0.85, 3.2]);
+    return {
+      category: 'Conversions de longueurs',
+      question: `Convertis en mètres : <strong>${fmtFr(km)} km</strong>`,
+      answer: `${fmtSp(km * 1000)} m`,
+      detail: `${fmtFr(km)} × 1 000 = ${fmtSp(km * 1000)} m`
+    };
+  }
+];
+
+let flashState = {
+  phase: 'setup', // 'setup' | 'running' | 'review'
+  count: 5,
+  secPerQ: 45,
+  source: 'chapter', // 'chapter' | 'automatismes' | 'mix'
+  standaloneAuto: false, // true quand lancé depuis l'accueil via "⚡ Automatismes 4e (39 items)"
+  autoMode: 'period', // 'period' | 'custom'
+  autoPeriod: '1', // '1' | '2' | '3' | '4' | '5' | 'all'
+  autoIncludePrev: false,
+  selectedAutoNums: [], // liste des numéros #1..#39 cochés en mode à la carte
+  mode: 'end', // 'end' (correction groupée à la fin) | 'each' (correction après chaque question)
+  questions: [],
+  currentIdx: 0,
+  remSec: 45,
+  paused: false,
+  showingEachAnswer: false,
+  revealedReview: new Set(),
+  interval: null
+};
+
+function launchHubFlash(chapterId) {
+  openChapter(chapterId);
+  openFlashModal('chapter', false);
+}
+
+function launchAutomatismesFlash() {
+  if (activeHubPeriod && activeHubPeriod !== 'all') flashState.autoPeriod = String(activeHubPeriod);
+  openFlashModal('automatismes', true);
+}
+
+function openFlashModal(forceSource = null, isStandalone = false) {
+  stopFlashTimer();
+  stopTimer();
+  flashState.standaloneAuto = !!isStandalone;
+  if (forceSource) {
+    flashState.source = forceSource;
+  } else if (flashState.standaloneAuto) {
+    flashState.source = 'automatismes';
+  } else {
+    // Ouvert depuis une séance de chapitre : revenir sur le chapitre si on sortait du mode standalone
+    if (flashState.source === 'automatismes' && activeSequence) {
+      flashState.autoPeriod = String(activeSequence.period);
+    } else if (!forceSource) {
+      flashState.source = 'chapter';
+    }
+  }
+  const ch = getChapterById(activeChapterId);
+  document.getElementById('flashChapterPill').textContent =
+    (flashState.standaloneAuto || flashState.source === 'automatismes')
+      ? '39 Automatismes 4e'
+      : (ch ? ch.title : 'Maths 4e');
+  flashState.phase = 'setup';
+  flashState.questions = [];
+  flashState.revealedReview = new Set();
+  document.getElementById('flashOverlay').classList.add('open');
+  renderFlashUI();
+}
+
+function reopenFlashSetup() {
+  stopFlashTimer();
+  flashState.phase = 'setup';
+  renderFlashUI();
+}
+
+function closeFlashModal() {
+  stopFlashTimer();
+  document.getElementById('flashOverlay').classList.remove('open');
+}
+
+function stopFlashTimer() {
+  if (flashState.interval) {
+    clearInterval(flashState.interval);
+    flashState.interval = null;
+  }
+}
+
+function setFlashConfig(key, val) {
+  flashState[key] = val;
+  if (key === 'source') {
+    const ch = getChapterById(activeChapterId);
+    document.getElementById('flashChapterPill').textContent =
+      val === 'automatismes' ? '39 Automatismes 4e' : (val === 'spiral' ? `Rappel spiralé (${getActiveClass().name})` : (ch ? ch.title : 'Maths 4e'));
+  }
+  renderFlashUI();
+}
+
+function toggleAutoItemNum(num) {
+  const idx = flashState.selectedAutoNums.indexOf(num);
+  if (idx === -1) flashState.selectedAutoNums.push(num);
+  else flashState.selectedAutoNums.splice(idx, 1);
+  flashState.selectedAutoNums.sort((a, b) => a - b);
+  renderFlashUI();
+}
+
+function selectAutoPeriodPreset(p) {
+  if (p === 'clear') {
+    flashState.selectedAutoNums = [];
+  } else {
+    const pNum = Number(p);
+    flashState.selectedAutoNums = AUTOMATISMES_BANK.filter(it => it.period === pNum).map(it => it.n);
+  }
+  renderFlashUI();
+}
+
+function getFilteredAutomatismes() {
+  if (!AUTOMATISMES_BANK.length) return [];
+  if (flashState.autoMode === 'custom') {
+    const set = new Set(flashState.selectedAutoNums);
+    return AUTOMATISMES_BANK.filter(it => set.has(it.n));
+  }
+  if (flashState.autoPeriod === 'all') return AUTOMATISMES_BANK;
+  const pNum = Number(flashState.autoPeriod) || 1;
+  if (flashState.autoIncludePrev) return AUTOMATISMES_BANK.filter(it => it.period <= pNum);
+  return AUTOMATISMES_BANK.filter(it => it.period === pNum);
+}
+
+function buildSpiralRecallPool() {
+  const cls = getActiveClass();
+  const pool = [];
+  // 1. Priorité aux items fragiles (rouges / oranges) de la classe active
+  const counts = getAutoStatusCounts(cls);
+  const fragileNums = [...counts.red, ...counts.orange];
+  if (fragileNums.length > 0) {
+    const fSet = new Set(fragileNums);
+    AUTOMATISMES_BANK.filter(it => fSet.has(it.n)).forEach(it => {
+      pool.push(() => {
+        const q = it.gen();
+        return { ...q, itemNum: it.n, category: `🌀 Rappel fragile #${it.n} — ${it.title}` };
+      });
+    });
+  }
+  // 2. Chapitres déjà commencés par la classe (hors chapitre actif)
+  CHAPTERS.forEach(c => {
+    if (c.id === activeChapterId) return;
+    const doneCount = (cls.progress && cls.progress[c.id]) ? cls.progress[c.id].length : 0;
+    if (doneCount > 0 && Array.isArray(c.flashGenerators) && c.flashGenerators.length > 0) {
+      c.flashGenerators.forEach(fn => {
+        pool.push(() => {
+          const q = fn();
+          return { ...q, category: `🌀 Rappel (${c.title}) — ${q.category}` };
+        });
+      });
+    }
+  });
+  // 3. Secours : automatismes de la période courante / précédentes ou banques globales
+  if (pool.length === 0) {
+    const maxP = activeSequence ? Number(activeSequence.period) : 5;
+    const fallbackAuto = AUTOMATISMES_BANK.filter(it => it.period <= maxP);
+    (fallbackAuto.length ? fallbackAuto : AUTOMATISMES_BANK).forEach(it => {
+      pool.push(() => {
+        const q = it.gen();
+        return { ...q, itemNum: it.n, category: `🌀 Rappel spiralé #${it.n} — ${it.title}` };
+      });
+    });
+  }
+  return pool.length ? pool : GLOBAL_FLASH_GENERATORS;
+}
+
+function generateFlashSeries() {
+  if (flashState.source === 'automatismes' && AUTOMATISMES_BANK.length > 0) {
+    const items = getFilteredAutomatismes();
+    const chosen = shuffle(items.length ? items : AUTOMATISMES_BANK);
+    const series = [];
+    for (let i = 0; i < flashState.count; i++) {
+      const it = chosen[i % chosen.length];
+      const q = it.gen();
+      series.push({
+        ...q,
+        itemNum: it.n,
+        category: `Item #${it.n} (P${it.period}) — ${it.title}`
+      });
+    }
+    return series;
+  }
+
+  const ch = getChapterById(activeChapterId);
+  const chGens = (ch && Array.isArray(ch.flashGenerators) && ch.flashGenerators.length > 0)
+    ? ch.flashGenerators
+    : GLOBAL_FLASH_GENERATORS;
+
+  if (flashState.source === 'spiral') {
+    const recallCount = flashState.count >= 5 ? 2 : 1;
+    const chapterCount = Math.max(1, flashState.count - recallCount);
+    const chPool = shuffle(chGens);
+    const recPool = shuffle(buildSpiralRecallPool());
+    const series = [];
+    for (let i = 0; i < chapterCount; i++) series.push(chPool[i % chPool.length]());
+    for (let i = 0; i < recallCount; i++) series.push(recPool[i % recPool.length]());
+    return shuffle(series);
+  }
+
+  const autoGens = AUTOMATISMES_BANK.map(it => () => {
+    const q = it.gen();
+    return { ...q, itemNum: it.n, category: `Item #${it.n} — ${it.title}` };
+  });
+  const pool = flashState.source === 'chapter'
+    ? chGens
+    : [...autoGens, ...chGens];
+
+  const series = [];
+  const shuffledPool = shuffle(pool);
+  for (let i = 0; i < flashState.count; i++) {
+    const gen = shuffledPool[i % shuffledPool.length];
+    series.push(gen());
+  }
+  return series;
+}
+
+function startFlashSeries() {
+  if (flashState.source === 'automatismes' && flashState.autoMode === 'custom' && flashState.selectedAutoNums.length === 0) {
+    return;
+  }
+  stopFlashTimer();
+  flashState.questions = generateFlashSeries();
+  flashState.currentIdx = 0;
+  flashState.remSec = flashState.secPerQ;
+  flashState.paused = false;
+  flashState.showingEachAnswer = false;
+  flashState.revealedReview = new Set();
+  flashState.phase = 'running';
+  renderFlashUI();
+  startFlashTick();
+}
+
+function startFlashTick() {
+  stopFlashTimer();
+  flashState.interval = setInterval(() => {
+    if (flashState.paused || flashState.showingEachAnswer) return;
+    if (flashState.remSec > 0) {
+      flashState.remSec--;
+      updateFlashCountdownDOM();
+      if (flashState.remSec === 0) {
+        onFlashQuestionTimeUp();
+      }
+    }
+  }, 1000);
+}
+
+function onFlashQuestionTimeUp() {
+  if (flashState.mode === 'each') {
+    flashState.showingEachAnswer = true;
+    playPickerTone(660, 0.16, 0.11);
+    renderFlashUI();
+    return;
+  }
+  if (flashState.currentIdx < flashState.questions.length - 1) {
+    playPickerTone(520, 0.14, 0.1);
+    flashState.currentIdx++;
+    flashState.remSec = flashState.secPerQ;
+    renderFlashUI();
+  } else {
+    finishFlashToReview();
+  }
+}
+
+function finishFlashToReview() {
+  stopFlashTimer();
+  flashState.phase = 'review';
+  flashState.revealedReview = new Set();
+  playPickerWinner();
+  renderFlashUI();
+}
+
+function toggleFlashPause() {
+  flashState.paused = !flashState.paused;
+  renderFlashUI();
+}
+
+function addFlashTime(sec) {
+  flashState.remSec = Math.min(180, flashState.remSec + sec);
+  updateFlashCountdownDOM();
+}
+
+function nextFlashQuestion() {
+  if (flashState.currentIdx < flashState.questions.length - 1) {
+    flashState.currentIdx++;
+    flashState.remSec = flashState.secPerQ;
+    flashState.showingEachAnswer = false;
+    flashState.paused = false;
+    renderFlashUI();
+  } else {
+    finishFlashToReview();
+  }
+}
+
+function toggleFlashReviewItem(idx) {
+  if (flashState.revealedReview.has(idx)) flashState.revealedReview.delete(idx);
+  else flashState.revealedReview.add(idx);
+  renderFlashUI();
+}
+
+function revealNextFlashAnswer() {
+  for (let i = 0; i < flashState.questions.length; i++) {
+    if (!flashState.revealedReview.has(i)) {
+      flashState.revealedReview.add(i);
+      renderFlashUI();
+      return;
+    }
+  }
+}
+
+function revealAllFlashAnswers() {
+  flashState.questions.forEach((_, i) => flashState.revealedReview.add(i));
+  renderFlashUI();
+}
+
+function updateFlashCountdownDOM() {
+  const cd = document.getElementById('flashCountdown');
+  const bar = document.getElementById('flashProgressBar');
+  if (!cd || !bar) return;
+  const mins = Math.floor(flashState.remSec / 60);
+  const secs = flashState.remSec % 60;
+  cd.textContent = mins > 0 ? `${mins}:${String(secs).padStart(2, '0')}` : `${secs} s`;
+  const ratio = flashState.secPerQ > 0 ? flashState.remSec / flashState.secPerQ : 0;
+  bar.style.width = `${Math.max(0, ratio * 100)}%`;
+  cd.classList.remove('warning', 'danger');
+  bar.classList.remove('orange', 'red');
+  if (flashState.remSec <= 5) { cd.classList.add('danger'); bar.classList.add('red'); }
+  else if (ratio <= 0.35) { cd.classList.add('warning'); bar.classList.add('orange'); }
+}
+
+
+
+/* ==================== SUIVI DES 39 AUTOMATISMES PAR CLASSE ==================== */
+function getAutoStatusMap(cls = getActiveClass()) {
+  if (!cls.automatismes || typeof cls.automatismes !== 'object') cls.automatismes = {};
+  return cls.automatismes;
+}
+
+function getAutoItemStatus(num, cls = getActiveClass()) {
+  return getAutoStatusMap(cls)[String(num)] || '';
+}
+
+function setAutoItemStatus(num, status) {
+  const map = getAutoStatusMap();
+  const key = String(num);
+  if (!status || map[key] === status) delete map[key];
+  else map[key] = status;
+  saveAppState();
+  if (document.getElementById('viewHub').classList.contains('active-view')) renderHubAutoTracker();
+  if (document.getElementById('flashOverlay').classList.contains('open')) renderFlashUI();
+}
+
+function cycleAutoItemStatus(num) {
+  const order = ['', 'red', 'orange', 'green'];
+  const cur = getAutoItemStatus(num);
+  const next = order[(order.indexOf(cur) + 1) % order.length];
+  const map = getAutoStatusMap();
+  if (!next) delete map[String(num)];
+  else map[String(num)] = next;
+  saveAppState();
+  renderHubAutoTracker();
+}
+
+function getAutoStatusCounts(cls = getActiveClass()) {
+  const map = getAutoStatusMap(cls);
+  const red = [], orange = [], green = [];
+  AUTOMATISMES_BANK.forEach(it => {
+    const st = map[String(it.n)];
+    if (st === 'red') red.push(it.n);
+    else if (st === 'orange') orange.push(it.n);
+    else if (st === 'green') green.push(it.n);
+  });
+  const total = AUTOMATISMES_BANK.length;
+  return { red, orange, green, noneCount: Math.max(0, total - red.length - orange.length - green.length), total };
+}
+
+function launchRemediationFlash(includeOrange = true) {
+  const counts = getAutoStatusCounts();
+  let targets = includeOrange ? [...counts.red, ...counts.orange] : [...counts.red];
+  if (targets.length === 0) targets = [...counts.red, ...counts.orange];
+  if (targets.length === 0) {
+    launchAutomatismesFlash();
+    return;
+  }
+  flashState.source = 'automatismes';
+  flashState.standaloneAuto = !document.getElementById('viewSession').classList.contains('active-view');
+  flashState.autoMode = 'custom';
+  flashState.selectedAutoNums = targets.sort((a, b) => a - b);
+  document.getElementById('flashChapterPill').textContent = `Remédiation (${getActiveClass().name})`;
+  document.getElementById('flashOverlay').classList.add('open');
+  startFlashSeries();
+}
+
+function openCustomAutoFlash() {
+  flashState.autoMode = 'custom';
+  openFlashModal('automatismes', true);
+}
+
+function askResetAutoTracker() {
+  const box = document.getElementById('resetAutoConfirmBox');
+  if (box) box.classList.add('open');
+}
+function cancelResetAutoTracker() {
+  const box = document.getElementById('resetAutoConfirmBox');
+  if (box) box.classList.remove('open');
+}
+function confirmResetAutoTracker() {
+  getActiveClass().automatismes = {};
+  saveAppState();
+  renderHubAutoTracker();
+}
+
+let hubAutoPeriodFilter = 'all';
+
+function setHubAutoPeriodFilter(p) {
+  hubAutoPeriodFilter = p;
+  renderHubAutoTracker();
+}
+
+function exportAutomatismesCsv() {
+  const cls = getActiveClass();
+  const statusLabels = { '': 'Non évalué', red: 'Fragile', orange: 'En cours', green: 'Acquis' };
+  const rows = [['Item', 'Période', 'Domaine', 'Intitulé', `Statut (${cls.name})`]];
+  AUTOMATISMES_BANK.forEach(it => {
+    if (hubAutoPeriodFilter !== 'all' && String(it.period) !== String(hubAutoPeriodFilter)) return;
+    const st = getAutoItemStatus(it.n, cls);
+    rows.push([`#${it.n}`, `P${it.period}`, it.domain || '', it.title || '', statusLabels[st] || 'Non évalué']);
+  });
+  const csv = '\uFEFF' + rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(';')).join('\r\n');
+  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `bilan_automatismes_${cls.name.replace(/\s+/g, '')}_${hubAutoPeriodFilter === 'all' ? 'annee' : 'P' + hubAutoPeriodFilter}.csv`;
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+}
+
+function copyAutomatismesText() {
+  const cls = getActiveClass();
+  const items = AUTOMATISMES_BANK.filter(it => hubAutoPeriodFilter === 'all' || String(it.period) === String(hubAutoPeriodFilter));
+  const red = [], orange = [], green = [], none = [];
+  items.forEach(it => {
+    const st = getAutoItemStatus(it.n, cls);
+    const lbl = `#${it.n} ${it.title}`;
+    if (st === 'red') red.push(lbl);
+    else if (st === 'orange') orange.push(lbl);
+    else if (st === 'green') green.push(lbl);
+    else none.push(lbl);
+  });
+  const perLbl = hubAutoPeriodFilter === 'all' ? 'Toute l’année (39 items)' : `Période ${hubAutoPeriodFilter}`;
+  const lines = [
+    `BILAN AUTOMATISMES 4e — ${cls.name} (${perLbl})`,
+    `🟢 Acquis (${green.length}) • 🟠 En cours (${orange.length}) • 🔴 Fragiles (${red.length}) • ⚪ Non évalués (${none.length})`,
+    red.length ? `\n🔴 À retravailler en priorité :\n- ${red.join('\n- ')}` : '',
+    orange.length ? `\n🟠 En cours d'acquisition :\n- ${orange.join('\n- ')}` : '',
+    green.length ? `\n🟢 Acquis :\n- ${green.join('\n- ')}` : ''
+  ].filter(Boolean).join('\n');
+
+  const done = () => {
+    const btn = document.getElementById('btnCopyAutoBilan');
+    if (btn) {
+      const prev = btn.textContent;
+      btn.textContent = '✓ Bilan copié !';
+      setTimeout(() => { btn.textContent = prev; }, 2000);
+    }
+  };
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(lines).then(done).catch(() => {});
+  } else {
+    const ta = document.createElement('textarea');
+    ta.value = lines; document.body.appendChild(ta); ta.select();
+    try { document.execCommand('copy'); } catch (e) {}
+    document.body.removeChild(ta); done();
+  }
+}
+
+function renderHubAutoTracker() {
+  const sec = document.getElementById('hubAutoTrackerSection');
+  const card = document.getElementById('hubAutoTrackerCard');
+  const lbl = document.getElementById('hubAutoClassLabel');
+  if (!sec || !card) return;
+  if (!Array.isArray(AUTOMATISMES_BANK) || AUTOMATISMES_BANK.length === 0) {
+    sec.style.display = 'none';
+    return;
+  }
+  sec.style.display = 'block';
+  const cls = getActiveClass();
+  if (lbl) lbl.textContent = cls.name;
+  const filtered = AUTOMATISMES_BANK.filter(it => hubAutoPeriodFilter === 'all' || String(it.period) === String(hubAutoPeriodFilter));
+  const counts = { red: [], orange: [], green: [], noneCount: 0, total: filtered.length };
+  filtered.forEach(it => {
+    const st = getAutoItemStatus(it.n, cls);
+    if (st === 'red') counts.red.push(it.n);
+    else if (st === 'orange') counts.orange.push(it.n);
+    else if (st === 'green') counts.green.push(it.n);
+    else counts.noneCount++;
+  });
+  const tot = counts.total || 1;
+  const pGreen = Math.round((counts.green.length / tot) * 100);
+  const pOrange = Math.round((counts.orange.length / tot) * 100);
+  const pRed = Math.round((counts.red.length / tot) * 100);
+  const toFixCount = counts.red.length + counts.orange.length;
+
+  const statusLabels = { '': 'Non évalué', red: 'Fragile', orange: 'En cours', green: 'Acquis' };
+  const pFilters = [
+    { id: 'all', lbl: 'Tous (39)' },
+    { id: '1', lbl: 'P1' }, { id: '2', lbl: 'P2' }, { id: '3', lbl: 'P3' }, { id: '4', lbl: 'P4' }, { id: '5', lbl: 'P5' }
+  ];
+
+  card.innerHTML = `
+    <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px;">
+      <div style="display:flex; flex-wrap:wrap; gap:5px;">
+        ${pFilters.map(pf => `<button type="button" class="period-pill ${hubAutoPeriodFilter === pf.id ? 'active' : ''}" style="padding:4px 10px; font-size:0.78rem;" onclick="setHubAutoPeriodFilter('${pf.id}')">${pf.lbl}</button>`).join('')}
+      </div>
+      <div class="hub-row">
+        <button type="button" class="btn btn-secondary" style="padding:5px 10px; font-size:0.78rem;" onclick="exportAutomatismesCsv()" title="Exporter le bilan de ${cls.name} au format Excel / LibreOffice (.csv)">📊 Export .csv</button>
+        <button type="button" id="btnCopyAutoBilan" class="btn btn-secondary" style="padding:5px 10px; font-size:0.78rem;" onclick="copyAutomatismesText()" title="Copier le bilan texte pour Pronote ou conseil de classe">📋 Copier bilan</button>
+      </div>
+    </div>
+
+    <div class="auto-tracker-top">
+      <div class="auto-tracker-stats">
+        <span class="auto-stat-pill auto-stat-red">🔴 ${counts.red.length} Fragile${counts.red.length > 1 ? 's' : ''}</span>
+        <span class="auto-stat-pill auto-stat-orange">🟠 ${counts.orange.length} En cours</span>
+        <span class="auto-stat-pill auto-stat-green">🟢 ${counts.green.length} Acquis</span>
+        <span class="auto-stat-pill auto-stat-none">⚪ ${counts.noneCount} Non évalués</span>
+      </div>
+      <div class="hub-row">
+        ${toFixCount > 0 ? `<button type="button" class="btn btn-pdf" style="padding:7px 12px;" onclick="launchRemediationFlash(true)" title="Lancer une série Questions Flash sur les items rouges et oranges de ${cls.name}">🎯 Flash remédiation (${toFixCount})</button>` : ''}
+        <button type="button" class="btn btn-primary" style="padding:7px 12px;" onclick="openCustomAutoFlash()">⚡ Choisir à la carte</button>
+        ${(counts.red.length + counts.orange.length + counts.green.length) > 0 ? `<button type="button" class="btn btn-secondary" style="padding:7px 10px;" onclick="askResetAutoTracker()" title="Effacer le suivi de ${cls.name}">↺</button>` : ''}
+      </div>
+    </div>
+
+    <div id="resetAutoConfirmBox" class="inline-confirm-box">
+      <span>Réinitialiser le suivi des 39 automatismes pour <strong>${escapeHtml(cls.name)}</strong> ?</span>
+      <button type="button" class="btn btn-pdf" style="padding:4px 10px;" onclick="confirmResetAutoTracker()">Confirmer</button>
+      <button type="button" class="btn btn-secondary" style="padding:4px 10px;" onclick="cancelResetAutoTracker()">Annuler</button>
+    </div>
+
+    <div class="auto-tracker-bar" aria-label="Répartition de la maîtrise des 39 automatismes">
+      <div class="auto-bar-seg-green" style="width:${pGreen}%;"></div>
+      <div class="auto-bar-seg-orange" style="width:${pOrange}%;"></div>
+      <div class="auto-bar-seg-red" style="width:${pRed}%;"></div>
+    </div>
+
+    <div class="auto-tracker-grid">
+      ${filtered.map(it => {
+        const st = getAutoItemStatus(it.n, cls);
+        const stClass = st ? `st-${st}` : '';
+        const dot = st === 'red' ? '🔴' : (st === 'orange' ? '🟠' : (st === 'green' ? '🟢' : '⚪'));
+        return `
+          <button type="button" class="auto-cell-btn ${stClass}" onclick="cycleAutoItemStatus(${it.n})" title="#${it.n} (P${it.period}) — ${it.title.replace(/"/g, '&quot;')} • Statut : ${statusLabels[st]} (cliquer pour changer)">
+            <span>#${it.n}</span>
+            <span class="auto-cell-p">${dot} P${it.period}</span>
+          </button>`;
+      }).join('')}
+    </div>`;
+}
+
+function selectAutoStatusPreset(mode) {
+  const counts = getAutoStatusCounts();
+  if (mode === 'red') flashState.selectedAutoNums = [...counts.red];
+  else if (mode === 'fix') flashState.selectedAutoNums = [...counts.red, ...counts.orange].sort((a, b) => a - b);
+  renderFlashUI();
+}
+
+function renderAutomatismesSelectorPanel() {
+  const list = getFilteredAutomatismes();
+  const isCustom = flashState.autoMode === 'custom';
+  const pBtns = [
+    { id: '1', label: 'P1 • Août–Oct' },
+    { id: '2', label: 'P2 • Oct–Déc' },
+    { id: '3', label: 'P3 • Jan–Mars' },
+    { id: '4', label: 'P4 • Mars–Mai' },
+    { id: '5', label: 'P5 • Mai–Juil' },
+    { id: 'all', label: 'Tous (39)' }
+  ];
+
+  const cls = getActiveClass();
+  const counts = getAutoStatusCounts(cls);
+  const toFixCount = counts.red.length + counts.orange.length;
+  const stBadgeStyle = (st) => {
+    if (st === 'red') return 'background:#fee2e2; border-color:#ef4444; color:#991b1b;';
+    if (st === 'orange') return 'background:#fef3c7; border-color:#f59e0b; color:#92400e;';
+    if (st === 'green') return 'background:#dcfce7; border-color:#22c55e; color:#166534;';
+    return 'background:#fff; border-color:#cbd5e1; color:#334155;';
+  };
+
+  const remediationBanner = toFixCount > 0 ? `
+    <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px; padding:8px 12px; background:#fef2f2; border:1.5px solid #fca5a5; border-radius:9px;">
+      <span style="font-size:0.82rem; font-weight:800; color:#991b1b;">
+        🎯 Suivi ${escapeHtml(cls.name)} : ${counts.red.length} 🔴 fragile${counts.red.length > 1 ? 's' : ''} • ${counts.orange.length} 🟠 en cours • ${counts.green.length} 🟢 acquis
+      </span>
+      <button type="button" class="btn btn-pdf" style="padding:5px 11px; font-size:0.8rem;" onclick="launchRemediationFlash(true)">⚡ Lancer Flash remédiation (${toFixCount})</button>
+    </div>` : '';
+
+  let innerHtml = '';
+  if (!isCustom) {
+    innerHtml = `
+      ${remediationBanner}
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+        <span style="font-size:0.82rem; font-weight:700; color:var(--slate-800);">Choisis la période de la progression :</span>
+        ${flashState.autoPeriod !== 'all' ? `
+          <label style="display:inline-flex; align-items:center; gap:6px; font-size:0.82rem; font-weight:700; cursor:pointer; color:var(--slate-800);">
+            <input type="checkbox" ${flashState.autoIncludePrev ? 'checked' : ''} onchange="setFlashConfig('autoIncludePrev', this.checked)">
+            Inclure aussi les périodes précédentes (réactivation spiralée)
+          </label>` : ''}
+      </div>
+      <div class="flash-pill-row">
+        ${pBtns.map(p => `<button class="flash-pill ${flashState.autoPeriod === p.id ? 'selected' : ''}" onclick="setFlashConfig('autoPeriod', '${p.id}')">${p.label}</button>`).join('')}
+      </div>
+      <div style="font-size:0.82rem; color:var(--text-secondary); line-height:1.5;">
+        <strong>${list.length} items actifs :</strong> ${list.map(it => {
+          const st = getAutoItemStatus(it.n, cls);
+          return `<span title="${it.title.replace(/"/g, '&quot;')}" style="display:inline-block; border:1.5px solid; border-radius:6px; padding:1px 7px; margin:2px; font-weight:800; cursor:help; ${stBadgeStyle(st)}">#${it.n}</span>`;
+        }).join('')}
+      </div>`;
+  } else {
+    // Regrouper les 39 items par domaine
+    const byDomain = [];
+    const seen = new Map();
+    AUTOMATISMES_BANK.forEach(it => {
+      if (!seen.has(it.domain)) {
+        const grp = { domain: it.domain, items: [] };
+        seen.set(it.domain, grp);
+        byDomain.push(grp);
+      }
+      seen.get(it.domain).items.push(it);
+    });
+    const selSet = new Set(flashState.selectedAutoNums);
+
+    innerHtml = `
+      ${remediationBanner}
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+        <span style="font-size:0.84rem; font-weight:800; color:${selSet.size > 0 ? 'var(--green-700)' : '#b91c1c'};">
+          ${selSet.size > 0 ? `✓ ${selSet.size} item${selSet.size > 1 ? 's' : ''} sélectionné${selSet.size > 1 ? 's' : ''} : ${flashState.selectedAutoNums.map(n => '#' + n).join(', ')}` : '⚠️ Clique sur au moins 1 item ci-dessous (ex : ceux en rouge dans ton suivi)'}
+        </span>
+        <div style="display:flex; gap:5px; flex-wrap:wrap;">
+          ${counts.red.length > 0 ? `<button type="button" class="btn btn-danger-soft" style="padding:4px 8px; font-size:0.75rem;" onclick="selectAutoStatusPreset('red')">🔴 Fragiles (${counts.red.length})</button>` : ''}
+          ${toFixCount > 0 ? `<button type="button" class="btn btn-hint" style="padding:4px 8px; font-size:0.75rem;" onclick="selectAutoStatusPreset('fix')">🔴+🟠 À revoir (${toFixCount})</button>` : ''}
+          ${[1, 2, 3, 4, 5].map(p => `<button type="button" class="btn btn-secondary" style="padding:4px 8px; font-size:0.75rem;" onclick="selectAutoPeriodPreset(${p})">P${p}</button>`).join('')}
+          <button type="button" class="btn btn-secondary" style="padding:4px 8px; font-size:0.75rem;" onclick="selectAutoPeriodPreset('clear')">Vider</button>
+        </div>
+      </div>
+      <div class="auto-custom-box">
+        ${byDomain.map(grp => `
+          <div>
+            <div class="auto-domain-title">${grp.domain}</div>
+            <div class="auto-chips-grid">
+              ${grp.items.map(it => {
+                const isSel = selSet.has(it.n);
+                const st = getAutoItemStatus(it.n, cls);
+                return `
+                  <button type="button" class="auto-item-chip ${isSel ? 'selected' : ''}" onclick="toggleAutoItemNum(${it.n})">
+                    <span class="auto-dot-mini ${st ? 'st-' + st : ''}" title="Statut ${escapeHtml(cls.name)}"></span>
+                    <span class="auto-chip-num">#${it.n}</span>
+                    <span style="flex:1;">${it.title}</span>
+                    <span class="auto-chip-p">P${it.period}</span>
+                  </button>`;
+              }).join('')}
+            </div>
+          </div>`).join('')}
+      </div>`;
+  }
+
+  return `
+    <div class="flash-option-group" style="background:#eef2ff; border-color:#c7d2fe;">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+        <span class="flash-option-label" style="color:var(--indigo-700);">🎯 39 Automatismes 4e (numéros alignés sur ton fichier de suivi)</span>
+        <div style="display:inline-flex; background:#ffffff; border:1.5px solid #c7d2fe; border-radius:9px; padding:3px; gap:3px;">
+          <button type="button" class="flash-pill ${!isCustom ? 'selected' : ''}" style="padding:5px 12px; font-size:0.82rem; border:none;" onclick="setFlashConfig('autoMode', 'period')">📅 Par période (P1–P5)</button>
+          <button type="button" class="flash-pill ${isCustom ? 'selected' : ''}" style="padding:5px 12px; font-size:0.82rem; border:none;" onclick="setFlashConfig('autoMode', 'custom')">🎯 À la carte (#1 à #39)</button>
+        </div>
+      </div>
+      ${innerHtml}
+    </div>`;
+}
+
+function renderFlashUI() {
+  const container = document.getElementById('flashContainer');
+  const ch = getChapterById(activeChapterId);
+
+  if (flashState.phase === 'setup') {
+    const totalSec = flashState.count * flashState.secPerQ;
+    const totMin = Math.floor(totalSec / 60);
+    const totRem = totalSec % 60;
+    const durLabel = totMin > 0 ? `${totMin} min${totRem ? ` ${totRem} s` : ''}` : `${totRem} s`;
+    const cannotLaunch = flashState.source === 'automatismes' && flashState.autoMode === 'custom' && flashState.selectedAutoNums.length === 0;
+
+    container.innerHTML = `
+      <div class="flash-setup-card">
+        <div>
+          <h2 style="margin:0 0 6px 0; font-size:1.4rem; color:var(--text-main);">
+            ${flashState.standaloneAuto ? '⚡ Questions Flash — 39 Automatismes 4e' : '⚡ Configurer l’échauffement Questions Flash'}
+          </h2>
+          <p style="margin:0; color:var(--text-secondary); font-size:0.95rem;">
+            ${flashState.standaloneAuto
+              ? 'Lance un rituel rapide par période ou coche uniquement les numéros d’items à retravailler d’après ton fichier de suivi.'
+              : 'Projette une série courte et chronométrée au tableau pour mettre la classe en route, avec correction immédiate à la fin du décompte.'}
+          </p>
+        </div>
+
+        <div class="flash-setup-grid ${flashState.standaloneAuto ? 'three-cols' : ''}">
+          <div class="flash-option-group">
+            <span class="flash-option-label">1. Nombre de questions</span>
+            <div class="flash-pill-row">
+              ${[3, 4, 5].map(n => `<button class="flash-pill ${flashState.count === n ? 'selected' : ''}" onclick="setFlashConfig('count', ${n})">${n} questions</button>`).join('')}
+            </div>
+          </div>
+
+          <div class="flash-option-group">
+            <span class="flash-option-label">2. Temps par question</span>
+            <div class="flash-pill-row">
+              ${[20, 30, 45, 60].map(s => `<button class="flash-pill ${flashState.secPerQ === s ? 'selected' : ''}" onclick="setFlashConfig('secPerQ', ${s})">${s} s</button>`).join('')}
+            </div>
+          </div>
+
+          ${!flashState.standaloneAuto ? `
+          <div class="flash-option-group">
+            <span class="flash-option-label">3. Thème des questions</span>
+            <div class="flash-pill-row">
+              <button class="flash-pill ${flashState.source === 'chapter' ? 'selected' : ''}" onclick="setFlashConfig('source', 'chapter')">📘 ${ch ? ch.title : 'Chapitre actif'}</button>
+              <button class="flash-pill ${flashState.source === 'spiral' ? 'selected' : ''}" onclick="setFlashConfig('source', 'spiral')">🌀 Rappel spiralé</button>
+              <button class="flash-pill ${flashState.source === 'automatismes' ? 'selected' : ''}" onclick="setFlashConfig('source', 'automatismes')">🎯 39 Automatismes</button>
+              <button class="flash-pill ${flashState.source === 'mix' ? 'selected' : ''}" onclick="setFlashConfig('source', 'mix')">🔀 Mix Général</button>
+            </div>
+          </div>` : ''}
+
+          <div class="flash-option-group">
+            <span class="flash-option-label">${flashState.standaloneAuto ? '3' : '4'}. Affichage de la correction</span>
+            <div class="flash-pill-row">
+              <button class="flash-pill ${flashState.mode === 'end' ? 'selected' : ''}" onclick="setFlashConfig('mode', 'end')">✅ À la fin</button>
+              <button class="flash-pill ${flashState.mode === 'each' ? 'selected' : ''}" onclick="setFlashConfig('mode', 'each')">👁️ Après chaque Q</button>
+            </div>
+          </div>
+        </div>
+
+        ${flashState.source === 'automatismes' ? renderAutomatismesSelectorPanel() : ''}
+        ${flashState.source === 'spiral' ? (() => {
+          const recN = flashState.count >= 5 ? 2 : 1;
+          const chN = Math.max(1, flashState.count - recN);
+          const cls = getActiveClass();
+          const counts = getAutoStatusCounts(cls);
+          const fragN = counts.red.length + counts.orange.length;
+          return `<div class="flash-option-group" style="background:#f0fdf4; border-color:#86efac;">
+            <span class="flash-option-label" style="color:#15803d;">🌀 Réactivation spiralée automatique (${escapeHtml(cls.name)})</span>
+            <div style="font-size:0.88rem; color:#14532d; font-weight:700;">
+              Composition de la série : <strong>${chN} question${chN > 1 ? 's' : ''} du chapitre actif</strong> + <strong>${recN} rappel${recN > 1 ? 's' : ''} spiralé${recN > 1 ? 's' : ''}</strong>
+              (${fragN > 0 ? `priorité aux <strong>${fragN} automatisme${fragN > 1 ? 's' : ''} 🔴/🟠</strong> et aux chapitres déjà vus` : 'piochés dans les chapitres déjà vus et les automatismes de la période'}).
+            </div>
+          </div>`;
+        })() : ''}
+
+        <div class="flash-summary-banner">
+          <div style="font-size:0.95rem; font-weight:700; color:var(--indigo-700);">
+            ⏱️ Durée prévue : <strong>${flashState.count} × ${flashState.secPerQ} s = ${durLabel}</strong> (+ correction)
+          </div>
+          <button class="btn btn-flash" style="padding:12px 24px; font-size:1.05rem;" ${cannotLaunch ? 'disabled' : ''} onclick="startFlashSeries()">
+            ▶ Lancer les Questions Flash
+          </button>
+        </div>
+      </div>`;
+    return;
+  }
+
+  if (flashState.phase === 'running') {
+    const q = flashState.questions[flashState.currentIdx];
+    const isLast = flashState.currentIdx === flashState.questions.length - 1;
+    const mins = Math.floor(flashState.remSec / 60);
+    const secs = flashState.remSec % 60;
+    const cdText = mins > 0 ? `${mins}:${String(secs).padStart(2, '0')}` : `${secs} s`;
+
+    container.innerHTML = `
+      <div class="flash-progress-wrap">
+        <div class="flash-progress-bar" id="flashProgressBar"></div>
+      </div>
+
+      <div class="flash-stage-card">
+        <div class="flash-stage-meta">
+          <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+            <span class="flash-qnum-pill">Question ${flashState.currentIdx + 1} / ${flashState.questions.length}</span>
+            <span class="flash-cat-pill">${q.category}</span>
+          </div>
+          <div class="flash-countdown" id="flashCountdown">${cdText}</div>
+        </div>
+
+        <div class="flash-question-text">
+          <div class="flash-question-inner ${q.question.replace(/<[^>]+>/g, '').length > 62 || q.question.includes('<br') || q.question.includes('flash-ask') ? 'is-long' : ''}">${q.question}</div>
+        </div>
+
+        ${flashState.showingEachAnswer ? `
+          <div class="flash-inline-answer">
+            ✓ Réponse : ${q.answer}
+            ${q.detail ? `<div style="font-size:0.65em; font-weight:600; color:var(--text-secondary); margin-top:6px;">${q.detail}</div>` : ''}
+          </div>` : ''}
+
+        <div class="flash-controls">
+          ${!flashState.showingEachAnswer ? `
+            <button class="btn btn-secondary" onclick="toggleFlashPause()">${flashState.paused ? '▶ Reprendre (Espace)' : '⏸ Pause (Espace)'}</button>
+            <button class="btn btn-secondary" onclick="addFlashTime(10)">+10 s</button>
+          ` : ''}
+          <button class="btn btn-primary" onclick="nextFlashQuestion()">${isLast ? '✅ Passer à la correction →' : '⏭ Question suivante →'}</button>
+          ${!isLast ? `<button class="btn btn-success" onclick="finishFlashToReview()">📋 Correction immédiate</button>` : ''}
+        </div>
+      </div>`;
+    updateFlashCountdownDOM();
+    return;
+  }
+
+  // Phase === 'review' (Correction immédiate à la fin du décompte)
+  const revCount = flashState.revealedReview.size;
+  const total = flashState.questions.length;
+  const cls = getActiveClass();
+  const hasRatedItems = flashState.questions.some(q => q.itemNum);
+  container.innerHTML = `
+    <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; background:var(--bg-card); padding:16px 20px; border-radius:14px; border:1.5px solid var(--border-color); box-shadow:var(--shadow-sm);">
+      <div>
+        <h2 style="margin:0; font-size:1.3rem; color:var(--text-main);">✅ Correction des Questions Flash <span style="font-size:0.88rem; color:var(--indigo-700); font-weight:800;">(${escapeHtml(cls.name)})</span></h2>
+        <div style="font-size:0.86rem; color:var(--text-muted); font-weight:600;">
+          Clique sur une question ou appuie sur Espace pour révéler la réponse.${hasRatedItems ? ' Note la réussite de la classe (🔴 / 🟠 / 🟢) pour piloter les prochaines remédiations.' : ''}
+        </div>
+      </div>
+      <div style="display:flex; flex-wrap:wrap; gap:8px;">
+        ${revCount < total ? `<button class="btn btn-success" onclick="revealNextFlashAnswer()">▶ Réponse suivante (${revCount}/${total})</button>` : ''}
+        ${revCount < total ? `<button class="btn btn-primary" onclick="revealAllFlashAnswers()">👁️ Tout afficher</button>` : ''}
+        <button class="btn btn-regen" onclick="startFlashSeries()">🎲 Nouvelle série</button>
+        <button class="btn btn-secondary" onclick="reopenFlashSetup()">⚙️ Réglages</button>
+        <button class="btn btn-flash" onclick="closeFlashModal()">✓ ${flashState.standaloneAuto ? 'Retour à l’accueil' : 'Passer aux exercices'}</button>
+      </div>
+    </div>
+
+    <div class="flash-review-list">
+      ${flashState.questions.map((q, idx) => {
+        const isRev = flashState.revealedReview.has(idx);
+        const curSt = q.itemNum ? getAutoItemStatus(q.itemNum, cls) : '';
+        const rateHtml = q.itemNum ? `
+          <div class="flash-rate-row" onclick="event.stopPropagation();">
+            <button type="button" class="flash-rate-btn ${curSt === 'red' ? 'active-red' : ''}" onclick="setAutoItemStatus(${q.itemNum}, 'red')" title="Marquer l'item #${q.itemNum} comme Fragile pour ${cls.name}">🔴 Fragile</button>
+            <button type="button" class="flash-rate-btn ${curSt === 'orange' ? 'active-orange' : ''}" onclick="setAutoItemStatus(${q.itemNum}, 'orange')" title="Marquer l'item #${q.itemNum} En cours d'acquisition pour ${cls.name}">🟠 En cours</button>
+            <button type="button" class="flash-rate-btn ${curSt === 'green' ? 'active-green' : ''}" onclick="setAutoItemStatus(${q.itemNum}, 'green')" title="Marquer l'item #${q.itemNum} comme Acquis pour ${cls.name}">🟢 Acquis</button>
+          </div>` : '';
+        return `
+          <div class="flash-review-card ${isRev ? 'revealed' : ''}" onclick="toggleFlashReviewItem(${idx})">
+            <div class="flash-review-q">
+              <span class="item-badge">Q${idx + 1}</span>
+              <div>
+                <div style="font-size:0.75rem; font-weight:800; color:var(--indigo-700); text-transform:uppercase; margin-bottom:2px;">${q.category}</div>
+                <div>${q.question}</div>
+              </div>
+            </div>
+            <div class="flash-review-a">
+              ${isRev ? `
+                <span class="ans-value" style="font-size:1.15rem;">${q.answer}</span>
+                ${q.detail ? `<span style="font-size:0.86rem; color:var(--text-secondary); font-weight:600;">${q.detail}</span>` : ''}
+              ` : `<span class="item-hidden-prompt">👁️ Cliquer pour dévoiler</span>`}
+              ${rateHtml}
+            </div>
+          </div>`;
+      }).join('')}
+    </div>`;
+}
+
+
+/* ==================== ANIMATION ENCADREMENT RACINE CARRÉE ==================== */
+// Phases :
+//  - 'scanning'  : défilement 1², 2², ... jusqu'à sq > target
+//  - 'over_found': on vient de dépasser target (maxK² > target) -> borne supérieure fixée, pause d'observation
+//  - 'step_back' : on revient au carré précédent ((maxK - 1)² < target) -> borne inférieure fixée & encadrement complet
+let sqrtAnimState = {
+  target: 20,
+  unitIdx: null,
+  currentK: 0,
+  maxK: 6,
+  phase: 'scanning', // 'scanning' | 'over_found' | 'step_back'
+  timer: null
+};
+
+function openSqrtAnimModal(targetN, unitIdx = null) {
+  stopSqrtAnimTimer();
+  const n = Math.max(2, Number(targetN) || 20);
+  const highK = Math.floor(Math.sqrt(n)) + 1;
+  sqrtAnimState = {
+    target: n,
+    unitIdx,
+    currentK: 0,
+    maxK: highK,
+    phase: 'scanning',
+    timer: null
+  };
+  document.getElementById('sqrtAnimTargetDisplay').innerHTML = `Encadrer ${sqrt(String(n))}`;
+  document.getElementById('sqrtAnimGoalPill').textContent = `1) Dépasser ${n} → 2) Revenir au carré précédent`;
+  document.getElementById('sqrtAnimModal').classList.add('open');
+  renderSqrtAnimUI();
+}
+
+function closeSqrtAnimModal() {
+  stopSqrtAnimTimer();
+  document.getElementById('sqrtAnimModal').classList.remove('open');
+}
+
+function closeSqrtAnimAndReveal() {
+  const idx = sqrtAnimState.unitIdx;
+  closeSqrtAnimModal();
+  if (idx !== null && !revealedSet.has(idx)) {
+    toggleUnit(idx);
+  }
+}
+
+function stopSqrtAnimTimer() {
+  if (sqrtAnimState.timer) {
+    clearTimeout(sqrtAnimState.timer);
+    sqrtAnimState.timer = null;
+  }
+}
+
+function resetSqrtAnim() {
+  stopSqrtAnimTimer();
+  sqrtAnimState.currentK = 0;
+  sqrtAnimState.phase = 'scanning';
+  renderSqrtAnimUI();
+}
+
+function getSqrtAnimDelay() {
+  const sel = document.getElementById('sqrtAnimSpeed');
+  return Number(sel && sel.value) || 700;
+}
+
+function scheduleNextAutoTick() {
+  stopSqrtAnimTimer();
+  if (sqrtAnimState.phase === 'step_back') return;
+  const base = getSqrtAnimDelay();
+  const delay = sqrtAnimState.phase === 'over_found' ? Math.round(base * 1.65) : base;
+  sqrtAnimState.timer = setTimeout(() => {
+    sqrtAnimState.timer = null;
+    stepSqrtAnim(true);
+    if (sqrtAnimState.phase !== 'step_back') {
+      scheduleNextAutoTick();
+    }
+  }, delay);
+}
+
+function toggleSqrtAnimPlay() {
+  if (sqrtAnimState.timer) {
+    stopSqrtAnimTimer();
+    renderSqrtAnimUI();
+    return;
+  }
+  if (sqrtAnimState.phase === 'step_back') {
+    sqrtAnimState.currentK = 0;
+    sqrtAnimState.phase = 'scanning';
+  }
+  sqrtAnimState.timer = -1;
+  stepSqrtAnim(true);
+  if (sqrtAnimState.phase !== 'step_back') {
+    scheduleNextAutoTick();
+  } else {
+    sqrtAnimState.timer = null;
+  }
+  renderSqrtAnimUI();
+}
+
+function stepSqrtAnim(fromAuto = false) {
+  const { target, maxK, phase } = sqrtAnimState;
+  const lowK = maxK - 1;
+
+  if (phase === 'scanning') {
+    sqrtAnimState.currentK++;
+    const k = sqrtAnimState.currentK;
+    const sq = k * k;
+    if (sq > target) {
+      sqrtAnimState.phase = 'over_found';
+      playPickerTone(784, 0.16, 0.55);
+    } else {
+      playPickerTone(380 + k * 28, 0.08, 0.45);
+    }
+  } else if (phase === 'over_found') {
+    sqrtAnimState.currentK = lowK;
+    sqrtAnimState.phase = 'step_back';
+    stopSqrtAnimTimer();
+    playPickerWinner();
+  } else {
+    return;
+  }
+
+  renderSqrtAnimUI();
+}
+
+function renderSqrtAnimUI() {
+  const { target, currentK, maxK, phase, timer, unitIdx } = sqrtAnimState;
+  const lowK = maxK - 1;
+  const lowSq = lowK * lowK;
+  const highSq = maxK * maxK;
+  const approxVal = fmtFr(Number(Math.sqrt(target).toFixed(1)));
+  const isPlaying = timer !== null;
+
+  const curEl = document.getElementById('sqrtAnimCurrent');
+  if (currentK === 0) {
+    curEl.innerHTML = `<span style="color:var(--text-muted); font-size:1.05rem; font-weight:700;">Clique sur « ▶ Lancer le défilement » ou « ⏭ Carré suivant » pour tester 1², 2², 3²…</span>`;
+  } else if (phase === 'scanning') {
+    const sq = currentK * currentK;
+    curEl.innerHTML = `
+      <span>${currentK}² = <strong style="color:#1d4ed8;">${sq}</strong></span>
+      <span class="sqrt-status-tag sqrt-status-under">${sq} &lt; ${target} → On continue !</span>`;
+  } else if (phase === 'over_found') {
+    curEl.innerHTML = `
+      <span>${maxK}² = <strong style="color:#dc2626;">${highSq}</strong></span>
+      <span class="sqrt-status-tag sqrt-status-over">🎯 Cible dépassée (${highSq} &gt; ${target}) → Borne haute : ${maxK} !</span>
+      <span style="font-size:0.86rem; color:#475569; font-weight:700;">Retour à ${lowK}² (${lowSq})…</span>`;
+  } else {
+    curEl.innerHTML = `
+      <span>Retour à <strong>${lowK}² = <span style="color:#15803d;">${lowSq}</span></strong></span>
+      <span class="sqrt-status-tag" style="background:#dcfce7; color:#15803d; border:1.5px solid #86efac;">✓ Borne basse : ${lowK} • Encadrement complet !</span>`;
+  }
+
+  const tilesEl = document.getElementById('sqrtAnimTiles');
+  let tilesHtml = '';
+  for (let k = 1; k <= maxK; k++) {
+    let cls = 'sqrt-tile';
+    if (phase === 'step_back') {
+      if (k === lowK) cls += ' bracket-low';
+      else if (k === maxK) cls += ' bracket-high';
+      else cls += ' seen';
+    } else if (phase === 'over_found') {
+      if (k === maxK) cls += ' bracket-high';
+      else if (k < maxK) cls += ' seen';
+    } else {
+      if (k === currentK) cls += ' active-step';
+      else if (k < currentK) cls += ' seen';
+    }
+    tilesHtml += `
+      <div class="${cls}">
+        <div class="sqrt-tile-pow">${k}²</div>
+        <div class="sqrt-tile-val">${k * k}</div>
+      </div>`;
+  }
+  tilesEl.innerHTML = tilesHtml;
+
+  const resEl = document.getElementById('sqrtAnimResult');
+  if (phase === 'step_back') {
+    resEl.classList.add('show');
+    resEl.innerHTML = `
+      <div style="font-size:0.84rem; font-weight:800; text-transform:uppercase; color:#15803d;">✅ Encadrement trouvé !</div>
+      <div class="sqrt-anim-result-line">
+        <strong>${lowSq} &lt; ${target} &lt; ${highSq}</strong>
+        &nbsp;⇒&nbsp;
+        <strong>${lowK}² &lt; ${target} &lt; ${maxK}²</strong>
+      </div>
+      <div class="sqrt-anim-result-line" style="font-size:clamp(1.25rem, 2.8vw, 1.65rem);">
+        Donc : <span class="ans-value">${lowK} &lt; ${sqrt(String(target))} &lt; ${maxK}</span>
+        <span style="font-size:0.78em; color:#334155; font-weight:700; margin-left:8px;">(${sqrt(String(target))} ≈ ${approxVal})</span>
+      </div>`;
+  } else {
+    resEl.classList.remove('show');
+    resEl.innerHTML = '';
+  }
+
+  const playBtn = document.getElementById('btnSqrtPlay');
+  playBtn.textContent = isPlaying ? '⏸ Pause' : (phase === 'step_back' ? '▶ Rejouer' : '▶ Lancer le défilement');
+  const stepBtn = document.getElementById('btnSqrtStep');
+  stepBtn.disabled = phase === 'step_back';
+  stepBtn.textContent = phase === 'over_found' ? `↩ Revenir à ${lowK}² (Espace)` : '⏭ Carré suivant (Espace)';
+
+  const revBtn = document.getElementById('btnSqrtRevealCard');
+  revBtn.style.display = (phase === 'step_back' && unitIdx !== null && !revealedSet.has(unitIdx)) ? 'inline-flex' : 'none';
+}
+
+
+
+/* ==================== RITUEL « TROUVE L'ERREUR ! » ==================== */
+let errorRitualState = {
+  filter: 'all', // 'all' | chapterId
+  list: [],
+  idx: 0,
+  step: 0, // 0: copie seule, 1: erreur identifiée, 2: correction + réflexe
+  currentItem: null
+};
+
+function resolveCurrentErrorCard() {
+  const tpl = errorRitualState.list[errorRitualState.idx];
+  if (!tpl) { errorRitualState.currentItem = null; return; }
+  if (typeof tpl.generate === 'function') {
+    errorRitualState.currentItem = { ...tpl, ...tpl.generate() };
+  } else {
+    errorRitualState.currentItem = tpl;
+  }
+}
+
+function regenCurrentErrorCard() {
+  clearCanvas();
+  errorRitualState.step = 0;
+  resolveCurrentErrorCard();
+  renderErrorRitualUI();
+}
+
+function populateErrorFilterSelect() {
+  const sel = document.getElementById('errorChapterFilter');
+  if (!sel) return;
+  const counts = {};
+  ERROR_BANK.forEach(e => { counts[e.chapterId] = (counts[e.chapterId] || 0) + 1; });
+  let html = `<option value="all">🔀 Tous les chapitres (${ERROR_BANK.length} copies)</option>`;
+  CHAPTERS.forEach(ch => {
+    if (counts[ch.id]) {
+      html += `<option value="${ch.id}">📘 ${ch.title} (${counts[ch.id]})</option>`;
+    }
+  });
+  sel.innerHTML = html;
+  sel.value = errorRitualState.filter;
+}
+
+function buildErrorRitualList(filterVal) {
+  errorRitualState.filter = filterVal;
+  let items = filterVal === 'all'
+    ? [...ERROR_BANK]
+    : ERROR_BANK.filter(e => e.chapterId === filterVal);
+  if (items.length === 0) {
+    errorRitualState.filter = 'all';
+    items = [...ERROR_BANK];
+  }
+  errorRitualState.list = items;
+  errorRitualState.idx = 0;
+  errorRitualState.step = 0;
+  resolveCurrentErrorCard();
+}
+
+function openErrorRitual(mode = 'chapter') {
+  if (!Array.isArray(ERROR_BANK) || ERROR_BANK.length === 0) return;
+  clearCanvas();
+  const targetFilter = (mode === 'chapter' && activeChapterId && ERROR_BANK.some(e => e.chapterId === activeChapterId))
+    ? activeChapterId
+    : 'all';
+  buildErrorRitualList(targetFilter);
+  populateErrorFilterSelect();
+  document.getElementById('errorRitualOverlay').classList.add('open');
+  renderErrorRitualUI();
+}
+
+function closeErrorRitual() {
+  toggleDrawing(false);
+  clearCanvas();
+  document.getElementById('errorRitualOverlay').classList.remove('open');
+}
+
+function changeErrorRitualFilter(val) {
+  clearCanvas();
+  buildErrorRitualList(val);
+  renderErrorRitualUI();
+}
+
+function nextErrorCard() {
+  if (errorRitualState.list.length === 0) return;
+  clearCanvas();
+  errorRitualState.idx = (errorRitualState.idx + 1) % errorRitualState.list.length;
+  errorRitualState.step = 0;
+  resolveCurrentErrorCard();
+  renderErrorRitualUI();
+}
+
+function prevErrorCard() {
+  if (errorRitualState.list.length === 0) return;
+  clearCanvas();
+  errorRitualState.idx = (errorRitualState.idx - 1 + errorRitualState.list.length) % errorRitualState.list.length;
+  errorRitualState.step = 0;
+  resolveCurrentErrorCard();
+  renderErrorRitualUI();
+}
+
+function randomErrorCard() {
+  if (errorRitualState.list.length <= 1) return;
+  clearCanvas();
+  let nextIdx = errorRitualState.idx;
+  while (nextIdx === errorRitualState.idx) {
+    nextIdx = Math.floor(Math.random() * errorRitualState.list.length);
+  }
+  errorRitualState.idx = nextIdx;
+  errorRitualState.step = 0;
+  resolveCurrentErrorCard();
+  renderErrorRitualUI();
+}
+
+function setErrorStep(s) {
+  errorRitualState.step = s;
+  renderErrorRitualUI();
+}
+
+function advanceErrorStep() {
+  if (errorRitualState.step < 2) {
+    errorRitualState.step++;
+    renderErrorRitualUI();
+  } else {
+    nextErrorCard();
+  }
+}
+
+function renderErrorRitualUI() {
+  const container = document.getElementById('errorRitualContainer');
+  if (!container) return;
+  if (!errorRitualState.currentItem) resolveCurrentErrorCard();
+  const item = errorRitualState.currentItem;
+  if (!item) return;
+  const step = errorRitualState.step;
+  const total = errorRitualState.list.length;
+
+  container.innerHTML = `
+    <div class="err-card">
+      <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px; border-bottom:1.5px solid var(--border-color); padding-bottom:12px;">
+        <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+          <span class="flash-qnum-pill">Copie ${errorRitualState.idx + 1} / ${total}</span>
+          <span class="flash-cat-pill">📘 ${item.chapterLabel}</span>
+          <strong style="font-size:1.12rem; color:var(--text-main);">${item.title}</strong>
+        </div>
+        <div style="display:flex; gap:6px; flex-wrap:wrap;">
+          <button type="button" class="btn btn-regen" onclick="regenCurrentErrorCard()" title="Générer de nouvelles valeurs aléatoires sur ce même modèle d'erreur (R)">🎲 Nouvelles valeurs</button>
+          <button type="button" class="btn btn-secondary" onclick="prevErrorCard()" ${total <= 1 ? 'disabled' : ''}>← Précédente</button>
+          <button type="button" class="btn btn-secondary" onclick="randomErrorCard()" ${total <= 1 ? 'disabled' : ''}>🔀 Autre modèle</button>
+          <button type="button" class="btn btn-secondary" onclick="nextErrorCard()" ${total <= 1 ? 'disabled' : ''}>Suivante →</button>
+        </div>
+      </div>
+
+      <div class="err-enonce-box">
+        <div class="err-enonce-label">📌 Énoncé de l'exercice</div>
+        <div>${item.enonce}</div>
+      </div>
+
+      <div class="err-copie-sheet">
+        <div class="err-copie-header">
+          <span>📝 Copie de ${item.studentName} — Cherche l'erreur !</span>
+          <span style="font-size:0.78rem; color:#64748b; font-weight:700; text-transform:none;">Astuce : utilise « ✏️ Annoter » en haut pour entourer l'erreur au tableau</span>
+        </div>
+        <div>${item.copieHtml}</div>
+      </div>
+
+      <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px;">
+        <div style="display:flex; flex-wrap:wrap; gap:8px;">
+          ${step === 0 ? `<button type="button" class="btn btn-error-ritual" style="padding:10px 18px; font-size:0.96rem;" onclick="setErrorStep(1)">🔍 1. Identifier l'erreur (Espace)</button>` : ''}
+          ${step === 1 ? `<button type="button" class="btn btn-success" style="padding:10px 18px; font-size:0.96rem;" onclick="setErrorStep(2)">✅ 2. Voir la bonne démarche (Espace)</button>` : ''}
+          ${step < 2 ? `<button type="button" class="btn btn-primary" onclick="setErrorStep(2)">👁️ Tout afficher</button>` : ''}
+          ${step > 0 ? `<button type="button" class="btn btn-secondary" onclick="setErrorStep(0)">↺ Masquer</button>` : ''}
+        </div>
+        ${step === 2 ? `<button type="button" class="btn btn-primary" style="padding:10px 18px;" onclick="nextErrorCard()">⏭ Copie suivante →</button>` : ''}
+      </div>
+
+      ${step >= 1 ? `
+        <div class="err-reveal-box err-reveal-diag">
+          <div style="font-size:0.8rem; font-weight:800; text-transform:uppercase; letter-spacing:0.4px; margin-bottom:6px;">🔍 L'erreur à repérer</div>
+          <div>${item.erreurHtml}</div>
+        </div>` : ''}
+
+      ${step >= 2 ? `
+        <div class="err-reveal-box err-reveal-fix">
+          <div style="font-size:0.8rem; font-weight:800; text-transform:uppercase; letter-spacing:0.4px; margin-bottom:6px;">✅ La bonne démarche</div>
+          <div>${item.correctionHtml}</div>
+          <div class="err-reflexe-box">💡 Réflexe à retenir : ${item.reflexe}</div>
+        </div>` : ''}
+    </div>`;
+}
+
+
+
+/* ==================== LABO D'ANIMATIONS VISUELLES (4 MODULES) ==================== */
+let vlabTab = 'equations';
+
+const vlabState = {
+  equations: { a: 3, b: 5, c: 20, step: 0 },
+  relatifs: { a: -3, op: '+', b: 5, step: 0 },
+  pow10: { numStr: '4,25', exp: 2, step: 0 },
+  fractions: { n1: 1, d1: 2, n2: 1, d2: 3, step: 0 },
+  pythagore: { tripleIdx: 0, step: 0 },
+  thales: { k: 0.5, ab: 10, ac: 8, bc: 6 },
+  distrib: { k: 3, b: 4, step: 0 },
+  prop: { mode: 'prop', step: 3 },
+  cosinus: { angle: 40, hyp: 10 },
+  transfo: { mode: 'translation', t: 0 },
+  stats: { values: [8, 14, 11, 16, 11], sorted: false },
+  probas: { red: 3, blue: 2, totalDraws: 0, redDraws: 0, lastColor: null },
+  fonctions: { curveIdx: 0, mode: 'image', xVal: 2, yVal: 1 }
+};
+
+function openVisualLab(forceTab = null) {
+  let target = forceTab;
+  if (!target) {
+    if (activeChapterId === 'calcul-litteral-equations' || activeChapterId === 'modeles-en-barres') target = 'equations';
+    else if (activeChapterId === 'nombres-relatifs') target = 'relatifs';
+    else if (activeChapterId === 'puissances') target = 'pow10';
+    else if (activeChapterId === 'fractions') target = 'fractions';
+    else if (activeChapterId === 'pythagore') target = 'pythagore';
+    else if (activeChapterId === 'thales') target = 'thales';
+    else if (activeChapterId === 'produit-en-croix') target = 'prop';
+    else if (activeChapterId === 'notion-fonction') target = 'fonctions';
+    else if (activeChapterId === 'cosinus') target = 'cosinus';
+    else if (activeChapterId === 'transformations') target = 'transfo';
+    else if (activeChapterId === 'statistiques') target = 'stats';
+    else if (activeChapterId === 'probabilites') target = 'probas';
+    else target = vlabTab || 'equations';
+  }
+  vlabTab = target;
+  document.getElementById('visualLabModal').classList.add('open');
+  switchVisualLabTab(target);
+}
+
+function closeVisualLab() {
+  document.getElementById('visualLabModal').classList.remove('open');
+}
+
+function switchVisualLabTab(tab) {
+  vlabTab = tab;
+  document.querySelectorAll('#visualLabTabs .modal-tab').forEach(b => b.classList.toggle('active', b.dataset.vlab === tab));
+  renderVisualLab();
+}
+
+function renderVisualLab() {
+  if (vlabTab === 'equations') renderVLabEquations();
+  else if (vlabTab === 'relatifs') renderVLabRelatifs();
+  else if (vlabTab === 'pow10') renderVLabPow10();
+  else if (vlabTab === 'fractions') renderVLabFractions();
+  else if (vlabTab === 'pythagore') renderVLabPythagore();
+  else if (vlabTab === 'thales') renderVLabThales();
+  else if (vlabTab === 'distrib') renderVLabDistrib();
+  else if (vlabTab === 'prop') renderVLabProp();
+  else if (vlabTab === 'cosinus') renderVLabCosinus();
+  else if (vlabTab === 'transfo') renderVLabTransfo();
+  else if (vlabTab === 'stats') renderVLabStats();
+  else if (vlabTab === 'probas') renderVLabProbas();
+  else if (vlabTab === 'fonctions') renderVLabFonctions();
+}
+
+/* ---------- 13. FONCTIONS (Lecture graphique interactive : image & antécédents) ---------- */
+const VLAB_FUNC_CURVES = [
+  {
+    name: 'f(x) = 0,5x² − 1',
+    fn: (x) => 0.5 * x * x - 1,
+    xChoices: [-3, -2, -1, 0, 1, 2, 3],
+    yChoices: [-2, -1, 1, 3.5],
+    antecedents: (y) => {
+      const v = 2 * (y + 1);
+      if (v < -1e-9) return [];
+      if (Math.abs(v) < 1e-9) return [0];
+      const r = Math.round(Math.sqrt(v) * 100) / 100;
+      return [-r, r];
+    }
+  },
+  {
+    name: 'g(x) = −0,5x² + 3',
+    fn: (x) => -0.5 * x * x + 3,
+    xChoices: [-3, -2, -1, 0, 1, 2, 3],
+    yChoices: [-1.5, 1, 3, 4],
+    antecedents: (y) => {
+      const v = 2 * (3 - y);
+      if (v < -1e-9) return [];
+      if (Math.abs(v) < 1e-9) return [0];
+      const r = Math.round(Math.sqrt(v) * 100) / 100;
+      return [-r, r];
+    }
+  },
+  {
+    name: 'h(x) = x + 1',
+    fn: (x) => x + 1,
+    xChoices: [-3, -2, -1, 0, 1, 2, 3],
+    yChoices: [-2, 0, 2, 4],
+    antecedents: (y) => [Math.round((y - 1) * 100) / 100]
+  }
+];
+
+function vlabFuncSetCurve(idx) {
+  const c = VLAB_FUNC_CURVES[idx] || VLAB_FUNC_CURVES[0];
+  vlabState.fonctions.curveIdx = idx;
+  vlabState.fonctions.xVal = 2;
+  vlabState.fonctions.yVal = c.yChoices[2] !== undefined ? c.yChoices[2] : 1;
+  renderVLabFonctions();
+}
+
+function vlabFuncSetMode(m) {
+  vlabState.fonctions.mode = m;
+  renderVLabFonctions();
+}
+
+function vlabFuncSetX(x) {
+  vlabState.fonctions.mode = 'image';
+  vlabState.fonctions.xVal = Number(x);
+  playPickerTone(540, 0.08, 0.4);
+  renderVLabFonctions();
+}
+
+function vlabFuncSetY(y) {
+  vlabState.fonctions.mode = 'antecedent';
+  vlabState.fonctions.yVal = Number(y);
+  playPickerTone(620, 0.08, 0.4);
+  renderVLabFonctions();
+}
+
+function renderVLabFonctions() {
+  const st = vlabState.fonctions;
+  const curve = VLAB_FUNC_CURVES[st.curveIdx] || VLAB_FUNC_CURVES[0];
+  const W = 680, H = 310;
+  const xMin = -4, xMax = 4, yMin = -3, yMax = 5;
+  const padL = 44, padR = 24, padT = 20, padB = 34;
+  const sx = (x) => padL + ((x - xMin) / (xMax - xMin)) * (W - padL - padR);
+  const sy = (y) => padT + ((yMax - y) / (yMax - yMin)) * (H - padT - padB);
+
+  let gridSvg = '';
+  for (let gx = xMin; gx <= xMax; gx++) {
+    const px = sx(gx);
+    gridSvg += `<line x1="${px}" y1="${padT}" x2="${px}" y2="${H - padB}" stroke="${gx === 0 ? '#0f172a' : '#e2e8f0'}" stroke-width="${gx === 0 ? 2.2 : 1}"/>`;
+    if (gx !== 0) gridSvg += `<text x="${px}" y="${sy(0) + 16}" text-anchor="middle" font-size="11" font-weight="700" fill="#475569">${gx}</text>`;
+  }
+  for (let gy = yMin; gy <= yMax; gy++) {
+    const py = sy(gy);
+    gridSvg += `<line x1="${padL}" y1="${py}" x2="${W - padR}" y2="${py}" stroke="${gy === 0 ? '#0f172a' : '#e2e8f0'}" stroke-width="${gy === 0 ? 2.2 : 1}"/>`;
+    if (gy !== 0) gridSvg += `<text x="${sx(0) - 8}" y="${py + 4}" text-anchor="end" font-size="11" font-weight="700" fill="#475569">${gy}</text>`;
+  }
+  gridSvg += `<text x="${W - padR + 4}" y="${sy(0) + 4}" font-size="12" font-weight="900" fill="#0f172a">x</text>`;
+  gridSvg += `<text x="${sx(0) + 8}" y="${padT + 8}" font-size="12" font-weight="900" fill="#0f172a">y</text>`;
+  gridSvg += `<text x="${sx(0) - 8}" y="${sy(0) + 15}" text-anchor="end" font-size="11" font-weight="900" fill="#0f172a">0</text>`;
+
+  // Smooth curve path
+  let pts = [];
+  for (let t = xMin; t <= xMax + 0.001; t += 0.1) {
+    const y = curve.fn(t);
+    if (y >= yMin - 0.5 && y <= yMax + 0.5) {
+      pts.push(`${sx(t).toFixed(1)},${sy(y).toFixed(1)}`);
+    }
+  }
+  const curveSvg = `<polyline points="${pts.join(' ')}" fill="none" stroke="#4f46e5" stroke-width="3.5" stroke-linecap="round"/>`;
+
+  let overlaySvg = '';
+  let explainHtml = '';
+  if (st.mode === 'image') {
+    const x = st.xVal;
+    const y = Math.round(curve.fn(x) * 100) / 100;
+    const px = sx(x), py = sy(y), x0 = sx(0), y0 = sy(0);
+    overlaySvg += `<line x1="${px}" y1="${y0}" x2="${px}" y2="${py}" stroke="#2563eb" stroke-width="2.5" stroke-dasharray="6,4"/>`;
+    overlaySvg += `<line x1="${px}" y1="${py}" x2="${x0}" y2="${py}" stroke="#16a34a" stroke-width="2.5" stroke-dasharray="6,4"/>`;
+    overlaySvg += `<circle cx="${px}" cy="${y0}" r="5" fill="#2563eb"/>`;
+    overlaySvg += `<circle cx="${px}" cy="${py}" r="6.5" fill="#4f46e5" stroke="#fff" stroke-width="2"/>`;
+    overlaySvg += `<circle cx="${x0}" cy="${py}" r="5.5" fill="#16a34a"/>`;
+    overlaySvg += `<text x="${px}" y="${y0 + (y >= 0 ? 28 : -10)}" text-anchor="middle" font-size="12" font-weight="900" fill="#1d4ed8">x = ${fmtFr(x)}</text>`;
+    overlaySvg += `<text x="${x0 + (x >= 0 ? -12 : 12)}" y="${py - 8}" text-anchor="${x >= 0 ? 'end' : 'start'}" font-size="12" font-weight="900" fill="#15803d">y = ${fmtFr(y)}</text>`;
+    explainHtml = `📘 <strong>Lire une image :</strong> on part de <strong style="color:#1d4ed8;">x = ${fmtFr(x)}</strong> sur l'axe horizontal (abscisses), on rejoint la courbe verticalement, puis on lit horizontalement sur l'axe vertical (ordonnées) : <strong style="color:#15803d;">l'image de ${fmtFr(x)} est ${fmtFr(y)}</strong>.`;
+  } else {
+    const y = st.yVal;
+    const py = sy(y), x0 = sx(0), y0 = sy(0);
+    const ants = curve.antecedents(y).filter(a => a >= xMin && a <= xMax);
+    overlaySvg += `<line x1="${padL}" y1="${py}" x2="${W - padR}" y2="${py}" stroke="#dc2626" stroke-width="2.2" stroke-dasharray="7,4"/>`;
+    overlaySvg += `<circle cx="${x0}" cy="${py}" r="5.5" fill="#dc2626"/>`;
+    ants.forEach(a => {
+      const px = sx(a);
+      overlaySvg += `<line x1="${px}" y1="${py}" x2="${px}" y2="${y0}" stroke="#16a34a" stroke-width="2.5" stroke-dasharray="6,4"/>`;
+      overlaySvg += `<circle cx="${px}" cy="${py}" r="6.5" fill="#dc2626" stroke="#fff" stroke-width="2"/>`;
+      overlaySvg += `<circle cx="${px}" cy="${y0}" r="5.5" fill="#16a34a"/>`;
+      overlaySvg += `<text x="${px}" y="${y0 + 28}" text-anchor="middle" font-size="12" font-weight="900" fill="#15803d">${fmtFr(a)}</text>`;
+    });
+    if (ants.length === 0) {
+      explainHtml = `🔍 <strong>Lire les antécédents de ${fmtFr(y)} :</strong> la droite horizontale <strong style="color:#dc2626;">y = ${fmtFr(y)}</strong> ne coupe pas la courbe ⇒ <strong>${fmtFr(y)} n'a aucun antécédent</strong> par cette fonction.`;
+    } else {
+      explainHtml = `🔍 <strong>Lire les antécédents de ${fmtFr(y)} :</strong> on trace la droite horizontale <strong style="color:#dc2626;">y = ${fmtFr(y)}</strong>, puis on redescend vers l'axe des abscisses à chaque point d'intersection ⇒ <strong>${ants.length} antécédent${ants.length > 1 ? 's' : ''} : ${ants.map(fmtFr).join(' et ')}</strong>.`;
+    }
+  }
+
+  document.getElementById('visualLabBody').innerHTML = `
+    <div class="vlab-controls-bar">
+      <div style="display:flex; flex-wrap:wrap; gap:6px; align-items:center;">
+        <span style="font-size:0.82rem; font-weight:800; color:#475569;">Courbe :</span>
+        ${VLAB_FUNC_CURVES.map((c, i) => `<button type="button" class="btn ${st.curveIdx === i ? 'btn-primary' : 'btn-secondary'}" style="padding:5px 10px; font-size:0.8rem;" onclick="vlabFuncSetCurve(${i})">${c.name}</button>`).join('')}
+      </div>
+      <div style="display:inline-flex; gap:4px; background:#e2e8f0; padding:3px; border-radius:9px;">
+        <button type="button" class="btn ${st.mode === 'image' ? 'btn-primary' : 'btn-secondary'}" style="padding:5px 10px; font-size:0.8rem;" onclick="vlabFuncSetMode('image')">🔵 Lire une image</button>
+        <button type="button" class="btn ${st.mode === 'antecedent' ? 'btn-pdf' : 'btn-secondary'}" style="padding:5px 10px; font-size:0.8rem;" onclick="vlabFuncSetMode('antecedent')">🔴 Lire les antécédents</button>
+      </div>
+    </div>
+
+    <div class="vlab-stage" style="padding:14px 16px;">
+      <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:6px;">
+        ${st.mode === 'image'
+          ? `<span style="font-size:0.84rem; font-weight:800; color:#1d4ed8;">Choisir x :</span>` + curve.xChoices.map(xv => `<button type="button" class="btn ${st.xVal === xv ? 'btn-primary' : 'btn-secondary'}" style="padding:4px 10px; font-size:0.82rem;" onclick="vlabFuncSetX(${xv})">x = ${fmtFr(xv)}</button>`).join('')
+          : `<span style="font-size:0.84rem; font-weight:800; color:#dc2626;">Choisir y :</span>` + curve.yChoices.map(yv => `<button type="button" class="btn ${st.yVal === yv ? 'btn-pdf' : 'btn-secondary'}" style="padding:4px 10px; font-size:0.82rem;" onclick="vlabFuncSetY(${yv})">y = ${fmtFr(yv)}</button>`).join('')
+        }
+      </div>
+      <svg viewBox="0 0 ${W} ${H}" style="width:100%; max-height:300px; height:auto; display:block; margin:0 auto;" role="img" aria-label="Courbe représentative">
+        ${gridSvg}
+        ${curveSvg}
+        ${overlaySvg}
+      </svg>
+      <div class="vlab-explain">${explainHtml}</div>
+    </div>`;
+}
+
+/* ---------- 1. ÉQUATIONS (Balance visuelle ax + b = c) ---------- */
+function vlabEqUpdate() {
+  const a = Math.max(1, Math.min(8, parseInt(document.getElementById('vEqA').value, 10) || 2));
+  const b = Math.max(-15, Math.min(15, parseInt(document.getElementById('vEqB').value, 10) || 0));
+  const c = Math.max(-30, Math.min(60, parseInt(document.getElementById('vEqC').value, 10) || 10));
+  vlabState.equations = { a, b, c, step: 0 };
+  renderVLabEquations();
+}
+
+function vlabEqRandom() {
+  const a = pick([2, 3, 4, 5]);
+  const xSol = randInt(2, 9);
+  const b = pick([-7, -5, -4, -3, 3, 4, 5, 6, 8]);
+  vlabState.equations = { a, b, c: a * xSol + b, step: 0 };
+  renderVLabEquations();
+}
+
+function vlabEqStep(delta) {
+  const st = vlabState.equations;
+  st.step = Math.max(0, Math.min(3, st.step + delta));
+  if (st.step === 3) playPickerWinner();
+  else playPickerTone(440 + st.step * 110, 0.09, 0.45);
+  renderVLabEquations();
+}
+
+function renderVLabEquations() {
+  const { a, b, c, step } = vlabState.equations;
+  const rhsAfterB = c - b;
+  const xSol = rhsAfterB / a;
+  const bSign = b >= 0 ? `+ ${b}` : `− ${Math.abs(b)}`;
+  const invBOp = b >= 0 ? `− ${b}` : `+ ${Math.abs(b)}`;
+  const xBlocks = Array.from({ length: a }, () => `<span class="vlab-x-block">${xVar()}</span>`).join('');
+
+  let leftPan = '', rightPan = '', eqLine = '', explain = '';
+  if (step === 0) {
+    leftPan = `${xBlocks}${b !== 0 ? `<span class="vlab-unit-block ${b < 0 ? 'neg' : ''}">${bSign}</span>` : ''}`;
+    rightPan = `<span class="vlab-unit-block ${c < 0 ? 'neg' : ''}">${c}</span>`;
+    eqLine = `${a}${xVar()} ${b !== 0 ? bSign : ''} = ${c}`;
+    explain = `La balance est en équilibre : ce qui est à gauche vaut exactement ce qui est à droite. Objectif : isoler un seul <strong>${xVar()}</strong> !`;
+  } else if (step === 1) {
+    leftPan = `${xBlocks}${b !== 0 ? `<span class="vlab-unit-block ${b < 0 ? 'neg' : ''}" style="opacity:0.45; text-decoration:line-through;">${bSign}</span><span class="vlab-op-pill">${invBOp}</span>` : ''}`;
+    rightPan = `<span class="vlab-unit-block ${c < 0 ? 'neg' : ''}">${c}</span><span class="vlab-op-pill">${invBOp}</span>`;
+    eqLine = `${a}${xVar()} ${b !== 0 ? `${bSign} <strong style="color:#dc2626;">${invBOp}</strong>` : ''} = ${c} ${b !== 0 ? `<strong style="color:#dc2626;">${invBOp}</strong>` : ''}`;
+    explain = b !== 0
+      ? `Étape 1 : On fait <strong>${invBOp}</strong> des <strong>deux côtés</strong> pour éliminer le nombre seul tout en gardant l'équilibre !`
+      : `Il n'y a pas de nombre seul à côté de ${a}${xVar()}, on passe directement à la division.`;
+  } else if (step === 2) {
+    leftPan = `${xBlocks}<span class="vlab-op-pill" style="background:#0f766e;">÷ ${a}</span>`;
+    rightPan = `<span class="vlab-unit-block ${rhsAfterB < 0 ? 'neg' : ''}">${rhsAfterB}</span><span class="vlab-op-pill" style="background:#0f766e;">÷ ${a}</span>`;
+    eqLine = `${a}${xVar()} = ${rhsAfterB} &nbsp;⇒&nbsp; ${frac(`${a}${xVar()}`, String(a))} = ${frac(String(rhsAfterB), String(a))}`;
+    explain = `Étape 2 : ${a} blocs ${xVar()} valent <strong>${rhsAfterB}</strong>. On <strong>divise par ${a}</strong> des deux côtés pour trouver la valeur d'un seul ${xVar()}.`;
+  } else {
+    leftPan = `<span class="vlab-x-block" style="background:#16a34a;">${xVar()}</span>`;
+    rightPan = `<span class="vlab-unit-block" style="background:#dcfce7; border-color:#16a34a; color:#14532d; font-size:1.3rem;">${fmtFr(xSol)}</span>`;
+    eqLine = `${xVar()} = <span class="ans-value">${fmtFr(xSol)}</span>`;
+    explain = `✅ Solution trouvée : <strong>${xVar()} = ${fmtFr(xSol)}</strong> &nbsp;•&nbsp; Vérification : ${a} × ${fmtFr(xSol)} ${b !== 0 ? bSign : ''} = <strong>${fmtFr(a * xSol + b)}</strong> ✓`;
+  }
+
+  document.getElementById('visualLabBody').innerHTML = `
+    <div class="vlab-controls-bar">
+      <div class="vlab-inputs">
+        <input type="number" id="vEqA" class="vlab-num-in" value="${a}" min="1" max="8" onchange="vlabEqUpdate()">
+        <span>${xVar()} +</span>
+        <input type="number" id="vEqB" class="vlab-num-in" value="${b}" min="-15" max="15" onchange="vlabEqUpdate()">
+        <span>=</span>
+        <input type="number" id="vEqC" class="vlab-num-in" value="${c}" min="-30" max="60" onchange="vlabEqUpdate()">
+      </div>
+      <button type="button" class="btn btn-regen" onclick="vlabEqRandom()">🎲 Autre équation</button>
+    </div>
+
+    <div class="vlab-stage">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+        <span class="vlab-step-badge">Étape ${step} / 3</span>
+        <div style="font-size:1.35rem; font-weight:900; color:#0f172a;">${eqLine}</div>
+      </div>
+      <div class="vlab-balance-wrap">
+        <div class="vlab-balance-pans">
+          <div class="vlab-pan">${leftPan}</div>
+          <div class="vlab-pan-eq">=</div>
+          <div class="vlab-pan">${rightPan}</div>
+        </div>
+        <div style="width:76%; height:6px; background:#334155; border-radius:4px;"></div>
+        <div style="width:0; height:0; border-left:18px solid transparent; border-right:18px solid transparent; border-bottom:22px solid #334155;"></div>
+      </div>
+      <div class="vlab-explain">${explain}</div>
+    </div>
+
+    <div class="sqrt-anim-controls">
+      <button type="button" class="btn btn-secondary" onclick="vlabEqStep(-1)" ${step === 0 ? 'disabled' : ''}>← Étape préc.</button>
+      <button type="button" class="btn btn-success" onclick="vlabEqStep(1)" ${step === 3 ? 'disabled' : ''}>⏭ Étape suivante</button>
+      <button type="button" class="btn btn-secondary" onclick="vlabState.equations.step=0; renderVLabEquations();">↺ Recommencer</button>
+    </div>`;
+}
+
+/* ---------- 2. RELATIFS (Droite graduée animée) ---------- */
+function vlabRelUpdate() {
+  const a = Math.max(-10, Math.min(10, parseInt(document.getElementById('vRelA').value, 10) || 0));
+  const op = document.getElementById('vRelOp').value;
+  const b = Math.max(-10, Math.min(10, parseInt(document.getElementById('vRelB').value, 10) || 0));
+  vlabState.relatifs = { a, op, b, step: 0 };
+  renderVLabRelatifs();
+}
+
+function vlabRelRandom() {
+  const a = randInt(-7, 6);
+  const op = pick(['+', '−']);
+  let b = randInt(-7, 7);
+  while (b === 0) b = randInt(-7, 7);
+  const res = op === '+' ? a + b : a - b;
+  if (Math.abs(res) > 10) return vlabRelRandom();
+  vlabState.relatifs = { a, op, b, step: 0 };
+  renderVLabRelatifs();
+}
+
+function vlabRelStep(delta) {
+  const st = vlabState.relatifs;
+  st.step = Math.max(0, Math.min(2, st.step + delta));
+  if (st.step === 2) playPickerWinner();
+  else playPickerTone(480 + st.step * 120, 0.09, 0.45);
+  renderVLabRelatifs();
+}
+
+function renderVLabRelatifs() {
+  const { a, op, b, step } = vlabState.relatifs;
+  const effMove = op === '+' ? b : -b;
+  const res = a + effMove;
+  const minX = Math.min(-10, a - 1, res - 1);
+  const maxX = Math.max(10, a + 1, res + 1);
+  const W = 760, pad = 34;
+  const xPos = (v) => pad + ((v - minX) / (maxX - minX)) * (W - 2 * pad);
+
+  let ticks = '';
+  for (let v = minX; v <= maxX; v++) {
+    const x = xPos(v);
+    const isZero = v === 0;
+    ticks += `<line x1="${x}" y1="${isZero ? 82 : 88}" x2="${x}" y2="${isZero ? 110 : 104}" stroke="${isZero ? '#dc2626' : '#334155'}" stroke-width="${isZero ? 3 : 1.5}"/>`;
+    ticks += `<text x="${x}" y="126" text-anchor="middle" font-size="${isZero ? 13 : 11}" font-weight="${isZero ? 900 : 700}" fill="${isZero ? '#dc2626' : '#334155'}">${v}</text>`;
+  }
+
+  let overlays = '';
+  if (step >= 1) {
+    const xa = xPos(a);
+    overlays += `<circle cx="${xa}" cy="96" r="8" fill="#2563eb" stroke="#fff" stroke-width="2.5"/>`;
+    overlays += `<text x="${xa}" y="72" text-anchor="middle" font-size="13" font-weight="900" fill="#1d4ed8">Départ : ${a}</text>`;
+  }
+  if (step >= 2) {
+    const xa = xPos(a), xr = xPos(res);
+    const mid = (xa + xr) / 2;
+    const arcY = 26;
+    const col = effMove >= 0 ? '#16a34a' : '#dc2626';
+    overlays += `<path d="M ${xa},86 Q ${mid},${arcY} ${xr},86" fill="none" stroke="${col}" stroke-width="3.5" stroke-dasharray="6,3"/>`;
+    overlays += `<circle cx="${xr}" cy="96" r="9" fill="${col}" stroke="#fff" stroke-width="2.5"/>`;
+    overlays += `<text x="${mid}" y="22" text-anchor="middle" font-size="13.5" font-weight="900" fill="${col}">${effMove >= 0 ? `+ ${effMove} (vers la droite →)` : `− ${Math.abs(effMove)} (← vers la gauche)`}</text>`;
+    overlays += `<text x="${xr}" y="150" text-anchor="middle" font-size="14" font-weight="900" fill="${col}">Arrivée : ${res}</text>`;
+  }
+
+  const exprStr = `(${a}) ${op} (${b})`;
+  let explain = '';
+  if (step === 0) {
+    explain = op === '−'
+      ? `Soustraire (${b}), c'est <strong>ajouter son opposé</strong> : (${a}) − (${b}) = (${a}) + (${-b}). Clique sur « Étape suivante » pour placer le départ.`
+      : `Addition de relatifs : on va partir de <strong>${a}</strong>, puis se déplacer de <strong>${effMove >= 0 ? `+${effMove} vers la droite` : `${effMove} vers la gauche`}</strong>.`;
+  } else if (step === 1) {
+    explain = `Étape 1 : On place le point de départ sur <strong>${a}</strong> sur la droite graduée.`;
+  } else {
+    explain = `✅ Étape 2 : On se déplace de <strong>${Math.abs(effMove)}</strong> unité${Math.abs(effMove) > 1 ? 's' : ''} vers la <strong>${effMove >= 0 ? 'droite (+)' : 'gauche (−)'}</strong> → On arrive sur <strong>${res}</strong> ! Donc <strong>${exprStr} = ${res}</strong>.`;
+  }
+
+  document.getElementById('visualLabBody').innerHTML = `
+    <div class="vlab-controls-bar">
+      <div class="vlab-inputs">
+        <span>(</span>
+        <input type="number" id="vRelA" class="vlab-num-in" value="${a}" min="-10" max="10" onchange="vlabRelUpdate()">
+        <span>)</span>
+        <select id="vRelOp" class="hub-select" style="font-weight:900; font-size:1.05rem;" onchange="vlabRelUpdate()">
+          <option value="+" ${op === '+' ? 'selected' : ''}>+</option>
+          <option value="−" ${op === '−' ? 'selected' : ''}>−</option>
+        </select>
+        <span>(</span>
+        <input type="number" id="vRelB" class="vlab-num-in" value="${b}" min="-10" max="10" onchange="vlabRelUpdate()">
+        <span>)</span>
+      </div>
+      <button type="button" class="btn btn-regen" onclick="vlabRelRandom()">🎲 Autre calcul</button>
+    </div>
+
+    <div class="vlab-stage">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+        <span class="vlab-step-badge">Étape ${step} / 2</span>
+        <div style="font-size:1.35rem; font-weight:900;">${exprStr} ${step === 2 ? `= <span class="ans-value">${res}</span>` : '= ?'}</div>
+      </div>
+      <svg viewBox="0 0 ${W} 162" style="width:100%; height:auto; display:block;" role="img" aria-label="Droite graduée">
+        <line x1="16" y1="96" x2="${W - 16}" y2="96" stroke="#1e293b" stroke-width="2.5"/>
+        <polygon points="${W - 10},96 ${W - 22},90 ${W - 22},102" fill="#1e293b"/>
+        ${ticks}
+        ${overlays}
+      </svg>
+      <div class="vlab-explain">${explain}</div>
+    </div>
+
+    <div class="sqrt-anim-controls">
+      <button type="button" class="btn btn-secondary" onclick="vlabRelStep(-1)" ${step === 0 ? 'disabled' : ''}>← Étape préc.</button>
+      <button type="button" class="btn btn-success" onclick="vlabRelStep(1)" ${step === 2 ? 'disabled' : ''}>⏭ Étape suivante</button>
+      <button type="button" class="btn btn-secondary" onclick="vlabState.relatifs.step=0; renderVLabRelatifs();">↺ Recommencer</button>
+    </div>`;
+}
+
+/* ---------- 3. PUISSANCES DE 10 (Tableau de numération glissant) ---------- */
+function vlabPowUpdate() {
+  const raw = (document.getElementById('vPowNum').value || '4,25').trim().replace('.', ',');
+  const exp = Math.max(-4, Math.min(4, parseInt(document.getElementById('vPowExp').value, 10) || 0));
+  vlabState.pow10 = { numStr: raw, exp, step: 0 };
+  renderVLabPow10();
+}
+
+function vlabPowRandom() {
+  const numStr = pick(['3,5', '4,25', '12,4', '0,7', '8,6', '25', '6,08']);
+  const exp = pick([-3, -2, -1, 1, 2, 3]);
+  vlabState.pow10 = { numStr, exp, step: 0 };
+  renderVLabPow10();
+}
+
+function vlabPowStep(delta) {
+  const st = vlabState.pow10;
+  const maxS = Math.abs(st.exp);
+  st.step = Math.max(0, Math.min(maxS, st.step + delta));
+  if (st.step === maxS) playPickerWinner();
+  else playPickerTone(420 + st.step * 90, 0.08, 0.45);
+  renderVLabPow10();
+}
+
+function renderVLabPow10() {
+  const { numStr, exp, step } = vlabState.pow10;
+  const maxS = Math.abs(exp);
+  const shift = exp >= 0 ? step : -step; // >0 = vers la gauche (rangs + grands), <0 = vers la droite
+  const valNum = parseFloat(numStr.replace(',', '.')) || 0;
+  const curVal = Number((valNum * Math.pow(10, shift)).toPrecision(12));
+  const curFmt = String(curVal).replace('.', ',');
+
+  // Colonnes de 10^5 (index 5) jusqu'à 10^-4 (index -4)
+  const cols = [
+    { p: 5, lbl: '100 000' }, { p: 4, lbl: '10 000' }, { p: 3, lbl: '1 000' },
+    { p: 2, lbl: '100' }, { p: 1, lbl: '10' }, { p: 0, lbl: '1 (unités)' },
+    { p: -1, lbl: '0,1' }, { p: -2, lbl: '0,01' }, { p: -3, lbl: '0,001' }, { p: -4, lbl: '0,0001' }
+  ];
+
+  // Extraire les chiffres de numStr avec leur rang de puissance de 10
+  const clean = numStr.replace(/\s+/g, '').replace('.', ',');
+  const [intP = '0', decP = ''] = clean.split(',');
+  const digitMap = {};
+  for (let i = 0; i < intP.length; i++) {
+    const ch = intP[intP.length - 1 - i];
+    if (/\d/.test(ch)) digitMap[i + shift] = { ch, moved: step > 0 };
+  }
+  for (let i = 0; i < decP.length; i++) {
+    const ch = decP[i];
+    if (/\d/.test(ch)) digitMap[-(i + 1) + shift] = { ch, moved: step > 0 };
+  }
+
+  // Compléter par des zéros entre le chiffre le plus à gauche/droite et la colonne des unités (p=0)
+  const keys = Object.keys(digitMap).map(Number);
+  const maxP = Math.max(0, ...keys);
+  const minP = Math.min(0, ...keys);
+  for (let p = minP; p <= maxP; p++) {
+    if (!digitMap[p]) digitMap[p] = { ch: '0', zeroAdded: true };
+  }
+
+  const dirTxt = exp > 0
+    ? `Multiplier par 10<sup>${exp}</sup> décale les chiffres de <strong>${exp} rang${exp > 1 ? 's' : ''} vers la GAUCHE</strong> (le nombre devient plus grand).`
+    : (exp < 0
+      ? `Multiplier par 10<sup>${exp}</sup> décale les chiffres de <strong>${Math.abs(exp)} rang${Math.abs(exp) > 1 ? 's' : ''} vers la DROITE</strong> (le nombre devient plus petit).`
+      : `Multiplier par 10<sup>0</sup> = 1 ne change pas le nombre.`);
+
+  document.getElementById('visualLabBody').innerHTML = `
+    <div class="vlab-controls-bar">
+      <div class="vlab-inputs">
+        <input type="text" id="vPowNum" class="vlab-num-in" style="width:92px;" value="${numStr}" onchange="vlabPowUpdate()">
+        <span>× 10<sup></span>
+        <input type="number" id="vPowExp" class="vlab-num-in" value="${exp}" min="-4" max="4" onchange="vlabPowUpdate()">
+        <span></sup></span>
+      </div>
+      <button type="button" class="btn btn-regen" onclick="vlabPowRandom()">🎲 Autre exemple</button>
+    </div>
+
+    <div class="vlab-stage">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+        <span class="vlab-step-badge">Décalage : ${step} / ${maxS} rang${maxS > 1 ? 's' : ''}</span>
+        <div style="font-size:1.35rem; font-weight:900;">${numStr} × 10<sup>${shift}</sup> = <span class="ans-value">${curFmt}</span></div>
+      </div>
+
+      <table class="vlab-pow10-table">
+        <thead>
+          <tr>${cols.map(c => `<th>${c.lbl}</th>`).join('')}</tr>
+        </thead>
+        <tbody>
+          <tr>
+            ${cols.map(c => {
+              const info = digitMap[c.p];
+              const cls = [
+                c.p === 0 ? 'unit-col' : '',
+                info && info.zeroAdded ? 'zero-added' : '',
+                info && info.moved ? 'moved-digit' : ''
+              ].join(' ');
+              return `<td class="${cls}">${info ? info.ch : ''}</td>`;
+            }).join('')}
+          </tr>
+        </tbody>
+      </table>
+      <div style="text-align:center; font-size:0.8rem; font-weight:800; color:#dc2626;">▲ Le trait rouge marque la virgule (juste après les unités)</div>
+      <div class="vlab-explain">${dirTxt}</div>
+    </div>
+
+    <div class="sqrt-anim-controls">
+      <button type="button" class="btn btn-secondary" onclick="vlabPowStep(-1)" ${step === 0 ? 'disabled' : ''}>← 1 rang en arrière</button>
+      <button type="button" class="btn btn-success" onclick="vlabPowStep(1)" ${step === maxS ? 'disabled' : ''}>⏭ Décaler d'1 rang</button>
+      <button type="button" class="btn btn-secondary" onclick="vlabState.pow10.step=0; renderVLabPow10();">↺ Recommencer</button>
+    </div>`;
+}
+
+/* ---------- 4. FRACTIONS (Mise au même dénominateur visuelle) ---------- */
+function vlabFracRandom() {
+  const [n1, d1, n2, d2] = pick([
+    [1, 2, 1, 3], [1, 2, 1, 4], [2, 3, 1, 4], [1, 3, 1, 6], [1, 2, 1, 5], [1, 4, 1, 3]
+  ]);
+  vlabState.fractions = { n1, d1, n2, d2, step: 0 };
+  renderVLabFractions();
+}
+
+function vlabFracStep(delta) {
+  const st = vlabState.fractions;
+  st.step = Math.max(0, Math.min(2, st.step + delta));
+  if (st.step === 2) playPickerWinner();
+  else playPickerTone(460 + st.step * 120, 0.09, 0.45);
+  renderVLabFractions();
+}
+
+function renderVLabFractions() {
+  const { n1, d1, n2, d2, step } = vlabState.fractions;
+  const gcd = (x, y) => y ? gcd(y, x % y) : x;
+  const den = (d1 * d2) / gcd(d1, d2);
+  const m1 = den / d1, m2 = den / d2;
+  const newN1 = n1 * m1, newN2 = n2 * m2;
+  const sumN = newN1 + newN2;
+
+  const drawBar = (num, d, fillClass) => `
+    <div class="vlab-frac-bar">
+      ${Array.from({ length: d }, (_, i) => `<div class="vlab-frac-cell ${i < num ? fillClass : ''}">${i < num ? '1/' + d : ''}</div>`).join('')}
+    </div>`;
+
+  let barsHtml = '', explain = '';
+  if (step === 0) {
+    barsHtml = `
+      <div class="vlab-frac-row"><div class="vlab-frac-lbl">${frac(String(n1), String(d1))}</div>${drawBar(n1, d1, 'filled-a')}</div>
+      <div class="vlab-frac-row"><div class="vlab-frac-lbl">${frac(String(n2), String(d2))}</div>${drawBar(n2, d2, 'filled-b')}</div>`;
+    explain = `Les parts n'ont <strong>pas la même taille</strong> (des ${d1}<sup>es</sup> et des ${d2}<sup>es</sup>) : on ne peut pas encore les additionner !`;
+  } else if (step === 1) {
+    barsHtml = `
+      <div class="vlab-frac-row"><div class="vlab-frac-lbl">${frac(String(n1), String(d1))} = ${frac(String(newN1), String(den))}</div>${drawBar(newN1, den, 'filled-a')}</div>
+      <div class="vlab-frac-row"><div class="vlab-frac-lbl">${frac(String(n2), String(d2))} = ${frac(String(newN2), String(den))}</div>${drawBar(newN2, den, 'filled-b')}</div>`;
+    explain = `Étape 1 : On redécoupe chaque barre en <strong>${den} parts égales</strong> (dénominateur commun = ${den}). Les parts ont maintenant la <strong>même taille</strong> !`;
+  } else {
+    barsHtml = `
+      <div class="vlab-frac-row"><div class="vlab-frac-lbl">${frac(String(newN1), String(den))}</div>${drawBar(newN1, den, 'filled-a')}</div>
+      <div class="vlab-frac-row"><div class="vlab-frac-lbl">${frac(String(newN2), String(den))}</div>${drawBar(newN2, den, 'filled-b')}</div>
+      <div class="vlab-frac-row" style="border-top:2px dashed #cbd5e1; padding-top:10px;"><div class="vlab-frac-lbl" style="color:#4338ca;">Total : ${frac(String(sumN), String(den))}</div>${drawBar(Math.min(sumN, den), den, 'filled-res')}</div>`;
+    explain = `✅ Étape 2 : On additionne simplement le nombre de parts : <strong>${newN1} + ${newN2} = ${sumN}</strong> parts de taille ${frac('1', String(den))} → <strong>${frac(String(sumN), String(den))}</strong> !`;
+  }
+
+  document.getElementById('visualLabBody').innerHTML = `
+    <div class="vlab-controls-bar">
+      <div class="vlab-inputs" style="font-size:1.15rem;">
+        <span>Additionner :</span> ${frac(String(n1), String(d1))} <span>+</span> ${frac(String(n2), String(d2))}
+      </div>
+      <button type="button" class="btn btn-regen" onclick="vlabFracRandom()">🎲 Autres fractions</button>
+    </div>
+
+    <div class="vlab-stage">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+        <span class="vlab-step-badge">Étape ${step} / 2</span>
+        <div style="font-size:1.25rem; font-weight:900;">${frac(String(n1), String(d1))} + ${frac(String(n2), String(d2))} ${step === 2 ? `= <span class="ans-value">${frac(String(sumN), String(den))}</span>` : ''}</div>
+      </div>
+      ${barsHtml}
+      <div class="vlab-explain">${explain}</div>
+    </div>
+
+    <div class="sqrt-anim-controls">
+      <button type="button" class="btn btn-secondary" onclick="vlabFracStep(-1)" ${step === 0 ? 'disabled' : ''}>← Étape préc.</button>
+      <button type="button" class="btn btn-success" onclick="vlabFracStep(1)" ${step === 2 ? 'disabled' : ''}>⏭ Étape suivante</button>
+      <button type="button" class="btn btn-secondary" onclick="vlabState.fractions.step=0; renderVLabFractions();">↺ Recommencer</button>
+    </div>`;
+}
+
+
+/* ---------- 5. PYTHAGORE (Aires des 3 carrés) ---------- */
+const VLAB_PYTH_TRIPLES = [
+  { a: 3, b: 4, c: 5 },
+  { a: 6, b: 8, c: 10 },
+  { a: 5, b: 12, c: 13 }
+];
+
+function vlabPythStep(delta) {
+  const st = vlabState.pythagore;
+  st.step = Math.max(0, Math.min(3, st.step + delta));
+  if (st.step === 3) playPickerWinner();
+  else playPickerTone(440 + st.step * 100, 0.08, 0.45);
+  renderVLabPythagore();
+}
+
+function renderVLabPythagore() {
+  const st = vlabState.pythagore;
+  const { a, b, c } = VLAB_PYTH_TRIPLES[st.tripleIdx % VLAB_PYTH_TRIPLES.length];
+  const a2 = a * a, b2 = b * b, c2 = c * c;
+  // Geometric scale for SVG (right angle at A=(160, 175), B=(160, 175 - h), C=(160 + w, 175))
+  const scale = a === 5 ? 9 : (a === 6 ? 13 : 24);
+  const h = a * scale, w = b * scale;
+  const ax = 175, ay = 190;
+  const bx = ax, by = ay - h;
+  const cx = ax + w, cy = ay;
+  // Hypotenuse square outward normal (from B to C: dx = w, dy = h -> outward normal = (h, -w))
+  const h1x = bx + h, h1y = by - w;
+  const h2x = cx + h, h2y = cy - w;
+
+  const sqA = st.step >= 1
+    ? `<rect x="${ax - h}" y="${by}" width="${h}" height="${h}" fill="#dcfce7" stroke="#16a34a" stroke-width="2.5"/>
+       <text x="${ax - h / 2}" y="${by + h / 2 + 5}" text-anchor="middle" font-size="14" font-weight="900" fill="#14532d">${a}² = ${a2}</text>`
+    : '';
+  const sqB = st.step >= 2
+    ? `<rect x="${ax}" y="${ay}" width="${w}" height="${w}" fill="#fef3c7" stroke="#d97706" stroke-width="2.5"/>
+       <text x="${ax + w / 2}" y="${ay + w / 2 + 5}" text-anchor="middle" font-size="14" font-weight="900" fill="#78350f">${b}² = ${b2}</text>`
+    : '';
+  const sqC = st.step >= 3
+    ? `<polygon points="${bx},${by} ${cx},${cy} ${h2x},${h2y} ${h1x},${h1y}" fill="#e0e7ff" stroke="#4f46e5" stroke-width="2.5"/>
+       <text x="${(bx + cx + h2x + h1x) / 4}" y="${(by + cy + h2y + h1y) / 4 + 5}" text-anchor="middle" font-size="15" font-weight="900" fill="#312e81">${c}² = ${c2}</text>`
+    : '';
+
+  const explains = [
+    `Triangle rectangle en A de côtés <strong>${a}</strong>, <strong>${b}</strong> et d'hypoténuse <strong>${c}</strong>. Construisons les carrés sur chaque côté !`,
+    `Étape 1 : Sur le côté AB = ${a}, on construit un carré d'aire <strong>${a}² = ${a2}</strong>.`,
+    `Étape 2 : Sur le côté AC = ${b}, on construit un carré d'aire <strong>${b}² = ${b2}</strong>.`,
+    `✅ Étape 3 : L'aire du grand carré sur l'hypoténuse vaut <strong>${c}² = ${c2}</strong> = <strong>${a2} + ${b2}</strong> ! C'est le théorème de Pythagore.`
+  ];
+
+  document.getElementById('visualLabBody').innerHTML = `
+    <div class="vlab-controls-bar">
+      <div class="vlab-inputs">
+        <span>Triplet pythagoricien :</span>
+        ${VLAB_PYTH_TRIPLES.map((t, i) => `<button type="button" class="btn ${st.tripleIdx === i ? 'btn-primary' : 'btn-secondary'}" style="padding:5px 10px;" onclick="vlabState.pythagore={tripleIdx:${i},step:0}; renderVLabPythagore();">(${t.a} ; ${t.b} ; ${t.c})</button>`).join('')}
+      </div>
+      <span class="vlab-step-badge">Étape ${st.step} / 3</span>
+    </div>
+
+    <div class="vlab-stage" style="align-items:center;">
+      <svg viewBox="40 20 380 300" style="width:100%; max-width:440px; height:auto;">
+        ${sqA}${sqB}${sqC}
+        <polygon points="${ax},${ay} ${bx},${by} ${cx},${cy}" fill="#ffffff" stroke="#0f172a" stroke-width="3"/>
+        <rect x="${ax}" y="${ay - 12}" width="12" height="12" fill="none" stroke="#dc2626" stroke-width="2"/>
+        <text x="${ax - 12}" y="${ay + 14}" font-size="13" font-weight="900" fill="#0f172a">A</text>
+        <text x="${bx - 12}" y="${by - 6}" font-size="13" font-weight="900" fill="#0f172a">B</text>
+        <text x="${cx + 8}" y="${cy + 14}" font-size="13" font-weight="900" fill="#0f172a">C</text>
+      </svg>
+      <div class="vlab-explain" style="width:100%;">${explains[st.step]}</div>
+    </div>
+
+    <div class="sqrt-anim-controls">
+      <button type="button" class="btn btn-secondary" onclick="vlabPythStep(-1)" ${st.step === 0 ? 'disabled' : ''}>← Étape préc.</button>
+      <button type="button" class="btn btn-success" onclick="vlabPythStep(1)" ${st.step === 3 ? 'disabled' : ''}>⏭ Étape suivante</button>
+      <button type="button" class="btn btn-secondary" onclick="vlabState.pythagore.step=0; renderVLabPythagore();">↺ Recommencer</button>
+    </div>`;
+}
+
+/* ---------- 6. THALÈS (Curseur d'agrandissement / réduction) ---------- */
+function vlabThalesSlide(val) {
+  vlabState.thales.k = Number(val);
+  renderVLabThales();
+}
+
+function renderVLabThales() {
+  const { k, ab, ac, bc } = vlabState.thales;
+  const am = Number((ab * k).toFixed(1));
+  const an = Number((ac * k).toFixed(1));
+  const mn = Number((bc * k).toFixed(1));
+  // Coordinates of A, B, C
+  const Ax = 70, Ay = 190, Bx = 390, By = 190, Cx = 290, Cy = 35;
+  const Mx = Ax + (Bx - Ax) * k, My = Ay + (By - Ay) * k;
+  const Nx = Ax + (Cx - Ax) * k, Ny = Ay + (Cy - Ay) * k;
+
+  document.getElementById('visualLabBody').innerHTML = `
+    <div class="vlab-controls-bar">
+      <div class="vlab-inputs" style="flex:1;">
+        <span>Rapport de réduction <strong>k = ${fmtFr(k)}</strong></span>
+        <input type="range" min="0.25" max="0.85" step="0.05" value="${k}" style="flex:1; min-width:140px;" oninput="vlabThalesSlide(this.value)">
+      </div>
+      <span class="vlab-step-badge">(MN) // (BC)</span>
+    </div>
+
+    <div class="vlab-stage" style="align-items:center;">
+      <svg viewBox="20 15 410 205" style="width:100%; max-width:500px; height:auto;">
+        <polygon points="${Ax},${Ay} ${Bx},${By} ${Cx},${Cy}" fill="#f1f5f9" stroke="#334155" stroke-width="2.5"/>
+        <polygon points="${Ax},${Ay} ${Mx},${My} ${Nx},${Ny}" fill="#dbeafe" stroke="#2563eb" stroke-width="2.5"/>
+        <line x1="${Mx}" y1="${My}" x2="${Nx}" y2="${Ny}" stroke="#dc2626" stroke-width="3.5"/>
+        <line x1="${Bx}" y1="${By}" x2="${Cx}" y2="${Cy}" stroke="#dc2626" stroke-width="3.5"/>
+        <text x="${Ax - 14}" y="${Ay + 14}" font-size="14" font-weight="900">A</text>
+        <text x="${Bx + 8}" y="${By + 14}" font-size="14" font-weight="900">B</text>
+        <text x="${Cx + 8}" y="${Cy}" font-size="14" font-weight="900">C</text>
+        <text x="${Mx}" y="${My + 18}" text-anchor="middle" font-size="13" font-weight="900" fill="#1d4ed8">M</text>
+        <text x="${Nx - 14}" y="${Ny - 6}" font-size="13" font-weight="900" fill="#1d4ed8">N</text>
+      </svg>
+
+      <div style="font-size:1.18rem; font-weight:800; text-align:center; display:flex; flex-wrap:wrap; justify-content:center; align-items:center; gap:10px;">
+        <span>${frac('AM', 'AB')} = ${frac(fmtFr(am), String(ab))} = <span class="ans-value">${fmtFr(k)}</span></span>
+        <span>•</span>
+        <span>${frac('AN', 'AC')} = ${frac(fmtFr(an), String(ac))} = <span class="ans-value">${fmtFr(k)}</span></span>
+        <span>•</span>
+        <span>${frac('MN', 'BC')} = ${frac(fmtFr(mn), String(bc))} = <span class="ans-value">${fmtFr(k)}</span></span>
+      </div>
+
+      <div class="vlab-explain" style="width:100%;">
+        💡 Fais glisser le curseur : les 3 longueurs du petit triangle AMN restent toujours <strong>proportionnelles</strong> à celles du grand triangle ABC (rapport <strong>k = ${fmtFr(k)}</strong>).
+      </div>
+    </div>`;
+}
+
+/* ---------- 7. DISTRIBUTIVITÉ (Aire du rectangle k(x + b)) ---------- */
+function vlabDistUpdate() {
+  const k = Math.max(2, Math.min(9, parseInt(document.getElementById('vDistK').value, 10) || 3));
+  const b = Math.max(1, Math.min(12, parseInt(document.getElementById('vDistB').value, 10) || 4));
+  vlabState.distrib = { k, b, step: 0 };
+  renderVLabDistrib();
+}
+
+function vlabDistStep(delta) {
+  const st = vlabState.distrib;
+  st.step = Math.max(0, Math.min(2, st.step + delta));
+  if (st.step === 2) playPickerWinner();
+  else playPickerTone(460 + st.step * 120, 0.08, 0.45);
+  renderVLabDistrib();
+}
+
+function renderVLabDistrib() {
+  const { k, b, step } = vlabState.distrib;
+  const gap = step >= 1 ? 24 : 0;
+  const explains = [
+    `Un grand rectangle de largeur <strong>${k}</strong> et de longueur <strong>(${xVar()} + ${b})</strong> a pour aire : <strong>${k}(${xVar()} + ${b})</strong>.`,
+    `Étape 1 : On sépare le grand rectangle en <strong>deux rectangles</strong> de même largeur <strong>${k}</strong> : on distribue ${k} à ${xVar()} ET à ${b} !`,
+    `✅ Étape 2 : Aire totale = Aire 1 + Aire 2 = <strong>${k} × ${xVar()} + ${k} × ${b} = ${k}${xVar()} + ${k * b}</strong>.`
+  ];
+
+  document.getElementById('visualLabBody').innerHTML = `
+    <div class="vlab-controls-bar">
+      <div class="vlab-inputs">
+        <input type="number" id="vDistK" class="vlab-num-in" value="${k}" min="2" max="9" onchange="vlabDistUpdate()">
+        <span>( ${xVar()} +</span>
+        <input type="number" id="vDistB" class="vlab-num-in" value="${b}" min="1" max="12" onchange="vlabDistUpdate()">
+        <span>)</span>
+      </div>
+      <span class="vlab-step-badge">Étape ${step} / 2</span>
+    </div>
+
+    <div class="vlab-stage" style="align-items:center;">
+      <div style="font-size:1.35rem; font-weight:900;">
+        ${k}(${xVar()} + ${b}) ${step === 2 ? `= <span class="ans-value">${k}${xVar()} + ${k * b}</span>` : (step === 1 ? `= ${k} × ${xVar()} + ${k} × ${b}` : '')}
+      </div>
+      <svg viewBox="0 0 460 155" style="width:100%; max-width:480px; height:auto;">
+        <text x="26" y="92" text-anchor="middle" font-size="16" font-weight="900" fill="#4338ca">${k}</text>
+        <rect x="50" y="45" width="180" height="86" rx="6" fill="#dbeafe" stroke="#2563eb" stroke-width="2.5"/>
+        <text x="140" y="34" text-anchor="middle" font-size="16" font-weight="900" fill="#1d4ed8">x</text>
+        <text x="140" y="94" text-anchor="middle" font-size="16" font-weight="900" fill="#1e3a8a">${step >= 1 ? `${k} × x = ${k}x` : '?'}</text>
+
+        <rect x="${230 + gap}" y="45" width="145" height="86" rx="6" fill="#fef3c7" stroke="#d97706" stroke-width="2.5"/>
+        <text x="${302 + gap}" y="34" text-anchor="middle" font-size="16" font-weight="900" fill="#b45309">${b}</text>
+        <text x="${302 + gap}" y="94" text-anchor="middle" font-size="16" font-weight="900" fill="#78350f">${step >= 1 ? `${k} × ${b} = ${k * b}` : '?'}</text>
+      </svg>
+      <div class="vlab-explain" style="width:100%;">${explains[step]}</div>
+    </div>
+
+    <div class="sqrt-anim-controls">
+      <button type="button" class="btn btn-secondary" onclick="vlabDistStep(-1)" ${step === 0 ? 'disabled' : ''}>← Étape préc.</button>
+      <button type="button" class="btn btn-success" onclick="vlabDistStep(1)" ${step === 2 ? 'disabled' : ''}>⏭ Étape suivante</button>
+      <button type="button" class="btn btn-secondary" onclick="vlabState.distrib.step=0; renderVLabDistrib();">↺ Recommencer</button>
+    </div>`;
+}
+
+/* ---------- 8. PROPORTIONNALITÉ (Graphique : Droite par l'origine vs Non-proportionnel) ---------- */
+function renderVLabProp() {
+  const { mode } = vlabState.prop;
+  const isProp = mode === 'prop';
+  const pts = isProp
+    ? [[0, 0], [1, 2], [2, 4], [3, 6], [4, 8]]
+    : (mode === 'affine' ? [[0, 2], [1, 3.5], [2, 5], [3, 6.5], [4, 8]] : [[0, 0], [1, 1], [2, 3], [3, 6], [4, 9]]);
+
+  const ox = 55, oy = 185, sx = 72, sy = 17;
+  const toSvg = ([x, y]) => [ox + x * sx, oy - y * sy];
+  const polyPts = pts.map(p => toSvg(p).join(',')).join(' ');
+  const dots = pts.map(([x, y]) => {
+    const [px, py] = toSvg([x, y]);
+    return `<circle cx="${px}" cy="${py}" r="5.5" fill="${isProp ? '#16a34a' : '#dc2626'}" stroke="#fff" stroke-width="2"/>`;
+  }).join('');
+
+  const msg = isProp
+    ? `✅ <strong>Situation proportionnelle (y = 2x) :</strong> tous les points sont <strong>alignés sur une droite qui passe par l'origine O(0 ; 0)</strong> !`
+    : (mode === 'affine'
+      ? `❌ <strong>Non proportionnel (y = 1,5x + 2) :</strong> les points sont alignés, mais la droite <strong>ne passe PAS par l'origine (0 ; 0)</strong> (il y a des frais fixes de 2 €).`
+      : `❌ <strong>Non proportionnel :</strong> la courbe passe par l'origine, mais les points <strong>ne sont PAS alignés</strong> (ce n'est pas une droite).`);
+
+  document.getElementById('visualLabBody').innerHTML = `
+    <div class="vlab-controls-bar">
+      <div class="vlab-inputs">
+        <button type="button" class="btn ${mode === 'prop' ? 'btn-success' : 'btn-secondary'}" onclick="vlabState.prop.mode='prop'; renderVLabProp();">✅ Proportionnel</button>
+        <button type="button" class="btn ${mode === 'affine' ? 'btn-pdf' : 'btn-secondary'}" onclick="vlabState.prop.mode='affine'; renderVLabProp();">❌ Droite hors origine</button>
+        <button type="button" class="btn ${mode === 'curve' ? 'btn-pdf' : 'btn-secondary'}" onclick="vlabState.prop.mode='curve'; renderVLabProp();">❌ Courbe (non alignés)</button>
+      </div>
+    </div>
+
+    <div class="vlab-stage" style="align-items:center;">
+      <svg viewBox="10 10 380 210" style="width:100%; max-width:460px; height:auto;">
+        <line x1="${ox}" y1="20" x2="${ox}" y2="${oy}" stroke="#0f172a" stroke-width="2.2"/>
+        <line x1="${ox}" y1="${oy}" x2="365" y2="${oy}" stroke="#0f172a" stroke-width="2.2"/>
+        ${[1, 2, 3, 4].map(x => `<line x1="${ox + x * sx}" y1="24" x2="${ox + x * sx}" y2="${oy}" stroke="#e2e8f0"/><text x="${ox + x * sx}" y="${oy + 16}" text-anchor="middle" font-size="11" font-weight="700">${x}</text>`).join('')}
+        ${[2, 4, 6, 8].map(y => `<line x1="${ox}" y1="${oy - y * sy}" x2="355" y2="${oy - y * sy}" stroke="#e2e8f0"/><text x="${ox - 12}" y="${oy - y * sy + 4}" text-anchor="end" font-size="11" font-weight="700">${y}</text>`).join('')}
+        <text x="${ox - 10}" y="${oy + 15}" text-anchor="end" font-size="11" font-weight="900" fill="#4338ca">0</text>
+        <polyline points="${polyPts}" fill="none" stroke="${isProp ? '#16a34a' : '#dc2626'}" stroke-width="3"/>
+        ${dots}
+      </svg>
+      <div class="vlab-explain" style="width:100%; ${isProp ? '' : 'background:#fef2f2; border-color:#fca5a5; border-left-color:#dc2626; color:#7f1d1d;'}">${msg}</div>
+    </div>`;
+}
+
+
+
+/* ---------- 9. COSINUS (Triangle rectangle + curseur d'angle) ---------- */
+function vlabCosSlide(val) {
+  vlabState.cosinus.angle = Number(val);
+  renderVLabCosinus();
+}
+
+function renderVLabCosinus() {
+  const { angle, hyp } = vlabState.cosinus;
+  const rad = (angle * Math.PI) / 180;
+  const cosVal = Math.cos(rad);
+  const sinVal = Math.sin(rad);
+  const adj = Number((hyp * cosVal).toFixed(2));
+  const opp = Number((hyp * sinVal).toFixed(2));
+
+  // SVG coordinates: A=(80, 185), Hypotenuse length in px = 210
+  const L = 210;
+  const Ax = 85, Ay = 185;
+  const Bx = Ax + L * cosVal, By = Ay;
+  const Cx = Bx, Cy = Ay - L * sinVal;
+  const arcR = 34;
+  const arcX = Ax + arcR * cosVal, arcY = Ay - arcR * sinVal;
+
+  document.getElementById('visualLabBody').innerHTML = `
+    <div class="vlab-controls-bar">
+      <div class="vlab-inputs" style="flex:1;">
+        <span>Angle <strong>Â = ${angle}°</strong></span>
+        <input type="range" min="15" max="75" step="1" value="${angle}" style="flex:1; min-width:150px;" oninput="vlabCosSlide(this.value)">
+        <span>Hypoténuse AC = <strong>${hyp} cm</strong></span>
+      </div>
+    </div>
+
+    <div class="vlab-stage" style="align-items:center;">
+      <svg viewBox="20 15 340 205" style="width:100%; max-width:440px; height:auto;">
+        <polygon points="${Ax},${Ay} ${Bx.toFixed(1)},${By} ${Cx.toFixed(1)},${Cy.toFixed(1)}" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.5"/>
+        <line x1="${Ax}" y1="${Ay}" x2="${Bx.toFixed(1)}" y2="${By}" stroke="#2563eb" stroke-width="4.5"/>
+        <line x1="${Ax}" y1="${Ay}" x2="${Cx.toFixed(1)}" y2="${Cy.toFixed(1)}" stroke="#dc2626" stroke-width="4.5"/>
+        <line x1="${Bx.toFixed(1)}" y1="${By}" x2="${Cx.toFixed(1)}" y2="${Cy.toFixed(1)}" stroke="#64748b" stroke-width="2" stroke-dasharray="4,3"/>
+        <rect x="${(Bx - 12).toFixed(1)}" y="${By - 12}" width="12" height="12" fill="none" stroke="#334155" stroke-width="2"/>
+        <path d="M ${Ax + arcR},${Ay} A ${arcR},${arcR} 0 0,0 ${arcX.toFixed(1)},${arcY.toFixed(1)}" fill="none" stroke="#16a34a" stroke-width="3"/>
+        <text x="${Ax + 40}" y="${Ay - 10}" font-size="13" font-weight="900" fill="#15803d">${angle}°</text>
+        <text x="${Ax - 14}" y="${Ay + 14}" font-size="14" font-weight="900">A</text>
+        <text x="${(Bx + 8).toFixed(1)}" y="${By + 14}" font-size="14" font-weight="900">B</text>
+        <text x="${(Cx + 8).toFixed(1)}" y="${(Cy - 4).toFixed(1)}" font-size="14" font-weight="900">C</text>
+        <text x="${((Ax + Bx) / 2).toFixed(1)}" y="${Ay + 18}" text-anchor="middle" font-size="12.5" font-weight="900" fill="#1d4ed8">Adjacent = ${fmtFr(adj)} cm</text>
+        <text x="${((Ax + Cx) / 2 - 14).toFixed(1)}" y="${((Ay + Cy) / 2 - 10).toFixed(1)}" text-anchor="end" font-size="12.5" font-weight="900" fill="#dc2626">Hyp. = ${hyp} cm</text>
+      </svg>
+
+      <div style="font-size:1.25rem; font-weight:900; text-align:center;">
+        cos(${angle}°) = ${frac('<span style="color:#1d4ed8;">Adjacent</span>', '<span style="color:#dc2626;">Hypoténuse</span>')} = ${frac(fmtFr(adj), String(hyp))} ≈ <span class="ans-value">${fmtFr(Number(cosVal.toFixed(3)))}</span>
+      </div>
+
+      <div class="vlab-explain" style="width:100%;">
+        💡 Fais varier l'angle Â : plus l'angle est <strong>petit</strong>, plus le côté adjacent se rapproche de l'hypoténuse (cos → 1). Plus l'angle se rapproche de 90°, plus cos(Â) se rapproche de 0 !
+      </div>
+    </div>`;
+}
+
+/* ---------- 10. TRANSFORMATIONS (Translation & Rotation animées) ---------- */
+function vlabTransfoSet(mode) {
+  vlabState.transfo = { mode, t: 0 };
+  renderVLabTransfo();
+}
+function vlabTransfoSlide(val) {
+  vlabState.transfo.t = Number(val);
+  renderVLabTransfo();
+}
+
+function renderVLabTransfo() {
+  const { mode, t } = vlabState.transfo;
+  const isTrans = mode === 'translation';
+  // Base flag polygon
+  const basePts = [[70, 150], [70, 95], [115, 112], [70, 128]];
+  let movedPts = [];
+  let guideSvg = '';
+  let infoTxt = '';
+
+  if (isTrans) {
+    const dx = 180 * t, dy = -35 * t;
+    movedPts = basePts.map(([x, y]) => [x + dx, y + dy]);
+    guideSvg = `
+      <defs><marker id="vlabArr" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0,1 L7,4 L0,7 Z" fill="#dc2626"/></marker></defs>
+      <line x1="70" y1="150" x2="${70 + 180}" y2="${150 - 35}" stroke="#dc2626" stroke-width="2.5" stroke-dasharray="5,4" marker-end="url(#vlabArr)"/>
+      <text x="165" y="152" font-size="12" font-weight="900" fill="#dc2626">Glissement (Translation)</text>`;
+    infoTxt = `💡 <strong>Translation (${Math.round(t * 100)} %) :</strong> la figure glisse sans tourner ni se retourner. Les longueurs, les angles et l'orientation sont <strong>conservés</strong> !`;
+  } else {
+    const ox = 200, oy = 120;
+    const deg = Math.round(t * 180);
+    const rad = (deg * Math.PI) / 180;
+    const rot = ([x, y]) => {
+      const rx = x - ox, ry = y - oy;
+      return [ox + rx * Math.cos(rad) - ry * Math.sin(rad), oy + rx * Math.sin(rad) + ry * Math.cos(rad)];
+    };
+    movedPts = basePts.map(rot);
+    guideSvg = `
+      <circle cx="${ox}" cy="${oy}" r="5" fill="#dc2626"/>
+      <text x="${ox + 8}" y="${oy - 8}" font-size="13" font-weight="900" fill="#dc2626">Centre O</text>
+      <circle cx="${ox}" cy="${oy}" r="${Math.hypot(70 - ox, 150 - oy).toFixed(1)}" fill="none" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="4,4"/>`;
+    infoTxt = `💡 <strong>Rotation de centre O et d'angle ${deg}° (sens horaire) :</strong> la figure tourne autour de O en gardant exactement la même forme et la même taille !`;
+  }
+
+  const toPoly = (arr) => arr.map(p => `${p[0].toFixed(1)},${p[1].toFixed(1)}`).join(' ');
+
+  document.getElementById('visualLabBody').innerHTML = `
+    <div class="vlab-controls-bar">
+      <div class="vlab-inputs" style="flex:1;">
+        <button type="button" class="btn ${isTrans ? 'btn-primary' : 'btn-secondary'}" onclick="vlabTransfoSet('translation')">➡️ Translation</button>
+        <button type="button" class="btn ${!isTrans ? 'btn-primary' : 'btn-secondary'}" onclick="vlabTransfoSet('rotation')">🔄 Rotation (0° → 180°)</button>
+        <input type="range" min="0" max="1" step="0.02" value="${t}" style="flex:1; min-width:130px;" oninput="vlabTransfoSlide(this.value)">
+      </div>
+      <span class="vlab-step-badge">${isTrans ? `${Math.round(t * 100)} %` : `${Math.round(t * 180)}°`}</span>
+    </div>
+
+    <div class="vlab-stage" style="align-items:center;">
+      <svg viewBox="20 20 360 190" style="width:100%; max-width:480px; height:auto; background:#f8fafc; border-radius:10px; border:1px solid #cbd5e1;">
+        ${guideSvg}
+        <polygon points="${toPoly(basePts)}" fill="#dbeafe" stroke="#2563eb" stroke-width="2.5" opacity="0.75"/>
+        <polygon points="${toPoly(movedPts)}" fill="#bbf7d0" stroke="#16a34a" stroke-width="3"/>
+      </svg>
+      <div class="vlab-explain" style="width:100%;">${infoTxt}</div>
+    </div>`;
+}
+
+/* ---------- 11. STATISTIQUES (Moyenne vs Médiane & Valeur extrême) ---------- */
+function vlabStatsSetPreset(arr) {
+  vlabState.stats = { values: [...arr], sorted: false };
+  renderVLabStats();
+}
+function vlabStatsChangeVal(idx, val) {
+  const n = Math.max(0, Math.min(20, Number(val) || 0));
+  vlabState.stats.values[idx] = n;
+  renderVLabStats();
+}
+
+function renderVLabStats() {
+  const st = vlabState.stats;
+  const arr = st.sorted ? [...st.values].sort((a, b) => a - b) : [...st.values];
+  const sortedArr = [...st.values].sort((a, b) => a - b);
+  const sum = sortedArr.reduce((s, v) => s + v, 0);
+  const mean = Number((sum / sortedArr.length).toFixed(2));
+  const midIdx = Math.floor(sortedArr.length / 2);
+  const med = sortedArr.length % 2 === 1 ? sortedArr[midIdx] : (sortedArr[midIdx - 1] + sortedArr[midIdx]) / 2;
+
+  document.getElementById('visualLabBody').innerHTML = `
+    <div class="vlab-controls-bar">
+      <div class="vlab-inputs">
+        <button type="button" class="btn btn-secondary" onclick="vlabStatsSetPreset([8, 14, 11, 16, 11])">Notes équilibrées</button>
+        <button type="button" class="btn btn-hint" onclick="vlabStatsSetPreset([2, 12, 13, 14, 14])">⚠️ Effet d'un 2/20</button>
+        <button type="button" class="btn ${st.sorted ? 'btn-success' : 'btn-primary'}" onclick="vlabState.stats.sorted=!vlabState.stats.sorted; renderVLabStats();">
+          ${st.sorted ? '✓ Série rangée par ordre croissant' : '🔀 Ranger dans l\'ordre croissant'}
+        </button>
+      </div>
+    </div>
+
+    <div class="vlab-stage" style="align-items:center;">
+      <div style="display:flex; flex-wrap:wrap; justify-content:center; gap:10px;">
+        ${arr.map((v, i) => {
+          const isMedCell = st.sorted && i === midIdx;
+          return `
+            <div style="display:flex; flex-direction:column; align-items:center; gap:4px; padding:10px 14px; border-radius:12px; border:2.5px solid ${isMedCell ? '#16a34a' : '#cbd5e1'}; background:${isMedCell ? '#dcfce7' : '#f8fafc'};">
+              <span style="font-size:0.72rem; font-weight:800; color:${isMedCell ? '#15803d' : '#64748b'};">${isMedCell ? '🎯 MÉDIANE' : `Note ${i + 1}`}</span>
+              ${!st.sorted
+                ? `<input type="number" class="vlab-num-in" min="0" max="20" value="${v}" onchange="vlabStatsChangeVal(${i}, this.value)">`
+                : `<span style="font-size:1.5rem; font-weight:900; color:${isMedCell ? '#14532d' : '#0f172a'};">${v}</span>`}
+            </div>`;
+        }).join('')}
+      </div>
+
+      <div style="display:flex; flex-wrap:wrap; justify-content:center; gap:16px; font-size:1.15rem; font-weight:900;">
+        <span>Moyenne = ${frac(String(sum), String(sortedArr.length))} = <span class="ans-value">${fmtFr(mean)}</span></span>
+        <span>•</span>
+        <span>Médiane = <span class="ans-value" style="background:#eef2ff; border-color:#818cf8; color:#3730a3;">${fmtFr(med)}</span></span>
+      </div>
+
+      <div class="vlab-explain" style="width:100%;">
+        ${st.sorted
+          ? `✅ Une fois la série rangée, la <strong>médiane (${fmtFr(med)})</strong> est la valeur du milieu (2 notes avant, 2 notes après). Contrairement à la moyenne, elle n'est pas sensible aux valeurs extrêmes !`
+          : `💡 Clique sur <strong>« Ranger dans l'ordre croissant »</strong> pour repérer immédiatement la médiane au milieu de la série.`}
+      </div>
+    </div>`;
+}
+
+/* ---------- 12. PROBABILITÉS (Urne & Loi des grands nombres) ---------- */
+function vlabProbDraw(count) {
+  const st = vlabState.probas;
+  const totBalls = st.red + st.blue;
+  for (let i = 0; i < count; i++) {
+    const isRed = Math.random() < (st.red / totBalls);
+    st.totalDraws++;
+    if (isRed) st.redDraws++;
+    st.lastColor = isRed ? 'red' : 'blue';
+  }
+  if (count === 1) playPickerTone(st.lastColor === 'red' ? 620 : 440, 0.08, 0.45);
+  else playPickerWinner();
+  renderVLabProbas();
+}
+
+function vlabProbReset() {
+  vlabState.probas.totalDraws = 0;
+  vlabState.probas.redDraws = 0;
+  vlabState.probas.lastColor = null;
+  renderVLabProbas();
+}
+
+function renderVLabProbas() {
+  const st = vlabState.probas;
+  const totBalls = st.red + st.blue;
+  const pTheo = Math.round((st.red / totBalls) * 1000) / 10;
+  const fObs = st.totalDraws > 0 ? Math.round((st.redDraws / st.totalDraws) * 1000) / 10 : 0;
+
+  const ballsHtml = [
+    ...Array.from({ length: st.red }, () => `<span style="display:inline-block; width:28px; height:28px; border-radius:50%; background:#ef4444; border:2px solid #991b1b;"></span>`),
+    ...Array.from({ length: st.blue }, () => `<span style="display:inline-block; width:28px; height:28px; border-radius:50%; background:#3b82f6; border:2px solid #1d4ed8;"></span>`)
+  ].join('');
+
+  document.getElementById('visualLabBody').innerHTML = `
+    <div class="vlab-controls-bar">
+      <div class="vlab-inputs">
+        <span>Urne :</span>
+        <strong style="color:#dc2626;">${st.red} rouges</strong>
+        <span>et</span>
+        <strong style="color:#2563eb;">${st.blue} bleues</strong>
+        <button type="button" class="btn btn-secondary" style="padding:4px 8px;" onclick="vlabState.probas.red=Math.max(1,(vlabState.probas.red%5)+1); vlabProbReset();">Changer rouges</button>
+      </div>
+      <div class="vlab-inputs">
+        <button type="button" class="btn btn-primary" onclick="vlabProbDraw(1)">🎲 +1 tirage</button>
+        <button type="button" class="btn btn-success" onclick="vlabProbDraw(20)">⚡ +20 tirages</button>
+        <button type="button" class="btn btn-flash" onclick="vlabProbDraw(200)">🚀 +200 tirages</button>
+        <button type="button" class="btn btn-secondary" onclick="vlabProbReset()">↺ Zéro</button>
+      </div>
+    </div>
+
+    <div class="vlab-stage" style="align-items:center;">
+      <div style="display:flex; align-items:center; gap:10px; padding:10px 18px; background:#f8fafc; border:2px solid #cbd5e1; border-radius:14px;">
+        ${ballsHtml}
+      </div>
+
+      <div style="width:100%; max-width:560px; display:flex; flex-direction:column; gap:10px;">
+        <div>
+          <div style="display:flex; justify-content:space-between; font-size:0.88rem; font-weight:800;">
+            <span>Probabilité théorique P(Rouge) = ${frac(String(st.red), String(totBalls))}</span>
+            <span style="color:#4338ca;">${fmtFr(pTheo)} %</span>
+          </div>
+          <div style="height:16px; background:#e2e8f0; border-radius:999px; overflow:hidden; margin-top:4px;">
+            <div style="height:100%; width:${pTheo}%; background:#4f46e5;"></div>
+          </div>
+        </div>
+        <div>
+          <div style="display:flex; justify-content:space-between; font-size:0.88rem; font-weight:800;">
+            <span>Fréquence observée (${st.redDraws} rouges / ${st.totalDraws} tirages)</span>
+            <span style="color:#dc2626;">${st.totalDraws > 0 ? `${fmtFr(fObs)} %` : '—'}</span>
+          </div>
+          <div style="height:16px; background:#e2e8f0; border-radius:999px; overflow:hidden; margin-top:4px;">
+            <div style="height:100%; width:${fObs}%; background:#ef4444; transition:width 0.25s ease;"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="vlab-explain" style="width:100%;">
+        💡 Lance 1 tirage, puis +20, puis +200 : plus le nombre de tirages est <strong>grand</strong>, plus la <strong>fréquence observée</strong> se stabilise autour de la <strong>probabilité théorique (${fmtFr(pTheo)} %)</strong> !
+      </div>
+    </div>`;
+}
+
+
+/* ==================== VÉRIFICATEUR DE CODE ÉLÈVE (EXERCICEURS) ==================== */
+const EX_CODE_LABELS = {
+  FRA: 'Fractions', REL: 'Relatifs & Programmes de calcul', PYT: 'Théorème de Pythagore',
+  LIT: 'Calcul littéral & Équations', PUI: 'Puissances & Notation scientifique',
+  PRO: 'Proportionnalité & Pourcentages', THA: 'Thalès & Cosinus', STA: 'Statistiques & Probabilités',
+  ESP: 'Espace & Volumes', ARI: 'Arithmétique', GEO: 'Géométrie plane', FSB: 'Fonctions, Scratch & Barres'
+};
+
+function computeStudentChecksum(exCode, okCount, pct, dateKey) {
+  const raw = `PH4E|${exCode}|${okCount}|${pct}|${dateKey}|HERMANN`;
+  let h = 2166136261;
+  for (let i = 0; i < raw.length; i++) {
+    h ^= raw.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  return (h >>> 0).toString(36).toUpperCase().slice(0, 4).padStart(4, '0');
+}
+
+function openCodeVerifierModal() {
+  document.getElementById('codeVerifierInput').value = '';
+  document.getElementById('codeVerifierResult').innerHTML = '';
+  document.getElementById('codeVerifierModal').classList.add('open');
+  setTimeout(() => document.getElementById('codeVerifierInput').focus(), 40);
+}
+
+function closeCodeVerifierModal() {
+  document.getElementById('codeVerifierModal').classList.remove('open');
+}
+
+function verifyStudentCode() {
+  const raw = (document.getElementById('codeVerifierInput').value || '').trim().toUpperCase();
+  const out = document.getElementById('codeVerifierResult');
+  if (!raw) { out.innerHTML = ''; return; }
+  const m = raw.match(/PH-([A-Z0-9]{3})-(\d+)R-(\d{1,3})-(\d{4})-([A-Z0-9]{4})/);
+  if (!m) {
+    out.innerHTML = `<div style="background:#fef2f2; border:1.5px solid #fca5a5; color:#991b1b; border-radius:10px; padding:12px; font-weight:700; font-size:0.9rem;">⚠️ Format non reconnu. Exemple attendu : <code>PH-PUI-12R-86-0312-A4F2</code></div>`;
+    return;
+  }
+  const [, exCode, okStr, pctStr, dKey, chk] = m;
+  const expected = computeStudentChecksum(exCode, Number(okStr), Number(pctStr), dKey);
+  if (chk !== expected) {
+    out.innerHTML = `<div style="background:#fef2f2; border:1.5px solid #ef4444; color:#991b1b; border-radius:10px; padding:12px; font-weight:800; font-size:0.92rem;">❌ Code invalide ou modifié ! La signature de contrôle ne correspond pas.</div>`;
+    return;
+  }
+  const exLabel = EX_CODE_LABELS[exCode] || exCode;
+  const dateFmt = `${dKey.slice(0, 2)}/${dKey.slice(2, 4)}`;
+  out.innerHTML = `
+    <div style="background:#f0fdf4; border:2px solid #22c55e; color:#14532d; border-radius:12px; padding:14px 16px; display:flex; flex-direction:column; gap:6px;">
+      <div style="font-size:1rem; font-weight:900;">✅ Code authentique vérifié !</div>
+      <div style="font-size:0.9rem;"><strong>Exerciceur :</strong> ${exLabel} (${exCode})</div>
+      <div style="font-size:0.9rem;"><strong>Performance :</strong> ${okStr} réussite${Number(okStr) > 1 ? 's' : ''} • <strong>${pctStr} %</strong> de réussite</div>
+      <div style="font-size:0.86rem; color:#15803d;"><strong>Date :</strong> ${dateFmt}</div>
+    </div>`;
+}
+
+
+/* ==================== MODE DUEL TBI SPLIT-SCREEN ==================== */
+const DUEL_THEMES = [
+  { id: 'mix', label: '🔀 Mix 4e (Tous les thèmes)' },
+  { id: 'tables', label: '✖️ Tables & Calcul mental' },
+  { id: 'relatifs', label: '± Nombres relatifs' },
+  { id: 'carres', label: '√ Carrés & Racines carrées' },
+  { id: 'pythagore', label: '📐 Pythagore (Hypoténuse / + ou −)' },
+  { id: 'thales', label: '🔺 Théorème de Thalès' },
+  { id: 'cosinus', label: '📏 Cosinus & Angles' },
+  { id: 'puissances', label: '🔟 Puissances de 10' },
+  { id: 'equations', label: '⚖️ Équations simples' },
+  { id: 'prop', label: '📊 Pourcentages & Proportionnalité' },
+  { id: 'litteral', label: '🔤 Calcul littéral' },
+  { id: 'fractions', label: '🍰 Fractions rapides' },
+  { id: 'stats', label: '📈 Statistiques (Moyenne / Médiane)' },
+  { id: 'probas', label: '🎲 Probabilités' },
+  { id: 'volumes', label: '🧊 Espace & Volumes' },
+  { id: 'arithmetique', label: '🔢 Arithmétique (Diviseurs / Premiers)' }
+];
+
+let duelState = {
+  phase: 'setup', // 'setup' | 'playing' | 'finished'
+  theme: 'mix',
+  totalQ: 7,
+  p1Name: 'Joueur 1',
+  p2Name: 'Joueur 2',
+  p1Ilot: 0, // index 0 -> Îlot 1
+  p2Ilot: 1, // index 1 -> Îlot 2
+  p1Score: 0,
+  p2Score: 0,
+  p1Correct: 0,
+  p2Correct: 0,
+  p1TotalTimeMs: 0,
+  p2TotalTimeMs: 0,
+  qStartTime: 0,
+  liveClockInterval: null,
+  questions: [],
+  qIdx: 0,
+  p1Locked: false,
+  p2Locked: false,
+  p1Choice: null,
+  p2Choice: null,
+  roundResolved: false,
+  roundMsg: '',
+  awardedToScoreboard: false,
+  nextTimer: null
+};
+
+function computeDuelSpeedPoints(elapsedMs) {
+  const sec = Math.max(0.1, elapsedMs / 1000);
+  const bonus = Math.max(0, Math.round((10 - sec) * 10));
+  return { pts: 100 + bonus, bonus, sec: sec.toFixed(1).replace('.', ',') };
+}
+
+function startDuelLiveClock() {
+  if (duelState.liveClockInterval) clearInterval(duelState.liveClockInterval);
+  duelState.qStartTime = performance.now();
+  duelState.liveClockInterval = setInterval(() => {
+    const el = document.getElementById('duelLiveChrono');
+    if (!el || duelState.phase !== 'playing' || duelState.roundResolved) {
+      clearInterval(duelState.liveClockInterval);
+      duelState.liveClockInterval = null;
+      return;
+    }
+    const s = ((performance.now() - duelState.qStartTime) / 1000).toFixed(1).replace('.', ',');
+    el.textContent = `⏱️ ${s} s`;
+  }, 100);
+}
+
+function stopDuelLiveClock() {
+  if (duelState.liveClockInterval) {
+    clearInterval(duelState.liveClockInterval);
+    duelState.liveClockInterval = null;
+  }
+}
+
+function makeUniqueChoices(correctStr, distractors) {
+  const pool = [String(correctStr)];
+  for (const d of distractors) {
+    const s = String(d);
+    if (s && !pool.includes(s)) pool.push(s);
+    if (pool.length === 4) break;
+  }
+  // Fallback if fewer than 4 unique distractors
+  let fallbackN = 1;
+  while (pool.length < 4) {
+    const cand = String(fallbackN++);
+    if (!pool.includes(cand)) pool.push(cand);
+  }
+  const shuffled = shuffle(pool);
+  return { options: shuffled, correctIdx: shuffled.indexOf(String(correctStr)) };
+}
+
+function genDuelQuestion(theme) {
+  const realTheme = theme === 'mix'
+    ? pick(['tables', 'relatifs', 'carres', 'pythagore', 'thales', 'cosinus', 'puissances', 'equations', 'prop', 'litteral', 'fractions', 'stats', 'probas', 'volumes', 'arithmetique'])
+    : theme;
+
+  if (realTheme === 'tables') {
+    const a = pick([4, 6, 7, 8, 9, 12]);
+    const b = pick([3, 4, 5, 6, 7, 8, 9]);
+    const ans = a * b;
+    const { options, correctIdx } = makeUniqueChoices(ans, [ans + a, ans - b, ans + 2, (a + 1) * b, Math.max(2, ans - a)]);
+    return { cat: 'Calcul mental', q: `<strong>${a} × ${b}</strong> = ?`, options, correctIdx };
+  }
+
+  if (realTheme === 'relatifs') {
+    const type = pick(['add', 'sub', 'mul']);
+    if (type === 'mul') {
+      const a = pick([-9, -8, -7, -6, -5, -4, -3, 3, 4, 5, 6, 7]);
+      const b = pick([-7, -6, -5, -4, -3, -2, 2, 3, 4, 5]);
+      const ans = a * b;
+      const { options, correctIdx } = makeUniqueChoices(ans, [-ans, ans + b, ans - a, a + b]);
+      return { cat: 'Relatifs', q: `<strong>(${a}) × (${b})</strong> = ?`, options, correctIdx };
+    }
+    if (type === 'sub') {
+      const a = randInt(-9, 8);
+      let b = randInt(-8, 8);
+      if (b === 0) b = -4;
+      const ans = a - b;
+      const { options, correctIdx } = makeUniqueChoices(ans, [a + b, -ans, ans + 2, ans - 2]);
+      return { cat: 'Relatifs', q: `<strong>(${a}) − (${b})</strong> = ?`, options, correctIdx };
+    }
+    const a = randInt(-12, 9);
+    const b = randInt(-12, 9);
+    const ans = a + b;
+    const { options, correctIdx } = makeUniqueChoices(ans, [a - b, -ans, ans + 2, ans - 2]);
+    return { cat: 'Relatifs', q: `<strong>(${a}) + (${b})</strong> = ?`, options, correctIdx };
+  }
+
+  if (realTheme === 'carres') {
+    const type = pick(['sq', 'sqrt', 'enc']);
+    if (type === 'sq') {
+      const n = pick([3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 15]);
+      const ans = n * n;
+      const { options, correctIdx } = makeUniqueChoices(ans, [n * 2, ans + n, ans - 1, (n + 1) * (n + 1)]);
+      return { cat: 'Carrés parfaits', q: `Calcule <strong>${n}²</strong>`, options, correctIdx };
+    }
+    if (type === 'sqrt') {
+      const n = pick([3, 4, 5, 6, 7, 8, 9, 10, 11, 12]);
+      const sq = n * n;
+      const { options, correctIdx } = makeUniqueChoices(n, [sq / 2, n + 1, Math.max(1, n - 1), n + 2]);
+      return { cat: 'Racines carrées', q: `Calcule <strong>${sqrt(String(sq))}</strong>`, options, correctIdx };
+    }
+    const low = pick([3, 4, 5, 6, 7, 8, 9]);
+    const val = randInt(low * low + 1, (low + 1) * (low + 1) - 1);
+    const ans = `${low} et ${low + 1}`;
+    const { options, correctIdx } = makeUniqueChoices(ans, [
+      `${low - 1} et ${low}`,
+      `${low + 1} et ${low + 2}`,
+      `${Math.floor(val / 2)} et ${Math.floor(val / 2) + 1}`
+    ]);
+    return { cat: 'Encadrement', q: `Entre quels entiers est <strong>${sqrt(String(val))}</strong> ?`, options, correctIdx };
+  }
+
+  if (realTheme === 'pythagore') {
+    const type = pick(['hyp', 'op', 'triple']);
+    if (type === 'hyp') {
+      const sets = [['A', 'B', 'C'], ['D', 'E', 'F'], ['I', 'J', 'K'], ['M', 'N', 'P'], ['R', 'S', 'T']];
+      const [x, y, z] = pick(sets);
+      const ra = pick([x, y, z]);
+      const others = [x, y, z].filter(l => l !== ra);
+      const ans = `[${others[0]}${others[1]}]`;
+      const { options, correctIdx } = makeUniqueChoices(ans, [
+        `[${ra}${others[0]}]`, `[${ra}${others[1]}]`, `Le point ${ra}`
+      ]);
+      return { cat: 'Pythagore', q: `Triangle <strong>${x}${y}${z}</strong> rectangle en <strong>${ra}</strong>.<br>Quelle est l'hypoténuse ?`, options, correctIdx };
+    }
+    if (type === 'op') {
+      const findHyp = Math.random() < 0.5;
+      const q = findHyp
+        ? `Dans un triangle rectangle, on cherche l'<strong>hypoténuse</strong>.<br>Quelle opération fait-on avec les carrés ?`
+        : `Dans un triangle rectangle, on cherche un <strong>côté de l'angle droit</strong>.<br>Quelle opération fait-on avec les carrés ?`;
+      const ans = findHyp ? 'Addition (+)' : 'Soustraction (−)';
+      const { options, correctIdx } = makeUniqueChoices(ans, [
+        findHyp ? 'Soustraction (−)' : 'Addition (+)', 'Multiplication (×)', 'Division (÷)'
+      ]);
+      return { cat: 'Pythagore', q, options, correctIdx };
+    }
+    const [a, b, c] = pick([[3, 4, 5], [6, 8, 10], [5, 12, 13], [8, 15, 17], [9, 12, 15]]);
+    const { options, correctIdx } = makeUniqueChoices(`${c} cm`, [`${a + b} cm`, `${c + 2} cm`, `${c - 1} cm`]);
+    return { cat: 'Pythagore', q: `Côtés de l'angle droit : <strong>${a} cm</strong> et <strong>${b} cm</strong>.<br>Hypoténuse = ?`, options, correctIdx };
+  }
+
+  if (realTheme === 'puissances') {
+    const type = pick(['mul', 'dec', 'neg']);
+    if (type === 'mul') {
+      const a = randInt(2, 6), b = randInt(2, 5);
+      const ans = `10<sup>${a + b}</sup>`;
+      const { options, correctIdx } = makeUniqueChoices(ans, [`10<sup>${a * b}</sup>`, `10<sup>${Math.abs(a - b) + 1}</sup>`, `100<sup>${a + b}</sup>`]);
+      return { cat: 'Puissances de 10', q: `<strong>10<sup>${a}</sup> × 10<sup>${b}</sup></strong> = ?`, options, correctIdx };
+    }
+    if (type === 'dec') {
+      const base = pick([2.4, 3.5, 4.2, 6.8, 1.25]);
+      const p = pick([1, 2, 3]);
+      const ans = fmtSp(base * Math.pow(10, p));
+      const { options, correctIdx } = makeUniqueChoices(ans, [
+        fmtSp(base * Math.pow(10, p + 1)),
+        fmtSp(base * Math.pow(10, Math.max(0, p - 1))),
+        fmtFr(base / Math.pow(10, p))
+      ]);
+      return { cat: 'Puissances de 10', q: `<strong>${fmtFr(base)} × 10<sup>${p}</sup></strong> = ?`, options, correctIdx };
+    }
+    const base = pick([45, 32, 7, 18, 6]);
+    const p = pick([1, 2]);
+    const ans = fmtFr(base / Math.pow(10, p));
+    const { options, correctIdx } = makeUniqueChoices(ans, [
+      fmtSp(base * Math.pow(10, p)),
+      fmtFr(base / Math.pow(10, p + 1)),
+      fmtFr(base / Math.pow(10, Math.max(0, p - 1)))
+    ]);
+    return { cat: 'Puissances de 10', q: `<strong>${base} × 10<sup>−${p}</sup></strong> = ?`, options, correctIdx };
+  }
+
+  if (realTheme === 'equations') {
+    const type = pick(['mul', 'add', 'two']);
+    if (type === 'mul') {
+      const a = pick([2, 3, 4, 5, 6, 7]);
+      const x = randInt(2, 9);
+      const ans = `${xVar()} = ${x}`;
+      const { options, correctIdx } = makeUniqueChoices(ans, [
+        `${xVar()} = ${a * x - a}`, `${xVar()} = ${x + 1}`, `${xVar()} = ${a * x + a}`
+      ]);
+      return { cat: 'Équations', q: `Résous : <strong>${a}${xVar()} = ${a * x}</strong>`, options, correctIdx };
+    }
+    if (type === 'add') {
+      const b = randInt(3, 12);
+      const x = randInt(2, 12);
+      const ans = `${xVar()} = ${x}`;
+      const { options, correctIdx } = makeUniqueChoices(ans, [
+        `${xVar()} = ${x + 2 * b}`, `${xVar()} = ${x + 2}`, `${xVar()} = ${Math.max(1, x - 1)}`
+      ]);
+      return { cat: 'Équations', q: `Résous : <strong>${xVar()} + ${b} = ${x + b}</strong>`, options, correctIdx };
+    }
+    const a = pick([2, 3, 4]);
+    const x = randInt(2, 8);
+    const b = randInt(1, 7);
+    const c = a * x + b;
+    const ans = `${xVar()} = ${x}`;
+    const { options, correctIdx } = makeUniqueChoices(ans, [
+      `${xVar()} = ${x + 1}`, `${xVar()} = ${Math.max(1, x - 1)}`, `${xVar()} = ${c - b}`
+    ]);
+    return { cat: 'Équations', q: `Résous : <strong>${a}${xVar()} + ${b} = ${c}</strong>`, options, correctIdx };
+  }
+
+  if (realTheme === 'prop') {
+    const p = pick([10, 20, 25, 50]);
+    const base = p === 25 ? pick([20, 40, 60, 80, 120, 200]) : pick([30, 40, 50, 60, 80, 90, 120, 150, 200]);
+    const res = (base * p) / 100;
+    const ans = `${fmtFr(res)} €`;
+    const { options, correctIdx } = makeUniqueChoices(ans, [
+      `${fmtFr(res * 2)} €`, `${fmtFr(base - res)} €`, `${fmtFr(res / 2)} €`
+    ]);
+    return { cat: 'Pourcentages', q: `<strong>${p} %</strong> de <strong>${base} €</strong> = ?`, options, correctIdx };
+  }
+
+  if (realTheme === 'litteral') {
+    const type = pick(['add', 'mul', 'dist']);
+    if (type === 'add') {
+      const a = randInt(2, 9), b = randInt(2, 8);
+      const ans = `${a + b}${xVar()}`;
+      const { options, correctIdx } = makeUniqueChoices(ans, [`${a + b}${xVar()}²`, `${a * b}${xVar()}`, `${a + b}`]);
+      return { cat: 'Calcul littéral', q: `Réduis : <strong>${a}${xVar()} + ${b}${xVar()}</strong>`, options, correctIdx };
+    }
+    if (type === 'mul') {
+      const a = randInt(2, 7), b = randInt(2, 6);
+      const ans = `${a * b}${xVar()}²`;
+      const { options, correctIdx } = makeUniqueChoices(ans, [`${a * b}${xVar()}`, `${a + b}${xVar()}²`, `${a + b}${xVar()}`]);
+      return { cat: 'Calcul littéral', q: `Réduis : <strong>${a}${xVar()} × ${b}${xVar()}</strong>`, options, correctIdx };
+    }
+    const k = pick([2, 3, 4, 5]), b = randInt(2, 7);
+    const ans = `${k}${xVar()} + ${k * b}`;
+    const { options, correctIdx } = makeUniqueChoices(ans, [
+      `${k}${xVar()} + ${b}`, `${k + b}${xVar()}`, `${k}${xVar()} + ${k + b}`
+    ]);
+    return { cat: 'Développer', q: `Développe : <strong>${k}(${xVar()} + ${b})</strong>`, options, correctIdx };
+  }
+
+  if (realTheme === 'thales') {
+    if (Math.random() < 0.65) {
+      const k = pick([2, 3, 4]);
+      const am = pick([2, 3, 4, 5]);
+      const ab = am * k;
+      const mn = pick([3, 4, 5, 6]);
+      const bc = mn * k;
+      const askMN = Math.random() < 0.5;
+      if (askMN) {
+        const { options, correctIdx } = makeUniqueChoices(`${mn} cm`, [`${mn + 2} cm`, `${Math.round(bc / 2)} cm`, `${mn * 2} cm`, `${ab} cm`]);
+        return { cat: 'Thalès', q: `(MN) // (BC) : AM = ${am}, AB = ${ab}, BC = ${bc} → <strong>MN = ?</strong>`, options, correctIdx };
+      }
+      const { options, correctIdx } = makeUniqueChoices(`${bc} cm`, [`${bc + k} cm`, `${mn + ab} cm`, `${bc - mn} cm`, `${am * mn} cm`]);
+      return { cat: 'Thalès', q: `(MN) // (BC) : AM = ${am}, AB = ${ab}, MN = ${mn} → <strong>BC = ?</strong>`, options, correctIdx };
+    }
+    const { options, correctIdx } = makeUniqueChoices('AM / AB = AN / AC = MN / BC', [
+      'AM / MB = AN / NC = MN / BC',
+      'AM / AB = AC / AN = MN / BC',
+      'AB / AM = AN / AC = MN / BC'
+    ]);
+    return { cat: 'Thalès', q: `Dans ABC avec (MN) // (BC), quelle égalité de Thalès est <strong>juste</strong> ?`, options, correctIdx };
+  }
+
+  if (realTheme === 'cosinus') {
+    const mode = pick(['def', 'cos60', 'comp', 'range']);
+    if (mode === 'def') {
+      const { options, correctIdx } = makeUniqueChoices(frac('Adjacent', 'Hypoténuse'), [
+        frac('Hypoténuse', 'Adjacent'),
+        frac('Opposé', 'Hypoténuse'),
+        frac('Opposé', 'Adjacent')
+      ]);
+      return { cat: 'Cosinus', q: `Dans un triangle rectangle, <strong>cos(angle) = ?</strong>`, options, correctIdx };
+    }
+    if (mode === 'cos60') {
+      const hyp = pick([6, 8, 10, 12, 16, 20]);
+      const adj = hyp / 2;
+      const { options, correctIdx } = makeUniqueChoices(`${adj} cm`, [`${hyp} cm`, `${hyp * 2} cm`, `${adj + 2} cm`]);
+      return { cat: 'Cosinus', q: `Hypoténuse = ${hyp} cm et cos(60°) = 0,5 → <strong>Côté adjacent = ?</strong>`, options, correctIdx };
+    }
+    if (mode === 'comp') {
+      const a = pick([20, 25, 35, 40, 55, 65, 70]);
+      const ans = 90 - a;
+      const { options, correctIdx } = makeUniqueChoices(`${ans}°`, [`${180 - a}°`, `${ans + 10}°`, `${Math.abs(ans - 10)}°`]);
+      return { cat: 'Cosinus', q: `ABC est rectangle en A avec B̂ = ${a}° → <strong>Ĉ = ?</strong>`, options, correctIdx };
+    }
+    const { options, correctIdx } = makeUniqueChoices('Jamais (0 < cos < 1)', ['Oui, si angle > 60°', 'Oui, toujours', 'Oui, si isocèle']);
+    return { cat: 'Cosinus', q: `Le cosinus d'un angle aigu peut-il valoir <strong>1,25</strong> ?`, options, correctIdx };
+  }
+
+  if (realTheme === 'stats') {
+    const mode = pick(['moy', 'med', 'etendue']);
+    if (mode === 'moy') {
+      const m = randInt(8, 15);
+      const d1 = pick([1, 2, 3]), d2 = pick([2, 4]);
+      const vals = [m - d1, m + d1, m - d2, m + d2];
+      const { options, correctIdx } = makeUniqueChoices(`${m}`, [`${m + 1}`, `${m - 1}`, `${m + 2}`]);
+      return { cat: 'Statistiques', q: `Moyenne de la série : <strong>${vals.join(' ; ')}</strong> ?`, options, correctIdx };
+    }
+    if (mode === 'med') {
+      const v = [randInt(4, 7), randInt(8, 10), randInt(11, 13), randInt(14, 16), randInt(17, 20)];
+      const med = v[2];
+      const disp = shuffle(v);
+      const { options, correctIdx } = makeUniqueChoices(`${med}`, [`${v[1]}`, `${v[3]}`, `${disp[2] === med ? v[0] : disp[2]}`]);
+      return { cat: 'Statistiques', q: `Médiane de la série : <strong>${disp.join(' ; ')}</strong> ?`, options, correctIdx };
+    }
+    const minV = randInt(3, 9), maxV = randInt(14, 22);
+    const vals = shuffle([minV, minV + 2, minV + 5, maxV - 2, maxV]);
+    const et = maxV - minV;
+    const { options, correctIdx } = makeUniqueChoices(`${et}`, [`${maxV + minV}`, `${et + 2}`, `${Math.max(1, et - 2)}`]);
+    return { cat: 'Statistiques', q: `Étendue de la série : <strong>${vals.join(' ; ')}</strong> ?`, options, correctIdx };
+  }
+
+  if (realTheme === 'probas') {
+    if (Math.random() < 0.6) {
+      const r = randInt(2, 5), b = randInt(2, 5);
+      const tot = r + b;
+      const ans = frac(String(r), String(tot));
+      const { options, correctIdx } = makeUniqueChoices(ans, [
+        frac(String(r), String(b)),
+        frac(String(b), String(tot)),
+        frac('1', String(r))
+      ]);
+      return { cat: 'Probabilités', q: `Sac avec <strong>${r} billes rouges</strong> et <strong>${b} bleues</strong> → P(Rouge) = ?`, options, correctIdx };
+    }
+    const p = pick([0.2, 0.25, 0.3, 0.35, 0.4, 0.7, 0.8]);
+    const comp = Math.round((1 - p) * 100) / 100;
+    const { options, correctIdx } = makeUniqueChoices(fmtFr(comp), [fmtFr(p), fmtFr(Math.round((1 + p) * 10) / 10), fmtFr(Math.round((comp / 2) * 100) / 100)]);
+    return { cat: 'Probabilités', q: `Si P(A) = <strong>${fmtFr(p)}</strong>, alors P(contraire de A) = ?`, options, correctIdx };
+  }
+
+  if (realTheme === 'volumes') {
+    const mode = pick(['pave', 'pyr', 'conv']);
+    if (mode === 'pave') {
+      const L = pick([3, 4, 5, 6]), l = pick([2, 3, 4]), h = pick([2, 3, 5]);
+      const v = L * l * h;
+      const { options, correctIdx } = makeUniqueChoices(`${v} cm³`, [`${L + l + h} cm³`, `${L * l} cm³`, `${v * 2} cm³`]);
+      return { cat: 'Volumes', q: `Volume d'un pavé droit <strong>${L} cm × ${l} cm × ${h} cm</strong> ?`, options, correctIdx };
+    }
+    if (mode === 'pyr') {
+      const b = pick([6, 9, 12, 15, 18]), h = pick([4, 5, 6, 8]);
+      const v = (b * h) / 3;
+      const { options, correctIdx } = makeUniqueChoices(`${v} cm³`, [`${b * h} cm³`, `${(b * h) / 2} cm³`, `${v + 3} cm³`]);
+      return { cat: 'Volumes', q: `Pyramide : aire de base = <strong>${b} cm²</strong>, hauteur = <strong>${h} cm</strong> → Volume ?`, options, correctIdx };
+    }
+    const l = pick([2, 3, 5, 1.5, 2.5]);
+    const dm3 = l;
+    const { options, correctIdx } = makeUniqueChoices(`${fmtFr(dm3)} dm³`, [`${fmtFr(dm3 * 10)} dm³`, `${fmtFr(dm3 * 1000)} dm³`, `${fmtFr(dm3 / 10)} dm³`]);
+    return { cat: 'Volumes', q: `Conversion : <strong>${fmtFr(l)} L</strong> = ? (rappel : 1 L = 1 dm³)`, options, correctIdx };
+  }
+
+  if (realTheme === 'arithmetique') {
+    const mode = pick(['prime', 'div', 'decomp']);
+    if (mode === 'prime') {
+      const p = pick([13, 17, 19, 23, 29, 31]);
+      const comps = shuffle([15, 21, 27, 33, 39, 49, 51]).slice(0, 3);
+      const { options, correctIdx } = makeUniqueChoices(String(p), comps.map(String));
+      return { cat: 'Arithmétique', q: `Lequel de ces nombres est un <strong>nombre premier</strong> ?`, options, correctIdx };
+    }
+    if (mode === 'div') {
+      const d = pick([3, 4, 5, 9]);
+      const ok = d * randInt(4, 9);
+      const bads = [ok + 1, ok + 2, ok - 1].filter(x => x % d !== 0);
+      const { options, correctIdx } = makeUniqueChoices(String(ok), bads.map(String));
+      return { cat: 'Arithmétique', q: `Lequel de ces nombres est <strong>divisible par ${d}</strong> ?`, options, correctIdx };
+    }
+    const bank = [
+      { n: 12, a: '2² × 3', t: ['2 × 6', '3 × 4', '2 × 3²'] },
+      { n: 18, a: '2 × 3²', t: ['2 × 9', '2² × 3', '3 × 6'] },
+      { n: 20, a: '2² × 5', t: ['4 × 5', '2 × 10', '2 × 5²'] },
+      { n: 30, a: '2 × 3 × 5', t: ['3 × 10', '5 × 6', '2² × 5'] }
+    ];
+    const it = pick(bank);
+    const { options, correctIdx } = makeUniqueChoices(it.a, it.t);
+    return { cat: 'Arithmétique', q: `Décomposition en <strong>facteurs premiers</strong> de <strong>${it.n}</strong> ?`, options, correctIdx };
+  }
+
+  // fractions
+  const d = pick([3, 4, 5, 7, 8, 9]);
+  const n1 = randInt(1, d - 1), n2 = randInt(1, d - 1);
+  const ans = frac(String(n1 + n2), String(d));
+  const { options, correctIdx } = makeUniqueChoices(ans, [
+    frac(String(n1 + n2), String(d * 2)),
+    frac(String(n1 * n2), String(d)),
+    frac(String(n1 + n2 + 1), String(d))
+  ]);
+  return { cat: 'Fractions', q: `${frac(String(n1), String(d))} + ${frac(String(n2), String(d))} = ?`, options, correctIdx };
+}
+
+function guessDuelThemeFromChapter() {
+  const map = {
+    'produit-en-croix': 'prop',
+    'grandeurs-composees': 'prop',
+    'pythagore': 'pythagore',
+    'nombres-relatifs': 'relatifs',
+    'fractions': 'fractions',
+    'calcul-litteral-equations': 'equations',
+    'modeles-en-barres': 'equations',
+    'notion-fonction': 'litteral',
+    'puissances': 'puissances',
+    'thales': 'thales',
+    'cosinus': 'cosinus',
+    'statistiques': 'stats',
+    'probabilites': 'probas',
+    'espace-volumes': 'volumes',
+    'arithmetique': 'arithmetique'
+  };
+  return map[activeChapterId] || 'mix';
+}
+
+function openDuelModal(origin = 'session') {
+  if (duelState.nextTimer) { clearTimeout(duelState.nextTimer); duelState.nextTimer = null; }
+  stopTimer();
+  const cls = getActiveClass();
+  document.getElementById('duelClassPill').textContent = cls.name;
+  duelState.theme = origin === 'session' ? guessDuelThemeFromChapter() : 'mix';
+  if (typeof p2pDuel !== 'undefined') p2pDuel.theme = duelState.theme;
+  duelState.phase = 'setup';
+  duelState.awardedToScoreboard = false;
+  document.getElementById('duelOverlay').classList.add('open');
+  renderDuelUI();
+}
+
+function closeDuelModal() {
+  if (duelState.nextTimer) { clearTimeout(duelState.nextTimer); duelState.nextTimer = null; }
+  if (typeof cleanupRemoteDuel === 'function') cleanupRemoteDuel();
+  document.getElementById('duelOverlay').classList.remove('open');
+}
+
+function pickRandomDuelStudent(playerNum) {
+  const cls = getActiveClass();
+  const present = cls.students.filter(s => !cls.absent.includes(s));
+  if (present.length === 0) return;
+  const otherName = playerNum === 1 ? duelState.p2Name : duelState.p1Name;
+  const pool = present.length > 1 ? present.filter(n => n !== otherName) : present;
+  const chosen = pick(pool);
+  if (playerNum === 1) duelState.p1Name = chosen;
+  else duelState.p2Name = chosen;
+  playPickerTone(playerNum === 1 ? 520 : 640, 0.08, 0.45);
+  renderDuelUI();
+}
+
+function pickTwoRandomDuelStudents() {
+  const cls = getActiveClass();
+  const present = shuffle(cls.students.filter(s => !cls.absent.includes(s)));
+  if (present.length >= 2) {
+    duelState.p1Name = present[0];
+    duelState.p2Name = present[1];
+  } else if (present.length === 1) {
+    duelState.p1Name = present[0];
+  }
+  playPickerTone(580, 0.09, 0.45);
+  renderDuelUI();
+}
+
+function startDuelGame() {
+  if (duelState.nextTimer) { clearTimeout(duelState.nextTimer); duelState.nextTimer = null; }
+  stopDuelLiveClock();
+  const n1El = document.getElementById('duelP1Input');
+  const n2El = document.getElementById('duelP2Input');
+  if (n1El && n1El.value.trim()) duelState.p1Name = n1El.value.trim();
+  if (n2El && n2El.value.trim()) duelState.p2Name = n2El.value.trim();
+
+  duelState.p1Score = 0;
+  duelState.p2Score = 0;
+  duelState.p1Correct = 0;
+  duelState.p2Correct = 0;
+  duelState.p1TotalTimeMs = 0;
+  duelState.p2TotalTimeMs = 0;
+  duelState.questions = Array.from({ length: duelState.totalQ }, () => genDuelQuestion(duelState.theme));
+  duelState.qIdx = 0;
+  duelState.p1Locked = false;
+  duelState.p2Locked = false;
+  duelState.p1Choice = null;
+  duelState.p2Choice = null;
+  duelState.roundResolved = false;
+  duelState.roundMsg = '⚡ 100 pts + jusqu’à +100 pts de bonus rapidité !';
+  duelState.awardedToScoreboard = false;
+  duelState.phase = 'playing';
+  playPickerTone(660, 0.1, 0.5);
+  renderDuelUI();
+  startDuelLiveClock();
+}
+
+function answerDuel(playerNum, optIdx) {
+  if (duelState.phase !== 'playing' || duelState.roundResolved) return;
+  if (playerNum === 1 && duelState.p1Locked) return;
+  if (playerNum === 2 && duelState.p2Locked) return;
+
+  const elapsedMs = Math.max(100, performance.now() - (duelState.qStartTime || performance.now()));
+  const q = duelState.questions[duelState.qIdx];
+  const isRight = optIdx === q.correctIdx;
+
+  if (playerNum === 1) { duelState.p1Choice = optIdx; duelState.p1Locked = true; }
+  else { duelState.p2Choice = optIdx; duelState.p2Locked = true; }
+
+  if (isRight) {
+    stopDuelLiveClock();
+    const { pts, bonus, sec } = computeDuelSpeedPoints(elapsedMs);
+    if (playerNum === 1) {
+      duelState.p1Score += pts;
+      duelState.p1Correct++;
+      duelState.p1TotalTimeMs += elapsedMs;
+    } else {
+      duelState.p2Score += pts;
+      duelState.p2Correct++;
+      duelState.p2TotalTimeMs += elapsedMs;
+    }
+    duelState.roundResolved = true;
+    duelState.roundMsg = `✅ +${pts} pts pour ${playerNum === 1 ? duelState.p1Name : duelState.p2Name} (${sec} s${bonus > 0 ? ` • +${bonus} ⚡` : ''}) !`;
+    playPickerTone(playerNum === 1 ? 740 : 880, 0.14, 0.55);
+    renderDuelUI();
+    duelState.nextTimer = setTimeout(advanceDuelQuestion, 1300);
+  } else {
+    playPickerTone(220, 0.12, 0.45);
+    if (duelState.p1Locked && duelState.p2Locked) {
+      stopDuelLiveClock();
+      duelState.roundResolved = true;
+      duelState.roundMsg = `❌ Personne ne marque sur cette question !`;
+      renderDuelUI();
+      duelState.nextTimer = setTimeout(advanceDuelQuestion, 1450);
+    } else {
+      duelState.roundMsg = `❌ Raté pour ${playerNum === 1 ? duelState.p1Name : duelState.p2Name} — ${playerNum === 1 ? duelState.p2Name : duelState.p1Name} peut prendre les points !`;
+      renderDuelUI();
+    }
+  }
+}
+
+function advanceDuelQuestion() {
+  duelState.nextTimer = null;
+  if (duelState.qIdx < duelState.questions.length - 1) {
+    duelState.qIdx++;
+    duelState.p1Locked = false;
+    duelState.p2Locked = false;
+    duelState.p1Choice = null;
+    duelState.p2Choice = null;
+    duelState.roundResolved = false;
+    duelState.roundMsg = '⚡ 100 pts + jusqu’à +100 pts de bonus rapidité !';
+    renderDuelUI();
+    startDuelLiveClock();
+  } else {
+    stopDuelLiveClock();
+    duelState.phase = 'finished';
+    playPickerWinner();
+    renderDuelUI();
+  }
+}
+
+function awardDuelWinnerToScoreboard() {
+  if (duelState.awardedToScoreboard) return;
+  const scores = ensureClassScores();
+  const maxIlot = Math.max(duelState.p1Ilot, duelState.p2Ilot);
+  while (scores.length <= maxIlot) scores.push(0);
+  if (duelState.p1Score > duelState.p2Score) {
+    addScoreToTeam(duelState.p1Ilot, 2);
+  } else if (duelState.p2Score > duelState.p1Score) {
+    addScoreToTeam(duelState.p2Ilot, 2);
+  } else {
+    addScoreToTeam(duelState.p1Ilot, 1);
+    addScoreToTeam(duelState.p2Ilot, 1);
+  }
+  duelState.awardedToScoreboard = true;
+  toggleScoreboard(true);
+  renderDuelUI();
+}
+
+function renderDuelUI() {
+  const container = document.getElementById('duelContainer');
+  if (!container) return;
+
+  const ilotOptions = (selectedIdx) => Array.from({ length: 8 }, (_, i) =>
+    `<option value="${i}" ${selectedIdx === i ? 'selected' : ''}>Îlot ${i + 1}</option>`
+  ).join('');
+
+  if (duelState.phase === 'setup') {
+    container.innerHTML = `
+      <div class="duel-setup-wrap">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+          <div>
+            <h2 style="margin:0 0 4px 0; font-size:1.38rem; color:var(--text-main);">⚔️ Configurer le Duel TBI (Split-Screen)</h2>
+            <div style="font-size:0.9rem; color:var(--text-secondary);">2 élèves au tableau face à la même question : le plus rapide qui tape juste marque le point !</div>
+          </div>
+          <button type="button" class="btn btn-primary" onclick="pickTwoRandomDuelStudents()">🎲 Tirer 2 élèves au hasard</button>
+        </div>
+
+        <div class="duel-players-setup">
+          <div class="duel-player-card duel-p1-card">
+            <div style="font-size:0.8rem; font-weight:900; text-transform:uppercase; color:#1d4ed8;">🔵 Joueur Gauche (Touches A-Z-E-R)</div>
+            <div style="display:flex; gap:6px;">
+              <input type="text" id="duelP1Input" class="hub-input" style="flex:1; background:#fff; font-weight:800;" value="${duelState.p1Name.replace(/"/g, '&quot;')}" oninput="duelState.p1Name=this.value">
+              <button type="button" class="btn btn-primary" onclick="pickRandomDuelStudent(1)" title="Tirer un élève présent">🎲</button>
+            </div>
+            <div style="display:flex; align-items:center; gap:8px; font-size:0.84rem; font-weight:700; color:#1e3a8a;">
+              <span>Représente :</span>
+              <select class="hub-select" style="flex:1; background:#fff;" onchange="duelState.p1Ilot=Number(this.value)">${ilotOptions(duelState.p1Ilot)}</select>
+            </div>
+          </div>
+
+          <div class="duel-vs-badge">VS</div>
+
+          <div class="duel-player-card duel-p2-card">
+            <div style="font-size:0.8rem; font-weight:900; text-transform:uppercase; color:#be185d;">🟣 Joueur Droite (Touches U-I-O-P)</div>
+            <div style="display:flex; gap:6px;">
+              <input type="text" id="duelP2Input" class="hub-input" style="flex:1; background:#fff; font-weight:800;" value="${duelState.p2Name.replace(/"/g, '&quot;')}" oninput="duelState.p2Name=this.value">
+              <button type="button" class="btn btn-duel" onclick="pickRandomDuelStudent(2)" title="Tirer un élève présent">🎲</button>
+            </div>
+            <div style="display:flex; align-items:center; gap:8px; font-size:0.84rem; font-weight:700; color:#831843;">
+              <span>Représente :</span>
+              <select class="hub-select" style="flex:1; background:#fff;" onchange="duelState.p2Ilot=Number(this.value)">${ilotOptions(duelState.p2Ilot)}</select>
+            </div>
+          </div>
+        </div>
+
+        <div class="flash-setup-grid">
+          <div class="flash-option-group">
+            <span class="flash-option-label">1. Thème du duel</span>
+            <select class="hub-select" style="font-weight:800; background:#fff;" onchange="duelState.theme=this.value">
+              ${DUEL_THEMES.map(t => `<option value="${t.id}" ${duelState.theme === t.id ? 'selected' : ''}>${t.label}</option>`).join('')}
+            </select>
+          </div>
+          <div class="flash-option-group">
+            <span class="flash-option-label">2. Nombre de questions</span>
+            <div class="flash-pill-row">
+              ${[5, 7, 10, 15].map(n => `<button type="button" class="flash-pill ${duelState.totalQ === n ? 'selected' : ''}" onclick="duelState.totalQ=${n}; renderDuelUI();">${n} Q</button>`).join('')}
+            </div>
+          </div>
+        </div>
+
+        <div style="display:flex; justify-content:flex-end; gap:10px; flex-wrap:wrap;">
+          <button type="button" class="btn btn-duel" style="padding:13px 28px; font-size:1.08rem;" onclick="startDuelGame()">⚔️ Lancer le Duel !</button>
+        </div>
+      </div>`;
+    return;
+  }
+
+  if (duelState.phase === 'playing') {
+    const q = duelState.questions[duelState.qIdx];
+    const renderPane = (pNum) => {
+      const isP1 = pNum === 1;
+      const name = isP1 ? duelState.p1Name : duelState.p2Name;
+      const ilot = (isP1 ? duelState.p1Ilot : duelState.p2Ilot) + 1;
+      const score = isP1 ? duelState.p1Score : duelState.p2Score;
+      const locked = isP1 ? duelState.p1Locked : duelState.p2Locked;
+      const choice = isP1 ? duelState.p1Choice : duelState.p2Choice;
+      const keys = isP1 ? ['A', 'Z', 'Q', 'S'] : ['O', 'P', 'L', 'M'];
+
+      return `
+        <div class="duel-pane ${isP1 ? 'p1' : 'p2'} ${locked && !duelState.roundResolved ? 'locked' : ''}">
+          <div class="duel-pane-head">
+            <div class="duel-pane-name">
+              <span>${isP1 ? '🔵' : '🟣'} ${escapeHtml(name)}</span>
+              <span style="font-size:0.75rem; background:var(--bg-subtle); border:1px solid var(--border-strong); color:var(--text-muted); padding:2px 8px; border-radius:999px;">Îlot ${ilot}</span>
+            </div>
+            <span class="duel-pane-score">${score}</span>
+          </div>
+          <div class="duel-q-box">
+            <div style="font-size:0.72rem; font-weight:800; text-transform:uppercase; color:var(--indigo-700); margin-bottom:6px;">${q.cat}</div>
+            <div>${q.q}</div>
+          </div>
+          <div class="duel-opts-grid">
+            ${q.options.map((opt, idx) => {
+              let cls = 'duel-opt';
+              if (duelState.roundResolved && idx === q.correctIdx) cls += ' is-correct';
+              else if (choice === idx && idx !== q.correctIdx) cls += ' is-wrong';
+              return `
+                <button type="button" class="${cls}" ${(locked || duelState.roundResolved) ? 'disabled' : ''} onpointerdown="event.preventDefault(); answerDuel(${pNum}, ${idx})">
+                  <span class="duel-key-hint">${keys[idx]}</span>
+                  <span>${opt}</span>
+                </button>`;
+            }).join('')}
+          </div>
+        </div>`;
+    };
+
+    container.innerHTML = `
+      <div class="duel-arena">
+        <div class="duel-hud">
+          <div style="display:flex; align-items:center; gap:8px;">
+            <span class="flash-qnum-pill">Question ${duelState.qIdx + 1} / ${duelState.questions.length}</span>
+            <span id="duelLiveChrono" class="flash-cat-pill" style="font-family:monospace; font-weight:900;">⏱️ 0,0 s</span>
+          </div>
+          <div class="duel-status-banner">${duelState.roundMsg}</div>
+          <div style="display:flex; gap:6px;">
+            <button type="button" class="btn btn-secondary" onclick="duelState.phase='setup'; stopDuelLiveClock(); if(duelState.nextTimer) clearTimeout(duelState.nextTimer); renderDuelUI();">⚙️ Quitter le duel</button>
+          </div>
+        </div>
+        <div class="duel-split">
+          ${renderPane(1)}
+          ${renderPane(2)}
+        </div>
+      </div>`;
+    return;
+  }
+
+  // Phase === 'finished'
+  const p1Won = duelState.p1Score > duelState.p2Score;
+  const p2Won = duelState.p2Score > duelState.p1Score;
+  const winnerTxt = p1Won
+    ? `🏆 Victoire de ${duelState.p1Name} (Îlot ${duelState.p1Ilot + 1}) !`
+    : (p2Won ? `🏆 Victoire de ${duelState.p2Name} (Îlot ${duelState.p2Ilot + 1}) !` : `🤝 Égalité parfaite !`);
+  const awardLabel = p1Won
+    ? `🏆 +2 pts à Îlot ${duelState.p1Ilot + 1}`
+    : (p2Won ? `🏆 +2 pts à Îlot ${duelState.p2Ilot + 1}` : `🏆 +1 pt aux 2 îlots`);
+
+  container.innerHTML = `
+    <div class="duel-podium-card">
+      <div style="font-size:3rem;">${p1Won || p2Won ? '🏆' : '🤝'}</div>
+      <h2 style="margin:0; font-size:clamp(1.5rem, 3vw, 2.1rem); color:var(--text-main);">${winnerTxt}</h2>
+      <div class="duel-final-scores">
+        <div class="duel-final-box" style="background:#eff6ff; border-color:${p1Won ? '#16a34a' : '#93c5fd'};">
+          <span style="font-weight:800; color:#1d4ed8;">🔵 ${duelState.p1Name} (Îlot ${duelState.p1Ilot + 1})</span>
+          <span style="font-size:2.4rem; font-weight:900; color:#0f172a;">${duelState.p1Score} pts</span>
+          <span style="font-size:0.84rem; font-weight:700; color:#334155;">✅ ${duelState.p1Correct} / ${duelState.questions.length} bonnes rép.${duelState.p1Correct > 0 ? ` • ⏱️ ${(duelState.p1TotalTimeMs / duelState.p1Correct / 1000).toFixed(1).replace('.', ',')} s moy.` : ''}</span>
+        </div>
+        <div class="duel-final-box" style="background:#fdf2f8; border-color:${p2Won ? '#16a34a' : '#f472b6'};">
+          <span style="font-weight:800; color:#be185d;">🟣 ${duelState.p2Name} (Îlot ${duelState.p2Ilot + 1})</span>
+          <span style="font-size:2.4rem; font-weight:900; color:#0f172a;">${duelState.p2Score} pts</span>
+          <span style="font-size:0.84rem; font-weight:700; color:#334155;">✅ ${duelState.p2Correct} / ${duelState.questions.length} bonnes rép.${duelState.p2Correct > 0 ? ` • ⏱️ ${(duelState.p2TotalTimeMs / duelState.p2Correct / 1000).toFixed(1).replace('.', ',')} s moy.` : ''}</span>
+        </div>
+      </div>
+
+      <div style="display:flex; flex-wrap:wrap; justify-content:center; gap:10px; margin-top:6px;">
+        <button type="button" class="btn ${duelState.awardedToScoreboard ? 'btn-success' : 'btn-flash'}" style="padding:11px 18px; font-size:0.96rem;" ${duelState.awardedToScoreboard ? 'disabled' : ''} onclick="awardDuelWinnerToScoreboard()">
+          ${duelState.awardedToScoreboard ? '✓ Points ajoutés au compteur !' : awardLabel}
+        </button>
+        <button type="button" class="btn btn-duel" style="padding:11px 18px; font-size:0.96rem;" onclick="startDuelGame()">🔄 Revanche</button>
+        <button type="button" class="btn btn-primary" style="padding:11px 16px;" onclick="duelState.phase='setup'; pickTwoRandomDuelStudents();">🎲 2 nouveaux élèves</button>
+        <button type="button" class="btn btn-secondary" style="padding:11px 16px;" onclick="duelState.phase='setup'; renderDuelUI();">⚙️ Réglages</button>
+      </div>
+    </div>`;
+}
+
+
+/* ==================== DUEL À DISTANCE SANS SERVEUR (WebRTC / PeerJS) ==================== */
+let duelNetMode = 'local'; // 'local' | 'remote'
+let p2pDuel = {
+  peer: null,
+  conn: null,
+  role: null, // 'host' | 'guest'
+  roomCode: '',
+  myName: 'Joueur',
+  oppName: 'Adversaire',
+  status: 'lobby', // 'lobby' | 'waiting' | 'connected' | 'playing' | 'finished'
+  statusMsg: '',
+  theme: 'mix',
+  totalQ: 7,
+  questions: [],
+  qIdx: 0,
+  myScore: 0,
+  oppScore: 0,
+  myLocked: false,
+  oppLocked: false,
+  myChoice: null,
+  roundResolved: false,
+  roundMsg: ''
+};
+
+function setDuelNetMode(mode) {
+  duelNetMode = mode;
+  const bL = document.getElementById('btnDuelModeLocal');
+  const bR = document.getElementById('btnDuelModeRemote');
+  if (bL) { bL.style.background = mode === 'local' ? '#ffffff' : 'transparent'; bL.style.color = mode === 'local' ? '#0f172a' : '#e2e8f0'; }
+  if (bR) { bR.style.background = mode === 'remote' ? '#ffffff' : 'transparent'; bR.style.color = mode === 'remote' ? '#0f172a' : '#e2e8f0'; }
+  if (mode === 'local') {
+    cleanupRemoteDuel();
+    renderDuelUI();
+  } else {
+    renderRemoteDuelUI();
+  }
+}
+
+function cleanupRemoteDuel() {
+  try { if (p2pDuel.conn) p2pDuel.conn.close(); } catch (e) {}
+  try { if (p2pDuel.peer) p2pDuel.peer.destroy(); } catch (e) {}
+  p2pDuel.conn = null;
+  p2pDuel.peer = null;
+  p2pDuel.role = null;
+  p2pDuel.status = 'lobby';
+  p2pDuel.statusMsg = '';
+}
+
+function ensurePeerJsLoaded(cb) {
+  if (typeof window.Peer !== 'undefined') { cb(true); return; }
+  const s = document.createElement('script');
+  s.src = 'https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js';
+  s.onload = () => cb(typeof window.Peer !== 'undefined');
+  s.onerror = () => cb(false);
+  document.head.appendChild(s);
+}
+
+function genRoomCode4() {
+  const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  let out = '';
+  for (let i = 0; i < 4; i++) out += chars[Math.floor(Math.random() * chars.length)];
+  return out;
+}
+
+function createRemoteDuelRoom() {
+  const nameIn = document.getElementById('p2pMyName');
+  if (nameIn && nameIn.value.trim()) p2pDuel.myName = nameIn.value.trim();
+  p2pDuel.status = 'waiting';
+  p2pDuel.statusMsg = '⏳ Connexion au relais PeerJS...';
+  renderRemoteDuelUI();
+
+  ensurePeerJsLoaded((ok) => {
+    if (!ok) {
+      p2pDuel.status = 'lobby';
+      p2pDuel.statusMsg = '⚠️ Connexion Internet requise pour le mode à distance (PeerJS hors ligne). Utilise le mode TBI Split-Screen en local !';
+      renderRemoteDuelUI();
+      return;
+    }
+    cleanupRemoteDuel();
+    const code = genRoomCode4();
+    p2pDuel.role = 'host';
+    p2pDuel.roomCode = code;
+    p2pDuel.status = 'waiting';
+    p2pDuel.statusMsg = `En attente d'un adversaire sur le code ${code}...`;
+    const peer = new window.Peer(`ph4e-${code}`);
+    p2pDuel.peer = peer;
+
+    peer.on('open', () => {
+      p2pDuel.statusMsg = `✅ Salon prêt ! Donne le code ${code} à ton adversaire.`;
+      renderRemoteDuelUI();
+    });
+    peer.on('connection', (conn) => {
+      p2pDuel.conn = conn;
+      bindRemoteConn(conn);
+    });
+    peer.on('error', (err) => {
+      p2pDuel.status = 'lobby';
+      p2pDuel.statusMsg = `⚠️ Erreur réseau (${err.type || 'connexion'}). Réessaie dans un instant.`;
+      renderRemoteDuelUI();
+    });
+    renderRemoteDuelUI();
+  });
+}
+
+function joinRemoteDuelRoom() {
+  const nameIn = document.getElementById('p2pMyName');
+  const codeIn = document.getElementById('p2pJoinCode');
+  if (nameIn && nameIn.value.trim()) p2pDuel.myName = nameIn.value.trim();
+  const code = (codeIn ? codeIn.value : '').trim().toUpperCase().replace(/[^A-Z0-9]/g, '');
+  if (code.length !== 4) {
+    p2pDuel.statusMsg = '⚠️ Saisis un code à 4 caractères (ex : A7B2).';
+    renderRemoteDuelUI();
+    return;
+  }
+  p2pDuel.status = 'waiting';
+  p2pDuel.statusMsg = `⏳ Connexion au salon ${code}...`;
+  renderRemoteDuelUI();
+
+  ensurePeerJsLoaded((ok) => {
+    if (!ok) {
+      p2pDuel.status = 'lobby';
+      p2pDuel.statusMsg = '⚠️ Connexion Internet requise pour rejoindre un duel à distance.';
+      renderRemoteDuelUI();
+      return;
+    }
+    cleanupRemoteDuel();
+    p2pDuel.role = 'guest';
+    p2pDuel.roomCode = code;
+    p2pDuel.status = 'waiting';
+    const peer = new window.Peer();
+    p2pDuel.peer = peer;
+    peer.on('open', () => {
+      const conn = peer.connect(`ph4e-${code}`, { reliable: true });
+      p2pDuel.conn = conn;
+      bindRemoteConn(conn);
+    });
+    peer.on('error', () => {
+      p2pDuel.status = 'lobby';
+      p2pDuel.statusMsg = `⚠️ Impossible de trouver le salon ${code}. Vérifie le code !`;
+      renderRemoteDuelUI();
+    });
+  });
+}
+
+function bindRemoteConn(conn) {
+  conn.on('open', () => {
+    p2pDuel.status = 'connected';
+    conn.send({ type: 'hello', name: p2pDuel.myName });
+    renderRemoteDuelUI();
+  });
+  conn.on('data', (msg) => {
+    if (!msg || typeof msg !== 'object') return;
+    if (msg.type === 'hello') {
+      p2pDuel.oppName = msg.name || 'Adversaire';
+      renderRemoteDuelUI();
+    } else if (msg.type === 'start') {
+      p2pDuel.questions = msg.questions || [];
+      p2pDuel.qIdx = 0;
+      p2pDuel.myScore = 0;
+      p2pDuel.oppScore = 0;
+      p2pDuel.myLocked = false;
+      p2pDuel.oppLocked = false;
+      p2pDuel.myChoice = null;
+      p2pDuel.roundResolved = false; p2pDuel.qStartTime = performance.now();
+      p2pDuel.roundMsg = 'Le plus rapide qui répond juste marque +1 pt !';
+      p2pDuel.status = 'playing';
+      renderRemoteDuelUI();
+    } else if (msg.type === 'ans') {
+      handleRemoteOpponentAnswer(msg.correct, msg.pts, msg.sec);
+    } else if (msg.type === 'next') {
+      advanceRemoteQuestionLocal();
+    }
+  });
+  conn.on('close', () => {
+    p2pDuel.status = 'lobby';
+    p2pDuel.statusMsg = 'ℹ️ Ton adversaire a quitté la partie.';
+    renderRemoteDuelUI();
+  });
+}
+
+function startRemoteDuelAsHost() {
+  if (p2pDuel.role !== 'host' || !p2pDuel.conn) return;
+  const qs = Array.from({ length: p2pDuel.totalQ }, () => genDuelQuestion(p2pDuel.theme));
+  p2pDuel.questions = qs;
+  p2pDuel.qIdx = 0;
+  p2pDuel.myScore = 0;
+  p2pDuel.oppScore = 0;
+  p2pDuel.myLocked = false;
+  p2pDuel.oppLocked = false;
+  p2pDuel.myChoice = null;
+  p2pDuel.roundResolved = false; p2pDuel.qStartTime = performance.now();
+  p2pDuel.roundMsg = 'Le plus rapide qui répond juste marque +1 pt !';
+  p2pDuel.status = 'playing';
+  p2pDuel.conn.send({ type: 'start', questions: qs });
+  renderRemoteDuelUI();
+}
+
+function answerRemoteDuel(optIdx) {
+  if (p2pDuel.status !== 'playing' || p2pDuel.myLocked || p2pDuel.roundResolved) return;
+  const elapsedMs = Math.max(100, performance.now() - (p2pDuel.qStartTime || performance.now()));
+  const q = p2pDuel.questions[p2pDuel.qIdx];
+  const isRight = optIdx === q.correctIdx;
+  const { pts, bonus, sec } = computeDuelSpeedPoints(elapsedMs);
+  p2pDuel.myLocked = true;
+  p2pDuel.myChoice = optIdx;
+  if (p2pDuel.conn) p2pDuel.conn.send({ type: 'ans', correct: isRight, pts, sec });
+
+  if (isRight) {
+    p2pDuel.myScore += pts;
+    p2pDuel.roundResolved = true;
+    p2pDuel.roundMsg = `✅ +${pts} pts pour toi (${sec} s${bonus > 0 ? ` • +${bonus} ⚡` : ''}) !`;
+    playPickerTone(820, 0.14, 0.55);
+    renderRemoteDuelUI();
+    if (p2pDuel.role === 'host') setTimeout(hostPushNextRemote, 1300);
+  } else {
+    playPickerTone(220, 0.12, 0.45);
+    if (p2pDuel.oppLocked) {
+      p2pDuel.roundResolved = true;
+      p2pDuel.roundMsg = `❌ Personne ne marque sur cette manche !`;
+      if (p2pDuel.role === 'host') setTimeout(hostPushNextRemote, 1300);
+    } else {
+      p2pDuel.roundMsg = `❌ Raté ! En attente de ${p2pDuel.oppName}...`;
+    }
+    renderRemoteDuelUI();
+  }
+}
+
+function handleRemoteOpponentAnswer(isRight, pts = 100, sec = '') {
+  if (p2pDuel.status !== 'playing' || p2pDuel.roundResolved) return;
+  p2pDuel.oppLocked = true;
+  if (isRight) {
+    p2pDuel.oppScore += (Number(pts) || 100);
+    p2pDuel.roundResolved = true;
+    p2pDuel.roundMsg = `⚡ +${Number(pts) || 100} pts pour ${p2pDuel.oppName}${sec ? ` (${sec} s)` : ''} !`;
+    playPickerTone(520, 0.12, 0.45);
+    renderRemoteDuelUI();
+    if (p2pDuel.role === 'host') setTimeout(hostPushNextRemote, 1200);
+  } else {
+    if (p2pDuel.myLocked) {
+      p2pDuel.roundResolved = true;
+      p2pDuel.roundMsg = `❌ Personne ne marque sur cette manche !`;
+      if (p2pDuel.role === 'host') setTimeout(hostPushNextRemote, 1300);
+    } else {
+      p2pDuel.roundMsg = `🔥 ${p2pDuel.oppName} s'est trompé(e) : à toi de prendre le point !`;
+    }
+    renderRemoteDuelUI();
+  }
+}
+
+function hostPushNextRemote() {
+  if (p2pDuel.conn) p2pDuel.conn.send({ type: 'next' });
+  advanceRemoteQuestionLocal();
+}
+
+function advanceRemoteQuestionLocal() {
+  if (p2pDuel.qIdx < p2pDuel.questions.length - 1) {
+    p2pDuel.qIdx++;
+    p2pDuel.myLocked = false;
+    p2pDuel.oppLocked = false;
+    p2pDuel.myChoice = null;
+    p2pDuel.roundResolved = false; p2pDuel.qStartTime = performance.now();
+    p2pDuel.roundMsg = 'Le plus rapide qui répond juste marque +1 pt !';
+    renderRemoteDuelUI();
+  } else {
+    p2pDuel.status = 'finished';
+    playPickerWinner();
+    renderRemoteDuelUI();
+  }
+}
+
+function renderRemoteDuelUI() {
+  const container = document.getElementById('duelContainer');
+  if (!container) return;
+
+  if (p2pDuel.status === 'lobby' || p2pDuel.status === 'waiting') {
+    container.innerHTML = `
+      <div class="duel-setup-wrap" style="max-width:760px;">
+        <div>
+          <h2 style="margin:0 0 4px 0; font-size:1.35rem; color:var(--text-main);">🌐 Duel à distance Pair-à-Pair (sans compte, sans serveur)</h2>
+          <div style="font-size:0.88rem; color:var(--text-secondary); display:flex; align-items:center; flex-wrap:wrap; gap:8px;">
+            <span>Un élève crée un salon (code à 4 caractères), l'autre le rejoint depuis sa tablette ou son PC. 100 % RGPD-friendly (WebRTC / PeerJS).</span>
+            <button type="button" class="btn btn-secondary" style="padding:3px 9px; font-size:0.78rem;" onclick="openRgpdModal()">🔒 Infos RGPD &amp; WebRTC</button>
+          </div>
+        </div>
+
+        <div class="hub-row">
+          <label style="font-size:0.86rem; font-weight:800;">Ton prénom :</label>
+          <input type="text" id="p2pMyName" class="hub-input" style="flex:1; max-width:240px; font-weight:800;" value="${p2pDuel.myName.replace(/"/g, '&quot;')}">
+        </div>
+
+        ${p2pDuel.status === 'waiting' && p2pDuel.role === 'host' ? `
+          <div style="background:#eef2ff; border:2px solid #6366f1; border-radius:14px; padding:18px; text-align:center;">
+            <div style="font-size:0.8rem; font-weight:800; color:#4338ca; text-transform:uppercase;">Code du salon à communiquer</div>
+            <div style="font-family:monospace; font-size:2.6rem; font-weight:900; letter-spacing:6px; color:#0f172a; margin:6px 0;">${p2pDuel.roomCode}</div>
+            <div style="font-size:0.86rem; font-weight:700; color:#334155;">${p2pDuel.statusMsg}</div>
+            <button type="button" class="btn btn-secondary" style="margin-top:10px;" onclick="cleanupRemoteDuel(); renderRemoteDuelUI();">Annuler</button>
+          </div>
+        ` : `
+          <div class="duel-players-setup">
+            <div class="duel-player-card duel-p1-card">
+              <div style="font-size:0.82rem; font-weight:900; text-transform:uppercase; color:#1d4ed8;">1. Créer une partie</div>
+              <div style="font-size:0.84rem; color:#334155;">Génère un code à 4 caractères et choisis le thème du duel.</div>
+              <button type="button" class="btn btn-primary" style="padding:11px;" onclick="createRemoteDuelRoom()">✨ Créer un salon</button>
+            </div>
+            <div class="duel-vs-badge">OU</div>
+            <div class="duel-player-card duel-p2-card">
+              <div style="font-size:0.82rem; font-weight:900; text-transform:uppercase; color:#be185d;">2. Rejoindre une partie</div>
+              <div style="display:flex; gap:6px;">
+                <input type="text" id="p2pJoinCode" maxlength="4" class="hub-input" style="flex:1; background:#fff; font-family:monospace; font-size:1.1rem; font-weight:900; text-transform:uppercase; text-align:center; letter-spacing:3px;" placeholder="A7B2">
+                <button type="button" class="btn btn-duel" onclick="joinRemoteDuelRoom()">Rejoindre →</button>
+              </div>
+            </div>
+          </div>
+        `}
+
+        ${p2pDuel.statusMsg && !(p2pDuel.status === 'waiting' && p2pDuel.role === 'host') ? `<div style="font-size:0.88rem; font-weight:800; color:#b45309; background:#fffbeb; border:1px solid #fcd34d; padding:10px 14px; border-radius:10px;">${p2pDuel.statusMsg}</div>` : ''}
+      </div>`;
+    return;
+  }
+
+  if (p2pDuel.status === 'connected') {
+    container.innerHTML = `
+      <div class="duel-setup-wrap" style="max-width:720px; text-align:center;">
+        <div style="font-size:2.4rem;">🤝</div>
+        <h2 style="margin:0; font-size:1.4rem;">Connecté ! <strong>${p2pDuel.myName}</strong> vs <strong>${p2pDuel.oppName}</strong></h2>
+        ${p2pDuel.role === 'host' ? `
+          <div class="flash-setup-grid" style="text-align:left;">
+            <div class="flash-option-group">
+              <span class="flash-option-label">Thème</span>
+              <select class="hub-select" style="font-weight:800; background:#fff;" onchange="p2pDuel.theme=this.value">
+                ${DUEL_THEMES.map(t => `<option value="${t.id}" ${p2pDuel.theme === t.id ? 'selected' : ''}>${t.label}</option>`).join('')}
+              </select>
+            </div>
+            <div class="flash-option-group">
+              <span class="flash-option-label">Questions</span>
+              <div class="flash-pill-row">
+                ${[5, 7, 10].map(n => `<button type="button" class="flash-pill ${p2pDuel.totalQ === n ? 'selected' : ''}" onclick="p2pDuel.totalQ=${n}; renderRemoteDuelUI();">${n} Q</button>`).join('')}
+              </div>
+            </div>
+          </div>
+          <button type="button" class="btn btn-duel" style="padding:13px 26px; font-size:1.05rem;" onclick="startRemoteDuelAsHost()">⚔️ Lancer la partie !</button>
+        ` : `<div style="font-size:0.95rem; font-weight:700; color:var(--indigo-700);">⏳ En attente que ${p2pDuel.oppName} lance la partie...</div>`}
+      </div>`;
+    return;
+  }
+
+  if (p2pDuel.status === 'playing') {
+    const q = p2pDuel.questions[p2pDuel.qIdx];
+    container.innerHTML = `
+      <div class="duel-arena" style="max-width:760px;">
+        <div class="duel-hud">
+          <span class="flash-qnum-pill">Q ${p2pDuel.qIdx + 1} / ${p2pDuel.questions.length}</span>
+          <div style="display:flex; gap:12px; font-weight:900; font-size:1.05rem;">
+            <span style="color:#1d4ed8;">🔵 ${p2pDuel.myName} : ${p2pDuel.myScore}</span>
+            <span>vs</span>
+            <span style="color:#be185d;">🟣 ${p2pDuel.oppName} : ${p2pDuel.oppScore}</span>
+          </div>
+        </div>
+        <div class="duel-pane p1 ${p2pDuel.myLocked && !p2pDuel.roundResolved ? 'locked' : ''}">
+          <div class="duel-status-banner">${p2pDuel.roundMsg}</div>
+          <div class="duel-q-box">
+            <div style="font-size:0.74rem; font-weight:800; text-transform:uppercase; color:var(--indigo-700); margin-bottom:6px;">${q.cat}</div>
+            <div>${q.q}</div>
+          </div>
+          <div class="duel-opts-grid">
+            ${q.options.map((opt, idx) => {
+              let cls = 'duel-opt';
+              if (p2pDuel.roundResolved && idx === q.correctIdx) cls += ' is-correct';
+              else if (p2pDuel.myChoice === idx && idx !== q.correctIdx) cls += ' is-wrong';
+              return `<button type="button" class="${cls}" ${(p2pDuel.myLocked || p2pDuel.roundResolved) ? 'disabled' : ''} onclick="answerRemoteDuel(${idx})">${opt}</button>`;
+            }).join('')}
+          </div>
+        </div>
+      </div>`;
+    return;
+  }
+
+  // finished
+  const won = p2pDuel.myScore > p2pDuel.oppScore;
+  const tie = p2pDuel.myScore === p2pDuel.oppScore;
+  container.innerHTML = `
+    <div class="duel-podium-card">
+      <div style="font-size:3rem;">${won ? '🏆' : (tie ? '🤝' : '👏')}</div>
+      <h2 style="margin:0;">${won ? `Victoire de ${p2pDuel.myName} !` : (tie ? 'Égalité parfaite !' : `Victoire de ${p2pDuel.oppName} !`)}</h2>
+      <div class="duel-final-scores">
+        <div class="duel-final-box" style="background:#eff6ff; border-color:#3b82f6;">
+          <strong>🔵 ${p2pDuel.myName}</strong>
+          <span style="font-size:2.2rem; font-weight:900;">${p2pDuel.myScore} pts</span>
+        </div>
+        <div class="duel-final-box" style="background:#fdf2f8; border-color:#db2777;">
+          <strong>🟣 ${p2pDuel.oppName}</strong>
+          <span style="font-size:2.2rem; font-weight:900;">${p2pDuel.oppScore} pts</span>
+        </div>
+      </div>
+      <div style="display:flex; gap:10px; flex-wrap:wrap; justify-content:center;">
+        ${p2pDuel.role === 'host' ? `<button type="button" class="btn btn-duel" onclick="startRemoteDuelAsHost()">🔄 Revanche</button>` : ''}
+        <button type="button" class="btn btn-secondary" onclick="cleanupRemoteDuel(); renderRemoteDuelUI();">Quitter le salon</button>
+      </div>
+    </div>`;
+}
+
+
+/* ==================== COIN JEUX TBI : MORPION MATHS & MEMORY ÉQUIVALENCES ==================== */
+let gamesActiveTab = 'morpion';
+
+const tttState = {
+  theme: 'mix',
+  board: Array(9).fill(null), // null | 'X' | 'O'
+  turn: 'X', // 'X' (J1) | 'O' (J2)
+  p1Ilot: 0,
+  p2Ilot: 1,
+  selectedCell: null,
+  currentQ: null,
+  statusMsg: '🔵 Tour de Joueur 1 (X) : clique sur une case libre !',
+  winner: null, // null | 'X' | 'O' | 'draw'
+  winLine: [],
+  awarded: false
+};
+
+const memState = {
+  theme: 'mix',
+  mode: 'duo', // 'solo' | 'duo'
+  pairCount: 6, // 6 (12 cartes) | 8 (16 cartes)
+  cards: [], // { id, pairId, label, matched }
+  flipped: [], // indices
+  lock: false,
+  turn: 1, // 1 | 2
+  p1Score: 0,
+  p2Score: 0,
+  moves: 0,
+  p1Ilot: 0,
+  p2Ilot: 1,
+  statusMsg: '',
+  awarded: false
+};
+
+function openGamesModal(tab = 'morpion') {
+  gamesActiveTab = tab;
+  const pill = document.getElementById('gamesClassPill');
+  if (pill) pill.textContent = getActiveClass().name;
+  document.getElementById('gamesOverlay').classList.add('open');
+  if (memState.cards.length === 0) initMemoryGame();
+  switchGamesTab(tab);
+}
+
+function closeGamesModal() {
+  document.getElementById('gamesOverlay').classList.remove('open');
+}
+
+function switchGamesTab(tab) {
+  gamesActiveTab = tab;
+  const bM = document.getElementById('btnGameTabMorpion');
+  const bE = document.getElementById('btnGameTabMemory');
+  if (bM) { bM.style.background = tab === 'morpion' ? '#ffffff' : 'transparent'; bM.style.color = tab === 'morpion' ? '#0f172a' : '#e2e8f0'; }
+  if (bE) { bE.style.background = tab === 'memory' ? '#ffffff' : 'transparent'; bE.style.color = tab === 'memory' ? '#0f172a' : '#e2e8f0'; }
+  const bR = document.getElementById('btnGameTabRally');
+  if (bR) { bR.style.background = tab === 'rally' ? '#ffffff' : 'transparent'; bR.style.color = tab === 'rally' ? '#0f172a' : '#e2e8f0'; }
+  if (tab === 'morpion') renderMorpionUI();
+  else if (tab === 'memory') renderMemoryUI();
+  else renderRallyUI();
+}
+
+/* ---------- JEU 1 : MORPION MATHÉMATIQUE ---------- */
+function resetMorpionGame() {
+  tttState.board = Array(9).fill(null);
+  tttState.turn = 'X';
+  tttState.selectedCell = null;
+  tttState.currentQ = null;
+  tttState.winner = null;
+  tttState.winLine = [];
+  tttState.awarded = false;
+  tttState.statusMsg = '🔵 Tour de Joueur 1 (X) : clique sur une case libre !';
+  renderMorpionUI();
+}
+
+function selectMorpionCell(idx) {
+  if (tttState.winner || tttState.board[idx] !== null || tttState.currentQ) return;
+  tttState.selectedCell = idx;
+  tttState.currentQ = genDuelQuestion(tttState.theme);
+  tttState.statusMsg = `${tttState.turn === 'X' ? '🔵 Joueur 1 (X)' : '🟣 Joueur 2 (O)'} : réponds juste pour prendre la case ${idx + 1} !`;
+  playPickerTone(540, 0.08, 0.45);
+  renderMorpionUI();
+}
+
+function checkMorpionWinner(b) {
+  const lines = [
+    [0, 1, 2], [3, 4, 5], [6, 7, 8],
+    [0, 3, 6], [1, 4, 7], [2, 5, 8],
+    [0, 4, 8], [2, 4, 6]
+  ];
+  for (const [a, c, d] of lines) {
+    if (b[a] && b[a] === b[c] && b[a] === b[d]) return { winner: b[a], line: [a, c, d] };
+  }
+  if (b.every(cell => cell !== null)) return { winner: 'draw', line: [] };
+  return null;
+}
+
+function answerMorpion(optIdx) {
+  if (!tttState.currentQ || tttState.winner) return;
+  const isRight = optIdx === tttState.currentQ.correctIdx;
+  const cell = tttState.selectedCell;
+  const curTurn = tttState.turn;
+  tttState.currentQ = null;
+  tttState.selectedCell = null;
+
+  if (isRight) {
+    tttState.board[cell] = curTurn;
+    const res = checkMorpionWinner(tttState.board);
+    if (res) {
+      tttState.winner = res.winner;
+      tttState.winLine = res.line;
+      tttState.statusMsg = res.winner === 'draw'
+        ? '🤝 Match nul ! Grille complète.'
+        : `🏆 Victoire de ${res.winner === 'X' ? `🔵 Joueur 1 (Îlot ${tttState.p1Ilot + 1})` : `🟣 Joueur 2 (Îlot ${tttState.p2Ilot + 1})`} !`;
+      playPickerWinner();
+    } else {
+      tttState.turn = curTurn === 'X' ? 'O' : 'X';
+      tttState.statusMsg = `✅ Case prise ! Au tour de ${tttState.turn === 'X' ? '🔵 Joueur 1 (X)' : '🟣 Joueur 2 (O)'}.`;
+      playPickerTone(780, 0.12, 0.5);
+    }
+  } else {
+    tttState.turn = curTurn === 'X' ? 'O' : 'X';
+    tttState.statusMsg = `❌ Raté ! La case reste libre — au tour de ${tttState.turn === 'X' ? '🔵 Joueur 1 (X)' : '🟣 Joueur 2 (O)'}.`;
+    playPickerTone(220, 0.14, 0.45);
+  }
+  renderMorpionUI();
+}
+
+function awardMorpionToScoreboard() {
+  if (tttState.awarded || !tttState.winner) return;
+  const scores = ensureClassScores();
+  const maxI = Math.max(tttState.p1Ilot, tttState.p2Ilot);
+  while (scores.length <= maxI) scores.push(0);
+  if (tttState.winner === 'X') addScoreToTeam(tttState.p1Ilot, 2);
+  else if (tttState.winner === 'O') addScoreToTeam(tttState.p2Ilot, 2);
+  else { addScoreToTeam(tttState.p1Ilot, 1); addScoreToTeam(tttState.p2Ilot, 1); }
+  tttState.awarded = true;
+  toggleScoreboard(true);
+  renderMorpionUI();
+}
+
+function renderMorpionUI() {
+  const container = document.getElementById('gamesContainer');
+  if (!container) return;
+  const ilotOpts = (sel) => Array.from({ length: 8 }, (_, i) => `<option value="${i}" ${sel === i ? 'selected' : ''}>Îlot ${i + 1}</option>`).join('');
+  const themes = [
+    ['mix', '🔀 Mix 4e'], ['relatifs', '± Relatifs'], ['puissances', '10ⁿ Puissances'],
+    ['litteral', 'x Calcul littéral'], ['fractions', '½ Fractions'], ['carres', '√ Carrés & Racines'], ['equations', '⚖️ Équations']
+  ];
+
+  const qPanelHtml = tttState.winner
+    ? `<div style="text-align:center; display:flex; flex-direction:column; align-items:center; gap:14px;">
+         <div style="font-size:3rem;">${tttState.winner === 'draw' ? '🤝' : '🏆'}</div>
+         <div style="font-size:1.35rem; font-weight:900; color:var(--text-main);">${tttState.statusMsg}</div>
+         <div style="display:flex; flex-wrap:wrap; gap:10px; justify-content:center;">
+           <button type="button" class="btn ${tttState.awarded ? 'btn-success' : 'btn-flash'}" ${tttState.awarded ? 'disabled' : ''} onclick="awardMorpionToScoreboard()">
+             ${tttState.awarded ? '✓ Points ajoutés !' : (tttState.winner === 'draw' ? '🏆 +1 pt aux 2 îlots' : `🏆 +2 pts à Îlot ${(tttState.winner === 'X' ? tttState.p1Ilot : tttState.p2Ilot) + 1}`)}
+           </button>
+           <button type="button" class="btn btn-primary" onclick="resetMorpionGame()">🔄 Nouvelle partie</button>
+         </div>
+       </div>`
+    : (tttState.currentQ
+      ? `<div style="display:flex; justify-content:space-between; align-items:center;">
+           <span class="flash-qnum-pill">Case ${tttState.selectedCell + 1} • ${tttState.turn === 'X' ? '🔵 Joueur 1 (X)' : '🟣 Joueur 2 (O)'}</span>
+           <span class="flash-cat-pill">${tttState.currentQ.cat}</span>
+         </div>
+         <div class="duel-q-box" style="min-height:110px;">${tttState.currentQ.q}</div>
+         <div class="duel-opts-grid">
+           ${tttState.currentQ.options.map((opt, idx) => `<button type="button" class="duel-opt" onclick="answerMorpion(${idx})">${opt}</button>`).join('')}
+         </div>`
+      : `<div style="text-align:center; padding:20px; color:var(--text-secondary);">
+           <div style="font-size:2.4rem; margin-bottom:8px;">${tttState.turn === 'X' ? '🔵' : '🟣'}</div>
+           <div style="font-size:1.15rem; font-weight:800; color:var(--text-main); margin-bottom:6px;">${tttState.statusMsg}</div>
+           <div style="font-size:0.88rem;">Clique sur une case numérotée de la grille pour afficher le défi mathématique.</div>
+         </div>`);
+
+  container.innerHTML = `
+    <div class="games-wrap">
+      <div class="games-bar">
+        <div style="display:flex; flex-wrap:wrap; align-items:center; gap:8px;">
+          <strong style="font-size:0.86rem;">Thème :</strong>
+          <select class="hub-select" onchange="tttState.theme=this.value; resetMorpionGame();">
+            ${themes.map(([v, l]) => `<option value="${v}" ${tttState.theme === v ? 'selected' : ''}>${l}</option>`).join('')}
+          </select>
+          <span style="font-size:0.82rem; font-weight:800; color:#1d4ed8;">🔵 X :</span>
+          <select class="hub-select" onchange="tttState.p1Ilot=Number(this.value)">${ilotOpts(tttState.p1Ilot)}</select>
+          <span style="font-size:0.82rem; font-weight:800; color:#be185d;">🟣 O :</span>
+          <select class="hub-select" onchange="tttState.p2Ilot=Number(this.value)">${ilotOpts(tttState.p2Ilot)}</select>
+        </div>
+        <button type="button" class="btn btn-secondary" onclick="resetMorpionGame()">↺ Recommencer</button>
+      </div>
+
+      <div class="ttt-layout">
+        <div class="ttt-grid">
+          ${tttState.board.map((val, idx) => {
+            let cls = 'ttt-cell';
+            if (val === 'X') cls += ' is-x';
+            else if (val === 'O') cls += ' is-o';
+            if (tttState.selectedCell === idx) cls += ' is-selected';
+            if (tttState.winLine.includes(idx)) cls += ' is-win';
+            return `<button type="button" class="${cls}" ${(val !== null || tttState.winner || tttState.currentQ) ? 'disabled' : ''} onclick="selectMorpionCell(${idx})">${val ? val : `<span style="font-size:1.1rem; opacity:0.45;">${idx + 1}</span>`}</button>`;
+          }).join('')}
+        </div>
+        <div class="ttt-q-panel">${qPanelHtml}</div>
+      </div>
+    </div>`;
+}
+
+/* ---------- JEU 2 : MEMORY D'ÉQUIVALENCES ---------- */
+const MEMORY_PAIRS_BANK = {
+  fractions: [
+    ['1/2', '0,5'], ['1/4', '0,25'], ['3/4', '0,75'], ['1/5', '0,2'],
+    ['2/5', '0,4'], ['3/5', '0,6'], ['1/10', '0,1'], ['3/2', '1,5'],
+    ['5/4', '1,25'], ['1/8', '0,125'], ['7/10', '0,7'], ['9/4', '2,25']
+  ],
+  puissances: [
+    ['10²', '100'], ['10³', '1 000'], ['10⁴', '10 000'], ['10⁻¹', '0,1'],
+    ['10⁻²', '0,01'], ['10⁻³', '0,001'], ['10⁰', '1'], ['2³', '8'],
+    ['2⁴', '16'], ['3²', '9'], ['5²', '25'], ['10⁵', '100 000']
+  ],
+  litteral: [
+    ['3(x + 2)', '3x + 6'], ['2(x − 5)', '2x − 10'], ['4(x + 3)', '4x + 12'],
+    ['5(2x + 1)', '10x + 5'], ['x(x + 3)', 'x² + 3x'], ['3x + 5x', '8x'],
+    ['7x − 2x', '5x'], ['−2(x − 4)', '−2x + 8'], ['6(x − 1)', '6x − 6'], ['4x + 2x', '6x']
+  ],
+  carres: [
+    ['√9', '3'], ['√16', '4'], ['√25', '5'], ['√36', '6'],
+    ['√49', '7'], ['√64', '8'], ['√81', '9'], ['√100', '10'],
+    ['√121', '11'], ['√144', '12']
+  ]
+};
+
+function initMemoryGame() {
+  let pool = [];
+  if (memState.theme === 'mix') {
+    pool = [...MEMORY_PAIRS_BANK.fractions, ...MEMORY_PAIRS_BANK.puissances, ...MEMORY_PAIRS_BANK.litteral, ...MEMORY_PAIRS_BANK.carres];
+  } else {
+    pool = [...(MEMORY_PAIRS_BANK[memState.theme] || MEMORY_PAIRS_BANK.fractions)];
+  }
+  const chosen = shuffle(pool).slice(0, memState.pairCount);
+  const deck = [];
+  chosen.forEach(([a, b], idx) => {
+    deck.push({ id: idx * 2, pairId: idx, label: a, matched: false });
+    deck.push({ id: idx * 2 + 1, pairId: idx, label: b, matched: false });
+  });
+  memState.cards = shuffle(deck);
+  memState.flipped = [];
+  memState.lock = false;
+  memState.turn = 1;
+  memState.p1Score = 0;
+  memState.p2Score = 0;
+  memState.moves = 0;
+  memState.awarded = false;
+  memState.statusMsg = memState.mode === 'duo'
+    ? '🔵 Tour de Joueur 1 : retourne 2 cartes équivalentes !'
+    : 'Retourne 2 cartes équivalentes pour former toutes les paires !';
+  if (gamesActiveTab === 'memory') renderMemoryUI();
+}
+
+function flipMemoryCard(idx) {
+  if (memState.lock) return;
+  const card = memState.cards[idx];
+  if (!card || card.matched || memState.flipped.includes(idx)) return;
+  memState.flipped.push(idx);
+  playPickerTone(500 + memState.flipped.length * 90, 0.07, 0.4);
+  renderMemoryUI();
+
+  if (memState.flipped.length === 2) {
+    memState.lock = true;
+    memState.moves++;
+    const [i1, i2] = memState.flipped;
+    const c1 = memState.cards[i1], c2 = memState.cards[i2];
+    if (c1.pairId === c2.pairId) {
+      setTimeout(() => {
+        c1.matched = true;
+        c2.matched = true;
+        if (memState.mode === 'duo') {
+          if (memState.turn === 1) memState.p1Score++;
+          else memState.p2Score++;
+        } else {
+          memState.p1Score++;
+        }
+        memState.flipped = [];
+        memState.lock = false;
+        const allDone = memState.cards.every(c => c.matched);
+        if (allDone) {
+          playPickerWinner();
+          if (memState.mode === 'duo') {
+            memState.statusMsg = memState.p1Score > memState.p2Score
+              ? `🏆 Victoire de 🔵 Joueur 1 (${memState.p1Score} à ${memState.p2Score}) !`
+              : (memState.p2Score > memState.p1Score
+                ? `🏆 Victoire de 🟣 Joueur 2 (${memState.p2Score} à ${memState.p1Score}) !`
+                : `🤝 Égalité parfaite (${memState.p1Score} à ${memState.p2Score}) !`);
+          } else {
+            memState.statusMsg = `🏆 Bravo ! Toutes les paires trouvées en ${memState.moves} coups !`;
+          }
+        } else {
+          playPickerTone(840, 0.12, 0.5);
+          memState.statusMsg = memState.mode === 'duo'
+            ? `✅ Paire trouvée ! ${memState.turn === 1 ? '🔵 Joueur 1' : '🟣 Joueur 2'} rejoue !`
+            : `✅ Paire trouvée (${c1.label} = ${c2.label}) !`;
+        }
+        renderMemoryUI();
+      }, 450);
+    } else {
+      setTimeout(() => {
+        memState.flipped = [];
+        memState.lock = false;
+        if (memState.mode === 'duo') {
+          memState.turn = memState.turn === 1 ? 2 : 1;
+          memState.statusMsg = `❌ Pas équivalentes ! Au tour de ${memState.turn === 1 ? '🔵 Joueur 1' : '🟣 Joueur 2'}.`;
+        } else {
+          memState.statusMsg = '❌ Pas équivalentes, essaie encore !';
+        }
+        renderMemoryUI();
+      }, 950);
+    }
+  }
+}
+
+function awardMemoryToScoreboard() {
+  if (memState.awarded) return;
+  const scores = ensureClassScores();
+  const maxI = Math.max(memState.p1Ilot, memState.p2Ilot);
+  while (scores.length <= maxI) scores.push(0);
+  if (memState.mode === 'solo' || memState.p1Score > memState.p2Score) addScoreToTeam(memState.p1Ilot, 2);
+  else if (memState.p2Score > memState.p1Score) addScoreToTeam(memState.p2Ilot, 2);
+  else { addScoreToTeam(memState.p1Ilot, 1); addScoreToTeam(memState.p2Ilot, 1); }
+  memState.awarded = true;
+  toggleScoreboard(true);
+  renderMemoryUI();
+}
+
+function renderMemoryUI() {
+  const container = document.getElementById('gamesContainer');
+  if (!container) return;
+  const allDone = memState.cards.length > 0 && memState.cards.every(c => c.matched);
+  const ilotOpts = (sel) => Array.from({ length: 8 }, (_, i) => `<option value="${i}" ${sel === i ? 'selected' : ''}>Îlot ${i + 1}</option>`).join('');
+  const wrongPair = memState.flipped.length === 2 && memState.cards[memState.flipped[0]].pairId !== memState.cards[memState.flipped[1]].pairId;
+
+  container.innerHTML = `
+    <div class="games-wrap">
+      <div class="games-bar">
+        <div style="display:flex; flex-wrap:wrap; align-items:center; gap:8px;">
+          <select class="hub-select" onchange="memState.theme=this.value; initMemoryGame();">
+            <option value="mix" ${memState.theme === 'mix' ? 'selected' : ''}>🔀 Mix 4e</option>
+            <option value="fractions" ${memState.theme === 'fractions' ? 'selected' : ''}>½ Fractions ↔ Décimaux</option>
+            <option value="puissances" ${memState.theme === 'puissances' ? 'selected' : ''}>10ⁿ Puissances</option>
+            <option value="litteral" ${memState.theme === 'litteral' ? 'selected' : ''}>x Développements</option>
+            <option value="carres" ${memState.theme === 'carres' ? 'selected' : ''}>√ Carrés ↔ Racines</option>
+          </select>
+          <select class="hub-select" onchange="memState.mode=this.value; initMemoryGame();">
+            <option value="duo" ${memState.mode === 'duo' ? 'selected' : ''}>👥 Duo (2 Îlots)</option>
+            <option value="solo" ${memState.mode === 'solo' ? 'selected' : ''}>🎯 Solo / Classe</option>
+          </select>
+          <select class="hub-select" onchange="memState.pairCount=Number(this.value); initMemoryGame();">
+            <option value="6" ${memState.pairCount === 6 ? 'selected' : ''}>12 cartes (6 paires)</option>
+            <option value="8" ${memState.pairCount === 8 ? 'selected' : ''}>16 cartes (8 paires)</option>
+          </select>
+          ${memState.mode === 'duo' ? `
+            <span style="font-size:0.82rem; font-weight:800; color:#1d4ed8;">🔵 J1 (${memState.p1Score}) :</span>
+            <select class="hub-select" onchange="memState.p1Ilot=Number(this.value)">${ilotOpts(memState.p1Ilot)}</select>
+            <span style="font-size:0.82rem; font-weight:800; color:#be185d;">🟣 J2 (${memState.p2Score}) :</span>
+            <select class="hub-select" onchange="memState.p2Ilot=Number(this.value)">${ilotOpts(memState.p2Ilot)}</select>
+          ` : `<span class="flash-cat-pill">Coups : ${memState.moves} • Paires : ${memState.p1Score}/${memState.pairCount}</span>`}
+        </div>
+        <button type="button" class="btn btn-secondary" onclick="initMemoryGame()">🎲 Nouvelle grille</button>
+      </div>
+
+      <div class="games-bar" style="justify-content:center; background:${allDone ? '#f0fdf4' : 'var(--bg-card)'}; border-color:${allDone ? '#16a34a' : 'var(--border-color)'};">
+        <span style="font-weight:800; font-size:0.96rem; color:var(--text-main);">${memState.statusMsg}</span>
+        ${allDone ? `<button type="button" class="btn ${memState.awarded ? 'btn-success' : 'btn-flash'}" ${memState.awarded ? 'disabled' : ''} onclick="awardMemoryToScoreboard()">${memState.awarded ? '✓ Points ajoutés !' : '🏆 Créditer au compteur'}</button>` : ''}
+      </div>
+
+      <div class="mem-grid">
+        ${memState.cards.map((c, idx) => {
+          const isFlipped = memState.flipped.includes(idx);
+          const showFace = c.matched || isFlipped;
+          let cls = 'mem-card';
+          if (c.matched) cls += ' is-matched';
+          else if (isFlipped) cls += wrongPair ? ' is-wrong' : ' is-open';
+          return `<button type="button" class="${cls}" ${c.matched ? 'disabled' : ''} onclick="flipMemoryCard(${idx})">${showFace ? c.label : '<span style="font-size:1.5rem; opacity:0.65;">?</span>'}</button>`;
+        }).join('')}
+      </div>
+    </div>`;
+}
+
+
+/* ==================== TICKET DE SORTIE (EXIT TICKET) ==================== */
+const exitTicketState = {
+  q: null,
+  revealed: false,
+  durationSec: 120,
+  remSec: 120,
+  rated: null, // 'green' | 'orange' | 'red'
+  interval: null
+};
+
+function stopExitTicketTimer() {
+  if (exitTicketState.interval) {
+    clearInterval(exitTicketState.interval);
+    exitTicketState.interval = null;
+  }
+}
+
+function setExitTicketDuration(sec) {
+  stopExitTicketTimer();
+  exitTicketState.durationSec = sec;
+  exitTicketState.remSec = sec;
+  renderExitTicketUI();
+}
+
+function pickExitTicketQuestion() {
+  const ch = getChapterById(activeChapterId);
+  const pool = (ch && Array.isArray(ch.flashGenerators) && ch.flashGenerators.length > 0)
+    ? ch.flashGenerators
+    : GLOBAL_FLASH_GENERATORS;
+  const gen = pool[Math.floor(Math.random() * pool.length)];
+  exitTicketState.q = gen();
+  exitTicketState.revealed = false;
+  exitTicketState.rated = null;
+  exitTicketState.remSec = exitTicketState.durationSec;
+  stopExitTicketTimer();
+  renderExitTicketUI();
+}
+
+function openExitTicketModal() {
+  const ch = getChapterById(activeChapterId);
+  document.getElementById('exitTicketTitle').innerHTML = `🎫 Ticket de sortie — ${ch ? ch.title : 'Maths 4e'}`;
+  pickExitTicketQuestion();
+  document.getElementById('exitTicketModal').classList.add('open');
+}
+
+function closeExitTicketModal() {
+  stopExitTicketTimer();
+  document.getElementById('exitTicketModal').classList.remove('open');
+}
+
+function toggleExitTicketTimer() {
+  if (exitTicketState.interval) {
+    stopExitTicketTimer();
+    renderExitTicketUI();
+    return;
+  }
+  if (exitTicketState.remSec <= 0) exitTicketState.remSec = exitTicketState.durationSec;
+  exitTicketState.interval = setInterval(() => {
+    if (exitTicketState.remSec > 0) {
+      exitTicketState.remSec--;
+      const cd = document.getElementById('exitTicketCountdown');
+      if (cd) {
+        const m = Math.floor(exitTicketState.remSec / 60);
+        const s = exitTicketState.remSec % 60;
+        cd.textContent = `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+      }
+      if (exitTicketState.remSec === 0) {
+        stopExitTicketTimer();
+        playBeep();
+        renderExitTicketUI();
+      }
+    }
+  }, 1000);
+  renderExitTicketUI();
+}
+
+function revealExitTicketAnswer() {
+  stopExitTicketTimer();
+  exitTicketState.revealed = true;
+  playPickerWinner();
+  renderExitTicketUI();
+}
+
+function logExitTicketResult(level) {
+  exitTicketState.rated = level;
+  const cls = getActiveClass();
+  if (cls) {
+    if (!Array.isArray(cls.sessionLog)) cls.sessionLog = [];
+    const labels = {
+      green: '🟢 Majorité réussie',
+      orange: '🟠 Mitigé (à consolider)',
+      red: '🔴 À reprendre au prochain cours'
+    };
+    const nowTs = Date.now();
+    const cat = (exitTicketState.q && exitTicketState.q.category) ? exitTicketState.q.category : '';
+    cls.lastExitTicket = {
+      level,
+      timestamp: nowTs,
+      chapterId: activeChapterId,
+      seqId: activeSequence ? activeSequence.id : null,
+      contextTitle: getActiveContextTitle(),
+      category: cat
+    };
+    // Éviter de dupliquer si on change d'avis sur le même ticket dans les 2 minutes
+    const prev = cls.sessionLog[0];
+    const entry = {
+      timestamp: nowTs,
+      chapterId: activeChapterId,
+      seqId: activeSequence ? activeSequence.id : null,
+      globalIdx: currentGlobalIdx,
+      contextTitle: getActiveContextTitle(),
+      exoRange: `🎫 Ticket de sortie : ${labels[level] || level}`,
+      count: 1,
+      exitTicketLevel: level,
+      homework: level === 'red'
+        ? 'Reprendre la notion en Questions Flash au début de la prochaine séance.'
+        : (level === 'orange' ? 'Prévoir 1 question flash de réactivation au prochain cours.' : '')
+    };
+    if (prev && prev.exitTicketLevel && prev.chapterId === entry.chapterId && (nowTs - prev.timestamp) < 120000) {
+      cls.sessionLog[0] = entry;
+    } else {
+      cls.sessionLog.unshift(entry);
+      cls.sessionLog = cls.sessionLog.slice(0, 40);
+    }
+    saveAppState();
+  }
+  renderExitTicketUI();
+}
+
+function launchExitTicketReactivation() {
+  const cls = getActiveClass();
+  const et = cls && cls.lastExitTicket;
+  if (!et || !et.chapterId) return;
+  const seq = et.seqId ? getSequenceById(et.seqId) : null;
+  openChapter(et.chapterId, seq, (cls.lastSession && cls.lastSession.chapterId === et.chapterId) ? (cls.lastSession.globalIdx || 0) : 0);
+  flashState.count = 3;
+  openFlashModal('chapter', false);
+}
+
+function renderExitTicketUI() {
+  const body = document.getElementById('exitTicketBody');
+  if (!body || !exitTicketState.q) return;
+  const m = Math.floor(exitTicketState.remSec / 60);
+  const s = exitTicketState.remSec % 60;
+  const cdStr = `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+  const isRunning = !!exitTicketState.interval;
+
+  body.innerHTML = `
+    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; background:#f0fdfa; border:1.5px solid #99f6e4; border-radius:12px; padding:10px 14px;">
+      <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+        <span style="font-size:0.84rem; font-weight:800; color:#115e59;">⏱️ Durée :</span>
+        ${[60, 120, 180].map(sec => `<button type="button" class="btn ${exitTicketState.durationSec === sec ? 'btn-primary' : 'btn-secondary'}" style="padding:4px 9px; font-size:0.78rem;" onclick="setExitTicketDuration(${sec})">${sec / 60} min</button>`).join('')}
+      </div>
+      <div style="display:flex; align-items:center; gap:8px;">
+        <span id="exitTicketCountdown" style="font-family:monospace; font-size:1.35rem; font-weight:900; padding:4px 12px; border-radius:8px; background:${exitTicketState.remSec === 0 ? '#dc2626' : '#0f172a'}; color:#ffffff;">${cdStr}</span>
+        <button type="button" class="btn ${isRunning ? 'btn-secondary' : 'btn-success'}" onclick="toggleExitTicketTimer()">${isRunning ? '⏸ Pause' : '▶ Démarrer'}</button>
+      </div>
+    </div>
+
+    <div style="background:#f8fafc; border:2px solid #cbd5e1; border-radius:16px; padding:26px 22px; text-align:center;">
+      <div style="font-size:0.78rem; font-weight:800; text-transform:uppercase; color:#4338ca; margin-bottom:10px;">${exitTicketState.q.category || 'Bilan du chapitre'}</div>
+      <div style="font-size:clamp(1.35rem, 2.8vw, 2rem); font-weight:700; color:#0f172a; line-height:1.5;">${exitTicketState.q.question}</div>
+    </div>
+
+    ${exitTicketState.revealed
+      ? `<div class="rally-ans-box" style="text-align:center;">
+           <div style="font-size:1.35rem; font-weight:900;">✅ Réponse : <span class="ans-value">${exitTicketState.q.answer}</span></div>
+           ${exitTicketState.q.detail ? `<div style="font-size:0.92rem; font-weight:700; margin-top:6px; color:#166534;">${exitTicketState.q.detail}</div>` : ''}
+         </div>
+         <div style="background:#f8fafc; border:1.5px solid #cbd5e1; border-radius:12px; padding:12px 14px; text-align:center;">
+           <div style="font-size:0.8rem; font-weight:800; color:#334155; text-transform:uppercase; margin-bottom:8px;">
+             ${exitTicketState.rated ? '✓ Bilan enregistré dans le Journal de bord de ' + getActiveClass().name + ' !' : '📋 Noter le ressenti de la classe dans le Journal de bord :'}
+           </div>
+           <div style="display:flex; justify-content:center; gap:8px; flex-wrap:wrap;">
+             <button type="button" class="btn ${exitTicketState.rated === 'green' ? 'btn-success' : 'btn-secondary'}" onclick="logExitTicketResult('green')">🟢 Majorité réussie</button>
+             <button type="button" class="btn ${exitTicketState.rated === 'orange' ? 'btn-hint' : 'btn-secondary'}" onclick="logExitTicketResult('orange')">🟠 Mitigé</button>
+             <button type="button" class="btn ${exitTicketState.rated === 'red' ? 'btn-pdf' : 'btn-secondary'}" onclick="logExitTicketResult('red')">🔴 À reprendre</button>
+           </div>
+         </div>`
+      : ''
+    }
+
+    <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:10px;">
+      <button type="button" class="btn btn-regen" onclick="pickExitTicketQuestion()">🎲 Autre question</button>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        ${!exitTicketState.revealed ? `<button type="button" class="btn btn-success" onclick="revealExitTicketAnswer()">👁️ Révéler la réponse</button>` : ''}
+        <button type="button" class="btn btn-secondary" onclick="closeExitTicketModal()">Fermer</button>
+      </div>
+    </div>`;
+}
+
+
+/* ==================== QR CODE 100 % HORS-LIGNE (SVG LOCAL) ==================== */
+let lastGeneratedQrSvg = '';
+let lastGeneratedQrLabel = '';
+
+function openActiveChapterQrModal() {
+  const ex = getExerciceurForChapter(activeChapterId);
+  if (ex) {
+    openQrModal(ex.file, ex.title);
+  } else {
+    openQrModal('index.html', 'Espace Maths 4e — Collège Paul Hermann');
+  }
+}
+
+function openQrModal(relFile, label) {
+  const modal = document.getElementById('qrModal');
+  const body = document.getElementById('qrModalBody');
+  const titleEl = document.getElementById('qrModalTitle');
+  if (!modal || !body) return;
+
+  const isLocal = window.location.protocol === 'file:';
+  let fullUrl = '';
+  try {
+    fullUrl = new URL(relFile, window.location.href).href;
+  } catch (e) {
+    fullUrl = relFile;
+  }
+
+  titleEl.textContent = `📱 QR Code — ${label}`;
+  const qrSvg = (typeof window.generateQrSvg === 'function') ? window.generateQrSvg(fullUrl, 248) : '';
+  lastGeneratedQrSvg = qrSvg;
+  lastGeneratedQrLabel = label;
+
+  body.innerHTML = `
+    <div style="font-size:0.9rem; font-weight:700; color:#334155;">
+      Scanne ce QR Code avec une tablette ou un smartphone pour ouvrir directement : <strong>${escapeHtml(label)}</strong>
+    </div>
+    ${isLocal
+      ? `<div style="background:#fffbeb; border:1.5px solid #fcd34d; color:#92400e; border-radius:10px; padding:10px 14px; font-size:0.82rem; font-weight:700; width:100%;">
+           ⚠️ Tu ouvres actuellement l'application en local (<code>file://</code>). Héberge le dossier en ligne (GitHub Pages / Netlify) pour que le QR Code soit scannable par les élèves !
+         </div>`
+      : `<div style="background:#f0fdf4; border:1.5px solid #86efac; color:#166534; border-radius:10px; padding:6px 12px; font-size:0.78rem; font-weight:800;">
+           ⚡ QR Code généré 100 % localement en SVG (aucun service externe)
+         </div>`
+    }
+    <div style="background:#ffffff; border:2px solid #cbd5e1; border-radius:16px; padding:12px; display:inline-flex; align-items:center; justify-content:center; min-width:264px; min-height:264px;">
+      ${qrSvg || '<div style="font-size:0.84rem; color:#991b1b; font-weight:700; max-width:220px;">URL trop longue pour un QR Code standard (max 213 caractères).</div>'}
+    </div>
+    <div style="width:100%; background:#f8fafc; border:1.5px solid #cbd5e1; border-radius:10px; padding:8px 12px; font-family:monospace; font-size:0.8rem; word-break:break-all; color:#0f172a;">
+      ${escapeHtml(fullUrl)}
+    </div>
+    <div style="display:flex; gap:8px; flex-wrap:wrap; justify-content:center;">
+      <button type="button" class="btn btn-primary" id="btnCopyQrLink" data-url="${fullUrl.replace(/"/g, '&quot;')}" onclick="copyQrLink(this.dataset.url)">📋 Copier le lien</button>
+      ${qrSvg ? `<button type="button" class="btn btn-secondary" onclick="downloadQrSvg()">⬇️ Télécharger (.svg)</button>` : ''}
+      <button type="button" class="btn btn-secondary" onclick="closeQrModal()">Fermer</button>
+    </div>`;
+
+  modal.classList.add('open');
+}
+
+function downloadQrSvg() {
+  if (!lastGeneratedQrSvg) return;
+  const slug = normSearch(lastGeneratedQrLabel || 'maths4e').replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '');
+  const blob = new Blob([lastGeneratedQrSvg], { type: 'image/svg+xml;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `qr_${slug || 'maths4e'}.svg`;
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+}
+
+function copyQrLink(url) {
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(url).catch(() => {});
+  }
+  const b = document.getElementById('btnCopyQrLink');
+  if (b) {
+    b.textContent = '✓ Lien copié !';
+    b.className = 'btn btn-success';
+    setTimeout(() => { b.textContent = '📋 Copier le lien'; b.className = 'btn btn-primary'; }, 2000);
+  }
+}
+
+function closeQrModal() {
+  document.getElementById('qrModal').classList.remove('open');
+}

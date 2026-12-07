@@ -1,0 +1,1873 @@
+/* ==================== UI HELPERS ==================== */
+function toggleSidebar() {
+  const sidebar = document.getElementById('sidebar');
+  const backdrop = document.getElementById('drawerBackdrop');
+  if (window.innerWidth >= 1024) sidebar.classList.toggle('desktop-hidden');
+  else {
+    const isOpen = sidebar.classList.toggle('mobile-open');
+    backdrop.classList.toggle('open', isOpen);
+  }
+}
+function closeMobileDrawer() {
+  document.getElementById('sidebar').classList.remove('mobile-open');
+  document.getElementById('drawerBackdrop').classList.remove('open');
+}
+function toggleMobileTools() {
+  const wrap = document.getElementById('topbarTools');
+  const open = wrap.classList.toggle('mobile-tools-open');
+  document.getElementById('btnMobileTools').classList.toggle('active-tool', open);
+}
+function toggleFocusMode(forceState) {
+  const next = typeof forceState === 'boolean' ? forceState : !document.body.classList.contains('focus-mode');
+  document.body.classList.toggle('focus-mode', next);
+  const btn = document.getElementById('btnFocusMode');
+  if (btn) {
+    btn.classList.toggle('active-tool', next);
+    btn.textContent = next ? '🧘 Focus : ON' : '🧘 Focus';
+  }
+}
+
+function formatMathForSpeech(raw) {
+  return String(raw || '')
+    .replace(/√\s*\(?([^\s),.;]+)\)?/g, ' racine carrée de $1 ')
+    .replace(/²/g, ' au carré ')
+    .replace(/³/g, ' au cube ')
+    .replace(/×/g, ' fois ')
+    .replace(/÷/g, ' divisé par ')
+    .replace(/−/g, ' moins ')
+    .replace(/≈/g, ' environ égal à ')
+    .replace(/≠/g, ' différent de ')
+    .replace(/≤/g, ' inférieur ou égal à ')
+    .replace(/≥/g, ' supérieur ou égal à ')
+    .replace(/=/g, ' égal ')
+    .replace(/π/g, ' pi ')
+    .replace(/°/g, ' degrés ')
+    .replace(/%/g, ' pour cent ')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+function speakCurrentExercise() {
+  if (!('speechSynthesis' in window)) return;
+  if (window.speechSynthesis.speaking) {
+    window.speechSynthesis.cancel();
+    return;
+  }
+  const stmt = document.querySelector('#exoCard .statement');
+  if (!stmt) return;
+  const txt = formatMathForSpeech(stmt.innerText || stmt.textContent || '');
+  if (!txt) return;
+  const u = new SpeechSynthesisUtterance(txt.slice(0, 650));
+  u.lang = 'fr-FR';
+  u.rate = 0.93;
+  window.speechSynthesis.speak(u);
+}
+
+function toggleDysMode() {
+  appState.prefs.dysMode = !appState.prefs.dysMode;
+  saveAppState();
+  applyPrefsToUI();
+}
+function changeZoom(delta) {
+  zoom = Math.min(1.5, Math.max(0.8, +(zoom + delta).toFixed(1)));
+  document.documentElement.style.setProperty('--scale', zoom);
+}
+function toggleFullscreen() {
+  if (!document.fullscreenElement) document.documentElement.requestFullscreen().catch(() => {});
+  else document.exitFullscreen().catch(() => {});
+}
+
+
+/* ==================== MINUTEUR ==================== */
+let timerTotalSec = 300;
+let timerRemSec = 300;
+let timerInterval = null;
+let timerSoundOn = true;
+
+let sharedAudioCtx = null;
+function getAudioCtx() {
+  const AC = window.AudioContext || window.webkitAudioContext;
+  if (!AC) return null;
+  if (!sharedAudioCtx) sharedAudioCtx = new AC();
+  if (sharedAudioCtx.state === 'suspended') sharedAudioCtx.resume().catch(() => {});
+  return sharedAudioCtx;
+}
+
+function getMasterVolume() {
+  const pct = appState.prefs.soundVolume !== undefined ? appState.prefs.soundVolume : 90;
+  return Math.max(0.15, Math.min(1, pct / 100));
+}
+
+function synthNote(freq, startOffset, duration, gainLevel, wave = 'triangle', addHarmonic = true) {
+  const ac = getAudioCtx();
+  if (!ac) return;
+  const now = ac.currentTime + startOffset;
+  const master = getMasterVolume();
+  const comp = ac.createDynamicsCompressor();
+  comp.threshold.setValueAtTime(-8, now);
+  comp.ratio.setValueAtTime(6, now);
+  comp.connect(ac.destination);
+
+  const osc1 = ac.createOscillator();
+  const g1 = ac.createGain();
+  osc1.type = wave;
+  osc1.frequency.setValueAtTime(freq, now);
+  g1.gain.setValueAtTime(0.001, now);
+  g1.gain.linearRampToValueAtTime(Math.min(0.85, gainLevel * master), now + 0.012);
+  g1.gain.exponentialRampToValueAtTime(0.001, now + duration);
+  osc1.connect(g1); g1.connect(comp);
+  osc1.start(now); osc1.stop(now + duration + 0.02);
+
+  if (addHarmonic) {
+    const osc2 = ac.createOscillator();
+    const g2 = ac.createGain();
+    osc2.type = 'sine';
+    osc2.frequency.setValueAtTime(freq * 2, now);
+    g2.gain.setValueAtTime(0.001, now);
+    g2.gain.linearRampToValueAtTime(Math.min(0.45, gainLevel * 0.45 * master), now + 0.01);
+    g2.gain.exponentialRampToValueAtTime(0.001, now + duration * 0.85);
+    osc2.connect(g2); g2.connect(comp);
+    osc2.start(now); osc2.stop(now + duration);
+  }
+}
+
+function playBeep(forceTest = false) {
+  if (!forceTest && !timerSoundOn) return;
+  try {
+    // Alarme claire de fin de minuteur : 3 coups de cloche brillants + note finale haute
+    synthNote(880,  0.00, 0.24, 0.78, 'triangle', true);
+    synthNote(1320, 0.00, 0.22, 0.42, 'sine', false);
+    synthNote(880,  0.26, 0.24, 0.78, 'triangle', true);
+    synthNote(1320, 0.26, 0.22, 0.42, 'sine', false);
+    synthNote(880,  0.52, 0.24, 0.78, 'triangle', true);
+    synthNote(1320, 0.52, 0.22, 0.42, 'sine', false);
+    synthNote(1175, 0.80, 0.55, 0.82, 'triangle', true);
+  } catch (e) {}
+}
+
+
+
+let chapterPopoverTab = 'chapters'; // 'chapters' | 'spiral'
+let chapterPopoverQuery = '';
+
+function renderChapterPopover() {
+  const pop = document.getElementById('chapterPopover');
+  if (!pop) return;
+  const cls = getActiveClass();
+  const q = normSearch(chapterPopoverQuery);
+  const hasSpiral = Array.isArray(SPIRAL_PROGRESSION) && SPIRAL_PROGRESSION.length > 0;
+  if (!hasSpiral) chapterPopoverTab = 'chapters';
+
+  let listHtml = '';
+  if (chapterPopoverTab === 'spiral' && hasSpiral) {
+    let lastPeriod = null;
+    SPIRAL_PROGRESSION.forEach(seq => {
+      const ch = getChapterById(seq.chapterId);
+      if (!ch) return;
+      const hay = normSearch(`${seq.code} ${seq.title} ${seq.periodLabel} ${ch.title}`);
+      if (q && !hay.includes(q)) return;
+      if (seq.period !== lastPeriod) {
+        listHtml += `<div class="chapter-popover-group">📌 ${seq.periodLabel}</div>`;
+        lastPeriod = seq.period;
+      }
+      const items = buildFlatExercises(ch, seq);
+      const doneArr = (cls.progress && cls.progress[ch.id]) || [];
+      const doneCount = items.filter(it => doneArr.includes(it.origGlobalIdx)).length;
+      const isAct = activeSequence && activeSequence.id === seq.id;
+      listHtml += `
+        <button type="button" class="chapter-popover-item ${isAct ? 'active' : ''}" onclick="quickSwitchSequence('${seq.id}')">
+          <span class="chapter-popover-item-main">${isAct ? '✓ ' : ''}${seq.code} — ${seq.title}</span>
+          <span class="chapter-popover-item-meta">${doneCount}/${items.length}</span>
+        </button>`;
+    });
+  } else {
+    CHAPTERS.forEach(ch => {
+      const hay = normSearch(`${ch.tag} ${ch.title} ${ch.fullTitle}`);
+      if (q && !hay.includes(q)) return;
+      const totalExos = getChapterExoCount(ch);
+      const doneCount = ((cls.progress && cls.progress[ch.id]) || []).length;
+      const isAct = !activeSequence && activeChapterId === ch.id;
+      listHtml += `
+        <button type="button" class="chapter-popover-item ${isAct ? 'active' : ''}" onclick="quickSwitchChapter('${ch.id}')">
+          <span class="chapter-popover-item-main">${isAct ? '✓ ' : ''}${ch.tag} : ${ch.title}</span>
+          <span class="chapter-popover-item-meta">${doneCount}/${totalExos}</span>
+        </button>`;
+    });
+  }
+
+  if (!listHtml) {
+    listHtml = `<div style="padding:14px 8px; text-align:center; font-size:0.8rem; color:#94a3b8;">Aucun résultat pour « ${escapeHtml(chapterPopoverQuery)} ».</div>`;
+  }
+
+  pop.innerHTML = `
+    ${hasSpiral ? `
+      <div class="chapter-popover-tabs">
+        <button type="button" class="chapter-popover-tab ${chapterPopoverTab === 'chapters' ? 'active' : ''}" onclick="setChapterPopoverTab('chapters')">📚 Chapitres (${CHAPTERS.length})</button>
+        <button type="button" class="chapter-popover-tab ${chapterPopoverTab === 'spiral' ? 'active' : ''}" onclick="setChapterPopoverTab('spiral')">📅 Séquences (P1→P5)</button>
+      </div>` : ''}
+    <input type="text" class="chapter-popover-search" id="chapterPopoverSearch" placeholder="🔎 Filtrer un chapitre ou une séquence..." value="${chapterPopoverQuery.replace(/"/g, '&quot;')}" oninput="onChapterPopoverSearch(this.value)">
+    <div class="chapter-popover-list" id="chapterPopoverList">${listHtml}</div>`;
+
+  // Auto-scroll active item into view when search is empty
+  if (!q) {
+    const actEl = pop.querySelector('.chapter-popover-item.active');
+    if (actEl) actEl.scrollIntoView({ block: 'nearest' });
+  }
+}
+
+function setChapterPopoverTab(tab) {
+  chapterPopoverTab = tab;
+  renderChapterPopover();
+  const inp = document.getElementById('chapterPopoverSearch');
+  if (inp) inp.focus();
+}
+
+function onChapterPopoverSearch(val) {
+  chapterPopoverQuery = val;
+  renderChapterPopover();
+  const inp = document.getElementById('chapterPopoverSearch');
+  if (inp) {
+    inp.focus();
+    inp.setSelectionRange(inp.value.length, inp.value.length);
+  }
+}
+
+function toggleChapterMenu(ev) {
+  if (ev) ev.stopPropagation();
+  closeClassMenu();
+  closeTimerMenu();
+  const pop = document.getElementById('chapterPopover');
+  if (!pop) return;
+  const willOpen = !pop.classList.contains('open');
+  if (willOpen) {
+    chapterPopoverTab = activeSequence ? 'spiral' : 'chapters';
+    chapterPopoverQuery = '';
+    renderChapterPopover();
+  }
+  pop.classList.toggle('open', willOpen);
+  if (willOpen) {
+    const inp = document.getElementById('chapterPopoverSearch');
+    if (inp) setTimeout(() => inp.focus(), 20);
+  }
+}
+
+function closeChapterMenu() {
+  const pop = document.getElementById('chapterPopover');
+  if (pop) pop.classList.remove('open');
+}
+
+function quickSwitchChapter(chapterId) {
+  closeChapterMenu();
+  openChapter(chapterId, null);
+}
+
+function quickSwitchSequence(seqId) {
+  closeChapterMenu();
+  openSequence(seqId);
+}
+
+function updateSessionClassBadge() {
+  const badge = document.getElementById('sessionClassBadge');
+  if (badge) badge.textContent = `👥 ${getActiveClass().name} ▾`;
+}
+
+function renderClassPopover() {
+  const pop = document.getElementById('classPopover');
+  if (!pop) return;
+  const itemsHtml = Object.entries(appState.classes).map(([id, c]) => {
+    const isActive = id === appState.activeClassId;
+    const doneArr = (c.progress && c.progress[activeChapterId]) || [];
+    const doneCount = flatExercises.filter(it => doneArr.includes(it.origGlobalIdx)).length;
+    return `
+      <button type="button" class="class-popover-item ${isActive ? 'active' : ''}" onclick="switchSessionClass('${id}')">
+        <span>${isActive ? '✓ ' : ''}${escapeHtml(c.name)}</span>
+        <span class="class-popover-meta">${doneCount}/${flatExercises.length} faits</span>
+      </button>`;
+  }).join('');
+  pop.innerHTML = `
+    <div class="class-popover-title">Changer de classe active</div>
+    ${itemsHtml}
+    <button type="button" class="class-popover-item" style="justify-content:center; margin-top:4px; background:rgba(255,255,255,0.1); font-size:0.78rem; color:#93c5fd;" onclick="closeClassMenu(); goToHub();">
+      ⚙️ Gérer les classes à l'accueil
+    </button>`;
+}
+
+function toggleClassMenu(ev) {
+  if (ev) ev.stopPropagation();
+  closeTimerMenu();
+  closeChapterMenu();
+  const pop = document.getElementById('classPopover');
+  if (!pop) return;
+  const willOpen = !pop.classList.contains('open');
+  if (willOpen) renderClassPopover();
+  pop.classList.toggle('open', willOpen);
+}
+
+function closeClassMenu() {
+  const pop = document.getElementById('classPopover');
+  if (pop) pop.classList.remove('open');
+}
+
+function switchSessionClass(classId) {
+  if (!appState.classes[classId]) return;
+  appState.activeClassId = classId;
+  saveAppState();
+  updateSessionClassBadge();
+  renderSidebar();
+  renderCard();
+  if (document.getElementById('pickerModal').classList.contains('open')) renderPickerUI();
+  closeClassMenu();
+}
+
+function toggleTimerMenu(ev) {
+  closeClassMenu();
+  closeChapterMenu();
+  if (ev) ev.stopPropagation();
+  const pop = document.getElementById('timerPopover');
+  if (pop) pop.classList.toggle('open');
+}
+function closeTimerMenu() {
+  const pop = document.getElementById('timerPopover');
+  if (pop) pop.classList.remove('open');
+}
+document.addEventListener('click', (e) => {
+  const wrap = document.getElementById('timerDropdownWrap');
+  if (wrap && !wrap.contains(e.target)) closeTimerMenu();
+  const cWrap = document.getElementById('classDropdownWrap');
+  if (cWrap && !cWrap.contains(e.target)) closeClassMenu();
+  const chWrap = document.getElementById('chapterDropdownWrap');
+  if (chWrap && !chWrap.contains(e.target)) closeChapterMenu();
+  const hmWrap = document.getElementById('hubMoreWrap');
+  if (hmWrap && !hmWrap.contains(e.target)) closeHubMoreMenu();
+  const saWrap = document.getElementById('sessionActWrap');
+  if (saWrap && !saWrap.contains(e.target)) closeSessionActMenu();
+  const seWrap = document.getElementById('sessionExpWrap');
+  if (seWrap && !seWrap.contains(e.target)) closeSessionExpMenu();
+});
+function showTimerFinishedAlert() {
+  document.body.classList.add('timer-expired-active');
+  const b = document.getElementById('timerExpiredBanner');
+  if (b) b.classList.add('open');
+}
+function dismissTimerAlert() {
+  document.body.classList.remove('timer-expired-active');
+  const b = document.getElementById('timerExpiredBanner');
+  if (b) b.classList.remove('open');
+}
+function updateTimerUI() {
+  const mins = Math.floor(timerRemSec / 60);
+  const secs = timerRemSec % 60;
+  const txt = `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+  const disp = document.getElementById('timerDisplay');
+  const popDisp = document.getElementById('timerPopoverDisplay');
+  const compactBtn = document.getElementById('timerCompactBtn');
+  const track = document.getElementById('timerTrack');
+  const fill = document.getElementById('timerFill');
+  if (disp) disp.textContent = txt;
+  if (popDisp) popDisp.textContent = txt;
+  const ratio = timerTotalSec > 0 ? timerRemSec / timerTotalSec : 0;
+  fill.style.width = `${Math.max(0, ratio * 100)}%`;
+
+  if (compactBtn) compactBtn.classList.remove('running', 'warning', 'danger');
+  if (popDisp) popDisp.classList.remove('warning', 'danger');
+  fill.classList.remove('orange', 'red', 'finished');
+
+  if (timerRemSec === 0) {
+    if (compactBtn) compactBtn.classList.add('danger');
+    if (popDisp) popDisp.classList.add('danger');
+    fill.classList.add('finished');
+    fill.style.width = '100%';
+  } else if (ratio <= 0.15) {
+    if (compactBtn) compactBtn.classList.add('danger');
+    if (popDisp) popDisp.classList.add('danger');
+    fill.classList.add('red');
+  } else if (ratio <= 0.35) {
+    if (compactBtn) compactBtn.classList.add('warning');
+    if (popDisp) popDisp.classList.add('warning');
+    fill.classList.add('orange');
+  } else if (timerInterval !== null) {
+    if (compactBtn) compactBtn.classList.add('running');
+  }
+
+  track.classList.toggle('active', timerInterval !== null || timerRemSec < timerTotalSec);
+  const tBtn = document.getElementById('timerToggleBtn');
+  if (tBtn) tBtn.textContent = timerInterval ? '⏸ Pause' : '▶ Démarrer';
+}
+function setTimerPreset(minutes) {
+  dismissTimerAlert();
+  stopTimer();
+  timerTotalSec = minutes * 60;
+  timerRemSec = timerTotalSec;
+  updateTimerUI();
+}
+function applyCustomTimer() {
+  const val = parseInt(document.getElementById('customMinInput').value, 10);
+  if (val > 0 && val <= 60) setTimerPreset(val);
+}
+function toggleTimer() {
+  dismissTimerAlert();
+  if (timerInterval) stopTimer();
+  else {
+    if (timerRemSec === 0) timerRemSec = timerTotalSec;
+    closeTimerMenu();
+    closeClassMenu();
+    timerInterval = setInterval(() => {
+      if (timerRemSec > 0) {
+        timerRemSec--;
+        updateTimerUI();
+        if (timerRemSec === 0) {
+          stopTimer();
+          playBeep();
+          showTimerFinishedAlert();
+        }
+      }
+    }, 1000);
+    updateTimerUI();
+  }
+}
+function stopTimer() { if (timerInterval) { clearInterval(timerInterval); timerInterval = null; } updateTimerUI(); }
+function resetTimer() {
+  dismissTimerAlert();
+  stopTimer();
+  timerRemSec = timerTotalSec;
+  document.getElementById('timerTrack').classList.remove('active');
+  updateTimerUI();
+}
+function toggleTimerSound() {
+  timerSoundOn = !timerSoundOn;
+  appState.prefs.soundOn = timerSoundOn;
+  saveAppState();
+  document.getElementById('timerSoundBtn').textContent = timerSoundOn ? '🔔' : '🔕';
+}
+
+
+/* ==================== ANNOTATIONS CANVAS & TABLEAU BLANC TBI ==================== */
+const canvas = document.getElementById('annotationCanvas');
+const ctx = canvas.getContext('2d');
+let drawingActive = false, isDrawing = false, drawMode = 'pen', drawColor = '#DC2626';
+let straightLineMode = false;
+let boardBgMode = 'transparent'; // 'transparent' | 'white' | 'grid' | 'axes'
+let strokes = [], currentStroke = null;
+
+function resizeCanvas() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; redrawAllStrokes(); }
+window.addEventListener('resize', resizeCanvas);
+resizeCanvas();
+
+function toggleDrawing(forceState) {
+  drawingActive = typeof forceState === 'boolean' ? forceState : !drawingActive;
+  if (!drawingActive) {
+    if (boardBgMode !== 'transparent') {
+      boardBgMode = 'transparent';
+      updateBoardBgButtons();
+    }
+    toggleGeoTool('ruler', false);
+    toggleGeoTool('protractor', false);
+  }
+  canvas.classList.toggle('drawing-active', drawingActive);
+  document.getElementById('drawToolbar').classList.toggle('open', drawingActive);
+  document.getElementById('btnAnnotate').classList.toggle('active-tool', drawingActive);
+  const bErrAnn = document.getElementById('btnErrAnnotate');
+  if (bErrAnn) bErrAnn.classList.toggle('active-tool', drawingActive);
+  redrawAllStrokes();
+}
+function setDrawTool(mode, color, btnEl) {
+  drawMode = mode; drawColor = color;
+  document.querySelectorAll('.draw-toolbar .color-btn, #btnHighlighter').forEach(b => b.classList.remove('selected'));
+  if (btnEl) btnEl.classList.add('selected');
+}
+function toggleStraightLine() {
+  straightLineMode = !straightLineMode;
+  const b = document.getElementById('btnStraightLine');
+  if (b) b.classList.toggle('selected', straightLineMode);
+}
+function updateBoardBgButtons() {
+  ['transparent', 'white', 'grid', 'axes'].forEach(m => {
+    const b = document.getElementById('bgBtn-' + m);
+    if (b) b.classList.toggle('selected', boardBgMode === m);
+  });
+}
+function setBoardBg(mode) {
+  boardBgMode = mode;
+  updateBoardBgButtons();
+  redrawAllStrokes();
+}
+function drawBoardBackground() {
+  if (boardBgMode === 'transparent') return;
+  const W = canvas.width, H = canvas.height;
+  ctx.save();
+  ctx.fillStyle = '#ffffff';
+  ctx.fillRect(0, 0, W, H);
+  if (boardBgMode === 'grid' || boardBgMode === 'axes') {
+    const step = 36;
+    const ox = boardBgMode === 'axes' ? Math.round(W / 2) : 0;
+    const oy = boardBgMode === 'axes' ? Math.round(H / 2) : 0;
+    ctx.strokeStyle = '#cbd5e1';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    for (let x = ox % step; x < W; x += step) { ctx.moveTo(x, 0); ctx.lineTo(x, H); }
+    for (let y = oy % step; y < H; y += step) { ctx.moveTo(0, y); ctx.lineTo(W, y); }
+    ctx.stroke();
+
+    if (boardBgMode === 'axes') {
+      ctx.strokeStyle = '#0f172a';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.moveTo(20, oy); ctx.lineTo(W - 20, oy);
+      ctx.moveTo(ox, H - 20); ctx.lineTo(ox, 20);
+      ctx.stroke();
+      // Flèches des axes
+      ctx.fillStyle = '#0f172a';
+      ctx.beginPath(); ctx.moveTo(W - 14, oy); ctx.lineTo(W - 26, oy - 6); ctx.lineTo(W - 26, oy + 6); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(ox, 14); ctx.lineTo(ox - 6, 26); ctx.lineTo(ox + 6, 26); ctx.fill();
+      // Graduations entières
+      ctx.font = 'bold 12px Inter, sans-serif';
+      ctx.fillStyle = '#334155';
+      ctx.textAlign = 'center';
+      for (let i = -12; i <= 12; i++) {
+        if (i === 0) continue;
+        const gx = ox + i * step;
+        if (gx > 35 && gx < W - 35) {
+          ctx.fillRect(gx - 1, oy - 4, 2, 8);
+          ctx.fillText(String(i), gx, oy + 18);
+        }
+        const gy = oy - i * step;
+        if (gy > 35 && gy < H - 70) {
+          ctx.fillRect(ox - 4, gy - 1, 8, 2);
+          ctx.textAlign = 'right';
+          ctx.fillText(String(i), ox - 8, gy + 4);
+          ctx.textAlign = 'center';
+        }
+      }
+      ctx.fillStyle = '#dc2626';
+      ctx.font = 'bold 13px Inter, sans-serif';
+      ctx.fillText('O', ox - 12, oy + 16);
+    }
+  }
+  ctx.restore();
+}
+function redrawAllStrokes() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  drawBoardBackground();
+  strokes.forEach(s => {
+    if (s.points.length < 2) return;
+    ctx.save(); ctx.beginPath(); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    ctx.strokeStyle = s.color; ctx.lineWidth = s.width;
+    ctx.moveTo(s.points[0].x, s.points[0].y);
+    for (let i = 1; i < s.points.length; i++) ctx.lineTo(s.points[i].x, s.points[i].y);
+    ctx.stroke(); ctx.restore();
+  });
+}
+function exportBoardPng() {
+  const link = document.createElement('a');
+  link.download = `tableau_maths_4e_${new Date().toISOString().slice(0, 10)}.png`;
+  link.href = canvas.toDataURL('image/png');
+  link.click();
+}
+canvas.addEventListener('pointerdown', e => {
+  if (!drawingActive) return;
+  isDrawing = true; canvas.setPointerCapture(e.pointerId);
+  currentStroke = { color: drawColor, width: drawMode === 'highlighter' ? 22 : 4, line: straightLineMode, points: [{ x: e.clientX, y: e.clientY }] };
+  strokes.push(currentStroke);
+});
+canvas.addEventListener('pointermove', e => {
+  if (!isDrawing || !currentStroke) return;
+  if (currentStroke.line) {
+    currentStroke.points = [currentStroke.points[0], { x: e.clientX, y: e.clientY }];
+  } else {
+    currentStroke.points.push({ x: e.clientX, y: e.clientY });
+  }
+  redrawAllStrokes();
+});
+canvas.addEventListener('pointerup', () => { isDrawing = false; currentStroke = null; });
+function undoStroke() { strokes.pop(); redrawAllStrokes(); }
+function clearCanvas() { strokes = []; redrawAllStrokes(); }
+
+
+/* ==================== CALCULATRICE FLOTTANTE (AVEC x² et √) ==================== */
+let calcInput = '', calcHist = [];
+function toggleCalc(forceState) {
+  const widget = document.getElementById('calcWidget');
+  const open = typeof forceState === 'boolean' ? forceState : !widget.classList.contains('open');
+  widget.classList.toggle('open', open);
+  document.getElementById('btnCalc').classList.toggle('active-tool', open);
+}
+function calcAppend(ch) { calcInput += ch; document.getElementById('calcExpr').textContent = calcInput; }
+function calcClear() { calcInput = ''; document.getElementById('calcExpr').textContent = ''; document.getElementById('calcRes').textContent = '0'; }
+function calcBackspace() { calcInput = calcInput.slice(0, -1); document.getElementById('calcExpr').textContent = calcInput; }
+
+function evaluateRawCalc(str) {
+  const sanitized = str.replace(/×/g, '*').replace(/÷/g, '/').replace(/−/g, '-').replace(/,/g, '.');
+  if (!/^[0-9+\-*/().\s]+$/.test(sanitized)) throw new Error('Invalid');
+  const raw = Function('"use strict";return (' + sanitized + ')')();
+  if (!Number.isFinite(raw)) throw new Error('Math');
+  return Math.round(raw * 1e10) / 1e10;
+}
+
+function pushCalcHistory(exprLabel, val) {
+  const formatted = String(val).replace('.', ',');
+  document.getElementById('calcRes').textContent = formatted;
+  calcHist.unshift(`${exprLabel} = ${formatted}`);
+  calcHist = calcHist.slice(0, 3);
+  document.getElementById('calcHistory').innerHTML = calcHist.map(h => `<div>${h}</div>`).join('');
+  calcInput = formatted;
+  document.getElementById('calcExpr').textContent = calcInput;
+}
+
+function calcEval() {
+  if (!calcInput.trim()) return;
+  try {
+    const val = evaluateRawCalc(calcInput);
+    pushCalcHistory(calcInput, val);
+  } catch (e) { document.getElementById('calcRes').textContent = 'Erreur'; }
+}
+
+function calcSquare() {
+  if (!calcInput.trim()) return;
+  try {
+    const base = evaluateRawCalc(calcInput);
+    const val = Math.round((base * base) * 1e10) / 1e10;
+    pushCalcHistory(`(${calcInput})²`, val);
+  } catch (e) { document.getElementById('calcRes').textContent = 'Erreur'; }
+}
+
+function calcSqrt() {
+  if (!calcInput.trim()) return;
+  try {
+    const base = evaluateRawCalc(calcInput);
+    if (base < 0) throw new Error('Neg');
+    const val = Math.round(Math.sqrt(base) * 1e10) / 1e10;
+    pushCalcHistory(`√(${calcInput})`, val);
+  } catch (e) { document.getElementById('calcRes').textContent = 'Erreur'; }
+}
+
+(function initCalcDrag() {
+  const widget = document.getElementById('calcWidget');
+  const handle = document.getElementById('calcDragHandle');
+  let dragging = false, offsetX = 0, offsetY = 0;
+  handle.addEventListener('pointerdown', e => {
+    if (e.target.closest('button')) return;
+    dragging = true;
+    const rect = widget.getBoundingClientRect();
+    offsetX = e.clientX - rect.left; offsetY = e.clientY - rect.top;
+    widget.style.right = 'auto'; widget.style.bottom = 'auto';
+    widget.style.left = rect.left + 'px'; widget.style.top = rect.top + 'px';
+    handle.setPointerCapture(e.pointerId);
+  });
+  handle.addEventListener('pointermove', e => {
+    if (!dragging) return;
+    widget.style.left = Math.max(0, Math.min(window.innerWidth - widget.offsetWidth, e.clientX - offsetX)) + 'px';
+    widget.style.top = Math.max(0, Math.min(window.innerHeight - widget.offsetHeight, e.clientY - offsetY)) + 'px';
+  });
+  handle.addEventListener('pointerup', () => { dragging = false; });
+})();
+
+
+/* ==================== TIRAGE AU SORT ==================== */
+let isRolling = false, lastDrawnStudent = null;
+
+function playPickerTone(freq, duration, vol = 0.45) {
+  if (!appState.prefs.soundOn) return;
+  try {
+    // Boost automatique pour garantir une bonne audibilité en classe
+    const boosted = Math.min(0.82, Math.max(0.45, vol * 4.2));
+    synthNote(freq, 0, Math.max(0.07, duration), boosted, 'triangle', true);
+  } catch (e) {}
+}
+
+function playPickerWinner(forceTest = false) {
+  if (!forceTest && !appState.prefs.soundOn) return;
+  try {
+    // Fanfare claire et joyeuse (Do5 -> Mi5 -> Sol5 -> Do6)
+    synthNote(523.25, 0.00, 0.14, 0.72, 'triangle', true);
+    synthNote(659.25, 0.10, 0.14, 0.75, 'triangle', true);
+    synthNote(783.99, 0.20, 0.16, 0.78, 'triangle', true);
+    synthNote(1046.5, 0.31, 0.48, 0.84, 'triangle', true);
+  } catch (e) {}
+}
+
+let pickerActiveTab = 'single';
+let groupsState = { mode: 'size', val: 4, groups: [], swapFirst: null };
+const GROUP_COLORS = ['#4f46e5', '#0284c7', '#16a34a', '#d97706', '#dc2626', '#7c3aed', '#0d9488', '#db2777'];
+
+function openPickerModal(initialTab = 'single') {
+  renderPickerUI();
+  document.getElementById('pickerModal').classList.add('open');
+  switchPickerTab(initialTab);
+}
+
+function switchPickerTab(tab) {
+  pickerActiveTab = tab;
+  document.querySelectorAll('#pickerModalTabs .modal-tab').forEach(b => b.classList.toggle('active', b.dataset.pickertab === tab));
+  document.getElementById('pickerTabSingle').style.display = tab === 'single' ? 'block' : 'none';
+  document.getElementById('pickerTabGroups').style.display = tab === 'groups' ? 'block' : 'none';
+  if (tab === 'groups') {
+    if (groupsState.groups.length === 0) generateClassGroups('size', groupsState.val || 4);
+    else renderClassGroups();
+  }
+}
+
+function generateClassGroups(mode = groupsState.mode, val = groupsState.val) {
+  groupsState.mode = mode;
+  groupsState.val = val;
+  groupsState.swapFirst = null;
+  const cls = getActiveClass();
+  const present = shuffle(cls.students.filter(s => !cls.absent.includes(s)));
+  if (present.length === 0) {
+    groupsState.groups = [];
+    renderClassGroups();
+    return;
+  }
+  const targetSize = Math.max(2, Number(val) || 4);
+  const numGroups = Math.max(1, Math.round(present.length / targetSize));
+  const groups = Array.from({ length: numGroups }, () => []);
+  present.forEach((stu, idx) => {
+    groups[idx % numGroups].push(stu);
+  });
+  groupsState.groups = groups;
+  playPickerTone(520, 0.08, 0.45);
+  renderClassGroups();
+}
+
+function clickGroupMember(gIdx, mIdx) {
+  const first = groupsState.swapFirst;
+  if (!first) {
+    groupsState.swapFirst = { gIdx, mIdx };
+    renderClassGroups();
+    return;
+  }
+  if (first.gIdx === gIdx && first.mIdx === mIdx) {
+    groupsState.swapFirst = null;
+    renderClassGroups();
+    return;
+  }
+  const tmp = groupsState.groups[first.gIdx][first.mIdx];
+  groupsState.groups[first.gIdx][first.mIdx] = groupsState.groups[gIdx][mIdx];
+  groupsState.groups[gIdx][mIdx] = tmp;
+  groupsState.swapFirst = null;
+  playPickerTone(660, 0.09, 0.45);
+  renderClassGroups();
+}
+
+function renderClassGroups() {
+  const cls = getActiveClass();
+  const presentCount = cls.students.filter(s => !cls.absent.includes(s)).length;
+  const infoEl = document.getElementById('groupsClassInfo');
+  if (infoEl) infoEl.textContent = `${cls.name} • ${presentCount} présent${presentCount > 1 ? 's' : ''}`;
+  [2, 3, 4].forEach(sz => {
+    const b = document.getElementById('grpBtn' + sz);
+    if (b) b.className = (groupsState.val === sz) ? 'btn btn-success' : 'btn btn-secondary';
+  });
+  const hint = document.getElementById('groupsSwapHint');
+  if (hint) {
+    if (groupsState.swapFirst) {
+      const selName = groupsState.groups[groupsState.swapFirst.gIdx][groupsState.swapFirst.mIdx];
+      hint.innerHTML = `🔄 <strong>${escapeHtml(selName)}</strong> sélectionné(e) — clique sur un autre élève pour les échanger.`;
+      hint.style.color = '#b45309';
+    } else {
+      hint.innerHTML = `💡 Astuce : clique sur <strong>deux élèves</strong> de groupes différents pour les échanger instantanément.`;
+      hint.style.color = '#475569';
+    }
+  }
+  const grid = document.getElementById('groupsGridContainer');
+  if (!grid) return;
+  if (groupsState.groups.length === 0) {
+    grid.innerHTML = `<div style="grid-column:1/-1; text-align:center; padding:20px; color:#64748b; font-weight:700;">Aucun élève présent dans cette classe.</div>`;
+    return;
+  }
+  grid.innerHTML = groupsState.groups.map((grp, gIdx) => {
+    const col = GROUP_COLORS[gIdx % GROUP_COLORS.length];
+    return `
+      <div class="group-card" style="border-top-color:${col};">
+        <div class="group-card-title">
+          <span style="color:${col};">Îlot ${gIdx + 1}</span>
+          <span style="font-size:0.74rem; color:#64748b;">${grp.length} él.</span>
+        </div>
+        ${grp.map((name, mIdx) => {
+          const isSel = groupsState.swapFirst && groupsState.swapFirst.gIdx === gIdx && groupsState.swapFirst.mIdx === mIdx;
+          return `<button type="button" class="group-member-btn ${isSel ? 'swap-selected' : ''}" onclick="clickGroupMember(${gIdx}, ${mIdx})">${escapeHtml(name)}</button>`;
+        }).join('')}
+      </div>`;
+  }).join('');
+}
+function closePickerModal() { document.getElementById('pickerModal').classList.remove('open'); }
+
+function renderPickerUI() {
+  const cls = getActiveClass();
+  document.getElementById('pickerClassLabel').textContent = `Classe active : ${cls.name}`;
+  document.getElementById('chkWithoutReplacement').checked = !!appState.prefs.withoutReplacement;
+  const present = cls.students.filter(s => !cls.absent.includes(s));
+  const passedPres = cls.passed.filter(s => present.includes(s));
+  document.getElementById('pickerCounterBadge').textContent = `${passedPres.length} / ${present.length} passés`;
+}
+
+function toggleWithoutReplacement() {
+  appState.prefs.withoutReplacement = document.getElementById('chkWithoutReplacement').checked;
+  saveAppState();
+}
+
+function resetPickerTour() {
+  getActiveClass().passed = [];
+  lastDrawnStudent = null;
+  saveAppState();
+  document.getElementById('btnMarkAbsent').style.display = 'none';
+  document.getElementById('pickerBadgeWrap').innerHTML = '';
+  document.getElementById('pickerStage').className = 'picker-stage';
+  document.getElementById('pickerNameDisplay').textContent = 'Tour réinitialisé !';
+  renderPickerUI();
+}
+
+function startStudentDraw() {
+  if (isRolling) return;
+  const cls = getActiveClass();
+  const present = cls.students.filter(s => !cls.absent.includes(s));
+  if (present.length === 0) {
+    document.getElementById('pickerNameDisplay').textContent = 'Liste vide';
+    document.getElementById('pickerSubinfo').textContent = 'Ajoute des élèves depuis la page d’accueil.';
+    return;
+  }
+  let pool = appState.prefs.withoutReplacement ? present.filter(s => !cls.passed.includes(s)) : [...present];
+  if (pool.length === 0) { cls.passed = []; pool = [...present]; }
+  const chosen = pool[Math.floor(Math.random() * pool.length)];
+
+  isRolling = true; lastDrawnStudent = null;
+  const stage = document.getElementById('pickerStage');
+  const nameEl = document.getElementById('pickerNameDisplay');
+  const absBtn = document.getElementById('btnMarkAbsent');
+  const launchBtn = document.getElementById('btnLaunchDraw');
+
+  stage.className = 'picker-stage rolling';
+  document.getElementById('pickerBadgeWrap').innerHTML = '';
+  absBtn.style.display = 'none';
+  launchBtn.disabled = true;
+
+  let tick = 0;
+  function step() {
+    tick++;
+    if (tick < 16) {
+      nameEl.textContent = present[Math.floor(Math.random() * present.length)];
+      playPickerTone(360 + tick * 22, 0.065, 0.55);
+      setTimeout(step, 45 + Math.pow(tick, 1.85));
+    } else {
+      isRolling = false; lastDrawnStudent = chosen;
+      if (appState.prefs.withoutReplacement && !cls.passed.includes(chosen)) cls.passed.push(chosen);
+      saveAppState();
+      stage.className = 'picker-stage winner';
+      document.getElementById('pickerBadgeWrap').innerHTML = `<span class="picker-badge-result">🎯 Pour corriger / Au tableau !</span>`;
+      nameEl.textContent = chosen;
+      document.getElementById('pickerSubinfo').textContent = `Classe : ${cls.name}`;
+      absBtn.style.display = 'inline-flex';
+      launchBtn.disabled = false;
+      renderPickerUI();
+      playPickerWinner();
+    }
+  }
+  step();
+}
+
+function markDrawnAbsentAndRedraw() {
+  if (!lastDrawnStudent || isRolling) return;
+  const cls = getActiveClass();
+  if (!cls.absent.includes(lastDrawnStudent)) cls.absent.push(lastDrawnStudent);
+  cls.passed = cls.passed.filter(s => s !== lastDrawnStudent);
+  lastDrawnStudent = null;
+  saveAppState();
+  renderPickerUI();
+  startStudentDraw();
+}
+
+
+/* ==================== RACCOURCIS CLAVIER ==================== */
+function closeTopOpenModal() {
+  const modalClosers = [
+    ['sqrtAnimModal', closeSqrtAnimModal],
+    ['visualLabModal', closeVisualLab],
+    ['methodModal', closeMethodModal],
+    ['evalModal', closeEvalModal],
+    ['pdfModal', closePdfModal],
+    ['flashcardsModal', closeFlashcardsModal],
+    ['pickerModal', closePickerModal],
+    ['journalModal', closeJournalModal],
+    ['calcGuideModal', closeCalcGuideModal],
+    ['rgpdModal', closeRgpdModal],
+    ['classBilanModal', closeClassBilanModal],
+    ['exitTicketModal', closeExitTicketModal],
+    ['qrModal', closeQrModal],
+    ['codeVerifierModal', closeCodeVerifierModal],
+    ['scheduleModal', closeScheduleModal],
+    ['pronoteModal', closePronoteModal]
+  ];
+  for (const [id, fn] of modalClosers) {
+    const el = document.getElementById(id);
+    if (el && el.classList.contains('open')) {
+      fn();
+      return true;
+    }
+  }
+  return false;
+}
+
+document.addEventListener('keydown', e => {
+  // Ne jamais bloquer les raccourcis navigateur (Ctrl+C, Ctrl+F, Ctrl+R, Cmd+...)
+  if (e.ctrlKey || e.metaKey || e.altKey) return;
+
+  const duelOpen = document.getElementById('duelOverlay').classList.contains('open');
+  const gamesOpen = document.getElementById('gamesOverlay').classList.contains('open');
+  const errRitualOpen = document.getElementById('errorRitualOverlay').classList.contains('open');
+  const flashOpen = document.getElementById('flashOverlay').classList.contains('open');
+  const inSession = document.getElementById('viewSession').classList.contains('active-view');
+
+  // Touche Échap : fonctionne partout (Hub comme Séance) pour fermer modales, menus et overlays
+  if (e.key === 'Escape') {
+    dismissTimerAlert();
+    dismissSlotReminder();
+    closeTimerMenu();
+    closeClassMenu();
+    closeChapterMenu();
+    closeHubMoreMenu();
+    closeSessionActMenu();
+    closeSessionExpMenu();
+    if (closeTopOpenModal()) { e.preventDefault(); return; }
+    if (gamesOpen) { e.preventDefault(); closeGamesModal(); return; }
+    if (duelOpen) { e.preventDefault(); closeDuelModal(); return; }
+    if (errRitualOpen) { e.preventDefault(); if (drawingActive) toggleDrawing(false); else closeErrorRitual(); return; }
+    if (flashOpen) { e.preventDefault(); closeFlashModal(); return; }
+    if (drawingActive) { e.preventDefault(); toggleDrawing(false); return; }
+    return;
+  }
+
+  const tag = document.activeElement ? document.activeElement.tagName : '';
+  if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (document.activeElement && document.activeElement.isContentEditable)) return;
+
+  if (gamesOpen) return;
+
+  if (duelOpen) {
+    if (duelState.phase === 'playing') {
+      const k = e.key.toLowerCase();
+      const leftMap = { a: 0, z: 1, q: 2, s: 3, '1': 0, '2': 1, '3': 2, '4': 3 };
+      const rightMap = { o: 0, p: 1, l: 2, m: 3, '7': 0, '8': 1, '9': 2, '0': 3 };
+      if (leftMap[k] !== undefined) { e.preventDefault(); answerDuel(1, leftMap[k]); return; }
+      if (rightMap[k] !== undefined) { e.preventDefault(); answerDuel(2, rightMap[k]); return; }
+    }
+    return;
+  }
+
+  if (errRitualOpen) {
+    if (e.code === 'Space') { e.preventDefault(); advanceErrorStep(); return; }
+    if (e.key === 'ArrowRight') { e.preventDefault(); nextErrorCard(); return; }
+    if (e.key === 'ArrowLeft') { e.preventDefault(); prevErrorCard(); return; }
+    if (e.code === 'KeyD') { e.preventDefault(); toggleDrawing(); return; }
+    if (e.code === 'KeyR') { e.preventDefault(); regenCurrentErrorCard(); return; }
+    return;
+  }
+
+  if (flashOpen) {
+    if (e.code === 'Space') {
+      e.preventDefault();
+      if (flashState.phase === 'running') toggleFlashPause();
+      else if (flashState.phase === 'review') revealNextFlashAnswer();
+      return;
+    }
+    if (e.key === 'ArrowRight' && flashState.phase === 'running') { e.preventDefault(); nextFlashQuestion(); return; }
+    return;
+  }
+
+  if (document.getElementById('sqrtAnimModal').classList.contains('open')) {
+    if (e.code === 'Space' || e.key === 'ArrowRight') { e.preventDefault(); stepSqrtAnim(); }
+    return;
+  }
+
+  if (document.getElementById('pickerModal').classList.contains('open')) {
+    if (pickerActiveTab === 'single' && (e.code === 'Space' || e.code === 'KeyT')) { e.preventDefault(); startStudentDraw(); }
+    return;
+  }
+
+  // Bloquer les raccourcis de séance si une quelconque modale est ouverte
+  if (document.querySelector('.modal-overlay.open')) return;
+  if (!inSession) return;
+
+  if (e.key === 'ArrowRight') { e.preventDefault(); nextExo(); }
+  else if (e.key === 'ArrowLeft') { e.preventDefault(); prevExo(); }
+  else if (e.code === 'Space') { e.preventDefault(); revealNext(); }
+  else if (e.code === 'KeyH') { e.preventDefault(); toggleHint(); }
+  else if (e.code === 'KeyD') { e.preventDefault(); toggleDrawing(); }
+  else if (e.code === 'KeyC') { e.preventDefault(); toggleCalc(); }
+  else if (e.code === 'KeyT') { e.preventDefault(); openPickerModal(); }
+  else if (e.code === 'KeyR') { e.preventDefault(); regenerateCurrentExo(); }
+  else if (e.code === 'KeyF') { e.preventDefault(); openFlashModal(); }
+  else if (e.code === 'KeyL') { e.preventDefault(); openErrorRitual('chapter'); }
+  else if (e.code === 'KeyA') { e.preventDefault(); openVisualLab(); }
+  else if (e.code === 'KeyM') { e.preventDefault(); openMethodModal(); }
+  else if (e.code === 'KeyZ') { e.preventDefault(); toggleFocusMode(); }
+  else if (e.code === 'KeyW') { e.preventDefault(); cycleClimateMode(); }
+  else if (e.code === 'KeyE') { e.preventDefault(); openEvalModal(); }
+});
+
+
+/* ==================== COMPTEUR DE POINTS PAR ÎLOTS (TBI) ==================== */
+let sbPodiumMode = false;
+
+function ensureClassScores() {
+  const cls = getActiveClass();
+  if (!Array.isArray(cls.ilotScores) || cls.ilotScores.length < 2) {
+    const n = (groupsState && groupsState.groups && groupsState.groups.length >= 2) ? groupsState.groups.length : 4;
+    cls.ilotScores = Array(n).fill(0);
+  }
+  return cls.ilotScores;
+}
+
+function syncScoreboardFromGroups() {
+  const cls = getActiveClass();
+  if (groupsState && groupsState.groups && groupsState.groups.length >= 2) {
+    const n = groupsState.groups.length;
+    const prev = Array.isArray(cls.ilotScores) ? cls.ilotScores : [];
+    cls.ilotScores = Array.from({ length: n }, (_, i) => prev[i] || 0);
+    saveAppState();
+  }
+  sbPodiumMode = false;
+  renderScoreboard();
+}
+
+function toggleScoreboard(forceState) {
+  const widget = document.getElementById('scoreboardWidget');
+  if (!widget) return;
+  const open = typeof forceState === 'boolean' ? forceState : !widget.classList.contains('open');
+  widget.classList.toggle('open', open);
+  const btn = document.getElementById('btnScoreboard');
+  if (btn) btn.classList.toggle('active-tool', open);
+  if (open) {
+    sbPodiumMode = false;
+    renderScoreboard();
+  }
+}
+
+function changeScoreboardTeamCount(delta) {
+  const cls = getActiveClass();
+  const scores = ensureClassScores();
+  const nextLen = Math.max(2, Math.min(8, scores.length + delta));
+  while (scores.length < nextLen) scores.push(0);
+  while (scores.length > nextLen) scores.pop();
+  cls.ilotScores = scores;
+  saveAppState();
+  sbPodiumMode = false;
+  renderScoreboard();
+}
+
+function addScoreToTeam(idx, pts) {
+  const cls = getActiveClass();
+  const scores = ensureClassScores();
+  if (idx < 0 || idx >= scores.length) return;
+  scores[idx] = Math.max(0, (scores[idx] || 0) + pts);
+  saveAppState();
+  if (pts > 0) playPickerTone(520 + pts * 120, 0.08, 0.45);
+  renderScoreboard();
+}
+
+function resetScoreboard() {
+  const cls = getActiveClass();
+  const scores = ensureClassScores();
+  cls.ilotScores = scores.map(() => 0);
+  saveAppState();
+  sbPodiumMode = false;
+  renderScoreboard();
+}
+
+function toggleScoreboardPodium() {
+  sbPodiumMode = !sbPodiumMode;
+  if (sbPodiumMode) playPickerWinner();
+  renderScoreboard();
+}
+
+function renderScoreboard() {
+  const body = document.getElementById('sbBody');
+  const title = document.getElementById('sbHeaderTitle');
+  const podBtn = document.getElementById('sbPodiumBtn');
+  if (!body) return;
+  const cls = getActiveClass();
+  const scores = ensureClassScores();
+  if (title) title.textContent = `🏆 Scores — ${cls.name} (${scores.length} îlots)`;
+  if (podBtn) podBtn.textContent = sbPodiumMode ? '← Scores' : '🏆 Podium';
+
+  if (sbPodiumMode) {
+    const ranked = scores.map((sc, i) => ({
+      idx: i,
+      name: `Îlot ${i + 1}`,
+      score: sc,
+      members: (groupsState.groups && groupsState.groups[i]) ? groupsState.groups[i].join(', ') : ''
+    })).sort((a, b) => b.score - a.score);
+    const medals = ['🥇 1er', '🥈 2e', '🥉 3e'];
+    body.innerHTML = `
+      <div class="sb-podium">
+        <div style="font-size:0.8rem; font-weight:800; color:#94a3b8; text-transform:uppercase;">Classement de ${escapeHtml(cls.name)}</div>
+        ${ranked.map((r, pos) => `
+          <div class="sb-podium-item ${pos < 3 ? 'sb-podium-' + (pos + 1) : ''}" title="${r.members}">
+            <span>${medals[pos] || `${pos + 1}e`} — ${r.name}</span>
+            <span style="font-family:'Courier New',monospace; font-size:1.1rem;">${r.score} pt${r.score > 1 ? 's' : ''}</span>
+          </div>`).join('')}
+      </div>`;
+    return;
+  }
+
+  body.innerHTML = scores.map((sc, i) => {
+    const col = GROUP_COLORS[i % GROUP_COLORS.length];
+    const members = (groupsState.groups && groupsState.groups[i]) ? groupsState.groups[i].join(', ') : `Îlot ${i + 1}`;
+    return `
+      <div class="sb-row" style="border-left-color:${col};" title="${members}">
+        <span class="sb-team-name">Îlot ${i + 1}</span>
+        <span class="sb-score">${sc}</span>
+        <div class="sb-btns">
+          <button type="button" class="sb-pt-btn minus" onclick="addScoreToTeam(${i}, -1)">−1</button>
+          <button type="button" class="sb-pt-btn plus1" onclick="addScoreToTeam(${i}, 1)">+1</button>
+          <button type="button" class="sb-pt-btn plus2" onclick="addScoreToTeam(${i}, 2)">+2</button>
+        </div>
+      </div>`;
+  }).join('');
+}
+
+(function initScoreboardDrag() {
+  const widget = document.getElementById('scoreboardWidget');
+  const handle = document.getElementById('sbDragHandle');
+  if (!widget || !handle) return;
+  let dragging = false, offsetX = 0, offsetY = 0;
+  handle.addEventListener('pointerdown', e => {
+    if (e.target.closest('button')) return;
+    dragging = true;
+    const rect = widget.getBoundingClientRect();
+    offsetX = e.clientX - rect.left; offsetY = e.clientY - rect.top;
+    widget.style.bottom = 'auto';
+    widget.style.left = rect.left + 'px'; widget.style.top = rect.top + 'px';
+    handle.setPointerCapture(e.pointerId);
+  });
+  handle.addEventListener('pointermove', e => {
+    if (!dragging) return;
+    widget.style.left = Math.max(0, Math.min(window.innerWidth - widget.offsetWidth, e.clientX - offsetX)) + 'px';
+    widget.style.top = Math.max(0, Math.min(window.innerHeight - widget.offsetHeight, e.clientY - offsetY)) + 'px';
+  });
+  handle.addEventListener('pointerup', () => { dragging = false; });
+})();
+
+
+/* ==================== INSTRUMENTS DE GÉOMÉTRIE VIRTUELS (RÈGLE & RAPPORTEUR) ==================== */
+const geoToolsState = {
+  ruler: { open: false, angle: 0 },
+  protractor: { open: false, angle: 0 }
+};
+
+function buildGeoRulerSvg() {
+  // 15 cm -> 32px par cm = 480px utiles, marges 20px de chaque côté -> viewBox 520 x 86
+  let ticks = '';
+  for (let mm = 0; mm <= 150; mm++) {
+    const x = 20 + mm * 3.2;
+    const isCm = mm % 10 === 0;
+    const isHalf = mm % 5 === 0 && !isCm;
+    const h = isCm ? 24 : (isHalf ? 16 : 9);
+    const sw = isCm ? 1.8 : 1;
+    ticks += `<line x1="${x.toFixed(1)}" y1="0" x2="${x.toFixed(1)}" y2="${h}" stroke="#0f172a" stroke-width="${sw}"/>`;
+    if (isCm) {
+      ticks += `<text x="${x.toFixed(1)}" y="39" text-anchor="middle" font-size="13" font-weight="800" fill="#0f172a">${mm / 10}</text>`;
+    }
+  }
+  return `<svg viewBox="0 0 520 86" width="520" height="86" xmlns="http://www.w3.org/2000/svg">
+    <rect x="1" y="1" width="518" height="84" rx="6" fill="rgba(254, 243, 199, 0.80)" stroke="#d97706" stroke-width="2"/>
+    <line x1="20" y1="0" x2="500" y2="0" stroke="#0f172a" stroke-width="2"/>
+    ${ticks}
+    <text x="26" y="72" font-size="11" font-weight="800" fill="#92400e">RÈGLE GRADUÉE (cm) — Glisser pour déplacer</text>
+  </svg>`;
+}
+
+function buildGeoProtractorSvg() {
+  // Demi-cercle centre (190, 190), rayon extérieur 175, rayon intérieur 108
+  const cx = 190, cy = 190, R = 175, Rin = 108;
+  let ticks = '';
+  for (let deg = 0; deg <= 180; deg += 1) {
+    const rad = (deg * Math.PI) / 180;
+    const cos = Math.cos(rad), sin = Math.sin(rad);
+    const is10 = deg % 10 === 0;
+    const is5 = deg % 5 === 0 && !is10;
+    const len = is10 ? 18 : (is5 ? 11 : 6);
+    const x1 = cx + R * cos, y1 = cy - R * sin;
+    const x2 = cx + (R - len) * cos, y2 = cy - (R - len) * sin;
+    ticks += `<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="#0f172a" stroke-width="${is10 ? 1.6 : 0.8}"/>`;
+    if (is10 && deg % 10 === 0) {
+      // Graduation extérieure (0° à droite -> 180° à gauche)
+      const lx1 = cx + (R - 29) * cos, ly1 = cy - (R - 29) * sin;
+      ticks += `<text x="${lx1.toFixed(1)}" y="${(ly1 + 4).toFixed(1)}" text-anchor="middle" font-size="10.5" font-weight="800" fill="#1e3a8a">${deg}</text>`;
+      // Graduation intérieure (180° à droite -> 0° à gauche)
+      if (deg > 0 && deg < 180) {
+        const lx2 = cx + (R - 48) * cos, ly2 = cy - (R - 48) * sin;
+        ticks += `<text x="${lx2.toFixed(1)}" y="${(ly2 + 4).toFixed(1)}" text-anchor="middle" font-size="9.5" font-weight="700" fill="#b91c1c">${180 - deg}</text>`;
+      }
+    }
+  }
+  return `<svg viewBox="0 0 380 210" width="380" height="210" xmlns="http://www.w3.org/2000/svg">
+    <path d="M ${cx - R},${cy} A ${R},${R} 0 0,1 ${cx + R},${cy} L ${cx + Rin},${cy} A ${Rin},${Rin} 0 0,0 ${cx - Rin},${cy} Z" fill="rgba(224, 242, 254, 0.78)" stroke="#0284c7" stroke-width="2"/>
+    <path d="M ${cx - Rin},${cy} A ${Rin},${Rin} 0 0,1 ${cx + Rin},${cy} Z" fill="rgba(255, 255, 255, 0.28)" stroke="#38bdf8" stroke-width="1.2"/>
+    <line x1="${cx - R}" y1="${cy}" x2="${cx + R}" y2="${cy}" stroke="#0f172a" stroke-width="2"/>
+    <!-- Viseur du centre -->
+    <circle cx="${cx}" cy="${cy}" r="5" fill="none" stroke="#dc2626" stroke-width="2"/>
+    <line x1="${cx - 12}" y1="${cy}" x2="${cx + 12}" y2="${cy}" stroke="#dc2626" stroke-width="1.8"/>
+    <line x1="${cx}" y1="${cy - 12}" x2="${cx}" y2="${cy + 8}" stroke="#dc2626" stroke-width="1.8"/>
+    ${ticks}
+  </svg>`;
+}
+
+function toggleGeoTool(name, forceState) {
+  const st = geoToolsState[name];
+  if (!st) return;
+  const el = document.getElementById(name === 'ruler' ? 'geoRuler' : 'geoProtractor');
+  const btn = document.getElementById(name === 'ruler' ? 'btnGeoRuler' : 'btnGeoProtractor');
+  st.open = typeof forceState === 'boolean' ? forceState : !st.open;
+  if (el) el.classList.toggle('open', st.open);
+  if (btn) btn.classList.toggle('selected', st.open);
+}
+
+function applyGeoToolTransform(name) {
+  const el = document.getElementById(name === 'ruler' ? 'geoRuler' : 'geoProtractor');
+  const lbl = document.getElementById(name === 'ruler' ? 'geoRulerAngle' : 'geoProtractorAngle');
+  const ang = Math.round(geoToolsState[name].angle);
+  if (el) el.style.transform = `rotate(${ang}deg)`;
+  if (lbl) lbl.textContent = `${((ang % 360) + 360) % 360}°`;
+}
+
+function resetGeoToolAngle(name) {
+  geoToolsState[name].angle = 0;
+  applyGeoToolTransform(name);
+}
+
+(function initGeoTools() {
+  const rWrap = document.getElementById('geoRulerSvgWrap');
+  const pWrap = document.getElementById('geoProtractorSvgWrap');
+  if (rWrap) rWrap.innerHTML = buildGeoRulerSvg();
+  if (pWrap) pWrap.innerHTML = buildGeoProtractorSvg();
+
+  function setupGeoInteraction(name, elId, rotHandleId) {
+    const el = document.getElementById(elId);
+    const rotHandle = document.getElementById(rotHandleId);
+    if (!el || !rotHandle) return;
+
+    let mode = null; // 'drag' | 'rotate'
+    let startX = 0, startY = 0, startLeft = 0, startTop = 0;
+    let centerX = 0, centerY = 0, startPointerAng = 0, startToolAng = 0;
+
+    el.addEventListener('pointerdown', e => {
+      if (e.target.closest('button')) return;
+      e.stopPropagation();
+      if (e.target === rotHandle || rotHandle.contains(e.target)) {
+        mode = 'rotate';
+        const rect = el.getBoundingClientRect();
+        centerX = rect.left + rect.width / 2;
+        centerY = rect.top + rect.height / 2;
+        startPointerAng = Math.atan2(e.clientY - centerY, e.clientX - centerX) * (180 / Math.PI);
+        startToolAng = geoToolsState[name].angle;
+        rotHandle.setPointerCapture(e.pointerId);
+      } else {
+        mode = 'drag';
+        startX = e.clientX; startY = e.clientY;
+        startLeft = parseFloat(el.style.left) || 200;
+        startTop = parseFloat(el.style.top) || 200;
+        el.setPointerCapture(e.pointerId);
+      }
+    });
+
+    window.addEventListener('pointermove', e => {
+      if (!mode) return;
+      if (mode === 'drag') {
+        el.style.left = (startLeft + (e.clientX - startX)) + 'px';
+        el.style.top = (startTop + (e.clientY - startY)) + 'px';
+      } else if (mode === 'rotate') {
+        const curAng = Math.atan2(e.clientY - centerY, e.clientX - centerX) * (180 / Math.PI);
+        geoToolsState[name].angle = startToolAng + (curAng - startPointerAng);
+        applyGeoToolTransform(name);
+      }
+    });
+
+    window.addEventListener('pointerup', () => { mode = null; });
+  }
+
+  setupGeoInteraction('ruler', 'geoRuler', 'geoRulerRotHandle');
+  setupGeoInteraction('protractor', 'geoProtractor', 'geoProtractorRotHandle');
+})();
+
+
+/* ==================== CLIMAT DE CLASSE VISUEL (SILENCE / CHUCHOTEMENT / TROP FORT) ==================== */
+let climateLevel = 0; // 0: off, 1: silence, 2: whisper, 3: loud
+function setClimateMode(lvl) {
+  climateLevel = lvl;
+  const pill = document.getElementById('climatePill');
+  const icon = document.getElementById('climatePillIcon');
+  const txt = document.getElementById('climatePillText');
+  const btn = document.getElementById('btnClimate');
+  if (!pill) return;
+  pill.className = 'climate-pill';
+  if (lvl === 0) {
+    if (btn) { btn.classList.remove('active-tool'); btn.textContent = '🤫 Climat'; }
+    return;
+  }
+  pill.classList.add('open');
+  if (lvl === 1) {
+    pill.classList.add('lvl-silence');
+    icon.textContent = '🤫';
+    txt.textContent = 'SILENCE — Recherche individuelle';
+    if (btn) { btn.classList.add('active-tool'); btn.textContent = '🤫 Silence'; }
+  } else if (lvl === 2) {
+    pill.classList.add('lvl-whisper');
+    icon.textContent = '🗣️';
+    txt.textContent = 'CHUCHOTEMENT — Travail en îlots';
+    if (btn) { btn.classList.add('active-tool'); btn.textContent = '🗣️ Îlots'; }
+  } else {
+    pill.classList.add('lvl-loud');
+    icon.textContent = '📢';
+    txt.textContent = 'TROP FORT ! — On baisse d’un ton';
+    if (btn) { btn.classList.add('active-tool'); btn.textContent = '📢 Trop fort'; }
+    playPickerTone(520, 0.14, 0.5);
+  }
+}
+function cycleClimateMode() {
+  setClimateMode((climateLevel + 1) % 4);
+}
+
+
+/* ==================== GUIDE CALCULATRICE COLLÈGE & MODALE RGPD ==================== */
+let calcGuideCurrentTab = 'both';
+
+const CALC_GUIDE_ROWS = [
+  {
+    op: 'Mettre au carré (ex : 7²)',
+    casio: '<span class="ckey ckey-light">7</span> <span class="ckey">x²</span> <span class="ckey ckey-exe">EXE</span>',
+    ti: '<span class="ckey ckey-light">7</span> <span class="ckey">x²</span> <span class="ckey ckey-exe">entrer</span>',
+    tip: 'Donne 49'
+  },
+  {
+    op: 'Racine carrée (ex : √45)',
+    casio: '<span class="ckey ckey-shift">SECONDE</span> <span class="ckey">x²</span> <span class="ckey ckey-light">45</span> <span class="ckey ckey-exe">EXE</span>',
+    ti: '<span class="ckey ckey-ti2nd">2nde</span> <span class="ckey">x²</span> <span class="ckey ckey-light">45</span> <span class="ckey ckey-exe">entrer</span>',
+    tip: 'Puis S⇔D / <> pour l’arrondi (≈ 6,7)'
+  },
+  {
+    op: 'Fraction (ex : 3/4 + 5/6)',
+    casio: '<span class="ckey">□/□</span> <span class="ckey ckey-light">3</span> <span class="ckey">▼</span> <span class="ckey ckey-light">4</span> <span class="ckey">▶</span> <span class="ckey">+</span> …',
+    ti: '<span class="ckey">n/d</span> <span class="ckey ckey-light">3</span> <span class="ckey">▼</span> <span class="ckey ckey-light">4</span> <span class="ckey">▶</span> <span class="ckey">+</span> …',
+    tip: 'N’oublie pas ▶ pour sortir du dénominateur !'
+  },
+  {
+    op: 'Passer de fraction / √ à décimal',
+    casio: '<span class="ckey">S⇔D</span> (ou <span class="ckey">FORMAT</span> → Décimal)',
+    ti: '<span class="ckey">&lt;&gt;</span> (ou <span class="ckey">f⇔d</span>)',
+    tip: 'Indispensable après Pythagore ou Cosinus'
+  },
+  {
+    op: 'Puissance quelconque (ex : 2⁵)',
+    casio: '<span class="ckey ckey-light">2</span> <span class="ckey">x^□</span> <span class="ckey ckey-light">5</span> <span class="ckey ckey-exe">EXE</span>',
+    ti: '<span class="ckey ckey-light">2</span> <span class="ckey">^</span> <span class="ckey ckey-light">5</span> <span class="ckey ckey-exe">entrer</span>',
+    tip: 'Pour un exposant négatif : utilise (−)'
+  },
+  {
+    op: 'Notation scientifique (ex : 3,5 × 10⁻⁴)',
+    casio: '<span class="ckey ckey-light">3,5</span> <span class="ckey">×10ˣ</span> <span class="ckey">(−)</span> <span class="ckey ckey-light">4</span>',
+    ti: '<span class="ckey ckey-light">3,5</span> <span class="ckey">×10ⁿ</span> <span class="ckey">(−)</span> <span class="ckey ckey-light">4</span>',
+    tip: 'Plus sûr que de taper × 10 ^ …'
+  },
+  {
+    op: 'Cosinus d’un angle (ex : cos(35°))',
+    casio: '<span class="ckey">cos</span> <span class="ckey ckey-light">35</span> <span class="ckey">)</span> <span class="ckey ckey-exe">EXE</span>',
+    ti: '<span class="ckey">cos</span> <span class="ckey ckey-light">35</span> <span class="ckey">)</span> <span class="ckey ckey-exe">entrer</span>',
+    tip: 'Vérifie que « D » ou « DEG » est affiché en haut !'
+  },
+  {
+    op: 'Retrouver un angle (Arccos)',
+    casio: '<span class="ckey ckey-shift">SECONDE</span> <span class="ckey">cos</span> <span class="ckey">□/□</span> adj ▼ hyp <span class="ckey">)</span> <span class="ckey ckey-exe">EXE</span>',
+    ti: '<span class="ckey ckey-ti2nd">2nde</span> <span class="ckey">cos</span> <span class="ckey">n/d</span> adj ▼ hyp <span class="ckey">)</span> <span class="ckey ckey-exe">entrer</span>',
+    tip: 'Affiche Arccos(…) ou cos⁻¹(…)'
+  },
+  {
+    op: 'Décomposer en facteurs premiers',
+    casio: 'Taper le nombre <span class="ckey ckey-exe">EXE</span> puis <span class="ckey ckey-shift">SECONDE</span> <span class="ckey">DECOMP</span>',
+    ti: 'Taper le nombre puis <span class="ckey">Simp</span> / <span class="ckey">décomp</span> <span class="ckey ckey-exe">entrer</span>',
+    tip: 'Ex : 84 → 2² × 3 × 7 (vérification)'
+  }
+];
+
+function openCalcGuideModal(tab = 'both') {
+  calcGuideCurrentTab = tab;
+  document.getElementById('calcGuideModal').classList.add('open');
+  switchCalcGuideTab(tab);
+}
+
+function closeCalcGuideModal() {
+  document.getElementById('calcGuideModal').classList.remove('open');
+}
+
+function switchCalcGuideTab(tab) {
+  calcGuideCurrentTab = tab;
+  document.querySelectorAll('#calcGuideTabs .modal-tab').forEach(b => b.classList.toggle('active', b.dataset.cgtab === tab));
+  const body = document.getElementById('calcGuideBody');
+  if (!body) return;
+
+  if (tab === 'traps') {
+    body.innerHTML = `
+      <div style="display:flex; flex-direction:column; gap:12px;">
+        <div class="rgpd-card" style="border-left-color:#dc2626; background:#fef2f2;">
+          <h3>⚠️ Piège n°1 : Le signe négatif au carré : <code>(-3)²</code> ≠ <code>-3²</code></h3>
+          <p>Sans parenthèses, la calculatrice calcule <code>-(3²) = -9</code>.<br>
+          Pour mettre un nombre négatif au carré, il faut <strong>toujours mettre des parenthèses</strong> : <span class="ckey">(</span> <span class="ckey">(−)</span> <span class="ckey ckey-light">3</span> <span class="ckey">)</span> <span class="ckey">x²</span> → <strong>9</strong>.</p>
+        </div>
+        <div class="rgpd-card" style="border-left-color:#d97706; background:#fffbeb;">
+          <h3>⚠️ Piège n°2 : La touche « négatif » <span class="ckey">(−)</span> vs la soustraction <span class="ckey">−</span></h3>
+          <p>En début de calcul ou dans un exposant négatif (ex : <code>10⁻³</code>), utilise la touche <strong>petit moins</strong> <span class="ckey">(−)</span> et non le grand signe de soustraction <span class="ckey">−</span>, sinon la calculatrice affiche <em>Erreur syntaxe</em>.</p>
+        </div>
+        <div class="rgpd-card" style="border-left-color:#2563eb; background:#eff6ff;">
+          <h3>⚠️ Piège n°3 : Mode Degrés obligatoire en Trigonométrie (Cosinus)</h3>
+          <p>Vérifie toujours la présence du petit symbole <strong>D</strong> (Casio) ou <strong>DEG</strong> (TI) en haut de l'écran. Si tu vois <strong>R / RAD</strong> ou <strong>G / GRAD</strong>, tous tes calculs de cosinus seront faux !<br>
+          <em>Test rapide :</em> tape <code>cos(60)</code> → la calculatrice doit afficher <strong>0,5</strong> (ou <code>1/2</code>).</p>
+        </div>
+        <div class="rgpd-card" style="border-left-color:#16a34a; background:#f0fdf4;">
+          <h3>⚠️ Piège n°4 : Arrondir trop tôt dans Pythagore ou Cosinus</h3>
+          <p>Garde la <strong>valeur exacte</strong> (fraction ou racine carrée) jusqu'à la dernière étape, et n'appuie sur <span class="ckey">S⇔D</span> / <span class="ckey">&lt;&gt;</span> qu'à la toute fin pour arrondir au dixième.</p>
+        </div>
+      </div>`;
+    return;
+  }
+
+  const showCasio = tab === 'both' || tab === 'casio';
+  const showTi = tab === 'both' || tab === 'ti';
+  body.innerHTML = `
+    <div style="overflow-x:auto;">
+      <table class="cguide-table">
+        <thead>
+          <tr>
+            <th style="width:24%;">Opération (4<sup>e</sup>)</th>
+            ${showCasio ? '<th>🔵 Casio fx-92 Collège</th>' : ''}
+            ${showTi ? '<th>🟢 TI-Collège Plus</th>' : ''}
+            <th style="width:22%;">Astuce</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${CALC_GUIDE_ROWS.map(r => `
+            <tr>
+              <td><strong>${r.op}</strong></td>
+              ${showCasio ? `<td>${r.casio}</td>` : ''}
+              ${showTi ? `<td>${r.ti}</td>` : ''}
+              <td style="font-size:0.82rem; color:#475569; font-weight:600;">${r.tip}</td>
+            </tr>`).join('')}
+        </tbody>
+      </table>
+    </div>`;
+}
+
+function openRgpdModal() {
+  document.getElementById('rgpdModal').classList.add('open');
+}
+
+function closeRgpdModal() {
+  document.getElementById('rgpdModal').classList.remove('open');
+}
+
+
+/* ==================== HORLOGE, EMPLOI DU TEMPS (SEM. A/B) & RAPPEL FIN DE COURS ==================== */
+const SCHED_DAYS = { 1: 'Lundi', 2: 'Mardi', 3: 'Mercredi', 4: 'Jeudi', 5: 'Vendredi', 6: 'Samedi' };
+let remindedSlotKeys = new Set();
+let autoSwitchedSlotKeys = new Set();
+let autoClassToastTimer = null;
+let editingScheduleSlotId = null;
+let pendingNextSlot = null;
+
+function showAutoClassToast(clsName, startStr, endStr, customText = null) {
+  const el = document.getElementById('autoClassToast');
+  if (!el) return;
+  el.innerHTML = customText
+    ? `<span>⏭️</span><span>${customText}</span>`
+    : `<span>👥</span><span>Classe basculée automatiquement : <strong>${escapeHtml(clsName)}</strong> (${startStr}–${endStr})</span>`;
+  el.classList.add('open');
+  if (autoClassToastTimer) clearTimeout(autoClassToastTimer);
+  autoClassToastTimer = setTimeout(() => { el.classList.remove('open'); }, 5000);
+}
+
+function timeToMin(hhmm) {
+  const parts = String(hhmm || '').split(':');
+  if (parts.length < 2) return -1;
+  return parseInt(parts[0], 10) * 60 + parseInt(parts[1], 10);
+}
+
+function getClassNameById(cid) {
+  if (!cid) return 'Toutes classes';
+  return (appState.classes[cid] && appState.classes[cid].name) ? appState.classes[cid].name : cid;
+}
+
+function getActiveScheduleWeek() {
+  return appState.prefs.scheduleWeek === 'B' ? 'B' : 'A';
+}
+
+function slotMatchesWeek(slot, wk = getActiveScheduleWeek()) {
+  const w = (slot && slot.week) ? slot.week : 'AB';
+  return w === 'AB' || w === wk;
+}
+
+function weeksOverlap(w1, w2) {
+  const a = w1 || 'AB', b = w2 || 'AB';
+  return a === 'AB' || b === 'AB' || a === b;
+}
+
+function hasAnyABSpecificSlot() {
+  return (appState.schedule || []).some(s => s && (s.week === 'A' || s.week === 'B'));
+}
+
+function setScheduleActiveWeek(wk) {
+  appState.prefs.scheduleWeek = wk === 'B' ? 'B' : 'A';
+  autoSwitchedSlotKeys.clear();
+  saveAppState();
+  updateScheduleWeekButtons();
+  renderScheduleList();
+  updateClockAndSchedule();
+}
+
+function updateScheduleWeekButtons() {
+  const wk = getActiveScheduleWeek();
+  const bA = document.getElementById('btnSchedWeekA');
+  const bB = document.getElementById('btnSchedWeekB');
+  if (bA) bA.classList.toggle('active', wk === 'A');
+  if (bB) bB.classList.toggle('active', wk === 'B');
+}
+
+function openScheduleModal() {
+  editingScheduleSlotId = null;
+  const selCls = document.getElementById('schedAddClass');
+  if (selCls) {
+    selCls.innerHTML = `<option value="">Toutes classes</option>` +
+      Object.entries(appState.classes).map(([id, c]) => `<option value="${id}" ${id === appState.activeClassId ? 'selected' : ''}>${escapeHtml(c.name)}</option>`).join('');
+  }
+  const remSel = document.getElementById('schedRemindSelect');
+  if (remSel) remSel.value = String(appState.prefs.slotRemindMin !== undefined ? appState.prefs.slotRemindMin : 5);
+  const clkChk = document.getElementById('schedShowClockChk');
+  if (clkChk) clkChk.checked = appState.prefs.showClock !== false;
+  const autoChk = document.getElementById('schedAutoSwitchChk');
+  if (autoChk) autoChk.checked = appState.prefs.autoSwitchClass !== false;
+  const msgEl = document.getElementById('schedStatusMsg');
+  if (msgEl) msgEl.textContent = '';
+  updateScheduleWeekButtons();
+  resetScheduleFormUI();
+  renderScheduleList();
+  document.getElementById('scheduleModal').classList.add('open');
+}
+
+function closeScheduleModal() {
+  editingScheduleSlotId = null;
+  document.getElementById('scheduleModal').classList.remove('open');
+}
+
+function updateSchedulePref(key, val) {
+  appState.prefs[key] = val;
+  saveAppState();
+  updateClockAndSchedule();
+}
+
+function resetScheduleFormUI() {
+  const titleEl = document.getElementById('schedFormTitle');
+  const subBtn = document.getElementById('schedSubmitBtn');
+  const cancelBtn = document.getElementById('schedCancelEditBtn');
+  const wkSel = document.getElementById('schedAddWeek');
+  if (titleEl) titleEl.textContent = '+ Ajouter un créneau de cours';
+  if (subBtn) subBtn.textContent = '+ Ajouter';
+  if (cancelBtn) cancelBtn.style.display = 'none';
+  if (wkSel && !editingScheduleSlotId) wkSel.value = 'AB';
+}
+
+function startEditScheduleSlot(slotId) {
+  const slot = (appState.schedule || []).find(s => s.id === slotId);
+  if (!slot) return;
+  editingScheduleSlotId = slotId;
+  document.getElementById('schedAddDay').value = String(slot.day);
+  document.getElementById('schedAddStart').value = slot.start;
+  document.getElementById('schedAddEnd').value = slot.end;
+  document.getElementById('schedAddClass').value = slot.classId || '';
+  const wkSel = document.getElementById('schedAddWeek');
+  if (wkSel) wkSel.value = slot.week || 'AB';
+
+  const titleEl = document.getElementById('schedFormTitle');
+  const subBtn = document.getElementById('schedSubmitBtn');
+  const cancelBtn = document.getElementById('schedCancelEditBtn');
+  if (titleEl) titleEl.textContent = `✏️ Modifier le créneau (${SCHED_DAYS[slot.day]} ${slot.start} → ${slot.end})`;
+  if (subBtn) subBtn.textContent = '✓ Enregistrer';
+  if (cancelBtn) cancelBtn.style.display = 'inline-flex';
+  const msgEl = document.getElementById('schedStatusMsg');
+  if (msgEl) msgEl.textContent = '';
+  renderScheduleList();
+}
+
+function cancelEditScheduleSlot() {
+  editingScheduleSlotId = null;
+  resetScheduleFormUI();
+  renderScheduleList();
+}
+
+function saveScheduleSlot() {
+  const day = parseInt(document.getElementById('schedAddDay').value, 10);
+  const start = document.getElementById('schedAddStart').value;
+  const end = document.getElementById('schedAddEnd').value;
+  const classId = document.getElementById('schedAddClass').value;
+  const weekSel = document.getElementById('schedAddWeek');
+  const week = (weekSel && ['AB', 'A', 'B'].includes(weekSel.value)) ? weekSel.value : 'AB';
+  const msgEl = document.getElementById('schedStatusMsg');
+  const sMin = timeToMin(start), eMin = timeToMin(end);
+
+  if (!start || !end || sMin < 0 || eMin <= sMin) {
+    if (msgEl) { msgEl.style.color = '#b91c1c'; msgEl.textContent = "⚠️ L'heure de fin doit être strictement après l'heure de début."; }
+    return;
+  }
+  if (!Array.isArray(appState.schedule)) appState.schedule = [];
+
+  const conflict = appState.schedule.find(s =>
+    s.id !== editingScheduleSlotId &&
+    s.day === day &&
+    weeksOverlap(s.week, week) &&
+    sMin < timeToMin(s.end) &&
+    eMin > timeToMin(s.start)
+  );
+  if (conflict) {
+    const cWk = conflict.week === 'AB' ? 'Sem. A & B' : `Sem. ${conflict.week}`;
+    if (msgEl) { msgEl.style.color = '#b91c1c'; msgEl.textContent = `⚠️ Ce créneau chevauche déjà ${SCHED_DAYS[day]} ${conflict.start} → ${conflict.end} (${cWk}).`; }
+    return;
+  }
+
+  if (editingScheduleSlotId) {
+    const target = appState.schedule.find(s => s.id === editingScheduleSlotId);
+    if (target) {
+      target.day = day; target.start = start; target.end = end; target.classId = classId; target.week = week;
+    }
+    editingScheduleSlotId = null;
+    resetScheduleFormUI();
+    if (msgEl) { msgEl.style.color = '#15803d'; msgEl.textContent = `✓ Créneau mis à jour : ${SCHED_DAYS[day]} ${start} → ${end}.`; }
+  } else {
+    appState.schedule.push({ id: 'slot_' + Date.now() + '_' + Math.floor(Math.random() * 1000), day, start, end, classId, week });
+    if (msgEl) { msgEl.style.color = '#15803d'; msgEl.textContent = `✓ Créneau ajouté : ${SCHED_DAYS[day]} ${start} → ${end}.`; }
+  }
+
+  appState.schedule.sort((a, b) => (a.day - b.day) || (timeToMin(a.start) - timeToMin(b.start)));
+  saveAppState();
+  renderScheduleList();
+  updateClockAndSchedule();
+}
+function addScheduleSlot() { saveScheduleSlot(); }
+
+function duplicateScheduleDay(fromDay, toDayVal) {
+  const toDay = parseInt(toDayVal, 10);
+  if (!toDay || toDay === fromDay) return;
+  const srcSlots = (appState.schedule || []).filter(s => s.day === fromDay);
+  let added = 0, skipped = 0;
+  srcSlots.forEach((s, idx) => {
+    const sMin = timeToMin(s.start), eMin = timeToMin(s.end);
+    const conflict = appState.schedule.find(t =>
+      t.day === toDay &&
+      weeksOverlap(t.week, s.week) &&
+      sMin < timeToMin(t.end) &&
+      eMin > timeToMin(t.start)
+    );
+    if (conflict) { skipped++; return; }
+    appState.schedule.push({
+      id: 'slot_' + Date.now() + '_' + idx + '_' + Math.floor(Math.random() * 1000),
+      day: toDay,
+      start: s.start,
+      end: s.end,
+      classId: s.classId,
+      week: s.week || 'AB'
+    });
+    added++;
+  });
+  appState.schedule.sort((a, b) => (a.day - b.day) || (timeToMin(a.start) - timeToMin(b.start)));
+  saveAppState();
+  const msgEl = document.getElementById('schedStatusMsg');
+  if (msgEl) {
+    msgEl.style.color = added > 0 ? '#15803d' : '#b45309';
+    msgEl.textContent = added > 0
+      ? `✓ ${added} créneau${added > 1 ? 'x' : ''} copié${added > 1 ? 's' : ''} de ${SCHED_DAYS[fromDay]} vers ${SCHED_DAYS[toDay]}${skipped ? ` (${skipped} ignoré${skipped > 1 ? 's' : ''} car déjà occupé${skipped > 1 ? 's' : ''})` : ''}.`
+      : `⚠️ Tous les créneaux de ${SCHED_DAYS[fromDay]} chevauchent déjà ${SCHED_DAYS[toDay]}.`;
+  }
+  renderScheduleList();
+  updateClockAndSchedule();
+}
+
+function deleteScheduleSlot(slotId) {
+  if (editingScheduleSlotId === slotId) cancelEditScheduleSlot();
+  appState.schedule = (appState.schedule || []).filter(s => s.id !== slotId);
+  saveAppState();
+  renderScheduleList();
+  updateClockAndSchedule();
+}
+
+function renderScheduleList() {
+  const box = document.getElementById('scheduleListContainer');
+  if (!box) return;
+  const list = appState.schedule || [];
+  if (list.length === 0) {
+    box.innerHTML = `<div style="text-align:center; padding:18px; color:#64748b; font-size:0.9rem; font-weight:600; background:#f8fafc; border-radius:10px; border:1.5px dashed #cbd5e1;">
+      Aucun créneau enregistré pour le moment.<br>Ajoute tes heures de cours ci-dessus (Semaine A, B ou toutes semaines) : l'application affichera le temps restant et te proposera le <strong>Ticket de sortie</strong> avant la sonnerie.
+    </div>`;
+    return;
+  }
+  const now = new Date();
+  const curDay = now.getDay();
+  const curMin = now.getHours() * 60 + now.getMinutes();
+  const actWk = getActiveScheduleWeek();
+
+  let html = '';
+  [1, 2, 3, 4, 5, 6].forEach(d => {
+    const daySlots = list.filter(s => s.day === d);
+    if (daySlots.length === 0) return;
+    const otherDays = [1, 2, 3, 4, 5, 6].filter(x => x !== d);
+    html += `<div class="sched-day-group">
+      <div class="sched-day-head">
+        <span>${SCHED_DAYS[d]} (${daySlots.length} cours)</span>
+        <select class="sched-dup-select" onchange="duplicateScheduleDay(${d}, this.value); this.value='';" title="Dupliquer tous les créneaux de ${SCHED_DAYS[d]} vers un autre jour">
+          <option value="">📋 Copier vers…</option>
+          ${otherDays.map(od => `<option value="${od}">→ ${SCHED_DAYS[od]}</option>`).join('')}
+        </select>
+      </div>
+      ${daySlots.map(s => {
+        const wk = s.week || 'AB';
+        const matchesNow = slotMatchesWeek(s, actWk);
+        const isNow = (d === curDay && matchesNow && curMin >= timeToMin(s.start) && curMin < timeToMin(s.end));
+        const isEd = editingScheduleSlotId === s.id;
+        const wkLabel = wk === 'AB' ? 'A+B' : `Sem. ${wk}`;
+        return `<div class="sched-slot-row ${isNow ? 'is-now' : ''} ${isEd ? 'is-editing' : ''}" style="${!matchesNow ? 'opacity:0.55;' : ''}">
+          <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+            <span style="font-family:monospace; font-size:0.94rem; color:#0f172a;">${s.start} → ${s.end}</span>
+            <span class="badge badge-route" style="font-size:0.74rem;">${escapeHtml(getClassNameById(s.classId))}</span>
+            <span class="sched-week-pill wk-${wk}">${wkLabel}</span>
+            ${isNow ? '<span class="badge badge-action" style="font-size:0.72rem;">● En cours</span>' : ''}
+          </div>
+          <div style="display:flex; gap:5px;">
+            <button type="button" class="btn btn-secondary" style="padding:3px 9px; font-size:0.78rem;" onclick="startEditScheduleSlot('${s.id}')" title="Modifier ce créneau">✏️</button>
+            <button type="button" class="btn btn-danger-soft" style="padding:3px 9px; font-size:0.78rem;" onclick="deleteScheduleSlot('${s.id}')" title="Supprimer ce créneau">🗑️</button>
+          </div>
+        </div>`;
+      }).join('')}
+    </div>`;
+  });
+  box.innerHTML = html;
+}
+
+function findNextScheduledSlot(now = new Date(), afterMin = null) {
+  const curDay = now.getDay();
+  const minRef = afterMin !== null ? afterMin : (now.getHours() * 60 + now.getMinutes());
+  const actWk = getActiveScheduleWeek();
+  const list = (appState.schedule || [])
+    .filter(s => s.day === curDay && slotMatchesWeek(s, actWk) && timeToMin(s.start) >= minRef)
+    .sort((a, b) => timeToMin(a.start) - timeToMin(b.start));
+  return list[0] || null;
+}
+
+function showSlotReminder(remMin, endStr, clsName, nextSlot = null) {
+  const banner = document.getElementById('slotReminderBanner');
+  if (!banner) return;
+  pendingNextSlot = nextSlot;
+  document.getElementById('slotReminderTitle').textContent = `Il reste ${remMin} min avant la fin du cours (${endStr})${clsName ? ' — ' + clsName : ''} !`;
+  document.getElementById('slotReminderSub').textContent = nextSlot && nextSlot.classId
+    ? `Cours suivant : ${getClassNameById(nextSlot.classId)} à ${nextSlot.start}. Lance le Ticket de sortie ou prépare déjà la classe suivante.`
+    : `C'est le bon moment pour lancer le Ticket de sortie ou faire le bilan Pronote.`;
+
+  const nextBtn = document.getElementById('slotReminderNextBtn');
+  if (nextBtn) {
+    if (nextSlot && nextSlot.classId && appState.classes[nextSlot.classId]) {
+      nextBtn.style.display = 'inline-flex';
+      nextBtn.textContent = `⏭ Préparer ${getClassNameById(nextSlot.classId)} (${nextSlot.start})`;
+    } else {
+      nextBtn.style.display = 'none';
+    }
+  }
+
+  banner.classList.add('open');
+  if (appState.prefs.soundOn) {
+    try { synthNote(659.25, 0, 0.16, 0.45, 'triangle', false); synthNote(880, 0.18, 0.25, 0.5, 'triangle', false); } catch (e) {}
+  }
+}
+
+function prepareNextScheduledClass() {
+  dismissSlotReminder();
+  if (!pendingNextSlot || !pendingNextSlot.classId || !appState.classes[pendingNextSlot.classId]) return;
+  const targetId = pendingNextSlot.classId;
+  const slotStart = pendingNextSlot.start;
+  appState.activeClassId = targetId;
+  saveAppState();
+  const cls = getActiveClass();
+  if (cls && cls.lastSession && cls.lastSession.chapterId) {
+    resumeLastClassSession();
+    showAutoClassToast(cls.name, slotStart, '', `Prêt pour <strong>${escapeHtml(cls.name)}</strong> (${slotStart}) — reprise au dernier exercice !`);
+  } else {
+    goToHub();
+    showAutoClassToast(cls.name, slotStart, '', `Classe <strong>${escapeHtml(cls.name)}</strong> sélectionnée pour le cours de ${slotStart}.`);
+  }
+}
+
+function dismissSlotReminder() {
+  const banner = document.getElementById('slotReminderBanner');
+  if (banner) banner.classList.remove('open');
+}
+
+function testSlotReminder() {
+  const min = Number(appState.prefs.slotRemindMin) || 5;
+  const nextSlot = findNextScheduledSlot(new Date());
+  closeScheduleModal();
+  showSlotReminder(min, 'fin du cours', getActiveClass().name, nextSlot);
+}
+
+function updateClockAndSchedule() {
+  const now = new Date();
+  const hh = String(now.getHours()).padStart(2, '0');
+  const mm = String(now.getMinutes()).padStart(2, '0');
+  const timeStr = `${hh}:${mm}`;
+  const curDay = now.getDay();
+  const curMin = now.getHours() * 60 + now.getMinutes();
+  const actWk = getActiveScheduleWeek();
+  const wkTag = hasAnyABSpecificSlot() ? ` • Sem.${actWk}` : '';
+
+  const showClock = appState.prefs.showClock !== false;
+  const sessBtn = document.getElementById('sessionClockBtn');
+  const sessTxt = document.getElementById('sessionClockText');
+  const hubTxt = document.getElementById('hubClockText');
+
+  if (hubTxt) hubTxt.textContent = `${timeStr}${wkTag}`;
+  if (sessBtn) sessBtn.style.display = showClock ? 'inline-flex' : 'none';
+
+  // Chercher un créneau actif compatible avec la semaine A/B en cours
+  const list = appState.schedule || [];
+  const activeSlot = list.find(s =>
+    s.day === curDay &&
+    slotMatchesWeek(s, actWk) &&
+    curMin >= timeToMin(s.start) &&
+    curMin < timeToMin(s.end)
+  );
+  const remindMin = Number(appState.prefs.slotRemindMin !== undefined ? appState.prefs.slotRemindMin : 5);
+
+  if (activeSlot) {
+    const remMin = timeToMin(activeSlot.end) - curMin;
+    const isSoon = remindMin > 0 && remMin <= remindMin;
+    if (sessTxt) sessTxt.textContent = `${timeStr}${wkTag} • −${remMin} min`;
+    if (sessBtn) sessBtn.classList.toggle('clock-pill-soon', isSoon);
+
+    const inSession = document.getElementById('viewSession').classList.contains('active-view');
+    const todayKey = `${now.getFullYear()}-${now.getMonth()+1}-${now.getDate()}_${actWk}_${activeSlot.id}`;
+    // Bascule automatique sur la classe du créneau (1 seule fois par créneau et par jour)
+    if (appState.prefs.autoSwitchClass !== false && activeSlot.classId && appState.classes[activeSlot.classId] && !autoSwitchedSlotKeys.has(todayKey)) {
+      autoSwitchedSlotKeys.add(todayKey);
+      if (appState.activeClassId !== activeSlot.classId) {
+        appState.activeClassId = activeSlot.classId;
+        saveAppState();
+        if (inSession) {
+          updateSessionClassBadge();
+          renderSidebar();
+          renderCard();
+        } else {
+          renderHub();
+        }
+        showAutoClassToast(getClassNameById(activeSlot.classId), activeSlot.start, activeSlot.end);
+      }
+    }
+    if (isSoon && inSession && !remindedSlotKeys.has(todayKey)) {
+      remindedSlotKeys.add(todayKey);
+      const clsLabel = activeSlot.classId ? getClassNameById(activeSlot.classId) : '';
+      const nextSlot = findNextScheduledSlot(now, timeToMin(activeSlot.end));
+      showSlotReminder(remMin, activeSlot.end, clsLabel, nextSlot);
+    }
+  } else {
+    if (sessTxt) sessTxt.textContent = `${timeStr}${wkTag}`;
+    if (sessBtn) sessBtn.classList.remove('clock-pill-soon');
+  }
+}
