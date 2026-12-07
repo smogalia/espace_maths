@@ -1,36 +1,39 @@
-ESPACE VIDÉOPROJECTION MATHS 4e — COLLÈGE PAUL HERMANN (v92)
-Architecture modulaire + PWA 100 % hors-ligne (sans serveur, sans build)
+ESPACE VIDÉOPROJECTION MATHS 4e — COLLÈGE PAUL HERMANN (v93)
+Architecture modulaire + Portail Élèves + PWA 100 % hors-ligne
 ========================================================================
 
-1. STRUCTURE DU DOSSIER (v92)
------------------------------
-- index.html                      : Page d'entrée légère (~41 Ko)
-- manifest.json & sw.js           : Application Web Progressive (PWA) installable & cache hors-ligne
+1. NOUVEAUTÉS DE LA VERSION v93
+-------------------------------
+- Portail Élèves autonome (eleves.html) : interface épurée sans corrigés donnant accès
+  aux 12 exerciceurs interactifs et aux 19 fiches méthodes imprimables (avec mode Dys/Confort).
+- Vérificateur de codes en lot (Pronote) : collage multi-lignes ou import .csv/.txt de rendus
+  élèves, vérification groupée des signatures, détection des doublons et export CSV.
+- QR Codes SVG locaux dans les PDF : insertion optionnelle du QR Code vers l'exerciceur du
+  chapitre ou le Portail Élèves dans les fiches d'exercices et fiches méthodes imprimées.
+- Mise à jour PWA automatique : cache v93 incluant eleves.html, gestion SKIP_WAITING et
+  bandeau discret de notification lorsqu'une nouvelle version est déployée.
+
+2. STRUCTURE DU DOSSIER (v93 — 54 fichiers)
+-------------------------------------------
+- index.html                      : Interface enseignant / vidéoprojection TBI (Hub + Séance)
+- eleves.html                     : Portail Élèves indépendant (12 exerciceurs + 19 fiches méthodes)
+- manifest.json & sw.js           : Application Web Progressive (PWA) installable & cache hors-ligne v93
 - css/app.css                     : Feuille de styles complète (Hub, Séance, Mode Focus, Mode Confort/Dys)
 - js/math_helpers.js              : Rendu MathML natif, SVG, sécurité HTML, recherche sans accents
 - js/qr_svg.js                    : Générateur de QR Code SVG 100 % local (ISO 18004, sans API externe)
 - js/core.js                      : Persistance, gestion des classes, Hub, suivi, Journal de bord, SOS
 - js/tbi_tools.js                 : Minuteur, tableau blanc/annotations, règle/rapporteur, calculatrice, EDT A/B
-- js/exports.js                   : Pronote, PDF complet, Évaluations A/B & PAP/PPS, Fiche Méthode, Flashcards
-- js/rituels_jeux.js              : Questions Flash, 39 automatismes, Trouve l'erreur, Labo animations, Duel, Jeux
-- js/init.js                      : Initialisation & enregistrement du Service Worker PWA
+- js/exports.js                   : Pronote, PDF complet avec QR local, Évaluations A/B & PAP/PPS, Fiches Méthodes, Flashcards
+- js/rituels_jeux.js              : Questions Flash, 39 automatismes, Trouve l'erreur, Labo, Duel, Jeux, Vérificateur lot Pronote
+- js/init.js                      : Initialisation, PWA & bandeau de mise à jour automatique
 - assets/                         : Icônes PWA (icon.svg, icon-192.png, icon-512.png)
 - chapitres/                      : 19 chapitres (414 exercices), progression spiralée P1–P5, 39 automatismes, Trouve l'erreur
 - exerciceurs/                    : 12 exerciceurs autonomes 100 % hors-ligne + socle commun
 
-2. DÉPLOIEMENT SUR GITHUB PAGES / UTILISATION HORS-LIGNE
+3. DÉPLOIEMENT SUR GITHUB PAGES / UTILISATION HORS-LIGNE
 --------------------------------------------------------
 - Déploie l'intégralité du contenu du dossier à la racine de ton dépôt GitHub Pages :
-  index.html, manifest.json, sw.js, css/, js/, assets/, chapitres/, exerciceurs/.
+  index.html, eleves.html, manifest.json, sw.js, css/, js/, assets/, chapitres/, exerciceurs/.
+- Partage le lien « eleves.html » (ou son QR Code depuis le Hub) aux élèves sur Pronote.
 - Dès la première ouverture en ligne, le Service Worker (sw.js) met automatiquement en cache
-  l'ensemble des fichiers : l'application et les 12 exerciceurs restent pleinement fonctionnels
-  même en cas de coupure Wi-Fi au collège.
-- Sur Chrome ou Edge, un bouton « 📲 Installer l'appli » apparaît dans le bandeau d'accueil
-  pour lancer l'espace Maths 4e en mode fenêtre dédiée sur le PC de salle.
-- L'application fonctionne aussi directement en local (double-clic sur index.html sur clé USB).
-
-3. AJOUTER UN NOUVEAU CHAPITRE EN 2 ÉTAPES
-------------------------------------------
-1) Duplique « chapitres/_modele_chapitre.js » et complète les exercices.
-2) Ajoute une balise <script src="chapitres/ton_fichier.js"></script> dans « index.html »
-   (section « CHAPITRES CHARGÉS ») et ajoute son chemin dans « sw.js » pour le cache hors-ligne.
+  l'ensemble des fichiers pour un fonctionnement 100 % hors-ligne au collège.

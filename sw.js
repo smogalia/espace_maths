@@ -1,11 +1,12 @@
 /* ==========================================================================
- * SERVICE WORKER PWA — Espace Maths 4e (Collège Paul Hermann) — v92
+ * SERVICE WORKER PWA — Espace Maths 4e (Collège Paul Hermann) — v93
  * Précachage complet pour fonctionnement 100 % hors-ligne au collège.
  * ========================================================================== */
-const CACHE_NAME = 'maths4e-paul-hermann-v92';
+const CACHE_NAME = 'maths4e-paul-hermann-v93';
 const PRECACHE_URLS = [
   './',
   './index.html',
+  './eleves.html',
   './manifest.json',
   './assets/icon-192.png',
   './assets/icon-512.png',
@@ -62,8 +63,13 @@ self.addEventListener('install', (event) => {
   event.waitUntil(
     caches.open(CACHE_NAME)
       .then((cache) => cache.addAll(PRECACHE_URLS))
-      .then(() => self.skipWaiting())
   );
+});
+
+self.addEventListener('message', (event) => {
+  if (event.data && event.data.type === 'SKIP_WAITING') {
+    self.skipWaiting();
+  }
 });
 
 self.addEventListener('activate', (event) => {
