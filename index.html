@@ -4602,6 +4602,91 @@ math.math-native mi.math-x {
       transform: translateY(-1px);
     }
 
+    /* ==================== HORLOGE & EMPLOI DU TEMPS (RAPPELS FIN DE COURS) ==================== */
+    .clock-pill-top {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(15, 23, 42, 0.55);
+      color: #f8fafc;
+      border: 1.5px solid rgba(148, 163, 184, 0.45);
+      border-radius: 999px;
+      padding: 4px 11px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.84rem;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.16s ease;
+    }
+    .clock-pill-top:hover {
+      background: rgba(56, 189, 248, 0.25);
+      border-color: #7dd3fc;
+    }
+    .clock-pill-top.clock-pill-soon {
+      background: #d97706;
+      border-color: #fde68a;
+      color: #ffffff;
+      animation: softBlink 1.1s infinite;
+    }
+    .slot-reminder-banner {
+      display: none;
+      position: fixed;
+      bottom: 22px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 176;
+      background: linear-gradient(135deg, #0f172a 0%, #1e3a5f 60%, #0f766e 100%);
+      color: #ffffff;
+      border: 2.5px solid #fbbf24;
+      border-radius: 16px;
+      padding: 14px 20px;
+      box-shadow: 0 18px 44px rgba(15, 23, 42, 0.48);
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+      justify-content: center;
+      max-width: 94vw;
+      letter-spacing: normal;
+      word-spacing: normal;
+    }
+    .slot-reminder-banner.open {
+      display: flex;
+      animation: fadeSlide 0.22s ease-out;
+    }
+    .sched-day-group {
+      border: 1.5px solid #e2e8f0;
+      border-radius: 11px;
+      overflow: hidden;
+      background: #ffffff;
+    }
+    .sched-day-head {
+      background: #1e293b;
+      color: #ffffff;
+      padding: 6px 12px;
+      font-size: 0.82rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .sched-slot-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 8px 12px;
+      border-top: 1px solid #e2e8f0;
+      font-size: 0.88rem;
+      font-weight: 700;
+    }
+    .sched-slot-row.is-now {
+      background: #eef2ff;
+      border-left: 4px solid #4f46e5;
+    }
+
     /* ==================== PRINT ==================== */
     #print-area { display: none; }
     @media print {
@@ -4633,6 +4718,7 @@ math.math-native mi.math-x {
       <button class="btn btn-duel" onclick="openDuelModal('hub')" title="Lancer un Duel TBI Split-Screen (2 joueurs côte à côte)">⚔️ Duel TBI</button>
       <button class="btn btn-games" onclick="openGamesModal('morpion')" title="Coin Jeux TBI : Morpion mathématique &amp; Memory d'équivalences">🎮 Jeux TBI</button>
       <button class="btn btn-ghost" onclick="openClassBilanModal()" title="Synthèse globale de la classe active (progression, automatismes, séance)">📊 Bilan Classe</button>
+      <button type="button" class="clock-pill-top" id="hubClockBtn" onclick="openScheduleModal()" title="Emploi du temps &amp; rappels de fin de cours">🕒 <span id="hubClockText">--:--</span> • 📅 EDT</button>
       <div class="class-dropdown-wrap" id="hubMoreWrap">
         <button type="button" class="btn btn-ghost" onclick="toggleHubMoreMenu(event)" title="Outils secondaires : Casio/TI, RGPD, Export/Import">⚙️ Plus ▾</button>
         <div class="class-popover" id="hubMorePopover" style="left:auto; right:0; width:240px;">
@@ -4802,7 +4888,7 @@ math.math-native mi.math-x {
 
       <!-- PIED DE PAGE VERSION -->
       <footer style="text-align:center; font-size:0.78rem; color:var(--text-muted); padding:8px 0 4px 0; border-top:1px solid var(--border-color);">
-        Espace Vidéoprojection Maths 4<sup>e</sup> — Collège Paul Hermann • <span style="font-family:monospace; font-weight:800; color:var(--text-secondary);">v87</span>
+        Espace Vidéoprojection Maths 4<sup>e</sup> — Collège Paul Hermann • <span style="font-family:monospace; font-weight:800; color:var(--text-secondary);">v88</span>
       </footer>
     </div>
   </div>
@@ -4832,6 +4918,7 @@ math.math-native mi.math-x {
       </div>
 
       <div class="topbar-row1-right">
+        <button type="button" class="clock-pill-top" id="sessionClockBtn" onclick="openScheduleModal()" title="Heure actuelle &amp; créneau en cours (cliquer pour configurer l'emploi du temps)">🕒 <span id="sessionClockText">--:--</span></button>
         <button class="btn btn-ghost" id="btnClimate" onclick="cycleClimateMode()" title="Indicateur visuel de niveau sonore au TBI : Silence / Chuchotement / Trop fort (W)">🤫 Climat</button>
         <button class="btn btn-ghost" id="btnFocusMode" onclick="toggleFocusMode()" title="Mode Focus TBI : masque les menus pour éviter toute surcharge visuelle (Z)">🧘 Focus</button>
         <button class="btn btn-ghost" id="btnDys" onclick="toggleDysMode()" title="Mode Confort / Dys">👁️ Confort / Dys</button>
@@ -5831,6 +5918,73 @@ math.math-native mi.math-x {
   <button type="button" class="climate-close-x" onclick="event.stopPropagation(); setClimateMode(0);" title="Masquer l'indicateur">✕</button>
 </div>
 
+<!-- ==================== RAPPEL AUTOMATIQUE FIN DE COURS ==================== -->
+<div class="slot-reminder-banner" id="slotReminderBanner" role="status" aria-live="polite">
+  <span style="font-size:1.75rem;">⏰</span>
+  <div style="text-align:left;">
+    <div id="slotReminderTitle" style="font-size:1.05rem; font-weight:900; color:#fef08a;">Il reste 5 min avant la fin du cours !</div>
+    <div id="slotReminderSub" style="font-size:0.84rem; color:#e2e8f0; font-weight:600;">C'est le bon moment pour lancer le Ticket de sortie ou préparer Pronote.</div>
+  </div>
+  <div style="display:flex; gap:8px; flex-wrap:wrap;">
+    <button type="button" class="btn btn-flash" style="padding:7px 14px;" onclick="dismissSlotReminder(); openExitTicketModal();">🎫 Ticket de sortie</button>
+    <button type="button" class="btn btn-pronote" style="padding:7px 12px;" onclick="dismissSlotReminder(); openPronoteModal(true);">📋 Pronote</button>
+    <button type="button" class="btn btn-ghost" style="padding:7px 11px;" onclick="dismissSlotReminder();">✓ OK</button>
+  </div>
+</div>
+
+<!-- ==================== MODALE EMPLOI DU TEMPS & RAPPELS ==================== -->
+<div class="modal-overlay" id="scheduleModal" role="dialog" aria-modal="true" aria-labelledby="scheduleModalTitle">
+  <div class="modal" style="max-width:820px;">
+    <div class="modal-header">
+      <h2 id="scheduleModalTitle">📅 Emploi du temps de la semaine &amp; Rappels de fin de cours</h2>
+      <button class="modal-close" onclick="closeScheduleModal()" aria-label="Fermer">✕</button>
+    </div>
+    <div class="modal-body" style="display:flex; flex-direction:column; gap:14px;">
+      <div class="pdf-options-box" style="margin-bottom:0;">
+        <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px;">
+          <label style="display:inline-flex; align-items:center; gap:8px; font-weight:700; font-size:0.9rem;">
+            <span>⏰ Me suggérer le Ticket de sortie :</span>
+            <select id="schedRemindSelect" class="hub-select" style="padding:5px 10px;" onchange="updateSchedulePref('slotRemindMin', Number(this.value))">
+              <option value="0">Désactivé</option>
+              <option value="5">5 min avant la fin</option>
+              <option value="8">8 min avant la fin</option>
+              <option value="10">10 min avant la fin</option>
+              <option value="15">15 min avant la fin</option>
+            </select>
+          </label>
+          <div style="display:flex; gap:12px; flex-wrap:wrap;">
+            <label style="display:inline-flex; align-items:center; gap:6px; font-size:0.86rem; font-weight:700; cursor:pointer;">
+              <input type="checkbox" id="schedShowClockChk" onchange="updateSchedulePref('showClock', this.checked)">
+              Afficher l'heure en haut
+            </label>
+            <button type="button" class="btn btn-secondary" style="padding:5px 10px; font-size:0.8rem;" onclick="testSlotReminder()">🧪 Tester l'alerte</button>
+          </div>
+        </div>
+      </div>
+
+      <div style="background:#eef2ff; border:1.5px solid #c7d2fe; border-radius:12px; padding:12px 14px; display:flex; flex-direction:column; gap:10px;">
+        <div style="font-size:0.8rem; font-weight:800; text-transform:uppercase; color:#3730a3;">+ Ajouter un créneau de cours</div>
+        <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
+          <select id="schedAddDay" class="hub-select" style="font-weight:700;">
+            <option value="1">Lundi</option>
+            <option value="2">Mardi</option>
+            <option value="3">Mercredi</option>
+            <option value="4">Jeudi</option>
+            <option value="5">Vendredi</option>
+            <option value="6">Samedi</option>
+          </select>
+          <label style="display:inline-flex; align-items:center; gap:4px; font-size:0.84rem; font-weight:700;">De <input type="time" id="schedAddStart" class="hub-input" value="08:00" style="padding:6px 8px;"></label>
+          <label style="display:inline-flex; align-items:center; gap:4px; font-size:0.84rem; font-weight:700;">à <input type="time" id="schedAddEnd" class="hub-input" value="08:55" style="padding:6px 8px;"></label>
+          <select id="schedAddClass" class="hub-select" style="font-weight:700;"></select>
+          <button type="button" class="btn btn-primary" onclick="addScheduleSlot()">+ Ajouter</button>
+        </div>
+      </div>
+
+      <div id="scheduleListContainer" style="display:flex; flex-direction:column; gap:10px; max-height:42vh; overflow-y:auto;"></div>
+    </div>
+  </div>
+</div>
+
 <div id="print-area"></div>
 
 <script>
@@ -6261,6 +6415,11 @@ function loadAppState() {
     if (!c.automatismes || typeof c.automatismes !== 'object') c.automatismes = {};
     if (!Array.isArray(c.sessionLog)) c.sessionLog = [];
     if (c.lastSession === undefined) c.lastSession = null;
+  });
+  if (!Array.isArray(appState.schedule)) appState.schedule = [];
+  if (appState.prefs.showClock === undefined) appState.prefs.showClock = true;
+  if (appState.prefs.slotRemindMin === undefined) appState.prefs.slotRemindMin = 5;
+  Object.values(appState.classes).forEach(() => {
   });
 }
 
@@ -8023,6 +8182,7 @@ document.addEventListener('keydown', e => {
     else if (document.getElementById('classBilanModal').classList.contains('open')) closeClassBilanModal();
     else if (document.getElementById('exitTicketModal').classList.contains('open')) closeExitTicketModal();
     else if (document.getElementById('qrModal').classList.contains('open')) closeQrModal();
+    else if (document.getElementById('scheduleModal').classList.contains('open')) closeScheduleModal();
     else if (document.getElementById('pronoteModal').classList.contains('open')) closePronoteModal();
     else if (drawingActive) toggleDrawing(false);
     return;
@@ -14633,10 +14793,172 @@ function closeRgpdModal() {
   document.getElementById('rgpdModal').classList.remove('open');
 }
 
+/* ==================== HORLOGE, EMPLOI DU TEMPS & RAPPEL FIN DE COURS ==================== */
+const SCHED_DAYS = { 1: 'Lundi', 2: 'Mardi', 3: 'Mercredi', 4: 'Jeudi', 5: 'Vendredi', 6: 'Samedi' };
+let remindedSlotKeys = new Set();
+let activeSlotReminderId = null;
+
+function timeToMin(hhmm) {
+  const parts = String(hhmm || '').split(':');
+  if (parts.length < 2) return -1;
+  return parseInt(parts[0], 10) * 60 + parseInt(parts[1], 10);
+}
+
+function getClassNameById(cid) {
+  if (!cid) return 'Toutes classes';
+  return (appState.classes[cid] && appState.classes[cid].name) ? appState.classes[cid].name : cid;
+}
+
+function openScheduleModal() {
+  const selCls = document.getElementById('schedAddClass');
+  if (selCls) {
+    selCls.innerHTML = `<option value="">Toutes classes</option>` +
+      Object.entries(appState.classes).map(([id, c]) => `<option value="${id}" ${id === appState.activeClassId ? 'selected' : ''}>${c.name}</option>`).join('');
+  }
+  const remSel = document.getElementById('schedRemindSelect');
+  if (remSel) remSel.value = String(appState.prefs.slotRemindMin !== undefined ? appState.prefs.slotRemindMin : 5);
+  const clkChk = document.getElementById('schedShowClockChk');
+  if (clkChk) clkChk.checked = appState.prefs.showClock !== false;
+  renderScheduleList();
+  document.getElementById('scheduleModal').classList.add('open');
+}
+
+function closeScheduleModal() {
+  document.getElementById('scheduleModal').classList.remove('open');
+}
+
+function updateSchedulePref(key, val) {
+  appState.prefs[key] = val;
+  saveAppState();
+  updateClockAndSchedule();
+}
+
+function addScheduleSlot() {
+  const day = parseInt(document.getElementById('schedAddDay').value, 10);
+  const start = document.getElementById('schedAddStart').value;
+  const end = document.getElementById('schedAddEnd').value;
+  const classId = document.getElementById('schedAddClass').value;
+  if (!start || !end || timeToMin(end) <= timeToMin(start)) return;
+  if (!Array.isArray(appState.schedule)) appState.schedule = [];
+  appState.schedule.push({ id: 'slot_' + Date.now() + '_' + Math.floor(Math.random() * 1000), day, start, end, classId });
+  appState.schedule.sort((a, b) => (a.day - b.day) || (timeToMin(a.start) - timeToMin(b.start)));
+  saveAppState();
+  renderScheduleList();
+  updateClockAndSchedule();
+}
+
+function deleteScheduleSlot(slotId) {
+  appState.schedule = (appState.schedule || []).filter(s => s.id !== slotId);
+  saveAppState();
+  renderScheduleList();
+  updateClockAndSchedule();
+}
+
+function renderScheduleList() {
+  const box = document.getElementById('scheduleListContainer');
+  if (!box) return;
+  const list = appState.schedule || [];
+  if (list.length === 0) {
+    box.innerHTML = `<div style="text-align:center; padding:18px; color:#64748b; font-size:0.9rem; font-weight:600; background:#f8fafc; border-radius:10px; border:1.5px dashed #cbd5e1;">
+      Aucun créneau enregistré pour le moment.<br>Ajoute tes heures de cours ci-dessus : l'application affichera le temps restant et te proposera le <strong>Ticket de sortie</strong> avant la sonnerie.
+    </div>`;
+    return;
+  }
+  const now = new Date();
+  const curDay = now.getDay();
+  const curMin = now.getHours() * 60 + now.getMinutes();
+
+  let html = '';
+  [1, 2, 3, 4, 5, 6].forEach(d => {
+    const daySlots = list.filter(s => s.day === d);
+    if (daySlots.length === 0) return;
+    html += `<div class="sched-day-group">
+      <div class="sched-day-head"><span>${SCHED_DAYS[d]}</span><span>${daySlots.length} cours</span></div>
+      ${daySlots.map(s => {
+        const isNow = (d === curDay && curMin >= timeToMin(s.start) && curMin < timeToMin(s.end));
+        return `<div class="sched-slot-row ${isNow ? 'is-now' : ''}">
+          <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+            <span style="font-family:monospace; font-size:0.94rem; color:#0f172a;">${s.start} → ${s.end}</span>
+            <span class="badge badge-route" style="font-size:0.74rem;">${getClassNameById(s.classId)}</span>
+            ${isNow ? '<span class="badge badge-action" style="font-size:0.72rem;">● En cours</span>' : ''}
+          </div>
+          <button type="button" class="btn btn-danger-soft" style="padding:3px 9px; font-size:0.78rem;" onclick="deleteScheduleSlot('${s.id}')">🗑️</button>
+        </div>`;
+      }).join('')}
+    </div>`;
+  });
+  box.innerHTML = html;
+}
+
+function showSlotReminder(remMin, endStr, clsName) {
+  const banner = document.getElementById('slotReminderBanner');
+  if (!banner) return;
+  document.getElementById('slotReminderTitle').textContent = `Il reste ${remMin} min avant la fin du cours (${endStr})${clsName ? ' — ' + clsName : ''} !`;
+  document.getElementById('slotReminderSub').textContent = `C'est le bon moment pour lancer le Ticket de sortie ou faire le bilan Pronote.`;
+  banner.classList.add('open');
+  if (appState.prefs.soundOn) {
+    try { synthNote(659.25, 0, 0.16, 0.45, 'triangle', false); synthNote(880, 0.18, 0.25, 0.5, 'triangle', false); } catch (e) {}
+  }
+}
+
+function dismissSlotReminder() {
+  const banner = document.getElementById('slotReminderBanner');
+  if (banner) banner.classList.remove('open');
+}
+
+function testSlotReminder() {
+  const min = Number(appState.prefs.slotRemindMin) || 5;
+  closeScheduleModal();
+  showSlotReminder(min, 'fin du cours', getActiveClass().name);
+}
+
+function updateClockAndSchedule() {
+  const now = new Date();
+  const hh = String(now.getHours()).padStart(2, '0');
+  const mm = String(now.getMinutes()).padStart(2, '0');
+  const timeStr = `${hh}:${mm}`;
+  const curDay = now.getDay();
+  const curMin = now.getHours() * 60 + now.getMinutes();
+
+  const showClock = appState.prefs.showClock !== false;
+  const sessBtn = document.getElementById('sessionClockBtn');
+  const sessTxt = document.getElementById('sessionClockText');
+  const hubTxt = document.getElementById('hubClockText');
+
+  if (hubTxt) hubTxt.textContent = timeStr;
+  if (sessBtn) sessBtn.style.display = showClock ? 'inline-flex' : 'none';
+
+  // Chercher un créneau actif
+  const list = appState.schedule || [];
+  const activeSlot = list.find(s => s.day === curDay && curMin >= timeToMin(s.start) && curMin < timeToMin(s.end));
+  const remindMin = Number(appState.prefs.slotRemindMin !== undefined ? appState.prefs.slotRemindMin : 5);
+
+  if (activeSlot) {
+    const remMin = timeToMin(activeSlot.end) - curMin;
+    const isSoon = remindMin > 0 && remMin <= remindMin;
+    if (sessTxt) sessTxt.textContent = `${timeStr} • −${remMin} min`;
+    if (sessBtn) sessBtn.classList.toggle('clock-pill-soon', isSoon);
+
+    // Déclencher le rappel une seule fois par créneau et par jour (si on est en séance)
+    const inSession = document.getElementById('viewSession').classList.contains('active-view');
+    const todayKey = `${now.getFullYear()}-${now.getMonth()+1}-${now.getDate()}_${activeSlot.id}`;
+    if (isSoon && inSession && !remindedSlotKeys.has(todayKey)) {
+      remindedSlotKeys.add(todayKey);
+      const clsLabel = activeSlot.classId ? getClassNameById(activeSlot.classId) : '';
+      showSlotReminder(remMin, activeSlot.end, clsLabel);
+    }
+  } else {
+    if (sessTxt) sessTxt.textContent = timeStr;
+    if (sessBtn) sessBtn.classList.remove('clock-pill-soon');
+  }
+}
+
 /* ==================== INITIALISATION ==================== */
 loadAppState();
 applyPrefsToUI();
 renderHub();
+updateClockAndSchedule();
+setInterval(updateClockAndSchedule, 10000);
 </script>
 </body>
 </html>
