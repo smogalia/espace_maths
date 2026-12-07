@@ -2472,41 +2472,254 @@ function computeStudentChecksum(exCode, okCount, pct, dateKey) {
   return (h >>> 0).toString(36).toUpperCase().slice(0, 4).padStart(4, '0');
 }
 
-function openCodeVerifierModal() {
-  document.getElementById('codeVerifierInput').value = '';
-  document.getElementById('codeVerifierResult').innerHTML = '';
+let lastBatchVerificationRows = [];
+
+function switchCodeVerifierTab(tab) {
+  const isBatch = (tab === 'batch');
+  const sEl = document.getElementById('verifierTabSingle');
+  const bEl = document.getElementById('verifierTabBatch');
+  if (sEl) sEl.style.display = isBatch ? 'none' : 'flex';
+  if (bEl) bEl.style.display = isBatch ? 'flex' : 'none';
+  document.querySelectorAll('#codeVerifierTabs .modal-tab').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.vtab === (isBatch ? 'batch' : 'single'));
+  });
+  setTimeout(() => {
+    const focusEl = document.getElementById(isBatch ? 'codeBatchInput' : 'codeVerifierInput');
+    if (focusEl) focusEl.focus();
+  }, 40);
+}
+
+function openCodeVerifierModal(defaultTab = 'single') {
+  const singleIn = document.getElementById('codeVerifierInput');
+  const singleOut = document.getElementById('codeVerifierResult');
+  if (singleIn) singleIn.value = '';
+  if (singleOut) singleOut.innerHTML = '';
   document.getElementById('codeVerifierModal').classList.add('open');
-  setTimeout(() => document.getElementById('codeVerifierInput').focus(), 40);
+  switchCodeVerifierTab(defaultTab === 'batch' ? 'batch' : 'single');
 }
 
 function closeCodeVerifierModal() {
   document.getElementById('codeVerifierModal').classList.remove('open');
 }
 
+function parseSingleValidationCode(rawStr) {
+  const upper = String(rawStr || '').toUpperCase();
+  const m = upper.match(/PH-([A-Z0-9]{3})-(\d+)R-(\d{1,3})-(\d{4})-([A-Z0-9]{4})/);
+  if (!m) return { found: false };
+  const [fullCode, exCode, okStr, pctStr, dKey, chk] = m;
+  const expected = computeStudentChecksum(exCode, Number(okStr), Number(pctStr), dKey);
+  const valid = (chk === expected);
+  return {
+    found: true,
+    fullCode,
+    exCode,
+    exLabel: EX_CODE_LABELS[exCode] || exCode,
+    okCount: Number(okStr),
+    pct: Number(pctStr),
+    dateFmt: `${dKey.slice(0, 2)}/${dKey.slice(2, 4)}`,
+    valid
+  };
+}
+
 function verifyStudentCode() {
   const raw = (document.getElementById('codeVerifierInput').value || '').trim().toUpperCase();
   const out = document.getElementById('codeVerifierResult');
   if (!raw) { out.innerHTML = ''; return; }
-  const m = raw.match(/PH-([A-Z0-9]{3})-(\d+)R-(\d{1,3})-(\d{4})-([A-Z0-9]{4})/);
-  if (!m) {
+  const parsed = parseSingleValidationCode(raw);
+  if (!parsed.found) {
     out.innerHTML = `<div style="background:#fef2f2; border:1.5px solid #fca5a5; color:#991b1b; border-radius:10px; padding:12px; font-weight:700; font-size:0.9rem;">⚠️ Format non reconnu. Exemple attendu : <code>PH-PUI-12R-86-0312-A4F2</code></div>`;
     return;
   }
-  const [, exCode, okStr, pctStr, dKey, chk] = m;
-  const expected = computeStudentChecksum(exCode, Number(okStr), Number(pctStr), dKey);
-  if (chk !== expected) {
+  if (!parsed.valid) {
     out.innerHTML = `<div style="background:#fef2f2; border:1.5px solid #ef4444; color:#991b1b; border-radius:10px; padding:12px; font-weight:800; font-size:0.92rem;">❌ Code invalide ou modifié ! La signature de contrôle ne correspond pas.</div>`;
     return;
   }
-  const exLabel = EX_CODE_LABELS[exCode] || exCode;
-  const dateFmt = `${dKey.slice(0, 2)}/${dKey.slice(2, 4)}`;
   out.innerHTML = `
     <div style="background:#f0fdf4; border:2px solid #22c55e; color:#14532d; border-radius:12px; padding:14px 16px; display:flex; flex-direction:column; gap:6px;">
       <div style="font-size:1rem; font-weight:900;">✅ Code authentique vérifié !</div>
-      <div style="font-size:0.9rem;"><strong>Exerciceur :</strong> ${exLabel} (${exCode})</div>
-      <div style="font-size:0.9rem;"><strong>Performance :</strong> ${okStr} réussite${Number(okStr) > 1 ? 's' : ''} • <strong>${pctStr} %</strong> de réussite</div>
-      <div style="font-size:0.86rem; color:#15803d;"><strong>Date :</strong> ${dateFmt}</div>
+      <div style="font-size:0.9rem;"><strong>Exerciceur :</strong> ${escapeHtml(parsed.exLabel)} (${escapeHtml(parsed.exCode)})</div>
+      <div style="font-size:0.9rem;"><strong>Performance :</strong> ${parsed.okCount} réussite${parsed.okCount > 1 ? 's' : ''} • <strong>${parsed.pct} %</strong> de réussite</div>
+      <div style="font-size:0.86rem; color:#15803d;"><strong>Date :</strong> ${escapeHtml(parsed.dateFmt)}</div>
     </div>`;
+}
+
+function clearBatchVerifier() {
+  const ta = document.getElementById('codeBatchInput');
+  if (ta) ta.value = '';
+  lastBatchVerificationRows = [];
+  const s = document.getElementById('codeBatchSummary');
+  const r = document.getElementById('codeBatchResult');
+  if (s) s.innerHTML = '';
+  if (r) r.innerHTML = '';
+  const bCsv = document.getElementById('btnExportBatchCsv');
+  const bCopy = document.getElementById('btnCopyBatchSummary');
+  if (bCsv) bCsv.style.display = 'none';
+  if (bCopy) bCopy.style.display = 'none';
+}
+
+function importBatchCodesFile(event) {
+  const file = event && event.target && event.target.files ? event.target.files[0] : null;
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = (e) => {
+    const ta = document.getElementById('codeBatchInput');
+    if (ta) {
+      ta.value = String(e.target.result || '');
+      verifyStudentCodeBatch();
+    }
+  };
+  reader.readAsText(file, 'utf-8');
+  event.target.value = '';
+}
+
+function verifyStudentCodeBatch() {
+  const ta = document.getElementById('codeBatchInput');
+  const summaryEl = document.getElementById('codeBatchSummary');
+  const resEl = document.getElementById('codeBatchResult');
+  const bCsv = document.getElementById('btnExportBatchCsv');
+  const bCopy = document.getElementById('btnCopyBatchSummary');
+  if (!ta || !summaryEl || !resEl) return;
+
+  const lines = ta.value.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+  if (!lines.length) {
+    clearBatchVerifier();
+    return;
+  }
+
+  const seenCodes = new Map();
+  const rows = [];
+  let validCount = 0, dupCount = 0, invalidCount = 0, missingCount = 0;
+
+  lines.forEach((line, idx) => {
+    const parsed = parseSingleValidationCode(line);
+    let studentLabel = line;
+    if (parsed.found) {
+      const codeRe = new RegExp(parsed.fullCode.replace(/[-/\\^$*+?.()|[\]{}]/g, '\\$&'), 'i');
+      studentLabel = line.replace(codeRe, '').replace(/[;\t|,:\-]+/g, ' ').trim();
+    }
+    if (!studentLabel) studentLabel = `Ligne ${idx + 1}`;
+
+    let statusKey = 'missing';
+    let statusLabel = '⚪ Sans code';
+    let rowBg = '#f8fafc';
+    let badgeStyle = 'background:#e2e8f0; color:#475569;';
+
+    if (!parsed.found) {
+      missingCount++;
+    } else if (!parsed.valid) {
+      statusKey = 'invalid';
+      statusLabel = '❌ Signature invalide';
+      rowBg = '#fef2f2';
+      badgeStyle = 'background:#fee2e2; color:#991b1b;';
+      invalidCount++;
+    } else if (seenCodes.has(parsed.fullCode)) {
+      statusKey = 'duplicate';
+      statusLabel = `⚠️ Doublon (ligne ${seenCodes.get(parsed.fullCode)})`;
+      rowBg = '#fffbeb';
+      badgeStyle = 'background:#fef3c7; color:#92400e;';
+      dupCount++;
+    } else {
+      seenCodes.set(parsed.fullCode, idx + 1);
+      statusKey = 'valid';
+      statusLabel = '✅ Valide';
+      rowBg = '#f0fdf4';
+      badgeStyle = 'background:#dcfce7; color:#166534;';
+      validCount++;
+    }
+
+    rows.push({
+      lineNum: idx + 1,
+      student: studentLabel,
+      code: parsed.found ? parsed.fullCode : '',
+      exCode: parsed.found ? parsed.exCode : '',
+      exLabel: parsed.found ? parsed.exLabel : '',
+      okCount: parsed.found && parsed.valid ? parsed.okCount : '',
+      pct: parsed.found && parsed.valid ? parsed.pct : '',
+      dateFmt: parsed.found && parsed.valid ? parsed.dateFmt : '',
+      statusKey,
+      statusLabel,
+      rowBg,
+      badgeStyle
+    });
+  });
+
+  lastBatchVerificationRows = rows;
+  if (bCsv) bCsv.style.display = 'inline-flex';
+  if (bCopy) bCopy.style.display = 'inline-flex';
+
+  summaryEl.innerHTML = `
+    <div style="display:flex; flex-wrap:wrap; gap:8px; font-size:0.84rem; font-weight:800;">
+      <span style="background:#f1f5f9; color:#0f172a; padding:5px 10px; border-radius:8px; border:1px solid #cbd5e1;">Total : ${rows.length}</span>
+      <span style="background:#dcfce7; color:#166534; padding:5px 10px; border-radius:8px; border:1px solid #86efac;">✅ Valides : ${validCount}</span>
+      ${dupCount ? `<span style="background:#fef3c7; color:#92400e; padding:5px 10px; border-radius:8px; border:1px solid #fcd34d;">⚠️ Doublons : ${dupCount}</span>` : ''}
+      ${invalidCount ? `<span style="background:#fee2e2; color:#991b1b; padding:5px 10px; border-radius:8px; border:1px solid #fca5a5;">❌ Invalides : ${invalidCount}</span>` : ''}
+      ${missingCount ? `<span style="background:#e2e8f0; color:#475569; padding:5px 10px; border-radius:8px; border:1px solid #cbd5e1;">⚪ Sans code : ${missingCount}</span>` : ''}
+    </div>`;
+
+  resEl.innerHTML = `
+    <table style="width:100%; border-collapse:collapse; font-size:0.83rem;">
+      <thead>
+        <tr style="background:#1e293b; color:#fff; text-align:left;">
+          <th style="padding:7px 8px;">#</th>
+          <th style="padding:7px 8px;">Élève / Libellé</th>
+          <th style="padding:7px 8px;">Exerciceur</th>
+          <th style="padding:7px 8px;">Réussites</th>
+          <th style="padding:7px 8px;">Score</th>
+          <th style="padding:7px 8px;">Date</th>
+          <th style="padding:7px 8px;">Statut</th>
+        </tr>
+      </thead>
+      <tbody>
+        ${rows.map(r => `
+          <tr style="background:${r.rowBg}; border-bottom:1px solid #e2e8f0;">
+            <td style="padding:6px 8px; font-weight:700; color:#64748b;">${r.lineNum}</td>
+            <td style="padding:6px 8px; font-weight:800; color:#0f172a;">${escapeHtml(r.student)}${r.code ? `<div style="font-family:monospace; font-size:0.74rem; font-weight:600; color:#475569;">${escapeHtml(r.code)}</div>` : ''}</td>
+            <td style="padding:6px 8px;">${escapeHtml(r.exLabel || '—')}</td>
+            <td style="padding:6px 8px; text-align:center; font-weight:700;">${r.okCount !== '' ? r.okCount : '—'}</td>
+            <td style="padding:6px 8px; text-align:center; font-weight:800;">${r.pct !== '' ? r.pct + ' %' : '—'}</td>
+            <td style="padding:6px 8px; text-align:center;">${escapeHtml(r.dateFmt || '—')}</td>
+            <td style="padding:6px 8px;"><span style="${r.badgeStyle} padding:3px 8px; border-radius:999px; font-weight:800; font-size:0.76rem; white-space:nowrap;">${escapeHtml(r.statusLabel)}</span></td>
+          </tr>`).join('')}
+      </tbody>
+    </table>`;
+}
+
+function copyBatchSummary() {
+  if (!lastBatchVerificationRows.length) return;
+  const lines = lastBatchVerificationRows.map(r =>
+    `${r.student} | ${r.statusLabel}${r.pct !== '' ? ` | ${r.exLabel} : ${r.okCount} réussites (${r.pct} %) le ${r.dateFmt}` : ''}`
+  );
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(lines.join('\n')).catch(() => {});
+  }
+  const btn = document.getElementById('btnCopyBatchSummary');
+  if (btn) {
+    const prev = btn.textContent;
+    btn.textContent = '✓ Résumé copié !';
+    setTimeout(() => { btn.textContent = prev; }, 1600);
+  }
+}
+
+function exportBatchVerificationCsv() {
+  if (!lastBatchVerificationRows.length) return;
+  const esc = (v) => `"${String(v === null || v === undefined ? '' : v).replace(/"/g, '""')}"`;
+  const header = ['Ligne', 'Eleve', 'Code', 'Exerciceur', 'Reussites', 'Score (%)', 'Date', 'Statut'];
+  const csvLines = [header.map(esc).join(';')];
+  lastBatchVerificationRows.forEach(r => {
+    csvLines.push([r.lineNum, r.student, r.code, r.exLabel, r.okCount, r.pct, r.dateFmt, r.statusLabel].map(esc).join(';'));
+  });
+  const blob = new Blob(['\uFEFF' + csvLines.join('\r\n')], { type: 'text/csv;charset=utf-8;' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  const activeClass = (typeof getActiveClass === 'function' && getActiveClass()) ? getActiveClass().name : '4e';
+  const slug = normSearch(activeClass).replace(/[^a-z0-9]+/g, '_');
+  const today = new Date().toISOString().slice(0, 10);
+  a.href = url;
+  a.download = `bilan_codes_exerciceurs_${slug || '4e'}_${today}.csv`;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
 }
 
 

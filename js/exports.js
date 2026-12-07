@@ -320,6 +320,11 @@ function getFullPdfCss(compact, dysAdapted = false) {
     * { box-sizing: border-box; }
     body { font-family: 'Segoe UI', system-ui, Arial, sans-serif; color: #0f172a; font-size: ${baseFont}; line-height: 1.45; margin: 0; background: #fff; }
     .pdf-first-header { border: 1.5px solid #1e3a5f; border-left: 5px solid #1e3a5f; background: #f8fafc; padding: 10px 14px; margin-bottom: 12px; }
+    .pdf-header-flex { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .pdf-header-main { flex: 1; min-width: 0; }
+    .pdf-qr-box { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; background: #ffffff; border: 1px solid #cbd5e1; border-radius: 6px; padding: 4px 6px; flex-shrink: 0; }
+    .pdf-qr-box svg { display: block; width: 64px; height: 64px; }
+    .pdf-qr-cap { font-size: 6.8pt; font-weight: 800; color: #1e3a5f; text-align: center; line-height: 1.15; max-width: 78px; }
     .pdf-meta-row { display: flex; justify-content: space-between; font-size: 9pt; color: #334155; border-bottom: 1px solid #cbd5e1; padding-bottom: 4px; margin-bottom: 6px; }
     .pdf-student-row { display: flex; justify-content: space-between; gap: 10px; font-size: 9.5pt; color: #334155; margin-bottom: 6px; flex-wrap: wrap; }
     .pdf-main-title { font-size: 13.5pt; font-weight: 800; color: #1e3a5f; margin: 2px 0; }
@@ -401,11 +406,17 @@ function buildFullPdfSection(mode, opts) {
     ? `<div class="pdf-student-row"><span><strong>Nom &amp; Prénom :</strong> ..................................................</span><span><strong>Classe :</strong> ${escapeHtml(getActiveClass().name)}</span><span><strong>Date :</strong> .... / .... / ........</span></div>`
     : '';
 
+  const qrBoxHtml = (!isCorr && opts.includeQr) ? buildPdfQrSnippetForActiveChapter('exercises') : '';
   let html = `
     <div class="pdf-first-header">
-      <div class="pdf-meta-row"><strong>COLLÈGE PAUL HERMANN</strong><span>Mathématiques — Niveau 4<sup>e</sup>${activeSequence ? ` • ${activeSequence.periodLabel}` : ''}</span></div>
-      ${studentRow}
-      <div class="pdf-main-title">${titleText}</div>
+      <div class="pdf-header-flex">
+        <div class="pdf-header-main">
+          <div class="pdf-meta-row"><strong>COLLÈGE PAUL HERMANN</strong><span>Mathématiques — Niveau 4<sup>e</sup>${activeSequence ? ` • ${activeSequence.periodLabel}` : ''}</span></div>
+          ${studentRow}
+          <div class="pdf-main-title">${titleText}</div>
+        </div>
+        ${qrBoxHtml}
+      </div>
     </div>`;
 
   let lastSheetId = null;
@@ -431,11 +442,33 @@ function buildFullPdfSection(mode, opts) {
   return html;
 }
 
+function buildPdfQrSnippetForActiveChapter(contextMode = 'exercises') {
+  if (typeof window.generateQrSvg !== 'function') return '';
+  const ex = (typeof getExerciceurForChapter === 'function') ? getExerciceurForChapter(activeChapterId) : null;
+  let relTarget = 'eleves.html';
+  let caption = 'Portail Élèves 4e';
+  if (ex && ex.file) {
+    relTarget = ex.file;
+    caption = 'Exerciceur en ligne';
+  } else if (contextMode === 'method' && activeChapterId) {
+    relTarget = `eleves.html?tab=methodes&ch=${encodeURIComponent(activeChapterId)}`;
+    caption = 'Fiche en ligne';
+  }
+  let fullUrl = relTarget;
+  try {
+    fullUrl = new URL(relTarget, window.location.href).href;
+  } catch (e) {}
+  const svg = window.generateQrSvg(fullUrl, 64);
+  if (!svg) return '';
+  return `<div class="pdf-qr-box">${svg}<div class="pdf-qr-cap">${escapeHtml(caption)}</div></div>`;
+}
+
 function buildFullPdfBodyRaw() {
   const opts = {
     compact: document.getElementById('pdfOptCompact').checked,
     spaces: document.getElementById('pdfOptSpaces').checked,
     hints: document.getElementById('pdfOptHints').checked,
+    includeQr: document.getElementById('pdfOptQr') ? document.getElementById('pdfOptQr').checked : true,
     levelFilter: document.getElementById('pdfOptLevel') ? document.getElementById('pdfOptLevel').value : 'all',
     barModels: chapterHasBarModels(getChapterById(activeChapterId)) && document.getElementById('pdfOptBarModels').checked
   };
@@ -553,10 +586,17 @@ function printMethodSheet() {
     .method-squares-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px; }
     .method-sq-pill { background: #fff; border: 1px solid #cbd5e1; border-radius: 4px; padding: 4px; text-align: center; font-size: 8.6pt; font-weight: 700; }
   `;
+  const includeMethodQr = document.getElementById('methodOptQr') ? document.getElementById('methodOptQr').checked : true;
+  const methodQrBox = includeMethodQr ? buildPdfQrSnippetForActiveChapter('method') : '';
   const body = `
     <div class="pdf-first-header">
-      <div class="pdf-meta-row"><strong>COLLÈGE PAUL HERMANN</strong><span>Mathématiques — Niveau 4<sup>e</sup></span></div>
-      <div class="pdf-main-title">Fiche Méthode &amp; Rappel de cours — ${ch.title}</div>
+      <div class="pdf-header-flex">
+        <div class="pdf-header-main">
+          <div class="pdf-meta-row"><strong>COLLÈGE PAUL HERMANN</strong><span>Mathématiques — Niveau 4<sup>e</sup></span></div>
+          <div class="pdf-main-title">Fiche Méthode &amp; Rappel de cours — ${ch.title}</div>
+        </div>
+        ${methodQrBox}
+      </div>
     </div>
     ${content}
     <div class="pdf-footer">Collège Paul Hermann • Classe : ${escapeHtml(getActiveClass().name)} • Chapitre : ${ch.title}</div>`;
