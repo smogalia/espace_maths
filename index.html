@@ -4709,6 +4709,94 @@ math.math-native mi.math-x {
       background: #eef2ff;
       border-left: 4px solid #4f46e5;
     }
+    .sched-slot-row.is-editing {
+      background: #fffbeb;
+      border-left: 4px solid #f59e0b;
+    }
+    .sched-week-switch {
+      display: inline-flex;
+      background: #e2e8f0;
+      border-radius: 9px;
+      padding: 3px;
+      gap: 3px;
+    }
+    .sched-week-btn {
+      border: none;
+      background: transparent;
+      color: #334155;
+      padding: 5px 12px;
+      border-radius: 7px;
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 800;
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+    .sched-week-btn.active {
+      background: #4f46e5;
+      color: #ffffff;
+      box-shadow: 0 2px 6px rgba(79, 70, 229, 0.25);
+    }
+    .sched-week-pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.7rem;
+      font-weight: 800;
+      border: 1px solid transparent;
+    }
+    .sched-week-pill.wk-AB { background: #f1f5f9; color: #475569; border-color: #cbd5e1; }
+    .sched-week-pill.wk-A  { background: #dbeafe; color: #1d4ed8; border-color: #93c5fd; }
+    .sched-week-pill.wk-B  { background: #f3e8ff; color: #7e22ce; border-color: #d8b4fe; }
+    .sched-dup-select {
+      padding: 2px 7px;
+      border-radius: 6px;
+      border: 1px solid rgba(255,255,255,0.35);
+      background: rgba(255,255,255,0.14);
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 0.74rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .sched-dup-select option { color: #0f172a; background: #ffffff; }
+    .backup-reminder-banner {
+      background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%);
+      border: 2px solid #f59e0b;
+      border-left: 6px solid #d97706;
+      border-radius: 14px;
+      padding: 13px 18px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      color: #78350f;
+    }
+    body.dys-mode .backup-reminder-banner {
+      background: #fffdf7;
+      border-color: #d97706;
+    }
+    .exit-ticket-meta-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 6px;
+      padding: 4px 10px;
+      border-radius: 8px;
+      font-size: 0.8rem;
+      font-weight: 800;
+      width: fit-content;
+      flex-wrap: wrap;
+    }
+    .exit-ticket-meta-pill.et-green { background: #dcfce7; color: #166534; border: 1px solid #86efac; }
+    .exit-ticket-meta-pill.et-orange { background: #fef3c7; color: #92400e; border: 1px solid #fcd34d; }
+    .exit-ticket-meta-pill.et-red { background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; }
+    .journal-entry.et-green { border-left-color: #16a34a; }
+    .journal-entry.et-orange { border-left-color: #f59e0b; }
+    .journal-entry.et-red { border-left-color: #dc2626; }
 
     /* ==================== PRINT ==================== */
     #print-area { display: none; }
@@ -4758,6 +4846,9 @@ math.math-native mi.math-x {
 
   <div class="hub-scroll">
     <div class="hub-container">
+      <!-- RAPPEL DISCRET DE SAUVEGARDE .JSON (ANTI-PERTE) -->
+      <div id="hubBackupSection" style="display:none;"></div>
+
       <!-- BANDEAU CIBLE DU JOUR (PRIORITÉ PÉDAGOGIQUE DE LA CLASSE) -->
       <div id="hubTargetSection" style="display:none;"></div>
 
@@ -4902,8 +4993,16 @@ math.math-native mi.math-x {
               </select>
             </div>
 
+            <div class="pref-row" style="flex-wrap:wrap; gap:8px;">
+              <div style="display:flex; flex-direction:column; gap:2px;">
+                <span>💾 Sauvegarde de sécurité (.json)</span>
+                <span id="prefBackupInfo" style="font-size:0.78rem; color:var(--text-muted); font-weight:700;">Aucune sauvegarde exportée</span>
+              </div>
+              <button type="button" class="btn btn-primary" style="padding:6px 12px; font-size:0.82rem;" onclick="exportBackupJson()">💾 Sauvegarder</button>
+            </div>
+
             <div style="font-size:0.82rem; color:var(--text-muted); background:var(--bg-subtle); padding:10px; border-radius:8px; border:1px solid var(--border-color);">
-              💡 Tous tes réglages, tes listes de classes et l'avancement de chaque classe par chapitre sont sauvegardés automatiquement dans ce navigateur. Utilise l'export <strong>.json</strong> en haut pour transférer vers un autre PC du collège.
+              💡 Tous tes réglages, tes listes de classes et l'avancement de chaque classe par chapitre sont sauvegardés automatiquement dans ce navigateur. Un rappel discret s'affiche après 15 jours sans export <strong>.json</strong>.
             </div>
           </div>
         </div>
@@ -4911,7 +5010,7 @@ math.math-native mi.math-x {
 
       <!-- PIED DE PAGE VERSION -->
       <footer style="text-align:center; font-size:0.78rem; color:var(--text-muted); padding:8px 0 4px 0; border-top:1px solid var(--border-color);">
-        Espace Vidéoprojection Maths 4<sup>e</sup> — Collège Paul Hermann • <span style="font-family:monospace; font-weight:800; color:var(--text-secondary);">v90</span>
+        Espace Vidéoprojection Maths 4<sup>e</sup> — Collège Paul Hermann • <span style="font-family:monospace; font-weight:800; color:var(--text-secondary);">v91</span>
       </footer>
     </div>
   </div>
@@ -5953,6 +6052,7 @@ math.math-native mi.math-x {
   <div style="display:flex; gap:8px; flex-wrap:wrap;">
     <button type="button" class="btn btn-flash" style="padding:7px 14px;" onclick="dismissSlotReminder(); openExitTicketModal();">🎫 Ticket de sortie</button>
     <button type="button" class="btn btn-pronote" style="padding:7px 12px;" onclick="dismissSlotReminder(); openPronoteModal(true);">📋 Pronote</button>
+    <button type="button" class="btn btn-primary" id="slotReminderNextBtn" style="display:none; padding:7px 13px;" onclick="prepareNextScheduledClass()">⏭ Préparer le cours suivant</button>
     <button type="button" class="btn btn-ghost" style="padding:7px 11px;" onclick="dismissSlotReminder();">✓ OK</button>
   </div>
 </div>
@@ -5966,9 +6066,16 @@ math.math-native mi.math-x {
     </div>
     <div class="modal-body" style="display:flex; flex-direction:column; gap:14px;">
       <div class="pdf-options-box" style="margin-bottom:0;">
-        <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px;">
-          <label style="display:inline-flex; align-items:center; gap:8px; font-weight:700; font-size:0.9rem;">
-            <span>⏰ Me suggérer le Ticket de sortie :</span>
+        <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px; padding-bottom:8px; border-bottom:1px solid #e2e8f0;">
+          <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+            <span style="font-size:0.88rem; font-weight:800; color:#1e293b;">📆 Semaine en cours :</span>
+            <div class="sched-week-switch" role="group" aria-label="Sélecteur Semaine A ou B">
+              <button type="button" class="sched-week-btn active" id="btnSchedWeekA" onclick="setScheduleActiveWeek('A')">Semaine A</button>
+              <button type="button" class="sched-week-btn" id="btnSchedWeekB" onclick="setScheduleActiveWeek('B')">Semaine B</button>
+            </div>
+          </div>
+          <label style="display:inline-flex; align-items:center; gap:8px; font-weight:700; font-size:0.88rem;">
+            <span>⏰ Rappel fin de cours :</span>
             <select id="schedRemindSelect" class="hub-select" style="padding:5px 10px;" onchange="updateSchedulePref('slotRemindMin', Number(this.value))">
               <option value="0">Désactivé</option>
               <option value="5">5 min avant la fin</option>
@@ -5977,22 +6084,24 @@ math.math-native mi.math-x {
               <option value="15">15 min avant la fin</option>
             </select>
           </label>
+        </div>
+        <div style="display:flex; gap:12px; flex-wrap:wrap; align-items:center; justify-content:space-between; padding-top:4px;">
           <div style="display:flex; gap:12px; flex-wrap:wrap;">
-            <label style="display:inline-flex; align-items:center; gap:6px; font-size:0.86rem; font-weight:700; cursor:pointer;">
+            <label style="display:inline-flex; align-items:center; gap:6px; font-size:0.85rem; font-weight:700; cursor:pointer;">
               <input type="checkbox" id="schedShowClockChk" onchange="updateSchedulePref('showClock', this.checked)">
               Afficher l'heure en haut
             </label>
-            <label style="display:inline-flex; align-items:center; gap:6px; font-size:0.86rem; font-weight:700; cursor:pointer;">
+            <label style="display:inline-flex; align-items:center; gap:6px; font-size:0.85rem; font-weight:700; cursor:pointer;">
               <input type="checkbox" id="schedAutoSwitchChk" onchange="updateSchedulePref('autoSwitchClass', this.checked)">
               Basculer auto. sur la classe du créneau
             </label>
-            <button type="button" class="btn btn-secondary" style="padding:5px 10px; font-size:0.8rem;" onclick="testSlotReminder()">🧪 Tester l'alerte</button>
           </div>
+          <button type="button" class="btn btn-secondary" style="padding:5px 10px; font-size:0.8rem;" onclick="testSlotReminder()">🧪 Tester l'alerte</button>
         </div>
       </div>
 
       <div style="background:#eef2ff; border:1.5px solid #c7d2fe; border-radius:12px; padding:12px 14px; display:flex; flex-direction:column; gap:10px;">
-        <div style="font-size:0.8rem; font-weight:800; text-transform:uppercase; color:#3730a3;">+ Ajouter un créneau de cours</div>
+        <div id="schedFormTitle" style="font-size:0.8rem; font-weight:800; text-transform:uppercase; color:#3730a3;">+ Ajouter un créneau de cours</div>
         <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
           <select id="schedAddDay" class="hub-select" style="font-weight:700;">
             <option value="1">Lundi</option>
@@ -6005,7 +6114,13 @@ math.math-native mi.math-x {
           <label style="display:inline-flex; align-items:center; gap:4px; font-size:0.84rem; font-weight:700;">De <input type="time" id="schedAddStart" class="hub-input" value="08:00" style="padding:6px 8px;"></label>
           <label style="display:inline-flex; align-items:center; gap:4px; font-size:0.84rem; font-weight:700;">à <input type="time" id="schedAddEnd" class="hub-input" value="08:55" style="padding:6px 8px;"></label>
           <select id="schedAddClass" class="hub-select" style="font-weight:700;"></select>
-          <button type="button" class="btn btn-primary" onclick="addScheduleSlot()">+ Ajouter</button>
+          <select id="schedAddWeek" class="hub-select" style="font-weight:700;" title="Fréquence du créneau">
+            <option value="AB">Sem. A &amp; B</option>
+            <option value="A">Semaine A</option>
+            <option value="B">Semaine B</option>
+          </select>
+          <button type="button" class="btn btn-primary" id="schedSubmitBtn" onclick="saveScheduleSlot()">+ Ajouter</button>
+          <button type="button" class="btn btn-secondary" id="schedCancelEditBtn" style="display:none;" onclick="cancelEditScheduleSlot()">Annuler</button>
         </div>
         <div id="schedStatusMsg" style="font-size:0.82rem; font-weight:700; min-height:1.1em; color:#b91c1c;"></div>
       </div>
@@ -6504,15 +6619,21 @@ function loadAppState() {
     if (!c.automatismes || typeof c.automatismes !== 'object') c.automatismes = {};
     if (!Array.isArray(c.sessionLog)) c.sessionLog = [];
     if (c.lastSession === undefined) c.lastSession = null;
+    if (c.lastExitTicket === undefined) c.lastExitTicket = null;
   });
   if (!Array.isArray(appState.schedule)) appState.schedule = [];
-  // Nettoyer d'éventuels créneaux pointant vers une classe supprimée
+  // Nettoyer d'éventuels créneaux pointant vers une classe supprimée et normaliser la semaine
   appState.schedule.forEach(s => {
     if (s && s.classId && !appState.classes[s.classId]) s.classId = '';
+    if (s && !['AB', 'A', 'B'].includes(s.week)) s.week = 'AB';
   });
   if (appState.prefs.showClock === undefined) appState.prefs.showClock = true;
   if (appState.prefs.slotRemindMin === undefined) appState.prefs.slotRemindMin = 5;
   if (appState.prefs.autoSwitchClass === undefined) appState.prefs.autoSwitchClass = true;
+  if (!['A', 'B'].includes(appState.prefs.scheduleWeek)) appState.prefs.scheduleWeek = 'A';
+  if (!appState.firstSeenAt) appState.firstSeenAt = Date.now();
+  if (appState.lastBackupAt === undefined) appState.lastBackupAt = 0;
+  if (appState.backupSnoozeUntil === undefined) appState.backupSnoozeUntil = 0;
 }
 
 function saveAppState() {
@@ -6766,6 +6887,7 @@ function renderHub() {
   document.getElementById('prefVolLabel').textContent = `${volVal} %`;
   document.getElementById('prefBarModels').checked = appState.prefs.showBarModels !== false;
   document.getElementById('prefTimer').value = String(appState.prefs.defaultTimerMin);
+  renderHubBackupBanner();
   renderHubTargetBanner();
   renderHubResumeBanner();
   renderHubAutoTracker();
@@ -6872,14 +6994,78 @@ function applyPrefsToUI() {
 }
 
 /* ==================== EXPORT / IMPORT JSON ==================== */
+const BACKUP_REMINDER_DAYS = 15;
+
+function renderHubBackupBanner() {
+  const sec = document.getElementById('hubBackupSection');
+  const prefInfo = document.getElementById('prefBackupInfo');
+  const lastAt = Number(appState.lastBackupAt) || 0;
+  const refAt = lastAt || Number(appState.firstSeenAt) || Date.now();
+  const daysSince = Math.floor((Date.now() - refAt) / 86400000);
+
+  if (prefInfo) {
+    if (lastAt > 0) {
+      const d = new Date(lastAt);
+      const dd = String(d.getDate()).padStart(2, '0');
+      const mm = String(d.getMonth() + 1).padStart(2, '0');
+      const yyyy = d.getFullYear();
+      prefInfo.textContent = `Dernière sauvegarde : ${dd}/${mm}/${yyyy} (il y a ${daysSince} j)`;
+      prefInfo.style.color = daysSince >= BACKUP_REMINDER_DAYS ? '#b45309' : 'var(--green-700)';
+    } else {
+      prefInfo.textContent = 'Aucune sauvegarde exportée pour le moment';
+      prefInfo.style.color = 'var(--text-muted)';
+    }
+  }
+
+  if (!sec) return;
+  const snoozed = Date.now() < (Number(appState.backupSnoozeUntil) || 0);
+  if (daysSince < BACKUP_REMINDER_DAYS || snoozed) {
+    sec.style.display = 'none';
+    sec.innerHTML = '';
+    return;
+  }
+
+  sec.style.display = 'block';
+  const msg = lastAt > 0
+    ? `Ta dernière sauvegarde <strong>.json</strong> date d'il y a <strong>${daysSince} jours</strong>.`
+    : `Tu utilises l'application depuis <strong>${daysSince} jours</strong> sans avoir encore exporté de sauvegarde <strong>.json</strong>.`;
+  sec.innerHTML = `
+    <div class="backup-reminder-banner">
+      <div style="display:flex; align-items:center; gap:12px; flex:1; min-width:240px;">
+        <span style="font-size:1.55rem;">💾</span>
+        <div>
+          <div style="font-size:0.94rem; font-weight:900; color:#78350f;">Sauvegarde de sécurité conseillée (anti-perte navigateur)</div>
+          <div style="font-size:0.84rem; font-weight:600; color:#92400e;">${msg} Exporte tes classes, ton EDT et le suivi des 39 automatismes en 1 clic.</div>
+        </div>
+      </div>
+      <div class="hub-row">
+        <button type="button" class="btn btn-primary" style="padding:8px 14px;" onclick="exportBackupJson()">💾 Sauvegarder (.json)</button>
+        <button type="button" class="btn btn-secondary" style="padding:8px 12px;" onclick="snoozeBackupReminder()">Plus tard (7 j)</button>
+      </div>
+    </div>`;
+}
+
+function snoozeBackupReminder() {
+  appState.backupSnoozeUntil = Date.now() + 7 * 86400000;
+  saveAppState();
+  renderHubBackupBanner();
+}
+
 function exportBackupJson() {
+  appState.lastBackupAt = Date.now();
+  appState.backupSnoozeUntil = 0;
+  saveAppState();
+  const dateTag = new Date().toISOString().slice(0, 10);
   const blob = new Blob([JSON.stringify(appState, null, 2)], { type: 'application/json;charset=utf-8' });
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url;
-  a.download = 'reglages_maths_4e_paul_hermann.json';
+  a.download = `reglages_maths_4e_paul_hermann_${dateTag}.json`;
   document.body.appendChild(a); a.click(); document.body.removeChild(a);
   URL.revokeObjectURL(url);
+  renderHubBackupBanner();
+  const msg = document.getElementById('hubStatusMsg');
+  if (msg) msg.textContent = '✓ Sauvegarde .json exportée avec succès !';
 }
 
 function importBackupJson(event) {
@@ -6891,10 +7077,12 @@ function importBackupJson(event) {
       const parsed = JSON.parse(reader.result);
       if (parsed && parsed.classes && Object.keys(parsed.classes).length > 0) {
         appState = parsed;
+        if (!appState.lastBackupAt) appState.lastBackupAt = Date.now();
         saveAppState();
         loadAppState();
         applyPrefsToUI();
         renderHub();
+        updateClockAndSchedule();
         document.getElementById('hubStatusMsg').textContent = '✓ Réglages et classes importés avec succès !';
       }
     } catch (e) {
@@ -11896,6 +12084,22 @@ function renderHubResumeBanner() {
   }
   box.style.display = 'block';
   const dtStr = ls && ls.timestamp ? formatFrenchDateTime(ls.timestamp) : '';
+  const et = cls && cls.lastExitTicket;
+  let etPillHtml = '';
+  if (et && et.level && (Date.now() - (et.timestamp || 0)) < 14 * 86400000) {
+    const etMap = {
+      green: { cls: 'et-green', txt: '🟢 Majorité réussie' },
+      orange: { cls: 'et-orange', txt: '🟠 Mitigé — penser à 1 question flash de réactivation' },
+      red: { cls: 'et-red', txt: '🔴 Fragile — reprendre la notion en début de séance' }
+    };
+    const info = etMap[et.level];
+    if (info) {
+      etPillHtml = `<div class="exit-ticket-meta-pill ${info.cls}">
+        <span>🎫 Dernier ticket (${escapeHtml(et.contextTitle || '')}) : ${info.txt}</span>
+        ${et.level !== 'green' ? `<button type="button" class="btn btn-flash" style="padding:2px 9px; font-size:0.74rem;" onclick="launchExitTicketReactivation()">⚡ Flash réactivation</button>` : ''}
+      </div>`;
+    }
+  }
   box.innerHTML = `
     <div class="resume-banner">
       <div class="resume-banner-info">
@@ -11905,11 +12109,12 @@ function renderHubResumeBanner() {
         </div>
         <div class="resume-banner-title">${ls ? `${ls.contextTitle} — Exercice ${ls.exoNum}` : `Historique de ${escapeHtml(cls.name)}`}</div>
         ${ls ? `<div class="resume-banner-meta">Dernier exercice ouvert : ${ls.exoTitle}</div>` : ''}
+        ${etPillHtml}
       </div>
       <div class="hub-row">
         ${ls ? `<button type="button" class="btn btn-primary" style="padding:10px 18px; font-size:0.95rem;" onclick="resumeLastClassSession()">▶ Reprendre la séance</button>` : ''}
         <button type="button" class="btn btn-secondary" style="padding:10px 14px; font-size:0.9rem; font-weight:700;" onclick="openJournalModal()">📖 Journal de bord (${logCount})</button>
-        ${ls ? `<button type="button" class="btn btn-danger-soft" style="padding:10px 12px; font-size:0.9rem; font-weight:700;" onclick="clearLastClassSession()" title="Annuler la reprise rapide pour ${cls.name}">✕ Annuler</button>` : ''}
+        ${ls ? `<button type="button" class="btn btn-danger-soft" style="padding:10px 12px; font-size:0.9rem; font-weight:700;" onclick="clearLastClassSession()" title="Annuler la reprise rapide pour ${escapeHtml(cls.name)}">✕ Annuler</button>` : ''}
       </div>
     </div>`;
 }
@@ -11954,18 +12159,23 @@ function renderJournalList() {
     </div>`;
     return;
   }
-  container.innerHTML = list.map((e, i) => `
-    <div class="journal-entry">
+  container.innerHTML = list.map((e, i) => {
+    const etCls = e.exitTicketLevel ? ` et-${e.exitTicketLevel}` : '';
+    const isTicket = !!e.exitTicketLevel || String(e.exoRange || '').startsWith('🎫');
+    const rangeTxt = isTicket ? e.exoRange : `${e.exoRange} (${e.count} exo${e.count > 1 ? 's' : ''})`;
+    return `
+    <div class="journal-entry${etCls}">
       <div style="display:flex; flex-direction:column; gap:4px; flex:1; min-width:220px;">
         <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
           <span class="journal-date-pill">📅 ${formatFrenchDateTime(e.timestamp)}</span>
-          <strong style="color:var(--indigo-700); font-size:0.9rem;">${e.exoRange} (${e.count} exo${e.count > 1 ? 's' : ''})</strong>
+          <strong style="color:var(--indigo-700); font-size:0.9rem;">${rangeTxt}</strong>
         </div>
         <div style="font-weight:800; color:var(--text-main); font-size:0.96rem;">${e.contextTitle}</div>
-        ${e.homework ? `<div style="font-size:0.84rem; color:var(--amber-800); font-weight:700;">🏠 Travail à faire : ${e.homework}</div>` : ''}
+        ${e.homework ? `<div style="font-size:0.84rem; color:var(--amber-800); font-weight:700;">${isTicket ? '💡 Suite prévue :' : '🏠 Travail à faire :'} ${escapeHtml(e.homework)}</div>` : ''}
       </div>
       <button type="button" class="btn btn-primary" onclick="openFromJournal(${i})">▶ Reprendre</button>
-    </div>`).join('');
+    </div>`;
+  }).join('');
 }
 
 /* ==================== COMPTEUR DE POINTS PAR ÎLOTS (TBI) ==================== */
@@ -14262,12 +14472,22 @@ function renderRallyUI() {
 
 /* ==================== CIBLE DU JOUR & SYNTHÈSE BILAN DE CLASSE ==================== */
 function computeClassPriorityTarget(cls) {
+  const et = cls && cls.lastExitTicket;
+  if (et && et.level === 'red' && (Date.now() - (et.timestamp || 0)) < 7 * 86400000) {
+    return {
+      kicker: `🎫 Réactivation prioritaire • ${escapeHtml(cls.name)}`,
+      title: `Ticket de sortie 🔴 sur « ${escapeHtml(et.contextTitle || 'le dernier chapitre')} »`,
+      sub: `Noté à reprendre lors de la dernière séance${et.category ? ` (${escapeHtml(et.category)})` : ''} — démarre par 3 Questions Flash ciblées.`,
+      ctaLabel: '⚡ Flash réactivation (3 Q)',
+      ctaAction: 'launchExitTicketReactivation()'
+    };
+  }
   const counts = getAutoStatusCounts(cls);
   const toFix = [...counts.red, ...counts.orange];
   if (toFix.length > 0) {
     const sample = AUTOMATISMES_BANK.filter(it => toFix.includes(it.n)).slice(0, 4).map(it => `#${it.n}`).join(', ');
     return {
-      kicker: `🎯 Priorité automatismes • ${cls.name}`,
+      kicker: `🎯 Priorité automatismes • ${escapeHtml(cls.name)}`,
       title: `Remédiation sur ${toFix.length} automatisme${toFix.length > 1 ? 's' : ''} fragile${toFix.length > 1 ? 's' : ''} (${sample})`,
       sub: `${counts.red.length} 🔴 fragile(s) et ${counts.orange.length} 🟠 en cours d'acquisition sur les 39 items officiels de 4e.`,
       ctaLabel: '⚡ Lancer Flash remédiation',
@@ -14283,7 +14503,7 @@ function computeClassPriorityTarget(cls) {
   });
   if (nextSeq) {
     return {
-      kicker: `📌 Prochaine étape spiralée • ${cls.name}`,
+      kicker: `📌 Prochaine étape spiralée • ${escapeHtml(cls.name)}`,
       title: `${nextSeq.code} (${nextSeq.periodLabel.split('—')[0].trim()}) — ${nextSeq.title}`,
       sub: nextSeq.attendus,
       ctaLabel: '🚀 Ouvrir cette séquence',
@@ -14291,7 +14511,7 @@ function computeClassPriorityTarget(cls) {
     };
   }
   return {
-    kicker: `🏆 Bravo • ${cls.name}`,
+    kicker: `🏆 Bravo • ${escapeHtml(cls.name)}`,
     title: 'Toutes les séquences et automatismes sont à jour !',
     sub: 'Tu peux lancer un Duel TBI ou un Quiz Îlots pour réviser.',
     ctaLabel: '🎮 Ouvrir le Coin Jeux',
@@ -14583,20 +14803,50 @@ function logExitTicketResult(level) {
       orange: '🟠 Mitigé (à consolider)',
       red: '🔴 À reprendre au prochain cours'
     };
-    cls.sessionLog.unshift({
-      timestamp: Date.now(),
+    const nowTs = Date.now();
+    const cat = (exitTicketState.q && exitTicketState.q.category) ? exitTicketState.q.category : '';
+    cls.lastExitTicket = {
+      level,
+      timestamp: nowTs,
+      chapterId: activeChapterId,
+      seqId: activeSequence ? activeSequence.id : null,
+      contextTitle: getActiveContextTitle(),
+      category: cat
+    };
+    // Éviter de dupliquer si on change d'avis sur le même ticket dans les 2 minutes
+    const prev = cls.sessionLog[0];
+    const entry = {
+      timestamp: nowTs,
       chapterId: activeChapterId,
       seqId: activeSequence ? activeSequence.id : null,
       globalIdx: currentGlobalIdx,
       contextTitle: getActiveContextTitle(),
       exoRange: `🎫 Ticket de sortie : ${labels[level] || level}`,
       count: 1,
-      homework: level === 'red' ? 'Reprendre la notion en Questions Flash au début de la prochaine séance.' : ''
-    });
-    cls.sessionLog = cls.sessionLog.slice(0, 40);
+      exitTicketLevel: level,
+      homework: level === 'red'
+        ? 'Reprendre la notion en Questions Flash au début de la prochaine séance.'
+        : (level === 'orange' ? 'Prévoir 1 question flash de réactivation au prochain cours.' : '')
+    };
+    if (prev && prev.exitTicketLevel && prev.chapterId === entry.chapterId && (nowTs - prev.timestamp) < 120000) {
+      cls.sessionLog[0] = entry;
+    } else {
+      cls.sessionLog.unshift(entry);
+      cls.sessionLog = cls.sessionLog.slice(0, 40);
+    }
     saveAppState();
   }
   renderExitTicketUI();
+}
+
+function launchExitTicketReactivation() {
+  const cls = getActiveClass();
+  const et = cls && cls.lastExitTicket;
+  if (!et || !et.chapterId) return;
+  const seq = et.seqId ? getSequenceById(et.seqId) : null;
+  openChapter(et.chapterId, seq, (cls.lastSession && cls.lastSession.chapterId === et.chapterId) ? (cls.lastSession.globalIdx || 0) : 0);
+  flashState.count = 3;
+  openFlashModal('chapter', false);
 }
 
 function renderExitTicketUI() {
@@ -14939,16 +15189,20 @@ function closeRgpdModal() {
   document.getElementById('rgpdModal').classList.remove('open');
 }
 
-/* ==================== HORLOGE, EMPLOI DU TEMPS & RAPPEL FIN DE COURS ==================== */
+/* ==================== HORLOGE, EMPLOI DU TEMPS (SEM. A/B) & RAPPEL FIN DE COURS ==================== */
 const SCHED_DAYS = { 1: 'Lundi', 2: 'Mardi', 3: 'Mercredi', 4: 'Jeudi', 5: 'Vendredi', 6: 'Samedi' };
 let remindedSlotKeys = new Set();
 let autoSwitchedSlotKeys = new Set();
 let autoClassToastTimer = null;
+let editingScheduleSlotId = null;
+let pendingNextSlot = null;
 
-function showAutoClassToast(clsName, startStr, endStr) {
+function showAutoClassToast(clsName, startStr, endStr, customText = null) {
   const el = document.getElementById('autoClassToast');
   if (!el) return;
-  el.innerHTML = `<span>👥</span><span>Classe basculée automatiquement : <strong>${escapeHtml(clsName)}</strong> (${startStr}–${endStr})</span>`;
+  el.innerHTML = customText
+    ? `<span>⏭️</span><span>${customText}</span>`
+    : `<span>👥</span><span>Classe basculée automatiquement : <strong>${escapeHtml(clsName)}</strong> (${startStr}–${endStr})</span>`;
   el.classList.add('open');
   if (autoClassToastTimer) clearTimeout(autoClassToastTimer);
   autoClassToastTimer = setTimeout(() => { el.classList.remove('open'); }, 5000);
@@ -14965,7 +15219,43 @@ function getClassNameById(cid) {
   return (appState.classes[cid] && appState.classes[cid].name) ? appState.classes[cid].name : cid;
 }
 
+function getActiveScheduleWeek() {
+  return appState.prefs.scheduleWeek === 'B' ? 'B' : 'A';
+}
+
+function slotMatchesWeek(slot, wk = getActiveScheduleWeek()) {
+  const w = (slot && slot.week) ? slot.week : 'AB';
+  return w === 'AB' || w === wk;
+}
+
+function weeksOverlap(w1, w2) {
+  const a = w1 || 'AB', b = w2 || 'AB';
+  return a === 'AB' || b === 'AB' || a === b;
+}
+
+function hasAnyABSpecificSlot() {
+  return (appState.schedule || []).some(s => s && (s.week === 'A' || s.week === 'B'));
+}
+
+function setScheduleActiveWeek(wk) {
+  appState.prefs.scheduleWeek = wk === 'B' ? 'B' : 'A';
+  autoSwitchedSlotKeys.clear();
+  saveAppState();
+  updateScheduleWeekButtons();
+  renderScheduleList();
+  updateClockAndSchedule();
+}
+
+function updateScheduleWeekButtons() {
+  const wk = getActiveScheduleWeek();
+  const bA = document.getElementById('btnSchedWeekA');
+  const bB = document.getElementById('btnSchedWeekB');
+  if (bA) bA.classList.toggle('active', wk === 'A');
+  if (bB) bB.classList.toggle('active', wk === 'B');
+}
+
 function openScheduleModal() {
+  editingScheduleSlotId = null;
   const selCls = document.getElementById('schedAddClass');
   if (selCls) {
     selCls.innerHTML = `<option value="">Toutes classes</option>` +
@@ -14979,11 +15269,14 @@ function openScheduleModal() {
   if (autoChk) autoChk.checked = appState.prefs.autoSwitchClass !== false;
   const msgEl = document.getElementById('schedStatusMsg');
   if (msgEl) msgEl.textContent = '';
+  updateScheduleWeekButtons();
+  resetScheduleFormUI();
   renderScheduleList();
   document.getElementById('scheduleModal').classList.add('open');
 }
 
 function closeScheduleModal() {
+  editingScheduleSlotId = null;
   document.getElementById('scheduleModal').classList.remove('open');
 }
 
@@ -14993,32 +15286,133 @@ function updateSchedulePref(key, val) {
   updateClockAndSchedule();
 }
 
-function addScheduleSlot() {
+function resetScheduleFormUI() {
+  const titleEl = document.getElementById('schedFormTitle');
+  const subBtn = document.getElementById('schedSubmitBtn');
+  const cancelBtn = document.getElementById('schedCancelEditBtn');
+  const wkSel = document.getElementById('schedAddWeek');
+  if (titleEl) titleEl.textContent = '+ Ajouter un créneau de cours';
+  if (subBtn) subBtn.textContent = '+ Ajouter';
+  if (cancelBtn) cancelBtn.style.display = 'none';
+  if (wkSel && !editingScheduleSlotId) wkSel.value = 'AB';
+}
+
+function startEditScheduleSlot(slotId) {
+  const slot = (appState.schedule || []).find(s => s.id === slotId);
+  if (!slot) return;
+  editingScheduleSlotId = slotId;
+  document.getElementById('schedAddDay').value = String(slot.day);
+  document.getElementById('schedAddStart').value = slot.start;
+  document.getElementById('schedAddEnd').value = slot.end;
+  document.getElementById('schedAddClass').value = slot.classId || '';
+  const wkSel = document.getElementById('schedAddWeek');
+  if (wkSel) wkSel.value = slot.week || 'AB';
+
+  const titleEl = document.getElementById('schedFormTitle');
+  const subBtn = document.getElementById('schedSubmitBtn');
+  const cancelBtn = document.getElementById('schedCancelEditBtn');
+  if (titleEl) titleEl.textContent = `✏️ Modifier le créneau (${SCHED_DAYS[slot.day]} ${slot.start} → ${slot.end})`;
+  if (subBtn) subBtn.textContent = '✓ Enregistrer';
+  if (cancelBtn) cancelBtn.style.display = 'inline-flex';
+  const msgEl = document.getElementById('schedStatusMsg');
+  if (msgEl) msgEl.textContent = '';
+  renderScheduleList();
+}
+
+function cancelEditScheduleSlot() {
+  editingScheduleSlotId = null;
+  resetScheduleFormUI();
+  renderScheduleList();
+}
+
+function saveScheduleSlot() {
   const day = parseInt(document.getElementById('schedAddDay').value, 10);
   const start = document.getElementById('schedAddStart').value;
   const end = document.getElementById('schedAddEnd').value;
   const classId = document.getElementById('schedAddClass').value;
+  const weekSel = document.getElementById('schedAddWeek');
+  const week = (weekSel && ['AB', 'A', 'B'].includes(weekSel.value)) ? weekSel.value : 'AB';
   const msgEl = document.getElementById('schedStatusMsg');
   const sMin = timeToMin(start), eMin = timeToMin(end);
+
   if (!start || !end || sMin < 0 || eMin <= sMin) {
     if (msgEl) { msgEl.style.color = '#b91c1c'; msgEl.textContent = "⚠️ L'heure de fin doit être strictement après l'heure de début."; }
     return;
   }
   if (!Array.isArray(appState.schedule)) appState.schedule = [];
-  const conflict = appState.schedule.find(s => s.day === day && sMin < timeToMin(s.end) && eMin > timeToMin(s.start));
+
+  const conflict = appState.schedule.find(s =>
+    s.id !== editingScheduleSlotId &&
+    s.day === day &&
+    weeksOverlap(s.week, week) &&
+    sMin < timeToMin(s.end) &&
+    eMin > timeToMin(s.start)
+  );
   if (conflict) {
-    if (msgEl) { msgEl.style.color = '#b91c1c'; msgEl.textContent = `⚠️ Ce créneau chevauche déjà ${SCHED_DAYS[day]} ${conflict.start} → ${conflict.end}.`; }
+    const cWk = conflict.week === 'AB' ? 'Sem. A & B' : `Sem. ${conflict.week}`;
+    if (msgEl) { msgEl.style.color = '#b91c1c'; msgEl.textContent = `⚠️ Ce créneau chevauche déjà ${SCHED_DAYS[day]} ${conflict.start} → ${conflict.end} (${cWk}).`; }
     return;
   }
-  appState.schedule.push({ id: 'slot_' + Date.now() + '_' + Math.floor(Math.random() * 1000), day, start, end, classId });
+
+  if (editingScheduleSlotId) {
+    const target = appState.schedule.find(s => s.id === editingScheduleSlotId);
+    if (target) {
+      target.day = day; target.start = start; target.end = end; target.classId = classId; target.week = week;
+    }
+    editingScheduleSlotId = null;
+    resetScheduleFormUI();
+    if (msgEl) { msgEl.style.color = '#15803d'; msgEl.textContent = `✓ Créneau mis à jour : ${SCHED_DAYS[day]} ${start} → ${end}.`; }
+  } else {
+    appState.schedule.push({ id: 'slot_' + Date.now() + '_' + Math.floor(Math.random() * 1000), day, start, end, classId, week });
+    if (msgEl) { msgEl.style.color = '#15803d'; msgEl.textContent = `✓ Créneau ajouté : ${SCHED_DAYS[day]} ${start} → ${end}.`; }
+  }
+
   appState.schedule.sort((a, b) => (a.day - b.day) || (timeToMin(a.start) - timeToMin(b.start)));
   saveAppState();
-  if (msgEl) { msgEl.style.color = '#15803d'; msgEl.textContent = `✓ Créneau ajouté : ${SCHED_DAYS[day]} ${start} → ${end}.`; }
+  renderScheduleList();
+  updateClockAndSchedule();
+}
+function addScheduleSlot() { saveScheduleSlot(); }
+
+function duplicateScheduleDay(fromDay, toDayVal) {
+  const toDay = parseInt(toDayVal, 10);
+  if (!toDay || toDay === fromDay) return;
+  const srcSlots = (appState.schedule || []).filter(s => s.day === fromDay);
+  let added = 0, skipped = 0;
+  srcSlots.forEach((s, idx) => {
+    const sMin = timeToMin(s.start), eMin = timeToMin(s.end);
+    const conflict = appState.schedule.find(t =>
+      t.day === toDay &&
+      weeksOverlap(t.week, s.week) &&
+      sMin < timeToMin(t.end) &&
+      eMin > timeToMin(t.start)
+    );
+    if (conflict) { skipped++; return; }
+    appState.schedule.push({
+      id: 'slot_' + Date.now() + '_' + idx + '_' + Math.floor(Math.random() * 1000),
+      day: toDay,
+      start: s.start,
+      end: s.end,
+      classId: s.classId,
+      week: s.week || 'AB'
+    });
+    added++;
+  });
+  appState.schedule.sort((a, b) => (a.day - b.day) || (timeToMin(a.start) - timeToMin(b.start)));
+  saveAppState();
+  const msgEl = document.getElementById('schedStatusMsg');
+  if (msgEl) {
+    msgEl.style.color = added > 0 ? '#15803d' : '#b45309';
+    msgEl.textContent = added > 0
+      ? `✓ ${added} créneau${added > 1 ? 'x' : ''} copié${added > 1 ? 's' : ''} de ${SCHED_DAYS[fromDay]} vers ${SCHED_DAYS[toDay]}${skipped ? ` (${skipped} ignoré${skipped > 1 ? 's' : ''} car déjà occupé${skipped > 1 ? 's' : ''})` : ''}.`
+      : `⚠️ Tous les créneaux de ${SCHED_DAYS[fromDay]} chevauchent déjà ${SCHED_DAYS[toDay]}.`;
+  }
   renderScheduleList();
   updateClockAndSchedule();
 }
 
 function deleteScheduleSlot(slotId) {
+  if (editingScheduleSlotId === slotId) cancelEditScheduleSlot();
   appState.schedule = (appState.schedule || []).filter(s => s.id !== slotId);
   saveAppState();
   renderScheduleList();
@@ -15031,29 +15425,45 @@ function renderScheduleList() {
   const list = appState.schedule || [];
   if (list.length === 0) {
     box.innerHTML = `<div style="text-align:center; padding:18px; color:#64748b; font-size:0.9rem; font-weight:600; background:#f8fafc; border-radius:10px; border:1.5px dashed #cbd5e1;">
-      Aucun créneau enregistré pour le moment.<br>Ajoute tes heures de cours ci-dessus : l'application affichera le temps restant et te proposera le <strong>Ticket de sortie</strong> avant la sonnerie.
+      Aucun créneau enregistré pour le moment.<br>Ajoute tes heures de cours ci-dessus (Semaine A, B ou toutes semaines) : l'application affichera le temps restant et te proposera le <strong>Ticket de sortie</strong> avant la sonnerie.
     </div>`;
     return;
   }
   const now = new Date();
   const curDay = now.getDay();
   const curMin = now.getHours() * 60 + now.getMinutes();
+  const actWk = getActiveScheduleWeek();
 
   let html = '';
   [1, 2, 3, 4, 5, 6].forEach(d => {
     const daySlots = list.filter(s => s.day === d);
     if (daySlots.length === 0) return;
+    const otherDays = [1, 2, 3, 4, 5, 6].filter(x => x !== d);
     html += `<div class="sched-day-group">
-      <div class="sched-day-head"><span>${SCHED_DAYS[d]}</span><span>${daySlots.length} cours</span></div>
+      <div class="sched-day-head">
+        <span>${SCHED_DAYS[d]} (${daySlots.length} cours)</span>
+        <select class="sched-dup-select" onchange="duplicateScheduleDay(${d}, this.value); this.value='';" title="Dupliquer tous les créneaux de ${SCHED_DAYS[d]} vers un autre jour">
+          <option value="">📋 Copier vers…</option>
+          ${otherDays.map(od => `<option value="${od}">→ ${SCHED_DAYS[od]}</option>`).join('')}
+        </select>
+      </div>
       ${daySlots.map(s => {
-        const isNow = (d === curDay && curMin >= timeToMin(s.start) && curMin < timeToMin(s.end));
-        return `<div class="sched-slot-row ${isNow ? 'is-now' : ''}">
-          <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+        const wk = s.week || 'AB';
+        const matchesNow = slotMatchesWeek(s, actWk);
+        const isNow = (d === curDay && matchesNow && curMin >= timeToMin(s.start) && curMin < timeToMin(s.end));
+        const isEd = editingScheduleSlotId === s.id;
+        const wkLabel = wk === 'AB' ? 'A+B' : `Sem. ${wk}`;
+        return `<div class="sched-slot-row ${isNow ? 'is-now' : ''} ${isEd ? 'is-editing' : ''}" style="${!matchesNow ? 'opacity:0.55;' : ''}">
+          <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
             <span style="font-family:monospace; font-size:0.94rem; color:#0f172a;">${s.start} → ${s.end}</span>
             <span class="badge badge-route" style="font-size:0.74rem;">${escapeHtml(getClassNameById(s.classId))}</span>
+            <span class="sched-week-pill wk-${wk}">${wkLabel}</span>
             ${isNow ? '<span class="badge badge-action" style="font-size:0.72rem;">● En cours</span>' : ''}
           </div>
-          <button type="button" class="btn btn-danger-soft" style="padding:3px 9px; font-size:0.78rem;" onclick="deleteScheduleSlot('${s.id}')">🗑️</button>
+          <div style="display:flex; gap:5px;">
+            <button type="button" class="btn btn-secondary" style="padding:3px 9px; font-size:0.78rem;" onclick="startEditScheduleSlot('${s.id}')" title="Modifier ce créneau">✏️</button>
+            <button type="button" class="btn btn-danger-soft" style="padding:3px 9px; font-size:0.78rem;" onclick="deleteScheduleSlot('${s.id}')" title="Supprimer ce créneau">🗑️</button>
+          </div>
         </div>`;
       }).join('')}
     </div>`;
@@ -15061,14 +15471,55 @@ function renderScheduleList() {
   box.innerHTML = html;
 }
 
-function showSlotReminder(remMin, endStr, clsName) {
+function findNextScheduledSlot(now = new Date(), afterMin = null) {
+  const curDay = now.getDay();
+  const minRef = afterMin !== null ? afterMin : (now.getHours() * 60 + now.getMinutes());
+  const actWk = getActiveScheduleWeek();
+  const list = (appState.schedule || [])
+    .filter(s => s.day === curDay && slotMatchesWeek(s, actWk) && timeToMin(s.start) >= minRef)
+    .sort((a, b) => timeToMin(a.start) - timeToMin(b.start));
+  return list[0] || null;
+}
+
+function showSlotReminder(remMin, endStr, clsName, nextSlot = null) {
   const banner = document.getElementById('slotReminderBanner');
   if (!banner) return;
+  pendingNextSlot = nextSlot;
   document.getElementById('slotReminderTitle').textContent = `Il reste ${remMin} min avant la fin du cours (${endStr})${clsName ? ' — ' + clsName : ''} !`;
-  document.getElementById('slotReminderSub').textContent = `C'est le bon moment pour lancer le Ticket de sortie ou faire le bilan Pronote.`;
+  document.getElementById('slotReminderSub').textContent = nextSlot && nextSlot.classId
+    ? `Cours suivant : ${getClassNameById(nextSlot.classId)} à ${nextSlot.start}. Lance le Ticket de sortie ou prépare déjà la classe suivante.`
+    : `C'est le bon moment pour lancer le Ticket de sortie ou faire le bilan Pronote.`;
+
+  const nextBtn = document.getElementById('slotReminderNextBtn');
+  if (nextBtn) {
+    if (nextSlot && nextSlot.classId && appState.classes[nextSlot.classId]) {
+      nextBtn.style.display = 'inline-flex';
+      nextBtn.textContent = `⏭ Préparer ${getClassNameById(nextSlot.classId)} (${nextSlot.start})`;
+    } else {
+      nextBtn.style.display = 'none';
+    }
+  }
+
   banner.classList.add('open');
   if (appState.prefs.soundOn) {
     try { synthNote(659.25, 0, 0.16, 0.45, 'triangle', false); synthNote(880, 0.18, 0.25, 0.5, 'triangle', false); } catch (e) {}
+  }
+}
+
+function prepareNextScheduledClass() {
+  dismissSlotReminder();
+  if (!pendingNextSlot || !pendingNextSlot.classId || !appState.classes[pendingNextSlot.classId]) return;
+  const targetId = pendingNextSlot.classId;
+  const slotStart = pendingNextSlot.start;
+  appState.activeClassId = targetId;
+  saveAppState();
+  const cls = getActiveClass();
+  if (cls && cls.lastSession && cls.lastSession.chapterId) {
+    resumeLastClassSession();
+    showAutoClassToast(cls.name, slotStart, '', `Prêt pour <strong>${escapeHtml(cls.name)}</strong> (${slotStart}) — reprise au dernier exercice !`);
+  } else {
+    goToHub();
+    showAutoClassToast(cls.name, slotStart, '', `Classe <strong>${escapeHtml(cls.name)}</strong> sélectionnée pour le cours de ${slotStart}.`);
   }
 }
 
@@ -15079,8 +15530,9 @@ function dismissSlotReminder() {
 
 function testSlotReminder() {
   const min = Number(appState.prefs.slotRemindMin) || 5;
+  const nextSlot = findNextScheduledSlot(new Date());
   closeScheduleModal();
-  showSlotReminder(min, 'fin du cours', getActiveClass().name);
+  showSlotReminder(min, 'fin du cours', getActiveClass().name, nextSlot);
 }
 
 function updateClockAndSchedule() {
@@ -15090,29 +15542,35 @@ function updateClockAndSchedule() {
   const timeStr = `${hh}:${mm}`;
   const curDay = now.getDay();
   const curMin = now.getHours() * 60 + now.getMinutes();
+  const actWk = getActiveScheduleWeek();
+  const wkTag = hasAnyABSpecificSlot() ? ` • Sem.${actWk}` : '';
 
   const showClock = appState.prefs.showClock !== false;
   const sessBtn = document.getElementById('sessionClockBtn');
   const sessTxt = document.getElementById('sessionClockText');
   const hubTxt = document.getElementById('hubClockText');
 
-  if (hubTxt) hubTxt.textContent = timeStr;
+  if (hubTxt) hubTxt.textContent = `${timeStr}${wkTag}`;
   if (sessBtn) sessBtn.style.display = showClock ? 'inline-flex' : 'none';
 
-  // Chercher un créneau actif
+  // Chercher un créneau actif compatible avec la semaine A/B en cours
   const list = appState.schedule || [];
-  const activeSlot = list.find(s => s.day === curDay && curMin >= timeToMin(s.start) && curMin < timeToMin(s.end));
+  const activeSlot = list.find(s =>
+    s.day === curDay &&
+    slotMatchesWeek(s, actWk) &&
+    curMin >= timeToMin(s.start) &&
+    curMin < timeToMin(s.end)
+  );
   const remindMin = Number(appState.prefs.slotRemindMin !== undefined ? appState.prefs.slotRemindMin : 5);
 
   if (activeSlot) {
     const remMin = timeToMin(activeSlot.end) - curMin;
     const isSoon = remindMin > 0 && remMin <= remindMin;
-    if (sessTxt) sessTxt.textContent = `${timeStr} • −${remMin} min`;
+    if (sessTxt) sessTxt.textContent = `${timeStr}${wkTag} • −${remMin} min`;
     if (sessBtn) sessBtn.classList.toggle('clock-pill-soon', isSoon);
 
-    // Déclencher le rappel une seule fois par créneau et par jour (si on est en séance)
     const inSession = document.getElementById('viewSession').classList.contains('active-view');
-    const todayKey = `${now.getFullYear()}-${now.getMonth()+1}-${now.getDate()}_${activeSlot.id}`;
+    const todayKey = `${now.getFullYear()}-${now.getMonth()+1}-${now.getDate()}_${actWk}_${activeSlot.id}`;
     // Bascule automatique sur la classe du créneau (1 seule fois par créneau et par jour)
     if (appState.prefs.autoSwitchClass !== false && activeSlot.classId && appState.classes[activeSlot.classId] && !autoSwitchedSlotKeys.has(todayKey)) {
       autoSwitchedSlotKeys.add(todayKey);
@@ -15132,10 +15590,11 @@ function updateClockAndSchedule() {
     if (isSoon && inSession && !remindedSlotKeys.has(todayKey)) {
       remindedSlotKeys.add(todayKey);
       const clsLabel = activeSlot.classId ? getClassNameById(activeSlot.classId) : '';
-      showSlotReminder(remMin, activeSlot.end, clsLabel);
+      const nextSlot = findNextScheduledSlot(now, timeToMin(activeSlot.end));
+      showSlotReminder(remMin, activeSlot.end, clsLabel, nextSlot);
     }
   } else {
-    if (sessTxt) sessTxt.textContent = timeStr;
+    if (sessTxt) sessTxt.textContent = `${timeStr}${wkTag}`;
     if (sessBtn) sessBtn.classList.remove('clock-pill-soon');
   }
 }
