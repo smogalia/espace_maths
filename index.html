@@ -4682,6 +4682,29 @@ math.math-native mi.math-x {
       font-size: 0.88rem;
       font-weight: 700;
     }
+    .auto-class-toast {
+      display: none;
+      position: fixed;
+      top: 76px;
+      right: 18px;
+      z-index: 178;
+      background: linear-gradient(135deg, #1e293b 0%, #312e81 100%);
+      color: #ffffff;
+      border: 2px solid #818cf8;
+      border-radius: 12px;
+      padding: 10px 16px;
+      box-shadow: 0 12px 30px rgba(15, 23, 42, 0.35);
+      font-size: 0.88rem;
+      font-weight: 800;
+      align-items: center;
+      gap: 10px;
+      letter-spacing: normal;
+      word-spacing: normal;
+    }
+    .auto-class-toast.open {
+      display: inline-flex;
+      animation: fadeSlide 0.2s ease-out;
+    }
     .sched-slot-row.is-now {
       background: #eef2ff;
       border-left: 4px solid #4f46e5;
@@ -4888,7 +4911,7 @@ math.math-native mi.math-x {
 
       <!-- PIED DE PAGE VERSION -->
       <footer style="text-align:center; font-size:0.78rem; color:var(--text-muted); padding:8px 0 4px 0; border-top:1px solid var(--border-color);">
-        Espace Vidéoprojection Maths 4<sup>e</sup> — Collège Paul Hermann • <span style="font-family:monospace; font-weight:800; color:var(--text-secondary);">v88</span>
+        Espace Vidéoprojection Maths 4<sup>e</sup> — Collège Paul Hermann • <span style="font-family:monospace; font-weight:800; color:var(--text-secondary);">v89</span>
       </footer>
     </div>
   </div>
@@ -5919,6 +5942,8 @@ math.math-native mi.math-x {
 </div>
 
 <!-- ==================== RAPPEL AUTOMATIQUE FIN DE COURS ==================== -->
+<div class="auto-class-toast" id="autoClassToast" role="status" aria-live="polite"></div>
+
 <div class="slot-reminder-banner" id="slotReminderBanner" role="status" aria-live="polite">
   <span style="font-size:1.75rem;">⏰</span>
   <div style="text-align:left;">
@@ -5956,6 +5981,10 @@ math.math-native mi.math-x {
             <label style="display:inline-flex; align-items:center; gap:6px; font-size:0.86rem; font-weight:700; cursor:pointer;">
               <input type="checkbox" id="schedShowClockChk" onchange="updateSchedulePref('showClock', this.checked)">
               Afficher l'heure en haut
+            </label>
+            <label style="display:inline-flex; align-items:center; gap:6px; font-size:0.86rem; font-weight:700; cursor:pointer;">
+              <input type="checkbox" id="schedAutoSwitchChk" onchange="updateSchedulePref('autoSwitchClass', this.checked)">
+              Basculer auto. sur la classe du créneau
             </label>
             <button type="button" class="btn btn-secondary" style="padding:5px 10px; font-size:0.8rem;" onclick="testSlotReminder()">🧪 Tester l'alerte</button>
           </div>
@@ -6419,6 +6448,7 @@ function loadAppState() {
   if (!Array.isArray(appState.schedule)) appState.schedule = [];
   if (appState.prefs.showClock === undefined) appState.prefs.showClock = true;
   if (appState.prefs.slotRemindMin === undefined) appState.prefs.slotRemindMin = 5;
+  if (appState.prefs.autoSwitchClass === undefined) appState.prefs.autoSwitchClass = true;
   Object.values(appState.classes).forEach(() => {
   });
 }
@@ -14796,6 +14826,17 @@ function closeRgpdModal() {
 /* ==================== HORLOGE, EMPLOI DU TEMPS & RAPPEL FIN DE COURS ==================== */
 const SCHED_DAYS = { 1: 'Lundi', 2: 'Mardi', 3: 'Mercredi', 4: 'Jeudi', 5: 'Vendredi', 6: 'Samedi' };
 let remindedSlotKeys = new Set();
+let autoSwitchedSlotKeys = new Set();
+let autoClassToastTimer = null;
+
+function showAutoClassToast(clsName, startStr, endStr) {
+  const el = document.getElementById('autoClassToast');
+  if (!el) return;
+  el.innerHTML = `<span>👥</span><span>Classe basculée automatiquement : <strong>${clsName}</strong> (${startStr}–${endStr})</span>`;
+  el.classList.add('open');
+  if (autoClassToastTimer) clearTimeout(autoClassToastTimer);
+  autoClassToastTimer = setTimeout(() => { el.classList.remove('open'); }, 5000);
+}
 let activeSlotReminderId = null;
 
 function timeToMin(hhmm) {
@@ -14819,6 +14860,8 @@ function openScheduleModal() {
   if (remSel) remSel.value = String(appState.prefs.slotRemindMin !== undefined ? appState.prefs.slotRemindMin : 5);
   const clkChk = document.getElementById('schedShowClockChk');
   if (clkChk) clkChk.checked = appState.prefs.showClock !== false;
+  const autoChk = document.getElementById('schedAutoSwitchChk');
+  if (autoChk) autoChk.checked = appState.prefs.autoSwitchClass !== false;
   renderScheduleList();
   document.getElementById('scheduleModal').classList.add('open');
 }
@@ -14942,6 +14985,22 @@ function updateClockAndSchedule() {
     // Déclencher le rappel une seule fois par créneau et par jour (si on est en séance)
     const inSession = document.getElementById('viewSession').classList.contains('active-view');
     const todayKey = `${now.getFullYear()}-${now.getMonth()+1}-${now.getDate()}_${activeSlot.id}`;
+    // Bascule automatique sur la classe du créneau (1 seule fois par créneau et par jour)
+    if (appState.prefs.autoSwitchClass !== false && activeSlot.classId && appState.classes[activeSlot.classId] && !autoSwitchedSlotKeys.has(todayKey)) {
+      autoSwitchedSlotKeys.add(todayKey);
+      if (appState.activeClassId !== activeSlot.classId) {
+        appState.activeClassId = activeSlot.classId;
+        saveAppState();
+        if (inSession) {
+          updateSessionClassBadge();
+          renderSidebar();
+          renderCard();
+        } else {
+          renderHub();
+        }
+        showAutoClassToast(getClassNameById(activeSlot.classId), activeSlot.start, activeSlot.end);
+      }
+    }
     if (isSoon && inSession && !remindedSlotKeys.has(todayKey)) {
       remindedSlotKeys.add(todayKey);
       const clsLabel = activeSlot.classId ? getClassNameById(activeSlot.classId) : '';
