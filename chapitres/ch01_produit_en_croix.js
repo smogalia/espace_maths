@@ -5,6 +5,14 @@
 (function () {
   const { frac, sqrt, xVar, eqAns, calcLine, fmtFr, fmtSp, randInt, pick, shuffle } = window.MathTools;
 
+  // Tableau de proportionnalité compact pour les corrections (valeur trouvée surlignée en vert)
+  function propTbl(r1Label, r1Vals, r2Label, r2Vals, foundCoords = []) {
+    const isFound = (r, c) => foundCoords.some(([fr, fc]) => fr === r && fc === c);
+    const r1 = r1Vals.map((v, c) => `<td${isFound(0, c) ? ' class="found-cell"' : ''}>${v}</td>`).join('');
+    const r2 = r2Vals.map((v, c) => `<td${isFound(1, c) ? ' class="found-cell"' : ''}>${v}</td>`).join('');
+    return `<table class="math-table"><tbody><tr><td class="row-label">${r1Label}</td>${r1}</tr><tr><td class="row-label">${r2Label}</td>${r2}</tr></tbody></table>`;
+  }
+
   // Générateur SVG de diagramme en barres pour les partages proportionnels (ratios)
   function svgRatioBar({ parts, totalLabel = '', caption = '' }) {
     // parts = [{ label: 'Simon', count: 5, color: '#dbeafe', stroke: '#2563eb' }, ...]
@@ -499,8 +507,8 @@
                 <li>Déduis-en le prix de <strong>11 cahiers</strong>.</li>
               </ol>`,
             steps: [
-              { title: 'Question 1 — Prix d’1 cahier (Passage à l’unité)', calc: calcLine('1 cahier', frac('12,60', '7'), '1,80 €'), response: `Un cahier coûte <strong>1,80 €</strong>.` },
-              { title: 'Question 2 — Prix de 11 cahiers', calc: calcLine('11 cahiers', '11 × 1,80', '19,80 €'), response: `11 cahiers coûtent <strong>19,80 €</strong>.` }
+              { title: 'Question 1 — Prix d’1 cahier (Passage à l’unité)', table: propTbl('Nombre de cahiers', ['7', '1'], 'Prix (€)', ['12,60', '1,80'], [[1, 1]]), calc: calcLine('1 cahier', frac('12,60', '7'), '1,80 €'), response: `Un cahier coûte <strong>1,80 €</strong>.` },
+              { title: 'Question 2 — Prix de 11 cahiers', table: propTbl('Nombre de cahiers', ['7', '1', '11'], 'Prix (€)', ['12,60', '1,80', '19,80'], [[1, 2]]), calc: calcLine('11 cahiers', '11 × 1,80', '19,80 €'), response: `11 cahiers coûtent <strong>19,80 €</strong>.` }
             ],
             generate() {
               const unit = pick([1.2, 1.4, 1.5, 1.8, 2.2, 2.5]);
@@ -514,8 +522,8 @@
                     <li>Déduis-en le prix de <strong>${n2} cahiers</strong>.</li>
                   </ol>`,
                 steps: [
-                  { title: 'Question 1 — Passage à l’unité', calc: calcLine('1 cahier', frac(fmtFr(p1), String(n1)), `${fmtFr(unit)} €`), response: `Un cahier coûte <strong>${fmtFr(unit)} €</strong>.` },
-                  { title: `Question 2 — Prix de ${n2} cahiers`, calc: calcLine(`${n2} cahiers`, `${n2} × ${fmtFr(unit)}`, `${fmtFr(p2)} €`), response: `${n2} cahiers coûtent <strong>${fmtFr(p2)} €</strong>.` }
+                  { title: 'Question 1 — Passage à l’unité', table: propTbl('Nombre de cahiers', [String(n1), '1'], 'Prix (€)', [fmtFr(p1), fmtFr(unit)], [[1, 1]]), calc: calcLine('1 cahier', frac(fmtFr(p1), String(n1)), `${fmtFr(unit)} €`), response: `Un cahier coûte <strong>${fmtFr(unit)} €</strong>.` },
+                  { title: `Question 2 — Prix de ${n2} cahiers`, table: propTbl('Nombre de cahiers', [String(n1), '1', String(n2)], 'Prix (€)', [fmtFr(p1), fmtFr(unit), fmtFr(p2)], [[1, 2]]), calc: calcLine(`${n2} cahiers`, `${n2} × ${fmtFr(unit)}`, `${fmtFr(p2)} €`), response: `${n2} cahiers coûtent <strong>${fmtFr(p2)} €</strong>.` }
                 ]
               };
             }
@@ -554,8 +562,8 @@
                 <li>Combien paiera-t-on pour <strong>2,5 L de jus de canne</strong> ?</li>
               </ol>`,
             steps: [
-              { title: 'Question 1 — Grandeurs quotients (€/kg et €/L)', calc: `${calcLine('Mangues', frac('11,20 €', '3,2 kg'), '3,50 €/kg')}<div style="margin-top:6px;">${calcLine('Jus de canne', frac('5,40 €', '1,5 L'), '3,60 €/L')}</div>`, response: `Les mangues coûtent <strong>3,50 €/kg</strong> et le jus de canne coûte <strong>3,60 €/L</strong>.` },
-              { title: 'Question 2 — Prix de 2,5 L de jus de canne', calc: calcLine('Prix', '2,5 × 3,60', '9 €'), response: `2,5 L de jus de canne coûtent <strong>9 €</strong>.` }
+              { title: 'Question 1 — Grandeurs quotients (€/kg et €/L)', table: propTbl('Masse de mangues (kg)', ['3,2', '1'], 'Prix (€)', ['11,20', '3,50'], [[1, 1]]) + propTbl('Volume de jus (L)', ['1,5', '1'], 'Prix (€)', ['5,40', '3,60'], [[1, 1]]), calc: `${calcLine('Mangues', frac('11,20 €', '3,2 kg'), '3,50 €/kg')}<div style="margin-top:6px;">${calcLine('Jus de canne', frac('5,40 €', '1,5 L'), '3,60 €/L')}</div>`, response: `Les mangues coûtent <strong>3,50 €/kg</strong> et le jus de canne coûte <strong>3,60 €/L</strong>.` },
+              { title: 'Question 2 — Prix de 2,5 L de jus de canne', table: propTbl('Volume de jus (L)', ['1,5', '1', '2,5'], 'Prix (€)', ['5,40', '3,60', '9'], [[1, 2]]), calc: calcLine('Prix', '2,5 × 3,60', '9 €'), response: `2,5 L de jus de canne coûtent <strong>9 €</strong>.` }
             ]
           },
           {
@@ -589,6 +597,7 @@
             steps: [
               {
                 title: 'Étape 1 — Prix au kilogramme (€/kg) de chaque format',
+                table: propTbl('Format S : Masse (kg)', ['0,375', '1'], 'Prix (€)', ['2,70', '7,20'], [[1, 1]]) + propTbl('Format M : Masse (kg)', ['0,500', '1'], 'Prix (€)', ['3,40', '6,80'], [[1, 1]]) + propTbl('Format XL : Masse (kg)', ['0,750', '1'], 'Prix (€)', ['5,25', '7,00'], [[1, 1]]),
                 calc: `${calcLine('Format S', frac('2,70', '0,375'), '7,20 €/kg')} &nbsp; ${calcLine('Format M', frac('3,40', '0,500'), '6,80 €/kg')}<div style="margin-top:6px;">${calcLine('Format XL', frac('5,25', '0,750'), '7,00 €/kg')}</div>`,
                 response: `S = <strong>7,20 €/kg</strong> • M = <strong>6,80 €/kg</strong> • XL = <strong>7,00 €/kg</strong>.`
               },
@@ -828,11 +837,13 @@
             steps: [
               {
                 title: 'Question 1 — Farine pour 30 pancakes',
+                table: propTbl('Nombre de pancakes', ['12', '30'], 'Farine (g)', ['250', '625'], [[1, 1]]),
                 calc: calcLine(xVar(), frac('250 × 30', '12'), '625 g'),
                 response: `Yanis doit utiliser <strong>625 g de farine</strong>.`
               },
               {
                 title: 'Question 2 — Lait pour 30 pancakes',
+                table: propTbl('Nombre de pancakes', ['12', '30'], 'Lait (mL)', ['300', '750'], [[1, 1]]),
                 calc: calcLine(xVar('y'), frac('300 × 30', '12'), '750 mL'),
                 response: `Yanis doit verser <strong>750 mL de lait</strong>.`
               }
@@ -857,11 +868,13 @@
             steps: [
               {
                 title: 'Question 1 — Batterie en 25 min',
+                table: propTbl('Batterie récupérée (%)', ['36', '60'], 'Temps (min)', ['15', '25'], [[0, 1]]),
                 calc: calcLine(xVar(), frac('36 × 25', '15'), '60 %'),
                 response: `En 25 minutes, il récupère <strong>60 % de batterie</strong>.`
               },
               {
                 title: 'Question 2 — Temps pour atteindre 84 %',
+                table: propTbl('Batterie récupérée (%)', ['36', '84'], 'Temps (min)', ['15', '35'], [[1, 1]]),
                 calc: calcLine(xVar('y'), frac('84 × 15', '36'), '35 min'),
                 response: `Il lui faut <strong>35 minutes</strong> pour atteindre 84 %.`
               }
@@ -881,11 +894,13 @@
             steps: [
               {
                 title: 'Question 1 — Prix pour 400 g',
+                table: propTbl('Masse (g)', ['250', '400'], 'Prix (€)', ['4,50', '7,20'], [[1, 1]]),
                 calc: calcLine(xVar(), frac('4,50 × 400', '250'), '7,20 €'),
                 response: `Chloé va payer <strong>7,20 €</strong>.`
               },
               {
                 title: 'Question 2 — Masse maximale avec 10 €',
+                table: propTbl('Masse (g)', ['250', '≈ 555,56'], 'Prix (€)', ['4,50', '10'], [[0, 1]]),
                 calc: calcLine(xVar('y'), frac('250 × 10', '4,50'), '555,56 g', '≈'),
                 response: `Enzo peut acheter au maximum <strong>555 g</strong> de bonbons.`
               }
@@ -905,11 +920,13 @@
             steps: [
               {
                 title: 'Question 1 — Temps pour 14 min de vidéo',
+                table: propTbl('Durée de vidéo (min)', ['6', '14'], 'Temps de montage (min)', ['45', '105'], [[1, 1]]),
                 calc: calcLine(xVar(), frac('45 × 14', '6'), '105 min = 1 h 45 min'),
                 response: `Il lui faudra <strong>105 minutes</strong>, soit <strong>1 h 45 min</strong>.`
               },
               {
                 title: 'Question 2 — Durée montée en 2 h (120 min)',
+                table: propTbl('Durée de vidéo (min)', ['6', '16'], 'Temps de montage (min)', ['45', '120'], [[0, 1]]),
                 calc: calcLine(xVar('y'), frac('6 × 120', '45'), '16 min'),
                 response: `En 2 heures, il pourra monter une vidéo de <strong>16 minutes</strong>.`
               }
@@ -929,11 +946,13 @@
             steps: [
               {
                 title: 'Question 1 — Temps pour 1 000 m',
+                table: propTbl('Distance (m)', ['600', '1 000'], 'Temps (s)', ['168', '280'], [[1, 1]]),
                 calc: calcLine(xVar(), frac('168 × 1 000', '600'), '280 s = 4 min 40 s'),
                 response: `Rayan mettra <strong>280 secondes</strong>, soit <strong>4 min 40 s</strong>.`
               },
               {
                 title: 'Question 2 — Distance en 6 min (360 s)',
+                table: propTbl('Distance (m)', ['600', '≈ 1 286'], 'Temps (s)', ['168', '360'], [[0, 1]]),
                 calc: calcLine(xVar('y'), frac('600 × 360', '168'), '1 286 m', '≈'),
                 response: `Au bout de 6 minutes, il aura parcouru environ <strong>1 286 m</strong>.`
               }
@@ -953,11 +972,13 @@
             steps: [
               {
                 title: 'Question 1 — Filament pour 26 élèves',
+                table: propTbl('Nombre de porte-clés', ['4', '26'], 'Filament (g)', ['18', '117'], [[1, 1]]),
                 calc: calcLine(xVar(), frac('18 × 26', '4'), '117 g'),
                 response: `Il faut <strong>117 g de filament</strong>.`
               },
               {
                 title: 'Question 2 — Porte-clés entiers avec 1 000 g',
+                table: propTbl('Nombre de porte-clés', ['4', '≈ 222,22'], 'Filament (g)', ['18', '1 000'], [[0, 1]]),
                 calc: calcLine(xVar('y'), frac('4 × 1 000', '18'), '222,22', '≈'),
                 response: `On peut imprimer <strong>222 porte-clés entiers</strong>.`
               }
@@ -977,11 +998,13 @@
             steps: [
               {
                 title: 'Question 1 — Prix en euros pour 162 $',
+                table: propTbl('Prix en euros (€)', ['100', '150'], 'Prix en dollars ($)', ['108', '162'], [[0, 1]]),
                 calc: calcLine(xVar(), frac('100 × 162', '108'), '150 €'),
                 response: `La paire coûte <strong>150 €</strong>.`
               },
               {
                 title: 'Question 2 — Budget de 120 € en dollars',
+                table: propTbl('Prix en euros (€)', ['100', '120'], 'Prix en dollars ($)', ['108', '129,60'], [[1, 1]]),
                 calc: calcLine(xVar('y'), frac('108 × 120', '100'), '129,60 $'),
                 response: `Nolan peut commander une paire jusqu'à <strong>129,60 $</strong>.`
               }
@@ -1004,10 +1027,10 @@
                 <li>Classe les matières de la meilleure à la moins bonne.</li>
               </ol>`,
             items: [
-              { badge: 'SVT', html: calcLine('', frac('11,5 × 20', '15'), '15,3 / 20', '≈') },
-              { badge: 'Anglais', html: calcLine('', frac('7,5 × 20', '10'), '15 / 20') },
-              { badge: 'Maths', html: calcLine('', frac('28 × 20', '35'), '16 / 20') },
-              { badge: 'Hist-Géo', html: calcLine('', frac('31 × 20', '40'), '15,5 / 20') },
+              { badge: 'SVT', html: propTbl('Note', ['11,5', '≈ 15,3'], 'Max', ['15', '20'], [[0, 1]]) + calcLine('', frac('11,5 × 20', '15'), '15,3 / 20', '≈') },
+              { badge: 'Anglais', html: propTbl('Note', ['7,5', '15'], 'Max', ['10', '20'], [[0, 1]]) + calcLine('', frac('7,5 × 20', '10'), '15 / 20') },
+              { badge: 'Maths', html: propTbl('Note', ['28', '16'], 'Max', ['35', '20'], [[0, 1]]) + calcLine('', frac('28 × 20', '35'), '16 / 20') },
+              { badge: 'Hist-Géo', html: propTbl('Note', ['31', '15,5'], 'Max', ['40', '20'], [[0, 1]]) + calcLine('', frac('31 × 20', '40'), '15,5 / 20') },
               { badge: 'Classement', fullWidth: true, html: `<strong>Maths (16)</strong> &gt; <strong>Histoire-Géo (15,5)</strong> &gt; <strong>SVT (15,3)</strong> &gt; <strong>Anglais (15)</strong>` }
             ],
             generate() {
@@ -1045,7 +1068,7 @@
                 items: [
                   ...data.map(d => ({
                     badge: d.name === 'Histoire-Géo' ? 'Hist-Géo' : d.name,
-                    html: calcLine('', frac(`${fmtFr(d.raw)} × 20`, String(d.max)), `${fmtFr(d.sur20)} / 20`, d.exact ? '=' : '≈')
+                    html: propTbl('Note', [fmtFr(d.raw), (d.exact ? '' : '≈ ') + fmtFr(d.sur20)], 'Max', [String(d.max), '20'], [[0, 1]]) + calcLine('', frac(`${fmtFr(d.raw)} × 20`, String(d.max)), `${fmtFr(d.sur20)} / 20`, d.exact ? '=' : '≈')
                   })),
                   { badge: 'Classement', fullWidth: true, html: rankStr }
                 ]
@@ -1061,6 +1084,7 @@
             steps: [
               {
                 title: 'Calcul du minimum de points sur 32',
+                table: propTbl('Note obtenue', ['22,4', '14'], 'Note maximale', ['32', '20'], [[0, 0]]),
                 calc: calcLine(xVar(), frac('14 × 32', '20'), '22,4 points'),
                 response: `Lucas doit obtenir au moins <strong>22,5 points sur 32</strong>.`
               }
@@ -1078,9 +1102,9 @@
                 <li><strong>Brevet :</strong> 105 admis sur 125 élèves. Quel pourcentage de réussite ?</li>
               </ol>`,
             items: [
-              { badge: '1. Basket', html: calcLine('', frac('18 × 100', '25'), '72 %') },
-              { badge: '2. Fortnite', html: calcLine('', frac('6 × 100', '40'), '15 %') },
-              { badge: '3. Brevet', html: calcLine('', frac('105 × 100', '125'), '84 %') }
+              { badge: '1. Basket', html: propTbl('Réussis', ['18', '72'], 'Total', ['25', '100'], [[0, 1]]) + calcLine('', frac('18 × 100', '25'), '72 %') },
+              { badge: '2. Fortnite', html: propTbl('Top 1', ['6', '15'], 'Parties', ['40', '100'], [[0, 1]]) + calcLine('', frac('6 × 100', '40'), '15 %') },
+              { badge: '3. Brevet', html: propTbl('Admis', ['105', '84'], 'Élèves', ['125', '100'], [[0, 1]]) + calcLine('', frac('105 × 100', '125'), '84 %') }
             ],
             generate() {
               const t1 = pick([20, 25]);
@@ -1105,9 +1129,9 @@
                     <li><strong>Brevet :</strong> ${r3} admis sur ${t3} élèves. Quel pourcentage de réussite ?</li>
                   </ol>`,
                 items: [
-                  { badge: '1. Basket', html: calcLine('', frac(`${r1} × 100`, String(t1)), `${fmtFr(p1)} %`) },
-                  { badge: '2. Fortnite', html: calcLine('', frac(`${r2} × 100`, String(t2)), `${fmtFr(p2)} %`) },
-                  { badge: '3. Brevet', html: calcLine('', frac(`${r3} × 100`, String(t3)), `${fmtFr(p3Final)} %`) }
+                  { badge: '1. Basket', html: propTbl('Réussis', [String(r1), fmtFr(p1)], 'Total', [String(t1), '100'], [[0, 1]]) + calcLine('', frac(`${r1} × 100`, String(t1)), `${fmtFr(p1)} %`) },
+                  { badge: '2. Fortnite', html: propTbl('Top 1', [String(r2), fmtFr(p2)], 'Parties', [String(t2), '100'], [[0, 1]]) + calcLine('', frac(`${r2} × 100`, String(t2)), `${fmtFr(p2)} %`) },
+                  { badge: '3. Brevet', html: propTbl('Admis', [String(r3), fmtFr(p3Final)], 'Élèves', [String(t3), '100'], [[0, 1]]) + calcLine('', frac(`${r3} × 100`, String(t3)), `${fmtFr(p3Final)} %`) }
                 ]
               };
             }
@@ -1127,6 +1151,7 @@
             steps: [
               {
                 title: 'Question 1 — Montant de la réduction',
+                table: propTbl('Montant (€)', ['140', '42'], 'Pourcentage (%)', ['100', '30'], [[0, 1]]),
                 calc: calcLine('Réduction', frac('140 × 30', '100'), '42 €'),
                 response: `La réduction est de <strong>42 €</strong>.`
               },
@@ -1137,6 +1162,7 @@
               },
               {
                 title: 'Question 3 — Bonus : Maillot 95 € (−20 %)',
+                table: propTbl('Montant (€)', ['95', '19'], 'Pourcentage (%)', ['100', '20'], [[0, 1]]),
                 calc: `${calcLine('Réduction', frac('95 × 20', '100'), '19 €')}<div style="margin-top:8px;">${calcLine('Prix final', '95 − 19', '76 €')}</div>`,
                 response: `Le maillot coûte <strong>76 €</strong>.`
               }
@@ -1156,11 +1182,13 @@
             steps: [
               {
                 title: 'Question 1 — Abonnés de moins de 18 ans (65 %)',
+                table: propTbl('Abonnés', ['2 400', '1 560'], 'Pourcentage (%)', ['100', '65'], [[0, 1]]),
                 calc: calcLine(xVar(), frac('2 400 × 65', '100'), '1 560 abonnés'),
                 response: `<strong>1 560 abonnés</strong> ont moins de 18 ans.`
               },
               {
                 title: 'Question 2 — Commentaires (15 %)',
+                table: propTbl('Abonnés', ['2 400', '360'], 'Pourcentage (%)', ['100', '15'], [[0, 1]]),
                 calc: calcLine(xVar('y'), frac('2 400 × 15', '100'), '360 personnes'),
                 response: `<strong>360 personnes</strong> ont commenté.`
               }
@@ -1179,11 +1207,13 @@
             steps: [
               {
                 title: 'Question 1 — Prix initial du jeu',
+                table: propTbl('Montant (€)', ['12', '60'], 'Pourcentage (%)', ['20', '100'], [[0, 1]]),
                 calc: calcLine(xVar(), frac('12 × 100', '20'), '60 €'),
                 response: `Le jeu coûtait <strong>60 €</strong> avant les soldes.`
               },
               {
                 title: 'Question 2 — Effectif total du collège',
+                table: propTbl('Élèves', ['168', '400'], 'Pourcentage (%)', ['42', '100'], [[0, 1]]),
                 calc: calcLine(xVar('y'), frac('168 × 100', '42'), '400 élèves'),
                 response: `Il y a <strong>400 élèves</strong> au total.`
               }
@@ -1204,7 +1234,7 @@
               <p>Combien de macarons reçoit chacun d'eux ?</p>`,
             steps: [
               { title: 'Étape 1 — Nombre total de parts & Valeur d’une part', calc: calcLine('1 part', frac('48', '5 + 11') + ' = ' + frac('48', '16'), '3 macarons'), response: `Chaque part correspond à <strong>3 macarons</strong>.` },
-              { title: 'Étape 2 — Part de chacun', calc: `${calcLine('Simon', '5 × 3', '15 macarons')}<div style="margin-top:6px;">${calcLine('Mandy', '11 × 3', '33 macarons')}</div>`, response: `Simon reçoit <strong>15 macarons</strong> et Mandy reçoit <strong>33 macarons</strong> (vérif : 15 + 33 = 48 ✓).` }
+              { title: 'Étape 2 — Part de chacun', table: propTbl('Nombre de parts', ['16 (total)', '1', '5 (Simon)', '11 (Mandy)'], 'Macarons', ['48', '3', '15', '33'], [[1, 2], [1, 3]]), calc: `${calcLine('Simon', '5 × 3', '15 macarons')}<div style="margin-top:6px;">${calcLine('Mandy', '11 × 3', '33 macarons')}</div>`, response: `Simon reçoit <strong>15 macarons</strong> et Mandy reçoit <strong>33 macarons</strong> (vérif : 15 + 33 = 48 ✓).` }
             ],
             generate() {
               const a = pick([2, 3, 4, 5]), b = pick([5, 7, 9, 11]);
@@ -1216,7 +1246,7 @@
                   <p>Combien de macarons reçoit chacun d'eux ?</p>`,
                 steps: [
                   { title: 'Étape 1 — Valeur d’une part', calc: calcLine('1 part', frac(String(tot), String(a + b)), `${u} macarons`), response: `Une part vaut <strong>${u} macarons</strong>.` },
-                  { title: 'Étape 2 — Part de chacun', calc: `${calcLine('Simon', `${a} × ${u}`, `${a * u} macarons`)}<div style="margin-top:6px;">${calcLine('Mandy', `${b} × ${u}`, `${b * u} macarons`)}</div>`, response: `Simon reçoit <strong>${a * u} macarons</strong> et Mandy <strong>${b * u} macarons</strong>.` }
+                  { title: 'Étape 2 — Part de chacun', table: propTbl('Nombre de parts', [`${a + b} (total)`, '1', `${a} (Simon)`, `${b} (Mandy)`], 'Macarons', [String(tot), String(u), String(a * u), String(b * u)], [[1, 2], [1, 3]]), calc: `${calcLine('Simon', `${a} × ${u}`, `${a * u} macarons`)}<div style="margin-top:6px;">${calcLine('Mandy', `${b} × ${u}`, `${b * u} macarons`)}</div>`, response: `Simon reçoit <strong>${a * u} macarons</strong> et Mandy <strong>${b * u} macarons</strong>.` }
                 ]
               };
             }
@@ -1289,7 +1319,7 @@
               </ol>`,
             steps: [
               { title: 'Question 1 — Valeur d’une part', calc: calcLine('1 part', frac('9', '3'), '3 macarons'), response: `Simon a 3 parts = 9 macarons, donc 1 part = <strong>3 macarons</strong>.` },
-              { title: 'Question 2 — Parts d’Ahmed, de Mandy & Total', calc: `${calcLine('Ahmed', '4 × 3', '12 macarons')} &nbsp; ${calcLine('Mandy', '2 × 3', '6 macarons')}<div style="margin-top:6px;">${calcLine('Total', '12 + 9 + 6', '27 macarons')}</div>`, response: `Ahmed en a <strong>12</strong>, Mandy en a <strong>6</strong>, soit <strong>27 macarons</strong> au total.` }
+              { title: 'Question 2 — Parts d’Ahmed, de Mandy & Total', table: propTbl('Parts', ['4 (Ahmed)', '3 (Simon)', '2 (Mandy)', '9 (Total)'], 'Macarons', ['12', '9', '6', '27'], [[1, 0], [1, 2], [1, 3]]), calc: `${calcLine('Ahmed', '4 × 3', '12 macarons')} &nbsp; ${calcLine('Mandy', '2 × 3', '6 macarons')}<div style="margin-top:6px;">${calcLine('Total', '12 + 9 + 6', '27 macarons')}</div>`, response: `Ahmed en a <strong>12</strong>, Mandy en a <strong>6</strong>, soit <strong>27 macarons</strong> au total.` }
             ],
             generate() {
               const u = randInt(2, 7);
@@ -1302,7 +1332,7 @@
                   </ol>`,
                 steps: [
                   { title: 'Question 1 — Valeur d’une part', calc: calcLine('1 part', frac(String(3 * u), '3'), `${u} macarons`), response: `Une part vaut <strong>${u} macarons</strong>.` },
-                  { title: 'Question 2 — Ahmed et Mandy', calc: `${calcLine('Ahmed', `4 × ${u}`, `${4 * u}`)} &nbsp; ${calcLine('Mandy', `2 × ${u}`, `${2 * u}`)}`, response: `Ahmed en a <strong>${4 * u}</strong> et Mandy en a <strong>${2 * u}</strong> (total : ${9 * u}).` }
+                  { title: 'Question 2 — Ahmed et Mandy', table: propTbl('Parts', ['4 (Ahmed)', '3 (Simon)', '2 (Mandy)', '9 (Total)'], 'Macarons', [String(4 * u), String(3 * u), String(2 * u), String(9 * u)], [[1, 0], [1, 2], [1, 3]]), calc: `${calcLine('Ahmed', `4 × ${u}`, `${4 * u}`)} &nbsp; ${calcLine('Mandy', `2 × ${u}`, `${2 * u}`)}`, response: `Ahmed en a <strong>${4 * u}</strong> et Mandy en a <strong>${2 * u}</strong> (total : ${9 * u}).` }
                 ]
               };
             }
@@ -1318,8 +1348,8 @@
                 <li>Quel est le <strong>pourcentage d'élèves de toute la classe</strong> qui jouent d'un instrument ?</li>
               </ol>`,
             steps: [
-              { title: 'Question 1 — Effectifs dans chaque groupe', calc: `${calcLine('Filles', '0,40 × 15', '6 filles')} &nbsp; ${calcLine('Garçons', '0,20 × 15', '3 garçons')}`, response: `Il y a <strong>6 filles</strong> et <strong>3 garçons</strong> musiciens, soit <strong>9 élèves</strong> au total.` },
-              { title: 'Question 2 — Pourcentage global dans la classe', calc: calcLine('Pourcentage', `${frac('9', '30')} × 100`, '30 %'), response: `<strong>30 % des élèves</strong> de cette classe jouent d'un instrument.` }
+              { title: 'Question 1 — Effectifs dans chaque groupe', table: propTbl('Filles', ['15', '6'], 'Pourcentage (%)', ['100', '40'], [[0, 1]]) + propTbl('Garçons', ['15', '3'], 'Pourcentage (%)', ['100', '20'], [[0, 1]]), calc: `${calcLine('Filles', '0,40 × 15', '6 filles')} &nbsp; ${calcLine('Garçons', '0,20 × 15', '3 garçons')}`, response: `Il y a <strong>6 filles</strong> et <strong>3 garçons</strong> musiciens, soit <strong>9 élèves</strong> au total.` },
+              { title: 'Question 2 — Pourcentage global dans la classe', table: propTbl('Musiciens', ['9', '30'], 'Total classe', ['30', '100'], [[0, 1]]), calc: calcLine('Pourcentage', `${frac('9', '30')} × 100`, '30 %'), response: `<strong>30 % des élèves</strong> de cette classe jouent d'un instrument.` }
             ]
           },
           {
@@ -1333,7 +1363,7 @@
                 <li>La baisse globale est-elle égale à <strong>30 %</strong> ? Explique à l'aide du produit des coefficients multiplicateurs.</li>
               </ol>`,
             steps: [
-              { title: 'Question 1 — Prix final', calc: calcLine('Prix final', '100 × 0,80 × 0,90 = 80 × 0,90', '72 €'), response: `Les sneakers coûtent finalement <strong>72 €</strong>.` },
+              { title: 'Question 1 — Prix final', table: propTbl('1re démarque (€)', ['100', '80'], 'Pourcentage (%)', ['100', '80'], [[0, 1]]) + propTbl('2e démarque (€)', ['80', '72'], 'Pourcentage (%)', ['100', '90'], [[0, 1]]), calc: calcLine('Prix final', '100 × 0,80 × 0,90 = 80 × 0,90', '72 €'), response: `Les sneakers coûtent finalement <strong>72 €</strong>.` },
               { title: 'Question 2 — Baisse globale réelle', calc: calcLine('Baisse globale', '0,80 × 0,90 = 0,72 = 1 − 0,28', '−28 %'), response: `<strong>Non !</strong> On n'additionne jamais deux pourcentages successifs : la baisse globale est de <strong>28 %</strong> (et non 30 %).` }
             ]
           }
@@ -1373,9 +1403,9 @@
                 <li><strong>1 L d'huile</strong> (1 000 mL) pèse <strong>920 g</strong>. Quelle est la masse de <strong>250 mL</strong> ? Quel volume pèse <strong>460 g</strong> ?</li>
               </ol>`,
             steps: [
-              { title: 'Question 1 — Bague de 2,5 cm³', calc: calcLine('m', frac('19,3 × 2,5', '1'), '48,25 g'), response: `La bague pèse <strong>48,25 g</strong>.` },
-              { title: 'Question 2 — Chaîne de 4 cm³', calc: calcLine('m attendue', '19,3 × 4', '77,2 g'), response: `35 g ≠ 77,2 g : <strong>elle n'est pas en or pur</strong>.` },
-              { title: 'Question 3 — Huile', calc: `${calcLine('250 mL', frac('920 × 250', '1 000'), '230 g')}<div style="margin-top:8px;">${calcLine('460 g', frac('1 000 × 460', '920'), '500 mL')}</div>`, response: `250 mL pèsent <strong>230 g</strong> ; 460 g occupent <strong>500 mL</strong>.` }
+              { title: 'Question 1 — Bague de 2,5 cm³', table: propTbl('Volume (cm³)', ['1', '2,5'], 'Masse (g)', ['19,3', '48,25'], [[1, 1]]), calc: calcLine('m', frac('19,3 × 2,5', '1'), '48,25 g'), response: `La bague pèse <strong>48,25 g</strong>.` },
+              { title: 'Question 2 — Chaîne de 4 cm³', table: propTbl('Volume (cm³)', ['1', '4'], 'Masse or pur (g)', ['19,3', '77,2'], [[1, 1]]), calc: calcLine('m attendue', '19,3 × 4', '77,2 g'), response: `35 g ≠ 77,2 g : <strong>elle n'est pas en or pur</strong>.` },
+              { title: 'Question 3 — Huile', table: propTbl('Volume (mL)', ['1 000', '250', '500'], 'Masse (g)', ['920', '230', '460'], [[1, 1], [0, 2]]), calc: `${calcLine('250 mL', frac('920 × 250', '1 000'), '230 g')}<div style="margin-top:8px;">${calcLine('460 g', frac('1 000 × 460', '920'), '500 mL')}</div>`, response: `250 mL pèsent <strong>230 g</strong> ; 460 g occupent <strong>500 mL</strong>.` }
             ]
           },
           {
@@ -1406,8 +1436,8 @@
                 <li>Distance réelle : <strong>1,5 km</strong> (1 500 m). Quelle distance sur la carte en cm ?</li>
               </ol>`,
             steps: [
-              { title: 'Question 1 — Distance réelle', calc: calcLine('d', frac('250 × 8,4', '1'), '2 100 m = 2,1 km'), response: `La distance réelle est de <strong>2 100 m</strong>, soit <strong>2,1 km</strong>.` },
-              { title: 'Question 2 — Distance sur la carte', calc: calcLine('d carte', frac('1 × 1 500', '250'), '6 cm'), response: `Sur la carte, cela mesure <strong>6 cm</strong>.` }
+              { title: 'Question 1 — Distance réelle', table: propTbl('Carte (cm)', ['1', '8,4'], 'Réalité (m)', ['250', '2 100'], [[1, 1]]), calc: calcLine('d', frac('250 × 8,4', '1'), '2 100 m = 2,1 km'), response: `La distance réelle est de <strong>2 100 m</strong>, soit <strong>2,1 km</strong>.` },
+              { title: 'Question 2 — Distance sur la carte', table: propTbl('Carte (cm)', ['1', '6'], 'Réalité (m)', ['250', '1 500'], [[0, 1]]), calc: calcLine('d carte', frac('1 × 1 500', '250'), '6 cm'), response: `Sur la carte, cela mesure <strong>6 cm</strong>.` }
             ]
           },
           {
@@ -1422,8 +1452,8 @@
                 <li>Combien de <strong>minutes</strong> faudra-t-il à Liam pour télécharger les 24 Go ?</li>
               </ol>`,
             steps: [
-              { title: 'Question 1 — Débits en 1 seconde', calc: `${calcLine('Liam', frac('150', '2'), '75 Mo/s')}<div style="margin-top:8px;">${calcLine('Jade', frac('400', '5'), '80 Mo/s')}</div>`, response: `<strong>Jade</strong> a la connexion la plus rapide (80 &gt; 75 Mo/s).` },
-              { title: 'Question 2 — Temps pour Liam', calc: calcLine('Temps', frac('24 000', '75'), '320 s = 5 min 20 s'), response: `Il faudra <strong>5 min 20 s</strong> à Liam.` }
+              { title: 'Question 1 — Débits en 1 seconde', table: propTbl('Liam : Données (Mo)', ['150', '75'], 'Temps (s)', ['2', '1'], [[0, 1]]) + propTbl('Jade : Données (Mo)', ['400', '80'], 'Temps (s)', ['5', '1'], [[0, 1]]), calc: `${calcLine('Liam', frac('150', '2'), '75 Mo/s')}<div style="margin-top:8px;">${calcLine('Jade', frac('400', '5'), '80 Mo/s')}</div>`, response: `<strong>Jade</strong> a la connexion la plus rapide (80 &gt; 75 Mo/s).` },
+              { title: 'Question 2 — Temps pour Liam', table: propTbl('Données (Mo)', ['75', '24 000'], 'Temps (s)', ['1', '320'], [[1, 1]]), calc: calcLine('Temps', frac('24 000', '75'), '320 s = 5 min 20 s'), response: `Il faudra <strong>5 min 20 s</strong> à Liam.` }
             ]
           },
           {
