@@ -623,13 +623,20 @@ function undoStroke() { getActiveBoardPage().strokes.pop(); redrawAllStrokes(); 
 function clearCanvas() { getActiveBoardPage().strokes = []; redrawAllStrokes(); }
 
 
-/* ==================== CALCULATRICE COLLÈGE 4e (EXACT FRACTIONS / TRIGO DEG / ARITHMÉTIQUE — v99) ==================== */
+/* ==================== CALCULATRICE COLLÈGE PLUS SOLAIRE (100 % HORS-LIGNE — v100) ==================== */
 let calcInput = '';
-let calcHist = [];
-let calcLastAns = { kind: 'frac', n: 0n, d: 1n, val: 0 };
-let calcLastResult = null; // { exactHtml, decText, exactPlain, subnote, rawAns }
+let calcCursor = 0;
+let calc2ndMode = false;
+let calcSciMode = false;
 let calcPreferDecimal = false;
 let calcJustEvaluated = false;
+let calcVarX = null; // null ou { kind, n, d, val }
+let calcSavedOp = ''; // ex: '×1,2' ou '+5' pour touche op / déf op
+let calcLastAns = { kind: 'frac', n: 0n, d: 1n, val: 0 };
+let calcLastResult = null;
+let calcHist = [];
+let calcHistIdx = -1;
+let calcKeyTrail = [];
 
 function toggleCalc(forceState) {
   const widget = document.getElementById('calcWidget');
@@ -640,6 +647,7 @@ function toggleCalc(forceState) {
   const b2 = document.getElementById('btnHubCalc');
   if (b1) b1.classList.toggle('active-tool', open);
   if (b2) b2.classList.toggle('active-tool', open);
+  if (open) calcUpdateScreenDisplay();
 }
 
 function toggleCalcLargeMode() {
@@ -650,14 +658,49 @@ function toggleCalcLargeMode() {
   if (btn) btn.textContent = isLarge ? '🔎 Normal' : '🔍 TBI';
 }
 
+function toggleCalcKeyTrail() {
+  const tr = document.getElementById('tiKeyTrail');
+  if (!tr) return;
+  tr.classList.toggle('hidden-trail');
+}
+
+function pushCalcKeyTrail(label, kind = 'teal') {
+  calcKeyTrail.push({ label, kind });
+  if (calcKeyTrail.length > 9) calcKeyTrail = calcKeyTrail.slice(-9);
+  const tr = document.getElementById('tiKeyTrail');
+  if (!tr) return;
+  tr.innerHTML = calcKeyTrail.map((k, idx) =>
+    `${idx > 0 ? '<span class="ti-kt-arrow">›</span>' : ''}<span class="ti-kt-chip kt-${k.kind}">${escapeHtml(k.label)}</span>`
+  ).join('');
+  tr.scrollLeft = tr.scrollWidth;
+}
+
+function setCalc2nd(active) {
+  calc2ndMode = !!active;
+  const sh = document.getElementById('tiShell');
+  if (sh) sh.classList.toggle('is-2nd', calc2ndMode);
+}
+
+function calcToggle2nd() {
+  setCalc2nd(!calc2ndMode);
+  if (calc2ndMode) pushCalcKeyTrail('2nde', '2nd');
+}
+
+function calcFormatSciFr(num) {
+  if (!Number.isFinite(num)) return 'Erreur';
+  if (Math.abs(num) < 1e-12) return '0';
+  const expStr = num.toExponential(6).replace(/\.?0+e/, 'e');
+  const [m, e] = expStr.split('e');
+  const expInt = parseInt(e, 10);
+  const mClean = m.replace('-', '−').replace('.', ',');
+  return `${mClean} × 10${calcToSuperscript(expInt)}`;
+}
+
 function calcFormatNumberFr(num) {
   if (!Number.isFinite(num)) return 'Erreur';
   if (Math.abs(num) < 1e-12) return '0';
-  if (Math.abs(num) >= 1e10 || (Math.abs(num) > 0 && Math.abs(num) < 1e-6)) {
-    const expStr = num.toExponential(6).replace(/\.?0+e/, 'e');
-    const [m, e] = expStr.split('e');
-    const expInt = parseInt(e, 10);
-    return `${m.replace('.', ',')} × 10^${expInt < 0 ? '−' + Math.abs(expInt) : expInt}`;
+  if (calcSciMode || Math.abs(num) >= 1e10 || (Math.abs(num) > 0 && Math.abs(num) < 1e-5)) {
+    return calcFormatSciFr(num);
   }
   const rounded = Math.round(num * 1e10) / 1e10;
   const parts = String(rounded).split('.');
@@ -718,7 +761,6 @@ function calcBigIntSqrtExact(n) {
 }
 
 function calcSimplifySurd(nInt) {
-  // Simplifie √nInt = k√m pour entier 2 <= nInt <= 100000
   if (!Number.isInteger(nInt) || nInt < 2 || nInt > 100000) return null;
   let out = 1, rem = nInt;
   for (let p = 2; p * p <= rem; p++) {
@@ -732,7 +774,7 @@ function calcSimplifySurd(nInt) {
 }
 
 function calcToSuperscript(num) {
-  const map = { '0':'⁰','1':'¹','2':'²','3':'³','4':'⁴','5':'⁵','6':'⁶','7':'⁷','8':'⁸','9':'⁹','-':'⁻' };
+  const map = { '0':'⁰','1':'¹','2':'²','3':'³','4':'⁴','5':'⁵','6':'⁶','7':'⁷','8':'⁸','9':'⁹','-':'⁻','−':'⁻' };
   return String(num).split('').map(c => map[c] || c).join('');
 }
 
@@ -758,10 +800,13 @@ function calcTokenize(raw) {
     if (s.startsWith('cos', i))    { tokens.push({ type: 'fn', val: 'cos' });    i += 3; continue; }
     if (s.startsWith('sin', i))    { tokens.push({ type: 'fn', val: 'sin' });    i += 3; continue; }
     if (s.startsWith('tan', i))    { tokens.push({ type: 'fn', val: 'tan' });    i += 3; continue; }
-    if (s.startsWith('Ans', i))    { tokens.push({ type: 'ans' });               i += 3; continue; }
+    if (s.startsWith('rép', i) || s.startsWith('Ans', i)) { tokens.push({ type: 'ans' }); i += 3; continue; }
+    if (s.startsWith('ˣ√', i))     { tokens.push({ type: 'op', val: 'nroot' });  i += 2; continue; }
     if (ch === '√')                { tokens.push({ type: 'fn', val: 'sqrt' });   i += 1; continue; }
     if (ch === 'π')                { tokens.push({ type: 'pi' });                i += 1; continue; }
+    if (ch === 'x')                { tokens.push({ type: 'varx' });              i += 1; continue; }
     if (ch === '²')                { tokens.push({ type: 'sq' });                i += 1; continue; }
+    if (ch === '%')                { tokens.push({ type: 'pct' });               i += 1; continue; }
     if (ch === '⁄')                { tokens.push({ type: 'op', val: '⁄' });      i += 1; continue; }
     if (ch === '+' || ch === '-' || ch === '−') {
       tokens.push({ type: 'op', val: ch === '+' ? '+' : '-' }); i += 1; continue;
@@ -770,10 +815,8 @@ function calcTokenize(raw) {
     if (ch === '/' || ch === '÷') { tokens.push({ type: 'op', val: '/' }); i += 1; continue; }
     if (ch === '^')               { tokens.push({ type: 'op', val: '^' }); i += 1; continue; }
     if (ch === '(' || ch === ')') { tokens.push({ type: ch });             i += 1; continue; }
-    throw new Error('Caractère inconnu');
+    throw new Error('Syntaxe');
   }
-
-  // Auto-fermeture des parenthèses ouvertes en fin d'expression (comme Casio/TI)
   let depth = 0;
   tokens.forEach(t => { if (t.type === '(') depth++; else if (t.type === ')') depth--; });
   while (depth > 0) { tokens.push({ type: ')' }); depth--; }
@@ -793,8 +836,7 @@ function calcMul(a, b) {
   return calcNumObj(a.val * b.val);
 }
 function calcDiv(a, b) {
-  if (b.kind === 'frac' && b.n === 0n) throw new Error('Division par zéro');
-  if (Math.abs(b.val) === 0) throw new Error('Division par zéro');
+  if ((b.kind === 'frac' && b.n === 0n) || Math.abs(b.val) === 0) throw new Error('Division par zéro');
   if (a.kind === 'frac' && b.kind === 'frac') return calcMakeFrac(a.n * b.d, a.d * b.n);
   return calcNumObj(a.val / b.val);
 }
@@ -826,9 +868,7 @@ function calcApplyFunc(fnName, arg) {
       if (sn !== null && sd !== null) return calcMakeFrac(sn, sd);
       if (arg.d === 1n && arg.n <= 100000n) {
         const surd = calcSimplifySurd(Number(arg.n));
-        if (surd && surd.m > 1) {
-          return { kind: 'surd', k: surd.k, m: surd.m, val: Math.sqrt(Math.max(0, v)) };
-        }
+        if (surd && surd.m > 1) return { kind: 'surd', k: surd.k, m: surd.m, val: Math.sqrt(Math.max(0, v)) };
       }
     }
     return calcNumObj(Math.sqrt(Math.max(0, v)));
@@ -878,10 +918,10 @@ function calcApplyFunc(fnName, arg) {
     const rounded = Math.round(deg * 1e9) / 1e9;
     return Number.isInteger(rounded) ? calcMakeFrac(BigInt(rounded), 1n) : calcNumObj(rounded);
   }
-  throw new Error('Fonction inconnue');
+  throw new Error('Fonction');
 }
 
-function calcEvaluateAst(rawExpr) {
+function calcEvaluateAst(rawExpr, overrideX = null) {
   const tokens = calcTokenize(rawExpr);
   if (!tokens.length) throw new Error('Vide');
   let pos = 0;
@@ -889,7 +929,7 @@ function calcEvaluateAst(rawExpr) {
   const next = () => tokens[pos++];
 
   function startsImplicitMul(tok) {
-    return tok && (tok.type === '(' || tok.type === 'pi' || tok.type === 'ans' || tok.type === 'fn');
+    return tok && (tok.type === '(' || tok.type === 'pi' || tok.type === 'ans' || tok.type === 'fn' || tok.type === 'varx');
   }
 
   function parseAddSub() {
@@ -932,19 +972,35 @@ function calcEvaluateAst(rawExpr) {
 
   function parseFraction() {
     let left = parsePower();
-    while (peek() && peek().type === 'op' && peek().val === '⁄') {
-      next();
+    while (peek() && peek().type === 'op' && (peek().val === '⁄' || peek().val === 'nroot')) {
+      const op = next().val;
       const right = parsePower();
-      left = calcDiv(left, right);
+      if (op === '⁄') {
+        left = calcDiv(left, right);
+      } else {
+        // n ˣ√ x = x^(1/n)
+        const nVal = left.val;
+        if (Math.abs(nVal) < 1e-12) throw new Error('Indice ≠ 0');
+        const rVal = right.val;
+        if (rVal < 0 && Math.abs(nVal % 2) === 1) {
+          left = calcNumObj(-Math.pow(-rVal, 1 / nVal));
+        } else {
+          const out = Math.pow(rVal, 1 / nVal);
+          if (!Number.isFinite(out)) throw new Error('Math');
+          const rnd = Math.round(out * 1e9) / 1e9;
+          left = Number.isInteger(rnd) ? calcMakeFrac(BigInt(rnd), 1n) : calcNumObj(out);
+        }
+      }
     }
     return left;
   }
 
   function parsePower() {
     let base = parsePrimary();
-    while (peek() && peek().type === 'sq') {
-      next();
-      base = calcPow(base, calcMakeFrac(2n, 1n));
+    while (peek() && (peek().type === 'sq' || peek().type === 'pct')) {
+      const t = next();
+      if (t.type === 'sq') base = calcPow(base, calcMakeFrac(2n, 1n));
+      else base = calcDiv(base, calcMakeFrac(100n, 1n));
     }
     if (peek() && peek().type === 'op' && peek().val === '^') {
       next();
@@ -957,9 +1013,15 @@ function calcEvaluateAst(rawExpr) {
   function parsePrimary() {
     const t = peek();
     if (!t) throw new Error('Syntaxe');
-    if (t.type === 'num') { next(); return calcFracFromDecimalStr(t.val); }
-    if (t.type === 'pi')  { next(); return calcNumObj(Math.PI); }
-    if (t.type === 'ans') { next(); return calcLastAns; }
+    if (t.type === 'num')  { next(); return calcFracFromDecimalStr(t.val); }
+    if (t.type === 'pi')   { next(); return calcNumObj(Math.PI); }
+    if (t.type === 'ans')  { next(); return calcLastAns; }
+    if (t.type === 'varx') {
+      next();
+      if (overrideX !== null) return overrideX;
+      if (calcVarX !== null) return calcVarX;
+      throw new Error('Stocke x avec sto►');
+    }
     if (t.type === 'fn') {
       const fnName = next().val;
       let arg;
@@ -999,9 +1061,7 @@ function calcDetectPiMultiple(val, exprStr) {
       const sign = sn < 0 ? '−' : '';
       const absN = Math.abs(sn);
       const numStr = absN === 1 ? 'π' : `${absN}π`;
-      if (sd === 1) {
-        return { html: `${sign}${numStr}`, plain: `${sign}${numStr}` };
-      }
+      if (sd === 1) return { html: `${sign}${numStr}`, plain: `${sign}${numStr}` };
       return {
         html: `${sign}<span class="cfrac"><span class="cn">${numStr}</span><span class="cd">${sd}</span></span>`,
         plain: `${sign}${numStr}/${sd}`
@@ -1028,20 +1088,20 @@ function calcBuildDisplayFromResult(resObj, exprStr) {
       exactHtml = `${neg ? '−' : ''}<span class="cfrac"><span class="cn">${calcFormatBigInt(absN)}</span><span class="cd">${calcFormatBigInt(resObj.d)}</span></span>`;
       exactPlain = `${neg ? '−' : ''}${absN.toString()}/${resObj.d.toString()}`;
       hasDistinctExact = true;
-      subnote = `≈ ${decText} (touche S⇔D)`;
+      subnote = `≈ ${decText}  (touche ◄►)`;
     }
   } else if (resObj.kind === 'surd') {
     exactHtml = `${resObj.k > 1 ? resObj.k : ''}√${resObj.m}`;
     exactPlain = exactHtml;
     hasDistinctExact = true;
-    subnote = `≈ ${decText} (touche S⇔D)`;
+    subnote = `≈ ${decText}  (touche ◄►)`;
   } else {
     const piMult = calcDetectPiMultiple(resObj.val, exprStr);
     if (piMult) {
       exactHtml = piMult.html;
       exactPlain = piMult.plain;
       hasDistinctExact = true;
-      subnote = `≈ ${decText} (touche S⇔D)`;
+      subnote = `≈ ${decText}  (touche ◄►)`;
     }
   }
 
@@ -1060,72 +1120,115 @@ function calcUpdateScreenDisplay() {
   const resEl = document.getElementById('calcRes');
   const subEl = document.getElementById('calcSubnote');
   const modeEl = document.getElementById('calcModeBadge');
+  const sciEl = document.getElementById('tiSciIndicator');
   const ansEl = document.getElementById('calcAnsBadge');
-  if (exprEl) exprEl.textContent = calcInput || '0';
-  if (modeEl) modeEl.textContent = calcPreferDecimal ? 'DÉC' : 'EXACT';
+
+  calcCursor = Math.max(0, Math.min(calcInput.length, calcCursor));
+  if (exprEl) {
+    const left = escapeHtml(calcInput.slice(0, calcCursor));
+    const right = escapeHtml(calcInput.slice(calcCursor));
+    exprEl.innerHTML = `${left}<span class="ti-cursor">|</span>${right}`;
+  }
+  if (modeEl) modeEl.textContent = calcPreferDecimal ? 'DÉC' : 'MATH';
+  if (sciEl) sciEl.classList.toggle('on', calcSciMode);
   if (ansEl) {
-    const aTxt = calcLastAns.kind === 'frac' && calcLastAns.d !== 1n
-      ? `${calcLastAns.n}/${calcLastAns.d}`
-      : calcFormatNumberFr(calcLastAns.val);
-    ansEl.textContent = `Ans = ${aTxt}`;
+    const xPart = calcVarX !== null ? `x=${calcFormatNumberFr(calcVarX.val)}` : '';
+    const opPart = calcSavedOp ? `op:${calcSavedOp}` : '';
+    ansEl.textContent = [xPart, opPart].filter(Boolean).join(' • ');
   }
   if (!calcLastResult) return;
-  if (calcPreferDecimal) {
-    if (resEl) resEl.textContent = calcLastResult.decText;
-    if (subEl) subEl.textContent = calcLastResult.hasDistinctExact ? `Valeur exacte : ${calcLastResult.exactPlain} (S⇔D)` : (calcLastResult.customSubnote || '');
+
+  if (calcLastResult.forceText) {
+    if (resEl) resEl.innerHTML = calcLastResult.exactHtml;
+    if (subEl) subEl.textContent = calcLastResult.customSubnote || '';
+    return;
+  }
+  if (calcSciMode) {
+    if (resEl) resEl.textContent = calcFormatSciFr(calcLastResult.rawAns.val);
+    if (subEl) subEl.textContent = 'Notation scientifique (2nde + ) pour norm)';
+  } else if (calcPreferDecimal) {
+    if (resEl) resEl.textContent = calcFormatNumberFr(calcLastResult.rawAns.val);
+    if (subEl) subEl.textContent = calcLastResult.hasDistinctExact ? `Exact : ${calcLastResult.exactPlain} (◄►)` : (calcLastResult.customSubnote || '');
   } else {
     if (resEl) resEl.innerHTML = calcLastResult.exactHtml;
     if (subEl) subEl.textContent = calcLastResult.customSubnote || calcLastResult.subnote || '';
   }
 }
 
-function calcRenderHistory() {
-  const box = document.getElementById('calcHistory');
-  if (!box) return;
-  if (!calcHist.length) {
-    box.textContent = 'Historique vide (clique un calcul pour le rappeler)';
-    return;
-  }
-  box.innerHTML = calcHist.map((h, i) => `
-    <div class="calc-hist-item" onclick="calcRecallHistory(${i})" title="Cliquer pour rappeler cette expression">
-      <span style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${escapeHtml(h.expr)}</span>
-      <strong style="color:#38bdf8; white-space:nowrap;">= ${escapeHtml(h.resPlain)}</strong>
-    </div>`).join('');
-}
-
-function calcRecallHistory(idx) {
-  const item = calcHist[idx];
-  if (!item) return;
-  calcInput = item.expr;
-  calcJustEvaluated = false;
-  calcUpdateScreenDisplay();
-}
-
-function calcPushHistory(exprLabel, resPlain) {
-  calcHist.unshift({ expr: exprLabel, resPlain });
-  calcHist = calcHist.slice(0, 5);
-  calcRenderHistory();
-}
-
-function calcAppend(ch) {
-  const isOperator = ['+', '−', '×', '÷', '^', '²', '⁄', ' ÷R ', '×10^'].includes(ch);
+function calcInsertAtCursor(str, isOperator = false) {
   if (calcJustEvaluated) {
     if (isOperator) {
-      calcInput = 'Ans' + ch;
+      calcInput = 'rép' + str;
+      calcCursor = calcInput.length;
     } else {
-      calcInput = ch;
+      calcInput = str;
+      calcCursor = str.length;
     }
     calcJustEvaluated = false;
   } else {
-    calcInput += ch;
+    calcInput = calcInput.slice(0, calcCursor) + str + calcInput.slice(calcCursor);
+    calcCursor += str.length;
   }
+  calcHistIdx = -1;
   calcUpdateScreenDisplay();
 }
 
-function calcClear() {
+function calcDeleteAtCursor() {
+  calcJustEvaluated = false;
+  if (calcCursor <= 0) return;
+  const before = calcInput.slice(0, calcCursor);
+  const after = calcInput.slice(calcCursor);
+  const multiTokens = ['arccos(', 'arcsin(', 'arctan(', ' ⊢ ', '×10^', 'cos(', 'sin(', 'tan(', 'rép', 'ˣ√(', '√('];
+  for (const tok of multiTokens) {
+    if (before.endsWith(tok)) {
+      calcInput = before.slice(0, -tok.length) + after;
+      calcCursor -= tok.length;
+      calcUpdateScreenDisplay();
+      return;
+    }
+  }
+  calcInput = before.slice(0, -1) + after;
+  calcCursor -= 1;
+  calcUpdateScreenDisplay();
+}
+
+function calcArrow(dir) {
+  if (dir === 'left') {
+    calcJustEvaluated = false;
+    calcCursor = Math.max(0, calcCursor - 1);
+    calcUpdateScreenDisplay();
+  } else if (dir === 'right') {
+    calcJustEvaluated = false;
+    calcCursor = Math.min(calcInput.length, calcCursor + 1);
+    calcUpdateScreenDisplay();
+  } else if (dir === 'up') {
+    if (!calcHist.length) return;
+    calcHistIdx = Math.min(calcHist.length - 1, calcHistIdx + 1);
+    calcInput = calcHist[calcHistIdx].expr;
+    calcCursor = calcInput.length;
+    calcJustEvaluated = false;
+    calcUpdateScreenDisplay();
+  } else if (dir === 'down') {
+    if (calcHistIdx <= 0) {
+      calcHistIdx = -1;
+      calcInput = '';
+      calcCursor = 0;
+    } else {
+      calcHistIdx--;
+      calcInput = calcHist[calcHistIdx].expr;
+      calcCursor = calcInput.length;
+    }
+    calcJustEvaluated = false;
+    calcUpdateScreenDisplay();
+  }
+}
+
+function calcClearLine() {
   calcInput = '';
+  calcCursor = 0;
   calcLastResult = null;
   calcJustEvaluated = false;
+  calcHistIdx = -1;
   const resEl = document.getElementById('calcRes');
   const subEl = document.getElementById('calcSubnote');
   if (resEl) resEl.textContent = '0';
@@ -1133,23 +1236,25 @@ function calcClear() {
   calcUpdateScreenDisplay();
 }
 
-function calcBackspace() {
-  calcJustEvaluated = false;
-  const multiTokens = ['arccos(', 'arcsin(', 'arctan(', ' ÷R ', '×10^', 'cos(', 'sin(', 'tan(', 'Ans', '√('];
-  for (const tok of multiTokens) {
-    if (calcInput.endsWith(tok)) {
-      calcInput = calcInput.slice(0, -tok.length);
-      calcUpdateScreenDisplay();
-      return;
-    }
-  }
-  calcInput = calcInput.slice(0, -1);
-  calcUpdateScreenDisplay();
+function calcFullReset() {
+  calcVarX = null;
+  calcSavedOp = '';
+  calcLastAns = { kind: 'frac', n: 0n, d: 1n, val: 0 };
+  calcHist = [];
+  calcSciMode = false;
+  calcPreferDecimal = false;
+  calcKeyTrail = [];
+  const tr = document.getElementById('tiKeyTrail');
+  if (tr) tr.innerHTML = '<span class="ti-keytrail-empty">Mémoire réinitialisée</span>';
+  calcClearLine();
+  const subEl = document.getElementById('calcSubnote');
+  if (subEl) subEl.textContent = 'Mémoire & variables effacées';
 }
 
-function calcToggleSD() {
-  calcPreferDecimal = !calcPreferDecimal;
-  calcUpdateScreenDisplay();
+function calcPushHistory(exprLabel, resPlain) {
+  calcHist.unshift({ expr: exprLabel, resPlain });
+  calcHist = calcHist.slice(0, 12);
+  calcHistIdx = -1;
 }
 
 function calcEval() {
@@ -1159,36 +1264,34 @@ function calcEval() {
   const subEl = document.getElementById('calcSubnote');
 
   try {
-    // Cas spécial : Division euclidienne (a ÷R b)
-    if (expr.includes('÷R')) {
-      const parts = expr.split('÷R');
-      if (parts.length !== 2 || !parts[0].trim() || !parts[1].trim()) throw new Error('Syntaxe a ÷R b');
+    // Cas 1 : Division euclidienne TI (a ⊢ b)
+    if (expr.includes('⊢')) {
+      const parts = expr.split('⊢');
+      if (parts.length !== 2 || !parts[0].trim() || !parts[1].trim()) throw new Error('Syntaxe a ⊢ b');
       const aObj = calcEvaluateAst(parts[0]);
       const bObj = calcEvaluateAst(parts[1]);
-      if (aObj.kind !== 'frac' || aObj.d !== 1n || bObj.kind !== 'frac' || bObj.d !== 1n) {
-        throw new Error('Entiers requis');
-      }
+      if (aObj.kind !== 'frac' || aObj.d !== 1n || bObj.kind !== 'frac' || bObj.d !== 1n) throw new Error('Entiers requis');
       if (bObj.n <= 0n) throw new Error('Diviseur > 0');
       const a = aObj.n, b = bObj.n;
-      let q = a / b;
-      let r = a % b;
+      let q = a / b, r = a % b;
       if (r < 0n) { r += b; q -= 1n; }
-      const qStr = calcFormatBigInt(q);
-      const rStr = calcFormatBigInt(r);
-      const disp = `Q = ${qStr} ; R = ${rStr}`;
+      const qStr = calcFormatBigInt(q), rStr = calcFormatBigInt(r);
+      const disp = `Q=${qStr} ; R=${rStr}`;
       const eqCheck = `${calcFormatBigInt(a)} = ${calcFormatBigInt(b)} × ${qStr} + ${rStr}`;
       calcLastAns = calcMakeFrac(q, 1n);
       calcLastResult = {
-        exactHtml: escapeHtml(disp),
-        decText: disp,
-        exactPlain: disp,
-        hasDistinctExact: false,
-        customSubnote: eqCheck,
-        rawAns: calcLastAns
+        exactHtml: escapeHtml(disp), decText: disp, exactPlain: disp,
+        hasDistinctExact: false, customSubnote: eqCheck, forceText: true, rawAns: calcLastAns
       };
       calcJustEvaluated = true;
       calcPushHistory(expr, disp);
       calcUpdateScreenDisplay();
+      return;
+    }
+
+    // Cas 2 : Série statistique séparée par ';' (ex : 12;15;18;9)
+    if (expr.includes(';')) {
+      calcComputeStatsList(expr);
       return;
     }
 
@@ -1204,6 +1307,28 @@ function calcEval() {
     if (resEl) resEl.textContent = 'Erreur';
     if (subEl) subEl.textContent = e && e.message ? e.message : 'Vérifie la syntaxe';
   }
+}
+
+function calcComputeStatsList(expr) {
+  const parts = expr.split(';').map(p => p.trim()).filter(Boolean);
+  if (parts.length < 2) throw new Error('Ex: 12;15;18;9');
+  const vals = parts.map(p => calcEvaluateAst(p).val).sort((a, b) => a - b);
+  const sum = vals.reduce((s, v) => s + v, 0);
+  const mean = sum / vals.length;
+  const mid = Math.floor(vals.length / 2);
+  const med = (vals.length % 2 === 1) ? vals[mid] : (vals[mid - 1] + vals[mid]) / 2;
+  const range = vals[vals.length - 1] - vals[0];
+  const disp = `Moy=${calcFormatNumberFr(mean)} ; Méd=${calcFormatNumberFr(med)}`;
+  calcLastAns = calcNumObj(mean);
+  calcLastResult = {
+    exactHtml: `<span style="font-size:0.78em;">${escapeHtml(disp)}</span>`,
+    decText: disp, exactPlain: disp, forceText: true,
+    customSubnote: `n=${vals.length} • Étendue = ${calcFormatNumberFr(range)}`,
+    rawAns: calcLastAns
+  };
+  calcJustEvaluated = true;
+  calcPushHistory(expr, disp);
+  calcUpdateScreenDisplay();
 }
 
 function calcPrimeFactor() {
@@ -1224,28 +1349,309 @@ function calcPrimeFactor() {
       }
     }
     if (n > 1) factors.push({ p: n, exp: 1 });
-
     const isPrime = factors.length === 1 && factors[0].exp === 1;
-    const exprLabel = `Décomp(${calcFormatBigInt(nBig)})`;
-    const factorStr = factors.map(f => f.exp > 1 ? `${f.p}${calcToSuperscript(f.exp)}` : String(f.p)).join(' × ');
-    const displayStr = isPrime ? `${calcFormatBigInt(nBig)} (premier)` : factorStr;
+    const factorStr = factors.map(f => f.exp > 1 ? `${f.p}${calcToSuperscript(f.exp)}` : String(f.p)).join('×');
+    const disp = isPrime ? `${calcFormatBigInt(nBig)} (premier)` : factorStr;
 
     calcLastAns = calcMakeFrac(nBig, 1n);
     calcLastResult = {
-      exactHtml: escapeHtml(displayStr),
-      decText: displayStr,
-      exactPlain: displayStr,
-      hasDistinctExact: false,
-      customSubnote: isPrime ? `${calcFormatBigInt(nBig)} est un nombre premier !` : `${calcFormatBigInt(nBig)} = ${factorStr}`,
+      exactHtml: escapeHtml(disp), decText: disp, exactPlain: disp, forceText: true,
+      customSubnote: isPrime ? 'Nombre premier !' : `${calcFormatBigInt(nBig)} = ${factorStr}`,
       rawAns: calcLastAns
     };
-    calcInput = calcFormatBigInt(nBig).replace(/\s+/g, '');
     calcJustEvaluated = true;
-    calcPushHistory(exprLabel, displayStr);
+    calcPushHistory(`►décomp(${calcFormatBigInt(nBig)})`, disp);
     calcUpdateScreenDisplay();
   } catch (e) {
     if (resEl) resEl.textContent = 'Erreur';
     if (subEl) subEl.textContent = e && e.message ? e.message : 'Entier ≥ 2 requis';
+  }
+}
+
+function calcEvalFxTable() {
+  const resEl = document.getElementById('calcRes');
+  const subEl = document.getElementById('calcSubnote');
+  const expr = calcInput.trim();
+  if (!expr || !expr.includes('x')) {
+    if (subEl) subEl.textContent = 'Tape une expression en x (ex: 3x+2) puis f(x)';
+    return;
+  }
+  try {
+    const pts = [0, 1, 2, 3].map(xv => {
+      const r = calcEvaluateAst(expr, calcMakeFrac(BigInt(xv), 1n));
+      return `f(${xv})=${calcFormatNumberFr(r.val)}`;
+    });
+    const line1 = pts.slice(0, 2).join(' ; ');
+    const line2 = pts.slice(2).join(' ; ');
+    calcLastResult = {
+      exactHtml: `<span style="font-size:0.68em;">${escapeHtml(line1)}</span>`,
+      decText: line1, exactPlain: line1, forceText: true,
+      customSubnote: line2,
+      rawAns: calcLastAns
+    };
+    calcJustEvaluated = true;
+    calcUpdateScreenDisplay();
+  } catch (e) {
+    if (resEl) resEl.textContent = 'Erreur';
+    if (subEl) subEl.textContent = 'Ex: 2x+5 puis f(x)';
+  }
+}
+
+/* ---------- GESTIONNAIRE UNIFIÉ DES TOUCHES TI-COLLÈGE PLUS ---------- */
+function calcKey(id) {
+  const is2nd = calc2ndMode;
+  setCalc2nd(false);
+
+  // Chiffres & ponctuation
+  if (/^[0-9]$/.test(id)) {
+    if (id === '0' && is2nd) {
+      pushCalcKeyTrail('réinit', 'num');
+      calcFullReset();
+      return;
+    }
+    pushCalcKeyTrail(id, 'num');
+    calcInsertAtCursor(id, false);
+    return;
+  }
+
+  switch (id) {
+    case 'comma':
+      if (is2nd) { pushCalcKeyTrail(';', 'num'); calcInsertAtCursor(';', false); }
+      else       { pushCalcKeyTrail(',', 'num'); calcInsertAtCursor(',', false); }
+      return;
+    case 'neg':
+      if (is2nd) { pushCalcKeyTrail('rép', 'num'); calcInsertAtCursor('rép', false); }
+      else       { pushCalcKeyTrail('(−)', 'num'); calcInsertAtCursor('−', false); }
+      return;
+    case 'add':
+      pushCalcKeyTrail('+', 'op');
+      calcInsertAtCursor('+', true);
+      return;
+    case 'sub':
+      pushCalcKeyTrail('−', 'op');
+      calcInsertAtCursor('−', true);
+      return;
+    case 'mul':
+      pushCalcKeyTrail('×', 'op');
+      calcInsertAtCursor('×', true);
+      return;
+    case 'div':
+      if (is2nd) { pushCalcKeyTrail('⊢', 'op'); calcInsertAtCursor(' ⊢ ', true); }
+      else       { pushCalcKeyTrail('÷', 'op'); calcInsertAtCursor('÷', true); }
+      return;
+    case 'enter':
+      pushCalcKeyTrail('entrer', 'op');
+      calcEval();
+      return;
+    case 'sd':
+      pushCalcKeyTrail('◄►', 'op');
+      calcSciMode = false;
+      calcPreferDecimal = !calcPreferDecimal;
+      if (calcLastResult) calcLastResult.forceText = false;
+      calcUpdateScreenDisplay();
+      return;
+    case 'nd':
+      if (is2nd) {
+        pushCalcKeyTrail('f◄►d', 'teal');
+        calcSciMode = false;
+        calcPreferDecimal = !calcPreferDecimal;
+        if (calcLastResult) calcLastResult.forceText = false;
+        calcUpdateScreenDisplay();
+      } else {
+        pushCalcKeyTrail('n/d', 'teal');
+        calcInsertAtCursor('⁄', true);
+      }
+      return;
+    case 'sq':
+      if (is2nd) { pushCalcKeyTrail('√', 'teal'); calcInsertAtCursor('√(', false); }
+      else       { pushCalcKeyTrail('x²', 'teal'); calcInsertAtCursor('²', true); }
+      return;
+    case 'pow':
+      if (is2nd) { pushCalcKeyTrail('ˣ√', 'teal'); calcInsertAtCursor('ˣ√(', true); }
+      else       { pushCalcKeyTrail('xⁿ', 'teal'); calcInsertAtCursor('^', true); }
+      return;
+    case 'pow10':
+      if (is2nd) { pushCalcKeyTrail('1/x', 'teal'); calcInsertAtCursor('^(−1)', true); }
+      else       { pushCalcKeyTrail('×10ⁿ', 'teal'); calcInsertAtCursor('×10^', true); }
+      return;
+    case 'pct':
+      if (is2nd) {
+        pushCalcKeyTrail('►%', 'teal');
+        const target = calcLastResult ? calcLastResult.rawAns.val : calcLastAns.val;
+        const pctStr = `${calcFormatNumberFr(target * 100)} %`;
+        calcLastResult = {
+          exactHtml: escapeHtml(pctStr), decText: pctStr, exactPlain: pctStr, forceText: true,
+          customSubnote: `${calcFormatNumberFr(target)} × 100 %`, rawAns: calcLastAns
+        };
+        calcUpdateScreenDisplay();
+      } else {
+        pushCalcKeyTrail('%', 'teal');
+        calcInsertAtCursor('%', true);
+      }
+      return;
+    case 'lparen':
+      if (is2nd) {
+        pushCalcKeyTrail('►a·10ⁿ', 'teal');
+        calcSciMode = true;
+        if (!calcLastResult && calcInput.trim()) calcEval();
+        else calcUpdateScreenDisplay();
+      } else {
+        pushCalcKeyTrail('(', 'teal');
+        calcInsertAtCursor('(', false);
+      }
+      return;
+    case 'rparen':
+      if (is2nd) {
+        pushCalcKeyTrail('►norm', 'teal');
+        calcSciMode = false;
+        calcUpdateScreenDisplay();
+      } else {
+        pushCalcKeyTrail(')', 'teal');
+        calcInsertAtCursor(')', false);
+      }
+      return;
+    case 'pi':
+      pushCalcKeyTrail('π', 'num');
+      calcInsertAtCursor('π', false);
+      return;
+    case 'sin':
+      pushCalcKeyTrail(is2nd ? 'arcsin' : 'sin', 'num');
+      calcInsertAtCursor(is2nd ? 'arcsin(' : 'sin(', false);
+      return;
+    case 'cos':
+      pushCalcKeyTrail(is2nd ? 'arccos' : 'cos', 'num');
+      calcInsertAtCursor(is2nd ? 'arccos(' : 'cos(', false);
+      return;
+    case 'tan':
+      pushCalcKeyTrail(is2nd ? 'arctan' : 'tan', 'num');
+      calcInsertAtCursor(is2nd ? 'arctan(' : 'tan(', false);
+      return;
+    case 'simp':
+      if (is2nd) {
+        pushCalcKeyTrail('►décomp', 'teal');
+        calcPrimeFactor();
+      } else {
+        pushCalcKeyTrail('►simp', 'teal');
+        calcSciMode = false;
+        calcPreferDecimal = false;
+        if (calcInput.trim()) calcEval();
+        else calcUpdateScreenDisplay();
+      }
+      return;
+    case 'suppr':
+      pushCalcKeyTrail('suppr', 'teal');
+      calcDeleteAtCursor();
+      return;
+    case 'annul':
+      pushCalcKeyTrail('annul', 'teal');
+      calcClearLine();
+      return;
+    case 'on':
+      if (is2nd) {
+        pushCalcKeyTrail('off', 'teal');
+        toggleCalc(false);
+      } else {
+        pushCalcKeyTrail('on', 'teal');
+        calcClearLine();
+      }
+      return;
+    case 'mode':
+      if (is2nd) {
+        pushCalcKeyTrail('quitter', 'teal');
+        calcSciMode = false;
+        calcPreferDecimal = false;
+        calcUpdateScreenDisplay();
+      } else {
+        pushCalcKeyTrail('mode', 'teal');
+        calcPreferDecimal = !calcPreferDecimal;
+        calcUpdateScreenDisplay();
+      }
+      return;
+    case 'var':
+      if (is2nd) {
+        pushCalcKeyTrail('eff var', 'teal');
+        calcVarX = null;
+        const subEl = document.getElementById('calcSubnote');
+        if (subEl) subEl.textContent = 'Variable x effacée';
+        calcUpdateScreenDisplay();
+      } else {
+        pushCalcKeyTrail('x', 'teal');
+        calcInsertAtCursor('x', false);
+      }
+      return;
+    case 'sto':
+      if (is2nd) {
+        pushCalcKeyTrail('rap var', 'teal');
+        if (calcVarX !== null) {
+          calcInsertAtCursor(calcFormatNumberFr(calcVarX.val).replace(/\s+/g, ''), false);
+        } else {
+          const subEl = document.getElementById('calcSubnote');
+          if (subEl) subEl.textContent = 'Aucune variable x stockée';
+        }
+      } else {
+        pushCalcKeyTrail('sto►', 'teal');
+        try {
+          const v = calcInput.trim() ? calcEvaluateAst(calcInput) : calcLastAns;
+          calcVarX = v.kind === 'frac' ? v : calcNumObj(v.val);
+          calcLastAns = calcVarX;
+          const vStr = calcFormatNumberFr(calcVarX.val);
+          calcLastResult = {
+            exactHtml: escapeHtml(`x = ${vStr}`), decText: `x = ${vStr}`, exactPlain: vStr,
+            forceText: true, customSubnote: 'Valeur stockée dans x', rawAns: calcVarX
+          };
+          calcJustEvaluated = true;
+          calcUpdateScreenDisplay();
+        } catch (e) {
+          const subEl = document.getElementById('calcSubnote');
+          if (subEl) subEl.textContent = 'Tape un nombre puis sto►';
+        }
+      }
+      return;
+    case 'op':
+      if (is2nd) {
+        pushCalcKeyTrail('déf op', 'teal');
+        const txt = calcInput.trim();
+        if (txt && /^[+−×÷^]/.test(txt)) {
+          calcSavedOp = txt;
+          calcClearLine();
+          const subEl = document.getElementById('calcSubnote');
+          if (subEl) subEl.textContent = `Opérateur mémorisé : ${calcSavedOp}`;
+        } else {
+          const subEl = document.getElementById('calcSubnote');
+          if (subEl) subEl.textContent = 'Tape ex: ×1,2 puis 2nde + op';
+        }
+      } else {
+        pushCalcKeyTrail('op', 'teal');
+        if (calcSavedOp) {
+          calcInsertAtCursor(calcSavedOp, true);
+          calcEval();
+        } else {
+          const subEl = document.getElementById('calcSubnote');
+          if (subEl) subEl.textContent = 'Définis un opérateur avec 2nde + op';
+        }
+      }
+      return;
+    case 'stats':
+      pushCalcKeyTrail(is2nd ? 'stats calc' : 'stats', 'teal');
+      if (calcInput.includes(';')) {
+        try { calcComputeStatsList(calcInput); } catch (e) {
+          const subEl = document.getElementById('calcSubnote');
+          if (subEl) subEl.textContent = e.message;
+        }
+      } else {
+        const subEl = document.getElementById('calcSubnote');
+        if (subEl) subEl.textContent = 'Tape ex: 12;15;18;9 (2nde+, pour ;) puis stats';
+      }
+      return;
+    case 'fx':
+      pushCalcKeyTrail(is2nd ? 'expr' : 'f(x)', 'teal');
+      calcEvalFxTable();
+      return;
+    case 'maths':
+      pushCalcKeyTrail(is2nd ? 'système' : 'maths', 'teal');
+      calcSciMode = !calcSciMode;
+      calcUpdateScreenDisplay();
+      return;
   }
 }
 
@@ -1258,15 +1664,24 @@ document.addEventListener('keydown', (e) => {
   if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (document.activeElement && document.activeElement.isContentEditable)) return;
   if (document.querySelector('.modal-overlay.open, .flash-overlay.open, .groups-fs-overlay.open')) return;
 
-  if (/^[0-9]$/.test(e.key)) { e.preventDefault(); calcAppend(e.key); }
-  else if (e.key === ',' || e.key === '.') { e.preventDefault(); calcAppend(','); }
-  else if (e.key === '+') { e.preventDefault(); calcAppend('+'); }
-  else if (e.key === '-') { e.preventDefault(); calcAppend('−'); }
-  else if (e.key === '*') { e.preventDefault(); calcAppend('×'); }
-  else if (e.key === '/') { e.preventDefault(); calcAppend('÷'); }
-  else if (e.key === '(' || e.key === ')' || e.key === '^') { e.preventDefault(); calcAppend(e.key); }
-  else if (e.key === 'Backspace') { e.preventDefault(); calcBackspace(); }
-  else if (e.key === 'Enter' || e.key === '=') { e.preventDefault(); calcEval(); }
+  if (/^[0-9]$/.test(e.key)) { e.preventDefault(); calcKey(e.key); }
+  else if (e.key === ',' || e.key === '.') { e.preventDefault(); calcKey('comma'); }
+  else if (e.key === ';') { e.preventDefault(); setCalc2nd(true); calcKey('comma'); }
+  else if (e.key === '+') { e.preventDefault(); calcKey('add'); }
+  else if (e.key === '-') { e.preventDefault(); calcKey('sub'); }
+  else if (e.key === '*') { e.preventDefault(); calcKey('mul'); }
+  else if (e.key === '/') { e.preventDefault(); calcKey('div'); }
+  else if (e.key === '(') { e.preventDefault(); calcKey('lparen'); }
+  else if (e.key === ')') { e.preventDefault(); calcKey('rparen'); }
+  else if (e.key === '^') { e.preventDefault(); calcKey('pow'); }
+  else if (e.key === '%') { e.preventDefault(); calcKey('pct'); }
+  else if (e.key === 'x' || e.key === 'X') { e.preventDefault(); calcKey('var'); }
+  else if (e.key === 'Backspace') { e.preventDefault(); calcKey('suppr'); }
+  else if (e.key === 'Enter' || e.key === '=') { e.preventDefault(); calcKey('enter'); }
+  else if (e.key === 'ArrowLeft')  { e.preventDefault(); calcArrow('left'); }
+  else if (e.key === 'ArrowRight') { e.preventDefault(); calcArrow('right'); }
+  else if (e.key === 'ArrowUp')    { e.preventDefault(); calcArrow('up'); }
+  else if (e.key === 'ArrowDown')  { e.preventDefault(); calcArrow('down'); }
 });
 
 (function initCalcDrag() {
