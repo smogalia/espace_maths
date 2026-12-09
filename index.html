@@ -11,6 +11,7 @@
   <link rel="icon" type="image/svg+xml" href="assets/icon.svg">
   <link rel="apple-touch-icon" href="assets/icon-192.png">
   <link rel="stylesheet" href="css/app.css">
+  <link rel="stylesheet" href="css/calc_college.css">
 </head>
 <body>
 
@@ -24,29 +25,58 @@
       <div class="hub-header-sub">Prépare tes réglages, sélectionne ta classe et lance la séance en un clic.</div>
     </div>
     <div class="hub-row">
-      <button class="btn btn-flash" onclick="launchAutomatismesFlash()" title="Lancer des Questions Flash sur les 39 automatismes officiels de 4e">⚡ Automatismes 4e (39 items)</button>
-      <button class="btn btn-dnb" onclick="openDnbModal()" title="Générer ou projeter une Épreuve DNB Automatismes (20 min • Sans calculatrice • /6 pts)">🎓 Épreuve DNB (/6)</button>
-      <button class="btn btn-error-ritual" onclick="openErrorRitual('all')" title="Projeter une copie d'élève contenant une erreur typique de 4e">🕵️ Trouve l'erreur</button>
-      <button class="btn btn-anim-lab" onclick="openVisualLab()" title="Labo d'animations visuelles : Équations, Relatifs, Puissances de 10, Fractions">🎬 Animations</button>
-      <button class="btn btn-flashcards" onclick="openFlashcardsModal('hub')" title="Générer des cartes de révision (Flashcards) imprimables en PDF recto-verso">🃏 Flashcards PDF</button>
-      <button class="btn btn-eval" onclick="openEvalModal('hub')" title="Créer une évaluation ou une fiche de révision multi-chapitres (A/B, PAP/PPS)">📝 Éval / Révision</button>
-      <button class="btn btn-pdt" onclick="openPdtModal('hub')" title="Générer un Plan de travail différencié en 3 parcours avec tableau d'auto-évaluation">🗺️ Plan de travail</button>
-      <button class="btn btn-method" onclick="openMethodModal('carnet')" title="Assembler un Carnet de Méthodes &amp; Formulaire 4e multi-chapitres (PDF / Docs)">📚 Carnet Méthodes</button>
-      <button class="btn btn-ilots" onclick="openPickerModal('groups')" title="Générer, verrouiller et projeter en plein écran les îlots de la classe active">👥 Îlots TBI</button>
-      <button class="btn btn-duel" onclick="openDuelModal('hub')" title="Lancer un Duel TBI Split-Screen (2 joueurs côte à côte)">⚔️ Duel TBI</button>
-      <button class="btn btn-games" onclick="openGamesModal('morpion')" title="Coin Jeux TBI : Morpion mathématique &amp; Memory d'équivalences">🎮 Jeux TBI</button>
-      <button class="btn btn-ghost" onclick="openClassBilanModal()" title="Synthèse globale de la classe active (progression, automatismes, séance)">📊 Bilan Classe</button>
-      <button type="button" class="btn btn-ghost" id="btnHubCalc" onclick="toggleCalc()" title="Ouvrir la Calculatrice Collège 4e (fractions, puissances, trigonométrie, arithmétique)">🧮 Calculatrice</button>
-      <button type="button" class="btn btn-success" id="btnPwaInstall" style="display:none;" onclick="promptPwaInstall()" title="Installer l'application sur cet ordinateur pour un accès 100 % hors-ligne">📲 Installer l'appli</button>
+      <button type="button" class="btn btn-flash" onclick="launchAutomatismesFlash()" title="Lancer des Questions Flash sur les 39 automatismes officiels de 4e">⚡ Automatismes</button>
+
+      <!-- Menu 1 : Rituels, Animations & Jeux TBI -->
+      <div class="class-dropdown-wrap" id="hubRituelsWrap">
+        <button type="button" class="btn btn-anim-lab" onclick="toggleHubMenu('hubRituelsPopover', event)" title="Épreuve DNB, Trouve l'erreur, Labo Animations, Duel &amp; Jeux TBI">🎯 Rituels &amp; Jeux ▾</button>
+        <div class="class-popover" id="hubRituelsPopover" style="left:0; width:270px;">
+          <div class="class-popover-title">Rituels &amp; Activités TBI</div>
+          <button type="button" class="class-popover-item" onclick="closeAllHubMenus(); openDnbModal();"><span>🎓 Épreuve DNB (/6 • 20 min)</span></button>
+          <button type="button" class="class-popover-item" onclick="closeAllHubMenus(); openErrorRitual('all');"><span>🕵️ Trouve l'erreur !</span></button>
+          <button type="button" class="class-popover-item" onclick="closeAllHubMenus(); openVisualLab();"><span>🎬 Labo Animations (13 modules)</span></button>
+          <button type="button" class="class-popover-item" onclick="closeAllHubMenus(); openDuelModal('hub');"><span>⚔️ Duel TBI (Split-Screen / Distance)</span></button>
+          <button type="button" class="class-popover-item" onclick="closeAllHubMenus(); openGamesModal('morpion');"><span>🎮 Coin Jeux (Morpion / Memory / Quiz)</span></button>
+        </div>
+      </div>
+
+      <!-- Menu 2 : Documents, Évaluations & PDF -->
+      <div class="class-dropdown-wrap" id="hubDocsWrap">
+        <button type="button" class="btn btn-eval" onclick="toggleHubMenu('hubDocsPopover', event)" title="Évaluations multi-chapitres, Plans de travail, Carnet Méthodes &amp; Flashcards PDF">🖨️ Documents &amp; PDF ▾</button>
+        <div class="class-popover" id="hubDocsPopover" style="left:0; width:280px;">
+          <div class="class-popover-title">Évaluations, Fiches &amp; Livrets PDF</div>
+          <button type="button" class="class-popover-item" onclick="closeAllHubMenus(); openEvalModal('hub');"><span>📝 Éval / Révision multi-chapitres</span></button>
+          <button type="button" class="class-popover-item" onclick="closeAllHubMenus(); openPdtModal('hub');"><span>🗺️ Plan de travail différencié (PDT)</span></button>
+          <button type="button" class="class-popover-item" onclick="closeAllHubMenus(); openMethodModal('carnet');"><span>📚 Carnet de Méthodes (Formulaire 4e)</span></button>
+          <button type="button" class="class-popover-item" onclick="closeAllHubMenus(); openFlashcardsModal('hub');"><span>🃏 Flashcards PDF recto-verso</span></button>
+        </div>
+      </div>
+
+      <!-- Menu 3 : Classe, Îlots & Portail Élèves -->
+      <div class="class-dropdown-wrap" id="hubClassToolsWrap">
+        <button type="button" class="btn btn-ilots" onclick="toggleHubMenu('hubClassToolsPopover', event)" title="Îlots TBI, Bilan Classe, Vérificateur Pronote &amp; Portail Élèves">👥 Classe &amp; Outils ▾</button>
+        <div class="class-popover" id="hubClassToolsPopover" style="left:auto; right:0; width:275px;">
+          <div class="class-popover-title">Suivi de classe &amp; Élèves</div>
+          <button type="button" class="class-popover-item" onclick="closeAllHubMenus(); openPickerModal('groups');"><span>👥 Îlots &amp; Groupes TBI (Plein écran)</span></button>
+          <button type="button" class="class-popover-item" onclick="closeAllHubMenus(); openClassBilanModal();"><span>📊 Bilan Classe, DNB &amp; Matrice</span></button>
+          <button type="button" class="class-popover-item" onclick="closeAllHubMenus(); openCodeVerifierModal('batch');"><span>🔍 Vérifier des codes Pronote (Lot)</span></button>
+          <button type="button" class="class-popover-item" onclick="closeAllHubMenus(); window.open('eleves.html', '_blank', 'noopener');"><span>🎓 Ouvrir le Portail Élèves</span></button>
+          <button type="button" class="class-popover-item" onclick="closeAllHubMenus(); openQrModal('eleves.html', 'Portail Élèves — Maths 4e');"><span>📱 QR Code du Portail Élèves</span></button>
+        </div>
+      </div>
+
+      <button type="button" class="btn btn-ghost" id="btnHubCalc" onclick="toggleCalc()" title="Ouvrir la Calculatrice Collège Plus Solaire">🧮 Calculatrice</button>
+      <button type="button" class="btn btn-success" id="btnPwaInstall" style="display:none;" onclick="promptPwaInstall()" title="Installer l'application sur cet ordinateur pour un accès 100 % hors-ligne">📲 Installer</button>
       <button type="button" class="clock-pill-top" id="hubClockBtn" onclick="openScheduleModal()" title="Emploi du temps &amp; rappels de fin de cours">🕒 <span id="hubClockText">--:--</span> • 📅 EDT</button>
+
       <div class="class-dropdown-wrap" id="hubMoreWrap">
-        <button type="button" class="btn btn-ghost" onclick="toggleHubMoreMenu(event)" title="Outils secondaires : Casio/TI, RGPD, Export/Import">⚙️ Plus ▾</button>
+        <button type="button" class="btn btn-ghost" onclick="toggleHubMenu('hubMorePopover', event)" title="Outils secondaires : Casio/TI, RGPD, Export/Import">⚙️ Plus ▾</button>
         <div class="class-popover" id="hubMorePopover" style="left:auto; right:0; width:240px;">
           <div class="class-popover-title">Outils &amp; Sauvegarde</div>
-          <button type="button" class="class-popover-item" onclick="closeHubMoreMenu(); openCalcGuideModal();"><span>📱 Guide Casio / TI</span></button>
-          <button type="button" class="class-popover-item" onclick="closeHubMoreMenu(); openRgpdModal();"><span>🔒 Infos RGPD</span></button>
-          <button type="button" class="class-popover-item" onclick="closeHubMoreMenu(); exportBackupJson();"><span>💾 Exporter réglages (.json)</span></button>
-          <button type="button" class="class-popover-item" onclick="closeHubMoreMenu(); document.getElementById('importJsonInput').click();"><span>📂 Importer (.json)</span></button>
+          <button type="button" class="class-popover-item" onclick="closeAllHubMenus(); openCalcGuideModal();"><span>📱 Guide Casio / TI</span></button>
+          <button type="button" class="class-popover-item" onclick="closeAllHubMenus(); openRgpdModal();"><span>🔒 Infos RGPD</span></button>
+          <button type="button" class="class-popover-item" onclick="closeAllHubMenus(); exportBackupJson();"><span>💾 Exporter réglages (.json)</span></button>
+          <button type="button" class="class-popover-item" onclick="closeAllHubMenus(); document.getElementById('importJsonInput').click();"><span>📂 Importer (.json)</span></button>
         </div>
       </div>
       <input type="file" id="importJsonInput" accept=".json" style="display:none;" onchange="importBackupJson(event)">
@@ -221,7 +251,7 @@
 
       <!-- PIED DE PAGE VERSION -->
       <footer style="text-align:center; font-size:0.78rem; color:var(--text-muted); padding:8px 0 4px 0; border-top:1px solid var(--border-color);">
-        Espace Vidéoprojection Maths 4<sup>e</sup> — Collège Paul Hermann • <span style="font-family:monospace; font-weight:800; color:var(--text-secondary);">v101</span>
+        Espace Vidéoprojection Maths 4<sup>e</sup> — Collège Paul Hermann • <span style="font-family:monospace; font-weight:800; color:var(--text-secondary);">v102</span>
       </footer>
     </div>
   </div>
@@ -458,263 +488,7 @@
   </div>
 </div>
 
-<!-- ==================== CALCULATRICE COLLÈGE PLUS SOLAIRE (100 % HORS-LIGNE — v101) ==================== -->
-<div class="calc-widget" id="calcWidget" role="region" aria-label="Calculatrice Collège Plus Solaire" style="--cs:0.8;">
-  <div class="calc-header" id="calcDragHandle">
-    <span class="calc-header-title">🧮 Collège+</span>
-    <div class="calc-header-actions">
-      <div class="calc-zoom-group" title="Ajuster la taille de la calculatrice (ou tirer le coin bas-droit)">
-        <button type="button" class="calc-zoom-btn" onclick="adjustCalcScale(-0.1)" aria-label="Réduire la calculatrice" title="Réduire (−10 %)">−</button>
-        <button type="button" class="calc-zoom-val" id="calcScaleLabel" onclick="cycleCalcScalePreset()" title="Cliquer pour alterner : Compact (65 %) / Normal (80 %) / TBI (105 %)">80%</button>
-        <button type="button" class="calc-zoom-btn" onclick="adjustCalcScale(0.1)" aria-label="Agrandir la calculatrice" title="Agrandir (+10 %)">+</button>
-      </div>
-      <button type="button" class="calc-guide-btn" id="btnCalcKeys" onclick="toggleCalcKeyTrail()" title="Afficher / Masquer le fil des touches pressées au TBI">⌨️</button>
-      <button type="button" class="calc-guide-btn" onclick="openCalcGuideModal()" title="Ouvrir le mémo des touches Casio fx-92 et TI-Collège">📱</button>
-      <button type="button" class="calc-close" onclick="toggleCalc(false)" aria-label="Fermer">✕</button>
-    </div>
-  </div>
-
-  <!-- Fil pédagogique des touches pressées au TBI -->
-  <div class="ti-keytrail" id="tiKeyTrail" title="Séquence des dernières touches appuyées">
-    <span class="ti-keytrail-empty">Touches : prêt…</span>
-  </div>
-
-  <!-- Coque blanche arrondie -->
-  <div class="ti-shell" id="tiShell">
-    <div class="ti-top-brand">
-      <div class="ti-brand-main"><strong>Collège</strong> <span>Plus</span></div>
-      <div class="ti-brand-sub">Solaire</div>
-    </div>
-
-    <!-- Façade bleu marine → bleu sarcelle -->
-    <div class="ti-face">
-      <div class="ti-solar-wrap" aria-hidden="true">
-        <div class="ti-solar-cell">
-          <span></span><span></span><span></span><span></span>
-        </div>
-      </div>
-      <div class="ti-face-label">MATHS 4<sup>e</sup> • PAUL HERMANN</div>
-
-      <!-- Écran LCD vert-gris classique -->
-      <div class="ti-lcd">
-        <div class="ti-lcd-status">
-          <div style="display:flex; align-items:center; gap:6px;">
-            <span>DEG</span>
-            <span id="calcModeBadge">MATH</span>
-            <span class="ti-2nd-ind" id="ti2ndIndicator">2nde</span>
-            <span class="ti-sci-ind" id="tiSciIndicator">SCI</span>
-          </div>
-          <span id="calcAnsBadge" style="font-size:0.64rem; opacity:0.8;"></span>
-        </div>
-        <div class="ti-lcd-expr" id="calcExpr"><span class="ti-cursor">|</span></div>
-        <div class="ti-lcd-res" id="calcRes">0</div>
-        <div class="ti-lcd-sub" id="calcSubnote"></div>
-      </div>
-
-      <!-- Bloc supérieur : 6 touches à gauche + Croix directionnelle ovale à droite -->
-      <div class="ti-top-pad">
-        <div class="ti-top-left-grid">
-          <div class="ti-cell">
-            <span class="ti-sec">&nbsp;</span>
-            <button type="button" class="ti-btn ti-btn-2nd" id="tiBtn2nd" onclick="calcToggle2nd()">2nde</button>
-          </div>
-          <div class="ti-cell">
-            <span class="ti-sec">quitter</span>
-            <button type="button" class="ti-btn ti-btn-teal" onclick="calcKey('mode')">mode</button>
-          </div>
-          <div class="ti-cell">
-            <span class="ti-sec">insérer</span>
-            <button type="button" class="ti-btn ti-btn-teal" onclick="calcKey('suppr')">suppr</button>
-          </div>
-
-          <div class="ti-cell">
-            <span class="ti-sec">f◄►d</span>
-            <button type="button" class="ti-btn ti-btn-teal ti-btn-nd" onclick="calcKey('nd')">
-              <span class="ti-nd-stack"><span>n</span><span class="ti-nd-bar"></span><span>d</span></span>
-            </button>
-          </div>
-          <div class="ti-cell">
-            <span class="ti-sec">stats calc</span>
-            <button type="button" class="ti-btn ti-btn-teal" onclick="calcKey('stats')">stats</button>
-          </div>
-          <div class="ti-cell">
-            <span class="ti-sec">expr</span>
-            <button type="button" class="ti-btn ti-btn-teal" onclick="calcKey('fx')"><em>f</em>(<em>x</em>)</button>
-          </div>
-        </div>
-
-        <!-- Pavé directionnel ovale 4 directions -->
-        <div class="ti-dpad-wrap">
-          <div class="ti-dpad" role="group" aria-label="Flèches directionnelles">
-            <button type="button" class="ti-dpad-btn ti-dpad-up" onclick="calcArrow('up')" title="Historique précédent (▲)">▲</button>
-            <button type="button" class="ti-dpad-btn ti-dpad-left" onclick="calcArrow('left')" title="Curseur à gauche (◀)">◀</button>
-            <button type="button" class="ti-dpad-btn ti-dpad-right" onclick="calcArrow('right')" title="Curseur à droite (▶)">▶</button>
-            <button type="button" class="ti-dpad-btn ti-dpad-down" onclick="calcArrow('down')" title="Historique suivant (▼)">▼</button>
-          </div>
-        </div>
-      </div>
-
-      <!-- Grille principale 5 colonnes × 7 lignes -->
-      <div class="ti-main-grid">
-        <!-- Ligne 3 -->
-        <div class="ti-cell">
-          <span class="ti-sec">►décomp</span>
-          <button type="button" class="ti-btn ti-btn-teal" onclick="calcKey('simp')">►simp</button>
-        </div>
-        <div class="ti-cell">
-          <span class="ti-sec">1/x</span>
-          <button type="button" class="ti-btn ti-btn-teal" onclick="calcKey('pow10')">×10<sup>n</sup></button>
-        </div>
-        <div class="ti-cell">
-          <span class="ti-sec">déf op</span>
-          <button type="button" class="ti-btn ti-btn-teal" onclick="calcKey('op')">op</button>
-        </div>
-        <div class="ti-cell">
-          <span class="ti-sec">système</span>
-          <button type="button" class="ti-btn ti-btn-teal" onclick="calcKey('maths')">maths</button>
-        </div>
-        <div class="ti-cell">
-          <span class="ti-sec">&nbsp;</span>
-          <button type="button" class="ti-btn ti-btn-teal" onclick="calcKey('annul')">annul</button>
-        </div>
-
-        <!-- Ligne 4 -->
-        <div class="ti-cell">
-          <span class="ti-sec">angle</span>
-          <button type="button" class="ti-btn ti-btn-ring" onclick="calcKey('pi')">π</button>
-        </div>
-        <div class="ti-cell">
-          <span class="ti-sec">arcsin</span>
-          <button type="button" class="ti-btn ti-btn-ring" onclick="calcKey('sin')">sin</button>
-        </div>
-        <div class="ti-cell">
-          <span class="ti-sec">arccos</span>
-          <button type="button" class="ti-btn ti-btn-ring" onclick="calcKey('cos')">cos</button>
-        </div>
-        <div class="ti-cell">
-          <span class="ti-sec">arctan</span>
-          <button type="button" class="ti-btn ti-btn-ring" onclick="calcKey('tan')">tan</button>
-        </div>
-        <div class="ti-cell">
-          <span class="ti-sec">⊢</span>
-          <button type="button" class="ti-btn ti-btn-op" onclick="calcKey('div')">÷</button>
-        </div>
-
-        <!-- Ligne 5 -->
-        <div class="ti-cell">
-          <span class="ti-sec"><sup>x</sup>√</span>
-          <button type="button" class="ti-btn ti-btn-teal" onclick="calcKey('pow')">x<sup>n</sup></button>
-        </div>
-        <div class="ti-cell">
-          <span class="ti-sec">►%</span>
-          <button type="button" class="ti-btn ti-btn-teal" onclick="calcKey('pct')">%</button>
-        </div>
-        <div class="ti-cell">
-          <span class="ti-sec">►a·10<sup>n</sup></span>
-          <button type="button" class="ti-btn ti-btn-teal" onclick="calcKey('lparen')">(</button>
-        </div>
-        <div class="ti-cell">
-          <span class="ti-sec">►norm</span>
-          <button type="button" class="ti-btn ti-btn-teal" onclick="calcKey('rparen')">)</button>
-        </div>
-        <div class="ti-cell">
-          <span class="ti-sec">&nbsp;</span>
-          <button type="button" class="ti-btn ti-btn-op" onclick="calcKey('mul')">×</button>
-        </div>
-
-        <!-- Ligne 6 -->
-        <div class="ti-cell">
-          <span class="ti-sec">√</span>
-          <button type="button" class="ti-btn ti-btn-teal" onclick="calcKey('sq')">x<sup>2</sup></button>
-        </div>
-        <div class="ti-cell">
-          <span class="ti-sec">&nbsp;</span>
-          <button type="button" class="ti-btn ti-btn-num" onclick="calcKey('7')">7</button>
-        </div>
-        <div class="ti-cell">
-          <span class="ti-sec">&nbsp;</span>
-          <button type="button" class="ti-btn ti-btn-num" onclick="calcKey('8')">8</button>
-        </div>
-        <div class="ti-cell">
-          <span class="ti-sec">&nbsp;</span>
-          <button type="button" class="ti-btn ti-btn-num" onclick="calcKey('9')">9</button>
-        </div>
-        <div class="ti-cell">
-          <span class="ti-sec">◄D</span>
-          <button type="button" class="ti-btn ti-btn-op" onclick="calcKey('sub')">−</button>
-        </div>
-
-        <!-- Ligne 7 -->
-        <div class="ti-cell">
-          <span class="ti-sec">eff var</span>
-          <button type="button" class="ti-btn ti-btn-teal ti-btn-var" onclick="calcKey('var')">x<sup>yzt</sup><sub>abc</sub></button>
-        </div>
-        <div class="ti-cell">
-          <span class="ti-sec">&nbsp;</span>
-          <button type="button" class="ti-btn ti-btn-num" onclick="calcKey('4')">4</button>
-        </div>
-        <div class="ti-cell">
-          <span class="ti-sec">&nbsp;</span>
-          <button type="button" class="ti-btn ti-btn-num" onclick="calcKey('5')">5</button>
-        </div>
-        <div class="ti-cell">
-          <span class="ti-sec">&nbsp;</span>
-          <button type="button" class="ti-btn ti-btn-num" onclick="calcKey('6')">6</button>
-        </div>
-        <div class="ti-cell">
-          <span class="ti-sec">D►</span>
-          <button type="button" class="ti-btn ti-btn-op" onclick="calcKey('add')">+</button>
-        </div>
-
-        <!-- Ligne 8 -->
-        <div class="ti-cell">
-          <span class="ti-sec">rap var</span>
-          <button type="button" class="ti-btn ti-btn-teal" onclick="calcKey('sto')">sto►</button>
-        </div>
-        <div class="ti-cell">
-          <span class="ti-sec">&nbsp;</span>
-          <button type="button" class="ti-btn ti-btn-num" onclick="calcKey('1')">1</button>
-        </div>
-        <div class="ti-cell">
-          <span class="ti-sec">&nbsp;</span>
-          <button type="button" class="ti-btn ti-btn-num" onclick="calcKey('2')">2</button>
-        </div>
-        <div class="ti-cell">
-          <span class="ti-sec">&nbsp;</span>
-          <button type="button" class="ti-btn ti-btn-num" onclick="calcKey('3')">3</button>
-        </div>
-        <div class="ti-cell">
-          <span class="ti-sec">&nbsp;</span>
-          <button type="button" class="ti-btn ti-btn-op" onclick="calcKey('sd')" title="Convertir Valeur exacte ◄► Décimale">◄►</button>
-        </div>
-
-        <!-- Ligne 9 -->
-        <div class="ti-cell">
-          <span class="ti-sec">off</span>
-          <button type="button" class="ti-btn ti-btn-teal" onclick="calcKey('on')">on</button>
-          <span class="ti-on-dash" aria-hidden="true"></span>
-        </div>
-        <div class="ti-cell">
-          <span class="ti-sec">réinit</span>
-          <button type="button" class="ti-btn ti-btn-num" onclick="calcKey('0')">0</button>
-        </div>
-        <div class="ti-cell">
-          <span class="ti-sec">;</span>
-          <button type="button" class="ti-btn ti-btn-num" onclick="calcKey('comma')">,</button>
-        </div>
-        <div class="ti-cell">
-          <span class="ti-sec">rép</span>
-          <button type="button" class="ti-btn ti-btn-num" onclick="calcKey('neg')">(−)</button>
-        </div>
-        <div class="ti-cell">
-          <span class="ti-sec">&nbsp;</span>
-          <button type="button" class="ti-btn ti-btn-enter" onclick="calcKey('enter')">entrer<span>=</span></button>
-        </div>
-      </div>
-    </div>
-  </div>
-  <div class="calc-resize-handle" id="calcResizeHandle" title="Glisser pour redimensionner la calculatrice librement" aria-hidden="true"></div>
-</div>
+<!-- Calculatrice Collège Plus Solaire injectée par js/calc_college.js -->
 
 <!-- ==================== COMPTEUR DE POINTS PAR ÎLOTS (FLOTTANT TBI) ==================== -->
 <div class="sb-widget" id="scoreboardWidget" role="region" aria-label="Compteur de points par îlots">
@@ -2011,8 +1785,9 @@
 <script src="chapitres/trouve_erreur_4e.js"></script>
 <script src="exerciceurs/registre_exerciceurs.js"></script>
 
-<!-- ==================== MODULES APPLICATIFS (v101) ==================== -->
+<!-- ==================== MODULES APPLICATIFS (v102) ==================== -->
 <script src="js/core.js"></script>
+<script src="js/calc_college.js"></script>
 <script src="js/tbi_tools.js"></script>
 <script src="js/exports.js"></script>
 <script src="js/rituels_jeux.js"></script>

@@ -9,6 +9,7 @@
   <link rel="manifest" href="manifest.json">
   <link rel="icon" type="image/svg+xml" href="assets/icon.svg">
   <link rel="apple-touch-icon" href="assets/icon-192.png">
+  <link rel="stylesheet" href="css/calc_college.css">
   <style>
     :root {
       --bg: #f1f5f9;
@@ -98,7 +99,8 @@
       border: 1px solid rgba(255,255,255,0.28);
     }
     .btn-ghost-dark:hover { background: rgba(255,255,255,0.24); }
-    .btn-ghost-dark.active { background: #fde68a; color: #78350f; border-color: #f59e0b; }
+    .btn-ghost-dark.active, .btn-ghost-dark.active-tool { background: #fde68a; color: #78350f; border-color: #f59e0b; }
+    .btn-ghost-dark.calc-locked { background: rgba(220, 38, 38, 0.25); border-color: #fca5a5; color: #fecaca; cursor: not-allowed; opacity: 0.92; }
     .btn-secondary { background: #e2e8f0; color: #0f172a; }
     .btn-secondary:hover { background: #cbd5e1; }
 
@@ -485,6 +487,7 @@
         <p>Collège Paul Hermann • Exerciceurs, 39 Automatismes &amp; Fiches Méthodes (100 % hors-ligne)</p>
       </div>
       <div class="portal-controls">
+        <button type="button" class="btn btn-ghost-dark" id="btnStudentCalc" onclick="toggleCalc()" title="Ouvrir la calculatrice Collège Plus Solaire">🧮 Calculatrice</button>
         <button type="button" class="btn btn-ghost-dark" id="btnDysToggle" onclick="toggleStudentDys()">👁️ Confort / Dys</button>
       </div>
     </div>
@@ -511,7 +514,7 @@
   </main>
 
   <footer class="portal-footer">
-    Portail Élèves Maths 4<sup>e</sup> — Collège Paul Hermann • <strong style="font-family:monospace;">v101</strong> • Progression enregistrée uniquement sur cet appareil (RGPD)
+    Portail Élèves Maths 4<sup>e</sup> — Collège Paul Hermann • <strong style="font-family:monospace;">v102</strong> • Progression enregistrée uniquement sur cet appareil (RGPD)
   </footer>
 
   <!-- MODALE FICHE MÉTHODE -->
@@ -537,6 +540,7 @@
   <!-- SOCLE & DONNÉES (aucun corrigé d'exercices de classe exposé) -->
   <script src="js/math_helpers.js"></script>
   <script src="js/qr_svg.js"></script>
+  <script src="js/calc_college.js"></script>
   <script src="chapitres/ch01_produit_en_croix.js"></script>
   <script src="chapitres/ch02_pythagore.js"></script>
   <script src="chapitres/ch03_relatifs.js"></script>
@@ -674,6 +678,11 @@
         if (autoPanel) autoPanel.style.display = 'block';
         renderAutoPanel();
       } else {
+        if (autoQuiz.phase === 'playing') {
+          stopAutoTimer();
+          autoQuiz.phase = 'setup';
+        }
+        syncStudentCalcLock();
         if (searchWrap) searchWrap.style.display = 'block';
         if (grid) grid.style.display = 'grid';
         if (autoPanel) autoPanel.style.display = 'none';
@@ -813,6 +822,29 @@
         .replace(/×/g, '*')
         .replace(/\b(cm2|cm3|cm²|cm³|cm|m|€|%|eleves|eleve|°)\b/g, '')
         .replace(/[\s()]+/g, '');
+    }
+
+    window.isCalcBlocked = function () {
+      return !!(autoQuiz && autoQuiz.phase === 'playing' && autoQuiz.mode === 'dnb');
+    };
+
+    function syncStudentCalcLock() {
+      const blocked = window.isCalcBlocked();
+      const btn = document.getElementById('btnStudentCalc');
+      if (blocked && typeof toggleCalc === 'function') {
+        toggleCalc(false);
+      }
+      if (btn) {
+        btn.disabled = blocked;
+        btn.classList.toggle('calc-locked', blocked);
+        if (blocked) {
+          btn.innerHTML = '🚫 Calculatrice (DNB)';
+          btn.title = 'Calculatrice interdite pendant la simulation Épreuve DNB';
+        } else {
+          btn.innerHTML = '🧮 Calculatrice';
+          btn.title = 'Ouvrir la calculatrice Collège Plus Solaire';
+        }
+      }
     }
 
     function stopAutoTimer() {
@@ -964,6 +996,7 @@
     }
 
     function renderAutoPanel() {
+      syncStudentCalcLock();
       const panel = document.getElementById('autoPanel');
       if (!panel) return;
       const bank = AUTOMATISMES_BANK || [];
@@ -1166,7 +1199,10 @@
     });
 
     document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape') closeStudentMethod();
+      if (e.key === 'Escape') {
+        closeStudentMethod();
+        if (typeof toggleCalc === 'function') toggleCalc(false);
+      }
     });
 
     function showPortalUpdateBanner(worker) {

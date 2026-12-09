@@ -1,8 +1,8 @@
 /* ==========================================================================
- * SERVICE WORKER PWA — Espace Maths 4e (Collège Paul Hermann) — v101
+ * SERVICE WORKER PWA — Espace Maths 4e (Collège Paul Hermann) — v102
  * Précachage complet pour fonctionnement 100 % hors-ligne au collège.
  * ========================================================================== */
-const CACHE_NAME = 'maths4e-paul-hermann-v101';
+const CACHE_NAME = 'maths4e-paul-hermann-v102';
 const PRECACHE_URLS = [
   './',
   './index.html',
@@ -35,6 +35,7 @@ const PRECACHE_URLS = [
   './chapitres/progression_spiralee.js',
   './chapitres/trouve_erreur_4e.js',
   './css/app.css',
+  './css/calc_college.css',
   './exerciceurs/ex_arithmetique.html',
   './exerciceurs/ex_calcul_litteral.html',
   './exerciceurs/ex_espace_volumes.html',
@@ -50,6 +51,7 @@ const PRECACHE_URLS = [
   './exerciceurs/exerciceur_core.js',
   './exerciceurs/exerciceur_theme.css',
   './exerciceurs/registre_exerciceurs.js',
+  './js/calc_college.js',
   './js/core.js',
   './js/exports.js',
   './js/init.js',

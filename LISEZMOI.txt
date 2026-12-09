@@ -1,22 +1,24 @@
-ESPACE VIDÉOPROJECTION MATHS 4e — COLLÈGE PAUL HERMANN (v101)
-Architecture modulaire + Calculatrice Collège Plus Solaire redimensionnable
-===========================================================================
+ESPACE VIDÉOPROJECTION MATHS 4e — COLLÈGE PAUL HERMANN (v102)
+Architecture modulaire + Calculatrice dans Portail Élèves + Hub aéré
+====================================================================
 
-1. NOUVEAUTÉS DE LA VERSION v101
+1. NOUVEAUTÉS DE LA VERSION v102
 --------------------------------
-- Redimensionnement complet et fluide de la calculatrice « Collège Plus Solaire » :
-  * Taille par défaut plus compacte (80 % — ou 70 % automatiquement sur petit écran)
-    pour laisser un maximum de place aux exercices projetés.
-  * Contrôles directs « − | 80% | + » dans la barre supérieure (de 60 % à 135 %,
-    avec clic rapide sur le pourcentage pour alterner 65 % / 80 % / 105 %).
-  * Poignée de redimensionnement dans le coin inférieur droit (glisser-déposer à la
-    souris ou au stylet TBI pour ajuster la taille librement en temps réel).
-  * Mise à l'échelle 100 % proportionnelle (coque, écran LCD, touches, croix) et
-    mémorisation automatique de ta taille préférée dans le navigateur.
-- Cache PWA v101 (maths4e-paul-hermann-v101) avec mise à jour automatique en 1 clic.
+- Calculatrice « Collège Plus Solaire » intégrée au Portail Élèves (eleves.html) :
+  * Module partagé (css/calc_college.css + js/calc_college.js) garantissant exactement
+    la même calculatrice redimensionnable côté enseignant et côté élèves (100 % hors-ligne).
+  * Verrouillage automatique pendant la Simulation Épreuve DNB (« 🚫 Calculatrice (DNB) ») :
+    la calculatrice se ferme et reste bloquée pendant les 20 minutes de l'épreuve sans
+    calculatrice, puis redevient disponible dès la fin de l'épreuve.
+- Bandeau d'accueil du Hub aéré en 3 menus thématiques clairs (index.html, js/core.js) :
+  * Accès direct : ⚡ Automatismes, 🧮 Calculatrice, 🕒 Horloge / EDT.
+  * 🎯 Rituels & Jeux ▾ : Épreuve DNB (/6), Trouve l'erreur, Labo Animations, Duel & Jeux TBI.
+  * 🖨️ Documents & PDF ▾ : Éval/Révision multi-chapitres, Plan de travail, Carnet Méthodes, Flashcards.
+  * 👥 Classe & Outils ▾ : Îlots TBI, Bilan Classe & Matrice, Vérificateur Pronote, Portail & QR Élèves.
+- Cache PWA v102 (maths4e-paul-hermann-v102) incluant css/calc_college.css et js/calc_college.js.
 
-2. FICHIERS MODIFIÉS DEPUIS LA v100 (6 fichiers)
-------------------------------------------------
+2. FICHIERS AJOUTÉS OU MODIFIÉS DEPUIS LA v101 (9 fichiers)
+-----------------------------------------------------------
 - Racine : index.html, eleves.html, sw.js, LISEZMOI.txt
-- css/   : app.css
-- js/    : tbi_tools.js
+- css/   : app.css, calc_college.css (nouveau)
+- js/    : calc_college.js (nouveau), core.js, tbi_tools.js
