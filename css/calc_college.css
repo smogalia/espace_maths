@@ -468,3 +468,19 @@ body.dys-mode .ti-lcd {
   font-family: inherit;
 }
 .calc-guide-btn:hover { background: rgba(56, 189, 248, 0.42); color: #ffffff; }
+
+/* ==================== INTÉGRATION EXERCICEURS & IMPRESSION (v103) ==================== */
+#app-shell ~ .calc-widget {
+  z-index: 260;
+}
+#app-shell > header button#btnExCalc.active-tool {
+  background-color: #f59e0b !important;
+  border-color: #fbbf24 !important;
+  color: #0f172a !important;
+  font-weight: 800 !important;
+}
+@media print {
+  .calc-widget {
+    display: none !important;
+  }
+}
