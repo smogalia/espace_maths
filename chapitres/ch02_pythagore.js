@@ -644,19 +644,45 @@
               title: 'Test par la réciproque de Pythagore',
               calc: `<div class="pyth-redac"><div>D'une part : 100² = <strong>10 000</strong></div><div>D'autre part : 60² + 80² = 3 600 + 6 400 = <strong>10 000</strong></div></div>`,
               response: `Comme 10 000 = 10 000, d'après la <strong>réciproque du théorème de Pythagore</strong>, l'angle est bien <strong>droit</strong>.`
-            }]
+            }],
+            generate() {
+              const [a, b, c] = pick([[30, 40, 50], [45, 60, 75], [60, 80, 100], [50, 120, 130]]);
+              const c2 = c * c, a2 = a * a, b2 = b * b;
+              return {
+                hint: `Le plus grand côté est la diagonale de ${c} cm. Compare ${c}² et ${a}² + ${b}².`,
+                statement: `<p>Un menuisier trace deux repères à <strong>${a} cm</strong> et <strong>${b} cm</strong> d'un coin de mur, puis mesure la diagonale entre les repères : <strong>${c} cm</strong>. L'angle est-il droit ?</p>`,
+                steps: [{
+                  title: 'Test par la réciproque de Pythagore',
+                  calc: `<div class="pyth-redac"><div>D'une part : ${c}² = <strong>${c2}</strong></div><div>D'autre part : ${a}² + ${b}² = ${a2} + ${b2} = <strong>${a2 + b2}</strong></div></div>`,
+                  response: `Comme ${c2} = ${a2 + b2}, d'après la <strong>réciproque du théorème de Pythagore</strong>, l'angle est bien <strong>droit</strong>.`
+                }]
+              };
+            }
           },
           {
-            num: 21, title: "L'étagère gaming est-elle horizontale ?", level: 'En action', levelClass: 'badge-action', dotClass: 'dot-action',
+            num: 21, title: "L'étagère gaming est-elle horizontale ? (Raisonnement par l'absurde)", level: 'En action', levelClass: 'badge-action', dotClass: 'dot-action',
             displayType: 'steps',
-            notions: ['Contraposée de Pythagore'],
-            hint: `Compare 39² (d'une part) avec 24² + 32² (d'autre part).`,
+            notions: ['Contraposée de Pythagore', 'Raisonnement par l’absurde (BO 2026)'],
+            hint: `Compare 39² (d'une part) avec 24² + 32² (d'autre part). <em>Si l'angle était droit, le théorème de Pythagore imposerait l'égalité…</em>`,
             statement: `<p>Une étagère est fixée sur un mur vertical. On mesure <strong>24 cm</strong> sur le mur, <strong>32 cm</strong> sous la planche et une diagonale de <strong>39 cm</strong>. L'étagère est-elle horizontale ?</p>`,
             steps: [{
-              title: 'Test par la contraposée de Pythagore',
+              title: "Test par la contraposée (ou raisonnement par l'absurde)",
               calc: `<div class="pyth-redac"><div>D'une part : 39² = <strong>1 521</strong></div><div>D'autre part : 24² + 32² = 576 + 1 024 = <strong>1 600</strong></div></div>`,
-              response: `1 521 ≠ 1 600 : d'après la <strong>contraposée du théorème de Pythagore</strong>, l'angle n'est pas droit, donc l'étagère <strong>n'est pas horizontale</strong>.`
-            }]
+              response: `<strong>Raisonnement par l'absurde / Contraposée :</strong> si l'étagère était horizontale (angle droit), d'après le théorème de Pythagore on aurait 39² = 24² + 32², soit 1 521 = 1 600, ce qui est <strong>absurde</strong> ! L'angle n'est donc pas droit et l'étagère <strong>n'est pas horizontale</strong>.`
+            }],
+            generate() {
+              const [a, b, c] = pick([[24, 32, 39], [15, 20, 26], [18, 24, 31], [30, 40, 49]]);
+              const c2 = c * c, a2 = a * a, b2 = b * b, sum = a2 + b2;
+              return {
+                hint: `Compare ${c}² (d'une part) avec ${a}² + ${b}² (d'autre part). Si l'angle était droit, on aurait égalité…`,
+                statement: `<p>Une étagère est fixée sur un mur vertical. On mesure <strong>${a} cm</strong> sur le mur, <strong>${b} cm</strong> sous la planche et une diagonale de <strong>${c} cm</strong>. L'étagère est-elle horizontale ?</p>`,
+                steps: [{
+                  title: "Test par la contraposée (ou raisonnement par l'absurde)",
+                  calc: `<div class="pyth-redac"><div>D'une part : ${c}² = <strong>${c2}</strong></div><div>D'autre part : ${a}² + ${b}² = ${a2} + ${b2} = <strong>${sum}</strong></div></div>`,
+                  response: `Si l'angle était droit, d'après le théorème de Pythagore on aurait ${c2} = ${sum}, ce qui est <strong>absurde</strong> (contraposée). L'étagère <strong>n'est donc pas horizontale</strong>.`
+                }]
+              };
+            }
           },
           {
             num: 22, title: 'Rampe de skatepark', level: 'En action', levelClass: 'badge-action', dotClass: 'dot-action',
@@ -672,7 +698,26 @@
               title: 'Vérification par la réciproque',
               calc: `<div class="pyth-redac"><div>D'une part : 3,9² = <strong>15,21</strong></div><div>D'autre part : 1,5² + 3,6² = 2,25 + 12,96 = <strong>15,21</strong></div></div>`,
               response: `15,21 = 15,21 : d'après la réciproque de Pythagore, le montant est bien <strong>vertical</strong>.`
-            }]
+            }],
+            generate() {
+              const [a, b, c] = pick([[1.5, 3.6, 3.9], [1.2, 1.6, 2.0], [0.9, 1.2, 1.5], [1.8, 2.4, 3.0]]);
+              const a2 = Math.round(a * a * 100) / 100;
+              const b2 = Math.round(b * b * 100) / 100;
+              const c2 = Math.round(c * c * 100) / 100;
+              return {
+                hint: `Compare ${fmtFr(c)}² avec ${fmtFr(a)}² + ${fmtFr(b)}².`,
+                statement: `
+                  <p>Une rampe de skatepark a une hauteur de <strong>${fmtFr(a)} m</strong>, une base de <strong>${fmtFr(b)} m</strong> et un plan incliné de <strong>${fmtFr(c)} m</strong>. Le montant est-il bien vertical ?</p>
+                  <div class="svg-row">
+                    ${svgRightTri({ pA:[35,120], pB:[35,45], pC:[185,120], lblA:'A', lblB:'B', lblC:'C', sideAB:`${fmtFr(a)} m`, sideAC:`${fmtFr(b)} m`, sideBC:`${fmtFr(c)} m`, raCorner:'A', caption:'Rampe de skatepark' })}
+                  </div>`,
+                steps: [{
+                  title: 'Vérification par la réciproque',
+                  calc: `<div class="pyth-redac"><div>D'une part : ${fmtFr(c)}² = <strong>${fmtFr(c2)}</strong></div><div>D'autre part : ${fmtFr(a)}² + ${fmtFr(b)}² = ${fmtFr(a2)} + ${fmtFr(b2)} = <strong>${fmtFr(Math.round((a2 + b2) * 100) / 100)}</strong></div></div>`,
+                  response: `${fmtFr(c2)} = ${fmtFr(c2)} : d'après la réciproque de Pythagore, le montant est bien <strong>vertical</strong>.`
+                }]
+              };
+            }
           },
           {
             num: 23, title: 'Meuble à redresser sous plafond (Brevet)', level: 'Défi bonus', levelClass: 'badge-defi', dotClass: 'dot-defi',

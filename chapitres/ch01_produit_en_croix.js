@@ -1307,7 +1307,27 @@
             steps: [
               { title: 'Question 1 — Erreur de Bastien', response: `10 € représente le <strong>montant de la réduction</strong> (20 % de 50 €), pas le prix à payer !` },
               { title: 'Question 2 — Bon coefficient multiplicateur', calc: calcLine('Prix soldé', '50 × (1 − 0,20) = 50 × 0,80', '40 €'), response: `Il faut multiplier par <strong>0,80</strong> : les écouteurs coûtent <strong>40 €</strong>.` }
-            ]
+            ],
+            generate() {
+              const p = pick([40, 50, 60, 80, 120]);
+              const t = pick([15, 20, 25, 30]);
+              const rem = (p * t) / 100;
+              const cm = fmtFr(1 - t / 100);
+              const cmWrong = fmtFr(t / 100);
+              const finalP = fmtFr(p - rem);
+              return {
+                hint: `Si on multiplie par <strong>${cmWrong}</strong>, on calcule le montant de la réduction (pas le prix final) !`,
+                statement: `<p>Une paire d'écouteurs à <strong>${p} €</strong> est soldée à <strong>−${t} %</strong>. Bastien multiplie ${p} par ${cmWrong} et trouve <strong>${fmtFr(rem)} €</strong>.</p>
+                  <ol>
+                    <li>Que représente réellement le nombre ${fmtFr(rem)} € trouvé par Bastien ?</li>
+                    <li>Par quel coefficient multiplicateur faut-il multiplier ${p} € pour trouver directement le prix soldé ?</li>
+                  </ol>`,
+                steps: [
+                  { title: 'Question 1 — Erreur de Bastien', response: `${fmtFr(rem)} € représente le <strong>montant de la réduction</strong> (${t} % de ${p} €), pas le prix à payer !` },
+                  { title: 'Question 2 — Bon coefficient multiplicateur', calc: calcLine('Prix soldé', `${p} × (1 − ${cmWrong}) = ${p} × ${cm}`, `${finalP} €`), response: `Il faut multiplier par <strong>${cm}</strong> : les écouteurs coûtent <strong>${finalP} €</strong>.` }
+                ]
+              };
+            }
           },
           {
             num: 34, title: 'Ratio à 3 parts a : b : c (Exemple officiel BO 2026)', level: 'En action', levelClass: 'badge-action', dotClass: 'dot-action',
@@ -1344,16 +1364,42 @@
             num: 35, title: 'Pourcentage d’une réunion de deux groupes (BO 2026)', level: 'En action', levelClass: 'badge-action', dotClass: 'dot-action',
             displayType: 'steps',
             notions: ['Pourcentages', 'Réunion de deux populations'],
-            hint: `Calcule d'abord le <strong>nombre de filles</strong> puis le <strong>nombre de garçons</strong> qui jouent d'un instrument, additionne-les, puis divise par 30 !`,
-            statement: `<p>Dans une classe de <strong>30 élèves</strong>, il y a <strong>15 filles</strong> et <strong>15 garçons</strong>. On sait que <strong>40 % des filles</strong> et <strong>20 % des garçons</strong> jouent d'un instrument de musique.</p>
+            hint: `Attention, les deux groupes n'ont <strong>pas le même effectif</strong> : on ne peut pas faire la moyenne des pourcentages ! Calcule d'abord le nombre de filles puis le nombre de garçons musiciens.`,
+            statement: `<p>Dans une classe de <strong>30 élèves</strong>, il y a <strong>20 filles</strong> et <strong>10 garçons</strong>. On sait que <strong>40 % des filles</strong> et <strong>10 % des garçons</strong> jouent d'un instrument de musique.</p>
               <ol>
                 <li>Combien de filles jouent d'un instrument ? Combien de garçons ?</li>
-                <li>Quel est le <strong>pourcentage d'élèves de toute la classe</strong> qui jouent d'un instrument ?</li>
+                <li>Quel est le <strong>pourcentage d'élèves de toute la classe</strong> qui jouent d'un instrument ? <em>(Est-ce la moyenne de 40 % et 10 % ?)</em></li>
               </ol>`,
             steps: [
-              { title: 'Question 1 — Effectifs dans chaque groupe', table: propTbl('Filles', ['15', '6'], 'Pourcentage (%)', ['100', '40'], [[0, 1]]) + propTbl('Garçons', ['15', '3'], 'Pourcentage (%)', ['100', '20'], [[0, 1]]), calc: `${calcLine('Filles', '0,40 × 15', '6 filles')} &nbsp; ${calcLine('Garçons', '0,20 × 15', '3 garçons')}`, response: `Il y a <strong>6 filles</strong> et <strong>3 garçons</strong> musiciens, soit <strong>9 élèves</strong> au total.` },
-              { title: 'Question 2 — Pourcentage global dans la classe', table: propTbl('Musiciens', ['9', '30'], 'Total classe', ['30', '100'], [[0, 1]]), calc: calcLine('Pourcentage', `${frac('9', '30')} × 100`, '30 %'), response: `<strong>30 % des élèves</strong> de cette classe jouent d'un instrument.` }
-            ]
+              { title: 'Question 1 — Effectifs dans chaque groupe', table: propTbl('Filles', ['20', '8'], 'Pourcentage (%)', ['100', '40'], [[0, 1]]) + propTbl('Garçons', ['10', '1'], 'Pourcentage (%)', ['100', '10'], [[0, 1]]), calc: `${calcLine('Filles', '0,40 × 20', '8 filles')} &nbsp; ${calcLine('Garçons', '0,10 × 10', '1 garçon')}`, response: `Il y a <strong>8 filles</strong> et <strong>1 garçon</strong> musiciens, soit <strong>9 élèves</strong> au total.` },
+              { title: 'Question 2 — Pourcentage global dans la classe', table: propTbl('Musiciens', ['9', '30'], 'Total classe', ['30', '100'], [[0, 1]]), calc: calcLine('Pourcentage', `${frac('9', '30')} × 100`, '30 %'), response: `<strong>30 % des élèves</strong> de la classe jouent d'un instrument (ce n'est <strong>pas</strong> 25 %, car il y a deux fois plus de filles que de garçons !).` }
+            ],
+            generate() {
+              const cfg = pick([
+                { f: 20, g: 10, pf: 40, pg: 10 }, // 8 + 1 = 9 / 30 = 30% (naive 25%)
+                { f: 20, g: 10, pf: 50, pg: 20 }, // 10 + 2 = 12 / 30 = 40% (naive 35%)
+                { f: 15, g: 10, pf: 40, pg: 20 }, // 6 + 2 = 8 / 25 = 32% (naive 30%)
+                { f: 30, g: 20, pf: 60, pg: 10 }  // 18 + 2 = 20 / 50 = 40% (naive 35%)
+              ]);
+              const tot = cfg.f + cfg.g;
+              const nf = (cfg.f * cfg.pf) / 100;
+              const ng = (cfg.g * cfg.pg) / 100;
+              const nTot = nf + ng;
+              const pGlob = (nTot * 100) / tot;
+              const naive = (cfg.pf + cfg.pg) / 2;
+              return {
+                hint: `Les deux groupes n'ont pas le même effectif (${cfg.f} et ${cfg.g}) : calcule le nombre de musiciens dans chaque groupe, additionne, puis divise par ${tot} !`,
+                statement: `<p>Dans un groupe de <strong>${tot} élèves</strong>, il y a <strong>${cfg.f} filles</strong> et <strong>${cfg.g} garçons</strong>. On sait que <strong>${cfg.pf} % des filles</strong> et <strong>${cfg.pg} % des garçons</strong> jouent d'un instrument de musique.</p>
+                  <ol>
+                    <li>Combien de filles jouent d'un instrument ? Combien de garçons ?</li>
+                    <li>Quel est le <strong>pourcentage global d'élèves</strong> qui jouent d'un instrument ? <em>(Est-ce la moyenne de ${cfg.pf} % et ${cfg.pg} % ?)</em></li>
+                  </ol>`,
+                steps: [
+                  { title: 'Question 1 — Effectifs dans chaque groupe', calc: `${calcLine('Filles', `${fmtFr(cfg.pf / 100)} × ${cfg.f}`, `${nf} filles`)} &nbsp; ${calcLine('Garçons', `${fmtFr(cfg.pg / 100)} × ${cfg.g}`, `${ng} garçon${ng > 1 ? 's' : ''}`)}`, response: `Il y a <strong>${nf} filles</strong> et <strong>${ng} garçon${ng > 1 ? 's' : ''}</strong>, soit <strong>${nTot} élèves</strong> au total.` },
+                  { title: 'Question 2 — Pourcentage global', calc: calcLine('Pourcentage', `${frac(String(nTot), String(tot))} × 100`, `${fmtFr(pGlob)} %`), response: `<strong>${fmtFr(pGlob)} % des élèves</strong> jouent d'un instrument (et non la moyenne ${fmtFr(naive)} %, car les effectifs sont différents !).` }
+                ]
+              };
+            }
           },
           {
             num: 36, title: 'Défi : Deux baisses successives (Soldes −20 % puis −10 %)', level: 'Défi bonus', levelClass: 'badge-defi', dotClass: 'dot-defi',
@@ -1368,7 +1414,33 @@
             steps: [
               { title: 'Question 1 — Prix final', table: propTbl('1re démarque (€)', ['100', '80'], 'Pourcentage (%)', ['100', '80'], [[0, 1]]) + propTbl('2e démarque (€)', ['80', '72'], 'Pourcentage (%)', ['100', '90'], [[0, 1]]), calc: calcLine('Prix final', '100 × 0,80 × 0,90 = 80 × 0,90', '72 €'), response: `Les sneakers coûtent finalement <strong>72 €</strong>.` },
               { title: 'Question 2 — Baisse globale réelle', calc: calcLine('Baisse globale', '0,80 × 0,90 = 0,72 = 1 − 0,28', '−28 %'), response: `<strong>Non !</strong> On n'additionne jamais deux pourcentages successifs : la baisse globale est de <strong>28 %</strong> (et non 30 %).` }
-            ]
+            ],
+            generate() {
+              const cfg = pick([
+                { p: 100, t1: 20, t2: 10 },
+                { p: 100, t1: 30, t2: 10 },
+                { p: 100, t1: 20, t2: 25 },
+                { p: 80, t1: 25, t2: 20 }
+              ]);
+              const c1 = 1 - cfg.t1 / 100;
+              const c2 = 1 - cfg.t2 / 100;
+              const cTot = Math.round(c1 * c2 * 10000) / 10000;
+              const p1 = Math.round(cfg.p * c1 * 100) / 100;
+              const pFin = Math.round(cfg.p * cTot * 100) / 100;
+              const realDrop = Math.round((1 - cTot) * 1000) / 10;
+              return {
+                hint: `Applique d'abord <strong>× ${fmtFr(c1)}</strong> (−${cfg.t1} %), puis <strong>× ${fmtFr(c2)}</strong> (−${cfg.t2} %) au nouveau prix !`,
+                statement: `<p>Une paire de sneakers coûte <strong>${cfg.p} €</strong>. Pendant la 1<sup>re</sup> démarque des soldes, son prix baisse de <strong>${cfg.t1} %</strong>. Pendant la 2<sup>e</sup> démarque, le nouveau prix baisse encore de <strong>${cfg.t2} %</strong>.</p>
+                  <ol>
+                    <li>Calcule le prix final après les deux baisses successives.</li>
+                    <li>La baisse globale est-elle égale à <strong>${cfg.t1 + cfg.t2} %</strong> ? Explique à l'aide des coefficients multiplicateurs.</li>
+                  </ol>`,
+                steps: [
+                  { title: 'Question 1 — Prix final', calc: calcLine('Prix final', `${cfg.p} × ${fmtFr(c1)} × ${fmtFr(c2)} = ${fmtFr(p1)} × ${fmtFr(c2)}`, `${fmtFr(pFin)} €`), response: `Les sneakers coûtent finalement <strong>${fmtFr(pFin)} €</strong>.` },
+                  { title: 'Question 2 — Baisse globale réelle', calc: calcLine('Baisse globale', `${fmtFr(c1)} × ${fmtFr(c2)} = ${fmtFr(cTot)} = 1 − ${fmtFr(1 - cTot)}`, `−${fmtFr(realDrop)} %`), response: `<strong>Non !</strong> La baisse globale réelle est de <strong>${fmtFr(realDrop)} %</strong> (et non ${cfg.t1 + cfg.t2} %).` }
+                ]
+              };
+            }
           }
         ]
       },

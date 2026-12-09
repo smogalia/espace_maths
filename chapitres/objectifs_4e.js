@@ -70,7 +70,7 @@
       num: '05',
       title: 'Calcul littéral & Équations',
       domain: 'Nombres et calculs',
-      periods: [1, 2, 3, 4],
+      periods: [1, 2, 3, 4, 5],
       items: [
         { id: 'obj_05_1', text: "Produire une formule littérale (périmètre, aire, nombre pair 2n, impair 2n+1), réduire une expression et tester une égalité." },
         { id: 'obj_05_2', text: "Utiliser la distributivité simple pour développer une expression algébrique, y compris avec le facteur −1 devant une parenthèse." },

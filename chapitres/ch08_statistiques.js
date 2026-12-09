@@ -799,24 +799,51 @@
             ]
           },
           {
-            num: 21, title: 'Formules de tableur (Type Brevet)', level: 'En action', levelClass: 'badge-action', dotClass: 'dot-action',
+            num: 21, title: 'Formules de tableur (Type Brevet — BO 2026)', level: 'En action', levelClass: 'badge-action', dotClass: 'dot-action',
             displayType: 'grid',
-            notions: ['Tableur', 'Formules SOMME, MOYENNE, MEDIANE'],
-            hint: `Toute formule de tableur commence obligatoirement par le signe <strong>« = »</strong> !`,
+            notions: ['Tableur (BO 2026)', 'Formules SOMME, MOYENNE, MEDIANE, MAX, MIN, NB'],
+            hint: `Toute formule de tableur commence obligatoirement par <strong>« = »</strong> ! La fonction <strong>NB</strong> compte automatiquement combien de cellules contiennent un nombre.`,
             statement: `<p>Dans une feuille de tableur, les 6 notes d'un élève sont saisies dans les cellules <strong>B2 à G2</strong>.</p>
               <p>Écris la formule exacte à saisir pour calculer automatiquement :</p>
               <ol>
-                <li>La <strong>somme</strong> des 6 notes (en H2) ;</li>
-                <li>La <strong>moyenne</strong> des 6 notes (en I2) ;</li>
-                <li>La <strong>médiane</strong> des 6 notes (en J2) ;</li>
-                <li>L'<strong>étendue</strong> des 6 notes (en K2).</li>
+                <li>La <strong>somme</strong> des notes (en H2) ;</li>
+                <li>Le <strong>nombre de notes saisies</strong> / effectif total (en I2) ;</li>
+                <li>La <strong>moyenne</strong> des notes (en J2) ;</li>
+                <li>La <strong>médiane</strong> des notes (en K2) ;</li>
+                <li>L'<strong>étendue</strong> des notes (en L2).</li>
               </ol>`,
             items: [
               { badge: '1. Somme', html: `<span class="ans-value">=SOMME(B2:G2)</span>` },
-              { badge: '2. Moyenne', html: `<span class="ans-value">=MOYENNE(B2:G2)</span>` },
-              { badge: '3. Médiane', html: `<span class="ans-value">=MEDIANE(B2:G2)</span>` },
-              { badge: '4. Étendue', html: `<span class="ans-value">=MAX(B2:G2)-MIN(B2:G2)</span>` }
-            ]
+              { badge: '2. Effectif (NB)', html: `<span class="ans-value">=NB(B2:G2)</span>` },
+              { badge: '3. Moyenne', html: `<span class="ans-value">=MOYENNE(B2:G2)</span>` },
+              { badge: '4. Médiane', html: `<span class="ans-value">=MEDIANE(B2:G2)</span>` },
+              { badge: '5. Étendue', html: `<span class="ans-value">=MAX(B2:G2)-MIN(B2:G2)</span>` }
+            ],
+            generate() {
+              const cfg = pick([
+                { count: 6, rng: 'B2:G2', c1: 'H2', c2: 'I2', c3: 'J2', c4: 'K2', c5: 'L2' },
+                { count: 7, rng: 'B3:H3', c1: 'I3', c2: 'J3', c3: 'K3', c4: 'L3', c5: 'M3' },
+                { count: 5, rng: 'C2:G2', c1: 'H2', c2: 'I2', c3: 'J2', c4: 'K2', c5: 'L2' }
+              ]);
+              return {
+                statement: `<p>Dans une feuille de tableur, les ${cfg.count} notes d'un élève sont saisies dans les cellules <strong>${cfg.rng.replace(':', ' à ')}</strong>.</p>
+                  <p>Écris la formule exacte à saisir pour calculer automatiquement :</p>
+                  <ol>
+                    <li>La <strong>somme</strong> des notes (en ${cfg.c1}) ;</li>
+                    <li>Le <strong>nombre de notes saisies</strong> / effectif total (en ${cfg.c2}) ;</li>
+                    <li>La <strong>moyenne</strong> des notes (en ${cfg.c3}) ;</li>
+                    <li>La <strong>médiane</strong> des notes (en ${cfg.c4}) ;</li>
+                    <li>L'<strong>étendue</strong> des notes (en ${cfg.c5}).</li>
+                  </ol>`,
+                items: [
+                  { badge: '1. Somme', html: `<span class="ans-value">=SOMME(${cfg.rng})</span>` },
+                  { badge: '2. Effectif (NB)', html: `<span class="ans-value">=NB(${cfg.rng})</span>` },
+                  { badge: '3. Moyenne', html: `<span class="ans-value">=MOYENNE(${cfg.rng})</span>` },
+                  { badge: '4. Médiane', html: `<span class="ans-value">=MEDIANE(${cfg.rng})</span>` },
+                  { badge: '5. Étendue', html: `<span class="ans-value">=MAX(${cfg.rng})-MIN(${cfg.rng})</span>` }
+                ]
+              };
+            }
           },
           {
             num: 22, title: 'Météo à La Réunion : Saint-Pierre vs Cilaos', level: 'En action', levelClass: 'badge-action', dotClass: 'dot-action',

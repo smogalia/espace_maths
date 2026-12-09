@@ -294,19 +294,36 @@
             }
           },
           {
-            num: 3, title: "Cherche l'erreur ! (Volume d'une pyramide)", level: 'Mise en route', levelClass: 'badge-route', dotClass: 'dot-route',
+            num: 3, title: "Cherche l'erreur ! (Volume & Transvasement d'une pyramide)", level: 'Mise en route', levelClass: 'badge-route', dotClass: 'dot-route',
             displayType: 'steps',
-            notions: ['Esprit critique', 'Formule du volume d’une pyramide'],
-            hint: `Une pyramide occupe exactement <strong>un tiers</strong> du volume du pavé droit qui la contient !`,
+            notions: ['Esprit critique', 'Formule du volume & Transvasement (BO 2026)'],
+            hint: `Par <strong>transvasement</strong> d'eau ou de sable, il faut exactement <strong>3 pyramides</strong> pour remplir 1 pavé droit de même base et de même hauteur !`,
             statement: `<p>Pour calculer le volume d'une pyramide à base carrée de côté <strong>5 cm</strong> et de hauteur <strong>6 cm</strong>, Bastien écrit : V = 5 × 5 × 6 = <strong>150 cm³</strong>.</p>
               <ol>
-                <li>Quelle erreur Bastien a-t-il commise ? (Que représente 150 cm³ ?)</li>
+                <li>Quelle erreur Bastien a-t-il commise ? Combien de pyramides identiques faudrait-il transvaser pour remplir le pavé droit de volume 150 cm³ ?</li>
                 <li>Calcule le vrai volume de la pyramide.</li>
               </ol>`,
             steps: [
-              { title: 'Question 1 — Erreur de Bastien', response: `Bastien a oublié de <strong>diviser par 3</strong> ! 150 cm³ est le volume du pavé droit (prisme), pas de la pyramide.` },
+              { title: 'Question 1 — Erreur de Bastien & Transvasement', response: `Bastien a oublié de <strong>diviser par 3</strong> ! 150 cm³ est le volume du pavé droit de même base et même hauteur : par transvasement, il faut exactement <strong>3 pyramides</strong> pour le remplir.` },
               { title: 'Question 2 — Vrai volume', calc: calcLine('V', frac('5 × 5 × 6', '3'), '50 cm³'), response: `Le vrai volume de la pyramide est <strong>50 cm³</strong>.` }
-            ]
+            ],
+            generate() {
+              const c = pick([4, 5, 6, 7]);
+              const h = pick([6, 9, 12]);
+              const pave = c * c * h;
+              const pyr = pave / 3;
+              return {
+                statement: `<p>Pour calculer le volume d'une pyramide à base carrée de côté <strong>${c} cm</strong> et de hauteur <strong>${h} cm</strong>, Bastien écrit : V = ${c} × ${c} × ${h} = <strong>${pave} cm³</strong>.</p>
+                  <ol>
+                    <li>Quelle erreur Bastien a-t-il commise ? Combien de pyramides faudrait-il transvaser pour remplir ce pavé droit ?</li>
+                    <li>Calcule le vrai volume de la pyramide.</li>
+                  </ol>`,
+                steps: [
+                  { title: 'Question 1 — Erreur & Transvasement', response: `Bastien a oublié de <strong>diviser par 3</strong> : ${pave} cm³ est le volume du pavé droit, qui correspond à <strong>3 pyramides</strong> par transvasement.` },
+                  { title: 'Question 2 — Vrai volume', calc: calcLine('V', frac(`${c} × ${c} × ${h}`, '3'), `${pyr} cm³`), response: `Le vrai volume de la pyramide est <strong>${pyr} cm³</strong>.` }
+                ]
+              };
+            }
           },
           {
             num: 4, title: 'Volume d’une pyramide à base triangulaire', level: 'En action', levelClass: 'badge-action', dotClass: 'dot-action',
@@ -456,18 +473,55 @@
             steps: [
               { title: 'Question 1 — Erreur de Sofia', response: `Sofia a utilisé le <strong>diamètre (6 cm)</strong> au lieu du <strong>rayon (3 cm)</strong> dans la formule π × r² × h ÷ 3.` },
               { title: 'Question 2 — Vrai volume', calc: calcLine('V', frac('π × 3² × 10', '3'), '30π cm³'), response: `Le vrai volume est <strong>30π cm³</strong> : le résultat de Sofia (120π) était <strong>4 fois trop grand</strong> (car 2² = 4) !` }
-            ]
+            ],
+            generate() {
+              const r = pick([3, 6]), d = 2 * r, h = pick([9, 10, 12]);
+              const vWrong = (d * d * h) / 3;
+              const vRight = (r * r * h) / 3;
+              return {
+                statement: `<p>Pour calculer le volume d'un cône de <strong>diamètre ${d} cm</strong> et de hauteur <strong>${h} cm</strong>, Sofia écrit : V = ${frac(`π × ${d}² × ${h}`, '3')} = <strong>${vWrong}π cm³</strong>.</p>
+                  <ol>
+                    <li>Explique l'erreur de Sofia.</li>
+                    <li>Calcule le vrai volume exact (en fonction de π). Par combien son résultat était-il trop grand ?</li>
+                  </ol>`,
+                steps: [
+                  { title: 'Question 1 — Erreur de Sofia', response: `Sofia a utilisé le <strong>diamètre (${d} cm)</strong> au lieu du <strong>rayon (${r} cm)</strong>.` },
+                  { title: 'Question 2 — Vrai volume', calc: calcLine('V', frac(`π × ${r}² × ${h}`, '3'), `${vRight}π cm³`), response: `Le vrai volume est <strong>${vRight}π cm³</strong> : son résultat était <strong>4 fois trop grand</strong> (car 2² = 4) !` }
+                ]
+              };
+            }
           },
           {
-            num: 11, title: 'Le cornet de glace (Cône)', level: 'En action', levelClass: 'badge-action', dotClass: 'dot-action',
+            num: 11, title: 'Le cornet de glace & Transvasement (Cône / Cylindre)', level: 'En action', levelClass: 'badge-action', dotClass: 'dot-action',
             displayType: 'steps',
-            notions: ['Volume d’un cône de révolution', 'Problème concret'],
-            hint: `Diamètre = 6 cm → rayon r = 3 cm. Arrondis le résultat à l'unité (en cm³).`,
+            notions: ['Volume d’un cône de révolution', 'Transvasement cône ↔ cylindre (BO 2026)'],
+            hint: `1) Diamètre = 6 cm → rayon r = 3 cm.<br>2) Un cône et un cylindre de <strong>même base et même hauteur</strong> ont un rapport de volume exact de <strong>1 pour 3</strong> !`,
             statement: `<p>Un cornet de glace a la forme d'un cône de révolution de <strong>diamètre 6 cm</strong> et de <strong>hauteur 12 cm</strong>.</p>
-              <p>Calcule le volume de glace (en cm³, arrondi à l'unité) nécessaire pour le remplir exactement à ras bord.</p>`,
+              <ol>
+                <li>Calcule le volume de glace (en cm³, arrondi à l'unité) nécessaire pour le remplir exactement à ras bord.</li>
+                <li>On fait fondre ce cornet dans un verre <strong>cylindrique</strong> de même diamètre (6 cm) et de même hauteur (12 cm). Quelle fraction du verre est remplie ? Combien de cornets faudrait-il transvaser pour remplir le verre cylindrique à ras bord ?</li>
+              </ol>`,
             steps: [
-              { title: 'Calcul du volume du cornet', calc: calcLine('V', `${frac('π × 3² × 12', '3')} = 36π`, '113 cm³', '≈'), response: `Il faut environ <strong>113 cm³</strong> de glace (soit environ 11,3 cL).` }
-            ]
+              { title: 'Question 1 — Volume du cornet', calc: calcLine('V', `${frac('π × 3² × 12', '3')} = 36π`, '113 cm³', '≈'), response: `Il faut environ <strong>113 cm³</strong> de glace (soit environ 11,3 cL).` },
+              { title: 'Question 2 — Transvasement dans le cylindre', calc: calcLine('V cylindre', 'π × 3² × 12 = 108π = 3 × (36π)', '3 cornets'), response: `Un cornet remplit exactement <strong>${frac('1', '3')}</strong> du cylindre : il faut transvaser exactement <strong>3 cornets</strong> pour remplir le verre cylindrique !` }
+            ],
+            generate() {
+              const r = pick([3, 4]), d = 2 * r, h = pick([9, 12, 15]);
+              const coef = (r * r * h) / 3;
+              const vApprox = Math.round(coef * Math.PI);
+              return {
+                hint: `Diamètre = ${d} cm → rayon r = ${r} cm. Un cône occupe exactement 1/3 du cylindre de même base et même hauteur.`,
+                statement: `<p>Un cornet de glace a la forme d'un cône de révolution de <strong>diamètre ${d} cm</strong> et de <strong>hauteur ${h} cm</strong>.</p>
+                  <ol>
+                    <li>Calcule le volume de glace (en cm³, arrondi à l'unité) pour le remplir à ras bord.</li>
+                    <li>Combien de cornets identiques faut-il transvaser pour remplir exactement un pot <strong>cylindrique</strong> de même diamètre (${d} cm) et même hauteur (${h} cm) ?</li>
+                  </ol>`,
+                steps: [
+                  { title: 'Question 1 — Volume du cornet', calc: calcLine('V', `${frac(`π × ${r}² × ${h}`, '3')} = ${coef}π`, `${vApprox} cm³`, '≈'), response: `Il faut environ <strong>${vApprox} cm³</strong> de glace.` },
+                  { title: 'Question 2 — Transvasement dans le cylindre', calc: calcLine('V cylindre', `${3 * coef}π = 3 × (${coef}π)`, '3 cornets'), response: `Il faut exactement <strong>3 cornets</strong> pour remplir le cylindre de même base et même hauteur !` }
+                ]
+              };
+            }
           },
           {
             num: 12, title: 'Trouver la hauteur d’un cône avec Pythagore puis son volume', level: 'Défi bonus', levelClass: 'badge-defi', dotClass: 'dot-defi',
@@ -558,7 +612,30 @@
             steps: [
               { title: 'Question 1 — Volume en m³ et en L', calc: calcLine('V', '6 × 3 × 1,5 = 27 m³', '27 000 L'), response: `La piscine contient <strong>27 m³</strong>, soit <strong>27 000 litres</strong> d'eau.` },
               { title: 'Question 2 — Durée de remplissage', calc: calcLine('Durée', `${frac('27 000', '30')} = 900 min = ${frac('900', '60')}`, '15 heures'), response: `Il faudra <strong>15 heures</strong> pour remplir la piscine.` }
-            ]
+            ],
+            generate() {
+              const cfg = pick([
+                { L: 6, l: 3, h: 1.5, q: 30 }, // 27 m3, 15 h
+                { L: 8, l: 3, h: 1.5, q: 30 }, // 36 m3, 20 h
+                { L: 6, l: 4, h: 1.5, q: 40 }, // 36 m3, 15 h
+                { L: 5, l: 3, h: 1.2, q: 30 }  // 18 m3, 10 h
+              ]);
+              const vM3 = Math.round(cfg.L * cfg.l * cfg.h * 10) / 10;
+              const vL = Math.round(vM3 * 1000);
+              const mins = vL / cfg.q;
+              const hrs = mins / 60;
+              return {
+                statement: `<p>Une piscine rectangulaire mesure <strong>${cfg.L} m de long</strong>, <strong>${cfg.l} m de large</strong> et on la remplit sur une hauteur d'eau de <strong>${fmtFr(cfg.h)} m</strong>.</p>
+                  <ol>
+                    <li>Quel est le volume d'eau dans la piscine en <strong>m³</strong>, puis en <strong>litres</strong> ?</li>
+                    <li>Avec un tuyau d'un débit de <strong>${cfg.q} L/min</strong>, combien d'heures faut-il pour la remplir ?</li>
+                  </ol>`,
+                steps: [
+                  { title: 'Question 1 — Volume en m³ et en L', calc: calcLine('V', `${cfg.L} × ${cfg.l} × ${fmtFr(cfg.h)} = ${fmtFr(vM3)} m³`, `${vL.toLocaleString('fr-FR')} L`), response: `La piscine contient <strong>${fmtFr(vM3)} m³</strong>, soit <strong>${vL.toLocaleString('fr-FR')} litres</strong>.` },
+                  { title: 'Question 2 — Durée de remplissage', calc: calcLine('Durée', `${frac(String(vL), String(cfg.q))} = ${mins} min = ${frac(String(mins), '60')}`, `${hrs} heures`), response: `Il faudra <strong>${hrs} heures</strong> pour la remplir.` }
+                ]
+              };
+            }
           },
           {
             num: 15, title: 'Le verre à cocktail conique (en cL)', level: 'En action', levelClass: 'badge-action', dotClass: 'dot-action',
@@ -573,7 +650,30 @@
             steps: [
               { title: 'Question 1 — Contenance en cm³ et en cL', calc: calcLine('V', `${frac('π × 4² × 9', '3')} = 48π ≈ 151 cm³`, '≈ 15,1 cL'), response: `Le verre a une contenance d'environ <strong>15,1 cL</strong>.` },
               { title: 'Question 2 — Canette de 20 cL ?', response: `15,1 cL &lt; 20 cL : <strong>non</strong>, le verre déborderait !` }
-            ]
+            ],
+            generate() {
+              const cfg = pick([
+                { r: 4, h: 9, can: 20 },  // 151 cm3 = 15.1 cL -> non
+                { r: 5, h: 9, can: 20 },  // 236 cm3 = 23.6 cL -> oui
+                { r: 4, h: 12, can: 25 }, // 201 cm3 = 20.1 cL -> non
+                { r: 5, h: 12, can: 25 }  // 314 cm3 = 31.4 cL -> oui
+              ]);
+              const coef = (cfg.r * cfg.r * cfg.h) / 3;
+              const vCm3 = Math.round(coef * Math.PI);
+              const vCl = fmtFr(Math.round(vCm3) / 10);
+              const ok = (vCm3 / 10) >= cfg.can;
+              return {
+                statement: `<p>Un verre à cocktail sans alcool a la forme d'un cône de révolution de <strong>rayon ${cfg.r} cm</strong> et de <strong>hauteur ${cfg.h} cm</strong>.</p>
+                  <ol>
+                    <li>Calcule la contenance maximale de ce verre en <strong>cm³</strong> (arrondie à l'unité), puis en <strong>cL</strong>.</li>
+                    <li>Peut-on y verser entièrement une canette de <strong>${cfg.can} cL</strong> ?</li>
+                  </ol>`,
+                steps: [
+                  { title: 'Question 1 — Contenance en cm³ et en cL', calc: calcLine('V', `${frac(`π × ${cfg.r}² × ${cfg.h}`, '3')} = ${coef}π ≈ ${vCm3} cm³`, `≈ ${vCl} cL`), response: `Le verre a une contenance d'environ <strong>${vCl} cL</strong>.` },
+                  { title: `Question 2 — Canette de ${cfg.can} cL ?`, response: ok ? `${vCl} cL ≥ ${cfg.can} cL : <strong>oui</strong>, toute la canette tient dans le verre !` : `${vCl} cL &lt; ${cfg.can} cL : <strong>non</strong>, le verre déborderait !` }
+                ]
+              };
+            }
           },
           {
             num: 16, title: 'Flacon de parfum pyramidal (en mL)', level: 'En action', levelClass: 'badge-action', dotClass: 'dot-action',
@@ -588,7 +688,28 @@
             steps: [
               { title: 'Question 1 — Capacité totale', calc: calcLine('V', frac('6 × 6 × 10', '3'), '120 cm³ = 120 mL'), response: `Le flacon a une capacité totale de <strong>120 mL</strong>.` },
               { title: 'Question 2 — Quantité de parfum (3/4)', calc: calcLine('Parfum', `${frac('3', '4')} × 120`, '90 mL'), response: `Le flacon contient <strong>90 mL</strong> de parfum.` }
-            ]
+            ],
+            generate() {
+              const cfg = pick([
+                { c: 6, h: 10, n: 3, d: 4 }, // 120 mL -> 90 mL
+                { c: 6, h: 12, n: 3, d: 4 }, // 144 mL -> 108 mL
+                { c: 6, h: 8, n: 3, d: 4 },  // 96 mL -> 72 mL
+                { c: 5, h: 12, n: 4, d: 5 }  // 100 mL -> 80 mL
+              ]);
+              const v = (cfg.c * cfg.c * cfg.h) / 3;
+              const q = (v * cfg.n) / cfg.d;
+              return {
+                statement: `<p>Un flacon de parfum a la forme d'une pyramide à base carrée de côté <strong>${cfg.c} cm</strong> et de hauteur <strong>${cfg.h} cm</strong>.</p>
+                  <ol>
+                    <li>Calcule le volume intérieur du flacon en <strong>cm³</strong>, puis en <strong>mL</strong>.</li>
+                    <li>Le flacon n'est rempli qu'aux <strong>${frac(String(cfg.n), String(cfg.d))}</strong> de sa capacité. Quelle quantité de parfum (en mL) contient-il ?</li>
+                  </ol>`,
+                steps: [
+                  { title: 'Question 1 — Capacité totale', calc: calcLine('V', frac(`${cfg.c} × ${cfg.c} × ${cfg.h}`, '3'), `${v} cm³ = ${v} mL`), response: `Le flacon a une capacité totale de <strong>${v} mL</strong>.` },
+                  { title: `Question 2 — Quantité de parfum (${cfg.n}/${cfg.d})`, calc: calcLine('Parfum', `${frac(String(cfg.n), String(cfg.d))} × ${v}`, `${q} mL`), response: `Le flacon contient <strong>${q} mL</strong> de parfum.` }
+                ]
+              };
+            }
           },
           {
             num: 17, title: 'Silo à grains : Cylindre + Cône', level: 'En action', levelClass: 'badge-action', dotClass: 'dot-action',

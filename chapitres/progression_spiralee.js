@@ -1,6 +1,6 @@
 /* ==========================================================================
  * PROGRESSION SPIRALÉE 4e — ACADÉMIE DE LA RÉUNION (AOÛT → JUILLET)
- * 69 micro-séquences calibrées à 6 exercices (2h à 3h) — 100 % conforme BO 2026
+ * 70 micro-séquences calibrées à 6 exercices (2h à 3h) — 100 % conforme BO 2026
  * Modifiable librement : réorganise l'ordre ou ajuste les numéros (exNums).
  * ========================================================================== */
 (function () {
@@ -630,6 +630,15 @@
       chapterId: 'cosinus',
       exNums: [19, 20, 21, 22, 23, 24],
       attendus: "Enchaîner Cosinus et Pythagore dans des situations complexes type Brevet."
+    },
+    {
+      id: 'p5_litt_5',
+      period: 5, periodLabel: 'Période 5 — Mai → Juillet (Hiver austral)',
+      code: 'S70', duration: '2h',
+      title: "Calcul littéral (5) : Formules (2n/2n+1), Preuves, Contre-exemple & Tableur",
+      chapterId: 'calcul-litteral-equations',
+      exNums: [25, 26, 27, 28, 29, 30],
+      attendus: "Produire des formules (2n, 2n+1, allumettes, carré bordé), invalider par contre-exemple et conjecturer au tableur (BO 2026)."
     }
   ]);
 })();
