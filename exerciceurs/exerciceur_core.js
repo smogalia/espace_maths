@@ -824,17 +824,40 @@
 
   function injectReturnButton() {
     const params = new URLSearchParams(window.location.search);
-    if (params.get('from') !== 'espace') return;
-    const btn = document.createElement('button');
-    btn.type = 'button';
-    btn.className = 'ph-return-btn';
-    btn.innerHTML = '🏠 Espace 4e';
-    btn.title = "Revenir à l'Espace Vidéoprojection Maths 4e";
-    btn.onclick = () => {
-      if (window.opener && !window.opener.closed) window.close();
-      else window.location.href = '../index.html';
-    };
-    document.body.appendChild(btn);
+    const fromParam = params.get('from');
+    let storedOrigin = '';
+    try { storedOrigin = sessionStorage.getItem('ph_maths4e_origin') || ''; } catch (e) {}
+
+    // Cas 1 : Ouverture depuis l'Espace Vidéoprojection Enseignant
+    if (fromParam === 'espace') {
+      try { sessionStorage.setItem('ph_maths4e_origin', 'espace'); } catch (e) {}
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'ph-return-btn';
+      btn.innerHTML = '🏠 Espace 4e';
+      btn.title = "Revenir à l'Espace Vidéoprojection Maths 4e";
+      btn.onclick = () => {
+        if (window.opener && !window.opener.closed) window.close();
+        else window.location.href = '../index.html';
+      };
+      document.body.appendChild(btn);
+      return;
+    }
+
+    // Cas 2 : Ouverture depuis le Portail Élèves ou un QR Code élève (jamais vers index.html)
+    const fromElevesRef = !!(document.referrer && /eleves\.html/i.test(document.referrer));
+    if (fromParam === 'eleves' || fromElevesRef || storedOrigin === 'eleves') {
+      try { sessionStorage.setItem('ph_maths4e_origin', 'eleves'); } catch (e) {}
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'ph-return-btn';
+      btn.innerHTML = '🎓 Portail Élèves';
+      btn.title = 'Revenir au Portail Élèves Maths 4e';
+      btn.onclick = () => {
+        window.location.href = '../eleves.html';
+      };
+      document.body.appendChild(btn);
+    }
   }
 
   /* -------------------- RACCOURCIS CLAVIER (T / Espace / Échap) -------------------- */
