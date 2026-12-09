@@ -1,25 +1,17 @@
-ESPACE VIDÉOPROJECTION MATHS 4e — COLLÈGE PAUL HERMANN (v105)
-Filtres précis d'objectifs (Contrat A5 spiralé & Grille d'évaluation MI/MF/MS/TBM)
-==================================================================================
+ESPACE VIDÉOPROJECTION MATHS 4e — COLLÈGE PAUL HERMANN (v106)
+Ergonomie Éval / Révision : Grille des objectifs remontée en haut de fenêtre
+============================================================================
 
-1. NOUVEAUTÉS DE LA VERSION v105
+1. NOUVEAUTÉS DE LA VERSION v106
 --------------------------------
-- Contrat papier A5 filtrable (modale « 🎯 Objectifs 4e » → onglet 2) :
-  * Nouveau sélecteur « 🎯 Objectifs à inclure sur la fiche » avec compteurs en direct :
-      - 📚 Tout le chapitre (fiche complète de début de chapitre)
-      - ⭐ Uniquement les objectifs marqués « Du jour » (idéal pour une micro-séquence spiralée)
-      - ✅ Uniquement les objectifs cochés « traités » avec la classe active
-  * Titre de colonne et sous-titre adaptés automatiquement au filtre choisi, avec garde-fou
-    clair si le filtre est vide.
-- Sélection à la carte des objectifs dans « 📝 Éval / Révision » :
-  * Cocher « 🎯 Afficher la grille des objectifs évalués (MI / MF / MS / TBM) » déplie la
-    liste interactive des objectifs des chapitres présents dans l'évaluation.
-  * Raccourcis en 1 clic : ✓ Tout cocher, ✅ Traités en classe, ⭐ Marqués « Du jour » et
-    Tout décocher, avec repères visuels (✓ / ⭐) et synchronisation en temps réel avec
-    l'aperçu et le PDF.
-- Cache PWA v105 (maths4e-paul-hermann-v105) + marqueurs ?v=105.
+- Remontée de l'option « 🎯 Afficher la grille des objectifs évalués (MI / MF / MS / TBM) »
+  dans la modale « 📝 Éval / Révision » :
+  * Placée désormais dans un encart vert dédié juste au-dessus de la liste des exercices
+    (visible immédiatement dès l'ouverture, sans avoir à faire défiler).
+  * La liste dépliable des objectifs et les 4 boutons rapides (✓ Tout cocher, ✅ Traités
+    en classe, ⭐ Marqués « Du jour », Tout décocher) s'ouvrent directement à cet endroit.
+- Cache PWA v106 (maths4e-paul-hermann-v106) + marqueurs ?v=106.
 
-2. FICHIERS MODIFIÉS DEPUIS LA v104 (5 fichiers)
+2. FICHIERS MODIFIÉS DEPUIS LA v105 (4 fichiers)
 ------------------------------------------------
 - Racine : index.html, eleves.html, sw.js, LISEZMOI.txt
-- js/    : exports.js
