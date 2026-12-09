@@ -1755,14 +1755,28 @@ function exportClassMatrixCsv() {
   URL.revokeObjectURL(url);
 }
 
-function toggleHubMoreMenu(ev) {
+const HUB_POPOVER_IDS = ['hubRituelsPopover', 'hubDocsPopover', 'hubClassToolsPopover', 'hubMorePopover'];
+
+function closeAllHubMenus(exceptId = null) {
+  HUB_POPOVER_IDS.forEach(id => {
+    if (id === exceptId) return;
+    const pop = document.getElementById(id);
+    if (pop) pop.classList.remove('open');
+  });
+}
+
+function toggleHubMenu(popId, ev) {
   if (ev) ev.stopPropagation();
-  const pop = document.getElementById('hubMorePopover');
+  closeAllHubMenus(popId);
+  const pop = document.getElementById(popId);
   if (pop) pop.classList.toggle('open');
 }
+
+function toggleHubMoreMenu(ev) {
+  toggleHubMenu('hubMorePopover', ev);
+}
 function closeHubMoreMenu() {
-  const pop = document.getElementById('hubMorePopover');
-  if (pop) pop.classList.remove('open');
+  closeAllHubMenus();
 }
 
 function toggleSessionActMenu(ev) {
