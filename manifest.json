@@ -1,7 +1,7 @@
 {
   "name": "Espace Vidéoprojection Maths 4e — Collège Paul Hermann",
   "short_name": "Maths 4e PH",
-  "description": "Espace de vidéoprojection et exerciceurs interactifs de Mathématiques 4e (19 chapitres, 414 exercices, Questions Flash, Labo d'animations, Duel TBI) — 100 % utilisable hors-ligne.",
+  "description": "Espace de vidéoprojection et exerciceurs interactifs de Mathématiques 4e (19 chapitres, 456 exercices, Questions Flash, Labo d'animations, Duel TBI) — 100 % utilisable hors-ligne.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",

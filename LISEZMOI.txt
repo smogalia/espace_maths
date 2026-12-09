@@ -1,40 +1,31 @@
-ESPACE VIDÉOPROJECTION MATHS 4e — COLLÈGE PAUL HERMANN (v118)
-Chantier Contenu #7 : 3 axes complets — Chapitres courts (+18 exos), Variantes A/B (+20) & Audit Exerciceurs
-============================================================================================================
+ESPACE VIDÉOPROJECTION MATHS 4e — COLLÈGE PAUL HERMANN (v119)
+Harmonisation complète des 19 chapitres (456 exercices • 76 séquences) & Compteur Hub dynamique
+===============================================================================================
 
-1. NOUVEAUTÉS DE LA VERSION v118 (438 EXERCICES • 73 SÉQUENCES • 277 GÉNÉRATEURS A/B)
---------------------------------------------------------------------------------------
-- Axe 1 — Enrichissement de 3 chapitres courts (+18 exercices, Feuille 3 sur chacun) :
-  * Ch. 14 (Arithmétique, 12 → 18 exos) : critères combinés (4, 6, 12, 15), grandes fractions
-    irréductibles, premiers entre eux, carrelage PGCD (Brevet), phares PPCM & preuves littérales.
-  * Ch. 16 (Notion de fonction, 12 → 18 exos) : notation f(x) image/antécédent, antécédents
-    multiples sur graphique SVG, piège f(2) vs f(x)=2, rectangle variable, météo Cilaos SVG &
-    récupérateur d'eau de pluie (Brevet).
-  * Ch. 18 (Scratch, 12 → 18 exos) : opérateurs logiques et/ou, boucle « répéter jusqu'à »,
-    débogage d'initialisation, rectangle variable, traduction Scratch ↔ calcul littéral &
-    simulation 2 dés (Brevet).
-  * Progression spiralée (`progression_spiralee.js`) : ajout de S71, S72 et S73 (73 séquences
-    couvrant 100 % des 438 exercices).
-- Axe 2 — Renforcement des variantes A/B sur les 4 derniers chapitres < 50 % (+20 generate()) :
-  * Ch. 2  Pythagore       : +6 variantes (Ex 8, 10, 11, 14, 16, 17 avec SVG) → 17 / 24 (71 %)
-  * Ch. 9  Probabilités    : +5 variantes (Ex 6, 12, 13, 22, 25)              → 19 / 30 (63 %)
-  * Ch. 10 Espace & Volumes: +5 variantes (Ex 6, 9 SVG, 17, 18, 22)           → 19 / 30 (63 %)
-  * Ch. 12 Transformations : +4 variantes (Ex 4, 11 + coquille ABC'B, 18, 24) → 14 / 24 (58 %)
-- Axe 3 — Correctifs issus de l'audit approfondi des 12 exerciceurs interactifs :
-  * `ex_puissances.html` : limite de saisie clavier portée de 7 à 10 caractères (petits décimaux).
-  * `ex_espace_volumes.html` (`conv-ans`), `ex_thales_cosinus.html` (`ang-ans`),
-    `ex_geometrie_plane.html` (`tr-ans`, `egaux`, `mil-ans`) et `ex_fonctions_scratch_barres.html`
-    (`f-ans`, `sc-ans`, `bar-ans`) : affichage de la réponse validée en vert + verrouillage des
-    boutons après réussite (fin du double-comptage d'XP).
-  * `ex_arithmetique.html` (`eu-q`) & `ex_geometrie_plane.html` (`tr-ans`) : suppression des
-    spoilers qui révélaient la réponse exacte dans le message d'aide au premier essai faux.
-- Cache PWA v118 (`maths4e-paul-hermann-v118` + marqueurs `?v=118`).
+1. NOUVEAUTÉS DE LA VERSION v119
+--------------------------------
+- Compteur de recherche du Hub mis à jour et rendu automatique (`js/core.js`, `index.html`, `manifest.json`) :
+  * La barre de recherche affiche désormais automatiquement le nombre réel d'exercices
+    chargés (« Rechercher un exercice parmi les 456… ») calculé dynamiquement au chargement
+    du Hub depuis `CHAPTERS`, plus mise à jour des métadonnées (`index.html` & `manifest.json`).
+- Harmonisation des 3 derniers chapitres courts (+18 exercices, Feuille 3 sur chacun → tous
+  les 19 chapitres comptent désormais entre 18 et 42 exercices) :
+  * Ch. 15 (Triangles égaux, 12 → 18 exos) : tableau express CCC/CAC/ACA, cerf-volant,
+    piège CCA (angle non compris), triangles rectangles + Pythagore, éléments homologues
+    (périmètre & angles) et défi Brevet (hauteur d'un triangle équilatéral).
+  * Ch. 17 (Droite des milieux & Cercle circonscrit, 12 → 18 exos) : milieux successifs,
+    périmètre du trapèze IJCB, cercle circonscrit + Pythagore, centre d'un cercle à l'équerre
+    (BO 2026), 4 points cocycliques et défi Brevet (demi-cercle + Pythagore + aire).
+  * Ch. 19 (Modèles en barres, 12 → 18 exos) : passerelles Fractions (retrouver le tout),
+    Pourcentages inverses (−20 %), problème de transfert Avant/Après, équation ax+b = cx+d
+    par comparaison de 2 barres, ratio à 3 parts (récolte de letchis) et tâche complexe Brevet.
+- Progression spiralée (`progression_spiralee.js` & `objectifs_4e.js`) :
+  * Ajout de S74, S75 et S76 en Période 5 → 76 micro-séquences couvrant 100 % des 456 exercices.
+- Cache PWA v119 (`maths4e-paul-hermann-v119` + marqueurs `?v=119`).
 
-2. FICHIERS MODIFIÉS DEPUIS LA v117 (19 fichiers)
+2. FICHIERS MODIFIÉS DEPUIS LA v118 (11 fichiers)
 -------------------------------------------------
-- Racine       : index.html, eleves.html, sw.js, LISEZMOI.txt
-- chapitres/   : ch02_pythagore.js, ch09_probabilites.js, ch10_espace_volumes.js,
-                 ch12_transformations.js, ch14_arithmetique.js, ch16_notion_fonction.js,
-                 ch18_pensee_informatique_scratch.js, objectifs_4e.js, progression_spiralee.js
-- exerciceurs/ : ex_arithmetique.html, ex_espace_volumes.html, ex_fonctions_scratch_barres.html,
-                 ex_geometrie_plane.html, ex_puissances.html, ex_thales_cosinus.html
+- Racine     : index.html, eleves.html, sw.js, manifest.json, LISEZMOI.txt
+- js/        : core.js
+- chapitres/ : ch15_triangles_egaux.js, ch17_milieux_cercle_circonscrit.js,
+               ch19_modeles_en_barres.js, objectifs_4e.js, progression_spiralee.js
