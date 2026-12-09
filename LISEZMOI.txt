@@ -1,19 +1,25 @@
-ESPACE VIDÉOPROJECTION MATHS 4e — COLLÈGE PAUL HERMANN (v109)
-Chapitre 8 (Statistiques) — Exercice 22 : températures réalistes Saint-Pierre / Cilaos
-======================================================================================
+ESPACE VIDÉOPROJECTION MATHS 4e — COLLÈGE PAUL HERMANN (v110)
+Correction globale des fractions MathML + Exemples chiffrés sur toutes les fiches méthodes (19 chapitres)
+=========================================================================================================
 
-1. NOUVEAUTÉS DE LA VERSION v109
+1. NOUVEAUTÉS DE LA VERSION v110
 --------------------------------
-- Chapitre 8, Exercice 22 (« Météo à La Réunion : Saint-Pierre vs Cilaos ») :
-  * Relevés réalistes d'une journée d'hiver austral en juillet (6 h, 10 h, 14 h, 18 h, 22 h) :
-    - Saint-Pierre : 16 ; 21 ; 25 ; 23 ; 20 °C (moyenne 21 °C, étendue 9 °C, entre 16 et 25 °C)
-    - Cilaos       :  5 ; 14 ; 19 ; 13 ;  9 °C (moyenne 12 °C, étendue 14 °C, entre 5 et 19 °C)
-  * Ajout d'un générateur de variantes (`generate()`) pour les Sujets A/B et « Nouvelles
-    valeurs », respectant strictement [16 ; 25] °C à Saint-Pierre et [5 ; 19] °C à Cilaos
-    avec moyennes entières exactes.
-- Cache PWA v109 (maths4e-paul-hermann-v109) + marqueurs ?v=109.
+- Correctif global du rendu des fractions MathML (js/math_helpers.js) :
+  * Conservation des espaces dans les fractions textuelles et grands nombres (fin des mots
+    collés tels que « effectifdelavaleur / effectiftotal », « côtéadjacent / hypoténuse »,
+    « nombred'issuesfavorablesàA », « 14 000 », etc. sur toute l'application).
+- Mise en page soignée de la fiche méthode Statistiques (ch08_statistiques.js) :
+  * Formules de fréquence et de fréquence en % séparées sur 2 lignes distinctes (plus de
+    « × 100 » orphelin en bas de cadre).
+- Enrichissement des 19 fiches méthodes (76 notions au total) :
+  * Ajout d'un encart dédié « 💡 Exemple : » (.method-example, stylé dans le Hub/TBI, le
+    Portail Élèves et le Carnet de Méthodes PDF) avec au moins un exemple concret chiffré
+    pour chaque notion des 19 chapitres.
+- Cache PWA v110 (maths4e-paul-hermann-v110) + marqueurs ?v=110 sur les 19 chapitres.
 
-2. FICHIERS MODIFIÉS DEPUIS LA v108 (5 fichiers)
-------------------------------------------------
+2. FICHIERS MODIFIÉS DEPUIS LA v109 (26 fichiers)
+-------------------------------------------------
 - Racine     : index.html, eleves.html, sw.js, LISEZMOI.txt
-- chapitres/ : ch08_statistiques.js
+- css/       : app.css
+- js/        : math_helpers.js, exports.js
+- chapitres/ : les 19 fichiers ch01_*.js à ch19_*.js
