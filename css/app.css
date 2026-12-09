@@ -55,7 +55,7 @@
     body.focus-mode .topbar-tools-wrapper { display: none !important; }
     body.focus-mode .shortcuts-bar { display: none !important; }
     body.focus-mode .main-stage { padding-top: 1.2rem; }
-    body.focus-mode .stage-inner { max-width: 1180px; }
+    body.focus-mode .stage-inner { max-width: 100%; }
 
         /* ==================== MODE CONFORT / DYS ==================== */
     body.dys-mode {
@@ -121,10 +121,14 @@
     .hub-scroll {
       flex: 1;
       overflow-y: auto;
-      padding: 24px 20px 48px 20px;
+      padding: 24px 28px 48px 28px;
+    }
+    @media (max-width: 640px) {
+      .hub-scroll { padding: 16px 14px 40px 14px; }
     }
     .hub-container {
-      max-width: 1120px;
+      width: 100%;
+      max-width: 100%;
       margin: 0 auto;
       display: flex;
       flex-direction: column;
@@ -143,7 +147,7 @@
     }
     .chapters-grid {
       display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
+      grid-template-columns: repeat(auto-fill, minmax(420px, 1fr));
       gap: 18px;
     }
     @media (max-width: 760px) {
@@ -1207,7 +1211,8 @@
       .main-stage { padding: 1rem 0.85rem 3rem 0.85rem; }
     }
     .stage-inner {
-      max-width: 1060px;
+      width: 100%;
+      max-width: 100%;
       margin: 0 auto;
       font-size: calc(1.06rem * var(--scale));
     }
@@ -3004,7 +3009,7 @@ math.math-native mi.math-x {
     .btn-exerciceur:hover { filter: brightness(1.06); }
     .exerciceurs-grid {
       display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
+      grid-template-columns: repeat(auto-fill, minmax(420px, 1fr));
       gap: 16px;
     }
     @media (max-width: 760px) {
