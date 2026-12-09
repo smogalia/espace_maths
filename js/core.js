@@ -191,6 +191,13 @@ function setHubPeriodFilter(p) {
 function renderHub() {
   const cls = getActiveClass();
 
+  // Met à jour dynamiquement le compteur d'exercices dans la barre de recherche du Hub
+  const searchInput = document.getElementById('hubGlobalSearchInput');
+  if (searchInput && CHAPTERS.length > 0) {
+    const totalExCount = CHAPTERS.reduce((sum, ch) => sum + (ch.sheets || []).reduce((s, sh) => s + (sh.exercises || []).length, 0), 0);
+    searchInput.placeholder = `Rechercher un exercice parmi les ${totalExCount} (ex : vitesse, échelle, réciproque, Scratch, Pythagore...)`;
+  }
+
   // Mode d'affichage : Progression Spiralée (P1->P5) ou Vue par Chapitres
   const mode = (appState.prefs.hubViewMode === 'chapters' || SPIRAL_PROGRESSION.length === 0) ? 'chapters' : 'spiral';
   const btnSpiral = document.getElementById('btnHubModeSpiral');
