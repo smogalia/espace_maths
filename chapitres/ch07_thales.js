@@ -400,6 +400,7 @@
             notions: ['Calculer une longueur avec Thalès', 'Addition de segments'],
             hint: `Attention ! On te donne <strong>AM = 3 cm</strong> et <strong>MB = 6 cm</strong> : commence par calculer <strong>AB = 3 + 6 = 9 cm</strong> !`,
             statement: `<p>Dans le triangle ABC, M ∈ [AB], N ∈ [AC] et <strong>(MN) // (BC)</strong>. On donne <strong>AM = 3 cm</strong>, <strong>MB = 6 cm</strong> et <strong>BC = 12 cm</strong>.</p>
+              <div class="svg-row">${svgThales({ sAM: '3 cm', sAB: 'MB = 6 cm', sMN: '?', sBC: '12 cm', caption: 'Attention : AB = AM + MB !' })}</div>
               <ol>
                 <li>Calcule la longueur <strong>AB</strong>.</li>
                 <li>Calcule la longueur <strong>MN</strong>.</li>
@@ -419,6 +420,7 @@
               return {
                 hint: `Commence par calculer <strong>AB = AM + MB = ${am} + ${mb} = ${ab} cm</strong> !`,
                 statement: `<p>Dans le triangle ABC, M ∈ [AB], N ∈ [AC] et <strong>(MN) // (BC)</strong>. On donne <strong>AM = ${am} cm</strong>, <strong>MB = ${mb} cm</strong> et <strong>BC = ${bc} cm</strong>.</p>
+                  <div class="svg-row">${svgThales({ sAM: `${am} cm`, sAB: `MB = ${mb} cm`, sMN: '?', sBC: `${bc} cm`, caption: 'Attention : AB = AM + MB !' })}</div>
                   <ol>
                     <li>Calcule la longueur <strong>AB</strong>.</li>
                     <li>Calcule la longueur <strong>MN</strong>.</li>
@@ -440,6 +442,7 @@
             notions: ['Calculer deux longueurs avec Thalès'],
             hint: `Utilise le rapport connu ${frac('RU', 'RS')} = ${frac('4', '10')} pour calculer <strong>RV</strong> puis <strong>ST</strong>.`,
             statement: `<p>Dans le triangle RST, U ∈ [RS], V ∈ [RT] et <strong>(UV) // (ST)</strong>. On donne <strong>RU = 4 cm</strong>, <strong>RS = 10 cm</strong>, <strong>RT = 15 cm</strong> et <strong>UV = 5 cm</strong>.</p>
+              <div class="svg-row">${svgThales({ lblA: 'R', lblB: 'S', lblC: 'T', lblM: 'U', lblN: 'V', sAM: '4 cm', sAB: 'RS = 10', sAN: '?', sAC: 'RT = 15', sMN: '5 cm', sBC: 'ST = ?', caption: '(UV) // (ST)' })}</div>
               <ol>
                 <li>Calcule la longueur <strong>RV</strong>.</li>
                 <li>Calcule la longueur <strong>ST</strong>.</li>
@@ -451,7 +454,31 @@
               },
               { title: 'Question 1 — Calcul de RV', calc: calcLine('RV', frac('4 × 15', '10'), '6 cm'), response: `<strong>RV = 6 cm</strong>.` },
               { title: 'Question 2 — Calcul de ST', calc: calcLine('ST', frac('10 × 5', '4'), '12,5 cm'), response: `<strong>ST = 12,5 cm</strong>.` }
-            ]
+            ],
+            generate() {
+              const cfg = pick([
+                { ru: 4, rs: 10, rt: 15, uv: 5 }, // rv=6, st=12.5
+                { ru: 3, rs: 9,  rt: 12, uv: 4 }, // rv=4, st=12
+                { ru: 4, rs: 8,  rt: 14, uv: 6 }, // rv=7, st=12
+                { ru: 3, rs: 12, rt: 16, uv: 4 }  // rv=4, st=16
+              ]);
+              const rv = fmtFr((cfg.ru * cfg.rt) / cfg.rs);
+              const st = fmtFr((cfg.rs * cfg.uv) / cfg.ru);
+              return {
+                hint: `Utilise le rapport connu ${frac('RU', 'RS')} = ${frac(String(cfg.ru), String(cfg.rs))} pour calculer <strong>RV</strong> puis <strong>ST</strong>.`,
+                statement: `<p>Dans le triangle RST, U ∈ [RS], V ∈ [RT] et <strong>(UV) // (ST)</strong>. On donne <strong>RU = ${cfg.ru} cm</strong>, <strong>RS = ${cfg.rs} cm</strong>, <strong>RT = ${cfg.rt} cm</strong> et <strong>UV = ${cfg.uv} cm</strong>.</p>
+                  <div class="svg-row">${svgThales({ lblA: 'R', lblB: 'S', lblC: 'T', lblM: 'U', lblN: 'V', sAM: `${cfg.ru} cm`, sAB: `RS = ${cfg.rs}`, sAN: '?', sAC: `RT = ${cfg.rt}`, sMN: `${cfg.uv} cm`, sBC: 'ST = ?', caption: '(UV) // (ST)' })}</div>
+                  <ol>
+                    <li>Calcule la longueur <strong>RV</strong>.</li>
+                    <li>Calcule la longueur <strong>ST</strong>.</li>
+                  </ol>`,
+                steps: [
+                  { title: 'Égalité de Thalès', calc: `<div class="pyth-redac"><div>(UV) // (ST), donc d'après Thalès : ${frac('RU', 'RS')} = ${frac('RV', 'RT')} = ${frac('UV', 'ST')} → ${frac(String(cfg.ru), String(cfg.rs))} = ${frac('RV', String(cfg.rt))} = ${frac(String(cfg.uv), 'ST')}</div></div>` },
+                  { title: 'Question 1 — Calcul de RV', calc: calcLine('RV', frac(`${cfg.ru} × ${cfg.rt}`, String(cfg.rs)), `${rv} cm`), response: `<strong>RV = ${rv} cm</strong>.` },
+                  { title: 'Question 2 — Calcul de ST', calc: calcLine('ST', frac(`${cfg.rs} × ${cfg.uv}`, String(cfg.ru)), `${st} cm`), response: `<strong>ST = ${st} cm</strong>.` }
+                ]
+              };
+            }
           },
           {
             num: 10, title: 'Thalès et valeur approchée au dixième', level: 'En action', levelClass: 'badge-action', dotClass: 'dot-action',
@@ -483,6 +510,7 @@
             notions: ['Calculer une longueur avec Thalès', 'Soustraction de segments'],
             hint: `Calcule d'abord <strong>AN</strong> avec Thalès, puis fais <strong>NC = AC − AN</strong> !`,
             statement: `<p>Dans le triangle ABC, M ∈ [AB], N ∈ [AC] et <strong>(MN) // (BC)</strong>. On donne <strong>AM = 3 cm</strong>, <strong>AB = 8 cm</strong> et <strong>AC = 12 cm</strong>.</p>
+              <div class="svg-row">${svgThales({ sAM: '3 cm', sAB: 'AB = 8', sAN: 'AN = ?', sAC: 'AC = 12', caption: 'Calculer AN puis NC = AC − AN' })}</div>
               <ol>
                 <li>Calcule la longueur <strong>AN</strong>.</li>
                 <li>Déduis-en la longueur <strong>NC</strong>.</li>
@@ -494,7 +522,33 @@
                 calcExprHtml: frac('3 × 12', '8'), resVal: '4,5', targetName: 'AN'
               }),
               { title: 'Question 2 — Calcul de NC', calc: calcLine('NC', 'AC − AN = 12 − 4,5', '7,5 cm'), response: `Le segment NC mesure <strong>7,5 cm</strong>.` }
-            ]
+            ],
+            generate() {
+              const cfg = pick([
+                { am: 3, ab: 8,  ac: 12 }, // AN=4.5, NC=7.5
+                { am: 3, ab: 10, ac: 15 }, // AN=4.5, NC=10.5
+                { am: 4, ab: 10, ac: 15 }, // AN=6,   NC=9
+                { am: 2, ab: 5,  ac: 15 }  // AN=6,   NC=9
+              ]);
+              const an = (cfg.am * cfg.ac) / cfg.ab;
+              const nc = cfg.ac - an;
+              return {
+                statement: `<p>Dans le triangle ABC, M ∈ [AB], N ∈ [AC] et <strong>(MN) // (BC)</strong>. On donne <strong>AM = ${cfg.am} cm</strong>, <strong>AB = ${cfg.ab} cm</strong> et <strong>AC = ${cfg.ac} cm</strong>.</p>
+                  <div class="svg-row">${svgThales({ sAM: `${cfg.am} cm`, sAB: `AB = ${cfg.ab}`, sAN: 'AN = ?', sAC: `AC = ${cfg.ac}`, caption: 'Calculer AN puis NC = AC − AN' })}</div>
+                  <ol>
+                    <li>Calcule la longueur <strong>AN</strong>.</li>
+                    <li>Déduis-en la longueur <strong>NC</strong>.</li>
+                  </ol>`,
+                steps: [
+                  ...thalesSteps({
+                    tri: 'ABC', r1Num: 'AM', r1Den: 'AB', r2Num: 'AN', r2Den: 'AC', r3Num: 'MN', r3Den: 'BC',
+                    usedEqHtml: `${frac(String(cfg.am), String(cfg.ab))} = ${frac('AN', String(cfg.ac))} = ${frac('MN', 'BC')}`,
+                    calcExprHtml: frac(`${cfg.am} × ${cfg.ac}`, String(cfg.ab)), resVal: fmtFr(an), targetName: 'AN'
+                  }),
+                  { title: 'Question 2 — Calcul de NC', calc: calcLine('NC', `AC − AN = ${cfg.ac} − ${fmtFr(an)}`, `${fmtFr(nc)} cm`), response: `Le segment NC mesure <strong>${fmtFr(nc)} cm</strong>.` }
+                ]
+              };
+            }
           },
           {
             num: 12, title: 'Prouver le parallélisme avant d’appliquer Thalès', level: 'Défi bonus', levelClass: 'badge-defi', dotClass: 'dot-defi',
@@ -594,7 +648,8 @@
             displayType: 'steps',
             notions: ['Tester le parallélisme', 'Problème concret'],
             hint: `Compare les rapports ${frac('AM', 'AB')} et ${frac('AN', 'AC')} (à partir du point de croisement ou du sommet).`,
-            statement: `<p>Sur un support triangulaire ABC posé au sol (BC), une barre horizontale [MN] est fixée avec M ∈ [AB] et N ∈ [AC]. On mesure <strong>AM = 30 cm</strong>, <strong>AB = 75 cm</strong>, <strong>AN = 36 cm</strong> et <strong>AC = 90 cm</strong>.</p>
+            statement: `<p>Sur un support triangulaire ABC posé au sol (BC), une barre [MN] est fixée avec M ∈ [AB] et N ∈ [AC]. On mesure <strong>AM = 30 cm</strong>, <strong>AB = 75 cm</strong>, <strong>AN = 36 cm</strong> et <strong>AC = 90 cm</strong>.</p>
+              <div class="svg-row">${svgThales({ sAM: '30', sAB: 'AB = 75', sAN: '36', sAC: 'AC = 90', caption: '(MN) est-elle parallèle au sol (BC) ?' })}</div>
               <p>La barre [MN] est-elle bien parallèle au sol (BC) ? Justifie.</p>`,
             steps: [
               {
@@ -606,7 +661,26 @@
                 title: 'Étape 2 — Conclusion',
                 response: `Les points A, M, B et A, N, C étant alignés dans le même ordre, la barre <strong>(MN) est bien parallèle au sol (BC)</strong>.`
               }
-            ]
+            ],
+            generate() {
+              const cfg = pick([
+                { am: 30, ab: 75, an: 36, ac: 90, ok: true },
+                { am: 24, ab: 60, an: 32, ac: 80, ok: true },
+                { am: 30, ab: 75, an: 35, ac: 80, ok: false },
+                { am: 25, ab: 50, an: 30, ac: 65, ok: false }
+              ]);
+              const r1 = fmtFr(Math.round((cfg.am / cfg.ab) * 1000) / 1000);
+              const r2 = fmtFr(Math.round((cfg.an / cfg.ac) * 1000) / 1000);
+              return {
+                statement: `<p>Sur un support triangulaire ABC posé au sol (BC), une barre [MN] est fixée avec M ∈ [AB] et N ∈ [AC]. On mesure <strong>AM = ${cfg.am} cm</strong>, <strong>AB = ${cfg.ab} cm</strong>, <strong>AN = ${cfg.an} cm</strong> et <strong>AC = ${cfg.ac} cm</strong>.</p>
+                  <div class="svg-row">${svgThales({ sAM: String(cfg.am), sAB: `AB = ${cfg.ab}`, sAN: String(cfg.an), sAC: `AC = ${cfg.ac}`, caption: '(MN) est-elle parallèle au sol (BC) ?' })}</div>
+                  <p>La barre [MN] est-elle bien parallèle au sol (BC) ? Justifie.</p>`,
+                steps: [
+                  { title: 'Étape 1 — Calcul séparé des deux rapports', calc: `${calcLine(frac('AM', 'AB'), frac(String(cfg.am), String(cfg.ab)), r1, cfg.ok ? '=' : '≈')}<div style="margin-top:6px;">${calcLine(frac('AN', 'AC'), frac(String(cfg.an), String(cfg.ac)), r2, cfg.ok ? '=' : '≈')}</div>`, response: cfg.ok ? `Les deux rapports sont <strong>égaux</strong> (${r1}).` : `Les deux rapports sont <strong>différents</strong> (${r1} ≠ ${r2}).` },
+                  { title: 'Étape 2 — Conclusion', response: cfg.ok ? `Les points A, M, B et A, N, C étant alignés dans le même ordre, <strong>(MN) est parallèle au sol (BC)</strong>.` : `D'après la contraposée du théorème de Thalès, la barre <strong>(MN) n'est pas parallèle au sol (BC)</strong>.` }
+                ]
+              };
+            }
           },
           {
             num: 16, title: 'Maquette de voiture à l’échelle', level: 'En action', levelClass: 'badge-action', dotClass: 'dot-action',
@@ -629,7 +703,29 @@
                 calc: calcLine('Diamètre réel', '3,5 × 18', '63 cm'),
                 response: `La roue réelle a un diamètre de <strong>63 cm</strong>.`
               }
-            ]
+            ],
+            generate() {
+              const cfg = pick([
+                { L: 450, l: 180, k: 18, roueM: 3.5 },
+                { L: 440, l: 180, k: 20, roueM: 3.2 },
+                { L: 480, l: 192, k: 24, roueM: 2.5 },
+                { L: 450, l: 180, k: 15, roueM: 4.2 }
+              ]);
+              const mL = fmtFr(cfg.L / cfg.k), ml = fmtFr(cfg.l / cfg.k);
+              const roueR = fmtFr(Math.round(cfg.roueM * cfg.k * 10) / 10);
+              return {
+                hint: `Une réduction à l'échelle 1/${cfg.k} signifie que toutes les longueurs réelles sont <strong>divisées par ${cfg.k}</strong>.`,
+                statement: `<p>Une voiture réelle mesure <strong>${fmtFr(cfg.L / 100)} m de long</strong> (${cfg.L} cm) et <strong>${fmtFr(cfg.l / 100)} m de large</strong> (${cfg.l} cm). On en fabrique une maquette réduite à l'échelle <strong>${frac('1', String(cfg.k))}</strong>.</p>
+                  <ol>
+                    <li>Quelles sont la longueur et la largeur de la maquette (en cm) ?</li>
+                    <li>La roue de la maquette a un diamètre de <strong>${fmtFr(cfg.roueM)} cm</strong>. Quel est le diamètre réel de la roue (en cm) ?</li>
+                  </ol>`,
+                steps: [
+                  { title: 'Question 1 — Dimensions de la maquette', calc: `${calcLine('Longueur', frac(String(cfg.L), String(cfg.k)), `${mL} cm`)}<div style="margin-top:6px;">${calcLine('Largeur', frac(String(cfg.l), String(cfg.k)), `${ml} cm`)}</div>`, response: `La maquette mesure <strong>${mL} cm</strong> sur <strong>${ml} cm</strong>.` },
+                  { title: 'Question 2 — Diamètre réel de la roue', calc: calcLine('Diamètre réel', `${fmtFr(cfg.roueM)} × ${cfg.k}`, `${roueR} cm`), response: `La roue réelle a un diamètre de <strong>${roueR} cm</strong>.` }
+                ]
+              };
+            }
           },
           {
             num: 17, title: 'Aire et périmètre d’un agrandissement', level: 'En action', levelClass: 'badge-action', dotClass: 'dot-action',
@@ -678,13 +774,34 @@
             notions: ['Modélisation par Thalès', 'Ombres et rayons du soleil'],
             hint: `Les rayons du soleil sont parallèles, le bâton et le palmier sont tous les deux verticaux → on obtient une configuration de Thalès !`,
             statement: `<p>Un bâton vertical [MN] de <strong>1,5 m</strong> plante son ombre [AM] de <strong>2 m</strong> sur le sol. Au même moment, un palmier [BC] projette une ombre [AB] de <strong>10 m</strong> (avec A, M, B alignés et A, N, C alignés).</p>
+              <div class="svg-row">${svgThales({ sAM: '2 m', sAB: 'AB = 10 m', sMN: '1,5 m', sBC: 'Palmier = ?', caption: 'Ombres alignées : (MN) // (BC)' })}</div>
               <p>Calcule la hauteur <strong>BC</strong> du palmier.</p>`,
             steps: thalesSteps({
               tri: 'ABC', r1Num: 'AM', r1Den: 'AB', r2Num: 'AN', r2Den: 'AC', r3Num: 'MN', r3Den: 'BC',
               usedEqHtml: `${frac('2', '10')} = ${frac('AN', 'AC')} = ${frac('1,5', 'BC')}`,
               calcExprHtml: frac('10 × 1,5', '2'), resVal: '7,5', unit: 'm', targetName: 'BC',
               conclusion: `Le palmier mesure <strong>7,5 m</strong> de haut.`
-            })
+            }),
+            generate() {
+              const cfg = pick([
+                { baton: 1.5, ombB: 2,   ombP: 10 }, // 7.5 m
+                { baton: 1.6, ombB: 2,   ombP: 12 }, // 9.6 m
+                { baton: 1.5, ombB: 2.5, ombP: 15 }, // 9 m
+                { baton: 1.8, ombB: 3,   ombP: 14 }  // 8.4 m
+              ]);
+              const hP = fmtFr(Math.round(((cfg.ombP * cfg.baton) / cfg.ombB) * 10) / 10);
+              return {
+                statement: `<p>Un bâton vertical [MN] de <strong>${fmtFr(cfg.baton)} m</strong> plante son ombre [AM] de <strong>${fmtFr(cfg.ombB)} m</strong> sur le sol. Au même moment, un palmier [BC] projette une ombre [AB] de <strong>${cfg.ombP} m</strong> (avec A, M, B alignés et A, N, C alignés).</p>
+                  <div class="svg-row">${svgThales({ sAM: `${fmtFr(cfg.ombB)} m`, sAB: `AB = ${cfg.ombP} m`, sMN: `${fmtFr(cfg.baton)} m`, sBC: 'Palmier = ?', caption: 'Ombres alignées : (MN) // (BC)' })}</div>
+                  <p>Calcule la hauteur <strong>BC</strong> du palmier.</p>`,
+                steps: thalesSteps({
+                  tri: 'ABC', r1Num: 'AM', r1Den: 'AB', r2Num: 'AN', r2Den: 'AC', r3Num: 'MN', r3Den: 'BC',
+                  usedEqHtml: `${frac(fmtFr(cfg.ombB), String(cfg.ombP))} = ${frac('AN', 'AC')} = ${frac(fmtFr(cfg.baton), 'BC')}`,
+                  calcExprHtml: frac(`${cfg.ombP} × ${fmtFr(cfg.baton)}`, fmtFr(cfg.ombB)), resVal: hP, unit: 'm', targetName: 'BC',
+                  conclusion: `Le palmier mesure <strong>${hP} m</strong> de haut.`
+                })
+              };
+            }
           },
           {
             num: 20, title: 'La méthode historique de Thalès (Pyramide de Khéops)', level: 'En action', levelClass: 'badge-action', dotClass: 'dot-action',

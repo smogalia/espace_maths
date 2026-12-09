@@ -16,6 +16,60 @@
     return frac(String(n / g), String(d / g));
   };
 
+  // Générateur SVG d'un arbre de dénombrement à 2 épreuves (BO 2026)
+  function svgProbTree({ lvl1, lvl2, caption = '' }) {
+    const n1 = lvl1.length, n2 = lvl2.length, totalLeaves = n1 * n2;
+    const rowH = 26, padY = 18;
+    const H = Math.max(110, totalLeaves * rowH + padY * 2);
+    const W = 310, x0 = 24, x1 = 112, x2 = 204;
+    let lines = '', labels = '';
+    const rootY = H / 2;
+    lvl1.forEach((b1, i) => {
+      const startIdx = i * n2;
+      const y1 = padY + (startIdx + (n2 - 1) / 2) * rowH + rowH / 2;
+      lines += `<line x1="${x0}" y1="${rootY.toFixed(1)}" x2="${x1 - 24}" y2="${y1.toFixed(1)}" stroke="#4f46e5" stroke-width="2"/>`;
+      labels += `<rect x="${x1 - 24}" y="${(y1 - 10).toFixed(1)}" width="48" height="20" rx="6" fill="#eef2ff" stroke="#4f46e5" stroke-width="1.3"/>`;
+      labels += `<text x="${x1}" y="${(y1 + 4).toFixed(1)}" text-anchor="middle" font-size="10.5" font-weight="800" fill="#312e81">${b1}</text>`;
+      lvl2.forEach((b2, j) => {
+        const y2 = padY + (startIdx + j) * rowH + rowH / 2;
+        lines += `<line x1="${x1 + 24}" y1="${y1.toFixed(1)}" x2="${x2 - 22}" y2="${y2.toFixed(1)}" stroke="#0284c7" stroke-width="1.7"/>`;
+        labels += `<rect x="${x2 - 22}" y="${(y2 - 9).toFixed(1)}" width="44" height="18" rx="5" fill="#f0f9ff" stroke="#0284c7" stroke-width="1.2"/>`;
+        labels += `<text x="${x2}" y="${(y2 + 3.5).toFixed(1)}" text-anchor="middle" font-size="10" font-weight="800" fill="#075985">${b2}</text>`;
+        labels += `<text x="${x2 + 30}" y="${(y2 + 3.5).toFixed(1)}" font-size="10" font-weight="700" fill="#334155">(${b1} ; ${b2})</text>`;
+      });
+    });
+    return `
+      <div class="svg-box" style="margin-top:8px;">
+        <svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${caption || 'Arbre des issues'}">
+          ${lines}
+          <circle cx="${x0}" cy="${rootY.toFixed(1)}" r="4.5" fill="#1e293b"/>
+          ${labels}
+        </svg>
+        ${caption ? `<div class="svg-caption">${caption}</div>` : ''}
+      </div>`;
+  }
+
+  // Générateur SVG d'un diagramme de Venn (Intersection A ∩ B & Réunion A ∪ B — BO 2026)
+  function svgVenn({ labelA = 'A', onlyA = '', inter = '', labelB = 'B', onlyB = '', outside = '', caption = '' }) {
+    return `
+      <div class="svg-box" style="margin-top:8px;">
+        <svg viewBox="0 0 320 148" width="312" height="144" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${caption || 'Diagramme de Venn'}">
+          <rect x="6" y="6" width="308" height="136" rx="10" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.5"/>
+          <text x="16" y="22" font-size="10.5" font-weight="900" fill="#475569">Ω</text>
+          <circle cx="122" cy="76" r="48" fill="rgba(59,130,246,0.18)" stroke="#2563eb" stroke-width="2"/>
+          <circle cx="198" cy="76" r="48" fill="rgba(16,185,129,0.18)" stroke="#059669" stroke-width="2"/>
+          <text x="86" y="24" text-anchor="middle" font-size="11.5" font-weight="900" fill="#1d4ed8">${labelA}</text>
+          <text x="234" y="24" text-anchor="middle" font-size="11.5" font-weight="900" fill="#047857">${labelB}</text>
+          <text x="160" y="24" text-anchor="middle" font-size="10" font-weight="900" fill="#4338ca">${labelA} ∩ ${labelB}</text>
+          <text x="100" y="80" text-anchor="middle" font-size="12" font-weight="800" fill="#1e3a8a">${onlyA}</text>
+          <text x="160" y="80" text-anchor="middle" font-size="12.5" font-weight="900" fill="#312e81">${inter}</text>
+          <text x="220" y="80" text-anchor="middle" font-size="12" font-weight="800" fill="#065f46">${onlyB}</text>
+          ${outside ? `<text x="304" y="132" text-anchor="end" font-size="10.5" font-weight="800" fill="#64748b">Hors ${labelA} ∪ ${labelB} : ${outside}</text>` : ''}
+        </svg>
+        ${caption ? `<div class="svg-caption">${caption}</div>` : ''}
+      </div>`;
+  }
+
   // Générateur SVG d'une urne contenant des boules colorées
   function svgUrn({ balls, caption = '' }) {
     // balls = [{ color: '#ef4444', label: 'R', count: 3 }, ...]
@@ -340,7 +394,34 @@
             steps: [
               { title: 'Question 1 — Obtenir 1', calc: calcLine('P(1)', frac('3', '8'), '0,375 = 37,5 %'), response: `Le numéro 1 apparaît sur 3 secteurs sur 8 : <strong>P(1) = ${frac('3', '8')}</strong>.` },
               { title: 'Question 2 — Obtenir un numéro pair (2 ou 4)', calc: calcLine('P(pair)', `${frac('3 + 1', '8')} = ${frac('4', '8')}`, `${frac('1', '2')} = 50 %`), response: `La probabilité d'obtenir un numéro pair est <strong>${frac('1', '2')}</strong> (50 %).` }
-            ]
+            ],
+            generate() {
+              const cfg = pick([
+                { c1: 3, c2: 3, c3: 1, c4: 1 },
+                { c1: 2, c2: 3, c3: 2, c4: 1 },
+                { c1: 4, c2: 2, c3: 1, c4: 1 },
+                { c1: 3, c2: 2, c3: 1, c4: 2 }
+              ]);
+              const sectors = shuffle([
+                ...Array.from({ length: cfg.c1 }, () => ({ label: '1', color: '#fee2e2' })),
+                ...Array.from({ length: cfg.c2 }, () => ({ label: '2', color: '#dbeafe' })),
+                ...Array.from({ length: cfg.c3 }, () => ({ label: '3', color: '#dcfce7' })),
+                ...Array.from({ length: cfg.c4 }, () => ({ label: '4', color: '#fef3c7' }))
+              ]);
+              const pairCnt = cfg.c2 + cfg.c4;
+              return {
+                statement: `<p>On fait tourner la roue équilibrée ci-dessous partagée en <strong>8 secteurs identiques</strong> :</p>
+                  <div class="svg-row">${svgWheel({ sectors, caption: 'Roue à 8 secteurs égaux' })}</div>
+                  <ol>
+                    <li>Quelle est la probabilité d'obtenir le numéro <strong>1</strong> ?</li>
+                    <li>Quelle est la probabilité d'obtenir un numéro <strong>pair</strong> (2 ou 4) ?</li>
+                  </ol>`,
+                steps: [
+                  { title: 'Question 1 — Obtenir 1', calc: calcLine('P(1)', frac(String(cfg.c1), '8'), `${simpFrac(cfg.c1, 8)} (${fmtFr((cfg.c1 * 100) / 8)} %)`), response: `Le numéro 1 apparaît sur ${cfg.c1} secteurs sur 8 : <strong>P(1) = ${simpFrac(cfg.c1, 8)}</strong>.` },
+                  { title: 'Question 2 — Obtenir un numéro pair (2 ou 4)', calc: calcLine('P(pair)', `${frac(`${cfg.c2} + ${cfg.c4}`, '8')} = ${frac(String(pairCnt), '8')}`, `${simpFrac(pairCnt, 8)} (${fmtFr((pairCnt * 100) / 8)} %)`), response: `La probabilité d'obtenir un numéro pair est <strong>${simpFrac(pairCnt, 8)}</strong>.` }
+                ]
+              };
+            }
           },
           {
             num: 6, title: 'Tirage d’une lettre dans un mot', level: 'En action', levelClass: 'badge-action', dotClass: 'dot-action',
@@ -667,7 +748,26 @@
             steps: [
               { title: 'Étape 1 — Probabilité de gagner', calc: calcLine('P(Gagner)', frac('3', '20'), '0,15 (15 %)'), response: `Chaque joueur a <strong>15 %</strong> de chances de gagner.` },
               { title: 'Étape 2 — Estimation du nombre de lots', calc: calcLine('Lots', `400 × ${frac('3', '20')} = 400 × 0,15`, '60 lots'), response: `Les organisateurs doivent prévoir environ <strong>60 lots</strong> (un peu plus par sécurité).` }
-            ]
+            ],
+            generate() {
+              const cfg = pick([
+                { win: 3, tot: 20, players: 400 },
+                { win: 4, tot: 25, players: 500 },
+                { win: 2, tot: 20, players: 350 },
+                { win: 5, tot: 20, players: 320 }
+              ]);
+              const pct = (cfg.win * 100) / cfg.tot;
+              const lots = (cfg.players * cfg.win) / cfg.tot;
+              return {
+                hint: `Multiplie le nombre de participants (${cfg.players}) par la probabilité de gagner (${cfg.win}/${cfg.tot}) !`,
+                statement: `<p>À la kermesse du collège, chaque joueur tire une boule dans une urne contenant <strong>${cfg.win} boules gagnantes</strong> sur <strong>${cfg.tot} boules</strong> (puis la remet dans l'urne).</p>
+                  <p>On attend environ <strong>${cfg.players} participants</strong> dans la journée. Combien de lots les organisateurs doivent-ils prévoir environ ?</p>`,
+                steps: [
+                  { title: 'Étape 1 — Probabilité de gagner', calc: calcLine('P(Gagner)', frac(String(cfg.win), String(cfg.tot)), `${fmtFr(cfg.win / cfg.tot)} (${fmtFr(pct)} %)`), response: `Chaque joueur a <strong>${fmtFr(pct)} %</strong> de chances de gagner.` },
+                  { title: 'Étape 2 — Estimation du nombre de lots', calc: calcLine('Lots', `${cfg.players} × ${frac(String(cfg.win), String(cfg.tot))}`, `${lots} lots`), response: `Les organisateurs doivent prévoir environ <strong>${lots} lots</strong>.` }
+                ]
+              };
+            }
           }
         ]
       },
@@ -690,10 +790,27 @@
                 <li>Quelle est la probabilité d'obtenir <strong>exactement un Pile et un Face</strong> ?</li>
               </ol>`,
             steps: [
-              { title: 'Question 1 — Les 4 issues', response: `Les 4 issues équiprobables sont : <strong>(P ; P)</strong>, <strong>(P ; F)</strong>, <strong>(F ; P)</strong> et <strong>(F ; F)</strong>.` },
+              { title: 'Question 1 — Arbre des 4 issues', calc: svgProbTree({ lvl1: ['P', 'F'], lvl2: ['P', 'F'], caption: 'Arbre des 4 issues équiprobables' }), response: `Les 4 issues équiprobables sont : <strong>(P ; P)</strong>, <strong>(P ; F)</strong>, <strong>(F ; P)</strong> et <strong>(F ; F)</strong>.` },
               { title: 'Question 2 — Deux fois Pile', calc: calcLine('P(P ; P)', frac('1', '4'), '0,25 = 25 %'), response: `P(deux fois Pile) = <strong>${frac('1', '4')}</strong>.` },
               { title: 'Question 3 — Un Pile et un Face', calc: calcLine('P(1 P et 1 F)', `${frac('2', '4')} ((P;F) et (F;P))`, `${frac('1', '2')} = 50 %`), response: `Il y a 2 issues favorables sur 4, donc P = <strong>${frac('1', '2')}</strong> (50 %).` }
-            ]
+            ],
+            generate() {
+              const target = pick(['Face', 'Pile']);
+              const code = target === 'Pile' ? '(P ; P)' : '(F ; F)';
+              return {
+                statement: `<p>On lance <strong>deux pièces de monnaie équilibrées</strong> (une pièce de 1 € et une pièce de 2 €) et on note le côté obtenu (Pile ou Face) pour chacune.</p>
+                  <ol>
+                    <li>Construis l'arbre des issues possibles (il y en a 4).</li>
+                    <li>Quelle est la probabilité d'obtenir <strong>deux fois ${target}</strong> ?</li>
+                    <li>Quelle est la probabilité d'obtenir <strong>deux côtés différents</strong> ?</li>
+                  </ol>`,
+                steps: [
+                  { title: 'Question 1 — Arbre des 4 issues', calc: svgProbTree({ lvl1: ['P', 'F'], lvl2: ['P', 'F'], caption: 'Arbre des 4 issues équiprobables' }), response: `Les 4 issues équiprobables sont : <strong>(P ; P)</strong>, <strong>(P ; F)</strong>, <strong>(F ; P)</strong> et <strong>(F ; F)</strong>.` },
+                  { title: `Question 2 — Deux fois ${target}`, calc: calcLine(`P${code}`, frac('1', '4'), '0,25 = 25 %'), response: `P(deux fois ${target}) = <strong>${frac('1', '4')}</strong> (25 %).` },
+                  { title: 'Question 3 — Deux côtés différents', calc: calcLine('P(différents)', `${frac('2', '4')} ((P;F) et (F;P))`, `${frac('1', '2')} = 50 %`), response: `P(deux côtés différents) = <strong>${frac('1', '2')}</strong> (50 %).` }
+                ]
+              };
+            }
           },
           {
             num: 20, title: 'Tableau à double entrée : Somme de deux dés', level: 'En action', levelClass: 'badge-action', dotClass: 'dot-action',
@@ -736,7 +853,24 @@
             steps: [
               { title: 'Question 1 — Nombre total d’issues', calc: calcLine('Issues', '3 × 3', '9 issues'), response: `Les 9 issues sont : (1;1), (1;2), (1;3), (2;1), (2;2), (2;3), (3;1), (3;2), (3;3).` },
               { title: 'Question 2 — Deux fois le même numéro', calc: calcLine('P', `${frac('3', '9')} ((1;1), (2;2), (3;3))`, frac('1', '3')), response: `La probabilité est de <strong>${frac('1', '3')}</strong>.` }
-            ]
+            ],
+            generate() {
+              const n = pick([3, 4, 5]);
+              const tot = n * n;
+              const nums = Array.from({ length: n }, (_, i) => i + 1).join(', ');
+              return {
+                hint: `Comme on <strong>remet</strong> le premier jeton dans le sac, il y a toujours <strong>${n} jetons</strong> au 2<sup>e</sup> tirage → ${n} × ${n} = <strong>${tot} issues</strong>.`,
+                statement: `<p>Un sac contient <strong>${n} jetons</strong> numérotés <strong>${nums}</strong>. On tire un premier jeton, on note son numéro, on le <strong>remet dans le sac</strong>, puis on en tire un deuxième.</p>
+                  <ol>
+                    <li>Combien y a-t-il d'issues au total ?</li>
+                    <li>Quelle est la probabilité de tirer <strong>deux fois le même numéro</strong> ?</li>
+                  </ol>`,
+                steps: [
+                  { title: 'Question 1 — Nombre total d’issues', calc: calcLine('Issues', `${n} × ${n}`, `${tot} issues`), response: `Il y a <strong>${tot} issues</strong> équiprobables.` },
+                  { title: 'Question 2 — Deux fois le même numéro', calc: calcLine('P', frac(String(n), String(tot)), frac('1', String(n))), response: `Il y a ${n} doubles sur ${tot} issues, donc P = <strong>${frac('1', String(n))}</strong>.` }
+                ]
+              };
+            }
           },
           {
             num: 22, title: 'Tirage successif SANS remise', level: 'En action', levelClass: 'badge-action', dotClass: 'dot-action',
@@ -765,10 +899,33 @@
                 <li>Quelle est la probabilité qu'elle porte un <strong>short blanc</strong> ?</li>
               </ol>`,
             steps: [
-              { title: 'Question 1 — Nombre de tenues', calc: calcLine('Tenues', '3 × 2', '6 tenues'), response: `Il y a <strong>6 tenues</strong> équiprobables.` },
+              { title: 'Question 1 — Arbre des 6 tenues', calc: calcLine('Tenues', '3 × 2', '6 tenues') + svgProbTree({ lvl1: ['Rouge', 'Bleu', 'Noir'], lvl2: ['Noir', 'Blanc'], caption: 'Arbre des 3 × 2 = 6 tenues possibles' }), response: `Il y a <strong>6 tenues</strong> équiprobables.` },
               { title: 'Question 2 — Tout en noir', calc: calcLine('P(Noir ; Noir)', frac('1', '6'), frac('1', '6')), response: `P(tout en noir) = <strong>${frac('1', '6')}</strong>.` },
               { title: 'Question 3 — Short blanc', calc: calcLine('P(Short blanc)', frac('3', '6'), `${frac('1', '2')} = 50 %`), response: `P(short blanc) = <strong>${frac('1', '2')}</strong> (50 %).` }
-            ]
+            ],
+            generate() {
+              const cfg = pick([
+                { m: ['Rouge', 'Bleu', 'Noir'], s: ['Noir', 'Blanc'], match: 'Noir' },
+                { m: ['Vert', 'Bleu', 'Noir', 'Blanc'], s: ['Noir', 'Gris'], match: 'Noir' },
+                { m: ['Bleu', 'Rouge', 'Jaune'], s: ['Bleu', 'Noir', 'Blanc'], match: 'Bleu' }
+              ]);
+              const tot = cfg.m.length * cfg.s.length;
+              const sTarget = cfg.s[cfg.s.length - 1];
+              return {
+                hint: `${cfg.m.length} maillots × ${cfg.s.length} shorts = <strong>${tot} tenues</strong> possibles au total !`,
+                statement: `<p>Dans son sac de sport, Fatima a <strong>${cfg.m.length} maillots</strong> (${cfg.m.join(', ')}) et <strong>${cfg.s.length} shorts</strong> (${cfg.s.join(', ')}). Dans le noir, elle prend un maillot et un short au hasard.</p>
+                  <ol>
+                    <li>Combien de tenues différentes peut-elle obtenir ?</li>
+                    <li>Quelle est la probabilité qu'elle soit habillée <strong>tout en ${cfg.match.toLowerCase()}</strong> ?</li>
+                    <li>Quelle est la probabilité qu'elle porte un <strong>short ${sTarget.toLowerCase()}</strong> ?</li>
+                  </ol>`,
+                steps: [
+                  { title: `Question 1 — Arbre des ${tot} tenues`, calc: calcLine('Tenues', `${cfg.m.length} × ${cfg.s.length}`, `${tot} tenues`) + (tot <= 9 ? svgProbTree({ lvl1: cfg.m, lvl2: cfg.s, caption: `Arbre des ${tot} tenues possibles` }) : ''), response: `Il y a <strong>${tot} tenues</strong> équiprobables.` },
+                  { title: `Question 2 — Tout en ${cfg.match.toLowerCase()}`, calc: calcLine(`P(${cfg.match} ; ${cfg.match})`, frac('1', String(tot)), frac('1', String(tot))), response: `P = <strong>${frac('1', String(tot))}</strong>.` },
+                  { title: `Question 3 — Short ${sTarget.toLowerCase()}`, calc: calcLine(`P(Short ${sTarget.toLowerCase()})`, frac(String(cfg.m.length), String(tot)), simpFrac(cfg.m.length, tot)), response: `P(short ${sTarget.toLowerCase()}) = <strong>${simpFrac(cfg.m.length, tot)}</strong>.` }
+                ]
+              };
+            }
           },
           {
             num: 24, title: 'Tâche complexe (Brevet) : Le jeu des deux roues', level: 'Défi bonus', levelClass: 'badge-defi', dotClass: 'dot-defi',
@@ -842,8 +999,32 @@
               </ol>`,
             steps: [
               { title: 'Question 1 — Intersection A ∩ B (« A et B »)', calc: calcLine('P(A ∩ B)', 'A ∩ B = {6} (pair ET multiple de 3)', frac('1', '6')), response: `L'intersection est <strong>A ∩ B = {6}</strong> (« obtenir un nombre pair et multiple de 3 »), de probabilité <strong>${frac('1', '6')}</strong>.` },
-              { title: 'Question 2 — Réunion A ∪ B (« A ou B »)', calc: calcLine('P(A ∪ B)', `A ∪ B = {2 ; 3 ; 4 ; 6} → ${frac('4', '6')}`, frac('2', '3')), response: `La réunion est <strong>A ∪ B = {2 ; 3 ; 4 ; 6}</strong> (« obtenir un multiple de 3 ou un nombre pair »), de probabilité <strong>${frac('2', '3')}</strong>.` }
-            ]
+              { title: 'Question 2 — Réunion A ∪ B (« A ou B »)', calc: calcLine('P(A ∪ B)', `A ∪ B = {2 ; 3 ; 4 ; 6} → ${frac('4', '6')}`, frac('2', '3')) + svgVenn({ labelA: 'A', onlyA: '3', inter: '6', labelB: 'B', onlyB: '2 ; 4', outside: '1 ; 5', caption: 'Diagramme de Venn de A = {3;6} et B = {2;4;6}' }), response: `La réunion est <strong>A ∪ B = {2 ; 3 ; 4 ; 6}</strong> (« obtenir un multiple de 3 ou un nombre pair »), de probabilité <strong>${frac('2', '3')}</strong>.` }
+            ],
+            generate() {
+              const cfg = pick([
+                { dA: 'multiple de 3', A: [3, 6], dB: 'nombre pair', B: [2, 4, 6] },
+                { dA: 'nombre ≥ 4', A: [4, 5, 6], dB: 'nombre pair', B: [2, 4, 6] },
+                { dA: 'nombre ≤ 3', A: [1, 2, 3], dB: 'nombre impair', B: [1, 3, 5] }
+              ]);
+              const omega = [1, 2, 3, 4, 5, 6];
+              const inter = cfg.A.filter(x => cfg.B.includes(x));
+              const union = omega.filter(x => cfg.A.includes(x) || cfg.B.includes(x));
+              const onlyA = cfg.A.filter(x => !cfg.B.includes(x));
+              const onlyB = cfg.B.filter(x => !cfg.A.includes(x));
+              const out = omega.filter(x => !union.includes(x));
+              return {
+                statement: `<p>On lance un dé équilibré à 6 faces. On note <strong>A = {${cfg.A.join(' ; ')}}</strong> (« ${cfg.dA} ») et <strong>B = {${cfg.B.join(' ; ')}}</strong> (« ${cfg.dB} »).</p>
+                  <ol>
+                    <li>Détermine l'ensemble <strong>A ∩ B</strong> et calcule <strong>P(A ∩ B)</strong>.</li>
+                    <li>Détermine l'ensemble <strong>A ∪ B</strong> et calcule <strong>P(A ∪ B)</strong>.</li>
+                  </ol>`,
+                steps: [
+                  { title: 'Question 1 — Intersection A ∩ B (« A et B »)', calc: calcLine('P(A ∩ B)', `A ∩ B = {${inter.join(' ; ')}} → ${frac(String(inter.length), '6')}`, simpFrac(inter.length, 6)), response: `<strong>A ∩ B = {${inter.join(' ; ')}}</strong>, de probabilité <strong>${simpFrac(inter.length, 6)}</strong>.` },
+                  { title: 'Question 2 — Réunion A ∪ B (« A ou B »)', calc: calcLine('P(A ∪ B)', `A ∪ B = {${union.join(' ; ')}} → ${frac(String(union.length), '6')}`, simpFrac(union.length, 6)) + svgVenn({ labelA: 'A', onlyA: onlyA.join(' ; ') || '∅', inter: inter.join(' ; '), labelB: 'B', onlyB: onlyB.join(' ; ') || '∅', outside: out.join(' ; ') || 'aucune', caption: 'Diagramme de Venn des événements A et B' }), response: `<strong>A ∪ B = {${union.join(' ; ')}}</strong>, de probabilité <strong>${simpFrac(union.length, 6)}</strong>.` }
+                ]
+              };
+            }
           },
           {
             num: 27, title: "Cherche l'erreur ! (Calculer P(A ∪ B))", level: 'Mise en route', levelClass: 'badge-route', dotClass: 'dot-route',
@@ -939,8 +1120,37 @@
             steps: [
               { title: 'Question 1 — P(S ∩ M)', calc: calcLine('P(S ∩ M)', frac('4', '25'), '0,16 (16 %)'), response: `<strong>P(S ∩ M) = ${frac('4', '25')} = 16 %</strong>.` },
               { title: 'Question 2 — Effectif et probabilité de S ∪ M', calc: `${calcLine('Effectif S ∪ M', '14 + 9 − 4', '19 élèves')}<div style="margin-top:6px;">${calcLine('P(S ∪ M)', frac('19', '25'), '0,76 (76 %)')}</div>`, response: `19 élèves font au moins une activité : <strong>P(S ∪ M) = 76 %</strong>.` },
-              { title: 'Question 3 — Aucune activité (complémentaire)', calc: calcLine('P(aucune)', `1 − ${frac('19', '25')} = ${frac('6', '25')}`, '0,24 (24 %)'), response: `<strong>24 %</strong> des élèves (6 élèves) ne pratiquent aucune des deux activités.` }
-            ]
+              { title: 'Question 3 — Aucune activité (complémentaire)', calc: calcLine('P(aucune)', `1 − ${frac('19', '25')} = ${frac('6', '25')}`, '0,24 (24 %)') + svgVenn({ labelA: 'Sport (S)', onlyA: '10', inter: '4', labelB: 'Musique (M)', onlyB: '5', outside: '6', caption: 'Répartition des 25 élèves (10 + 4 + 5 + 6 = 25)' }), response: `<strong>24 %</strong> des élèves (6 élèves) ne pratiquent aucune des deux activités.` }
+            ],
+            generate() {
+              const cfg = pick([
+                { tot: 25, s: 14, m: 9, both: 4 },
+                { tot: 25, s: 16, m: 10, both: 5 },
+                { tot: 20, s: 12, m: 7, both: 3 },
+                { tot: 20, s: 11, m: 8, both: 4 }
+              ]);
+              const onlyS = cfg.s - cfg.both, onlyM = cfg.m - cfg.both;
+              const union = cfg.s + cfg.m - cfg.both, none = cfg.tot - union;
+              return {
+                hint: `Parmi les ${cfg.tot} élèves, <strong>${cfg.both} pratiquent les deux activités</strong> : n'oublie pas de les soustraire une fois pour ne pas les compter en double !`,
+                statement: `<p>Dans une classe de <strong>${cfg.tot} élèves</strong>, on choisit un élève au hasard. On sait que :</p>
+                  <ul>
+                    <li><strong>${cfg.s} élèves</strong> font du sport en club (événement <strong>S</strong>) ;</li>
+                    <li><strong>${cfg.m} élèves</strong> font de la musique (événement <strong>M</strong>) ;</li>
+                    <li><strong>${cfg.both} élèves</strong> pratiquent les deux activités (<strong>S ∩ M</strong>).</li>
+                  </ul>
+                  <ol>
+                    <li>Calcule <strong>P(S ∩ M)</strong>.</li>
+                    <li>Combien d'élèves pratiquent <strong>au moins l'une des deux activités</strong> (<strong>S ∪ M</strong>) ? Calcule <strong>P(S ∪ M)</strong>.</li>
+                    <li>Quelle est la probabilité que l'élève choisi ne pratique <strong>aucune</strong> des deux activités ?</li>
+                  </ol>`,
+                steps: [
+                  { title: 'Question 1 — P(S ∩ M)', calc: calcLine('P(S ∩ M)', frac(String(cfg.both), String(cfg.tot)), `${fmtFr((cfg.both * 100) / cfg.tot)} %`), response: `<strong>P(S ∩ M) = ${simpFrac(cfg.both, cfg.tot)} (${fmtFr((cfg.both * 100) / cfg.tot)} %)</strong>.` },
+                  { title: 'Question 2 — Effectif et probabilité de S ∪ M', calc: `${calcLine('Effectif S ∪ M', `${cfg.s} + ${cfg.m} − ${cfg.both}`, `${union} élèves`)}<div style="margin-top:6px;">${calcLine('P(S ∪ M)', frac(String(union), String(cfg.tot)), `${fmtFr((union * 100) / cfg.tot)} %`)}</div>`, response: `${union} élèves font au moins une activité : <strong>P(S ∪ M) = ${fmtFr((union * 100) / cfg.tot)} %</strong>.` },
+                  { title: 'Question 3 — Aucune activité (complémentaire)', calc: calcLine('P(aucune)', `1 − ${frac(String(union), String(cfg.tot))} = ${frac(String(none), String(cfg.tot))}`, `${fmtFr((none * 100) / cfg.tot)} %`) + svgVenn({ labelA: 'Sport (S)', onlyA: String(onlyS), inter: String(cfg.both), labelB: 'Musique (M)', onlyB: String(onlyM), outside: String(none), caption: `Répartition des ${cfg.tot} élèves (${onlyS} + ${cfg.both} + ${onlyM} + ${none} = ${cfg.tot})` }), response: `<strong>${fmtFr((none * 100) / cfg.tot)} %</strong> des élèves (${none} élèves) ne pratiquent aucune des deux activités.` }
+                ]
+              };
+            }
           }
         ]
       }

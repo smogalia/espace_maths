@@ -374,7 +374,28 @@
             steps: [
               { title: 'Question 1 — Durée du trajet', calc: calcLine('Durée', '45 min', '0,75 h'), response: `Le trajet dure <strong>45 minutes</strong>, soit <strong>0,75 h</strong>.` },
               { title: 'Question 2 — Vitesse moyenne', calc: calcLine('v', frac('54 km', '0,75 h'), '72 km/h'), response: `Sa vitesse moyenne est de <strong>72 km/h</strong>.` }
-            ]
+            ],
+            generate() {
+              const cfg = pick([
+                { dep: '7 h 45', arr: '8 h 30', mins: 45, hDec: 0.75, dist: 54 }, // 72 km/h
+                { dep: '8 h 15', arr: '9 h 00', mins: 45, hDec: 0.75, dist: 60 }, // 80 km/h
+                { dep: '9 h 20', arr: '9 h 50', mins: 30, hDec: 0.5,  dist: 42 }, // 84 km/h
+                { dep: '14 h 10', arr: '15 h 25', mins: 75, hDec: 1.25, dist: 90 } // 72 km/h
+              ]);
+              const v = cfg.dist / cfg.hDec;
+              return {
+                hint: `Calcule la durée entre ${cfg.dep} et ${cfg.arr}, convertis-la en heures décimales, puis calcule v = d ÷ t.`,
+                statement: `<p>Chamilah part de Saint-Pierre à <strong>${cfg.dep}</strong> et arrive à destination à <strong>${cfg.arr}</strong> après avoir parcouru <strong>${cfg.dist} km</strong> par la Route des Tamarins.</p>
+                  <ol>
+                    <li>Quelle est la durée du trajet (en minutes, puis en heures décimales) ?</li>
+                    <li>Calcule sa vitesse moyenne sur ce trajet (en km/h).</li>
+                  </ol>`,
+                steps: [
+                  { title: 'Question 1 — Durée du trajet', calc: calcLine('Durée', `${cfg.mins} min`, `${fmtFr(cfg.hDec)} h`), response: `Le trajet dure <strong>${cfg.mins} minutes</strong>, soit <strong>${fmtFr(cfg.hDec)} h</strong>.` },
+                  { title: 'Question 2 — Vitesse moyenne', calc: calcLine('v', frac(`${cfg.dist} km`, `${fmtFr(cfg.hDec)} h`), `${fmtFr(v)} km/h`), response: `Sa vitesse moyenne est de <strong>${fmtFr(v)} km/h</strong>.` }
+                ]
+              };
+            }
           },
           {
             num: 6, title: 'Record du monde du 100 m (Usain Bolt)', level: 'En action', levelClass: 'badge-action', dotClass: 'dot-action',
@@ -518,7 +539,27 @@
             steps: [
               { title: 'Question 1 — Temps de montée et de descente', calc: `${calcLine('Montée', frac('12', '12'), '1 h')}<div style="margin-top:6px;">${calcLine('Descente', frac('12', '36'), `${frac('1', '3')} h (20 min)`)}</div>`, response: `Elle met <strong>1 h</strong> à monter et <strong>20 min</strong> à descendre (soit <strong>1 h 20 min = ${frac('4', '3')} h</strong> au total).` },
               { title: 'Question 2 — Vitesse moyenne globale', calc: calcLine('v globale', `24 ÷ ${frac('4', '3')} = 24 × ${frac('3', '4')}`, '18 km/h'), response: `Sa vitesse moyenne globale est de <strong>18 km/h</strong> (et non 24 km/h, car elle a passé 3 fois plus de temps à rouler lentement en montée !).` }
-            ]
+            ],
+            generate() {
+              const cfg = pick([
+                { d: 12, v1: 12, v2: 36, t1Txt: '1 h', t2Txt: '20 min', tNum: 4, tDen: 3, vGlob: 18 },
+                { d: 15, v1: 15, v2: 30, t1Txt: '1 h', t2Txt: '30 min', tNum: 3, tDen: 2, vGlob: 20 },
+                { d: 20, v1: 20, v2: 60, t1Txt: '1 h', t2Txt: '20 min', tNum: 4, tDen: 3, vGlob: 30 },
+                { d: 10, v1: 10, v2: 40, t1Txt: '1 h', t2Txt: '15 min', tNum: 5, tDen: 4, vGlob: 16 }
+              ]);
+              const naive = (cfg.v1 + cfg.v2) / 2;
+              return {
+                statement: `<p>Une cycliste grimpe un col de <strong>${cfg.d} km</strong> à la vitesse moyenne de <strong>${cfg.v1} km/h</strong>, puis redescend par la même route (${cfg.d} km) à <strong>${cfg.v2} km/h</strong>.</p>
+                  <ol>
+                    <li>Combien de temps met-elle pour la montée ? Et pour la descente ?</li>
+                    <li>Calcule sa <strong>vitesse moyenne globale</strong> sur l'aller-retour complet (${2 * cfg.d} km) et compare avec ${frac(`${cfg.v1} + ${cfg.v2}`, '2')} = ${naive} km/h.</li>
+                  </ol>`,
+                steps: [
+                  { title: 'Question 1 — Temps de montée et de descente', calc: `${calcLine('Montée', frac(String(cfg.d), String(cfg.v1)), cfg.t1Txt)}<div style="margin-top:6px;">${calcLine('Descente', frac(String(cfg.d), String(cfg.v2)), cfg.t2Txt)}</div>`, response: `Temps total : <strong>${frac(String(cfg.tNum), String(cfg.tDen))} h</strong>.` },
+                  { title: 'Question 2 — Vitesse moyenne globale', calc: calcLine('v globale', `${2 * cfg.d} ÷ ${frac(String(cfg.tNum), String(cfg.tDen))} = ${2 * cfg.d} × ${frac(String(cfg.tDen), String(cfg.tNum))}`, `${cfg.vGlob} km/h`), response: `Sa vitesse moyenne globale est de <strong>${cfg.vGlob} km/h</strong> (et non ${naive} km/h !).` }
+                ]
+              };
+            }
           },
           {
             num: 12, title: 'Le Grand Raid — Diagonale des Fous', level: 'Défi bonus', levelClass: 'badge-defi', dotClass: 'dot-defi',
@@ -533,7 +574,27 @@
             steps: [
               { title: 'Question 1 — Durée totale de course', calc: calcLine('Durée', frac('165 km', '6,6 km/h'), '25 heures'), response: `Le traileur met <strong>25 heures</strong> pour boucler la Diagonale des Fous.` },
               { title: 'Question 2 — Jour et heure d’arrivée', calc: calcLine('Arrivée', 'Jeudi 22 h + 24 h + 1 h', 'Vendredi à 23 h 00'), response: `Il franchit la ligne d'arrivée le <strong>vendredi à 23 h 00</strong>.` }
-            ]
+            ],
+            generate() {
+              const cfg = pick([
+                { d: 165, v: 6.6, h: 25, arr: 'Vendredi à 23 h 00' },
+                { d: 165, v: 5.5, h: 30, arr: 'Samedi à 04 h 00' },
+                { d: 165, v: 5.0, h: 33, arr: 'Samedi à 07 h 00' },
+                { d: 168, v: 6.0, h: 28, arr: 'Samedi à 02 h 00' }
+              ]);
+              return {
+                hint: `Calcule la durée totale avec <strong>t = ${cfg.d} ÷ ${fmtFr(cfg.v)}</strong>, puis ajoute cette durée au départ (jeudi à 22 h 00).`,
+                statement: `<p>Lors du Grand Raid à La Réunion, un traileur prend le départ à Saint-Pierre le <strong>jeudi à 22 h 00</strong> pour parcourir <strong>${cfg.d} km</strong> jusqu'à Saint-Denis. Il maintient une vitesse moyenne (pauses comprises) de <strong>${fmtFr(cfg.v)} km/h</strong>.</p>
+                  <ol>
+                    <li>Combien d'heures met-il pour terminer la course ?</li>
+                    <li>Quel jour et à quelle heure franchit-il la ligne d'arrivée au stade de La Redoute ?</li>
+                  </ol>`,
+                steps: [
+                  { title: 'Question 1 — Durée totale de course', calc: calcLine('Durée', frac(`${cfg.d} km`, `${fmtFr(cfg.v)} km/h`), `${cfg.h} heures`), response: `Le traileur met <strong>${cfg.h} heures</strong> pour boucler la Diagonale des Fous.` },
+                  { title: 'Question 2 — Jour et heure d’arrivée', calc: calcLine('Arrivée', `Jeudi 22 h + ${cfg.h} h`, cfg.arr), response: `Il franchit la ligne d'arrivée le <strong>${cfg.arr.toLowerCase()}</strong>.` }
+                ]
+              };
+            }
           }
         ]
       },
@@ -599,7 +660,24 @@
               { title: 'Question 1 — À 54 km/h', calc: calcLine('d', '54 ÷ 3,6 = 15 m/s × 1 s', '15 m'), response: `À 54 km/h, la voiture parcourt <strong>15 m</strong> avant même de freiner.` },
               { title: 'Question 2 — À 90 km/h', calc: calcLine('d', '90 ÷ 3,6 = 25 m/s × 1 s', '25 m'), response: `À 90 km/h, elle parcourt <strong>25 m</strong>.` },
               { title: 'Question 3 — À 108 km/h', calc: calcLine('d', '108 ÷ 3,6 = 30 m/s × 1 s', '30 m'), response: `À 108 km/h, elle parcourt <strong>30 m</strong> (la longueur de 6 voitures !).` }
-            ]
+            ],
+            generate() {
+              const v1 = pick([36, 54]), v2 = pick([72, 90]), v3 = pick([108, 126]);
+              return {
+                statement: `<p>Lorsqu'un conducteur voit un obstacle, il lui faut environ <strong>1 seconde</strong> avant de commencer à appuyer sur la pédale de frein : c'est le <strong>temps de réaction</strong>.</p>
+                  <p>Calcule la distance parcourue pendant cette seule seconde de réaction lorsque la voiture roule à :</p>
+                  <ol>
+                    <li><strong>${v1} km/h</strong> (en ville) ;</li>
+                    <li><strong>${v2} km/h</strong> (sur route) ;</li>
+                    <li><strong>${v3} km/h</strong> (sur voie rapide).</li>
+                  </ol>`,
+                steps: [
+                  { title: `Question 1 — À ${v1} km/h`, calc: calcLine('d', `${v1} ÷ 3,6 = ${v1 / 3.6} m/s × 1 s`, `${v1 / 3.6} m`), response: `À ${v1} km/h, la voiture parcourt <strong>${v1 / 3.6} m</strong> avant même de freiner.` },
+                  { title: `Question 2 — À ${v2} km/h`, calc: calcLine('d', `${v2} ÷ 3,6 = ${v2 / 3.6} m/s × 1 s`, `${v2 / 3.6} m`), response: `À ${v2} km/h, elle parcourt <strong>${v2 / 3.6} m</strong>.` },
+                  { title: `Question 3 — À ${v3} km/h`, calc: calcLine('d', `${v3} ÷ 3,6 = ${v3 / 3.6} m/s × 1 s`, `${v3 / 3.6} m`), response: `À ${v3} km/h, elle parcourt <strong>${v3 / 3.6} m</strong>.` }
+                ]
+              };
+            }
           },
           {
             num: 15, title: 'Lire un graphique distance–temps', level: 'En action', levelClass: 'badge-action', dotClass: 'dot-action',
@@ -729,7 +807,28 @@
             steps: [
               { title: 'Question 1 — Énergie reçue (kWh)', calc: calcLine('E', '7,4 kW × 4,5 h', '33,3 kWh'), response: `La batterie a reçu <strong>33,3 kWh</strong> d'énergie.` },
               { title: 'Question 2 — Coût de la recharge', calc: calcLine('Coût', '33,3 × 0,22', '7,33 €', '≈'), response: `Cette recharge coûte environ <strong>7,33 €</strong>.` }
-            ]
+            ],
+            generate() {
+              const cfg = pick([
+                { p: 7.4, durTxt: '4 h 30 min', h: 4.5 },
+                { p: 7.4, durTxt: '5 h 00 min', h: 5.0 },
+                { p: 11,  durTxt: '3 h 30 min', h: 3.5 },
+                { p: 3.7, durTxt: '6 h 00 min', h: 6.0 }
+              ]);
+              const e = Math.round(cfg.p * cfg.h * 100) / 100;
+              const cost = fmtFr(Math.round(e * 0.22 * 100) / 100);
+              return {
+                statement: `<p>Une voiture électrique est branchée sur une borne domestique délivrant une puissance de <strong>${fmtFr(cfg.p)} kW</strong> pendant <strong>${cfg.durTxt}</strong>.</p>
+                  <ol>
+                    <li>Quelle quantité d'énergie électrique (en <strong>kWh</strong>) la batterie a-t-elle reçue ?</li>
+                    <li>À La Réunion, le tarif du kWh est d'environ <strong>0,22 €</strong>. Combien coûte cette recharge ?</li>
+                  </ol>`,
+                steps: [
+                  { title: 'Question 1 — Énergie reçue (kWh)', calc: calcLine('E', `${fmtFr(cfg.p)} kW × ${fmtFr(cfg.h)} h`, `${fmtFr(e)} kWh`), response: `La batterie a reçu <strong>${fmtFr(e)} kWh</strong> d'énergie.` },
+                  { title: 'Question 2 — Coût de la recharge', calc: calcLine('Coût', `${fmtFr(e)} × 0,22`, `${cost} €`, '≈'), response: `Cette recharge coûte environ <strong>${cost} €</strong>.` }
+                ]
+              };
+            }
           },
           {
             num: 21, title: 'Physique-Chimie : Identifier un métal par sa masse volumique', level: 'En action', levelClass: 'badge-action', dotClass: 'dot-action',
@@ -744,7 +843,26 @@
               <p>Calcule la masse volumique de ce bloc et identifie le métal dont il est constitué.</p>`,
             steps: [
               { title: 'Calcul de la masse volumique ρ', calc: calcLine('ρ', frac('224 g', '25 cm³'), '8,96 g/cm³'), response: `On obtient <strong>8,96 g/cm³</strong> : ce bloc est en <strong>cuivre</strong> !` }
-            ]
+            ],
+            generate() {
+              const cfg = pick([
+                { metal: 'aluminium', rho: 2.7,  vol: 50, m: 135 },
+                { metal: 'fer',       rho: 7.9,  vol: 20, m: 158 },
+                { metal: 'cuivre',    rho: 8.96, vol: 25, m: 224 },
+                { metal: 'or',        rho: 19.3, vol: 10, m: 193 }
+              ]);
+              return {
+                statement: `<p>Un bloc métallique massif a un volume de <strong>${cfg.vol} cm³</strong> et pèse <strong>${cfg.m} g</strong>. Voici les masses volumiques de 4 métaux :</p>
+                  <table class="math-table">
+                    <thead><tr><th>Métal</th><th>Aluminium</th><th>Fer</th><th>Cuivre</th><th>Or</th></tr></thead>
+                    <tbody><tr><td class="row-label">Masse volumique (g/cm³)</td><td>2,7</td><td>7,9</td><td>8,96</td><td>19,3</td></tr></tbody>
+                  </table>
+                  <p>Calcule la masse volumique de ce bloc et identifie le métal dont il est constitué.</p>`,
+                steps: [
+                  { title: 'Calcul de la masse volumique ρ', calc: calcLine('ρ', frac(`${cfg.m} g`, `${cfg.vol} cm³`), `${fmtFr(cfg.rho)} g/cm³`), response: `On obtient <strong>${fmtFr(cfg.rho)} g/cm³</strong> : ce bloc est en <strong>${cfg.metal}</strong> !` }
+                ]
+              };
+            }
           },
           {
             num: 22, title: 'Géographie : Densité de population à La Réunion', level: 'En action', levelClass: 'badge-action', dotClass: 'dot-action',
@@ -770,7 +888,20 @@
               <p>À quelle distance (en <strong>mètres</strong>, puis en <strong>kilomètres</strong>) l'éclair est-il tombé ?</p>`,
             steps: [
               { title: 'Calcul de la distance de l’orage', calc: calcLine('d', '340 m/s × 7,5 s = 2 550 m', '2,55 km'), response: `L'éclair est tombé à <strong>2 550 m</strong>, soit <strong>2,55 km</strong>.` }
-            ]
+            ],
+            generate() {
+              const t = pick([3.5, 4.5, 5, 6, 7.5, 8.5]);
+              const dm = Math.round(340 * t);
+              const dkm = fmtFr(dm / 1000);
+              return {
+                hint: `Le retard de ${fmtFr(t)} s correspond au temps mis par le <strong>son (340 m/s)</strong> pour parcourir la distance !`,
+                statement: `<p>Pendant un orage, Chloé voit un éclair et entend le coup de tonnerre <strong>${fmtFr(t)} secondes</strong> plus tard. La vitesse du son dans l'air est de <strong>340 m/s</strong>.</p>
+                  <p>À quelle distance (en <strong>mètres</strong>, puis en <strong>kilomètres</strong>) l'éclair est-il tombé ?</p>`,
+                steps: [
+                  { title: 'Calcul de la distance de l’orage', calc: calcLine('d', `340 m/s × ${fmtFr(t)} s = ${dm.toLocaleString('fr-FR')} m`, `${dkm} km`), response: `L'éclair est tombé à <strong>${dm.toLocaleString('fr-FR')} m</strong>, soit <strong>${dkm} km</strong>.` }
+                ]
+              };
+            }
           },
           {
             num: 24, title: 'Tâche complexe (Brevet) : Parcours en 3 étapes', level: 'Défi bonus', levelClass: 'badge-defi', dotClass: 'dot-defi',
