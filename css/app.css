@@ -1854,14 +1854,15 @@ math.math-native mi.math-x {
     /* ==================== CALCULATRICE FLOTTANTE (AVEC x² et √) ==================== */
     .calc-widget {
       position: fixed;
-      right: 22px;
-      bottom: 22px;
-      width: 374px;
-      max-width: calc(100vw - 20px);
-      background: linear-gradient(180deg, #1e293b 0%, #0f172a 100%);
+      right: 18px;
+      bottom: 14px;
+      width: 344px;
+      max-width: calc(100vw - 16px);
+      max-height: calc(100vh - 20px);
+      background: #0f172a;
       color: #ffffff;
-      border-radius: 16px;
-      box-shadow: 0 18px 42px rgba(15, 23, 42, 0.45);
+      border-radius: 22px;
+      box-shadow: 0 20px 50px rgba(15, 23, 42, 0.5);
       border: 2px solid #334155;
       z-index: 186;
       display: none;
@@ -1873,93 +1874,200 @@ math.math-native mi.math-x {
       transition: width 0.16s ease;
     }
     .calc-widget.open { display: flex; }
-    .calc-widget.calc-large { width: 476px; }
+    .calc-widget.calc-large { width: 430px; }
     .calc-header {
       background: #0f172a;
-      padding: 9px 12px;
+      padding: 7px 11px;
       display: flex;
       justify-content: space-between;
       align-items: center;
       cursor: move;
-      font-size: 0.86rem;
+      font-size: 0.8rem;
       font-weight: 800;
       border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+      flex-shrink: 0;
     }
     .calc-close {
       background: rgba(255, 255, 255, 0.14);
       border: none;
       color: #ffffff;
-      width: 24px;
-      height: 24px;
+      width: 23px;
+      height: 23px;
       border-radius: 6px;
       cursor: pointer;
       font-weight: 700;
     }
-    .calc-lcd {
-      margin: 10px 10px 6px 10px;
-      background: linear-gradient(180deg, #e7f3e8 0%, #d8ead9 100%);
-      color: #0f172a;
-      border: 2.5px solid #475569;
-      border-radius: 10px;
-      padding: 6px 11px 8px 11px;
-      min-height: 98px;
+    .ti-keytrail {
+      background: #1e293b;
+      padding: 5px 10px;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      overflow-x: auto;
+      white-space: nowrap;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+      min-height: 28px;
+      flex-shrink: 0;
+    }
+    .ti-keytrail.hidden-trail { display: none; }
+    .ti-keytrail-empty { font-size: 0.72rem; color: #94a3b8; font-weight: 700; }
+    .ti-kt-chip {
+      display: inline-flex;
+      align-items: center;
+      padding: 1px 6px;
+      border-radius: 5px;
+      font-size: 0.72rem;
+      font-weight: 800;
+      background: #0e7490;
+      color: #ffffff;
+      border: 1px solid rgba(255,255,255,0.28);
+    }
+    .ti-kt-chip.kt-2nd { background: #e2e8f0; color: #0f172a; }
+    .ti-kt-chip.kt-op { background: #1e3a8a; color: #ffffff; }
+    .ti-kt-chip.kt-num { background: #ffffff; color: #0f172a; }
+    .ti-kt-arrow { color: #64748b; font-size: 0.7rem; font-weight: 900; }
+
+    /* Coque blanche arrondie type TI-Collège Plus Solaire */
+    .ti-shell {
+      background: linear-gradient(180deg, #f8fafc 0%, #e5e9f0 100%);
+      padding: 8px 11px 12px 11px;
+      overflow-y: auto;
+      flex: 1;
+    }
+    .ti-top-brand {
+      text-align: center;
+      color: #164e63;
+      line-height: 1.05;
+      margin-bottom: 6px;
+    }
+    .ti-brand-main {
+      font-size: 1.08rem;
+      letter-spacing: -0.02em;
+    }
+    .ti-brand-main strong { font-weight: 900; color: #0f4c5c; }
+    .ti-brand-main span { font-weight: 500; color: #334155; }
+    .ti-brand-sub {
+      font-size: 0.74rem;
+      font-weight: 800;
+      color: #0f4c5c;
+      letter-spacing: 0.03em;
+    }
+
+    /* Façade bleu marine -> bleu sarcelle */
+    .ti-face {
+      background: linear-gradient(180deg, #102a68 0%, #153c7c 32%, #0e6388 68%, #0a7490 100%);
+      border-radius: 18px;
+      padding: 8px 10px 10px 10px;
+      box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.35), 0 2px 6px rgba(15, 23, 42, 0.25);
+      border: 1.5px solid #1e3a8a;
+    }
+    .ti-solar-wrap {
+      display: flex;
+      justify-content: center;
+      margin-bottom: 5px;
+    }
+    .ti-solar-cell {
+      width: 122px;
+      height: 22px;
+      background: linear-gradient(180deg, #2d1e17 0%, #442f24 55%, #2a1b14 100%);
+      border: 2px solid #cbd5e1;
+      border-radius: 5px;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      box-shadow: inset 0 1px 4px rgba(0,0,0,0.6);
+      overflow: hidden;
+    }
+    .ti-solar-cell span {
+      border-right: 1px solid rgba(255, 255, 255, 0.16);
+    }
+    .ti-solar-cell span:last-child { border-right: none; }
+    .ti-face-label {
+      text-align: center;
+      color: #f8fafc;
+      font-size: 0.68rem;
+      font-weight: 800;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      margin-bottom: 7px;
+      text-shadow: 0 1px 2px rgba(0,0,0,0.4);
+      font-family: Georgia, 'Times New Roman', serif;
+    }
+
+    /* Écran LCD vert pâle */
+    .ti-lcd {
+      background: linear-gradient(180deg, #cfd8c6 0%, #c3ceb8 100%);
+      color: #111827;
+      border: 3px solid #0b1c48;
+      border-radius: 8px;
+      padding: 5px 9px 6px 9px;
+      min-height: 92px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      box-shadow: inset 0 2px 6px rgba(15, 23, 42, 0.18);
-      font-family: ui-monospace, 'Cascadia Mono', 'Segoe UI', monospace;
+      box-shadow: inset 0 2px 7px rgba(0, 0, 0, 0.28);
+      font-family: ui-monospace, 'Cascadia Mono', 'Consolas', monospace;
+      margin-bottom: 8px;
     }
-    body.dys-mode .calc-lcd {
-      background: #fffdf5;
+    body.dys-mode .ti-lcd {
+      background: #fdfbf0;
       font-family: Verdana, 'Trebuchet MS', sans-serif;
     }
-    .calc-status-bar {
+    .ti-lcd-status {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      font-size: 0.68rem;
+      font-size: 0.67rem;
       font-weight: 800;
-      color: #334155;
-      border-bottom: 1px solid rgba(15, 23, 42, 0.15);
-      padding-bottom: 3px;
-      margin-bottom: 4px;
+      color: #1f2937;
+      border-bottom: 1px solid rgba(17, 24, 39, 0.2);
+      padding-bottom: 2px;
+      margin-bottom: 3px;
     }
-    .calc-status-pill {
-      display: inline-block;
-      background: #0f172a;
-      color: #e7f3e8;
-      padding: 1px 5px;
-      border-radius: 4px;
-      font-size: 0.64rem;
-      letter-spacing: 0.04em;
+    .ti-2nd-ind, .ti-sci-ind {
+      display: none;
+      background: #111827;
+      color: #d8e2ce;
+      padding: 0 4px;
+      border-radius: 3px;
+      font-size: 0.62rem;
     }
-    .calc-expr {
-      font-size: 0.94rem;
-      font-weight: 700;
-      color: #334155;
-      min-height: 22px;
+    .ti-shell.is-2nd .ti-2nd-ind { display: inline-block; }
+    .ti-sci-ind.on { display: inline-block; }
+    .ti-lcd-expr {
+      font-size: 0.96rem;
+      font-weight: 800;
+      color: #111827;
+      min-height: 24px;
       text-align: left;
       word-break: break-all;
-      line-height: 1.3;
-    }
-    .calc-res {
-      font-size: 1.55rem;
-      font-weight: 900;
-      color: #0f172a;
-      text-align: right;
-      word-break: break-word;
       line-height: 1.25;
+    }
+    .ti-cursor {
+      display: inline-block;
+      font-weight: 900;
+      color: #111827;
+      animation: tiBlink 1s steps(1, end) infinite;
+      margin: 0 -1px;
+    }
+    @keyframes tiBlink { 0%, 49% { opacity: 1; } 50%, 100% { opacity: 0; } }
+    .ti-lcd-res {
+      font-size: 1.48rem;
+      font-weight: 900;
+      color: #0b1120;
+      text-align: right;
+      line-height: 1.2;
+      word-break: break-word;
       margin-top: 2px;
     }
-    .calc-widget.calc-large .calc-expr { font-size: 1.12rem; }
-    .calc-widget.calc-large .calc-res { font-size: 1.9rem; }
-    .calc-subnote {
-      font-size: 0.74rem;
+    .calc-widget.calc-large .ti-lcd-expr { font-size: 1.15rem; }
+    .calc-widget.calc-large .ti-lcd-res { font-size: 1.82rem; }
+    .ti-lcd-sub {
+      font-size: 0.68rem;
       font-weight: 800;
-      color: #1e40af;
+      color: #1e3a8a;
       text-align: right;
-      min-height: 14px;
-      margin-top: 2px;
+      min-height: 13px;
+      margin-top: 1px;
     }
     .cfrac {
       display: inline-flex;
@@ -1968,77 +2076,185 @@ math.math-native mi.math-x {
       vertical-align: middle;
       margin: 0 3px;
       line-height: 1.05;
-      font-size: 0.86em;
+      font-size: 0.84em;
     }
-    .cfrac .cn {
-      border-bottom: 2px solid currentColor;
-      padding: 0 5px 1px;
+    .cfrac .cn { border-bottom: 2px solid currentColor; padding: 0 4px 1px; }
+    .cfrac .cd { padding: 1px 4px 0; }
+
+    /* Clavier authentique TI-Collège Plus */
+    .ti-top-pad {
+      display: grid;
+      grid-template-columns: 3fr 2fr;
+      gap: 6px;
+      align-items: stretch;
+      margin-bottom: 3px;
     }
-    .cfrac .cd {
-      padding: 1px 5px 0;
+    .ti-top-left-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 4px 5px;
     }
-    .calc-history {
-      background: rgba(2, 6, 23, 0.55);
-      border-top: 1px solid rgba(255, 255, 255, 0.08);
-      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-      padding: 5px 10px;
-      font-size: 0.73rem;
-      color: #cbd5e1;
-      max-height: 64px;
-      overflow-y: auto;
+    .ti-main-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 3px 5px;
+    }
+    .ti-cell {
       display: flex;
       flex-direction: column;
-      gap: 2px;
+      align-items: center;
+      min-width: 0;
     }
-    .calc-hist-item {
-      cursor: pointer;
-      padding: 2px 5px;
-      border-radius: 5px;
-      display: flex;
-      justify-content: space-between;
-      gap: 8px;
-      transition: background 0.12s ease;
+    .ti-sec {
+      font-size: 0.6rem;
+      font-weight: 800;
+      color: #e2f1f8;
+      line-height: 1.15;
+      height: 12px;
+      white-space: nowrap;
+      transition: color 0.12s ease, text-shadow 0.12s ease;
     }
-    .calc-hist-item:hover { background: rgba(255, 255, 255, 0.12); color: #ffffff; }
-    .calc-grid {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 6px;
-      padding: 9px 10px 11px;
+    .calc-widget.calc-large .ti-sec { font-size: 0.7rem; height: 15px; }
+    .ti-shell.is-2nd .ti-sec {
+      color: #fde047;
+      text-shadow: 0 0 6px rgba(253, 224, 71, 0.55);
     }
-    .calc-grid.calc-grid-5 {
-      grid-template-columns: repeat(5, 1fr);
-      gap: 5px;
-    }
-    .calc-btn {
-      padding: 9px 4px;
-      border-radius: 8px;
-      border: 1px solid rgba(255, 255, 255, 0.12);
+
+    .ti-btn {
+      width: 100%;
+      height: 29px;
+      border-radius: 999px;
+      border: 1.5px solid rgba(255, 255, 255, 0.28);
       border-bottom: 3px solid rgba(0, 0, 0, 0.35);
-      background: #334155;
-      color: #ffffff;
-      font-size: 0.88rem;
+      font-family: 'Segoe UI', system-ui, Arial, sans-serif;
+      font-size: 0.78rem;
       font-weight: 800;
       cursor: pointer;
-      font-family: inherit;
-      transition: transform 0.08s ease, filter 0.12s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0 3px;
+      transition: transform 0.07s ease, filter 0.12s ease;
+      line-height: 1;
     }
-    .calc-widget.calc-large .calc-btn {
-      padding: 12px 6px;
-      font-size: 1.02rem;
+    .calc-widget.calc-large .ti-btn {
+      height: 36px;
+      font-size: 0.92rem;
     }
-    .calc-btn:hover { filter: brightness(1.14); }
-    .calc-btn:active { transform: translateY(1px); }
-    .calc-btn.num { background: #1e293b; font-size: 1rem; }
-    .calc-btn.op { background: #4338ca; font-size: 1.04rem; }
-    .calc-btn.fn { background: #334155; font-size: 0.82rem; }
-    .calc-btn.trig { background: #0f766e; font-size: 0.8rem; }
-    .calc-btn.arith { background: #0369a1; font-size: 0.78rem; }
-    .calc-btn.frac-key { background: #6d28d9; font-size: 0.84rem; }
-    .calc-btn.sd { background: #d97706; color: #ffffff; font-size: 0.82rem; }
-    .calc-btn.del { background: #b45309; }
-    .calc-btn.eq { background: #16a34a; font-size: 0.92rem; }
-    .calc-btn.clr { background: #dc2626; }
+    .ti-btn:hover { filter: brightness(1.1); }
+    .ti-btn:active { transform: translateY(1px); }
+
+    .ti-btn-2nd {
+      background: linear-gradient(180deg, #f8fafc 0%, #cbd5e1 100%);
+      color: #0f172a;
+      border-color: #ffffff;
+    }
+    .ti-shell.is-2nd .ti-btn-2nd {
+      background: linear-gradient(180deg, #fef08a 0%, #eab308 100%);
+      color: #0f172a;
+      box-shadow: 0 0 10px rgba(250, 204, 21, 0.7);
+    }
+    .ti-btn-teal {
+      background: linear-gradient(180deg, #2799b5 0%, #157691 100%);
+      color: #ffffff;
+      border-color: #67d4ec;
+    }
+    .ti-btn-ring {
+      background: linear-gradient(180deg, #ffffff 0%, #e2e8f0 100%);
+      color: #0f172a;
+      border: 3px solid #2799b5;
+      border-bottom-width: 3.5px;
+    }
+    .ti-btn-num {
+      background: linear-gradient(180deg, #ffffff 0%, #e5e9f0 100%);
+      color: #0f172a;
+      border-color: #ffffff;
+      font-size: 0.98rem;
+      font-weight: 900;
+    }
+    .calc-widget.calc-large .ti-btn-num { font-size: 1.15rem; }
+    .ti-btn-op {
+      background: linear-gradient(180deg, #1d3c85 0%, #122862 100%);
+      color: #ffffff;
+      border-color: #4f75c9;
+      font-size: 0.98rem;
+      font-weight: 900;
+    }
+    .ti-btn-enter {
+      background: linear-gradient(180deg, #1d3c85 0%, #11245a 100%);
+      color: #ffffff;
+      border-color: #5b82d6;
+      flex-direction: column;
+      height: 34px;
+      border-radius: 14px;
+      font-size: 0.72rem;
+      gap: 1px;
+    }
+    .calc-widget.calc-large .ti-btn-enter { height: 42px; font-size: 0.84rem; }
+    .ti-btn-enter span { font-size: 0.84rem; font-weight: 900; line-height: 0.85; }
+    .ti-btn-var { font-size: 0.68rem; }
+    .ti-nd-stack {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      font-size: 0.65rem;
+      line-height: 0.95;
+    }
+    .ti-nd-bar {
+      width: 12px;
+      height: 1.5px;
+      background: #ffffff;
+      margin: 1px 0;
+    }
+    .ti-on-dash {
+      width: 14px;
+      height: 3px;
+      border-radius: 2px;
+      background: #e2f1f8;
+      margin-top: 3px;
+    }
+
+    /* Pavé directionnel ovale */
+    .ti-dpad-wrap {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding-top: 10px;
+    }
+    .ti-dpad {
+      position: relative;
+      width: 108px;
+      height: 70px;
+      border-radius: 999px;
+      background: radial-gradient(circle at 38% 30%, #264ea3 0%, #132c6b 70%, #0d1f4f 100%);
+      border: 2px solid #4f75c9;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.35), inset 0 2px 4px rgba(255, 255, 255, 0.22);
+    }
+    .calc-widget.calc-large .ti-dpad { width: 132px; height: 84px; }
+    .ti-dpad-btn {
+      position: absolute;
+      background: transparent;
+      border: none;
+      color: #ffffff;
+      font-size: 0.72rem;
+      font-weight: 900;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0;
+      opacity: 0.92;
+      transition: transform 0.08s ease, color 0.1s ease;
+    }
+    .ti-dpad-btn:hover { color: #fde047; transform: scale(1.18); }
+    .ti-dpad-up    { top: 4px; left: 50%; transform: translateX(-50%); width: 34px; height: 22px; }
+    .ti-dpad-down  { bottom: 4px; left: 50%; transform: translateX(-50%); width: 34px; height: 22px; }
+    .ti-dpad-left  { left: 6px; top: 50%; transform: translateY(-50%); width: 26px; height: 32px; }
+    .ti-dpad-right { right: 6px; top: 50%; transform: translateY(-50%); width: 26px; height: 32px; }
+    .ti-dpad-up:hover    { transform: translateX(-50%) scale(1.18); }
+    .ti-dpad-down:hover  { transform: translateX(-50%) scale(1.18); }
+    .ti-dpad-left:hover  { transform: translateY(-50%) scale(1.18); }
+    .ti-dpad-right:hover { transform: translateY(-50%) scale(1.18); }
     .calc-guide-btn {
       background: rgba(56, 189, 248, 0.22);
       color: #e0f2fe;
