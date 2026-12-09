@@ -9,7 +9,7 @@
   <link rel="manifest" href="manifest.json">
   <link rel="icon" type="image/svg+xml" href="assets/icon.svg">
   <link rel="apple-touch-icon" href="assets/icon-192.png">
-  <link rel="stylesheet" href="css/calc_college.css?v=107">
+  <link rel="stylesheet" href="css/calc_college.css?v=108">
   <style>
     :root {
       --bg: #f1f5f9;
@@ -664,7 +664,7 @@
   </main>
 
   <footer class="portal-footer">
-    Portail Élèves Maths 4<sup>e</sup> — Collège Paul Hermann • <strong style="font-family:monospace;">v107</strong> • Progression enregistrée uniquement sur cet appareil (RGPD)
+    Portail Élèves Maths 4<sup>e</sup> — Collège Paul Hermann • <strong style="font-family:monospace;">v108</strong> • Progression enregistrée uniquement sur cet appareil (RGPD)
   </footer>
 
   <!-- MODALE FICHE MÉTHODE -->
@@ -688,9 +688,39 @@
   <div id="printZone"></div>
 
   <!-- SOCLE & DONNÉES (aucun corrigé d'exercices de classe exposé) -->
-  <script src="js/math_helpers.js?v=107"></script>
-  <script src="js/qr_svg.js?v=107"></script>
-  <script src="js/calc_college.js?v=107"></script>
+
+  <!-- MODALE FEUILLE DE RÉVISION CIBLÉE (v108) -->
+  <div class="modal-overlay" id="studentRevisionModal" role="dialog" aria-modal="true" aria-labelledby="studentRevisionTitle" onclick="if(event.target===this) closeStudentRevisionSheet()">
+    <div class="modal-box" style="max-width:860px;">
+      <div class="modal-head" style="background:linear-gradient(135deg, #92400e, #d97706);">
+        <h2 id="studentRevisionTitle">📋 Ma fiche de révision ciblée</h2>
+        <button type="button" class="modal-close" onclick="closeStudentRevisionSheet()" aria-label="Fermer">✕</button>
+      </div>
+      <div class="modal-toolbar" style="justify-content:space-between;">
+        <div style="display:flex; flex-wrap:wrap; gap:6px;" id="studentRevFilterBtns"></div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button type="button" class="btn btn-primary" onclick="printStudentRevisionSheet()">🖨️ Imprimer / PDF</button>
+          <button type="button" class="btn btn-secondary" onclick="closeStudentRevisionSheet()">Fermer</button>
+        </div>
+      </div>
+      <div class="modal-body" id="studentRevisionBody" style="display:flex; flex-direction:column; gap:12px;"></div>
+    </div>
+  </div>
+
+  <!-- MODALE CODE DE SUIVI PRONOTE POUR LES OBJECTIFS (v108) -->
+  <div class="modal-overlay" id="studentObjCodeModal" role="dialog" aria-modal="true" aria-labelledby="studentObjCodeTitle" onclick="if(event.target===this) closeStudentObjCodeModal()">
+    <div class="modal-box" style="max-width:640px;">
+      <div class="modal-head" style="background:linear-gradient(135deg, #065f46, #059669);">
+        <h2 id="studentObjCodeTitle">🏷️ Mon code de suivi Pronote (Objectifs 4<sup>e</sup>)</h2>
+        <button type="button" class="modal-close" onclick="closeStudentObjCodeModal()" aria-label="Fermer">✕</button>
+      </div>
+      <div class="modal-body" id="studentObjCodeBody" style="display:flex; flex-direction:column; gap:12px;"></div>
+    </div>
+  </div>
+
+  <script src="js/math_helpers.js?v=108"></script>
+  <script src="js/qr_svg.js?v=108"></script>
+  <script src="js/calc_college.js?v=108"></script>
   <script src="chapitres/ch01_produit_en_croix.js"></script>
   <script src="chapitres/ch02_pythagore.js"></script>
   <script src="chapitres/ch03_relatifs.js"></script>
@@ -711,7 +741,7 @@
   <script src="chapitres/ch18_pensee_informatique_scratch.js"></script>
   <script src="chapitres/ch19_modeles_en_barres.js"></script>
   <script src="chapitres/automatismes_4e_flash.js"></script>
-  <script src="chapitres/objectifs_4e.js?v=107"></script>
+  <script src="chapitres/objectifs_4e.js?v=108"></script>
   <script src="exerciceurs/registre_exerciceurs.js"></script>
 
   <script>
@@ -1467,7 +1497,10 @@
                     ${ex ? `<a class="btn btn-primary" style="padding:6px 12px; font-size:0.8rem;" href="${escapeHtml(buildStudentExUrl(ex.file))}">🎮 Exerciceur</a>` : ''}
                     <button type="button" class="btn btn-secondary" style="padding:6px 11px; font-size:0.8rem;" onclick="switchStudentTab('automatismes')">⚡ Automatismes</button>
                   </div>
-                  <button type="button" class="btn btn-secondary" style="padding:5px 10px; font-size:0.76rem;" onclick="resetChapterObjectifs('${ch.chapterId}')">↺ Réinitialiser</button>
+                  <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                    <button type="button" class="btn btn-primary" style="padding:5px 10px; font-size:0.76rem; background:#059669; border-color:#059669;" onclick="openStudentObjCodeModal('${escapeHtml(ch.num)}')" title="Générer un code Pronote uniquement pour ce chapitre">🏷️ Code Pronote</button>
+                    <button type="button" class="btn btn-secondary" style="padding:5px 10px; font-size:0.76rem;" onclick="resetChapterObjectifs('${ch.chapterId}')">↺ Réinitialiser</button>
+                  </div>
                 </div>
               </div>` : ''}
           </article>`;
@@ -1482,7 +1515,11 @@
               <strong>⚪ À voir</strong> → <strong>🟠 À retravailler</strong> → <strong>🟢 Je sais faire seul</strong>.
             </div>
           </div>
-          <button type="button" class="btn btn-secondary" style="padding:6px 12px; font-size:0.8rem;" onclick="resetAllStudentObjectifs()">↺ Tout réinitialiser</button>
+          <div style="display:flex; flex-wrap:wrap; gap:7px; align-items:center;">
+            <button type="button" class="btn btn-indigo" style="padding:7px 12px; font-size:0.82rem; background:#d97706; border-color:#d97706;" onclick="openStudentRevisionSheet()" title="Afficher et imprimer uniquement tes objectifs à retravailler">📋 Ma fiche de révision (${sum.review})</button>
+            <button type="button" class="btn btn-primary" style="padding:7px 12px; font-size:0.82rem; background:#059669; border-color:#059669;" onclick="openStudentObjCodeModal('ALL')" title="Générer un code de suivi de ton auto-évaluation à coller dans Pronote">🏷️ Mon code Pronote</button>
+            <button type="button" class="btn btn-secondary" style="padding:7px 11px; font-size:0.8rem;" onclick="resetAllStudentObjectifs()">↺ Tout réinitialiser</button>
+          </div>
         </div>
 
         <div class="obj-controls-row">
@@ -1521,6 +1558,239 @@
       if (document.activeElement && document.activeElement.id === 'objSearchInput') {
         const inp = document.getElementById('objSearchInput');
         if (inp) { inp.focus(); inp.setSelectionRange(inp.value.length, inp.value.length); }
+      }
+    }
+
+    /* -------------------- FEUILLE DE RÉVISION CIBLÉE & CODE PRONOTE OBJECTIFS (v108) -------------------- */
+    let studentRevMode = 'review'; // 'review' (🟠) | 'todo' (⚪ + 🟠)
+    let studentObjCodeScope = 'ALL'; // 'ALL' | '01'..'19'
+    let lastStudentObjPronoteMsg = '';
+
+    function computeStudentObjChecksum(scope, mastered, review, total, revList, dateKey) {
+      const raw = `PH4E|OBJ|${scope}|${mastered}|${review}|${total}|${revList}|${dateKey}|HERMANN`;
+      let h = 2166136261;
+      for (let i = 0; i < raw.length; i++) {
+        h ^= raw.charCodeAt(i);
+        h = Math.imul(h, 16777619);
+      }
+      return (h >>> 0).toString(36).toUpperCase().slice(0, 4).padStart(4, '0');
+    }
+
+    function openStudentRevisionSheet(forcedMode = null) {
+      const sum = getStudentObjectifsSummary();
+      if (forcedMode) studentRevMode = forcedMode;
+      else studentRevMode = sum.review > 0 ? 'review' : 'todo';
+      renderStudentRevisionSheet();
+      const modal = document.getElementById('studentRevisionModal');
+      if (modal) modal.classList.add('open');
+    }
+
+    function closeStudentRevisionSheet() {
+      const modal = document.getElementById('studentRevisionModal');
+      if (modal) modal.classList.remove('open');
+    }
+
+    function getStudentRevisionGroups(mode) {
+      const map = loadStudentObjectifsMap();
+      const groups = [];
+      (OBJECTIFS_4E || []).forEach(ch => {
+        const items = (ch.items || []).filter(it => {
+          const st = Number(map[it.id]) || 0;
+          return mode === 'review' ? st === 1 : st !== 2;
+        });
+        if (items.length) groups.push({ ch, items, map });
+      });
+      return groups;
+    }
+
+    function renderStudentRevisionSheet() {
+      const body = document.getElementById('studentRevisionBody');
+      const btns = document.getElementById('studentRevFilterBtns');
+      if (!body) return;
+      const sum = getStudentObjectifsSummary();
+      const todoCount = sum.total - sum.mastered;
+
+      if (btns) {
+        btns.innerHTML = `
+          <button type="button" class="btn ${studentRevMode === 'review' ? 'btn-primary' : 'btn-secondary'}" style="padding:6px 11px; font-size:0.8rem; ${studentRevMode === 'review' ? 'background:#d97706; border-color:#d97706;' : ''}" onclick="studentRevMode='review'; renderStudentRevisionSheet();">🟠 À retravailler (${sum.review})</button>
+          <button type="button" class="btn ${studentRevMode === 'todo' ? 'btn-primary' : 'btn-secondary'}" style="padding:6px 11px; font-size:0.8rem;" onclick="studentRevMode='todo'; renderStudentRevisionSheet();">⚪ Tous les non maîtrisés (${todoCount})</button>`;
+      }
+
+      const groups = getStudentRevisionGroups(studentRevMode);
+      if (!groups.length) {
+        body.innerHTML = `
+          <div style="text-align:center; padding:24px 16px; background:#f0fdf4; border:1.5px solid #86efac; border-radius:12px; color:#166534;">
+            <div style="font-size:2rem; margin-bottom:6px;">${studentRevMode === 'review' ? '🟠' : '🎉'}</div>
+            <div style="font-size:1rem; font-weight:900; margin-bottom:4px;">
+              ${studentRevMode === 'review' ? 'Aucun objectif marqué « 🟠 À retravailler » pour le moment.' : 'Bravo ! Tous tes objectifs de 4e sont marqués maîtrisés !'}
+            </div>
+            <div style="font-size:0.86rem; font-weight:600; color:#334155;">
+              ${studentRevMode === 'review' ? 'Clique sur un objectif dans ta liste pour le passer en 🟠 À retravailler, ou bascule sur « ⚪ Tous les non maîtrisés ».' : 'Tu peux imprimer ton bilan ou générer ton code Pronote.'}
+            </div>
+          </div>`;
+        return;
+      }
+
+      const totalItems = groups.reduce((s, g) => s + g.items.length, 0);
+      body.innerHTML = `
+        <div style="background:#fffbeb; border:1px solid #fcd34d; border-radius:10px; padding:10px 12px; font-size:0.85rem; font-weight:700; color:#92400e;">
+          🎯 <strong>${totalItems} objectif${totalItems > 1 ? 's' : ''}</strong> à réviser réparti${totalItems > 1 ? 's' : ''} sur <strong>${groups.length} chapitre${groups.length > 1 ? 's' : ''}</strong>. Utilise les boutons ci-dessous pour revoir chaque méthode et t'entraîner avant ton évaluation.
+        </div>
+        ${groups.map(g => {
+          const ex = getExForChapterId(g.ch.chapterId);
+          return `
+            <div style="background:#ffffff; border:1.5px solid #e2e8f0; border-left:5px solid #d97706; border-radius:12px; padding:12px 14px; display:flex; flex-direction:column; gap:8px;">
+              <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px;">
+                <div style="font-size:0.98rem; font-weight:900; color:#0f172a;">Ch. ${escapeHtml(g.ch.num)} — ${escapeHtml(g.ch.title)}</div>
+                <div style="display:flex; flex-wrap:wrap; gap:6px;">
+                  <button type="button" class="btn btn-indigo" style="padding:5px 10px; font-size:0.78rem;" onclick="closeStudentRevisionSheet(); openStudentMethod('${g.ch.chapterId}');">📖 Fiche Méthode</button>
+                  ${ex ? `<a class="btn btn-primary" style="padding:5px 10px; font-size:0.78rem;" href="${escapeHtml(buildStudentExUrl(ex.file))}">🎮 Exerciceur</a>` : ''}
+                </div>
+              </div>
+              <div style="display:flex; flex-direction:column; gap:5px;">
+                ${g.items.map(it => {
+                  const st = Number(g.map[it.id]) || 0;
+                  return `
+                    <div style="display:flex; align-items:center; gap:8px; padding:7px 10px; border-radius:8px; background:${st === 1 ? '#fffbeb' : '#f8fafc'}; border:1px solid ${st === 1 ? '#fde68a' : '#e2e8f0'}; font-size:0.88rem; font-weight:600; color:#0f172a;">
+                      <span>${st === 1 ? '🟠' : '⚪'}</span>
+                      <span style="flex:1;">${escapeHtml(it.text)}</span>
+                    </div>`;
+                }).join('')}
+              </div>
+            </div>`;
+        }).join('')}`;
+    }
+
+    function printStudentRevisionSheet() {
+      const groups = getStudentRevisionGroups(studentRevMode);
+      if (!groups.length) return;
+      const today = new Date().toLocaleDateString('fr-FR');
+      const win = window.open('', '_blank', 'width=860,height=740');
+      if (!win) { window.print(); return; }
+      const html = `<!DOCTYPE html><html lang="fr"><head><meta charset="UTF-8"><title>Ma fiche de révision — Maths 4e</title>
+        <style>
+          @page { size: A4 portrait; margin: 12mm; }
+          body { font-family: 'Segoe UI', system-ui, Arial, sans-serif; color: #0f172a; margin: 0; font-size: 10pt; line-height: 1.45; }
+          .head { border: 1.5px solid #d97706; border-left: 5px solid #d97706; border-radius: 8px; padding: 10px 14px; background: #fffbeb; margin-bottom: 12px; }
+          .ch { border: 1px solid #cbd5e1; border-radius: 8px; padding: 10px 12px; margin-bottom: 10px; page-break-inside: avoid; }
+          .ch-title { font-weight: 900; font-size: 10.5pt; color: #0f172a; margin-bottom: 6px; border-bottom: 1px solid #e2e8f0; padding-bottom: 4px; }
+          .row { display: flex; gap: 8px; padding: 4px 0; border-bottom: 1px dashed #e2e8f0; }
+          .row:last-child { border-bottom: none; }
+        </style></head><body>
+        <div class="head">
+          <div style="font-size:8pt; font-weight:800; color:#92400e; text-transform:uppercase;">Collège Paul Hermann • Mathématiques 4e • Éditée le ${today}</div>
+          <div style="font-size:13pt; font-weight:900; margin-top:2px;">📋 Ma fiche de révision ciblée (${studentRevMode === 'review' ? 'Objectifs à retravailler' : 'Objectifs non maîtrisés'})</div>
+          <div style="font-size:8.6pt; color:#334155; margin-top:3px;">Coche la case devant chaque objectif dès que tu arrives à le refaire seul, sans aide.</div>
+        </div>
+        ${groups.map(g => `
+          <div class="ch">
+            <div class="ch-title">Ch. ${escapeHtml(g.ch.num)} — ${escapeHtml(g.ch.title)}</div>
+            ${g.items.map(it => `<div class="row"><span>☐</span><span>${escapeHtml(it.text)}</span></div>`).join('')}
+          </div>`).join('')}
+      </body></html>`;
+      win.document.open(); win.document.write(html); win.document.close(); win.focus();
+      setTimeout(() => win.print(), 300);
+    }
+
+    function openStudentObjCodeModal(scope = 'ALL') {
+      studentObjCodeScope = scope || 'ALL';
+      renderStudentObjCodeModal();
+      const modal = document.getElementById('studentObjCodeModal');
+      if (modal) modal.classList.add('open');
+    }
+
+    function closeStudentObjCodeModal() {
+      const modal = document.getElementById('studentObjCodeModal');
+      if (modal) modal.classList.remove('open');
+    }
+
+    function buildStudentObjPronoteData(scope) {
+      const map = loadStudentObjectifsMap();
+      const now = new Date();
+      const dd = String(now.getDate()).padStart(2, '0');
+      const mm = String(now.getMonth() + 1).padStart(2, '0');
+      const dateKey = `${dd}${mm}`;
+      let mastered = 0, review = 0, total = 0;
+      let revTokens = [];
+      let scopeLabel = 'Bilan global 4e';
+
+      if (scope === 'ALL') {
+        (OBJECTIFS_4E || []).forEach(ch => {
+          let chHasRev = false;
+          (ch.items || []).forEach(it => {
+            total++;
+            const st = Number(map[it.id]) || 0;
+            if (st === 2) mastered++;
+            else if (st === 1) { review++; chHasRev = true; }
+          });
+          if (chHasRev) revTokens.push(String(ch.num).padStart(2, '0'));
+        });
+      } else {
+        const ch = (OBJECTIFS_4E || []).find(c => String(c.num).padStart(2, '0') === String(scope).padStart(2, '0'));
+        if (ch) {
+          scopeLabel = `Ch. ${ch.num} — ${ch.title}`;
+          (ch.items || []).forEach((it, idx) => {
+            total++;
+            const st = Number(map[it.id]) || 0;
+            if (st === 2) mastered++;
+            else if (st === 1) { review++; revTokens.push(String(idx + 1)); }
+          });
+        }
+      }
+
+      const revList = revTokens.length ? revTokens.slice(0, 12).join('.') : '0';
+      const chk = computeStudentObjChecksum(scope, mastered, review, total, revList, dateKey);
+      const code = `PH-OBJ-${scope}-${mastered}M${review}R${total}T-${revList}-${dateKey}-${chk}`;
+      const pct = total > 0 ? Math.round((mastered / total) * 100) : 0;
+      return { code, scope, scopeLabel, mastered, review, total, pct };
+    }
+
+    function renderStudentObjCodeModal() {
+      const body = document.getElementById('studentObjCodeBody');
+      if (!body) return;
+      const d = buildStudentObjPronoteData(studentObjCodeScope);
+      lastStudentObjPronoteMsg = `Objectifs 4e (${d.scopeLabel}) : ${d.mastered}/${d.total} maîtrisés (${d.pct} %), ${d.review} à revoir — Code : ${d.code}`;
+
+      body.innerHTML = `
+        <div style="font-size:0.86rem; color:#334155; font-weight:600;">
+          Choisis le bilan à envoyer à ton professeur dans <strong>Pronote</strong> (100 % anonyme et hors-ligne, le code indique uniquement ton avancement et tes points à retravailler avant l'évaluation).
+        </div>
+        <div style="display:flex; flex-direction:column; gap:5px;">
+          <label for="studentObjCodeScopeSel" style="font-size:0.8rem; font-weight:800; color:#065f46;">Périmètre du bilan :</label>
+          <select id="studentObjCodeScopeSel" class="auto-select" style="width:100%;" onchange="studentObjCodeScope=this.value; renderStudentObjCodeModal();">
+            <option value="ALL" ${studentObjCodeScope === 'ALL' ? 'selected' : ''}>📚 Tous les chapitres (Bilan global 4e)</option>
+            ${(OBJECTIFS_4E || []).map(ch => `<option value="${escapeHtml(ch.num)}" ${studentObjCodeScope === ch.num ? 'selected' : ''}>Ch. ${escapeHtml(ch.num)} — ${escapeHtml(ch.title)}</option>`).join('')}
+          </select>
+        </div>
+
+        <div style="background:#f0fdf4; border:2px solid #22c55e; border-radius:12px; padding:14px; text-align:center; display:flex; flex-direction:column; gap:8px;">
+          <div style="font-size:0.82rem; font-weight:800; color:#15803d;">
+            🟢 ${d.mastered} / ${d.total} maîtrisés (${d.pct} %) &nbsp;•&nbsp; 🟠 ${d.review} à retravailler
+          </div>
+          <div style="font-family:ui-monospace,Consolas,monospace; font-size:1.05rem; font-weight:900; color:#0f172a; background:#ffffff; border:1.5px dashed #16a34a; border-radius:9px; padding:10px 12px; word-break:break-all; user-select:all;">
+            ${escapeHtml(d.code)}
+          </div>
+          <div style="display:flex; flex-wrap:wrap; justify-content:center; gap:8px; margin-top:2px;">
+            <button type="button" class="btn btn-primary" id="btnCopyStudentObjCode" style="background:#059669; border-color:#059669;" onclick="copyStudentObjPronote(true)">📋 Copier le message Pronote</button>
+            <button type="button" class="btn btn-secondary" id="btnCopyStudentObjCodeOnly" onclick="copyStudentObjPronote(false)">📄 Copier le code seul</button>
+          </div>
+        </div>
+        <div style="display:flex; justify-content:flex-end;">
+          <button type="button" class="btn btn-secondary" onclick="closeStudentObjCodeModal()">Fermer</button>
+        </div>`;
+    }
+
+    function copyStudentObjPronote(fullMessage) {
+      const d = buildStudentObjPronoteData(studentObjCodeScope);
+      const txt = fullMessage ? lastStudentObjPronoteMsg : d.code;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(txt).catch(() => {});
+      }
+      const btn = document.getElementById(fullMessage ? 'btnCopyStudentObjCode' : 'btnCopyStudentObjCodeOnly');
+      if (btn) {
+        const prev = btn.textContent;
+        btn.textContent = '✅ Copié !';
+        setTimeout(() => { btn.textContent = prev; }, 1600);
       }
     }
 
@@ -1614,6 +1884,8 @@
     document.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') {
         closeStudentMethod();
+        closeStudentRevisionSheet();
+        closeStudentObjCodeModal();
         if (typeof toggleCalc === 'function') toggleCalc(false);
       }
     });

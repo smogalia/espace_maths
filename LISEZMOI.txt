@@ -1,19 +1,33 @@
-ESPACE VIDÉOPROJECTION MATHS 4e — COLLÈGE PAUL HERMANN (v107)
-Ergonomie Éval / Révision : tous les paramètres remontés au-dessus des exercices
-================================================================================
+ESPACE VIDÉOPROJECTION MATHS 4e — COLLÈGE PAUL HERMANN (v108)
+Écosystème complet Objectifs BO 2026 : Pronote, PDT, Bandeau TBI, Fiche de révision & Codes Pronote
+====================================================================================================
 
-1. NOUVEAUTÉS DE LA VERSION v107
+1. NOUVEAUTÉS DE LA VERSION v108
 --------------------------------
-- Tous les paramètres de mise en page et de différenciation de « 📝 Éval / Révision »
-  sont désormais regroupés dans un seul bloc en haut, juste au-dessus de la liste des
-  exercices (visibles immédiatement sans faire défiler) :
-  * 🔀 Sujets A / B anti-triche (2 versions + 2 corrigés) & bandeau d'info associé
-  * 👁️ Version adaptée PAP / PPS (police Dys, aérée + coups de pouce)
-  * Mise en page compacte, Lignes de réponse élève, Coups de pouce, 📱 QR Codes et
-    Diagrammes en barres (corrigé)
-  * 🎯 Grille des objectifs évalués (MI / MF / MS / TBM) + liste dépliable à la carte
-- Cache PWA v107 (maths4e-paul-hermann-v107) + marqueurs ?v=107.
+- 1. Synchronisation Objectifs → Pronote & Plan de travail (PDT) :
+  * « 📋 Fin de séance (Pronote) » intègre automatiquement une section « 🎯 OBJECTIFS DU JOUR
+    (BO 2026) » dès que des objectifs sont étoilés ⭐ Du jour sur le chapitre actif.
+  * « 🗺️ Plan de travail (PDT) » : toutes les options et la consigne sont remontées au-dessus
+    des 3 parcours + nouvelle option « 🎯 Afficher les objectifs BO 2026 en haut du PDT »
+    avec filtre (Tout / ⭐ Du jour / ✅ Traités en classe).
+- 2. Bandeau « 🎯 Objectif du jour » intégré à l'écran de séance TBI :
+  * S'affiche automatiquement sous la barre de séance dès qu'un objectif est étoilé ⭐ Du jour.
+  * Repliable en 1 clic, validation directe « ✓ Traité » au clic sur chaque objectif, et
+    raccourcis « 📺 Projeter » (plein écran TBI) et « ⚙️ Gérer ».
+- 3. Feuille de révision ciblée côté Élèves (eleves.html) :
+  * Bouton « 📋 Ma fiche de révision » dans « 🎯 Mes Objectifs » rassemblant uniquement les
+    objectifs marqués « 🟠 À retravailler » (ou tous les non maîtrisés), avec accès direct
+    aux 📖 Fiches Méthodes, aux 🎮 Exerciceurs et bouton « 🖨️ Imprimer / PDF ».
+- 4. Codes de suivi Pronote pour les Objectifs + Diagnostic « Notions qui coincent » :
+  * Côté élèves (eleves.html) : génération en 1 clic d'un code vérifiable PH-OBJ-... (bilan
+    global ou par chapitre) à coller dans Pronote.
+  * Côté enseignant (🔍 Vérificateur de codes, unitaire & lot Pronote) : décodage des codes
+    PH-OBJ-..., affichage des objectifs signalés à retravailler et bloc automatique
+    « 🔥 Diagnostic Notions qui coincent » classant les objectifs les plus fragiles de la classe.
+- Cache PWA v108 (maths4e-paul-hermann-v108) + marqueurs ?v=108.
 
-2. FICHIERS MODIFIÉS DEPUIS LA v106 (4 fichiers)
+2. FICHIERS MODIFIÉS DEPUIS LA v107 (9 fichiers)
 ------------------------------------------------
 - Racine : index.html, eleves.html, sw.js, LISEZMOI.txt
+- css/   : app.css
+- js/    : core.js, exports.js, rituels_jeux.js, tbi_tools.js

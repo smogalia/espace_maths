@@ -10,8 +10,8 @@
   <link rel="manifest" href="manifest.json">
   <link rel="icon" type="image/svg+xml" href="assets/icon.svg">
   <link rel="apple-touch-icon" href="assets/icon-192.png">
-  <link rel="stylesheet" href="css/app.css?v=107">
-  <link rel="stylesheet" href="css/calc_college.css?v=107">
+  <link rel="stylesheet" href="css/app.css?v=108">
+  <link rel="stylesheet" href="css/calc_college.css?v=108">
 </head>
 <body>
 
@@ -253,7 +253,7 @@
 
       <!-- PIED DE PAGE VERSION -->
       <footer style="text-align:center; font-size:0.78rem; color:var(--text-muted); padding:8px 0 4px 0; border-top:1px solid var(--border-color);">
-        Espace Vidéoprojection Maths 4<sup>e</sup> — Collège Paul Hermann • <span style="font-family:monospace; font-weight:800; color:var(--text-secondary);">v107</span>
+        Espace Vidéoprojection Maths 4<sup>e</sup> — Collège Paul Hermann • <span style="font-family:monospace; font-weight:800; color:var(--text-secondary);">v108</span>
       </footer>
     </div>
   </div>
@@ -387,6 +387,8 @@
       <button type="button" class="btn" style="background:rgba(15,23,42,0.45); color:#fff; border:1.5px solid rgba(255,255,255,0.5); font-weight:800; padding:8px 14px;" onclick="dismissTimerAlert(); resetTimer(); toggleTimer();">↺ Relancer</button>
     </div>
   </div>
+
+  <div class="session-obj-banner" id="sessionObjBanner" role="region" aria-label="Objectifs du jour"></div>
 
   <div class="workspace">
     <div class="drawer-backdrop" id="drawerBackdrop" onclick="closeMobileDrawer()"></div>
@@ -1098,35 +1100,45 @@
           <span style="font-size:0.8rem; font-weight:700; color:#475569;">Répartition automatique par niveau non stigmatisant</span>
         </div>
 
-        <div class="pdt-parcours-grid" id="pdtParcoursGrid"></div>
-
-        <div class="field-group" style="margin-bottom:10px;">
-          <label for="pdtNoteInput" style="font-size:0.82rem; font-weight:800; color:#334155;">Consigne d'accompagnement affichée en haut de la fiche</label>
-          <input type="text" id="pdtNoteInput" class="hub-input" value="Avance à ton rythme : commence par le Parcours 1, coche chaque exercice terminé puis évalue ta réussite (🟢 Maîtrisé • 🟠 À revoir • 🔴 Besoin d'aide)." oninput="markPdtPreviewStale()">
-        </div>
-
-        <div class="pdf-options-box" style="margin-bottom:10px;">
-          <div style="display:flex; flex-wrap:wrap; gap:14px;">
+        <div class="pdf-options-box" style="padding:10px 14px; margin-bottom:10px; gap:8px;">
+          <div style="display:flex; flex-wrap:wrap; gap:10px 16px;">
             <label class="pdf-option-item" style="font-weight:800; color:#0369a1;">
               <input type="checkbox" id="pdtOptAutoEval" checked onchange="markPdtPreviewStale()">
-              <span>✅ Inclure les colonnes d'auto-évaluation &amp; zone bilan élève</span>
+              <span>✅ Colonnes d'auto-évaluation &amp; zone bilan élève</span>
             </label>
             <label class="pdf-option-item" style="font-weight:800; color:#4338ca;">
               <input type="checkbox" id="pdtOptQr" checked onchange="markPdtPreviewStale()">
-              <span>📱 Inclure les QR Codes SVG locaux (Exerciceur &amp; Fiche Méthode)</span>
+              <span>📱 QR Codes SVG locaux (Exerciceur &amp; Méthode)</span>
             </label>
           </div>
-          <div style="display:flex; flex-wrap:wrap; gap:14px; border-top:1px solid #e2e8f0; padding-top:8px;">
+          <div style="display:flex; flex-wrap:wrap; gap:8px 16px; border-top:1px solid #e2e8f0; padding-top:7px;">
             <label class="pdf-option-item">
               <input type="checkbox" id="pdtOptStatements" onchange="markPdtPreviewStale()">
-              <span>📄 Annexer les énoncés complets des exercices sélectionnés (livret autonome)</span>
+              <span>📄 Annexer les énoncés complets (livret autonome)</span>
             </label>
-            <label class="pdf-option-item">
+            <label class="pdf-option-item" style="color:#0f766e; font-weight:800;">
               <input type="checkbox" id="pdtOptDys" onchange="markPdtPreviewStale()">
-              <span>👁️ Version adaptée PAP / PPS (police aérée + coups de pouce en annexe)</span>
+              <span>👁️ Version adaptée PAP / PPS (police aérée + coups de pouce)</span>
             </label>
           </div>
+          <div style="border-top:1px solid #e2e8f0; padding-top:7px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; background:#f0fdf4; border:1px solid #bbf7d0; border-radius:8px; padding:6px 10px;">
+            <label class="pdf-option-item" style="color:#065f46; font-weight:800;">
+              <input type="checkbox" id="pdtOptObjectives" checked onchange="markPdtPreviewStale()">
+              <span>🎯 Afficher les objectifs BO 2026 en haut du plan de travail</span>
+            </label>
+            <select id="pdtOptObjectivesScope" class="hub-select" style="padding:4px 9px; font-size:0.8rem; font-weight:700;" onchange="markPdtPreviewStale()" title="Choisir quels objectifs inclure">
+              <option value="all">📚 Tous les objectifs du/des chapitre(s)</option>
+              <option value="today">⭐ Uniquement marqués « Du jour » (sinon tout)</option>
+              <option value="done">✅ Uniquement traités en classe (sinon tout)</option>
+            </select>
+          </div>
+          <div class="field-group" style="margin:2px 0 0 0;">
+            <label for="pdtNoteInput" style="font-size:0.78rem; font-weight:800; color:#334155;">Consigne d'accompagnement affichée en haut de la fiche</label>
+            <input type="text" id="pdtNoteInput" class="hub-input" style="padding:6px 10px; font-size:0.84rem;" value="Avance à ton rythme : commence par le Parcours 1, coche chaque exercice terminé puis évalue ta réussite (🟢 Maîtrisé • 🟠 À revoir • 🔴 Besoin d'aide)." oninput="markPdtPreviewStale()">
+          </div>
         </div>
+
+        <div class="pdt-parcours-grid" id="pdtParcoursGrid"></div>
       </div>
 
       <div id="pdtTabPreview" style="display:none;">
@@ -1492,7 +1504,7 @@
     <div class="modal-body" style="display:flex; flex-direction:column; gap:14px;">
       <div id="verifierTabSingle" style="display:flex; flex-direction:column; gap:12px;">
         <p style="margin:0; font-size:0.9rem; color:var(--text-secondary);">
-          Colle ou recopie le code affiché dans le bilan de l'élève (ex : <code>PH-PUI-12R-86-0312-A4F2</code>) pour vérifier son authenticité et lire son score.
+          Colle ou recopie un code d'<strong>exerciceur</strong> (ex : <code>PH-PUI-12R-86-0312-A4F2</code>) ou un code <strong>Mes Objectifs</strong> (ex : <code>PH-OBJ-02-4M2R6T-2.6-0912-K8P3</code>) pour vérifier son authenticité et voir les notions à retravailler.
         </p>
         <div style="display:flex; gap:8px; flex-wrap:wrap;">
           <input type="text" id="codeVerifierInput" class="hub-input" style="flex:1; font-family:monospace; font-weight:800; font-size:1rem; text-transform:uppercase;" placeholder="PH-XXX-10R-85-0312-XXXX" oninput="verifyStudentCode()">
@@ -1503,7 +1515,7 @@
 
       <div id="verifierTabBatch" style="display:none; flex-direction:column; gap:12px;">
         <p style="margin:0; font-size:0.88rem; color:var(--text-secondary);">
-          Colle une liste d'élèves / rendus Pronote (une ligne par élève, ex : <code>Dupont Léa ; PH-PUI-12R-86-0312-A4F2</code> ou un copier-coller brut de messages Pronote). Les signatures, scores et doublons sont vérifiés instantanément.
+          Colle une liste d'élèves / rendus Pronote (codes <strong>exerciceurs</strong> ou codes <strong>Mes Objectifs</strong> <code>PH-OBJ-...</code>, 1 ligne par élève). Signatures, scores, doublons et <strong>notions qui coincent</strong> avant un DS sont analysés instantanément.
         </p>
         <textarea id="codeBatchInput" class="hub-input" rows="5" style="width:100%; font-family:monospace; font-size:0.86rem; resize:vertical;" placeholder="Exemples acceptés (1 ligne par élève) :&#10;Aïcha ; PH-FRA-10R-90-0712-XXXX&#10;Bastien - PH-FRA-08R-80-0712-YYYY&#10;PH-PYT-12R-100-0712-ZZZZ" oninput="verifyStudentCodeBatch()"></textarea>
         <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center; justify-content:space-between;">
@@ -1532,6 +1544,7 @@
         <div id="codeBatchSaveFeedback" style="font-size:0.84rem;"></div>
         <div id="codeBatchSummary"></div>
         <div id="codeBatchClassReport"></div>
+        <div id="codeBatchObjDiag"></div>
         <div id="codeBatchResult" style="max-height:32vh; overflow:auto;"></div>
       </div>
     </div>
@@ -1877,8 +1890,8 @@
 <div id="print-area"></div>
 
 <!-- ==================== SOCLE MATHÉMATIQUE & QR SVG LOCAL ==================== -->
-<script src="js/math_helpers.js?v=107"></script>
-<script src="js/qr_svg.js?v=107"></script>
+<script src="js/math_helpers.js?v=108"></script>
+<script src="js/qr_svg.js?v=108"></script>
 
 <!-- ==================== CHAPITRES CHARGÉS ==================== -->
 <!-- Pour ajouter un chapitre : place son fichier .js dans chapitres/ puis ajoute une ligne <script> ici -->
@@ -1904,15 +1917,15 @@
 <script src="chapitres/progression_spiralee.js"></script>
 <script src="chapitres/automatismes_4e_flash.js"></script>
 <script src="chapitres/trouve_erreur_4e.js"></script>
-<script src="chapitres/objectifs_4e.js?v=107"></script>
+<script src="chapitres/objectifs_4e.js?v=108"></script>
 <script src="exerciceurs/registre_exerciceurs.js"></script>
 
-<!-- ==================== MODULES APPLICATIFS (v107) ==================== -->
-<script src="js/core.js?v=107"></script>
-<script src="js/calc_college.js?v=107"></script>
-<script src="js/tbi_tools.js?v=107"></script>
-<script src="js/exports.js?v=107"></script>
-<script src="js/rituels_jeux.js?v=107"></script>
-<script src="js/init.js?v=107"></script>
+<!-- ==================== MODULES APPLICATIFS (v108) ==================== -->
+<script src="js/core.js?v=108"></script>
+<script src="js/calc_college.js?v=108"></script>
+<script src="js/tbi_tools.js?v=108"></script>
+<script src="js/exports.js?v=108"></script>
+<script src="js/rituels_jeux.js?v=108"></script>
+<script src="js/init.js?v=108"></script>
 </body>
 </html>
