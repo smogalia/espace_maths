@@ -1,0 +1,470 @@
+/* ==========================================================================
+ * CALCULATRICE COLLÈGE PLUS SOLAIRE — STYLES PARTAGÉS (index.html & eleves.html)
+ * 100 % hors-ligne, redimensionnement proportionnel (--cs), compatible Confort/Dys
+ * ========================================================================== */
+.calc-widget {
+  --cs: 0.8;
+  position: fixed;
+  right: 18px;
+  bottom: 14px;
+  width: calc(340px * var(--cs));
+  min-width: 206px;
+  max-width: calc(100vw - 14px);
+  max-height: calc(100vh - 16px);
+  background: #0f172a;
+  color: #ffffff;
+  border-radius: calc(20px * var(--cs));
+  box-shadow: 0 20px 50px rgba(15, 23, 42, 0.5);
+  border: 2px solid #334155;
+  z-index: 186;
+  display: none;
+  flex-direction: column;
+  overflow: hidden;
+  user-select: none;
+  letter-spacing: normal;
+  word-spacing: normal;
+}
+.calc-widget.open { display: flex; }
+.calc-header {
+  background: #0f172a;
+  padding: 6px 8px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+  cursor: move;
+  font-size: 0.78rem;
+  font-weight: 800;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+  flex-shrink: 0;
+}
+.calc-header-title {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  min-width: 0;
+}
+.calc-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+}
+.calc-zoom-group {
+  display: inline-flex;
+  align-items: center;
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  border-radius: 6px;
+  overflow: hidden;
+}
+.calc-zoom-btn, .calc-zoom-val {
+  background: transparent;
+  border: none;
+  color: #f8fafc;
+  font-family: inherit;
+  font-weight: 800;
+  cursor: pointer;
+  padding: 2px 6px;
+  font-size: 0.74rem;
+  line-height: 1.25;
+}
+.calc-zoom-val {
+  padding: 2px 5px;
+  font-size: 0.69rem;
+  border-left: 1px solid rgba(255, 255, 255, 0.16);
+  border-right: 1px solid rgba(255, 255, 255, 0.16);
+  color: #bae6fd;
+  min-width: 34px;
+  text-align: center;
+}
+.calc-zoom-btn:hover, .calc-zoom-val:hover {
+  background: rgba(56, 189, 248, 0.28);
+  color: #ffffff;
+}
+.calc-close {
+  background: rgba(255, 255, 255, 0.14);
+  border: none;
+  color: #ffffff;
+  width: 22px;
+  height: 22px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-weight: 700;
+  font-size: 0.76rem;
+}
+.calc-resize-handle {
+  position: absolute;
+  right: 2px;
+  bottom: 2px;
+  width: 18px;
+  height: 18px;
+  cursor: nwse-resize;
+  z-index: 10;
+  border-radius: 0 0 12px 0;
+  background: linear-gradient(135deg, transparent 42%, rgba(15, 23, 42, 0.42) 45%, transparent 52%, rgba(15, 23, 42, 0.55) 56%, transparent 64%, rgba(15, 23, 42, 0.72) 68%);
+  touch-action: none;
+}
+.calc-resize-handle:hover {
+  background: linear-gradient(135deg, transparent 42%, rgba(37, 99, 235, 0.7) 45%, transparent 52%, rgba(37, 99, 235, 0.85) 56%, transparent 64%, rgba(37, 99, 235, 1) 68%);
+}
+.ti-keytrail {
+  background: #1e293b;
+  padding: 4px 8px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  overflow-x: auto;
+  white-space: nowrap;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+  min-height: 24px;
+  flex-shrink: 0;
+}
+.ti-keytrail.hidden-trail { display: none; }
+.ti-keytrail-empty { font-size: 0.68rem; color: #94a3b8; font-weight: 700; }
+.ti-kt-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 5px;
+  border-radius: 5px;
+  font-size: 0.68rem;
+  font-weight: 800;
+  background: #0e7490;
+  color: #ffffff;
+  border: 1px solid rgba(255,255,255,0.28);
+}
+.ti-kt-chip.kt-2nd { background: #e2e8f0; color: #0f172a; }
+.ti-kt-chip.kt-op { background: #1e3a8a; color: #ffffff; }
+.ti-kt-chip.kt-num { background: #ffffff; color: #0f172a; }
+.ti-kt-arrow { color: #64748b; font-size: 0.66rem; font-weight: 900; }
+
+/* Coque blanche arrondie type TI-Collège Plus Solaire (proportionnelle à --cs) */
+.ti-shell {
+  background: linear-gradient(180deg, #f8fafc 0%, #e5e9f0 100%);
+  padding: calc(7px * var(--cs)) calc(10px * var(--cs)) calc(11px * var(--cs)) calc(10px * var(--cs));
+  overflow-y: auto;
+  flex: 1;
+}
+.ti-top-brand {
+  text-align: center;
+  color: #164e63;
+  line-height: 1.05;
+  margin-bottom: calc(5px * var(--cs));
+}
+.ti-brand-main {
+  font-size: calc(1.06rem * var(--cs));
+  letter-spacing: -0.02em;
+}
+.ti-brand-main strong { font-weight: 900; color: #0f4c5c; }
+.ti-brand-main span { font-weight: 500; color: #334155; }
+.ti-brand-sub {
+  font-size: calc(0.72rem * var(--cs));
+  font-weight: 800;
+  color: #0f4c5c;
+  letter-spacing: 0.03em;
+}
+
+/* Façade bleu marine -> bleu sarcelle */
+.ti-face {
+  background: linear-gradient(180deg, #102a68 0%, #153c7c 32%, #0e6388 68%, #0a7490 100%);
+  border-radius: calc(16px * var(--cs));
+  padding: calc(7px * var(--cs)) calc(9px * var(--cs)) calc(9px * var(--cs)) calc(9px * var(--cs));
+  box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.35), 0 2px 6px rgba(15, 23, 42, 0.25);
+  border: 1.5px solid #1e3a8a;
+}
+.ti-solar-wrap {
+  display: flex;
+  justify-content: center;
+  margin-bottom: calc(4px * var(--cs));
+}
+.ti-solar-cell {
+  width: calc(118px * var(--cs));
+  height: calc(20px * var(--cs));
+  background: linear-gradient(180deg, #2d1e17 0%, #442f24 55%, #2a1b14 100%);
+  border: max(1.5px, calc(2px * var(--cs))) solid #cbd5e1;
+  border-radius: calc(5px * var(--cs));
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  box-shadow: inset 0 1px 4px rgba(0,0,0,0.6);
+  overflow: hidden;
+}
+.ti-solar-cell span {
+  border-right: 1px solid rgba(255, 255, 255, 0.16);
+}
+.ti-solar-cell span:last-child { border-right: none; }
+.ti-face-label {
+  text-align: center;
+  color: #f8fafc;
+  font-size: calc(0.66rem * var(--cs));
+  font-weight: 800;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+  margin-bottom: calc(6px * var(--cs));
+  text-shadow: 0 1px 2px rgba(0,0,0,0.4);
+  font-family: Georgia, 'Times New Roman', serif;
+}
+
+/* Écran LCD vert pâle */
+.ti-lcd {
+  background: linear-gradient(180deg, #cfd8c6 0%, #c3ceb8 100%);
+  color: #111827;
+  border: max(2px, calc(3px * var(--cs))) solid #0b1c48;
+  border-radius: calc(8px * var(--cs));
+  padding: calc(5px * var(--cs)) calc(8px * var(--cs)) calc(6px * var(--cs)) calc(8px * var(--cs));
+  min-height: calc(86px * var(--cs));
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  box-shadow: inset 0 2px 7px rgba(0, 0, 0, 0.28);
+  font-family: ui-monospace, 'Cascadia Mono', 'Consolas', monospace;
+  margin-bottom: calc(7px * var(--cs));
+}
+body.dys-mode .ti-lcd {
+  background: #fdfbf0;
+  font-family: Verdana, 'Trebuchet MS', sans-serif;
+}
+.ti-lcd-status {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: calc(0.66rem * var(--cs));
+  font-weight: 800;
+  color: #1f2937;
+  border-bottom: 1px solid rgba(17, 24, 39, 0.2);
+  padding-bottom: calc(2px * var(--cs));
+  margin-bottom: calc(2px * var(--cs));
+}
+.ti-2nd-ind, .ti-sci-ind {
+  display: none;
+  background: #111827;
+  color: #d8e2ce;
+  padding: 0 calc(4px * var(--cs));
+  border-radius: 3px;
+  font-size: calc(0.6rem * var(--cs));
+}
+.ti-shell.is-2nd .ti-2nd-ind { display: inline-block; }
+.ti-sci-ind.on { display: inline-block; }
+.ti-lcd-expr {
+  font-size: calc(0.95rem * var(--cs));
+  font-weight: 800;
+  color: #111827;
+  min-height: calc(22px * var(--cs));
+  text-align: left;
+  word-break: break-all;
+  line-height: 1.24;
+}
+.ti-cursor {
+  display: inline-block;
+  font-weight: 900;
+  color: #111827;
+  animation: tiBlink 1s steps(1, end) infinite;
+  margin: 0 -1px;
+}
+@keyframes tiBlink { 0%, 49% { opacity: 1; } 50%, 100% { opacity: 0; } }
+.ti-lcd-res {
+  font-size: calc(1.46rem * var(--cs));
+  font-weight: 900;
+  color: #0b1120;
+  text-align: right;
+  line-height: 1.18;
+  word-break: break-word;
+  margin-top: calc(2px * var(--cs));
+}
+.ti-lcd-sub {
+  font-size: calc(0.67rem * var(--cs));
+  font-weight: 800;
+  color: #1e3a8a;
+  text-align: right;
+  min-height: calc(12px * var(--cs));
+  margin-top: 1px;
+}
+.cfrac {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  vertical-align: middle;
+  margin: 0 3px;
+  line-height: 1.05;
+  font-size: 0.84em;
+}
+.cfrac .cn { border-bottom: 2px solid currentColor; padding: 0 4px 1px; }
+.cfrac .cd { padding: 1px 4px 0; }
+
+/* Clavier authentique TI-Collège Plus */
+.ti-top-pad {
+  display: grid;
+  grid-template-columns: 3fr 2fr;
+  gap: calc(5px * var(--cs));
+  align-items: stretch;
+  margin-bottom: calc(3px * var(--cs));
+}
+.ti-top-left-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: calc(3px * var(--cs)) calc(4px * var(--cs));
+}
+.ti-main-grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: calc(2.5px * var(--cs)) calc(4px * var(--cs));
+}
+.ti-cell {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 0;
+}
+.ti-sec {
+  font-size: calc(0.58rem * var(--cs));
+  font-weight: 800;
+  color: #e2f1f8;
+  line-height: 1.12;
+  height: calc(11.5px * var(--cs));
+  white-space: nowrap;
+  transition: color 0.12s ease, text-shadow 0.12s ease;
+}
+.ti-shell.is-2nd .ti-sec {
+  color: #fde047;
+  text-shadow: 0 0 6px rgba(253, 224, 71, 0.55);
+}
+
+.ti-btn {
+  width: 100%;
+  height: calc(28px * var(--cs));
+  border-radius: 999px;
+  border: max(1px, calc(1.5px * var(--cs))) solid rgba(255, 255, 255, 0.28);
+  border-bottom: max(2px, calc(3px * var(--cs))) solid rgba(0, 0, 0, 0.35);
+  font-family: 'Segoe UI', system-ui, Arial, sans-serif;
+  font-size: calc(0.77rem * var(--cs));
+  font-weight: 800;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 2px;
+  transition: transform 0.07s ease, filter 0.12s ease;
+  line-height: 1;
+}
+.ti-btn:hover { filter: brightness(1.1); }
+.ti-btn:active { transform: translateY(1px); }
+
+.ti-btn-2nd {
+  background: linear-gradient(180deg, #f8fafc 0%, #cbd5e1 100%);
+  color: #0f172a;
+  border-color: #ffffff;
+}
+.ti-shell.is-2nd .ti-btn-2nd {
+  background: linear-gradient(180deg, #fef08a 0%, #eab308 100%);
+  color: #0f172a;
+  box-shadow: 0 0 10px rgba(250, 204, 21, 0.7);
+}
+.ti-btn-teal {
+  background: linear-gradient(180deg, #2799b5 0%, #157691 100%);
+  color: #ffffff;
+  border-color: #67d4ec;
+}
+.ti-btn-ring {
+  background: linear-gradient(180deg, #ffffff 0%, #e2e8f0 100%);
+  color: #0f172a;
+  border: max(2px, calc(3px * var(--cs))) solid #2799b5;
+  border-bottom-width: max(2.5px, calc(3.5px * var(--cs)));
+}
+.ti-btn-num {
+  background: linear-gradient(180deg, #ffffff 0%, #e5e9f0 100%);
+  color: #0f172a;
+  border-color: #ffffff;
+  font-size: calc(0.96rem * var(--cs));
+  font-weight: 900;
+}
+.ti-btn-op {
+  background: linear-gradient(180deg, #1d3c85 0%, #122862 100%);
+  color: #ffffff;
+  border-color: #4f75c9;
+  font-size: calc(0.96rem * var(--cs));
+  font-weight: 900;
+}
+.ti-btn-enter {
+  background: linear-gradient(180deg, #1d3c85 0%, #11245a 100%);
+  color: #ffffff;
+  border-color: #5b82d6;
+  flex-direction: column;
+  height: calc(33px * var(--cs));
+  border-radius: calc(13px * var(--cs));
+  font-size: calc(0.71rem * var(--cs));
+  gap: 1px;
+}
+.ti-btn-enter span { font-size: calc(0.82rem * var(--cs)); font-weight: 900; line-height: 0.85; }
+.ti-btn-var { font-size: calc(0.66rem * var(--cs)); }
+.ti-nd-stack {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  font-size: calc(0.63rem * var(--cs));
+  line-height: 0.95;
+}
+.ti-nd-bar {
+  width: calc(11px * var(--cs));
+  height: 1.5px;
+  background: #ffffff;
+  margin: 1px 0;
+}
+.ti-on-dash {
+  width: calc(13px * var(--cs));
+  height: max(2px, calc(3px * var(--cs)));
+  border-radius: 2px;
+  background: #e2f1f8;
+  margin-top: calc(3px * var(--cs));
+}
+
+/* Pavé directionnel ovale */
+.ti-dpad-wrap {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding-top: calc(9px * var(--cs));
+}
+.ti-dpad {
+  position: relative;
+  width: calc(104px * var(--cs));
+  height: calc(66px * var(--cs));
+  border-radius: 999px;
+  background: radial-gradient(circle at 38% 30%, #264ea3 0%, #132c6b 70%, #0d1f4f 100%);
+  border: max(1.5px, calc(2px * var(--cs))) solid #4f75c9;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.35), inset 0 2px 4px rgba(255, 255, 255, 0.22);
+}
+.ti-dpad-btn {
+  position: absolute;
+  background: transparent;
+  border: none;
+  color: #ffffff;
+  font-size: calc(0.7rem * var(--cs));
+  font-weight: 900;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  opacity: 0.92;
+  transition: transform 0.08s ease, color 0.1s ease;
+}
+.ti-dpad-btn:hover { color: #fde047; }
+.ti-dpad-up    { top: calc(3px * var(--cs)); left: 50%; transform: translateX(-50%); width: calc(32px * var(--cs)); height: calc(20px * var(--cs)); }
+.ti-dpad-down  { bottom: calc(3px * var(--cs)); left: 50%; transform: translateX(-50%); width: calc(32px * var(--cs)); height: calc(20px * var(--cs)); }
+.ti-dpad-left  { left: calc(5px * var(--cs)); top: 50%; transform: translateY(-50%); width: calc(24px * var(--cs)); height: calc(30px * var(--cs)); }
+.ti-dpad-right { right: calc(5px * var(--cs)); top: 50%; transform: translateY(-50%); width: calc(24px * var(--cs)); height: calc(30px * var(--cs)); }
+.ti-dpad-up:hover    { transform: translateX(-50%) scale(1.18); }
+.ti-dpad-down:hover  { transform: translateX(-50%) scale(1.18); }
+.ti-dpad-left:hover  { transform: translateY(-50%) scale(1.18); }
+.ti-dpad-right:hover { transform: translateY(-50%) scale(1.18); }
+.calc-guide-btn {
+  background: rgba(56, 189, 248, 0.22);
+  color: #e0f2fe;
+  border: 1px solid rgba(125, 211, 252, 0.45);
+  border-radius: 6px;
+  padding: 2px 7px;
+  font-size: 0.72rem;
+  font-weight: 800;
+  cursor: pointer;
+  font-family: inherit;
+}
+.calc-guide-btn:hover { background: rgba(56, 189, 248, 0.42); color: #ffffff; }
