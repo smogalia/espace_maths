@@ -61,9 +61,19 @@ function updatePronoteOutputs() {
 
   const exoLines = Object.entries(bySheet).map(([s, list]) => `  - ${s} : ${list.join(', ')}`).join('\n');
 
+  const activeCls = getActiveClass();
+  const objCh = (typeof getObjectifsChapter === 'function') ? getObjectifsChapter(activeChapterId) : null;
+  const todayObjIds = (activeCls && activeCls.objectifsToday && Array.isArray(activeCls.objectifsToday[activeChapterId]))
+    ? activeCls.objectifsToday[activeChapterId]
+    : [];
+  const todayObjItems = (objCh && Array.isArray(objCh.items))
+    ? objCh.items.filter(it => todayObjIds.includes(it.id))
+    : [];
+
   const pronoteText = [
-    `COLLÈGE PAUL HERMANN — MATHÉMATIQUES ${getActiveClass().name}${dateStr ? ` (${dateStr})` : ''}`,
+    `COLLÈGE PAUL HERMANN — MATHÉMATIQUES ${activeCls.name}${dateStr ? ` (${dateStr})` : ''}`,
     `Chapitre : ${activeSequence ? `${activeSequence.periodLabel} — ${activeSequence.code} : ${activeSequence.title}` : chapter.pronoteChapter}`,
+    ...(todayObjItems.length ? [``, `🎯 OBJECTIFS DU JOUR (BO 2026) :`, todayObjItems.map(it => `• ${it.text}`).join('\n')] : []),
     ``,
     `📌 NOTIONS TRAVAILLÉES :`,
     [...notionsSet].map(n => `• ${n}`).join('\n'),
@@ -1966,6 +1976,42 @@ function resetPdtPreview() {
   renderPdtLivePreview(true);
 }
 
+function buildPdtObjectivesBoxHtml(chapterIds, scope = 'all') {
+  if (!Array.isArray(chapterIds) || !chapterIds.length || typeof getObjectifsChapter !== 'function') return '';
+  const cls = getActiveClass();
+  const blocks = chapterIds.map(id => getObjectifsChapter(id)).filter(Boolean);
+  if (!blocks.length) return '';
+  const multi = blocks.length > 1;
+  const rows = [];
+  blocks.forEach(b => {
+    const allItems = b.items || [];
+    let filtered = allItems;
+    if (scope === 'today') {
+      const tArr = (cls && cls.objectifsToday && Array.isArray(cls.objectifsToday[b.chapterId])) ? cls.objectifsToday[b.chapterId] : [];
+      const tItems = allItems.filter(it => tArr.includes(it.id));
+      if (tItems.length) filtered = tItems;
+    } else if (scope === 'done') {
+      const dArr = (cls && cls.objectifsDone && Array.isArray(cls.objectifsDone[b.chapterId])) ? cls.objectifsDone[b.chapterId] : [];
+      const dItems = allItems.filter(it => dArr.includes(it.id));
+      if (dItems.length) filtered = dItems;
+    }
+    filtered.forEach(it => {
+      rows.push({
+        prefix: multi ? `<strong style="color:#4338ca;">[${escapeHtml(b.num)}]</strong> ` : '',
+        text: it.text
+      });
+    });
+  });
+  if (!rows.length) return '';
+  return `
+    <div style="border:1.5px solid #86efac; border-left:4px solid #059669; border-radius:7px; padding:7px 10px; margin-bottom:10px; background:#f0fdf4; page-break-inside:avoid;">
+      <div style="font-size:8.4pt; font-weight:900; color:#065f46; margin-bottom:4px;">🎯 Objectifs d'apprentissage visés (BO 2026) — À la fin de ce plan de travail, je dois savoir :</div>
+      <div style="display:grid; grid-template-columns:${rows.length > 4 ? '1fr 1fr' : '1fr'}; gap:3px 12px; font-size:7.9pt; color:#0f172a; line-height:1.35;">
+        ${rows.map(r => `<div>☐ ${r.prefix}${escapeHtml(r.text)}</div>`).join('')}
+      </div>
+    </div>`;
+}
+
 function buildPdtPdfBodyRaw() {
   const opts = {
     title: (document.getElementById('pdtTitleInput').value || '').trim() || `Plan de travail — ${getPdtContextLabel()}`,
@@ -1974,7 +2020,9 @@ function buildPdtPdfBodyRaw() {
     includeAutoEval: document.getElementById('pdtOptAutoEval').checked,
     includeQr: document.getElementById('pdtOptQr').checked,
     includeStatements: document.getElementById('pdtOptStatements').checked,
-    dysAdapted: document.getElementById('pdtOptDys').checked
+    dysAdapted: document.getElementById('pdtOptDys').checked,
+    includeObjectives: document.getElementById('pdtOptObjectives') ? document.getElementById('pdtOptObjectives').checked : false,
+    objectivesScope: document.getElementById('pdtOptObjectivesScope') ? document.getElementById('pdtOptObjectivesScope').value : 'all'
   };
 
   const selectedItems = pdtCatalog.filter(it => pdtSelectedKeys.has(it.key));
@@ -2002,6 +2050,10 @@ function buildPdtPdfBodyRaw() {
 
   if (opts.includeQr) {
     html += buildMultiChapterQrStrip(usedChIds, true);
+  }
+
+  if (opts.includeObjectives) {
+    html += buildPdtObjectivesBoxHtml(usedChIds, opts.objectivesScope);
   }
 
   PDT_PARCOURS_META.forEach(pm => {
@@ -3006,6 +3058,7 @@ function toggleClassObjDone(objId) {
   else arr.splice(idx, 1);
   saveAppState();
   renderObjectifsModalBody();
+  renderSessionObjectivesBanner();
 }
 
 function toggleClassObjToday(objId) {
@@ -3018,6 +3071,7 @@ function toggleClassObjToday(objId) {
   else arr.splice(idx, 1);
   saveAppState();
   renderObjectifsModalBody();
+  renderSessionObjectivesBanner();
 }
 
 function setAllClassObjDone(markDone) {
@@ -3028,6 +3082,7 @@ function setAllClassObjDone(markDone) {
   cls.objectifsDone[activeObjModalChapterId] = markDone ? (objCh.items || []).map(i => i.id) : [];
   saveAppState();
   renderObjectifsModalBody();
+  renderSessionObjectivesBanner();
 }
 
 function clearClassObjToday() {
@@ -3036,6 +3091,7 @@ function clearClassObjToday() {
   cls.objectifsToday[activeObjModalChapterId] = [];
   saveAppState();
   renderObjectifsModalBody();
+  renderSessionObjectivesBanner();
 }
 
 function renderObjectifsModalBody() {
@@ -3324,4 +3380,82 @@ async function downloadObjContractPdf() {
   } finally {
     document.body.removeChild(container);
   }
+}
+
+
+/* ==================== BANDEAU « OBJECTIF DU JOUR » EN SÉANCE TBI (v108) ==================== */
+let sessionObjBannerCollapsed = false;
+
+function toggleSessionObjBannerCollapse() {
+  sessionObjBannerCollapsed = !sessionObjBannerCollapsed;
+  renderSessionObjectivesBanner();
+}
+
+function toggleSessionObjDoneQuick(objId) {
+  const cls = getActiveClass();
+  if (!cls || !activeChapterId) return;
+  if (!cls.objectifsDone || typeof cls.objectifsDone !== 'object') cls.objectifsDone = {};
+  if (!Array.isArray(cls.objectifsDone[activeChapterId])) cls.objectifsDone[activeChapterId] = [];
+  const arr = cls.objectifsDone[activeChapterId];
+  const idx = arr.indexOf(objId);
+  if (idx === -1) arr.push(objId);
+  else arr.splice(idx, 1);
+  saveAppState();
+  renderSessionObjectivesBanner();
+  if (document.getElementById('objectifsModal') && document.getElementById('objectifsModal').classList.contains('open')) {
+    renderObjectifsModalBody();
+  }
+}
+
+function openSessionTodayObjectivesTbi() {
+  activeObjModalChapterId = activeChapterId;
+  openObjectifsTbiOverlay();
+}
+
+function renderSessionObjectivesBanner() {
+  const banner = document.getElementById('sessionObjBanner');
+  if (!banner) return;
+  const sessionView = document.getElementById('viewSession');
+  if (!sessionView || !sessionView.classList.contains('active-view') || !activeChapterId) {
+    banner.classList.remove('visible');
+    return;
+  }
+  const cls = getActiveClass();
+  const objCh = (typeof getObjectifsChapter === 'function') ? getObjectifsChapter(activeChapterId) : null;
+  const todayIds = (cls && cls.objectifsToday && Array.isArray(cls.objectifsToday[activeChapterId])) ? cls.objectifsToday[activeChapterId] : [];
+  const doneIds = (cls && cls.objectifsDone && Array.isArray(cls.objectifsDone[activeChapterId])) ? cls.objectifsDone[activeChapterId] : [];
+  const todayItems = (objCh && Array.isArray(objCh.items)) ? objCh.items.filter(it => todayIds.includes(it.id)) : [];
+
+  if (!todayItems.length) {
+    banner.classList.remove('visible');
+    banner.innerHTML = '';
+    return;
+  }
+
+  const doneTodayCnt = todayItems.filter(it => doneIds.includes(it.id)).length;
+  banner.classList.add('visible');
+  banner.classList.toggle('collapsed', sessionObjBannerCollapsed);
+
+  banner.innerHTML = `
+    <div class="session-obj-top">
+      <div class="session-obj-title" onclick="toggleSessionObjBannerCollapse()" title="Cliquer pour replier / déplier le bandeau">
+        <span>🎯 Objectif${todayItems.length > 1 ? 's' : ''} du jour (${doneTodayCnt}/${todayItems.length} traité${doneTodayCnt > 1 ? 's' : ''})</span>
+        <span style="font-size:0.74rem; color:#047857; font-weight:700;">${sessionObjBannerCollapsed ? '▸ Déplier' : '▾ Replier'}</span>
+      </div>
+      <div class="session-obj-actions">
+        <span style="font-size:0.74rem; color:#475569; font-weight:700;" class="hidden-sm">Clique sur un objectif pour le valider ✓</span>
+        <button type="button" class="btn btn-ilots" style="padding:3px 9px; font-size:0.75rem;" onclick="openSessionTodayObjectivesTbi()" title="Afficher les objectifs du jour en plein écran au TBI">📺 Projeter</button>
+        <button type="button" class="btn btn-secondary" style="padding:3px 9px; font-size:0.75rem;" onclick="openObjectifsModal(activeChapterId, 'track')" title="Modifier les objectifs du jour">⚙️ Gérer</button>
+      </div>
+    </div>
+    <div class="session-obj-chips">
+      ${todayItems.map((it) => {
+        const isDone = doneIds.includes(it.id);
+        return `
+          <button type="button" class="session-obj-chip ${isDone ? 'done' : ''}" onclick="toggleSessionObjDoneQuick('${it.id}')" title="${isDone ? 'Traité avec ' + escapeHtml(cls.name) + ' — cliquer pour annuler' : 'Cliquer pour marquer comme traité avec ' + escapeHtml(cls.name)}">
+            <span class="session-obj-chip-badge">${isDone ? '✅' : '⭐'}</span>
+            <span>${escapeHtml(it.text)}</span>
+          </button>`;
+      }).join('')}
+    </div>`;
 }

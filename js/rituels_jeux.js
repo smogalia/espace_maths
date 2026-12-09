@@ -2461,8 +2461,24 @@ const EX_CODE_LABELS = {
   PRO: 'Proportionnalité & Pourcentages', THA: 'Thalès & Cosinus', STA: 'Statistiques & Probabilités',
   ESP: 'Espace & Volumes', ARI: 'Arithmétique', GEO: 'Géométrie plane', FSB: 'Fonctions, Scratch & Barres',
   AUT: 'Automatismes 4e (Portail Élèves)',
-  DNB: 'Épreuve DNB — Automatismes (/6)'
+  DNB: 'Épreuve DNB — Automatismes (/6)',
+  OBJ: 'Mes Objectifs 4e (Auto-évaluation)'
 };
+
+function computeObjChecksum(scope, mastered, review, total, revList, dateKey) {
+  const raw = `PH4E|OBJ|${scope}|${mastered}|${review}|${total}|${revList}|${dateKey}|HERMANN`;
+  let h = 2166136261;
+  for (let i = 0; i < raw.length; i++) {
+    h ^= raw.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  return (h >>> 0).toString(36).toUpperCase().slice(0, 4).padStart(4, '0');
+}
+
+function getObjChapterByNum(numStr) {
+  const norm = String(numStr || '').padStart(2, '0');
+  return (typeof OBJECTIFS_4E !== 'undefined' ? OBJECTIFS_4E : []).find(c => String(c.num).padStart(2, '0') === norm) || null;
+}
 
 function computeStudentChecksum(exCode, okCount, pct, dateKey) {
   const raw = `PH4E|${exCode}|${okCount}|${pct}|${dateKey}|HERMANN`;
@@ -2515,6 +2531,60 @@ function closeCodeVerifierModal() {
 
 function parseSingleValidationCode(rawStr) {
   const upper = String(rawStr || '').toUpperCase();
+
+  // 1. Format Objectifs 4e : PH-OBJ-<ALL|01..19>-<M>M<R>R<T>T-<revList>-<DDMM>-<CHK4>
+  const mo = upper.match(/PH-OBJ-(ALL|\d{2})-(\d+)M(\d+)R(\d+)T-([0-9.]+)-(\d{4})-([A-Z0-9]{4})/);
+  if (mo) {
+    const [fullCode, scope, mStr, rStr, tStr, revList, dKey, chk] = mo;
+    const mastered = Number(mStr), review = Number(rStr), total = Number(tStr);
+    const expected = computeObjChecksum(scope, mastered, review, total, revList, dKey);
+    const valid = (chk === expected);
+    const pct = total > 0 ? Math.round((mastered / total) * 100) : 0;
+    const revTokens = (revList && revList !== '0') ? revList.split('.').filter(Boolean) : [];
+    const chObj = scope !== 'ALL' ? getObjChapterByNum(scope) : null;
+    const exLabel = scope === 'ALL'
+      ? '🎯 Mes Objectifs (Bilan global 4e)'
+      : `🎯 Objectifs Ch. ${scope}${chObj ? ` — ${chObj.title}` : ''}`;
+
+    const reviewDetails = [];
+    if (scope === 'ALL') {
+      revTokens.forEach(numTok => {
+        const c = getObjChapterByNum(numTok);
+        reviewDetails.push({
+          key: `CH_${numTok.padStart(2, '0')}`,
+          label: c ? `Ch. ${c.num} — ${c.title}` : `Chapitre ${numTok}`
+        });
+      });
+    } else if (chObj && Array.isArray(chObj.items)) {
+      revTokens.forEach(idxTok => {
+        const idx = Number(idxTok) - 1;
+        const item = chObj.items[idx];
+        reviewDetails.push({
+          key: `${chObj.num}_${idxTok}`,
+          label: item ? `[Ch. ${chObj.num} #${idxTok}] ${item.text}` : `Objectif #${idxTok} (Ch. ${chObj.num})`
+        });
+      });
+    }
+
+    return {
+      found: true,
+      kind: 'obj',
+      fullCode,
+      exCode: scope === 'ALL' ? 'OBJ' : `OBJ${scope}`,
+      exLabel,
+      scope,
+      okCount: mastered,
+      reviewCount: review,
+      totalCount: total,
+      pct,
+      revList,
+      reviewDetails,
+      dateFmt: `${dKey.slice(0, 2)}/${dKey.slice(2, 4)}`,
+      valid
+    };
+  }
+
+  // 2. Format Exerciceur / Automatismes / DNB : PH-<EX>-<ok>R-<pct>-<DDMM>-<CHK4>
   const m = upper.match(/PH-([A-Z0-9]{3})-(\d+)R-(\d{1,3})-(\d{4})-([A-Z0-9]{4})/);
   if (!m) return { found: false };
   const [fullCode, exCode, okStr, pctStr, dKey, chk] = m;
@@ -2522,6 +2592,7 @@ function parseSingleValidationCode(rawStr) {
   const valid = (chk === expected);
   return {
     found: true,
+    kind: 'ex',
     fullCode,
     exCode,
     exLabel: EX_CODE_LABELS[exCode] || exCode,
@@ -2538,11 +2609,30 @@ function verifyStudentCode() {
   if (!raw) { out.innerHTML = ''; return; }
   const parsed = parseSingleValidationCode(raw);
   if (!parsed.found) {
-    out.innerHTML = `<div style="background:#fef2f2; border:1.5px solid #fca5a5; color:#991b1b; border-radius:10px; padding:12px; font-weight:700; font-size:0.9rem;">⚠️ Format non reconnu. Exemple attendu : <code>PH-PUI-12R-86-0312-A4F2</code></div>`;
+    out.innerHTML = `<div style="background:#fef2f2; border:1.5px solid #fca5a5; color:#991b1b; border-radius:10px; padding:12px; font-weight:700; font-size:0.9rem;">⚠️ Format non reconnu. Exemples attendus : <code>PH-PUI-12R-86-0312-A4F2</code> ou <code>PH-OBJ-02-4M2R6T-2.6-0912-K8P3</code></div>`;
     return;
   }
   if (!parsed.valid) {
     out.innerHTML = `<div style="background:#fef2f2; border:1.5px solid #ef4444; color:#991b1b; border-radius:10px; padding:12px; font-weight:800; font-size:0.92rem;">❌ Code invalide ou modifié ! La signature de contrôle ne correspond pas.</div>`;
+    return;
+  }
+  if (parsed.kind === 'obj') {
+    const revHtml = parsed.reviewDetails.length
+      ? `<div style="margin-top:4px; background:#fffbeb; border:1px solid #fcd34d; border-radius:8px; padding:8px 10px; color:#92400e;">
+           <div style="font-size:0.82rem; font-weight:900; margin-bottom:4px;">🟠 ${parsed.scope === 'ALL' ? 'Chapitres signalés « À retravailler »' : 'Objectifs signalés « À retravailler »'} (${parsed.reviewCount}) :</div>
+           <ul style="margin:0; padding-left:18px; font-size:0.84rem; font-weight:700; line-height:1.45;">
+             ${parsed.reviewDetails.map(d => `<li>${escapeHtml(d.label)}</li>`).join('')}
+           </ul>
+         </div>`
+      : `<div style="font-size:0.84rem; font-weight:800; color:#15803d;">🟢 Aucun objectif signalé « À retravailler ».</div>`;
+    out.innerHTML = `
+      <div style="background:#f0fdf4; border:2px solid #22c55e; color:#14532d; border-radius:12px; padding:14px 16px; display:flex; flex-direction:column; gap:6px;">
+        <div style="font-size:1rem; font-weight:900;">✅ Code d'auto-évaluation Objectifs vérifié !</div>
+        <div style="font-size:0.9rem;"><strong>Périmètre :</strong> ${escapeHtml(parsed.exLabel)}</div>
+        <div style="font-size:0.9rem;"><strong>Maîtrise déclarée :</strong> 🟢 <strong>${parsed.okCount} / ${parsed.totalCount}</strong> maîtrisés (<strong>${parsed.pct} %</strong>) • 🟠 <strong>${parsed.reviewCount}</strong> à retravailler</div>
+        ${revHtml}
+        <div style="font-size:0.84rem; color:#15803d;"><strong>Date :</strong> ${escapeHtml(parsed.dateFmt)}</div>
+      </div>`;
     return;
   }
   out.innerHTML = `
@@ -2562,7 +2652,9 @@ function clearBatchVerifier() {
   const s = document.getElementById('codeBatchSummary');
   const r = document.getElementById('codeBatchResult');
   const cr = document.getElementById('codeBatchClassReport');
+  const od = document.getElementById('codeBatchObjDiag');
   if (s) s.innerHTML = '';
+  if (od) od.innerHTML = '';
   if (r) r.innerHTML = '';
   if (cr) cr.innerHTML = '';
   const bCsv = document.getElementById('btnExportBatchCsv');
@@ -2751,7 +2843,11 @@ function verifyStudentCodeBatch() {
       code: parsed.found ? parsed.fullCode : '',
       exCode: parsed.found ? parsed.exCode : '',
       exLabel: parsed.found ? parsed.exLabel : '',
+      kind: parsed.found ? (parsed.kind || 'ex') : '',
       okCount: parsed.found && parsed.valid ? parsed.okCount : '',
+      totalCount: parsed.found && parsed.valid && parsed.kind === 'obj' ? parsed.totalCount : '',
+      reviewCount: parsed.found && parsed.valid && parsed.kind === 'obj' ? parsed.reviewCount : '',
+      reviewDetails: parsed.found && parsed.valid && parsed.kind === 'obj' ? (parsed.reviewDetails || []) : [],
       pct: parsed.found && parsed.valid ? parsed.pct : '',
       dateFmt: parsed.found && parsed.valid ? parsed.dateFmt : '',
       statusKey,
@@ -2797,7 +2893,7 @@ function verifyStudentCodeBatch() {
             <td style="padding:6px 8px; font-weight:700; color:#64748b;">${r.lineNum}</td>
             <td style="padding:6px 8px; font-weight:800; color:#0f172a;">${escapeHtml(r.student)}${r.code ? `<div style="font-family:monospace; font-size:0.74rem; font-weight:600; color:#475569;">${escapeHtml(r.code)}</div>` : ''}</td>
             <td style="padding:6px 8px;">${escapeHtml(r.exLabel || '—')}</td>
-            <td style="padding:6px 8px; text-align:center; font-weight:700;">${r.okCount !== '' ? r.okCount : '—'}</td>
+            <td style="padding:6px 8px; text-align:center; font-weight:700;">${r.okCount !== '' ? (r.kind === 'obj' ? `🟢 ${r.okCount}/${r.totalCount}${r.reviewCount ? ` • 🟠 ${r.reviewCount}` : ''}` : r.okCount) : '—'}</td>
             <td style="padding:6px 8px; text-align:center; font-weight:800;">${r.pct !== '' ? r.pct + ' %' : '—'}</td>
             <td style="padding:6px 8px; text-align:center;">${escapeHtml(r.dateFmt || '—')}</td>
             <td style="padding:6px 8px;"><span style="${r.badgeStyle} padding:3px 8px; border-radius:999px; font-weight:800; font-size:0.76rem; white-space:nowrap;">${escapeHtml(r.statusLabel)}</span></td>
@@ -2805,6 +2901,42 @@ function verifyStudentCodeBatch() {
       </tbody>
     </table>`;
   renderBatchClassReport();
+  renderBatchObjectivesDiagnostic(rows);
+}
+
+function renderBatchObjectivesDiagnostic(rows) {
+  const box = document.getElementById('codeBatchObjDiag');
+  if (!box) return;
+  const validObjRows = (rows || []).filter(r => r.statusKey === 'valid' && r.kind === 'obj');
+  if (!validObjRows.length) { box.innerHTML = ''; return; }
+
+  const tally = new Map();
+  validObjRows.forEach(r => {
+    (r.reviewDetails || []).forEach(d => {
+      const cur = tally.get(d.key) || { label: d.label, count: 0, students: [] };
+      cur.count++;
+      cur.students.push(r.matchedStudent || r.student);
+      tally.set(d.key, cur);
+    });
+  });
+  const ranked = Array.from(tally.values()).sort((a, b) => b.count - a.count);
+  const avgPct = Math.round(validObjRows.reduce((s, r) => s + (Number(r.pct) || 0), 0) / validObjRows.length);
+
+  box.innerHTML = `
+    <div style="background:#fffbeb; border:1.5px solid #fcd34d; border-left:4px solid #d97706; border-radius:10px; padding:10px 12px; display:flex; flex-direction:column; gap:7px;">
+      <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:6px; font-size:0.86rem; font-weight:900; color:#92400e;">
+        <span>🔥 Diagnostic « Notions qui coincent » (${validObjRows.length} bilan${validObjRows.length > 1 ? 's' : ''} d'objectifs)</span>
+        <span style="color:#065f46;">Maîtrise moyenne déclarée : ${avgPct} %</span>
+      </div>
+      ${ranked.length ? `
+        <div style="display:flex; flex-direction:column; gap:5px;">
+          ${ranked.slice(0, 8).map(item => `
+            <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:6px; background:#ffffff; border:1px solid #fde68a; border-radius:8px; padding:6px 9px; font-size:0.8rem;">
+              <span style="font-weight:800; color:#0f172a; flex:1; min-width:220px;">🟠 ${escapeHtml(item.label)}</span>
+              <span style="background:#fef3c7; color:#92400e; border:1px solid #f59e0b; padding:2px 8px; border-radius:999px; font-weight:900; white-space:nowrap;">${item.count} / ${validObjRows.length} élève${item.count > 1 ? 's' : ''}</span>
+            </div>`).join('')}
+        </div>` : `<div style="font-size:0.82rem; font-weight:800; color:#15803d;">🎉 Aucun point bloquant signalé par les élèves sur ce lot !</div>`}
+    </div>`;
 }
 
 function copyBatchSummary() {

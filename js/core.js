@@ -577,6 +577,7 @@ function openChapter(chapterId, seq = null, startIdx = 0) {
   document.getElementById('viewSession').classList.add('active-view');
 
   updateSessionExerciceurBtn();
+  if (typeof renderSessionObjectivesBanner === 'function') renderSessionObjectivesBanner();
   renderFilters();
   renderSidebar();
   renderCard();

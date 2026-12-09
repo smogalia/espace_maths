@@ -269,6 +269,7 @@ function quickSwitchSequence(seqId) {
 function updateSessionClassBadge() {
   const badge = document.getElementById('sessionClassBadge');
   if (badge) badge.textContent = `👥 ${getActiveClass().name} ▾`;
+  if (typeof renderSessionObjectivesBanner === 'function') renderSessionObjectivesBanner();
 }
 
 function renderClassPopover() {
