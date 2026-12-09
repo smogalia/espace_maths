@@ -650,12 +650,52 @@ function toggleCalc(forceState) {
   if (open) calcUpdateScreenDisplay();
 }
 
-function toggleCalcLargeMode() {
+const CALC_SCALE_KEY = 'paul_hermann_calc_scale_v1';
+let calcScale = 0.8;
+
+function applyCalcScale(newScale, persist = true) {
   const widget = document.getElementById('calcWidget');
-  if (!widget) return;
-  const isLarge = widget.classList.toggle('calc-large');
-  const btn = document.getElementById('btnCalcSize');
-  if (btn) btn.textContent = isLarge ? '🔎 Normal' : '🔍 TBI';
+  const lbl = document.getElementById('calcScaleLabel');
+  calcScale = Math.max(0.6, Math.min(1.35, Math.round(Number(newScale || 0.8) * 100) / 100));
+  if (widget) {
+    widget.style.setProperty('--cs', String(calcScale));
+    if (widget.style.left && widget.style.left !== 'auto') {
+      const rect = widget.getBoundingClientRect();
+      const maxLeft = Math.max(0, window.innerWidth - rect.width);
+      const maxTop = Math.max(0, window.innerHeight - rect.height);
+      if (rect.left > maxLeft) widget.style.left = maxLeft + 'px';
+      if (rect.top > maxTop) widget.style.top = maxTop + 'px';
+    }
+  }
+  if (lbl) lbl.textContent = `${Math.round(calcScale * 100)}%`;
+  if (persist) {
+    try { localStorage.setItem(CALC_SCALE_KEY, String(calcScale)); } catch (e) {}
+  }
+}
+
+function adjustCalcScale(delta) {
+  applyCalcScale(calcScale + delta, true);
+}
+
+function cycleCalcScalePreset() {
+  if (calcScale < 0.72) applyCalcScale(0.8, true);
+  else if (calcScale < 0.98) applyCalcScale(1.05, true);
+  else applyCalcScale(0.65, true);
+}
+
+function loadSavedCalcScale() {
+  try {
+    const raw = localStorage.getItem(CALC_SCALE_KEY);
+    if (raw) {
+      const parsed = parseFloat(raw);
+      if (Number.isFinite(parsed) && parsed >= 0.6 && parsed <= 1.35) {
+        applyCalcScale(parsed, false);
+        return;
+      }
+    }
+  } catch (e) {}
+  const autoScale = window.innerHeight < 760 ? 0.7 : 0.8;
+  applyCalcScale(autoScale, false);
 }
 
 function toggleCalcKeyTrail() {
@@ -1684,26 +1724,61 @@ document.addEventListener('keydown', (e) => {
   else if (e.key === 'ArrowDown')  { e.preventDefault(); calcArrow('down'); }
 });
 
-(function initCalcDrag() {
+(function initCalcDragAndResize() {
   const widget = document.getElementById('calcWidget');
   const handle = document.getElementById('calcDragHandle');
-  if (!widget || !handle) return;
-  let dragging = false, offsetX = 0, offsetY = 0;
-  handle.addEventListener('pointerdown', e => {
-    if (e.target.closest('button')) return;
-    dragging = true;
-    const rect = widget.getBoundingClientRect();
-    offsetX = e.clientX - rect.left; offsetY = e.clientY - rect.top;
-    widget.style.right = 'auto'; widget.style.bottom = 'auto';
-    widget.style.left = rect.left + 'px'; widget.style.top = rect.top + 'px';
-    handle.setPointerCapture(e.pointerId);
-  });
-  handle.addEventListener('pointermove', e => {
-    if (!dragging) return;
-    widget.style.left = Math.max(0, Math.min(window.innerWidth - widget.offsetWidth, e.clientX - offsetX)) + 'px';
-    widget.style.top = Math.max(0, Math.min(window.innerHeight - widget.offsetHeight, e.clientY - offsetY)) + 'px';
-  });
-  handle.addEventListener('pointerup', () => { dragging = false; });
+  const resizeHandle = document.getElementById('calcResizeHandle');
+  if (!widget) return;
+
+  loadSavedCalcScale();
+
+  if (handle) {
+    let dragging = false, offsetX = 0, offsetY = 0;
+    handle.addEventListener('pointerdown', e => {
+      if (e.target.closest('button')) return;
+      dragging = true;
+      const rect = widget.getBoundingClientRect();
+      offsetX = e.clientX - rect.left; offsetY = e.clientY - rect.top;
+      widget.style.right = 'auto'; widget.style.bottom = 'auto';
+      widget.style.left = rect.left + 'px'; widget.style.top = rect.top + 'px';
+      handle.setPointerCapture(e.pointerId);
+    });
+    handle.addEventListener('pointermove', e => {
+      if (!dragging) return;
+      widget.style.left = Math.max(0, Math.min(window.innerWidth - widget.offsetWidth, e.clientX - offsetX)) + 'px';
+      widget.style.top = Math.max(0, Math.min(window.innerHeight - widget.offsetHeight, e.clientY - offsetY)) + 'px';
+    });
+    handle.addEventListener('pointerup', () => { dragging = false; });
+  }
+
+  if (resizeHandle) {
+    let resizing = false, startX = 0, startY = 0, startW = 0;
+    resizeHandle.addEventListener('pointerdown', e => {
+      e.preventDefault();
+      e.stopPropagation();
+      resizing = true;
+      const rect = widget.getBoundingClientRect();
+      startX = e.clientX;
+      startY = e.clientY;
+      startW = rect.width;
+      widget.style.right = 'auto'; widget.style.bottom = 'auto';
+      widget.style.left = rect.left + 'px'; widget.style.top = rect.top + 'px';
+      resizeHandle.setPointerCapture(e.pointerId);
+    });
+    resizeHandle.addEventListener('pointermove', e => {
+      if (!resizing) return;
+      const dx = e.clientX - startX;
+      const dy = e.clientY - startY;
+      const delta = Math.abs(dx) > Math.abs(dy * 0.55) ? dx : dy * 0.55;
+      const nextScale = (startW + delta) / 340;
+      applyCalcScale(nextScale, false);
+    });
+    resizeHandle.addEventListener('pointerup', () => {
+      if (!resizing) return;
+      resizing = false;
+      applyCalcScale(calcScale, true);
+    });
+  }
 })();
 
 
