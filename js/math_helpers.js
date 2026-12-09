@@ -113,7 +113,7 @@ function toMathMLNodes(input) {
 
   s = s.replace(/<\/?(?:b|strong|em|i|span|sup)[^>]*>/gi, '');
 
-  const parts = s.split(/(§T\d+§|<m[a-z]+[^>]*>[\s\S]*?<\/m[a-z]+>|[+−×÷=≈<>≤≥(),?…]|\s+)/g).filter(p => p && p.trim() !== '');
+  const parts = s.split(/(§T\d+§|<m[a-z]+[^>]*>[\s\S]*?<\/m[a-z]+>|[+−×÷=≈<>≤≥(),?…])/g).map(p => p.trim()).filter(Boolean);
   if (parts.length === 0) return '<mtext></mtext>';
 
   const nodes = parts.map(p => {

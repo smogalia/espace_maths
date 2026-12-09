@@ -585,7 +585,8 @@ function getMethodSheetPrintCss(dysAdapted = false) {
     .method-card { background: #f8fafc; border: 1.5px solid #cbd5e1; border-top: 4px solid #4f46e5; border-radius: 8px; padding: 10px 12px; page-break-inside: avoid; }
     .method-card.full-span { grid-column: 1 / -1; }
     .method-card h3 { margin: 0 0 6px 0; font-size: 10.5pt; color: #0f172a; }
-    .method-formula { background: #fff; border: 1px solid #c7d2fe; border-radius: 6px; padding: 7px 10px; text-align: center; font-weight: 700; margin: 5px 0; }
+    .method-formula { background: #fff; border: 1px solid #c7d2fe; border-radius: 6px; padding: 7px 10px; text-align: center; font-weight: 700; line-height: 1.5; margin: 5px 0; }
+    .method-example { background: #f0fdf4; border: 1px solid #bbf7d0; border-left: 3.5px solid #059669; padding: 6px 8px; font-size: 8.6pt; color: #14532d; border-radius: 5px; margin-top: 5px; line-height: 1.42; }
     .method-warn { background: #fef2f2; border: 1px solid #fca5a5; border-left: 3.5px solid #dc2626; padding: 6px 8px; font-size: 8.8pt; color: #991b1b; border-radius: 5px; margin-top: 5px; }
     .method-squares-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px; }
     .method-sq-pill { background: #fff; border: 1px solid #cbd5e1; border-radius: 4px; padding: 4px; text-align: center; font-size: 8.6pt; font-weight: 700; }
