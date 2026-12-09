@@ -57,33 +57,36 @@
       <div class="method-grid">
         <div class="method-card">
           <h3>🔺 1. Définition &amp; Éléments homologues</h3>
-          <p style="margin:0;">Deux triangles sont <strong>égaux</strong> s'ils sont <strong>superposables</strong> (quitte à les retourner).</p>
-          <p style="margin:4px 0 0 0; font-size:0.9rem;">Les sommets, côtés et angles qui se superposent sont dits <strong>homologues</strong>.</p>
-          <div class="method-formula" style="font-size:0.92rem;">Triangles égaux ⇔ mêmes longueurs, mêmes angles, même aire</div>
+          <p style="margin:0;">Deux triangles sont <strong>égaux</strong> s'ils sont <strong>superposables</strong>. Les sommets, côtés et angles qui se superposent sont <strong>homologues</strong>.</p>
+          <div class="method-formula" style="font-size:0.9rem;">Triangles égaux ⇔ mêmes longueurs, mêmes angles, même aire</div>
+          <div class="method-example"><strong>💡 Exemple :</strong> Si ABC et DEF sont égaux avec A↔D, B↔E, C↔F, alors <strong>AB = DE</strong> et <strong>Â = D̂</strong>.</div>
         </div>
 
         <div class="method-card">
           <h3>📏 2. Cas n°1 : Côté – Côté – Côté (CCC)</h3>
           <p style="margin:0;">Si deux triangles ont leurs <strong>trois côtés deux à deux de même longueur</strong>, alors ils sont égaux.</p>
           <div class="method-formula" style="font-size:0.9rem;">AB = DE &nbsp;•&nbsp; BC = EF &nbsp;•&nbsp; AC = DF</div>
+          <div class="method-example"><strong>💡 Exemple :</strong> Un triangle de côtés 4 cm, 5 cm, 6 cm et un autre de côtés 6 cm, 4 cm, 5 cm sont <strong>égaux (CCC)</strong>.</div>
         </div>
 
         <div class="method-card">
           <h3>📐 3. Cas n°2 (CAC) &amp; Cas n°3 (ACA)</h3>
           <ul style="margin:4px 0 6px 18px; padding:0; font-size:0.9rem;">
-            <li><strong>CAC :</strong> un <strong>angle égal compris entre</strong> deux côtés deux à deux égaux.</li>
-            <li><strong>ACA :</strong> un <strong>côté égal compris entre</strong> deux angles deux à deux égaux.</li>
+            <li><strong>CAC :</strong> un <strong>angle égal compris entre</strong> deux côtés égaux.</li>
+            <li><strong>ACA :</strong> un <strong>côté égal compris entre</strong> deux angles égaux.</li>
           </ul>
-          <div class="method-warn">⚠️ Attention ! Avoir les <strong>3 mêmes angles (AAA)</strong> ne suffit PAS : les triangles peuvent être de tailles différentes !</div>
+          <div class="method-example"><strong>💡 Exemple (CAC) :</strong> AB = DE = 5 cm, AC = DF = 7 cm et Â = D̂ = 40° ⇒ triangles égaux.</div>
+          <div class="method-warn">⚠️ Avoir les <strong>3 mêmes angles (AAA)</strong> ne suffit PAS !</div>
         </div>
 
         <div class="method-card">
           <h3>✍️ 4. Comment rédiger une preuve ?</h3>
           <ol style="margin:4px 0 6px 18px; padding:0; font-size:0.9rem;">
-            <li>Citer les <strong>3 égalités</strong> (longueurs et/ou angles) issues de l'énoncé ou du codage.</li>
-            <li>Conclure que les triangles sont <strong>égaux</strong> (en précisant le cas).</li>
-            <li>En déduire l'égalité de la longueur ou de l'angle homologue cherché.</li>
+            <li>Citer les <strong>3 égalités</strong> (données ou codage).</li>
+            <li>Conclure que les triangles sont <strong>égaux</strong> (préciser CCC, CAC ou ACA).</li>
+            <li>En déduire l'égalité du côté ou de l'angle homologue.</li>
           </ol>
+          <div class="method-example"><strong>💡 Exemple :</strong> « AB = DE, AC = DF et Â = D̂ donc ABC et DEF sont égaux (CAC). Par suite, leurs côtés homologues <strong>BC et EF sont égaux</strong>. »</div>
         </div>
       </div>`,
     flashGenerators: [

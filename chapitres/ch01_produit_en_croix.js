@@ -157,28 +157,30 @@
           <h3>🔎 1. Reconnaître la proportionnalité</h3>
           <ul style="margin:4px 0 6px 18px; padding:0; font-size:0.9rem;">
             <li><strong>Tableau :</strong> tous les quotients <em>(ligne 2 ÷ ligne 1)</em> sont égaux au même coefficient <strong>k</strong>.</li>
-            <li><strong>Graphique :</strong> les points sont sur une <strong>droite passant par l'origine (0 ; 0)</strong>.</li>
+            <li><strong>Graphique :</strong> les points sont alignés sur une <strong>droite passant par l'origine (0 ; 0)</strong>.</li>
           </ul>
+          <div class="method-example"><strong>💡 Exemple :</strong> 3 kg coûtent 7,50 € et 5 kg coûtent 12,50 €. Comme 7,50 ÷ 3 = <strong>2,5</strong> et 12,50 ÷ 5 = <strong>2,5</strong>, c'est proportionnel (k = 2,5 €/kg).</div>
           <div class="method-warn">⚠️ Frais fixes, abonnement ou promo « 2+1 offert » ⇒ <strong>pas proportionnel</strong> !</div>
         </div>
 
         <div class="method-card">
           <h3>🧭 2. Choisir parmi les 4 méthodes</h3>
           <ul style="margin:4px 0 6px 18px; padding:0; font-size:0.9rem;">
-            <li><strong>Flèche ligne à ligne :</strong> multiplier par le coefficient <strong>k</strong>.</li>
+            <li><strong>Coefficient k :</strong> multiplier la 1<sup>re</sup> ligne par <strong>k</strong>.</li>
             <li><strong>Linéarité :</strong> multiplier ou additionner deux colonnes.</li>
-            <li><strong>Passage à l'unité :</strong> trouver la valeur pour <strong>1</strong>.</li>
+            <li><strong>Passage à l'unité :</strong> trouver d'abord la valeur pour <strong>1</strong>.</li>
             <li><strong>Produit en croix :</strong> multiplier en diagonale et diviser par le 3<sup>e</sup> nombre.</li>
           </ul>
+          <div class="method-example"><strong>💡 Exemple :</strong> 4 cahiers coûtent 6 €. Combien coûtent 7 cahiers ?<br>Produit en croix : ${frac('6 × 7', '4')} = ${frac('42', '4')} = <strong>10,50 €</strong>.</div>
         </div>
 
         <div class="method-card">
           <h3>💯 3. Pourcentages &amp; Coefficient multiplicateur</h3>
           <div class="method-formula" style="font-size:0.92rem;">
             <div><strong>Augmenter de t %</strong> → × (1 + ${frac('t', '100')})</div>
-            <div style="margin-top:4px;"><strong>Diminuer de t %</strong> → × (1 − ${frac('t', '100')})</div>
+            <div style="margin-top:5px;"><strong>Diminuer de t %</strong> → × (1 − ${frac('t', '100')})</div>
           </div>
-          <p style="margin:0; font-size:0.86rem; color:var(--text-secondary);">Ex : +15 % → × 1,15 &nbsp;•&nbsp; −20 % → × 0,80.</p>
+          <div class="method-example"><strong>💡 Exemples :</strong><br>• Un article à 60 € augmente de 15 % → 60 × 1,15 = <strong>69 €</strong>.<br>• Un vélo à 200 € baisse de 20 % → 200 × 0,80 = <strong>160 €</strong>.</div>
         </div>
 
         <div class="method-card">
@@ -188,6 +190,7 @@
             <li>Compter le total de parts : <strong>a + b</strong>.</li>
             <li>Calculer <strong>1 part = Total ÷ (a + b)</strong>, puis multiplier par a et par b.</li>
           </ol>
+          <div class="method-example"><strong>💡 Exemple :</strong> Partager 45 € dans le ratio <strong>2 : 3</strong> → 2 + 3 = 5 parts ; 1 part = 45 ÷ 5 = 9 € → parts de <strong>18 €</strong> et <strong>27 €</strong>.</div>
         </div>
       </div>`,
     flashGenerators: [

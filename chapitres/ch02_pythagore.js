@@ -37,26 +37,23 @@
         <div class="method-card">
           <h3>📐 1. Repérer l'hypoténuse</h3>
           <p style="margin:0;">Dans un triangle rectangle, l'<strong>hypoténuse</strong> est toujours :</p>
-          <ul style="margin:4px 0 6px 18px; padding:0;">
-            <li>le côté <strong>en face de l'angle droit</strong> ;</li>
-            <li>le <strong>plus long côté</strong> du triangle ;</li>
+          <ul style="margin:4px 0 6px 18px; padding:0; font-size:0.9rem;">
+            <li>le côté <strong>en face de l'angle droit</strong> (le <strong>plus long côté</strong>) ;</li>
             <li>le côté écrit <strong>seul</strong> à gauche du signe <strong>=</strong>.</li>
           </ul>
           <div class="svg-row" style="margin:4px 0;">
             ${svgRightTri({ pA:[35,120], pB:[35,35], pC:[175,120], lblA:'A', lblB:'B', lblC:'C', sideAB:'côté', sideAC:'côté', sideBC:'HYPOTÉNUSE', raCorner:'A', caption:'ABC rectangle en A' })}
           </div>
           <div class="method-formula">BC² = AB² + AC²</div>
+          <div class="method-example"><strong>💡 Exemple :</strong> Si DEF est rectangle en E, l'angle droit est en E donc l'hypoténuse est <strong>[DF]</strong> et <strong>DF² = DE² + EF²</strong>.</div>
         </div>
 
         <div class="method-card">
-          <h3>📊 2. Rédaction en 5 étapes &amp; Modèle en barres</h3>
-          <div class="pyth-redac" style="font-size:0.92rem;">
-            <div><strong>1.</strong> Le triangle ABC est rectangle en A. D'après le théorème de Pythagore :</div>
-            <div class="pyth-eq">BC² = AB² + AC²</div>
-            <div><strong>2.</strong> On remplace par les valeurs <em>(même disposition)</em>.</div>
-            <div><strong>3.</strong> On calcule les carrés.</div>
-            <div><strong>4.</strong> <strong>Addition</strong> (si on cherche le haut) ou <strong>Soustraction</strong> (si on cherche en bas).</div>
-            <div><strong>5.</strong> On prend la <strong>racine carrée</strong> (${sqrt('...')}) et on conclut avec l'unité.</div>
+          <h3>📊 2. Calculer une longueur (5 étapes &amp; Barres)</h3>
+          <div class="pyth-redac" style="font-size:0.89rem;">
+            <div><strong>1.</strong> Le triangle ABC est rectangle en A. D'après le théorème de Pythagore : <strong>BC² = AB² + AC²</strong>.</div>
+            <div><strong>2.</strong> On remplace par les valeurs et on calcule les carrés.</div>
+            <div><strong>3.</strong> <strong>Addition</strong> (on cherche l'hypoténuse) ou <strong>Soustraction</strong> (on cherche un côté droit), puis ${sqrt('...')}.</div>
           </div>
           ${renderBarModel({
             top: { label: 'Hypoténuse² (Total)' },
@@ -64,26 +61,28 @@
             right: { label: 'Côté 2²' },
             note: 'En haut : hypoténuse². En bas : les 2 côtés de l’angle droit au carré.'
           })}
+          <div class="method-example"><strong>💡 Exemple :</strong> AB = 6 cm, AC = 8 cm → BC² = 6² + 8² = 36 + 64 = 100 → BC = ${sqrt('100')} = <strong>10 cm</strong>.</div>
         </div>
 
         <div class="method-card">
           <h3>⚖️ 3. Réciproque ou Contraposée ?</h3>
-          <p style="margin:0;">Pour savoir si un triangle est rectangle (on connaît les 3 longueurs), on calcule <strong>séparément</strong> :</p>
-          <div class="method-formula" style="text-align:left; font-size:0.92rem;">
+          <p style="margin:0;">On connaît les 3 longueurs : on calcule <strong>séparément</strong> :</p>
+          <div class="method-formula" style="text-align:left; font-size:0.9rem;">
             <div>• <strong>D'une part :</strong> (plus grand côté)²</div>
             <div>• <strong>D'autre part :</strong> (côté 1)² + (côté 2)²</div>
           </div>
-          <ul style="margin:4px 0 0 18px; padding:0; font-size:0.9rem;">
-            <li>Si les deux résultats sont <strong>égaux</strong> → le triangle <strong>est rectangle</strong> (<em>réciproque</em>).</li>
-            <li>S'ils sont <strong>différents</strong> → le triangle <strong>n'est pas rectangle</strong> (<em>contraposée</em>).</li>
+          <ul style="margin:4px 0 4px 18px; padding:0; font-size:0.88rem;">
+            <li><strong>Égaux</strong> → rectangle (<em>réciproque</em>) • <strong>Différents</strong> → pas rectangle (<em>contraposée</em>).</li>
           </ul>
+          <div class="method-example"><strong>💡 Exemple (3 ; 4 ; 5) :</strong> 5² = 25 et 3² + 4² = 9 + 16 = 25. Égalité vraie ⇒ triangle <strong>rectangle</strong> (réciproque).</div>
         </div>
 
         <div class="method-card">
-          <h3>🔢 4. Carrés parfaits à connaître</h3>
+          <h3>🔢 4. Carrés parfaits &amp; Encadrement de racine</h3>
           <div class="method-squares-grid">
             ${[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15].map(n => `<div class="method-sq-pill">${n}² = ${n*n}</div>`).join('')}
           </div>
+          <div class="method-example"><strong>💡 Exemple :</strong> Comme 4² = 16 &lt; 20 &lt; 25 = 5², on a <strong>4 &lt; ${sqrt('20')} &lt; 5</strong> (et ${sqrt('20')} ≈ 4,5).</div>
           <div class="method-warn">⚠️ Attention : <strong>7² = 7 × 7 = 49</strong> (et non 7 × 2 = 14) !</div>
         </div>
       </div>`,

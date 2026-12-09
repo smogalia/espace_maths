@@ -132,34 +132,34 @@
       <div class="method-grid">
         <div class="method-card">
           <h3>🔺 1. La pyramide</h3>
-          <p style="margin:0;">Une pyramide possède une <strong>base polygonale</strong> et des <strong>faces latérales triangulaires</strong> qui se rejoignent au <strong>sommet principal S</strong>.</p>
+          <p style="margin:0;">Base polygonale + faces latérales triangulaires qui se rejoignent au <strong>sommet S</strong>. La <strong>hauteur h</strong> est perpendiculaire à la base.</p>
           <div class="method-formula">V<sub>pyramide</sub> = ${frac('Aire de la base × h', '3')}</div>
-          <p style="margin:0; font-size:0.86rem; color:var(--text-secondary);">La <strong>hauteur h</strong> est le segment perpendiculaire à la base issu du sommet S.</p>
+          <div class="method-example"><strong>💡 Exemple :</strong> Base carrée de côté 6 cm (Aire = 36 cm²) et hauteur h = 5 cm :<br>V = ${frac('36 × 5', '3')} = <strong>60 cm³</strong>.</div>
         </div>
 
         <div class="method-card">
           <h3>🍦 2. Le cône de révolution</h3>
-          <p style="margin:0;">Obtenu en faisant tourner un <strong>triangle rectangle</strong> autour d'un côté de l'angle droit. Sa base est un <strong>disque</strong> de rayon <em>r</em>.</p>
+          <p style="margin:0;">Sa base est un <strong>disque</strong> de rayon <em>r</em> (Aire = π × r²).</p>
           <div class="method-formula">V<sub>cône</sub> = ${frac('π × r² × h', '3')}</div>
-          <div class="method-warn">⚠️ <strong>Piège :</strong> si on donne le <strong>diamètre</strong>, divise par 2 pour trouver le rayon <em>r</em> !</div>
+          <div class="method-example"><strong>💡 Exemple :</strong> Rayon r = 3 cm, hauteur h = 10 cm :<br>V = ${frac('π × 3² × 10', '3')} = <strong>30π cm³ ≈ 94,2 cm³</strong>.</div>
+          <div class="method-warn">⚠️ Si on donne le <strong>diamètre</strong>, divise par 2 pour trouver <em>r</em> !</div>
         </div>
 
         <div class="method-card">
           <h3>💧 3. Conversions de volumes &amp; Capacités</h3>
-          <div class="method-formula" style="font-size:0.95rem;">
+          <div class="method-formula" style="font-size:0.92rem;">
             <div><strong>1 dm³ = 1 L</strong> &nbsp;•&nbsp; <strong>1 m³ = 1 000 L</strong> &nbsp;•&nbsp; <strong>1 cm³ = 1 mL</strong></div>
           </div>
-          <p style="margin:0; font-size:0.86rem; color:var(--text-secondary);">Pour passer d'une unité de volume à la suivante (m³ → dm³ → cm³), on multiplie ou divise par <strong>1 000</strong> (3 colonnes par unité).</p>
+          <p style="margin:0; font-size:0.86rem; color:var(--text-secondary);">D'une unité de volume à la suivante (m³ → dm³ → cm³), on multiplie ou divise par <strong>1 000</strong>.</p>
+          <div class="method-example"><strong>💡 Exemples :</strong> 2,5 L = <strong>2,5 dm³ = 2 500 cm³</strong> &nbsp;•&nbsp; 450 cm³ = <strong>0,45 L</strong>.</div>
         </div>
 
         <div class="method-card">
           <h3>🔍 4. Effet d'un agrandissement / réduction (k)</h3>
           <ul style="margin:4px 0 6px 18px; padding:0; font-size:0.9rem;">
-            <li><strong>Longueurs :</strong> multipliées par <strong>k</strong></li>
-            <li><strong>Aires :</strong> multipliées par <strong>k²</strong></li>
-            <li><strong>Volumes :</strong> multipliés par <strong>k³</strong></li>
+            <li><strong>Longueurs :</strong> × <strong>k</strong> &nbsp;•&nbsp; <strong>Aires :</strong> × <strong>k²</strong> &nbsp;•&nbsp; <strong>Volumes :</strong> × <strong>k³</strong></li>
           </ul>
-          <div class="method-warn">⚠️ Si on double les dimensions (k = 2), le volume est multiplié par <strong>2³ = 8</strong> !</div>
+          <div class="method-example"><strong>💡 Exemple :</strong> Un cube de volume 10 cm³ dont on double les arêtes (k = 2) a un nouveau volume de 10 × 2³ = 10 × 8 = <strong>80 cm³</strong>.</div>
         </div>
       </div>`,
     flashGenerators: [

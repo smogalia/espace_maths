@@ -35,12 +35,12 @@
       <div class="method-grid">
         <div class="method-card">
           <h3>➕ 1. Addition &amp; Soustraction (Rappel 5e)</h3>
-          <ul style="margin:4px 0 6px 18px; padding:0;">
+          <ul style="margin:4px 0 6px 18px; padding:0; font-size:0.9rem;">
             <li><strong>Même signe :</strong> on garde le signe commun et on <strong>additionne</strong> les distances à zéro.</li>
-            <li><strong>Signes contraires :</strong> on garde le signe du plus grand (en distance à zéro) et on <strong>soustrait</strong>.</li>
+            <li><strong>Signes contraires :</strong> on garde le signe du plus grand et on <strong>soustrait</strong>.</li>
             <li><strong>Soustraire</strong> un nombre, c'est <strong>ajouter son opposé</strong> : <em>a − (−b) = a + b</em>.</li>
           </ul>
-          <div class="method-formula">−7 − 5 = −12 &nbsp;•&nbsp; −8 + 3 = −5 &nbsp;•&nbsp; 4 − (−6) = 4 + 6 = 10</div>
+          <div class="method-example"><strong>💡 Exemples :</strong><br>• −7 − 5 = <strong>−12</strong> &nbsp;•&nbsp; −8 + 3 = <strong>−5</strong> &nbsp;•&nbsp; 4 − (−6) = 4 + 6 = <strong>10</strong>.</div>
         </div>
 
         <div class="method-card">
@@ -50,7 +50,7 @@
             <tbody>
               <tr><td>(+) et (+)</td><td style="background:#dcfce7; color:#166534; font-weight:800;">POSITIF (+)</td><td>3 × 5 = 15</td></tr>
               <tr><td>(−) et (−)</td><td style="background:#dcfce7; color:#166534; font-weight:800;">POSITIF (+)</td><td>(−3) × (−5) = +15</td></tr>
-              <tr><td>(+) et (−) ou (−) et (+)</td><td style="background:#fee2e2; color:#991b1b; font-weight:800;">NÉGATIF (−)</td><td>(−3) × 5 = −15</td></tr>
+              <tr><td>(+) et (−) ou (−) et (+)</td><td style="background:#fee2e2; color:#991b1b; font-weight:800;">NÉGATIF (−)</td><td>(−18) ÷ 3 = −6</td></tr>
             </tbody>
           </table>
           <div class="method-warn">⚠️ <strong>Ne pas confondre :</strong> (−3) + (−5) = <strong>−8</strong>, mais (−3) × (−5) = <strong>+15</strong> !</div>
@@ -59,21 +59,22 @@
         <div class="method-card">
           <h3>🔢 3. Produit de plusieurs facteurs</h3>
           <p style="margin:0;">On compte le nombre de <strong>facteurs négatifs</strong> :</p>
-          <ul style="margin:4px 0 6px 18px; padding:0;">
+          <ul style="margin:4px 0 6px 18px; padding:0; font-size:0.9rem;">
             <li>Nombre <strong>PAIR</strong> (2, 4, 6…) → résultat <strong>POSITIF (+)</strong>.</li>
             <li>Nombre <strong>IMPAIR</strong> (1, 3, 5…) → résultat <strong>NÉGATIF (−)</strong>.</li>
           </ul>
-          <div class="method-formula">(−2) × (−3) × (−5) = −30 &nbsp;<em>(3 facteurs négatifs → impair → −)</em></div>
+          <div class="method-example"><strong>💡 Exemple :</strong> (−2) × (−3) × (−5) = <strong>−30</strong> <em>(3 facteurs négatifs → impair → signe −)</em>.</div>
         </div>
 
         <div class="method-card">
           <h3>🎯 4. Priorités opératoires &amp; Carrés</h3>
-          <ol style="margin:4px 0 6px 18px; padding:0;">
+          <ol style="margin:4px 0 6px 18px; padding:0; font-size:0.9rem;">
             <li>Les calculs entre <strong>parenthèses</strong>.</li>
             <li>Les <strong>multiplications et divisions</strong>.</li>
             <li>Les <strong>additions et soustractions</strong>.</li>
           </ol>
-          <div class="method-warn">⚠️ <strong>Piège des carrés :</strong> (−5)² = (−5) × (−5) = <strong>+25</strong>, mais −5² = −(5 × 5) = <strong>−25</strong> !</div>
+          <div class="method-example"><strong>💡 Exemple :</strong> −3 + (−4) × 5 = −3 + (−20) = <strong>−23</strong> <em>(on commence par la multiplication !)</em>.</div>
+          <div class="method-warn">⚠️ <strong>Piège :</strong> (−5)² = <strong>+25</strong>, mais −5² = −(5 × 5) = <strong>−25</strong> !</div>
         </div>
       </div>`,
     flashGenerators: [

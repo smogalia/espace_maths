@@ -45,35 +45,35 @@
       <div class="method-grid">
         <div class="method-card">
           <h3>➗ 1. Multiple, Diviseur &amp; Division euclidienne</h3>
-          <p style="margin:0;">Exemple : <strong>42 = 6 × 7</strong> (reste = 0).</p>
+          <div class="method-formula" style="font-size:0.9rem;">Dividende = Diviseur × Quotient + Reste &nbsp;(Reste &lt; Diviseur)</div>
           <ul style="margin:4px 0 6px 18px; padding:0; font-size:0.9rem;">
-            <li>42 est un <strong>multiple</strong> de 6 (et de 7).</li>
-            <li>6 est un <strong>diviseur</strong> de 42 (6 divise 42).</li>
+            <li>Si le reste vaut <strong>0</strong> : <em>Dividende</em> est un <strong>multiple</strong> du <em>Diviseur</em>.</li>
           </ul>
-          <div class="method-formula">Dividende = Diviseur × Quotient + Reste &nbsp;(Reste &lt; Diviseur)</div>
+          <div class="method-example"><strong>💡 Exemples :</strong><br>• <strong>42 = 6 × 7</strong> (reste 0) ⇒ 42 est multiple de 6 ; 6 divise 42.<br>• <strong>53 = 8 × 6 + 5</strong> (quotient 6, reste 5 &lt; 8).</div>
         </div>
 
         <div class="method-card">
           <h3>🔎 2. Critères de divisibilité</h3>
           <ul style="margin:4px 0 6px 18px; padding:0; font-size:0.9rem;">
             <li><strong>Par 2 :</strong> chiffre des unités pair (0 ; 2 ; 4 ; 6 ; 8).</li>
-            <li><strong>Par 5 :</strong> se termine par 0 ou 5.</li>
-            <li><strong>Par 3 (ou 9) :</strong> la <strong>somme des chiffres</strong> est divisible par 3 (ou par 9).</li>
+            <li><strong>Par 5 :</strong> se termine par 0 ou 5 (par 10 : se termine par 0).</li>
+            <li><strong>Par 3 (ou 9) :</strong> la <strong>somme des chiffres</strong> est divisible par 3 (ou 9).</li>
           </ul>
+          <div class="method-example"><strong>💡 Exemple (234) :</strong> pair (÷2 ✓), somme = 2 + 3 + 4 = 9 (÷3 ✓ et ÷9 ✓), ne finit ni par 0 ni par 5 (÷5 ✗).</div>
         </div>
 
         <div class="method-card">
           <h3>⭐ 3. Nombres premiers (&lt; 30 à connaître)</h3>
           <p style="margin:0;">Un nombre premier admet <strong>exactement deux diviseurs</strong> : 1 et lui-même.</p>
-          <div class="method-formula" style="font-size:0.94rem;">2 ; 3 ; 5 ; 7 ; 11 ; 13 ; 17 ; 19 ; 23 ; 29</div>
-          <div class="method-warn">⚠️ <strong>1 n'est pas premier</strong> (il n'a qu'un seul diviseur) et <strong>2 est le seul nombre premier pair</strong> !</div>
+          <div class="method-formula" style="font-size:0.92rem;">2 ; 3 ; 5 ; 7 ; 11 ; 13 ; 17 ; 19 ; 23 ; 29</div>
+          <div class="method-example"><strong>💡 Exemple :</strong> <strong>17</strong> est premier (diviseurs : 1 et 17), mais <strong>21 = 3 × 7</strong> ne l'est pas.</div>
+          <div class="method-warn">⚠️ <strong>1 n'est pas premier</strong> et <strong>2 est le seul nombre premier pair</strong> !</div>
         </div>
 
         <div class="method-card">
           <h3>🧩 4. Décomposition &amp; Fraction irréductible</h3>
           <p style="margin:0;">On divise successivement par les nombres premiers (2, 3, 5, 7…) :</p>
-          <div class="method-formula" style="font-size:0.92rem;">60 = 2 × 2 × 3 × 5 = <strong>2² × 3 × 5</strong></div>
-          <p style="margin:0; font-size:0.86rem; color:var(--text-secondary);">Utile pour simplifier une fraction au maximum en barrant les facteurs communs !</p>
+          <div class="method-example"><strong>💡 Exemples :</strong><br>• 60 = 2 × 2 × 3 × 5 = <strong>2² × 3 × 5</strong>.<br>• ${frac('42', '60')} = ${frac('2 × 3 × 7', '2 × 2 × 3 × 5')} = <strong>${frac('7', '10')}</strong> <em>(irréductible)</em>.</div>
         </div>
       </div>`,
     flashGenerators: [

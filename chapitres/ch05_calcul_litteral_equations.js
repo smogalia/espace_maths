@@ -68,35 +68,34 @@
       <div class="method-grid">
         <div class="method-card">
           <h3>✂️ 1. Simplifier &amp; Réduire</h3>
-          <ul style="margin:4px 0 6px 18px; padding:0;">
-            <li>On supprime le signe « × » devant une lettre ou une parenthèse : <strong>3 × ${xVar()} = 3${xVar()}</strong> et <strong>${xVar()} × ${xVar()} = ${xVar()}²</strong>.</li>
-            <li>On additionne uniquement les termes de <strong>même famille</strong> (${xVar()}² avec ${xVar()}², ${xVar()} avec ${xVar()}, nombres seuls ensemble).</li>
+          <ul style="margin:4px 0 6px 18px; padding:0; font-size:0.9rem;">
+            <li>On supprime « × » devant une lettre : <strong>3 × ${xVar()} = 3${xVar()}</strong> et <strong>${xVar()} × ${xVar()} = ${xVar()}²</strong>.</li>
+            <li>On regroupe uniquement les termes de <strong>même famille</strong> (${xVar()}² avec ${xVar()}², ${xVar()} avec ${xVar()}, nombres seuls).</li>
           </ul>
-          <div class="method-formula">5${xVar()} + 3 − 2${xVar()} + 4 = 3${xVar()} + 7</div>
+          <div class="method-example"><strong>💡 Exemple :</strong> 5${xVar()} + 3 − 2${xVar()} + 4 = <strong>3${xVar()} + 7</strong>.</div>
           <div class="method-warn">⚠️ <strong>Interdit :</strong> 2${xVar()} + 3 ≠ 5${xVar()} et ${xVar()} + ${xVar()} = 2${xVar()} (pas ${xVar()}²) !</div>
         </div>
 
         <div class="method-card">
           <h3>↔️ 2. Développer &amp; Parenthèses</h3>
-          <p style="margin:0;"><strong>Simple distributivité :</strong> on distribue le facteur devant la parenthèse à <strong>chaque terme</strong>.</p>
-          <div class="method-formula">k(a + b) = ka + kb &nbsp;•&nbsp; −3(2${xVar()} − 5) = −6${xVar()} + 15</div>
-          <p style="margin:4px 0 0 0; font-size:0.88rem; color:var(--text-secondary);"><strong>Signe « − » devant une parenthèse :</strong> on supprime les parenthèses en <strong>changeant tous les signes</strong> à l'intérieur.</p>
+          <p style="margin:0;"><strong>Simple distributivité :</strong> on distribue le facteur à <strong>chaque terme</strong>.</p>
+          <div class="method-formula">k(a + b) = ka + kb</div>
+          <div class="method-example"><strong>💡 Exemples :</strong><br>• −3(2${xVar()} − 5) = <strong>−6${xVar()} + 15</strong>.<br>• −(4${xVar()} − 2) = <strong>−4${xVar()} + 2</strong> <em>(le signe « − » change tous les signes)</em>.</div>
         </div>
 
         <div class="method-card">
           <h3>🧩 3. Factoriser &amp; Tester une égalité</h3>
-          <p style="margin:0;"><strong>Factoriser</strong>, c'est transformer une somme en produit grâce au <strong>facteur commun</strong> :</p>
-          <div class="method-formula">6${xVar()} + 15 = 3 × 2${xVar()} + 3 × 5 = 3(2${xVar()} + 5)</div>
-          <p style="margin:4px 0 0 0; font-size:0.88rem; color:var(--text-secondary);"><strong>Tester une égalité :</strong> on calcule <em>séparément</em> le membre de gauche et le membre de droite, puis on compare.</p>
+          <p style="margin:0;"><strong>Factoriser</strong>, c'est mettre un <strong>facteur commun</strong> devant la parenthèse.</p>
+          <div class="method-example"><strong>💡 Exemples :</strong><br>• <strong>Factoriser :</strong> 6${xVar()} + 15 = 3×2${xVar()} + 3×5 = <strong>3(2${xVar()} + 5)</strong>.<br>• <strong>Tester ${xVar()} = 4 dans 2${xVar()} + 1 = 9 :</strong> gauche = 2×4 + 1 = 9 ; droite = 9 → <strong>Vrai</strong>.</div>
         </div>
 
         <div class="method-card">
           <h3>⚖️ 4. Résoudre une équation du 1<sup>er</sup> degré</h3>
           <p style="margin:0;">On fait la <strong>même opération des deux côtés</strong> pour isoler ${xVar()} :</p>
-          <div class="method-formula" style="text-align:left; font-size:0.92rem;">
-            <div>3${xVar()} + 5 = 20 &nbsp;<em>(on enlève 5 des deux côtés)</em></div>
-            <div>3${xVar()} = 15 &nbsp;<em>(on divise par 3 des deux côtés)</em></div>
-            <div><strong>${xVar()} = 5</strong> &nbsp;<em>(vérification : 3 × 5 + 5 = 20 ✓)</em></div>
+          <div class="method-example">
+            <div><strong>💡 Exemple : résoudre 3${xVar()} + 5 = 20</strong></div>
+            <div>• 3${xVar()} = 20 − 5 = 15 &nbsp;<em>(on enlève 5 des deux côtés)</em></div>
+            <div>• <strong>${xVar()} = 15 ÷ 3 = 5</strong> &nbsp;<em>(vérif. : 3 × 5 + 5 = 20 ✓)</em></div>
           </div>
         </div>
       </div>`,

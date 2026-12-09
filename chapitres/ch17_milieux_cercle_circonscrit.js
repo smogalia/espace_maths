@@ -131,32 +131,35 @@
       <div class="method-grid">
         <div class="method-card">
           <h3>📐 1. Droite des milieux — Parallélisme &amp; Longueur</h3>
-          <p style="margin:0;">Dans un triangle ABC, si <strong>I</strong> est le milieu de [AB] et <strong>J</strong> est le milieu de [AC], alors :</p>
+          <p style="margin:0;">Dans un triangle ABC, si <strong>I</strong> est le milieu de [AB] et <strong>J</strong> le milieu de [AC], alors :</p>
           <div class="method-formula" style="font-size:0.94rem;">(IJ) // (BC) &nbsp;&nbsp;et&nbsp;&nbsp; IJ = ${frac('BC', '2')}</div>
+          <div class="method-example"><strong>💡 Exemple :</strong> Si BC = 10 cm, alors (IJ) // (BC) et IJ = ${frac('10', '2')} = <strong>5 cm</strong>.</div>
         </div>
 
         <div class="method-card">
           <h3>🎯 2. Troisième théorème (Montrer un milieu)</h3>
           <p style="margin:0;">Dans un triangle ABC, si une droite passe par le <strong>milieu I de [AB]</strong> et est <strong>parallèle à (BC)</strong>, alors :</p>
-          <div class="method-formula" style="font-size:0.92rem;">elle coupe le 3<sup>e</sup> côté [AC] en son milieu J !</div>
+          <div class="method-formula" style="font-size:0.9rem;">elle coupe le 3<sup>e</sup> côté [AC] en son milieu J !</div>
+          <div class="method-example"><strong>💡 Exemple :</strong> Si AC = 8 cm et que la parallèle à (BC) passant par le milieu I coupe [AC] en J, alors J est le milieu de [AC] et <strong>AJ = 4 cm</strong>.</div>
         </div>
 
         <div class="method-card">
           <h3>⭕ 3. Cercle circonscrit d’un triangle rectangle</h3>
           <p style="margin:0;">Si un triangle ABC est <strong>rectangle en C</strong>, alors :</p>
           <ul style="margin:4px 0 6px 18px; padding:0; font-size:0.9rem;">
-            <li>le centre <strong>O</strong> de son cercle circonscrit est le <strong>milieu de l'hypoténuse [AB]</strong> ;</li>
+            <li>le centre <strong>O</strong> du cercle circonscrit est le <strong>milieu de l'hypoténuse [AB]</strong> ;</li>
             <li>le rayon vaut <strong>OA = OB = OC = ${frac('AB', '2')}</strong>.</li>
           </ul>
+          <div class="method-example"><strong>💡 Exemple :</strong> Si ABC est rectangle en C avec AB = 12 cm, la médiane issue de C vaut OC = ${frac('12', '2')} = <strong>6 cm</strong>.</div>
         </div>
 
         <div class="method-card">
           <h3>✅ 4. Démontrer qu’un triangle est rectangle</h3>
-          <p style="margin:0;">Deux façons directes (caractérisations) :</p>
           <ul style="margin:4px 0 6px 18px; padding:0; font-size:0.9rem;">
-            <li><strong>Demi-cercle :</strong> si C appartient au cercle de diamètre [AB], alors ABC est <strong>rectangle en C</strong>.</li>
-            <li><strong>Médiane :</strong> si O est le milieu de [AB] et <strong>OC = OA = OB</strong>, alors ABC est <strong>rectangle en C</strong>.</li>
+            <li><strong>Demi-cercle :</strong> si C est sur le cercle de diamètre [AB], alors ABC est <strong>rectangle en C</strong>.</li>
+            <li><strong>Médiane :</strong> si O milieu de [AB] et <strong>OC = OA = OB</strong>, alors ABC est <strong>rectangle en C</strong>.</li>
           </ul>
+          <div class="method-example"><strong>💡 Exemple :</strong> Un cercle de diamètre [AB] = 10 cm et un point M sur ce cercle ⇒ <strong>AMB est rectangle en M</strong> (permet de tracer un rectangle sans équerre !).</div>
         </div>
       </div>`,
     flashGenerators: [

@@ -130,42 +130,36 @@
       <div class="method-grid">
         <div class="method-card">
           <h3>➡️ 1. La translation (Glissement)</h3>
-          <p style="margin:0;">Une <strong>translation</strong> fait glisser une figure en ligne droite sans la tourner ni la déformer. Elle est définie par :</p>
-          <ul style="margin:4px 0 6px 18px; padding:0; font-size:0.9rem;">
-            <li>une <strong>direction</strong> (droite support) ;</li>
-            <li>un <strong>sens</strong> (de A vers B) ;</li>
-            <li>une <strong>longueur</strong> (distance AB).</li>
-          </ul>
-          <div class="method-formula" style="font-size:0.9rem;">Si M' est l'image de M par la translation qui transforme A en B, alors <strong>ABM'M est un parallélogramme</strong>.</div>
+          <p style="margin:0;">Une <strong>translation</strong> fait glisser une figure en ligne droite (sans la tourner), définie par une <strong>direction</strong>, un <strong>sens</strong> (de A vers B) et une <strong>longueur</strong> (AB).</p>
+          <div class="method-formula" style="font-size:0.89rem;">M' image de M par la translation A → B ⇔ <strong>ABM'M est un parallélogramme</strong></div>
+          <div class="method-example"><strong>💡 Exemple sur quadrillage :</strong> De A vers B : « 4 carreaux à droite, 2 vers le haut » → chaque sommet glisse de (+4 ; +2).</div>
         </div>
 
         <div class="method-card">
           <h3>🔄 2. La rotation (Pivotement)</h3>
-          <p style="margin:0;">Une <strong>rotation</strong> fait tourner une figure autour d'un point fixe <strong>O (le centre)</strong> selon :</p>
-          <ul style="margin:4px 0 6px 18px; padding:0; font-size:0.9rem;">
-            <li>un <strong>angle</strong> (en degrés, ex : 90°, 60°, 180°) ;</li>
-            <li>un <strong>sens</strong> : <strong>horaire</strong> (aiguilles d'une montre ↻) ou <strong>antihoraire</strong> (inverse ↺).</li>
-          </ul>
-          <div class="method-formula" style="font-size:0.9rem;">OM' = OM &nbsp;et&nbsp; angle MOM' = angle de rotation</div>
+          <p style="margin:0;">Fait tourner une figure autour d'un <strong>centre O</strong> selon un <strong>angle</strong> et un <strong>sens</strong> : <strong>horaire (↻)</strong> ou <strong>antihoraire (↺)</strong>.</p>
+          <div class="method-formula" style="font-size:0.89rem;">OM' = OM &nbsp;et&nbsp; angle MOM' = angle de rotation</div>
+          <div class="method-example"><strong>💡 Exemple :</strong> Sur une horloge, passer de 12 h à 3 h est une rotation de centre O, d'angle <strong>90°</strong>, sens <strong>horaire (↻)</strong>.</div>
         </div>
 
         <div class="method-card">
           <h3>🛡️ 3. Propriétés de conservation</h3>
-          <p style="margin:0;">La <strong>translation</strong> et la <strong>rotation</strong> (comme les symétries) produisent une figure <strong>superposable</strong> à la figure de départ. Elles conservent :</p>
+          <p style="margin:0;">Translation et rotation produisent une figure <strong>superposable</strong>. Elles conservent :</p>
           <ul style="margin:4px 0 6px 18px; padding:0; font-size:0.9rem;">
-            <li>les <strong>longueurs</strong> et les <strong>périmètres</strong> ;</li>
-            <li>l'<strong>alignement</strong> et le <strong>parallélisme</strong> ;</li>
-            <li>les <strong>mesures d'angles</strong> et les <strong>aires</strong>.</li>
+            <li>les <strong>longueurs</strong>, <strong>périmètres</strong> et <strong>aires</strong> ;</li>
+            <li>l'<strong>alignement</strong>, le <strong>parallélisme</strong> et les <strong>angles</strong>.</li>
           </ul>
+          <div class="method-example"><strong>💡 Exemple :</strong> L'image d'un carré de côté 4 cm (aire 16 cm²) par translation est un carré de côté <strong>4 cm</strong> et d'aire <strong>16 cm²</strong>.</div>
         </div>
 
         <div class="method-card">
           <h3>🧩 4. Cas particuliers &amp; Frises / Pavages</h3>
           <ul style="margin:4px 0 6px 18px; padding:0; font-size:0.9rem;">
-            <li>Une rotation de <strong>180°</strong> (quel que soit le sens) est une <strong>symétrie centrale</strong>.</li>
-            <li>Un tour complet vaut <strong>360°</strong> : dans un polygone régulier à <em>n</em> côtés, l'angle au centre vaut <strong>360° ÷ n</strong>.</li>
-            <li>Une <strong>frise</strong> s'obtient en répétant un motif par <strong>translation</strong>.</li>
+            <li>Rotation de <strong>180°</strong> = <strong>symétrie centrale</strong> (demi-tour).</li>
+            <li>Polygone régulier à <em>n</em> côtés : angle au centre = <strong>360° ÷ n</strong>.</li>
+            <li>Une <strong>frise</strong> répète un motif par <strong>translation</strong>.</li>
           </ul>
+          <div class="method-example"><strong>💡 Exemple :</strong> Dans un hexagone régulier (6 côtés), l'angle au centre vaut 360° ÷ 6 = <strong>60°</strong>.</div>
         </div>
       </div>`,
     flashGenerators: [

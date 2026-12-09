@@ -100,33 +100,34 @@
         <div class="method-card">
           <h3>🎲 1. Vocabulaire &amp; Échelle de 0 à 1</h3>
           <ul style="margin:4px 0 6px 18px; padding:0; font-size:0.9rem;">
-            <li><strong>Issue :</strong> un résultat possible de l'expérience aléatoire.</li>
-            <li><strong>P(A) = 0</strong> → événement <strong>impossible</strong>.</li>
-            <li><strong>P(A) = 1</strong> → événement <strong>certain</strong>.</li>
+            <li><strong>Issue :</strong> résultat possible • <strong>Univers Ω :</strong> ensemble de toutes les issues.</li>
+            <li><strong>P(A) = 0</strong> (impossible, ∅) • <strong>P(A) = 1</strong> (certain).</li>
           </ul>
           <div class="method-formula">0 ≤ P(A) ≤ 1 &nbsp;<em>(fraction, décimal ou %)</em></div>
+          <div class="method-example"><strong>💡 Exemple (dé à 6 faces) :</strong> Univers = {1 ; 2 ; 3 ; 4 ; 5 ; 6}. Obtenir « 7 » est <strong>impossible</strong> (P = 0) ; obtenir un nombre ≤ 6 est <strong>certain</strong> (P = 1).</div>
         </div>
 
         <div class="method-card">
           <h3>⚖️ 2. Situation d'équiprobabilité</h3>
           <p style="margin:0;">Lorsque toutes les issues ont la <strong>même chance</strong> de se produire :</p>
           <div class="method-formula">P(A) = ${frac("nombre d'issues favorables à A", "nombre total d'issues")}</div>
-          <p style="margin:0; font-size:0.86rem; color:var(--text-secondary);">Exemple (dé à 6 faces) : P(pair) = ${frac('3', '6')} = ${frac('1', '2')} = 0,5 = 50 %.</p>
+          <div class="method-example"><strong>💡 Exemple (dé équilibré) :</strong> Issues paires = {2 ; 4 ; 6} (3 issues sur 6) → P(pair) = ${frac('3', '6')} = <strong>${frac('1', '2')} = 0,5 = 50 %</strong>.</div>
         </div>
 
         <div class="method-card">
           <h3>🔄 3. Événement contraire &amp; Somme = 1</h3>
           <p style="margin:0;">La somme des probabilités de toutes les issues vaut toujours <strong>1</strong>.</p>
           <div class="method-formula">P(non A) = 1 − P(A)</div>
-          <div class="method-warn">⚠️ Exemple : si P(gagner) = ${frac('3', '10')}, alors P(perdre) = 1 − ${frac('3', '10')} = ${frac('7', '10')}.</div>
+          <div class="method-example"><strong>💡 Exemple :</strong> Si P(gagner) = ${frac('3', '10')} = 0,3, alors P(perdre) = 1 − ${frac('3', '10')} = <strong>${frac('7', '10')} = 0,7</strong>.</div>
         </div>
 
         <div class="method-card">
           <h3>🌳 4. Fréquences &amp; Expériences à 2 épreuves</h3>
           <ul style="margin:4px 0 6px 18px; padding:0; font-size:0.9rem;">
-            <li><strong>Grands nombres :</strong> plus on répète l'expérience, plus la fréquence se stabilise autour de la probabilité.</li>
-            <li><strong>2 épreuves :</strong> on dessine un <strong>arbre</strong> ou un <strong>tableau à double entrée</strong> (attention : <em>avec</em> ou <em>sans remise</em> !).</li>
+            <li><strong>Grands nombres :</strong> plus on répète l'expérience, plus la fréquence se rapproche de la probabilité.</li>
+            <li><strong>2 épreuves :</strong> utiliser un <strong>tableau à double entrée</strong> ou un <strong>arbre</strong>.</li>
           </ul>
+          <div class="method-example"><strong>💡 Exemple :</strong> Pièce (2 issues) + Dé (6 issues) = 2 × 6 = <strong>12 issues</strong> équiprobables → P(Pile et 6) = <strong>${frac('1', '12')}</strong>.</div>
         </div>
       </div>`,
     flashGenerators: [

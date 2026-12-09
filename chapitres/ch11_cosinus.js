@@ -111,38 +111,39 @@
         <div class="method-card">
           <h3>📐 1. Repérer l'hypoténuse et le côté adjacent</h3>
           <ul style="margin:4px 0 6px 18px; padding:0; font-size:0.9rem;">
-            <li>L'<strong>hypoténuse</strong> est toujours le côté opposé à l'angle droit (le plus grand côté).</li>
-            <li>Le <strong>côté adjacent</strong> à un angle aigu est l'autre côté qui forme cet angle (il « touche » l'angle aigu et l'angle droit).</li>
+            <li>L'<strong>hypoténuse</strong> est en face de l'angle droit (plus grand côté).</li>
+            <li>Le <strong>côté adjacent</strong> « touche » à la fois l'angle aigu et l'angle droit.</li>
           </ul>
           <div class="method-formula">cos(angle) = ${frac('côté adjacent', 'hypoténuse')}</div>
+          <div class="method-example"><strong>💡 Exemple :</strong> Dans ABC rectangle en A, pour l'angle B̂ : hypoténuse = <strong>[BC]</strong>, côté adjacent = <strong>[AB]</strong> → cos(B̂) = ${frac('AB', 'BC')}.</div>
         </div>
 
         <div class="method-card">
           <h3>📏 2. Calculer une longueur (Produit en croix)</h3>
-          <p style="margin:0;">On écrit <strong>${frac('cos(angle)', '1')} = ${frac('adjacent', 'hypoténuse')}</strong> :</p>
-          <div class="method-formula" style="text-align:left; font-size:0.92rem;">
+          <div class="method-formula" style="text-align:left; font-size:0.9rem;">
             <div>• <strong>Chercher l'adjacent :</strong> Adj = Hyp × cos(angle)</div>
-            <div>• <strong>Chercher l'hypoténuse :</strong> Hyp = ${frac('Adj', 'cos(angle)')}</div>
+            <div style="margin-top:4px;">• <strong>Chercher l'hypoténuse :</strong> Hyp = ${frac('Adj', 'cos(angle)')}</div>
           </div>
-          <div class="method-warn">⚠️ Vérifie toujours que ta calculatrice est en mode <strong>DEGRÉS (DEG / D)</strong> !</div>
+          <div class="method-example"><strong>💡 Exemple :</strong> Hypoténuse BC = 10 cm et B̂ = 60° → AB = 10 × cos(60°) = 10 × 0,5 = <strong>5 cm</strong>.</div>
+          <div class="method-warn">⚠️ Calculatrice toujours en mode <strong>DEGRÉS (DEG / D)</strong> !</div>
         </div>
 
         <div class="method-card">
           <h3>🎯 3. Calculer la mesure d'un angle (arccos)</h3>
           <ol style="margin:4px 0 6px 18px; padding:0; font-size:0.9rem;">
             <li>Écrire <strong>cos(angle) = ${frac('adjacent', 'hypoténuse')}</strong>.</li>
-            <li>Utiliser la touche <strong>arccos</strong> (ou <strong>cos⁻¹</strong> / <strong>2nde cos</strong>) sur la calculatrice.</li>
+            <li>Utiliser <strong>arccos</strong> (ou <strong>cos⁻¹</strong> / <strong>2nde cos</strong>) à la calculatrice.</li>
           </ol>
-          <div class="method-formula">cos(Â) = ${frac('4', '8')} = 0,5 &nbsp;⇒&nbsp; Â = arccos(0,5) = <strong>60°</strong></div>
+          <div class="method-example"><strong>💡 Exemple :</strong> cos(Â) = ${frac('4', '8')} = 0,5 ⇒ Â = arccos(0,5) = <strong>60°</strong>.</div>
         </div>
 
         <div class="method-card">
           <h3>✅ 4. Propriétés &amp; Vérifications rapides</h3>
           <ul style="margin:4px 0 6px 18px; padding:0; font-size:0.9rem;">
-            <li>Pour tout angle aigu : <strong>0 &lt; cos(angle) &lt; 1</strong> (jamais plus grand que 1 !).</li>
-            <li>Valeur remarquable : <strong>cos(60°) = 0,5</strong>.</li>
-            <li>Dans un triangle rectangle, la somme des deux angles aigus vaut <strong>90°</strong>.</li>
+            <li>Pour tout angle aigu : <strong>0 &lt; cos(angle) &lt; 1</strong> (jamais &gt; 1 !).</li>
+            <li>Dans un triangle rectangle, les deux angles aigus sont <strong>complémentaires</strong> (somme = <strong>90°</strong>).</li>
           </ul>
+          <div class="method-example"><strong>💡 Exemple :</strong> Si B̂ = 35° dans ABC rectangle en A, alors Ĉ = 90° − 35° = <strong>55°</strong>.</div>
         </div>
       </div>`,
     flashGenerators: [

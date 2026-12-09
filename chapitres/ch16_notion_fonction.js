@@ -62,32 +62,34 @@
       <div class="method-grid">
         <div class="method-card">
           <h3>⚙️ 1. Qu'est-ce qu'une fonction ?</h3>
-          <p style="margin:0;">Une <strong>fonction</strong> est une « machine mathématique » qui associe à chaque nombre de départ <strong>x</strong> un <strong>unique</strong> nombre d'arrivée <strong>y</strong> (appelé son <em>image</em>).</p>
-          <div class="method-formula">x &nbsp;—[ Programme / Formule ]→&nbsp; y</div>
+          <p style="margin:0;">Une <strong>fonction</strong> associe à chaque nombre de départ <strong>x</strong> un <strong>unique</strong> nombre d'arrivée <strong>y = f(x)</strong> (son <em>image</em>).</p>
+          <div class="method-formula">x &nbsp;—[ Programme / Formule ]→&nbsp; f(x)</div>
+          <div class="method-example"><strong>💡 Exemple :</strong> Pour f(x) = 2x + 3 : l'image de 4 est f(4) = 2 × 4 + 3 = <strong>11</strong>.</div>
         </div>
 
         <div class="method-card">
           <h3>📋 2. Les 3 façons de décrire une dépendance</h3>
           <ul style="margin:4px 0 6px 18px; padding:0; font-size:0.9rem;">
-            <li><strong>Un tableau de valeurs</strong> (ligne x et ligne y).</li>
-            <li><strong>Une formule</strong> (ex : Prix = 3 × x + 5).</li>
-            <li><strong>Un graphique</strong> dans un repère (points de coordonnées (x ; y)).</li>
+            <li><strong>Un tableau de valeurs</strong> (ligne x et ligne f(x)).</li>
+            <li><strong>Une formule</strong> littérale • <strong>Un graphique</strong> dans un repère.</li>
           </ul>
+          <div class="method-example"><strong>💡 Exemple (Cinéma : 5 € la carte + 3 € / film) :</strong><br>Formule : <strong>Prix(x) = 3x + 5</strong> → Pour x = 4 films : <strong>17 €</strong> (point (4 ; 17)).</div>
         </div>
 
         <div class="method-card">
           <h3>📈 3. Bien lire un graphique (Axes)</h3>
           <ul style="margin:4px 0 6px 18px; padding:0; font-size:0.9rem;">
-            <li><strong>Axe horizontal (abscisses) :</strong> la grandeur de départ <strong>x</strong>.</li>
-            <li><strong>Axe vertical (ordonnées) :</strong> la grandeur obtenue <strong>y</strong>.</li>
+            <li><strong>Axe horizontal (abscisses) :</strong> grandeur de départ <strong>x</strong> (antécédent).</li>
+            <li><strong>Axe vertical (ordonnées) :</strong> grandeur obtenue <strong>y</strong> (image).</li>
           </ul>
-          <div class="method-warn">⚠️ Lis toujours les <strong>titres et unités</strong> des deux axes avant de répondre !</div>
+          <div class="method-example"><strong>💡 Exemple :</strong> Si la courbe passe par le point <strong>(3 ; 12)</strong>, l'image de 3 est <strong>12</strong> et un antécédent de 12 est <strong>3</strong>.</div>
         </div>
 
         <div class="method-card">
           <h3>📐 4. Reconnaître la proportionnalité</h3>
           <p style="margin:0;">Deux grandeurs sont <strong>proportionnelles</strong> si et seulement si les points du graphique sont <strong>alignés avec l'origine (0 ; 0)</strong>.</p>
-          <div class="method-formula" style="font-size:0.9rem;">Droite passant par (0 ; 0) ⇔ Proportionnalité</div>
+          <div class="method-formula" style="font-size:0.89rem;">Droite passant par (0 ; 0) ⇔ Proportionnalité</div>
+          <div class="method-example"><strong>💡 Exemple :</strong> f(x) = 3x passe par (0 ; 0) → <strong>proportionnel</strong>. Mais g(x) = 3x + 5 passe par (0 ; 5) → <strong>non proportionnel</strong>.</div>
         </div>
       </div>`,
     flashGenerators: [

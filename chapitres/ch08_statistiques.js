@@ -73,8 +73,12 @@
         <div class="method-card">
           <h3>📊 1. Effectifs &amp; Fréquences</h3>
           <p style="margin:0;">L'<strong>effectif total</strong> <em>N</em> est la somme de tous les effectifs.</p>
-          <div class="method-formula">Fréquence = ${frac('effectif de la valeur', 'effectif total')} &nbsp;•&nbsp; En % : fréquence × 100</div>
-          <p style="margin:0; font-size:0.88rem; color:var(--text-secondary);">La somme de toutes les fréquences vaut toujours <strong>1</strong> (soit <strong>100 %</strong>).</p>
+          <div class="method-formula">
+            <div>Fréquence = ${frac('effectif de la valeur', 'effectif total')}</div>
+            <div style="margin-top:6px;">Fréquence en % = Fréquence × 100</div>
+          </div>
+          <div class="method-example"><strong>💡 Exemple :</strong> Sur 25 élèves, 6 jouent au foot :<br>Fréquence = ${frac('6', '25')} = <strong>0,24</strong>, soit 0,24 × 100 = <strong>24 %</strong>.</div>
+          <p style="margin:0; font-size:0.86rem; color:var(--text-secondary);">La somme de toutes les fréquences vaut toujours <strong>1</strong> (soit <strong>100 %</strong>).</p>
         </div>
 
         <div class="method-card">
@@ -83,16 +87,18 @@
             <li><strong>Moyenne simple :</strong> somme des valeurs ÷ nombre de valeurs.</li>
             <li><strong>Moyenne pondérée :</strong> somme des <em>(valeur × effectif)</em> ÷ <strong>effectif total</strong>.</li>
           </ul>
-          <div class="method-warn">⚠️ On divise toujours par l'<strong>effectif total</strong>, jamais par le nombre de colonnes du tableau !</div>
+          <div class="method-example"><strong>💡 Exemples :</strong><br>• <strong>Simple (10 ; 14 ; 12) :</strong> ${frac('10 + 14 + 12', '3')} = <strong>12</strong>.<br>• <strong>Pondérée (trois 10 et deux 15) :</strong> ${frac('3 × 10 + 2 × 15', '3 + 2')} = ${frac('60', '5')} = <strong>12</strong>.</div>
+          <div class="method-warn">⚠️ On divise toujours par l'<strong>effectif total</strong>, jamais par le nombre de colonnes !</div>
         </div>
 
         <div class="method-card">
           <h3>🎯 3. Médiane (Toujours trier d'abord !)</h3>
           <ol style="margin:4px 0 6px 18px; padding:0; font-size:0.9rem;">
             <li><strong>Ranger</strong> toutes les valeurs dans l'<strong>ordre croissant</strong>.</li>
-            <li><strong>Effectif impair (ex : 7) :</strong> c'est la valeur centrale (la 4<sup>e</sup>).</li>
-            <li><strong>Effectif pair (ex : 8) :</strong> c'est la demi-somme des deux valeurs centrales (moyenne de la 4<sup>e</sup> et de la 5<sup>e</sup>).</li>
+            <li><strong>Effectif impair :</strong> la valeur exactement au milieu.</li>
+            <li><strong>Effectif pair :</strong> la moyenne des deux valeurs centrales.</li>
           </ol>
+          <div class="method-example"><strong>💡 Exemples :</strong><br>• <strong>Impair (5 val.) :</strong> 8 ; 11 ; <strong>13</strong> ; 15 ; 18 → Médiane = <strong>13</strong>.<br>• <strong>Pair (4 val.) :</strong> 7 ; <strong>10 ; 14</strong> ; 19 → Médiane = ${frac('10 + 14', '2')} = <strong>12</strong>.</div>
         </div>
 
         <div class="method-card">
@@ -100,8 +106,9 @@
           <div class="method-formula">Étendue = Valeur maximale − Valeur minimale</div>
           <ul style="margin:4px 0 6px 18px; padding:0; font-size:0.9rem;">
             <li><strong>Moyenne &amp; Médiane</strong> mesurent le <em>niveau global</em>.</li>
-            <li><strong>Étendue</strong> mesure la <em>dispersion</em> (plus l'étendue est petite, plus la série est <strong>régulière / homogène</strong>).</li>
+            <li><strong>Étendue</strong> mesure la <em>dispersion</em> (petite étendue = série <strong>régulière / homogène</strong>).</li>
           </ul>
+          <div class="method-example"><strong>💡 Exemple :</strong> Températures à Saint-Pierre (16 ; 21 ; 25 ; 23 ; 20 °C) :<br>Étendue = 25 − 16 = <strong>9 °C</strong>.</div>
         </div>
       </div>`,
     flashGenerators: [

@@ -62,11 +62,12 @@
       <div class="method-grid">
         <div class="method-card">
           <h3>🔀 1. Conditions &amp; « si … alors … sinon »</h3>
-          <p style="margin:0;">Une condition utilise les opérateurs <strong>&lt;</strong>, <strong>&gt;</strong> ou <strong>=</strong> et renvoie <em>Vrai</em> ou <em>Faux</em>.</p>
-          <div class="method-formula" style="font-size:0.88rem; text-align:left;">
-            • Si la condition est <strong>Vraie</strong> → on exécute le bloc <strong>alors</strong>.<br>
-            • Si la condition est <strong>Fausse</strong> → on exécute le bloc <strong>sinon</strong>.
+          <p style="margin:0;">Une condition utilise <strong>&lt;</strong>, <strong>&gt;</strong> ou <strong>=</strong> et renvoie <em>Vrai</em> ou <em>Faux</em>.</p>
+          <div class="method-formula" style="font-size:0.87rem; text-align:left;">
+            • Condition <strong>Vraie</strong> → bloc <strong>alors</strong>.<br>
+            • Condition <strong>Fausse</strong> → bloc <strong>sinon</strong>.
           </div>
+          <div class="method-example"><strong>💡 Exemple :</strong> <em>si réponse &lt; 100 alors dire « &lt; 3 chiffres » sinon dire « ≥ 3 chiffres »</em>.<br>Si l'utilisateur saisit <strong>125</strong>, la condition est fausse → le lutin dit <strong>« ≥ 3 chiffres »</strong>.</div>
         </div>
 
         <div class="method-card">
@@ -76,18 +77,20 @@
             <li><strong>Initialiser :</strong> « mettre <em>compteur</em> à 0 » <strong>avant</strong> la boucle.</li>
             <li><strong>Incrémenter :</strong> « ajouter 1 à <em>compteur</em> » <strong>dans</strong> la boucle.</li>
           </ul>
+          <div class="method-example"><strong>💡 Exemple :</strong> Pour compter le nombre de « 6 » sur 100 lancers : <em>mettre nb_six à 0</em>, puis <em>répéter 100 fois : si dé = 6 alors ajouter 1 à nb_six</em>.</div>
         </div>
 
         <div class="method-card">
           <h3>🔷 3. Tracer un polygone régulier (n côtés)</h3>
-          <p style="margin:0;">Pour fermer un polygone régulier à <em>n</em> côtés, le lutin fait un tour complet de <strong>360°</strong> :</p>
-          <div class="method-formula" style="font-size:0.92rem;">répéter <strong>n</strong> fois : avancer de L pas, tourner de <strong>360 ÷ n</strong> degrés</div>
+          <p style="margin:0;">Pour fermer un polygone régulier à <em>n</em> côtés, le lutin tourne au total de <strong>360°</strong> :</p>
+          <div class="method-formula" style="font-size:0.9rem;">répéter <strong>n</strong> fois : avancer de L pas, tourner de <strong>360 ÷ n</strong> degrés</div>
+          <div class="method-example"><strong>💡 Exemples :</strong><br>• <strong>Carré (n = 4) :</strong> répéter 4 fois, tourner de 360 ÷ 4 = <strong>90°</strong>.<br>• <strong>Pentagone (n = 5) :</strong> répéter 5 fois, tourner de 360 ÷ 5 = <strong>72°</strong>.</div>
         </div>
 
         <div class="method-card">
           <h3>🐛 4. Pièges classiques à éviter</h3>
           <div class="method-warn">⚠️ Mettre « mettre compteur à 0 » <strong>à l'intérieur</strong> de la boucle remet le compteur à zéro à chaque tour !</div>
-          <p style="margin:4px 0 0 0; font-size:0.86rem; color:var(--text-secondary);">Pour un triangle équilatéral (3 côtés), le lutin tourne de 360 ÷ 3 = <strong>120°</strong> (et non 60° !).</p>
+          <div class="method-example"><strong>💡 Exemple (Triangle équilatéral, n = 3) :</strong> le lutin doit tourner de l'angle extérieur 360 ÷ 3 = <strong>120°</strong> (et surtout pas 60° !).</div>
         </div>
       </div>`,
     flashGenerators: [

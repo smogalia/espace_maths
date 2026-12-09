@@ -42,35 +42,36 @@
           <h3>🔢 1. Définition &amp; Exposants négatifs</h3>
           <p style="margin:0;">Pour <em>n</em> entier positif : <strong>a<sup>n</sup> = a × a × … × a</strong> (<em>n</em> facteurs).</p>
           <div class="method-formula">a<sup>0</sup> = 1 &nbsp;•&nbsp; a<sup>1</sup> = a &nbsp;•&nbsp; a<sup>−n</sup> = ${frac('1', 'a<sup>n</sup>')}</div>
-          <div class="method-warn">⚠️ <strong>Pièges :</strong> 2<sup>3</sup> = 2 × 2 × 2 = <strong>8</strong> (pas 6) ; (−5)<sup>2</sup> = <strong>+25</strong> mais −5<sup>2</sup> = <strong>−25</strong> !</div>
+          <div class="method-example"><strong>💡 Exemples :</strong> 2<sup>3</sup> = 2 × 2 × 2 = <strong>8</strong> &nbsp;•&nbsp; 5<sup>−2</sup> = ${frac('1', '5²')} = ${frac('1', '25')} = <strong>0,04</strong>.</div>
+          <div class="method-warn">⚠️ (−5)<sup>2</sup> = <strong>+25</strong> mais −5<sup>2</sup> = <strong>−25</strong> !</div>
         </div>
 
         <div class="method-card">
           <h3>🔟 2. Puissances de 10 &amp; Préfixes</h3>
           <ul style="margin:4px 0 6px 18px; padding:0; font-size:0.9rem;">
-            <li><strong>10<sup>n</sup></strong> = 1 suivi de <em>n</em> zéros (ex : 10<sup>6</sup> = 1 000 000 = <strong>Méga</strong>).</li>
-            <li><strong>10<sup>−n</sup></strong> = 0,0…01 avec <em>n</em> zéros au total (ex : 10<sup>−3</sup> = 0,001 = <strong>milli</strong>).</li>
+            <li><strong>10<sup>n</sup></strong> = 1 suivi de <em>n</em> zéros • <strong>10<sup>−n</sup></strong> = 0,0…01 (<em>n</em> zéros au total).</li>
           </ul>
-          <div class="method-formula" style="font-size:0.86rem;">kilo (10<sup>3</sup>) • Méga (10<sup>6</sup>) • Giga (10<sup>9</sup>) • milli (10<sup>−3</sup>) • micro (10<sup>−6</sup>) • nano (10<sup>−9</sup>)</div>
+          <div class="method-formula" style="font-size:0.85rem;">
+            <div>kilo (10<sup>3</sup>) • Méga (10<sup>6</sup>) • Giga (10<sup>9</sup>)</div>
+            <div style="margin-top:3px;">milli (10<sup>−3</sup>) • micro (10<sup>−6</sup>) • nano (10<sup>−9</sup>)</div>
+          </div>
+          <div class="method-example"><strong>💡 Exemples :</strong> 4 Mo = <strong>4 × 10<sup>6</sup> octets</strong> &nbsp;•&nbsp; 3 mm = <strong>3 × 10<sup>−3</sup> m</strong> = 0,003 m.</div>
         </div>
 
         <div class="method-card">
           <h3>⚙️ 3. Les 3 règles de calcul</h3>
-          <div class="method-formula" style="text-align:left; font-size:0.95rem;">
+          <div class="method-formula" style="text-align:left; font-size:0.92rem;">
             <div>• <strong>Produit :</strong> a<sup>m</sup> × a<sup>n</sup> = <strong>a<sup>m + n</sup></strong></div>
             <div>• <strong>Quotient :</strong> ${frac('a<sup>m</sup>', 'a<sup>n</sup>')} = <strong>a<sup>m − n</sup></strong></div>
-            <div>• <strong>Puissance de puissance :</strong> (a<sup>m</sup>)<sup>n</sup> = <strong>a<sup>m × n</sup></strong></div>
+            <div>• <strong>Puissance :</strong> (a<sup>m</sup>)<sup>n</sup> = <strong>a<sup>m × n</sup></strong></div>
           </div>
-          <div class="method-warn">⚠️ Pas de règle simple pour l'addition : 10<sup>2</sup> + 10<sup>3</sup> = 100 + 1 000 = <strong>1 100</strong> (≠ 10<sup>5</sup>) !</div>
+          <div class="method-example"><strong>💡 Exemples :</strong> 10<sup>5</sup> × 10<sup>−2</sup> = <strong>10<sup>3</sup></strong> &nbsp;•&nbsp; ${frac('10<sup>7</sup>', '10<sup>4</sup>')} = <strong>10<sup>3</sup></strong> &nbsp;•&nbsp; (10<sup>2</sup>)<sup>3</sup> = <strong>10<sup>6</sup></strong>.</div>
         </div>
 
         <div class="method-card">
           <h3>🚀 4. Notation scientifique</h3>
-          <p style="margin:0;">Un nombre en <strong>notation scientifique</strong> s'écrit <strong>a × 10<sup>n</sup></strong> avec <strong>1 ≤ a &lt; 10</strong> (un seul chiffre non nul avant la virgule).</p>
-          <div class="method-formula" style="font-size:0.94rem;">
-            <div>45 000 = <strong>4,5 × 10<sup>4</sup></strong> &nbsp;•&nbsp; 0,0032 = <strong>3,2 × 10<sup>−3</sup></strong></div>
-          </div>
-          <p style="margin:0; font-size:0.86rem; color:var(--text-secondary);"><strong>Astuce :</strong> grand nombre (&gt; 1) → exposant <strong>positif</strong> ; petit nombre (&lt; 1) → exposant <strong>négatif</strong>.</p>
+          <p style="margin:0;">Forme <strong>a × 10<sup>n</sup></strong> avec <strong>1 ≤ a &lt; 10</strong> (un seul chiffre non nul avant la virgule).</p>
+          <div class="method-example"><strong>💡 Exemples :</strong><br>• 45 000 = <strong>4,5 × 10<sup>4</sup></strong> <em>(grand nombre → exposant +)</em><br>• 0,0032 = <strong>3,2 × 10<sup>−3</sup></strong> <em>(petit nombre → exposant −)</em></div>
         </div>
       </div>`,
     flashGenerators: [

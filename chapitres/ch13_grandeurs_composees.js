@@ -99,11 +99,11 @@
         <div class="method-card">
           <h3>⏱️ 1. Conversions de durées (Piège n°1 !)</h3>
           <ul style="margin:4px 0 6px 18px; padding:0; font-size:0.9rem;">
-            <li><strong>Minutes → Heures décimales :</strong> on divise les minutes par <strong>60</strong>.</li>
-            <li><strong>Heures décimales → Minutes :</strong> on multiplie la partie décimale par <strong>60</strong>.</li>
+            <li><strong>Minutes → Heures décimales :</strong> diviser par <strong>60</strong>.</li>
+            <li><strong>Heures décimales → Minutes :</strong> multiplier la partie décimale par <strong>60</strong>.</li>
           </ul>
-          <div class="method-formula" style="font-size:0.9rem;">15 min = 0,25 h &nbsp;•&nbsp; 30 min = 0,5 h &nbsp;•&nbsp; 45 min = 0,75 h</div>
-          <div class="method-warn">⚠️ <strong>1 h 30 min = 1,5 h</strong> (et surtout pas 1,3 h) !</div>
+          <div class="method-formula" style="font-size:0.89rem;">15 min = 0,25 h &nbsp;•&nbsp; 30 min = 0,5 h &nbsp;•&nbsp; 45 min = 0,75 h</div>
+          <div class="method-example"><strong>💡 Exemples :</strong> 2 h 15 min = <strong>2,25 h</strong> &nbsp;•&nbsp; 1,4 h = 1 h + 0,4 × 60 min = <strong>1 h 24 min</strong>.</div>
         </div>
 
         <div class="method-card">
@@ -116,25 +116,26 @@
               <div>• <strong>Durée :</strong> t = ${frac('d', 'v')}</div>
             </div>
           </div>
+          <div class="method-example"><strong>💡 Exemple :</strong> 180 km parcourus en 2 h 30 min (2,5 h) → v = ${frac('180', '2,5')} = <strong>72 km/h</strong>.</div>
         </div>
 
         <div class="method-card">
           <h3>🔄 3. Convertir km/h ↔ m/s</h3>
-          <p style="margin:0;">Comme 1 km = 1 000 m et 1 h = 3 600 s, le facteur de passage est <strong>3,6</strong> :</p>
-          <div class="method-formula" style="font-size:0.95rem;">
+          <p style="margin:0;">Facteur de passage : <strong>3,6</strong> (car 1 km = 1 000 m et 1 h = 3 600 s) :</p>
+          <div class="method-formula" style="font-size:0.92rem;">
             <div><strong>km/h &nbsp;—[ ÷ 3,6 ]→&nbsp; m/s</strong></div>
             <div style="margin-top:4px;"><strong>m/s &nbsp;—[ × 3,6 ]→&nbsp; km/h</strong></div>
           </div>
-          <p style="margin:0; font-size:0.86rem; color:var(--text-secondary);">Exemple : 36 km/h = 36 ÷ 3,6 = <strong>10 m/s</strong> • 20 m/s = 20 × 3,6 = <strong>72 km/h</strong>.</p>
+          <div class="method-example"><strong>💡 Exemples :</strong> 36 km/h = 36 ÷ 3,6 = <strong>10 m/s</strong> &nbsp;•&nbsp; 20 m/s = 20 × 3,6 = <strong>72 km/h</strong>.</div>
         </div>
 
         <div class="method-card">
           <h3>⚡ 4. Autres grandeurs composées</h3>
           <ul style="margin:4px 0 6px 18px; padding:0; font-size:0.9rem;">
-            <li><strong>Débit d'un fluide :</strong> Q = ${frac('Volume', 'Temps')} (en L/min ou m³/h).</li>
-            <li><strong>Masse volumique :</strong> ρ = ${frac('Masse', 'Volume')} (en g/cm³ ou kg/m³).</li>
-            <li><strong>Énergie électrique :</strong> E = Puissance × Temps (en <strong>kWh</strong>).</li>
+            <li><strong>Débit :</strong> Q = ${frac('Volume', 'Temps')} (L/min) • <strong>Masse volumique :</strong> ρ = ${frac('Masse', 'Volume')} (g/cm³).</li>
+            <li><strong>Énergie électrique :</strong> E = Puissance × Temps (kWh).</li>
           </ul>
+          <div class="method-example"><strong>💡 Exemple :</strong> Un bloc de 270 g et de volume 100 cm³ a une masse volumique ρ = ${frac('270', '100')} = <strong>2,7 g/cm³</strong> (aluminium).</div>
         </div>
       </div>`,
     flashGenerators: [

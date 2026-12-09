@@ -96,39 +96,41 @@
       <div class="method-grid">
         <div class="method-card">
           <h3>📐 1. Configuration de Thalès (Triangles emboîtés)</h3>
-          <p style="margin:0;">On vérifie <strong>3 conditions</strong> :</p>
+          <p style="margin:0;">On vérifie toujours <strong>les conditions</strong> avant d'écrire l'égalité :</p>
           <ul style="margin:4px 0 6px 18px; padding:0; font-size:0.9rem;">
-            <li>Un triangle <strong>ABC</strong> avec <strong>M ∈ [AB]</strong> et <strong>N ∈ [AC]</strong> ;</li>
-            <li>Les droites <strong>(MN) et (BC) sont parallèles</strong>.</li>
+            <li>Points <strong>A, M, B</strong> et <strong>A, N, C</strong> alignés ;</li>
+            <li>Droites <strong>(MN) et (BC) parallèles</strong>.</li>
           </ul>
           <div class="svg-row" style="margin:4px 0;">
             ${svgThales({ lblA:'A', lblB:'B', lblC:'C', lblM:'M', lblN:'N', caption:'(MN) // (BC)' })}
           </div>
+          <div class="method-example"><strong>💡 Exemple de rédaction :</strong> Dans le triangle ABC, M ∈ [AB], N ∈ [AC] et (MN) // (BC). D'après le théorème de Thalès…</div>
         </div>
 
         <div class="method-card">
           <h3>⚖️ 2. Écrire l'égalité des 3 rapports</h3>
-          <p style="margin:0;">On part toujours du <strong>sommet commun (A)</strong> : <em>petit côté sur grand côté</em> !</p>
+          <p style="margin:0;">On part toujours du <strong>sommet commun (A)</strong> : <em>petit triangle sur grand triangle</em> !</p>
           <div class="method-formula">${frac('AM', 'AB')} = ${frac('AN', 'AC')} = ${frac('MN', 'BC')}</div>
-          <div class="method-warn">⚠️ <strong>Piège classique :</strong> on met <strong>AM / AB</strong> (et pas AM / MB) ! Le dénominateur est toujours le grand côté entier.</div>
+          <div class="method-example"><strong>💡 Exemple :</strong> Si AM = 3 cm et MB = 6 cm, le grand côté vaut AB = 3 + 6 = <strong>9 cm</strong>, donc le rapport est ${frac('3', '9')}.</div>
+          <div class="method-warn">⚠️ <strong>Piège :</strong> on écrit <strong>AM / AB</strong> (jamais AM / MB) !</div>
         </div>
 
         <div class="method-card">
           <h3>✖️ 3. Calculer une longueur (Produit en croix)</h3>
           <ol style="margin:4px 0 6px 18px; padding:0; font-size:0.9rem;">
-            <li>Écrire les conditions et les 3 rapports avec les lettres.</li>
-            <li>Remplacer par les valeurs connues.</li>
+            <li>Écrire les 3 rapports avec les lettres puis remplacer par les valeurs connues.</li>
             <li>Garder les <strong>2 rapports utiles</strong> et faire le <strong>produit en croix</strong>.</li>
           </ol>
-          <div class="method-formula">${frac('3', '9')} = ${frac('MN', '12')} &nbsp;⇒&nbsp; MN = ${frac('3 × 12', '9')} = 4 cm</div>
+          <div class="method-example"><strong>💡 Exemple :</strong> ${frac('3', '9')} = ${frac('MN', '12')} ⇒ MN = ${frac('3 × 12', '9')} = ${frac('36', '9')} = <strong>4 cm</strong>.</div>
         </div>
 
         <div class="method-card">
-          <h3>🔍 4. Agrandissement, Réduction &amp; Parallélisme</h3>
+          <h3>🔍 4. Réduction &amp; Non-parallélisme</h3>
           <ul style="margin:4px 0 6px 18px; padding:0; font-size:0.9rem;">
-            <li>Le triangle AMN est une <strong>réduction</strong> de ABC de rapport <em>k = ${frac('AM', 'AB')} &lt; 1</em>.</li>
-            <li>Pour savoir si <strong>(MN) // (BC)</strong>, on calcule <em>d'une part</em> ${frac('AM', 'AB')} et <em>d'autre part</em> ${frac('AN', 'AC')} : s'ils sont différents, les droites <strong>ne sont pas parallèles</strong>.</li>
+            <li>AMN est une <strong>réduction</strong> de ABC de rapport <em>k = ${frac('AM', 'AB')}</em>.</li>
+            <li>Si ${frac('AM', 'AB')} ≠ ${frac('AN', 'AC')}, alors les droites <strong>ne sont pas parallèles</strong>.</li>
           </ul>
+          <div class="method-example"><strong>💡 Exemple :</strong> ${frac('AM', 'AB')} = ${frac('2', '5')} = 0,4 et ${frac('AN', 'AC')} = ${frac('3', '7')} ≈ 0,43 → rapports différents ⇒ <strong>(MN) et (BC) ne sont pas parallèles</strong>.</div>
         </div>
       </div>`,
     flashGenerators: [

@@ -94,38 +94,36 @@
       <div class="method-grid">
         <div class="method-card">
           <h3>➕ 1. Modèle additif (Tout / Parties)</h3>
-          <p style="margin:0;">La barre du <strong>haut</strong> représente le <strong>total</strong>. Les cases du <strong>bas</strong> représentent les <strong>parties</strong>.</p>
+          <p style="margin:0;">En <strong>haut</strong> : le <strong>total</strong>. En <strong>bas</strong> : les <strong>parties</strong>.</p>
           ${renderBarModel({
             top: { label: 'Total (Tout)' },
             left: { label: 'Partie 1' },
             right: { label: 'Partie 2' },
             note: 'On cherche le haut → Addition (+) • On cherche en bas → Soustraction (−).'
           })}
-          <div class="method-formula">Total = Partie 1 + Partie 2 &nbsp;⇔&nbsp; Partie 2 = Total − Partie 1</div>
+          <div class="method-example"><strong>💡 Exemple :</strong> Un livre a 120 pages, Léa en lit 45. Il reste 120 − 45 = <strong>75 pages</strong>.</div>
         </div>
 
         <div class="method-card">
           <h3>✖️ 2. Modèle multiplicatif (Parts égales)</h3>
           <p style="margin:0;">Lorsque plusieurs cases sont <strong>identiques</strong> (même lettre ${xVar()} ou même « 1 part ») :</p>
           <div class="method-formula">4 × ${xVar()} = 28 &nbsp;⇒&nbsp; ${xVar()} = 28 ÷ 4 = 7</div>
-          <p style="margin:0; font-size:0.86rem; color:var(--text-secondary);">Très utile pour les <strong>ratios</strong>, les problèmes de « double / triple » et les <strong>équations</strong>.</p>
+          <div class="method-example"><strong>💡 Exemple :</strong> 5 paquets identiques pèsent 350 g au total → 1 paquet pèse 350 ÷ 5 = <strong>70 g</strong>.</div>
         </div>
 
         <div class="method-card">
           <h3>🎯 3. Modèle mixte (Équation ax + b = c)</h3>
-          <p style="margin:0;">Pour résoudre <strong>3${xVar()} + 5 = 26</strong> avec un diagramme en barres :</p>
-          <ol style="margin:4px 0 4px 18px; padding:0; font-size:0.9rem;">
-            <li>On <strong>retire la partie fixe</strong> au total : 26 − 5 = <strong>21</strong>.</li>
-            <li>On <strong>divise</strong> par le nombre de parts égales : 21 ÷ 3 = <strong>7</strong>.</li>
-          </ol>
+          <p style="margin:0;">On retire d'abord la partie fixe au total, puis on divise par le nombre de parts égales :</p>
+          <div class="method-example"><strong>💡 Exemple (3${xVar()} + 5 = 26) :</strong><br>1. Retirer la partie fixe : 26 − 5 = <strong>21</strong> (pour 3 parts).<br>2. Diviser par 3 : ${xVar()} = 21 ÷ 3 = <strong>7</strong>.</div>
         </div>
 
         <div class="method-card">
           <h3>📐 4. Passerelle vers Pythagore &amp; Ratios</h3>
           <ul style="margin:4px 0 6px 18px; padding:0; font-size:0.9rem;">
             <li><strong>Pythagore :</strong> en haut <strong>Hypoténuse²</strong>, en bas <strong>Côté 1²</strong> et <strong>Côté 2²</strong>.</li>
-            <li><strong>Ratio a : b :</strong> on dessine <strong>a + b parts égales</strong>, on trouve 1 part = Total ÷ (a + b).</li>
+            <li><strong>Ratio a : b :</strong> <strong>a + b parts égales</strong>, 1 part = Total ÷ (a + b).</li>
           </ul>
+          <div class="method-example"><strong>💡 Exemple (Ratio 3 : 5 pour 40 billes) :</strong> 3 + 5 = 8 parts → 1 part = 40 ÷ 8 = 5 billes → <strong>15 billes</strong> et <strong>25 billes</strong>.</div>
         </div>
       </div>`,
     flashGenerators: [

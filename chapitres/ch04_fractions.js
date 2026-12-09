@@ -46,33 +46,34 @@
     methodSheetHtml: `
       <div class="method-grid">
         <div class="method-card">
-          <h3>⚖️ 1. Simplifier &amp; Comparer</h3>
-          <p style="margin:0;">On ne change pas une fraction en multipliant ou en divisant son numérateur et son dénominateur par un <strong>même nombre non nul</strong>.</p>
-          <div class="method-formula">${frac('18', '24')} = ${frac('18 ÷ 6', '24 ÷ 6')} = ${frac('3', '4')}</div>
+          <h3>⚖️ 1. Simplifier &amp; Opposé</h3>
+          <p style="margin:0;">On divise le numérateur et le dénominateur par un <strong>même nombre non nul</strong>.</p>
+          <div class="method-example"><strong>💡 Exemple :</strong> ${frac('18', '24')} = ${frac('18 ÷ 6', '24 ÷ 6')} = <strong>${frac('3', '4')}</strong> &nbsp;•&nbsp; Opposé de ${frac('4', '3')} : ${frac('−4', '3')} = −${frac('4', '3')}.</div>
           <div class="method-warn">⚠️ On ne simplifie <strong>jamais</strong> avec une addition : ${frac('3 + 5', '3 + 7')} ≠ ${frac('5', '7')} !</div>
         </div>
 
         <div class="method-card">
           <h3>➕ 2. Additionner &amp; Soustraire</h3>
-          <ol style="margin:4px 0 6px 18px; padding:0;">
+          <ol style="margin:4px 0 6px 18px; padding:0; font-size:0.9rem;">
             <li>Mettre les deux fractions au <strong>même dénominateur</strong>.</li>
             <li>Additionner ou soustraire les <strong>numérateurs</strong> et <strong>garder</strong> le dénominateur commun.</li>
           </ol>
-          <div class="method-formula">${frac('2', '3')} + ${frac('5', '6')} = ${frac('4', '6')} + ${frac('5', '6')} = ${frac('9', '6')} = ${frac('3', '2')}</div>
+          <div class="method-example"><strong>💡 Exemple :</strong> ${frac('2', '3')} + ${frac('5', '6')} = ${frac('4', '6')} + ${frac('5', '6')} = ${frac('9', '6')} = <strong>${frac('3', '2')}</strong>.</div>
           <div class="method-warn">⚠️ On n'additionne <strong>jamais</strong> les dénominateurs entre eux !</div>
         </div>
 
         <div class="method-card">
           <h3>✖️ 3. Multiplier deux fractions</h3>
-          <p style="margin:0;">Pas besoin de même dénominateur ! On multiplie les numérateurs entre eux et les dénominateurs entre eux :</p>
-          <div class="method-formula">${frac('a', 'b')} × ${frac('c', 'd')} = ${frac('a × c', 'b × d')} &nbsp;•&nbsp; ${frac('3', '5')} × ${frac('2', '7')} = ${frac('6', '35')}</div>
-          <p style="margin:0; font-size:0.88rem; color:var(--text-secondary);"><strong>Astuce :</strong> décompose et simplifie avant de multiplier pour garder des petits nombres.</p>
+          <p style="margin:0;">On multiplie les numérateurs entre eux et les dénominateurs entre eux :</p>
+          <div class="method-formula">${frac('a', 'b')} × ${frac('c', 'd')} = ${frac('a × c', 'b × d')}</div>
+          <div class="method-example"><strong>💡 Exemple :</strong> ${frac('3', '5')} × ${frac('2', '7')} = <strong>${frac('6', '35')}</strong> &nbsp;•&nbsp; Les ${frac('2', '3')} de ${frac('4', '5')} : ${frac('2', '3')} × ${frac('4', '5')} = <strong>${frac('8', '15')}</strong>.</div>
         </div>
 
         <div class="method-card">
           <h3>➗ 4. Diviser par une fraction (Inverse)</h3>
-          <p style="margin:0;">L'<strong>inverse</strong> de ${frac('a', 'b')} est ${frac('b', 'a')}. Diviser par une fraction revient à <strong>multiplier par son inverse</strong> :</p>
-          <div class="method-formula">${frac('a', 'b')} ÷ ${frac('c', 'd')} = ${frac('a', 'b')} × ${frac('d', 'c')} &nbsp;•&nbsp; ${frac('2', '5')} ÷ ${frac('3', '7')} = ${frac('2', '5')} × ${frac('7', '3')} = ${frac('14', '15')}</div>
+          <p style="margin:0;">L'<strong>inverse</strong> de ${frac('a', 'b')} est ${frac('b', 'a')}. Diviser revient à <strong>multiplier par l'inverse</strong> :</p>
+          <div class="method-formula">${frac('a', 'b')} ÷ ${frac('c', 'd')} = ${frac('a', 'b')} × ${frac('d', 'c')}</div>
+          <div class="method-example"><strong>💡 Exemple :</strong> ${frac('2', '5')} ÷ ${frac('3', '7')} = ${frac('2', '5')} × ${frac('7', '3')} = <strong>${frac('14', '15')}</strong>.</div>
         </div>
       </div>`,
     flashGenerators: [
