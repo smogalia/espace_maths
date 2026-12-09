@@ -10,8 +10,8 @@
   <link rel="manifest" href="manifest.json">
   <link rel="icon" type="image/svg+xml" href="assets/icon.svg">
   <link rel="apple-touch-icon" href="assets/icon-192.png">
-  <link rel="stylesheet" href="css/app.css?v=106">
-  <link rel="stylesheet" href="css/calc_college.css?v=106">
+  <link rel="stylesheet" href="css/app.css?v=107">
+  <link rel="stylesheet" href="css/calc_college.css?v=107">
 </head>
 <body>
 
@@ -253,7 +253,7 @@
 
       <!-- PIED DE PAGE VERSION -->
       <footer style="text-align:center; font-size:0.78rem; color:var(--text-muted); padding:8px 0 4px 0; border-top:1px solid var(--border-color);">
-        Espace Vidéoprojection Maths 4<sup>e</sup> — Collège Paul Hermann • <span style="font-family:monospace; font-weight:800; color:var(--text-secondary);">v106</span>
+        Espace Vidéoprojection Maths 4<sup>e</sup> — Collège Paul Hermann • <span style="font-family:monospace; font-weight:800; color:var(--text-secondary);">v107</span>
       </footer>
     </div>
   </div>
@@ -954,32 +954,8 @@
           </select>
         </div>
 
-        <div class="pdf-options-box" style="padding:9px 14px; margin-bottom:10px; background:#f0fdf4; border:1.5px solid #86efac; gap:6px;">
-          <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px;">
-            <label class="pdf-option-item" style="color:#065f46; font-weight:800;">
-              <input type="checkbox" id="evalOptObjectives" onchange="onEvalObjectivesToggle(this.checked)">
-              <span>🎯 Afficher la grille des objectifs évalués (MI / MF / MS / TBM)</span>
-            </label>
-            <span style="font-size:0.74rem; font-weight:700; color:#047857;">Tableau de compétences placé sous l'en-tête du sujet</span>
-          </div>
-          <div id="evalObjectivesPickerWrap" style="display:none; border-top:1px solid #bbf7d0; padding-top:8px; margin-top:2px;">
-            <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:6px; margin-bottom:6px;">
-              <span id="evalObjectivesCountBadge" style="font-size:0.78rem; font-weight:800; color:#065f46;">🎯 0 objectif sélectionné</span>
-              <div style="display:flex; flex-wrap:wrap; gap:5px;">
-                <button type="button" class="btn btn-secondary" style="padding:3px 8px; font-size:0.74rem;" onclick="applyEvalObjectivesPreset('all')">✓ Tout cocher</button>
-                <button type="button" class="btn btn-secondary" style="padding:3px 8px; font-size:0.74rem;" onclick="applyEvalObjectivesPreset('done')" title="Cocher uniquement les objectifs déjà traités avec la classe active">✅ Traités en classe</button>
-                <button type="button" class="btn btn-secondary" style="padding:3px 8px; font-size:0.74rem;" onclick="applyEvalObjectivesPreset('today')" title="Cocher uniquement les objectifs étoilés « Du jour »">⭐ Marqués « Du jour »</button>
-                <button type="button" class="btn btn-secondary" style="padding:3px 8px; font-size:0.74rem;" onclick="applyEvalObjectivesPreset('none')">Tout décocher</button>
-              </div>
-            </div>
-            <div id="evalObjectivesPickerList" style="display:flex; flex-direction:column; gap:4px; max-height:145px; overflow-y:auto; background:#ffffff; border:1px solid #cbd5e1; border-radius:8px; padding:6px;"></div>
-          </div>
-        </div>
-
-        <div class="eval-exo-picker" id="evalExoPicker"></div>
-
-        <div class="pdf-options-box" style="margin-bottom:12px;">
-          <div style="display:flex; flex-wrap:wrap; gap:14px;">
+        <div class="pdf-options-box" style="padding:10px 14px; margin-bottom:10px; gap:8px;">
+          <div style="display:flex; flex-wrap:wrap; gap:10px 16px;">
             <label class="pdf-option-item" style="color:#4338ca; font-weight:800;">
               <input type="checkbox" id="evalOptAB" onchange="onEvalABToggle(this.checked)">
               <span>🔀 Sujets A / B anti-triche (2 versions + 2 corrigés)</span>
@@ -989,7 +965,8 @@
               <span>👁️ Version adaptée PAP / PPS (police Dys, aérée + coups de pouce)</span>
             </label>
           </div>
-          <div style="display:flex; flex-wrap:wrap; gap:14px; border-top:1px solid #e2e8f0; padding-top:8px;">
+
+          <div style="display:flex; flex-wrap:wrap; gap:8px 14px; border-top:1px solid #e2e8f0; padding-top:7px;">
             <label class="pdf-option-item">
               <input type="checkbox" id="evalOptCompact" checked onchange="markEvalPreviewStale()">
               <span>Mise en page compacte</span>
@@ -1011,8 +988,33 @@
               <span>Diagrammes en barres (corrigé)</span>
             </label>
           </div>
+
           <div id="evalABInfoBanner" style="display:none; font-size:0.8rem; font-weight:700; color:#3730a3; background:#eef2ff; border:1px solid #c7d2fe; border-radius:8px; padding:6px 10px;"></div>
+
+          <div style="border-top:1px solid #e2e8f0; padding-top:7px;">
+            <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; background:#f0fdf4; border:1px solid #bbf7d0; border-radius:8px; padding:6px 10px;">
+              <label class="pdf-option-item" style="color:#065f46; font-weight:800;">
+                <input type="checkbox" id="evalOptObjectives" onchange="onEvalObjectivesToggle(this.checked)">
+                <span>🎯 Afficher la grille des objectifs évalués (MI / MF / MS / TBM)</span>
+              </label>
+              <span style="font-size:0.74rem; font-weight:700; color:#047857;">Tableau de compétences sous l'en-tête du sujet</span>
+            </div>
+            <div id="evalObjectivesPickerWrap" style="display:none; padding-top:8px; margin-top:4px;">
+              <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:6px; margin-bottom:6px;">
+                <span id="evalObjectivesCountBadge" style="font-size:0.78rem; font-weight:800; color:#065f46;">🎯 0 objectif sélectionné</span>
+                <div style="display:flex; flex-wrap:wrap; gap:5px;">
+                  <button type="button" class="btn btn-secondary" style="padding:3px 8px; font-size:0.74rem;" onclick="applyEvalObjectivesPreset('all')">✓ Tout cocher</button>
+                  <button type="button" class="btn btn-secondary" style="padding:3px 8px; font-size:0.74rem;" onclick="applyEvalObjectivesPreset('done')" title="Cocher uniquement les objectifs déjà traités avec la classe active">✅ Traités en classe</button>
+                  <button type="button" class="btn btn-secondary" style="padding:3px 8px; font-size:0.74rem;" onclick="applyEvalObjectivesPreset('today')" title="Cocher uniquement les objectifs étoilés « Du jour »">⭐ Marqués « Du jour »</button>
+                  <button type="button" class="btn btn-secondary" style="padding:3px 8px; font-size:0.74rem;" onclick="applyEvalObjectivesPreset('none')">Tout décocher</button>
+                </div>
+              </div>
+              <div id="evalObjectivesPickerList" style="display:flex; flex-direction:column; gap:4px; max-height:145px; overflow-y:auto; background:#ffffff; border:1px solid #cbd5e1; border-radius:8px; padding:6px;"></div>
+            </div>
+          </div>
         </div>
+
+        <div class="eval-exo-picker" id="evalExoPicker"></div>
       </div>
 
       <div id="evalTabPreview" style="display:none;">
@@ -1875,8 +1877,8 @@
 <div id="print-area"></div>
 
 <!-- ==================== SOCLE MATHÉMATIQUE & QR SVG LOCAL ==================== -->
-<script src="js/math_helpers.js?v=106"></script>
-<script src="js/qr_svg.js?v=106"></script>
+<script src="js/math_helpers.js?v=107"></script>
+<script src="js/qr_svg.js?v=107"></script>
 
 <!-- ==================== CHAPITRES CHARGÉS ==================== -->
 <!-- Pour ajouter un chapitre : place son fichier .js dans chapitres/ puis ajoute une ligne <script> ici -->
@@ -1902,15 +1904,15 @@
 <script src="chapitres/progression_spiralee.js"></script>
 <script src="chapitres/automatismes_4e_flash.js"></script>
 <script src="chapitres/trouve_erreur_4e.js"></script>
-<script src="chapitres/objectifs_4e.js?v=106"></script>
+<script src="chapitres/objectifs_4e.js?v=107"></script>
 <script src="exerciceurs/registre_exerciceurs.js"></script>
 
-<!-- ==================== MODULES APPLICATIFS (v106) ==================== -->
-<script src="js/core.js?v=106"></script>
-<script src="js/calc_college.js?v=106"></script>
-<script src="js/tbi_tools.js?v=106"></script>
-<script src="js/exports.js?v=106"></script>
-<script src="js/rituels_jeux.js?v=106"></script>
-<script src="js/init.js?v=106"></script>
+<!-- ==================== MODULES APPLICATIFS (v107) ==================== -->
+<script src="js/core.js?v=107"></script>
+<script src="js/calc_college.js?v=107"></script>
+<script src="js/tbi_tools.js?v=107"></script>
+<script src="js/exports.js?v=107"></script>
+<script src="js/rituels_jeux.js?v=107"></script>
+<script src="js/init.js?v=107"></script>
 </body>
 </html>

@@ -1,17 +1,19 @@
-ESPACE VIDÉOPROJECTION MATHS 4e — COLLÈGE PAUL HERMANN (v106)
-Ergonomie Éval / Révision : Grille des objectifs remontée en haut de fenêtre
-============================================================================
+ESPACE VIDÉOPROJECTION MATHS 4e — COLLÈGE PAUL HERMANN (v107)
+Ergonomie Éval / Révision : tous les paramètres remontés au-dessus des exercices
+================================================================================
 
-1. NOUVEAUTÉS DE LA VERSION v106
+1. NOUVEAUTÉS DE LA VERSION v107
 --------------------------------
-- Remontée de l'option « 🎯 Afficher la grille des objectifs évalués (MI / MF / MS / TBM) »
-  dans la modale « 📝 Éval / Révision » :
-  * Placée désormais dans un encart vert dédié juste au-dessus de la liste des exercices
-    (visible immédiatement dès l'ouverture, sans avoir à faire défiler).
-  * La liste dépliable des objectifs et les 4 boutons rapides (✓ Tout cocher, ✅ Traités
-    en classe, ⭐ Marqués « Du jour », Tout décocher) s'ouvrent directement à cet endroit.
-- Cache PWA v106 (maths4e-paul-hermann-v106) + marqueurs ?v=106.
+- Tous les paramètres de mise en page et de différenciation de « 📝 Éval / Révision »
+  sont désormais regroupés dans un seul bloc en haut, juste au-dessus de la liste des
+  exercices (visibles immédiatement sans faire défiler) :
+  * 🔀 Sujets A / B anti-triche (2 versions + 2 corrigés) & bandeau d'info associé
+  * 👁️ Version adaptée PAP / PPS (police Dys, aérée + coups de pouce)
+  * Mise en page compacte, Lignes de réponse élève, Coups de pouce, 📱 QR Codes et
+    Diagrammes en barres (corrigé)
+  * 🎯 Grille des objectifs évalués (MI / MF / MS / TBM) + liste dépliable à la carte
+- Cache PWA v107 (maths4e-paul-hermann-v107) + marqueurs ?v=107.
 
-2. FICHIERS MODIFIÉS DEPUIS LA v105 (4 fichiers)
+2. FICHIERS MODIFIÉS DEPUIS LA v106 (4 fichiers)
 ------------------------------------------------
 - Racine : index.html, eleves.html, sw.js, LISEZMOI.txt
