@@ -5,7 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>Exerciceur 4e - Statistiques & Probabilités</title>
     <link rel="icon" type="image/svg+xml" href="../assets/icon.svg">
-    <link rel="stylesheet" href="exerciceur_theme.css">
+    <link rel="stylesheet" href="exerciceur_theme.css?v=103">
+    <link rel="stylesheet" href="../css/calc_college.css?v=103">
     <style>
         .fig-box {
             background: var(--bg-subtle);
@@ -20,7 +21,8 @@
         }
         
     </style>
-    <script src="exerciceur_core.js" defer></script>
+    <script src="exerciceur_core.js?v=103" defer></script>
+    <script src="../js/calc_college.js?v=103" defer></script>
 </head>
 <body class="bg-slate-950 text-slate-100 min-h-screen w-full m-0 p-0 overflow-x-hidden">
     <div id="app-shell" class="w-full bg-slate-950 flex flex-col min-h-screen relative">
@@ -35,6 +37,9 @@
                 </div>
                 <button type="button" onclick="window.ExerciceurCore && window.ExerciceurCore.toggleDysMode()" id="btn-dys-toggle" class="bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-100 px-2.5 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1 transition" title="Mode Confort / Dys">
                     <span>👁️</span><span class="hidden sm:inline">Confort / Dys</span>
+                </button>
+                <button type="button" onclick="window.toggleCalc && window.toggleCalc()" id="btnExCalc" class="bg-sky-600/25 hover:bg-sky-600/40 border border-sky-400/50 text-sky-100 px-2.5 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1 transition" title="Ouvrir la calculatrice Collège Plus Solaire">
+                    <span>🧮</span><span class="hidden sm:inline">Calculatrice</span>
                 </button>
                 <button type="button" onclick="openWorksheetModal()" class="bg-emerald-600/20 hover:bg-emerald-600/30 border border-emerald-500/40 text-emerald-300 px-2.5 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1 transition" title="Générer une fiche papier">
                     <span>🖨️</span><span class="hidden sm:inline">Fiche</span>
