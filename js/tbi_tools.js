@@ -686,10 +686,40 @@ function playPickerWinner(forceTest = false) {
 }
 
 let pickerActiveTab = 'single';
-let groupsState = { mode: 'size', val: 4, groups: [], swapFirst: null };
+let groupsState = { classId: null, mode: 'size', val: 4, groups: [], locked: [], swapFirst: null };
 const GROUP_COLORS = ['#4f46e5', '#0284c7', '#16a34a', '#d97706', '#dc2626', '#7c3aed', '#0d9488', '#db2777'];
 
+function loadGroupsStateForActiveClass() {
+  const cls = getActiveClass();
+  const cId = appState.activeClassId;
+  groupsState.classId = cId;
+  groupsState.swapFirst = null;
+  if (cls.savedGroups && Array.isArray(cls.savedGroups) && cls.savedGroups.length > 0) {
+    groupsState.groups = cls.savedGroups.map(g => Array.isArray(g) ? [...g] : []);
+    groupsState.locked = Array.isArray(cls.lockedGroups)
+      ? cls.lockedGroups.slice(0, groupsState.groups.length)
+      : groupsState.groups.map(() => false);
+    while (groupsState.locked.length < groupsState.groups.length) groupsState.locked.push(false);
+    groupsState.mode = (cls.groupsConfig && cls.groupsConfig.mode) || 'size';
+    groupsState.val = (cls.groupsConfig && cls.groupsConfig.val) || 4;
+  } else {
+    groupsState.groups = [];
+    groupsState.locked = [];
+    groupsState.mode = 'size';
+    groupsState.val = 4;
+  }
+}
+
+function persistGroupsStateToClass() {
+  const cls = getActiveClass();
+  cls.savedGroups = groupsState.groups.map(g => [...g]);
+  cls.lockedGroups = [...groupsState.locked];
+  cls.groupsConfig = { mode: groupsState.mode, val: groupsState.val };
+  saveAppState();
+}
+
 function openPickerModal(initialTab = 'single') {
+  loadGroupsStateForActiveClass();
   renderPickerUI();
   document.getElementById('pickerModal').classList.add('open');
   switchPickerTab(initialTab);
@@ -701,31 +731,97 @@ function switchPickerTab(tab) {
   document.getElementById('pickerTabSingle').style.display = tab === 'single' ? 'block' : 'none';
   document.getElementById('pickerTabGroups').style.display = tab === 'groups' ? 'block' : 'none';
   if (tab === 'groups') {
+    if (groupsState.classId !== appState.activeClassId) loadGroupsStateForActiveClass();
     if (groupsState.groups.length === 0) generateClassGroups('size', groupsState.val || 4);
     else renderClassGroups();
   }
 }
 
-function generateClassGroups(mode = groupsState.mode, val = groupsState.val) {
+function toggleLockGroup(gIdx) {
+  if (gIdx < 0 || gIdx >= groupsState.groups.length) return;
+  groupsState.locked[gIdx] = !groupsState.locked[gIdx];
+  groupsState.swapFirst = null;
+  persistGroupsStateToClass();
+  playPickerTone(groupsState.locked[gIdx] ? 740 : 440, 0.06, 0.35);
+  renderClassGroups();
+  if (isGroupsFullscreenOpen()) renderGroupsFullscreen();
+}
+
+function unlockAllGroups() {
+  groupsState.locked = groupsState.groups.map(() => false);
+  persistGroupsStateToClass();
+  renderClassGroups();
+  if (isGroupsFullscreenOpen()) renderGroupsFullscreen();
+}
+
+function generateClassGroups(mode = groupsState.mode, val = groupsState.val, ignoreLocks = false) {
+  const modeChanged = (mode !== groupsState.mode || Number(val) !== Number(groupsState.val));
   groupsState.mode = mode;
-  groupsState.val = val;
+  groupsState.val = Number(val) || 4;
   groupsState.swapFirst = null;
   const cls = getActiveClass();
-  const present = shuffle(cls.students.filter(s => !cls.absent.includes(s)));
-  if (present.length === 0) {
+  const presentSet = new Set(cls.students.filter(s => !cls.absent.includes(s)));
+  const presentAll = Array.from(presentSet);
+  if (presentAll.length === 0) {
     groupsState.groups = [];
+    groupsState.locked = [];
+    persistGroupsStateToClass();
     renderClassGroups();
+    if (isGroupsFullscreenOpen()) renderGroupsFullscreen();
     return;
   }
-  const targetSize = Math.max(2, Number(val) || 4);
-  const numGroups = Math.max(1, Math.round(present.length / targetSize));
+
+  let numGroups;
+  if (mode === 'count') {
+    numGroups = Math.max(2, Math.min(8, Math.min(presentAll.length, groupsState.val)));
+  } else {
+    const targetSize = Math.max(2, groupsState.val || 4);
+    numGroups = Math.max(1, Math.round(presentAll.length / targetSize));
+  }
+
+  // Respecter les îlots verrouillés si le nombre d'îlots est identique et pas de changement de mode forcé
+  const keepLocks = !ignoreLocks && !modeChanged && groupsState.groups.length === numGroups && groupsState.locked.some(Boolean);
   const groups = Array.from({ length: numGroups }, () => []);
-  present.forEach((stu, idx) => {
-    groups[idx % numGroups].push(stu);
-  });
+  const nextLocked = Array.from({ length: numGroups }, () => false);
+  const lockedStudents = new Set();
+
+  if (keepLocks) {
+    for (let i = 0; i < numGroups; i++) {
+      if (groupsState.locked[i]) {
+        const kept = (groupsState.groups[i] || []).filter(s => presentSet.has(s));
+        groups[i] = kept;
+        nextLocked[i] = kept.length > 0;
+        kept.forEach(s => lockedStudents.add(s));
+      }
+    }
+  }
+
+  const remaining = shuffle(presentAll.filter(s => !lockedStudents.has(s)));
+  const unlockedIndices = [];
+  for (let i = 0; i < numGroups; i++) {
+    if (!nextLocked[i]) unlockedIndices.push(i);
+  }
+  if (unlockedIndices.length === 0) {
+    // Tous les îlots étaient verrouillés : distribuer d'éventuels nouveaux présents dans les plus petits îlots
+    remaining.forEach(stu => {
+      let minIdx = 0;
+      for (let i = 1; i < numGroups; i++) {
+        if (groups[i].length < groups[minIdx].length) minIdx = i;
+      }
+      groups[minIdx].push(stu);
+    });
+  } else {
+    remaining.forEach((stu, idx) => {
+      groups[unlockedIndices[idx % unlockedIndices.length]].push(stu);
+    });
+  }
+
   groupsState.groups = groups;
+  groupsState.locked = nextLocked;
+  persistGroupsStateToClass();
   playPickerTone(520, 0.08, 0.45);
   renderClassGroups();
+  if (isGroupsFullscreenOpen()) renderGroupsFullscreen();
 }
 
 function clickGroupMember(gIdx, mIdx) {
@@ -744,19 +840,28 @@ function clickGroupMember(gIdx, mIdx) {
   groupsState.groups[first.gIdx][first.mIdx] = groupsState.groups[gIdx][mIdx];
   groupsState.groups[gIdx][mIdx] = tmp;
   groupsState.swapFirst = null;
+  persistGroupsStateToClass();
   playPickerTone(660, 0.09, 0.45);
   renderClassGroups();
+  if (isGroupsFullscreenOpen()) renderGroupsFullscreen();
 }
 
 function renderClassGroups() {
   const cls = getActiveClass();
   const presentCount = cls.students.filter(s => !cls.absent.includes(s)).length;
+  const lockedCount = groupsState.locked.filter(Boolean).length;
   const infoEl = document.getElementById('groupsClassInfo');
-  if (infoEl) infoEl.textContent = `${cls.name} • ${presentCount} présent${presentCount > 1 ? 's' : ''}`;
+  if (infoEl) {
+    infoEl.textContent = `${cls.name} • ${presentCount} présent${presentCount > 1 ? 's' : ''}${lockedCount ? ` • 🔒 ${lockedCount} verrouillé${lockedCount > 1 ? 's' : ''}` : ''}`;
+  }
   [2, 3, 4].forEach(sz => {
     const b = document.getElementById('grpBtn' + sz);
-    if (b) b.className = (groupsState.val === sz) ? 'btn btn-success' : 'btn btn-secondary';
+    if (b) b.className = (groupsState.mode === 'size' && groupsState.val === sz) ? 'btn btn-success' : 'btn btn-secondary';
   });
+  const countSel = document.getElementById('grpCountSelect');
+  if (countSel) {
+    countSel.value = (groupsState.mode === 'count') ? String(groupsState.val) : '';
+  }
   const hint = document.getElementById('groupsSwapHint');
   if (hint) {
     if (groupsState.swapFirst) {
@@ -764,7 +869,7 @@ function renderClassGroups() {
       hint.innerHTML = `🔄 <strong>${escapeHtml(selName)}</strong> sélectionné(e) — clique sur un autre élève pour les échanger.`;
       hint.style.color = '#b45309';
     } else {
-      hint.innerHTML = `💡 Astuce : clique sur <strong>deux élèves</strong> de groupes différents pour les échanger instantanément.`;
+      hint.innerHTML = `💡 Clique sur <strong>deux élèves</strong> pour les échanger, ou clique sur <strong>🔓 / 🔒</strong> pour figer un îlot avant de remélanger. Composition sauvegardée automatiquement pour ${escapeHtml(cls.name)}.`;
       hint.style.color = '#475569';
     }
   }
@@ -776,16 +881,63 @@ function renderClassGroups() {
   }
   grid.innerHTML = groupsState.groups.map((grp, gIdx) => {
     const col = GROUP_COLORS[gIdx % GROUP_COLORS.length];
+    const isLocked = !!groupsState.locked[gIdx];
     return `
-      <div class="group-card" style="border-top-color:${col};">
+      <div class="group-card ${isLocked ? 'group-locked' : ''}" style="border-top-color:${col};">
         <div class="group-card-title">
           <span style="color:${col};">Îlot ${gIdx + 1}</span>
-          <span style="font-size:0.74rem; color:#64748b;">${grp.length} él.</span>
+          <div style="display:flex; align-items:center; gap:5px;">
+            <span style="font-size:0.74rem; color:#64748b;">${grp.length} él.</span>
+            <button type="button" class="group-lock-btn ${isLocked ? 'locked' : ''}" onclick="toggleLockGroup(${gIdx})" title="${isLocked ? 'Déverrouiller cet îlot' : 'Verrouiller cet îlot lors du remélange'}">${isLocked ? '🔒' : '🔓'}</button>
+          </div>
         </div>
         ${grp.map((name, mIdx) => {
           const isSel = groupsState.swapFirst && groupsState.swapFirst.gIdx === gIdx && groupsState.swapFirst.mIdx === mIdx;
           return `<button type="button" class="group-member-btn ${isSel ? 'swap-selected' : ''}" onclick="clickGroupMember(${gIdx}, ${mIdx})">${escapeHtml(name)}</button>`;
         }).join('')}
+      </div>`;
+  }).join('');
+}
+
+function isGroupsFullscreenOpen() {
+  const ov = document.getElementById('groupsFullscreenOverlay');
+  return !!(ov && ov.classList.contains('open'));
+}
+
+function openGroupsFullscreen() {
+  if (groupsState.classId !== appState.activeClassId) loadGroupsStateForActiveClass();
+  if (groupsState.groups.length === 0) generateClassGroups('size', groupsState.val || 4);
+  renderGroupsFullscreen();
+  const ov = document.getElementById('groupsFullscreenOverlay');
+  if (ov) ov.classList.add('open');
+}
+
+function closeGroupsFullscreen() {
+  const ov = document.getElementById('groupsFullscreenOverlay');
+  if (ov) ov.classList.remove('open');
+}
+
+function renderGroupsFullscreen() {
+  const grid = document.getElementById('groupsFsGrid');
+  const titleEl = document.getElementById('groupsFsTitle');
+  if (!grid) return;
+  const cls = getActiveClass();
+  const presentCount = cls.students.filter(s => !cls.absent.includes(s)).length;
+  if (titleEl) {
+    titleEl.textContent = `👥 Îlots du jour — ${cls.name} (${presentCount} présents • ${groupsState.groups.length} îlots)`;
+  }
+  grid.innerHTML = groupsState.groups.map((grp, gIdx) => {
+    const col = GROUP_COLORS[gIdx % GROUP_COLORS.length];
+    const isLocked = !!groupsState.locked[gIdx];
+    return `
+      <div class="groups-fs-card" style="border-top:6px solid ${col};">
+        <div class="groups-fs-card-head">
+          <span style="color:${col};">Îlot ${gIdx + 1}</span>
+          <button type="button" class="group-lock-btn ${isLocked ? 'locked' : ''}" onclick="toggleLockGroup(${gIdx})" title="${isLocked ? 'Déverrouiller' : 'Verrouiller'}">${isLocked ? '🔒' : '🔓'}</button>
+        </div>
+        <div class="groups-fs-members">
+          ${grp.map(name => `<div class="groups-fs-member">${escapeHtml(name)}</div>`).join('')}
+        </div>
       </div>`;
   }).join('');
 }
@@ -886,6 +1038,7 @@ function closeTopOpenModal() {
     ['pdtModal', closePdtModal],
     ['pdfModal', closePdfModal],
     ['flashcardsModal', closeFlashcardsModal],
+    ['groupsFullscreenOverlay', closeGroupsFullscreen],
     ['pickerModal', closePickerModal],
     ['journalModal', closeJournalModal],
     ['calcGuideModal', closeCalcGuideModal],
@@ -1017,6 +1170,7 @@ function ensureClassScores() {
 }
 
 function syncScoreboardFromGroups() {
+  if (groupsState.classId !== appState.activeClassId) loadGroupsStateForActiveClass();
   const cls = getActiveClass();
   if (groupsState && groupsState.groups && groupsState.groups.length >= 2) {
     const n = groupsState.groups.length;

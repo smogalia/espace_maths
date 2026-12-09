@@ -2459,7 +2459,8 @@ const EX_CODE_LABELS = {
   FRA: 'Fractions', REL: 'Relatifs & Programmes de calcul', PYT: 'Théorème de Pythagore',
   LIT: 'Calcul littéral & Équations', PUI: 'Puissances & Notation scientifique',
   PRO: 'Proportionnalité & Pourcentages', THA: 'Thalès & Cosinus', STA: 'Statistiques & Probabilités',
-  ESP: 'Espace & Volumes', ARI: 'Arithmétique', GEO: 'Géométrie plane', FSB: 'Fonctions, Scratch & Barres'
+  ESP: 'Espace & Volumes', ARI: 'Arithmétique', GEO: 'Géométrie plane', FSB: 'Fonctions, Scratch & Barres',
+  AUT: 'Automatismes 4e (Portail Élèves)'
 };
 
 function computeStudentChecksum(exCode, okCount, pct, dateKey) {
@@ -2473,6 +2474,7 @@ function computeStudentChecksum(exCode, okCount, pct, dateKey) {
 }
 
 let lastBatchVerificationRows = [];
+let lastBatchClassReport = null;
 
 function switchCodeVerifierTab(tab) {
   const isBatch = (tab === 'batch');
@@ -2483,6 +2485,10 @@ function switchCodeVerifierTab(tab) {
   document.querySelectorAll('#codeVerifierTabs .modal-tab').forEach(btn => {
     btn.classList.toggle('active', btn.dataset.vtab === (isBatch ? 'batch' : 'single'));
   });
+  const clsLbl = document.getElementById('codeBatchActiveClassName');
+  if (clsLbl && typeof getActiveClass === 'function') {
+    clsLbl.textContent = getActiveClass().name;
+  }
   setTimeout(() => {
     const focusEl = document.getElementById(isBatch ? 'codeBatchInput' : 'codeVerifierInput');
     if (focusEl) focusEl.focus();
@@ -2494,6 +2500,10 @@ function openCodeVerifierModal(defaultTab = 'single') {
   const singleOut = document.getElementById('codeVerifierResult');
   if (singleIn) singleIn.value = '';
   if (singleOut) singleOut.innerHTML = '';
+  const clsLbl = document.getElementById('codeBatchActiveClassName');
+  if (clsLbl && typeof getActiveClass === 'function') {
+    clsLbl.textContent = getActiveClass().name;
+  }
   document.getElementById('codeVerifierModal').classList.add('open');
   switchCodeVerifierTab(defaultTab === 'batch' ? 'batch' : 'single');
 }
@@ -2547,14 +2557,117 @@ function clearBatchVerifier() {
   const ta = document.getElementById('codeBatchInput');
   if (ta) ta.value = '';
   lastBatchVerificationRows = [];
+  lastBatchClassReport = null;
   const s = document.getElementById('codeBatchSummary');
   const r = document.getElementById('codeBatchResult');
+  const cr = document.getElementById('codeBatchClassReport');
   if (s) s.innerHTML = '';
   if (r) r.innerHTML = '';
+  if (cr) cr.innerHTML = '';
   const bCsv = document.getElementById('btnExportBatchCsv');
   const bCopy = document.getElementById('btnCopyBatchSummary');
   if (bCsv) bCsv.style.display = 'none';
   if (bCopy) bCopy.style.display = 'none';
+}
+
+function matchRowToClassStudent(studentLabel, classStudents) {
+  const normRow = normSearch(studentLabel);
+  if (!normRow) return null;
+  const rowTokens = normRow.split(/[^a-z0-9]+/).filter(t => t.length >= 2);
+  let best = null;
+  let bestScore = 0;
+
+  classStudents.forEach(stu => {
+    const ns = normSearch(stu);
+    if (!ns) return;
+    if (normRow === ns) {
+      best = stu; bestScore = 100;
+      return;
+    }
+    const stuTokens = ns.split(/[^a-z0-9]+/).filter(t => t.length >= 2);
+    if (!stuTokens.length) return;
+    const allMatch = stuTokens.every(st => rowTokens.includes(st) || normRow.includes(st));
+    if (allMatch) {
+      const sc = 70 + stuTokens.length * 10;
+      if (sc > bestScore) { bestScore = sc; best = stu; }
+    } else if (stuTokens.length === 1 && rowTokens.includes(stuTokens[0])) {
+      if (60 > bestScore) { bestScore = 60; best = stu; }
+    }
+  });
+  return best;
+}
+
+function renderBatchClassReport() {
+  const box = document.getElementById('codeBatchClassReport');
+  const cb = document.getElementById('codeBatchCrossCheck');
+  if (!box) return;
+  if (!cb || !cb.checked || !lastBatchVerificationRows.length || typeof getActiveClass !== 'function') {
+    lastBatchClassReport = null;
+    box.innerHTML = '';
+    return;
+  }
+  const cls = getActiveClass();
+  const ignoreAbs = document.getElementById('codeBatchIgnoreAbsents') && document.getElementById('codeBatchIgnoreAbsents').checked;
+  const targetStudents = (cls.students || []).filter(s => !ignoreAbs || !(cls.absent || []).includes(s));
+  const matchedMap = new Map(); // stuName -> best valid row (or any row)
+
+  lastBatchVerificationRows.forEach(row => {
+    const matched = matchRowToClassStudent(row.student, targetStudents);
+    row.matchedStudent = matched || '';
+    if (matched) {
+      const prev = matchedMap.get(matched);
+      if (!prev || (row.statusKey === 'valid' && prev.statusKey !== 'valid')) {
+        matchedMap.set(matched, row);
+      }
+    }
+  });
+
+  const validated = [];
+  const problems = [];
+  const missing = [];
+  targetStudents.forEach(stu => {
+    const r = matchedMap.get(stu);
+    if (!r) missing.push(stu);
+    else if (r.statusKey === 'valid') validated.push({ name: stu, row: r });
+    else problems.push({ name: stu, row: r });
+  });
+
+  lastBatchClassReport = { className: cls.name, total: targetStudents.length, validated, problems, missing };
+  const pctDone = targetStudents.length ? Math.round((validated.length / targetStudents.length) * 100) : 0;
+
+  box.innerHTML = `
+    <div style="background:#f8fafc; border:1.5px solid #cbd5e1; border-left:4px solid #4f46e5; border-radius:10px; padding:10px 12px; display:flex; flex-direction:column; gap:8px;">
+      <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px;">
+        <div style="font-size:0.86rem; font-weight:900; color:#1e293b;">
+          👥 Pointage classe ${escapeHtml(cls.name)} : <span style="color:#166534;">${validated.length} / ${targetStudents.length} validés (${pctDone} %)</span>
+          ${problems.length ? ` • <span style="color:#b45309;">${problems.length} à vérifier</span>` : ''}
+          ${missing.length ? ` • <span style="color:#b91c1c;">${missing.length} manquant${missing.length > 1 ? 's' : ''}</span>` : ''}
+        </div>
+        ${missing.length ? `<button type="button" class="btn btn-secondary" id="btnCopyMissingStudents" style="padding:4px 10px; font-size:0.78rem;" onclick="copyMissingBatchStudents()">📋 Copier les manquants (Pronote)</button>` : ''}
+      </div>
+      <div style="height:8px; background:#e2e8f0; border-radius:999px; overflow:hidden;">
+        <div style="height:100%; width:${pctDone}%; background:linear-gradient(90deg, #4f46e5, #16a34a);"></div>
+      </div>
+      ${missing.length ? `
+        <div style="display:flex; flex-wrap:wrap; gap:5px; align-items:center;">
+          <span style="font-size:0.78rem; font-weight:800; color:#991b1b;">⏳ Manquants :</span>
+          ${missing.map(s => `<span style="background:#fee2e2; color:#991b1b; border:1px solid #fca5a5; padding:2px 8px; border-radius:999px; font-size:0.76rem; font-weight:800;">${escapeHtml(s)}</span>`).join('')}
+        </div>` : `<div style="font-size:0.82rem; font-weight:800; color:#166534;">🎉 Toute la classe ${escapeHtml(cls.name)} a validé son travail !</div>`}
+    </div>`;
+}
+
+function copyMissingBatchStudents() {
+  if (!lastBatchClassReport || !lastBatchClassReport.missing.length) return;
+  const txt = `Travail exerciceur non rendu (${lastBatchClassReport.className} — ${lastBatchClassReport.missing.length} élève${lastBatchClassReport.missing.length > 1 ? 's' : ''}) :\n` + lastBatchClassReport.missing.join(', ');
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(txt).catch(() => {});
+  }
+  const btn = document.getElementById('btnCopyMissingStudents');
+  if (btn) {
+    const prev = btn.textContent;
+    btn.textContent = '✓ Liste copiée !';
+    setTimeout(() => { btn.textContent = prev; }, 1600);
+  }
 }
 
 function importBatchCodesFile(event) {
@@ -2682,6 +2795,7 @@ function verifyStudentCodeBatch() {
           </tr>`).join('')}
       </tbody>
     </table>`;
+  renderBatchClassReport();
 }
 
 function copyBatchSummary() {
@@ -2703,11 +2817,22 @@ function copyBatchSummary() {
 function exportBatchVerificationCsv() {
   if (!lastBatchVerificationRows.length) return;
   const esc = (v) => `"${String(v === null || v === undefined ? '' : v).replace(/"/g, '""')}"`;
-  const header = ['Ligne', 'Eleve', 'Code', 'Exerciceur', 'Reussites', 'Score (%)', 'Date', 'Statut'];
+  const hasClassCheck = !!(lastBatchClassReport && lastBatchClassReport.total > 0);
+  const header = hasClassCheck
+    ? ['Ligne', 'Eleve', 'Eleve classe', 'Code', 'Exerciceur', 'Reussites', 'Score (%)', 'Date', 'Statut']
+    : ['Ligne', 'Eleve', 'Code', 'Exerciceur', 'Reussites', 'Score (%)', 'Date', 'Statut'];
   const csvLines = [header.map(esc).join(';')];
   lastBatchVerificationRows.forEach(r => {
-    csvLines.push([r.lineNum, r.student, r.code, r.exLabel, r.okCount, r.pct, r.dateFmt, r.statusLabel].map(esc).join(';'));
+    const cols = hasClassCheck
+      ? [r.lineNum, r.student, r.matchedStudent || '', r.code, r.exLabel, r.okCount, r.pct, r.dateFmt, r.statusLabel]
+      : [r.lineNum, r.student, r.code, r.exLabel, r.okCount, r.pct, r.dateFmt, r.statusLabel];
+    csvLines.push(cols.map(esc).join(';'));
   });
+  if (hasClassCheck && lastBatchClassReport.missing.length) {
+    lastBatchClassReport.missing.forEach(stu => {
+      csvLines.push(['', stu, stu, '', '', '', '', '', 'Manquant'].map(esc).join(';'));
+    });
+  }
   const blob = new Blob(['\uFEFF' + csvLines.join('\r\n')], { type: 'text/csv;charset=utf-8;' });
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');

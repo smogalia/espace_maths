@@ -344,6 +344,7 @@ function renderHub() {
 function selectActiveClass(classId) {
   appState.activeClassId = classId;
   saveAppState();
+  if (typeof loadGroupsStateForActiveClass === 'function') loadGroupsStateForActiveClass();
   renderHub();
 }
 
