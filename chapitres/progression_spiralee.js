@@ -1,6 +1,6 @@
 /* ==========================================================================
  * PROGRESSION SPIRALÉE 4e — ACADÉMIE DE LA RÉUNION (AOÛT → JUILLET)
- * 73 micro-séquences calibrées à 6 exercices (2h à 3h) — 100 % conforme BO 2026
+ * 76 micro-séquences calibrées à 6 exercices (2h à 3h) — 100 % conforme BO 2026
  * Modifiable librement : réorganise l'ordre ou ajuste les numéros (exNums).
  * ========================================================================== */
 (function () {
@@ -666,6 +666,33 @@
       chapterId: 'pensee-informatique-scratch',
       exNums: [13, 14, 15, 16, 17, 18],
       attendus: "Maîtriser les conditions composées, les boucles conditionnelles, le lien Scratch ↔ calcul littéral et les simulations."
+    },
+    {
+      id: 'p5_tregaux_3',
+      period: 5, periodLabel: 'Période 5 — Mai → Juillet (Hiver austral)',
+      code: 'S74', duration: '2h',
+      title: "Triangles égaux (3) : Piège CCA, Cerf-volant, Rectangles & Brevet",
+      chapterId: 'triangles-egaux',
+      exNums: [13, 14, 15, 16, 17, 18],
+      attendus: "Distinguer CAC et CCA, mobiliser les cas d'égalité avec Pythagore et les éléments homologues (périmètres et angles)."
+    },
+    {
+      id: 'p5_milieux_3',
+      period: 5, periodLabel: 'Période 5 — Mai → Juillet (Hiver austral)',
+      code: 'S75', duration: '2h',
+      title: "Milieux & Cercle (3) : Trapèze, Centre à l’équerre & Points cocycliques",
+      chapterId: 'milieux-cercle-circonscrit',
+      exNums: [13, 14, 15, 16, 17, 18],
+      attendus: "Enchaîner droite des milieux, cercle circonscrit, Pythagore et démonstrations type Brevet."
+    },
+    {
+      id: 'p5_barres_3',
+      period: 5, periodLabel: 'Période 5 — Mai → Juillet (Hiver austral)',
+      code: 'S76', duration: '2h',
+      title: "Modèles en barres (3) : Fractions, Pourcentages inverses, ax+b = cx+d & Brevet",
+      chapterId: 'modeles-en-barres',
+      exNums: [13, 14, 15, 16, 17, 18],
+      attendus: "Résoudre par les barres des problèmes inverses (fractions, soldes), des transferts, des ratios à 3 parts et des équations."
     }
   ]);
 })();

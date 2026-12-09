@@ -214,7 +214,7 @@
       num: '15',
       title: 'Triangles égaux',
       domain: 'Espace et géométrie',
-      periods: [1, 2],
+      periods: [1, 2, 5],
       items: [
         { id: 'obj_15_1', text: "Reconnaître deux triangles égaux (superposables) et associer leurs sommets, côtés et angles homologues." },
         { id: 'obj_15_2', text: "Prouver que deux triangles sont égaux à l'aide des trois cas d'égalité (CCC, CAC, ACA)." },
@@ -241,7 +241,7 @@
       num: '17',
       title: 'Droite des milieux & Cercle circonscrit',
       domain: 'Espace et géométrie',
-      periods: [2, 3],
+      periods: [2, 3, 5],
       items: [
         { id: 'obj_17_1', text: "Utiliser le théorème de la droite des milieux pour prouver que deux droites sont parallèles." },
         { id: 'obj_17_2', text: "Calculer une longueur sachant que le segment reliant les milieux de deux côtés mesure la moitié du troisième côté." },
@@ -269,7 +269,7 @@
       num: '19',
       title: 'Modèles en barres & Résolution de problèmes',
       domain: 'Pensée informatique & Méthodes',
-      periods: [1, 3],
+      periods: [1, 3, 5],
       items: [
         { id: 'obj_19_1', text: "Traduire une situation additive ou soustractive (tout et parties, comparaison) par un schéma en barres." },
         { id: 'obj_19_2', text: "Modéliser un problème multiplicatif, de partage ou de ratio à l'aide de barres de parts égales." },

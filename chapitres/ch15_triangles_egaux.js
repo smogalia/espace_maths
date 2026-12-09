@@ -3,7 +3,7 @@
  * Fichier autonome : s'enregistre automatiquement via window.registerChapter()
  * ========================================================================== */
 (function () {
-  const { calcLine, fmtFr, randInt, pick } = window.MathTools;
+  const { frac, sqrt, calcLine, fmtFr, randInt, pick } = window.MathTools;
 
   // SVG de deux triangles côte à côte pour les cas d'égalité
   function svgTwoTriangles({
@@ -42,7 +42,7 @@
     tag: 'Chapitre 15',
     title: 'Triangles égaux',
     fullTitle: 'Chapitre 15 : Triangles égaux',
-    description: '2 feuilles • 12 exercices avec schémas SVG : Définition, Sommets homologues, les 3 cas d’égalité (CCC, CAC, ACA) & Démonstrations.',
+    description: '3 feuilles • 18 exercices avec schémas SVG : Sommets homologues, Cas CCC / CAC / ACA, Piège CCA, Cerf-volant, Triangles rectangles & Brevet.',
     pronoteChapter: 'Espace et géométrie — Triangles égaux et cas d’égalité',
     hasBarModels: false,
     buildMethodSummary(notionsArr) {
@@ -448,6 +448,207 @@
                 steps: [
                   { title: 'Question 1 — Preuve (Cas ACA)', response: `• <strong>OA = OC</strong> par construction.<br>• Les angles OAB et OCD valent <strong>90°</strong>.<br>• Les angles AOB et COD sont <strong>opposés par le sommet</strong>, donc égaux.<br>D'après le cas ACA, les triangles <strong>OAB et OCD sont égaux</strong>.` },
                   { title: 'Question 2 — Largeur de l’étang', calc: calcLine('AB', 'CD (côtés homologues)', `${cd} m`), response: `L'étang mesure exactement <strong>${cd} m</strong> de large !` }
+                ]
+              };
+            }
+          }
+        ]
+      },
+      {
+        id: 3, shortName: 'F3', fullName: 'Feuille 3 : Approfondissements, Pièges (CCA) & Démonstrations (Brevet)',
+        exercises: [
+          {
+            num: 13, title: 'Identifier le cas d’égalité sur un tableau de données', level: 'Mise en route', levelClass: 'badge-route', dotClass: 'dot-route',
+            displayType: 'grid',
+            notions: ['Les 3 cas d’égalité (CCC, CAC, ACA)', 'Tri d’informations'],
+            hint: `Fais un petit croquis à main levée pour vérifier si l'angle est bien <strong>compris entre</strong> les deux côtés (CAC), ou si le côté est bien <strong>compris entre</strong> les deux angles (ACA) !`,
+            statement: `<p>Dans chaque ligne, indique si les triangles <strong>ABC</strong> et <strong>MNP</strong> sont forcément égaux, et précise le cas utilisé :</p>
+              <ol>
+                <li>AB = MN = 6 cm ; BC = NP = 8 cm ; AC = MP = 10 cm.</li>
+                <li>AB = MN = 7 cm ; B̂ = N̂ = 48° ; BC = NP = 5 cm.</li>
+                <li>AC = MP = 9 cm ; Â = M̂ = 35° ; Ĉ = P̂ = 72°.</li>
+                <li>AB = MN = 6 cm ; BC = NP = 9 cm ; Â = M̂ = 40°.</li>
+              </ol>`,
+            items: [
+              { badge: '1', html: `<span class="ans-value">OUI — Cas CCC</span> (3 côtés égaux deux à deux)` },
+              { badge: '2', html: `<span class="ans-value">OUI — Cas CAC</span> (angle B̂ compris entre [AB] et [BC])` },
+              { badge: '3', html: `<span class="ans-value">OUI — Cas ACA</span> (côté [AC] compris entre Â et Ĉ)` },
+              { badge: '4', html: `<span class="ans-value">NON (insuffisant)</span> : l'angle Â n'est pas compris entre [AB] et [BC]` }
+            ],
+            generate() {
+              const a = randInt(5, 8), b = randInt(6, 9), c = randInt(7, 11);
+              const ang1 = pick([35, 42, 48, 54]), ang2 = pick([62, 68, 72, 75]);
+              return {
+                statement: `<p>Dans chaque ligne, indique si les triangles <strong>ABC</strong> et <strong>MNP</strong> sont forcément égaux, et précise le cas utilisé :</p>
+                  <ol>
+                    <li>AB = MN = ${a} cm ; BC = NP = ${b} cm ; AC = MP = ${a + b - 2} cm.</li>
+                    <li>AB = MN = ${b} cm ; B̂ = N̂ = ${ang1}° ; BC = NP = ${a} cm.</li>
+                    <li>AC = MP = ${c} cm ; Â = M̂ = ${ang1}° ; Ĉ = P̂ = ${ang2}°.</li>
+                    <li>AB = MN = ${a} cm ; BC = NP = ${b} cm ; Â = M̂ = ${ang1}°.</li>
+                  </ol>`,
+                items: [
+                  { badge: '1', html: `<span class="ans-value">OUI — Cas CCC</span> (3 côtés égaux deux à deux)` },
+                  { badge: '2', html: `<span class="ans-value">OUI — Cas CAC</span> (angle B̂ compris entre [AB] et [BC])` },
+                  { badge: '3', html: `<span class="ans-value">OUI — Cas ACA</span> (côté [AC] compris entre Â et Ĉ)` },
+                  { badge: '4', html: `<span class="ans-value">NON (insuffisant)</span> : l'angle Â n'est pas compris entre [AB] et [BC]` }
+                ]
+              };
+            }
+          },
+          {
+            num: 14, title: 'Le cerf-volant : axe de symétrie & Cas CCC', level: 'Mise en route', levelClass: 'badge-route', dotClass: 'dot-route',
+            displayType: 'steps',
+            notions: ['Démonstration', 'Cas CCC & Côté commun'],
+            hint: `Compare les triangles <strong>ABC</strong> et <strong>ADC</strong> : ils partagent la diagonale <strong>[AC]</strong> comme côté commun !`,
+            statement: `<p>Un cerf-volant ABCD est un quadrilatère tel que <strong>AB = AD = 45 cm</strong> et <strong>CB = CD = 70 cm</strong>. On trace sa grande diagonale <strong>[AC]</strong>.</p>
+              <ol>
+                <li>Démontre que les triangles <strong>ABC</strong> et <strong>ADC</strong> sont égaux.</li>
+                <li>En déduire que l'angle <strong>B̂</strong> et l'angle <strong>D̂</strong> ont exactement la même mesure.</li>
+                <li>Si l'angle <strong>B̂ = 104°</strong>, quelle est la mesure de <strong>D̂</strong> ?</li>
+              </ol>`,
+            steps: [
+              { title: 'Question 1 — Égalité de ABC et ADC (Cas CCC)', response: `Dans les triangles ABC et ADC :<br>• <strong>AB = AD</strong> = 45 cm ;<br>• <strong>CB = CD</strong> = 70 cm ;<br>• le côté <strong>[AC] est commun</strong> aux deux triangles.<br>D'après le cas <strong>CCC</strong>, les triangles <strong>ABC et ADC sont égaux</strong>.` },
+              { title: 'Question 2 — Angles homologues', response: `Deux triangles égaux ont leurs angles homologues deux à deux de même mesure : comme les sommets B et D sont homologues, <strong>B̂ = D̂</strong>.` },
+              { title: 'Question 3 — Mesure de D̂', calc: calcLine('D̂', 'B̂', '104°'), response: `L'angle D̂ mesure également <strong>104°</strong>.` }
+            ],
+            generate() {
+              const s1 = pick([35, 40, 45, 50]), s2 = pick([65, 70, 75, 80]), angB = pick([96, 102, 104, 110]);
+              return {
+                statement: `<p>Un cerf-volant ABCD est un quadrilatère tel que <strong>AB = AD = ${s1} cm</strong> et <strong>CB = CD = ${s2} cm</strong>. On trace sa grande diagonale <strong>[AC]</strong>.</p>
+                  <ol>
+                    <li>Démontre que les triangles <strong>ABC</strong> et <strong>ADC</strong> sont égaux.</li>
+                    <li>En déduire que l'angle <strong>B̂</strong> et l'angle <strong>D̂</strong> ont la même mesure.</li>
+                    <li>Si l'angle <strong>B̂ = ${angB}°</strong>, quelle est la mesure de <strong>D̂</strong> ?</li>
+                  </ol>`,
+                steps: [
+                  { title: 'Question 1 — Égalité (Cas CCC)', response: `• <strong>AB = AD</strong> = ${s1} cm ; • <strong>CB = CD</strong> = ${s2} cm ; • <strong>[AC] est commun</strong>.<br>D'après le cas <strong>CCC</strong>, ABC et ADC sont égaux.` },
+                  { title: 'Question 2 — Angles homologues', response: `Les sommets B et D étant homologues, <strong>B̂ = D̂</strong>.` },
+                  { title: 'Question 3 — Mesure de D̂', calc: calcLine('D̂', 'B̂', `${angB}°`), response: `L'angle D̂ mesure <strong>${angB}°</strong>.` }
+                ]
+              };
+            }
+          },
+          {
+            num: 15, title: "Cherche l'erreur ! (Le piège CCA : angle non compris)", level: 'En action', levelClass: 'badge-action', dotClass: 'dot-action',
+            displayType: 'steps',
+            notions: ['Esprit critique', 'Condition précise du cas CAC'],
+            hint: `Dans le cas <strong>CAC</strong>, l'angle égal doit être coincé <strong>entre</strong> les deux côtés égaux (leur sommet commun) !`,
+            statement: `<p>On considère deux triangles ABC et DEF tels que <strong>AB = DE = 8 cm</strong>, <strong>BC = EF = 5 cm</strong> et <strong>Â = D̂ = 30°</strong>.</p>
+              <p>Enzo affirme : <em>« Ils ont deux côtés égaux et un angle égal, donc d'après le cas CAC ils sont forcément égaux ! »</em></p>
+              <ol>
+                <li>Quel est le sommet commun aux côtés <strong>[AB]</strong> et <strong>[BC]</strong> ? L'angle Â est-il compris entre [AB] et [BC] ?</li>
+                <li>Explique pourquoi l'argument d'Enzo ne permet <strong>pas</strong> d'appliquer le cas CAC.</li>
+              </ol>`,
+            steps: [
+              { title: 'Question 1 — Position de l’angle Â', response: `Le sommet commun aux côtés [AB] et [BC] est le point <strong>B</strong>. L'angle compris entre [AB] et [BC] est donc <strong>B̂</strong>, et non Â !` },
+              { title: 'Question 2 — Erreur d’Enzo', response: `Le cas <strong>CAC</strong> exige que l'angle soit <strong>compris entre les deux côtés connus</strong>. Ici on est dans un cas « CCA » : il existe parfois <strong>deux triangles non superposables</strong> vérifiant ces mêmes mesures !` }
+            ]
+          },
+          {
+            num: 16, title: 'Triangles rectangles égaux & Théorème de Pythagore', level: 'En action', levelClass: 'badge-action', dotClass: 'dot-action',
+            displayType: 'steps',
+            notions: ['Triangles rectangles égaux', 'Lien avec le théorème de Pythagore'],
+            hint: `1) Utilise l'angle droit (90°) compris entre les deux côtés égaux (Cas CAC) !<br>2) Calcule ensuite l'hypoténuse avec le théorème de Pythagore.`,
+            statement: `<p>On considère deux triangles <strong>ABC</strong> (rectangle en A) et <strong>RST</strong> (rectangle en R) tels que <strong>AB = RS = 6 cm</strong> et <strong>AC = RT = 8 cm</strong>.</p>
+              <div class="svg-row">${svgTwoTriangles({
+                t1: { A:'A', B:'B', C:'C', ab:'6 cm', ac:'8 cm', bc:'?', ang:'90°' },
+                t2: { A:'R', B:'S', C:'T', ab:'6 cm', ac:'8 cm', bc:'?', ang:'90°' },
+                caption: 'Deux triangles rectangles ABC et RST'
+              })}</div>
+              <ol>
+                <li>Démontre que les triangles <strong>ABC</strong> et <strong>RST</strong> sont égaux.</li>
+                <li>Calcule la longueur <strong>BC</strong>, puis déduis-en sans refaire le calcul la longueur <strong>ST</strong>.</li>
+              </ol>`,
+            steps: [
+              { title: 'Question 1 — Égalité (Cas CAC)', response: `• <strong>AB = RS</strong> = 6 cm ; • <strong>AC = RT</strong> = 8 cm ; • <strong>Â = R̂ = 90°</strong> (angle compris entre les deux côtés).<br>D'après le cas <strong>CAC</strong>, les triangles <strong>ABC et RST sont égaux</strong>.` },
+              { title: 'Question 2 — Longueurs BC et ST', calc: calcLine('BC²', '6² + 8² = 36 + 64 = 100 ⇒ BC', '10 cm'), response: `Comme ABC et RST sont égaux, leurs hypoténuses homologues sont égales : <strong>ST = BC = 10 cm</strong>.` }
+            ],
+            generate() {
+              const [a, b, c] = pick([[6, 8, 10], [5, 12, 13], [8, 15, 17], [9, 12, 15]]);
+              return {
+                statement: `<p>On considère deux triangles <strong>ABC</strong> (rectangle en A) et <strong>RST</strong> (rectangle en R) tels que <strong>AB = RS = ${a} cm</strong> et <strong>AC = RT = ${b} cm</strong>.</p>
+                  <div class="svg-row">${svgTwoTriangles({
+                    t1: { A:'A', B:'B', C:'C', ab:`${a} cm`, ac:`${b} cm`, bc:'?', ang:'90°' },
+                    t2: { A:'R', B:'S', C:'T', ab:`${a} cm`, ac:`${b} cm`, bc:'?', ang:'90°' },
+                    caption: 'Deux triangles rectangles ABC et RST'
+                  })}</div>
+                  <ol>
+                    <li>Démontre que les triangles <strong>ABC</strong> et <strong>RST</strong> sont égaux.</li>
+                    <li>Calcule la longueur <strong>BC</strong>, puis déduis-en directement la longueur <strong>ST</strong>.</li>
+                  </ol>`,
+                steps: [
+                  { title: 'Question 1 — Égalité (Cas CAC)', response: `• <strong>AB = RS</strong> = ${a} cm ; • <strong>AC = RT</strong> = ${b} cm ; • <strong>Â = R̂ = 90°</strong>.<br>D'après le cas <strong>CAC</strong>, ABC et RST sont égaux.` },
+                  { title: 'Question 2 — Longueurs BC et ST', calc: calcLine('BC²', `${a}² + ${b}² = ${c * c} ⇒ BC`, `${c} cm`), response: `Par égalité des triangles, <strong>ST = BC = ${c} cm</strong>.` }
+                ]
+              };
+            }
+          },
+          {
+            num: 17, title: 'Calculer périmètre et angles grâce aux éléments homologues', level: 'En action', levelClass: 'badge-action', dotClass: 'dot-action',
+            displayType: 'steps',
+            notions: ['Éléments homologues', 'Périmètre & Somme des angles (180°)'],
+            hint: `Commence par associer chaque sommet de ABC à son sommet homologue de IJK grâce aux correspondances données !`,
+            statement: `<p>Les triangles <strong>ABC</strong> et <strong>IJK</strong> sont égaux avec les correspondances <strong>A ↔ J</strong>, <strong>B ↔ K</strong> et <strong>C ↔ I</strong>.</p>
+              <p>On sait que <strong>AB = 7,5 cm</strong>, <strong>BC = 6 cm</strong>, <strong>JI = 5,5 cm</strong>, <strong>Â = 47°</strong> et <strong>Î = 68°</strong>.</p>
+              <ol>
+                <li>Donne la longueur du côté <strong>[AC]</strong>, puis calcule le <strong>périmètre</strong> du triangle ABC.</li>
+                <li>Calcule la mesure de l'angle <strong>K̂</strong> dans le triangle IJK.</li>
+              </ol>`,
+            steps: [
+              { title: 'Question 1 — Longueur AC & Périmètre', calc: `${calcLine('AC', 'JI (côté homologue)', '5,5 cm')}<div style="margin-top:6px;">${calcLine('Périmètre', '7,5 + 6 + 5,5', '19 cm')}</div>`, response: `A ↔ J et C ↔ I donc AC = JI = <strong>5,5 cm</strong> ; le périmètre vaut <strong>19 cm</strong>.` },
+              { title: 'Question 2 — Mesure de l’angle K̂', calc: calcLine('K̂', '180° − (Ĵ + Î) = 180° − (47° + 68°)', '65°'), response: `Comme Ĵ = Â = 47°, on obtient <strong>K̂ = 65°</strong>.` }
+            ],
+            generate() {
+              const ab = pick([6.5, 7.5, 8.5]), bc = pick([5, 6, 7]), ji = pick([4.5, 5.5, 6.5]);
+              const angA = pick([42, 47, 52, 58]), angI = pick([62, 68, 74]);
+              const angK = 180 - angA - angI;
+              const perim = Math.round((ab + bc + ji) * 10) / 10;
+              return {
+                statement: `<p>Les triangles <strong>ABC</strong> et <strong>IJK</strong> sont égaux avec les correspondances <strong>A ↔ J</strong>, <strong>B ↔ K</strong> et <strong>C ↔ I</strong>.</p>
+                  <p>On sait que <strong>AB = ${fmtFr(ab)} cm</strong>, <strong>BC = ${bc} cm</strong>, <strong>JI = ${fmtFr(ji)} cm</strong>, <strong>Â = ${angA}°</strong> et <strong>Î = ${angI}°</strong>.</p>
+                  <ol>
+                    <li>Donne la longueur du côté <strong>[AC]</strong>, puis calcule le <strong>périmètre</strong> du triangle ABC.</li>
+                    <li>Calcule la mesure de l'angle <strong>K̂</strong> dans le triangle IJK.</li>
+                  </ol>`,
+                steps: [
+                  { title: 'Question 1 — Longueur AC & Périmètre', calc: `${calcLine('AC', 'JI (homologue)', `${fmtFr(ji)} cm`)}<div style="margin-top:6px;">${calcLine('Périmètre', `${fmtFr(ab)} + ${bc} + ${fmtFr(ji)}`, `${fmtFr(perim)} cm`)}</div>`, response: `AC = <strong>${fmtFr(ji)} cm</strong> et le périmètre vaut <strong>${fmtFr(perim)} cm</strong>.` },
+                  { title: 'Question 2 — Mesure de K̂', calc: calcLine('K̂', `180° − (${angA}° + ${angI}°)`, `${angK}°`), response: `Comme Ĵ = Â = ${angA}°, l'angle K̂ mesure <strong>${angK}°</strong>.` }
+                ]
+              };
+            }
+          },
+          {
+            num: 18, title: 'Défi (Brevet) : Hauteur d’un triangle équilatéral', level: 'Défi bonus', levelClass: 'badge-defi', dotClass: 'dot-defi',
+            displayType: 'steps',
+            notions: ['Tâche complexe', 'Triangles égaux & Pythagore'],
+            hint: `1) Dans un triangle équilatéral, les 3 côtés sont égaux et les 3 angles mesurent <strong>60°</strong>.<br>2) Prouve que ABH et ACH sont égaux (Cas ACA) pour montrer que BH = HC = 4 cm !`,
+            statement: `<p>ABC est un <strong>triangle équilatéral</strong> de côté <strong>8 cm</strong>. On trace la hauteur <strong>[AH]</strong> issue de A (donc (AH) ⊥ (BC)).</p>
+              <ol>
+                <li>Explique pourquoi les angles <strong>B̂</strong> et <strong>Ĉ</strong> mesurent tous les deux <strong>60°</strong>, puis calcule les angles <strong>BAH</strong> et <strong>CAH</strong>.</li>
+                <li>Démontre que les triangles <strong>ABH</strong> et <strong>ACH</strong> sont égaux (Cas ACA), puis déduis-en la longueur <strong>BH</strong>.</li>
+                <li>Calcule la hauteur <strong>AH</strong> <em>(arrondir au dixième de cm)</em>.</li>
+              </ol>`,
+            steps: [
+              { title: 'Question 1 — Angles dans ABH et ACH', calc: calcLine('BAH = CAH', '90° − 60°', '30°'), response: `Un triangle équilatéral a 3 angles de 60°. Dans les triangles rectangles ABH et ACH, <strong>BAH = CAH = 30°</strong>.` },
+              { title: 'Question 2 — Égalité & Longueur BH', response: `Dans ABH et ACH : <strong>AB = AC = 8 cm</strong>, <strong>B̂ = Ĉ = 60°</strong> et <strong>BAH = CAH = 30°</strong>.<br>D'après le cas <strong>ACA</strong>, ABH et ACH sont égaux → <strong>BH = HC = 8 ÷ 2 = 4 cm</strong>.` },
+              { title: 'Question 3 — Hauteur AH (Pythagore)', calc: `<div class="pyth-redac"><div class="pyth-eq">AH² = AB² − BH² = 8² − 4² = 64 − 16 = 48</div><div class="pyth-eq">AH = ${sqrt('48')} ≈ <span class="ans-value">6,9 cm</span></div></div>`, response: `La hauteur AH mesure environ <strong>6,9 cm</strong>.` }
+            ],
+            generate() {
+              const c = pick([6, 8, 10, 12]);
+              const half = c / 2;
+              const ah2 = c * c - half * half;
+              const ah = fmtFr(Math.round(Math.sqrt(ah2) * 10) / 10);
+              return {
+                statement: `<p>ABC est un <strong>triangle équilatéral</strong> de côté <strong>${c} cm</strong>. On trace la hauteur <strong>[AH]</strong> issue de A (donc (AH) ⊥ (BC)).</p>
+                  <ol>
+                    <li>Calcule les angles <strong>BAH</strong> et <strong>CAH</strong>.</li>
+                    <li>Démontre que les triangles <strong>ABH</strong> et <strong>ACH</strong> sont égaux (Cas ACA), puis déduis-en la longueur <strong>BH</strong>.</li>
+                    <li>Calcule la hauteur <strong>AH</strong> <em>(arrondir au dixième de cm)</em>.</li>
+                  </ol>`,
+                steps: [
+                  { title: 'Question 1 — Angles BAH et CAH', calc: calcLine('BAH = CAH', '90° − 60°', '30°'), response: `Les deux angles mesurent <strong>30°</strong>.` },
+                  { title: 'Question 2 — Égalité (Cas ACA) & BH', response: `AB = AC = ${c} cm, B̂ = Ĉ = 60° et BAH = CAH = 30° ⇒ ABH et ACH sont égaux (ACA) ⇒ <strong>BH = HC = ${half} cm</strong>.` },
+                  { title: 'Question 3 — Hauteur AH (Pythagore)', calc: `<div class="pyth-redac"><div class="pyth-eq">AH² = ${c}² − ${half}² = ${c * c} − ${half * half} = ${ah2}</div><div class="pyth-eq">AH = ${sqrt(String(ah2))} ≈ <span class="ans-value">${ah} cm</span></div></div>`, response: `La hauteur AH mesure environ <strong>${ah} cm</strong>.` }
                 ]
               };
             }

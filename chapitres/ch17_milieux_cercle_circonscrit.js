@@ -3,7 +3,7 @@
  * Fichier autonome : s'enregistre automatiquement via window.registerChapter()
  * ========================================================================== */
 (function () {
-  const { frac, calcLine, fmtFr, randInt, pick } = window.MathTools;
+  const { frac, sqrt, calcLine, fmtFr, randInt, pick } = window.MathTools;
 
   // SVG Triangle ABC avec droite des milieux (IJ) et codages de milieux
   function svgMidlineTri({
@@ -113,7 +113,7 @@
     tag: 'Chapitre 17',
     title: 'Milieux & Cercle circonscrit',
     fullTitle: 'Chapitre 17 : Droite des milieux & Cercle circonscrit',
-    description: '2 feuilles • 12 exercices avec schémas SVG (BO 2026) : Les 3 théorèmes des milieux, Varignon, Triangle rectangle & Demi-cercle.',
+    description: '3 feuilles • 18 exercices avec schémas SVG (BO 2026) : Droite des milieux, Trapèze IJCB, Cercle circonscrit & Pythagore, Centre à l’équerre & Points cocycliques.',
     pronoteChapter: 'Espace et géométrie — Droite des milieux et cercle circonscrit au triangle rectangle',
     hasBarModels: false,
     buildMethodSummary(notionsArr) {
@@ -478,6 +478,187 @@
               { title: 'Étape 1 — Programme de construction', response: `1) Tracer un cercle de centre O.<br>2) Tracer <strong>deux diamètres</strong> quelconques [AC] et [BD] de ce cercle.<br>3) Relier les quatre extrémités A, B, C et D dans l'ordre.` },
               { title: 'Étape 2 — Justification', response: `Les triangles ABC et ADC sont inscrits dans le cercle de diamètre [AC] → angles droits en <strong>B</strong> et en <strong>D</strong>.<br>Les triangles BAD et BCD sont inscrits dans le cercle de diamètre [BD] → angles droits en <strong>A</strong> et en <strong>C</strong>.<br>ABCD a 4 angles droits : c'est donc un <strong>rectangle</strong> !` }
             ]
+          }
+        ]
+      },
+      {
+        id: 3, shortName: 'F3', fullName: 'Feuille 3 : Approfondissements, Pythagore & Problèmes de synthèse (Brevet)',
+        exercises: [
+          {
+            num: 13, title: 'Double application : milieux successifs dans un triangle', level: 'Mise en route', levelClass: 'badge-route', dotClass: 'dot-route',
+            displayType: 'steps',
+            notions: ['Droite des milieux (Théorème 2)', 'Enchaînement de propriétés'],
+            hint: `Applique d'abord le théorème des milieux dans le grand triangle <strong>ABC</strong> pour trouver IJ, puis une seconde fois dans le petit triangle <strong>AIJ</strong> !`,
+            statement: `<p>Dans le triangle ABC ci-dessous, on donne <strong>BC = 16 cm</strong>. I est le milieu de [AB] et J est le milieu de [AC]. On place ensuite M milieu de [AI] et N milieu de [AJ].</p>
+              <div class="svg-row">${svgMidlineTri({ sideBC: 'BC = 16 cm', sideIJ: 'IJ = ?', caption: 'I milieu de [AB], J milieu de [AC]' })}</div>
+              <ol>
+                <li>Calcule la longueur <strong>IJ</strong>.</li>
+                <li>Calcule la longueur <strong>MN</strong>. Quelle fraction de BC représente MN ?</li>
+              </ol>`,
+            steps: [
+              { title: 'Question 1 — Longueur IJ', calc: calcLine('IJ', frac('BC', '2') + ' = ' + frac('16', '2'), '8 cm'), response: `D'après le théorème des milieux dans ABC, <strong>IJ = 8 cm</strong>.` },
+              { title: 'Question 2 — Longueur MN', calc: calcLine('MN', frac('IJ', '2') + ' = ' + frac('8', '2'), '4 cm'), response: `Dans le triangle AIJ, M et N sont les milieux de [AI] et [AJ], donc <strong>MN = 4 cm</strong> (soit ${frac('1', '4')} de BC !).` }
+            ],
+            generate() {
+              const bc = pick([12, 16, 20, 24, 28]);
+              return {
+                statement: `<p>Dans le triangle ABC ci-dessous, on donne <strong>BC = ${bc} cm</strong>. I est le milieu de [AB] et J est le milieu de [AC]. On place ensuite M milieu de [AI] et N milieu de [AJ].</p>
+                  <div class="svg-row">${svgMidlineTri({ sideBC: `BC = ${bc} cm`, sideIJ: 'IJ = ?', caption: 'I milieu de [AB], J milieu de [AC]' })}</div>
+                  <ol>
+                    <li>Calcule la longueur <strong>IJ</strong>.</li>
+                    <li>Calcule la longueur <strong>MN</strong>. Quelle fraction de BC représente MN ?</li>
+                  </ol>`,
+                steps: [
+                  { title: 'Question 1 — Longueur IJ', calc: calcLine('IJ', frac(String(bc), '2'), `${bc / 2} cm`), response: `<strong>IJ = ${bc / 2} cm</strong>.` },
+                  { title: 'Question 2 — Longueur MN', calc: calcLine('MN', frac(String(bc / 2), '2'), `${bc / 4} cm`), response: `<strong>MN = ${bc / 4} cm</strong> (soit ${frac('1', '4')} de BC).` }
+                ]
+              };
+            }
+          },
+          {
+            num: 14, title: 'Périmètre du trapèze IJCB (Droite des milieux)', level: 'Mise en route', levelClass: 'badge-route', dotClass: 'dot-route',
+            displayType: 'steps',
+            notions: ['Droite des milieux', 'Périmètre d’un quadrilatère'],
+            hint: `Les 4 côtés du trapèze IJCB sont <strong>[IJ]</strong> (moitié de BC), <strong>[JC]</strong> (moitié de AC), <strong>[CB]</strong> et <strong>[BI]</strong> (moitié de AB) !`,
+            statement: `<p>Dans un triangle ABC, on donne <strong>AB = 10 cm</strong>, <strong>AC = 8 cm</strong> et <strong>BC = 12 cm</strong>. Les points I et J sont les milieux respectifs de [AB] et [AC].</p>
+              <div class="svg-row">${svgMidlineTri({ sideBC: '12 cm', sideIJ: 'IJ', caption: 'Trapèze IJCB (car (IJ) // (BC))' })}</div>
+              <ol>
+                <li>Calcule les longueurs <strong>IB</strong>, <strong>JC</strong> et <strong>IJ</strong>.</li>
+                <li>Calcule le <strong>périmètre du quadrilatère IJCB</strong>.</li>
+              </ol>`,
+            steps: [
+              { title: 'Question 1 — Longueurs IB, JC et IJ', calc: `IB = ${frac('10', '2')} = <strong>5 cm</strong> • JC = ${frac('8', '2')} = <strong>4 cm</strong> • IJ = ${frac('12', '2')} = <strong>6 cm</strong>.`, response: `IB = 5 cm, JC = 4 cm et IJ = 6 cm (théorème des milieux).` },
+              { title: 'Question 2 — Périmètre de IJCB', calc: calcLine('P(IJCB)', 'IJ + JC + CB + BI = 6 + 4 + 12 + 5', '27 cm'), response: `Le périmètre du trapèze IJCB vaut <strong>27 cm</strong>.` }
+            ],
+            generate() {
+              const ab = pick([8, 10, 12, 14]), ac = pick([6, 8, 10, 12]), bc = pick([10, 12, 14, 16]);
+              const ib = ab / 2, jc = ac / 2, ij = bc / 2, perim = ib + jc + ij + bc;
+              return {
+                statement: `<p>Dans un triangle ABC, on donne <strong>AB = ${ab} cm</strong>, <strong>AC = ${ac} cm</strong> et <strong>BC = ${bc} cm</strong>. Les points I et J sont les milieux respectifs de [AB] et [AC].</p>
+                  <div class="svg-row">${svgMidlineTri({ sideBC: `${bc} cm`, sideIJ: 'IJ', caption: 'Trapèze IJCB' })}</div>
+                  <ol>
+                    <li>Calcule les longueurs <strong>IB</strong>, <strong>JC</strong> et <strong>IJ</strong>.</li>
+                    <li>Calcule le <strong>périmètre du quadrilatère IJCB</strong>.</li>
+                  </ol>`,
+                steps: [
+                  { title: 'Question 1 — Longueurs IB, JC et IJ', calc: `IB = <strong>${ib} cm</strong> • JC = <strong>${jc} cm</strong> • IJ = <strong>${ij} cm</strong>.`, response: `IB = ${ib} cm, JC = ${jc} cm et IJ = ${ij} cm.` },
+                  { title: 'Question 2 — Périmètre de IJCB', calc: calcLine('P(IJCB)', `${ij} + ${jc} + ${bc} + ${ib}`, `${perim} cm`), response: `Le périmètre de IJCB vaut <strong>${perim} cm</strong>.` }
+                ]
+              };
+            }
+          },
+          {
+            num: 15, title: 'Cercle circonscrit & Théorème de Pythagore', level: 'En action', levelClass: 'badge-action', dotClass: 'dot-action',
+            displayType: 'steps',
+            notions: ['Cercle circonscrit', 'Théorème de Pythagore'],
+            hint: `1) Calcule d'abord l'hypoténuse [AB] avec Pythagore.<br>2) Le rayon du cercle circonscrit vaut exactement la <strong>moitié de l'hypoténuse</strong> !`,
+            statement: `<p>Le triangle <strong>ABC</strong> est rectangle en <strong>C</strong> avec <strong>AC = 6 cm</strong> et <strong>BC = 8 cm</strong>.</p>
+              <div class="svg-row">${svgSemiCircleTri({ showRightAngle: true, showMedian: true, dLbl: 'AB = ?', rLbl: 'R = ?', caption: 'ABC rectangle en C' })}</div>
+              <ol>
+                <li>Calcule la longueur de l'hypoténuse <strong>AB</strong>.</li>
+                <li>Déduis-en la position du centre O et le <strong>rayon R</strong> du cercle circonscrit au triangle ABC.</li>
+              </ol>`,
+            steps: [
+              { title: 'Question 1 — Hypoténuse AB (Pythagore)', calc: `<div class="pyth-redac"><div class="pyth-eq">AB² = AC² + BC² = 6² + 8² = 36 + 64 = 100</div><div class="pyth-eq">AB = ${sqrt('100')} = <span class="ans-value">10 cm</span></div></div>`, response: `L'hypoténuse AB mesure <strong>10 cm</strong>.` },
+              { title: 'Question 2 — Centre O et Rayon R', calc: calcLine('Rayon R', frac('AB', '2') + ' = ' + frac('10', '2'), '5 cm'), response: `Le centre O est le <strong>milieu de [AB]</strong> et le rayon du cercle circonscrit vaut <strong>5 cm</strong>.` }
+            ],
+            generate() {
+              const [a, b, c] = pick([[6, 8, 10], [5, 12, 13], [8, 15, 17], [9, 12, 15]]);
+              const r = c / 2;
+              return {
+                statement: `<p>Le triangle <strong>ABC</strong> est rectangle en <strong>C</strong> avec <strong>AC = ${a} cm</strong> et <strong>BC = ${b} cm</strong>.</p>
+                  <div class="svg-row">${svgSemiCircleTri({ showRightAngle: true, showMedian: true, dLbl: 'AB = ?', rLbl: 'R = ?', caption: 'ABC rectangle en C' })}</div>
+                  <ol>
+                    <li>Calcule la longueur de l'hypoténuse <strong>AB</strong>.</li>
+                    <li>Déduis-en la position du centre O et le <strong>rayon R</strong> du cercle circonscrit à ABC.</li>
+                  </ol>`,
+                steps: [
+                  { title: 'Question 1 — Hypoténuse AB', calc: `<div class="pyth-redac"><div class="pyth-eq">AB² = ${a}² + ${b}² = ${c * c}</div><div class="pyth-eq">AB = ${sqrt(String(c * c))} = <span class="ans-value">${c} cm</span></div></div>`, response: `AB = <strong>${c} cm</strong>.` },
+                  { title: 'Question 2 — Centre O et Rayon R', calc: calcLine('Rayon R', frac(String(c), '2'), `${fmtFr(r)} cm`), response: `Le centre O est le milieu de [AB] et le rayon vaut <strong>${fmtFr(r)} cm</strong>.` }
+                ]
+              };
+            }
+          },
+          {
+            num: 16, title: 'Retrouver le centre d’une assiette ronde avec une équerre (BO 2026)', level: 'En action', levelClass: 'badge-action', dotClass: 'dot-action',
+            displayType: 'steps',
+            notions: ['Problème pratique (BO 2026)', 'Angle droit inscrit dans un cercle'],
+            hint: `Si tu places le sommet de l'angle droit de ton équerre sur le bord du cercle, les deux bords de l'équerre coupent le cercle aux deux extrémités d'un <strong>diamètre</strong> !`,
+            statement: `<p>Un potier a tracé un grand cercle au compas mais a effacé le point marquant son <strong>centre</strong>. Il ne dispose plus que d'une <strong>équerre</strong> et d'un crayon.</p>
+              <ol>
+                <li>Il place le sommet de l'angle droit de son équerre sur un point C du cercle : les deux côtés de l'équerre coupent le cercle en A et B. Que représente le segment <strong>[AB]</strong> pour le cercle ? Justifie.</li>
+                <li>Comment le potier peut-il retrouver exactement le <strong>centre O</strong> du cercle en recommençant une deuxième fois ?</li>
+              </ol>`,
+            steps: [
+              { title: 'Question 1 — Nature du segment [AB]', response: `Le triangle ABC est <strong>rectangle en C</strong> et ses 3 sommets appartiennent au cercle : c'est donc le cercle circonscrit à ABC, dont le diamètre est l'hypoténuse <strong>[AB]</strong> !` },
+              { title: 'Question 2 — Retrouver le centre O', response: `En déplaçant l'équerre en un autre point D du cercle, il trace un <strong>second diamètre [EF]</strong>. Deux diamètres d'un cercle se coupent toujours en son <strong>centre O</strong> !` }
+            ]
+          },
+          {
+            num: 17, title: 'Quatre points sur un même cercle (Même hypoténuse)', level: 'En action', levelClass: 'badge-action', dotClass: 'dot-action',
+            displayType: 'steps',
+            notions: ['Points cocycliques', 'Cercle circonscrit commun'],
+            hint: `Les deux triangles rectangles <strong>ABC</strong> et <strong>ABD</strong> ont exactement la <strong>même hypoténuse [AB]</strong> : quel est le cercle circonscrit de chacun ?`,
+            statement: `<p>On considère un segment <strong>[AB]</strong> de longueur <strong>10 cm</strong> et son milieu <strong>O</strong>. On construit deux points C et D (de part et d'autre de (AB)) tels que le triangle <strong>ABC soit rectangle en C</strong> et le triangle <strong>ABD soit rectangle en D</strong>.</p>
+              <ol>
+                <li>Calcule les longueurs <strong>OA</strong>, <strong>OB</strong>, <strong>OC</strong> et <strong>OD</strong>.</li>
+                <li>Justifie que les quatre points <strong>A, B, C et D appartiennent tous à un même cercle</strong> (précise son centre et son rayon).</li>
+              </ol>`,
+            steps: [
+              { title: 'Question 1 — Calcul des 4 longueurs', calc: calcLine('OA = OB = OC = OD', frac('10', '2'), '5 cm'), response: `O est le milieu de l'hypoténuse [AB] dans les deux triangles rectangles ABC et ABD, donc <strong>OA = OB = OC = OD = 5 cm</strong>.` },
+              { title: 'Question 2 — Même cercle', response: `Les 4 points A, B, C et D sont tous situés à la même distance (5 cm) du point O : ils appartiennent donc tous au <strong>cercle de centre O et de rayon 5 cm</strong> (de diamètre [AB]).` }
+            ],
+            generate() {
+              const ab = pick([8, 10, 12, 14, 16]);
+              const r = ab / 2;
+              return {
+                statement: `<p>On considère un segment <strong>[AB]</strong> de longueur <strong>${ab} cm</strong> et son milieu <strong>O</strong>. On construit deux points C et D tels que <strong>ABC soit rectangle en C</strong> et <strong>ABD soit rectangle en D</strong>.</p>
+                  <ol>
+                    <li>Calcule les longueurs <strong>OA</strong>, <strong>OB</strong>, <strong>OC</strong> et <strong>OD</strong>.</li>
+                    <li>Justifie que les quatre points <strong>A, B, C et D appartiennent à un même cercle</strong> (centre et rayon).</li>
+                  </ol>`,
+                steps: [
+                  { title: 'Question 1 — Les 4 longueurs', calc: calcLine('OA = OB = OC = OD', frac(String(ab), '2'), `${r} cm`), response: `<strong>OA = OB = OC = OD = ${r} cm</strong>.` },
+                  { title: 'Question 2 — Cercle commun', response: `Les 4 points sont tous à ${r} cm de O : ils appartiennent au <strong>cercle de centre O et de rayon ${r} cm</strong>.` }
+                ]
+              };
+            }
+          },
+          {
+            num: 18, title: 'Défi (Brevet) : Demi-cercle, Pythagore & Aire du triangle', level: 'Défi bonus', levelClass: 'badge-defi', dotClass: 'dot-defi',
+            displayType: 'steps',
+            notions: ['Tâche complexe (Brevet)', 'Demi-cercle, Pythagore & Aire'],
+            hint: `1) Prouve d'abord que ABC est rectangle en C.<br>2) Utilise Pythagore pour calculer BC (l'hypoténuse AB vaut 2 × rayon).<br>3) Aire = (AC × BC) ÷ 2 !`,
+            statement: `<p>On trace un cercle de centre <strong>O</strong> et de rayon <strong>6,5 cm</strong>, ainsi qu'un diamètre <strong>[AB]</strong>. On place un point <strong>C</strong> sur ce cercle tel que <strong>AC = 5 cm</strong>.</p>
+              <div class="svg-row">${svgSemiCircleTri({ showRightAngle: false, showMedian: false, dLbl: 'Diamètre AB = 13 cm', caption: 'C appartient au cercle de rayon 6,5 cm' })}</div>
+              <ol>
+                <li>Quelle est la longueur du diamètre <strong>AB</strong> ? Démontre que le triangle <strong>ABC</strong> est rectangle en C.</li>
+                <li>Calcule la longueur <strong>BC</strong>.</li>
+                <li>Calcule l'<strong>aire</strong> du triangle ABC.</li>
+              </ol>`,
+            steps: [
+              { title: 'Question 1 — Diamètre AB & Nature de ABC', calc: calcLine('AB', '2 × 6,5', '13 cm'), response: `ABC est inscrit dans le cercle de diamètre [AB] : donc <strong>ABC est rectangle en C</strong>.` },
+              { title: 'Question 2 — Longueur BC (Pythagore)', calc: `<div class="pyth-redac"><div class="pyth-eq">BC² = AB² − AC² = 13² − 5² = 169 − 25 = 144</div><div class="pyth-eq">BC = ${sqrt('144')} = <span class="ans-value">12 cm</span></div></div>`, response: `Le côté BC mesure <strong>12 cm</strong>.` },
+              { title: 'Question 3 — Aire du triangle ABC', calc: calcLine('Aire', frac('AC × BC', '2') + ' = ' + frac('5 × 12', '2'), '30 cm²'), response: `L'aire du triangle ABC vaut <strong>30 cm²</strong>.` }
+            ],
+            generate() {
+              const [ac, bc, ab] = pick([[5, 12, 13], [6, 8, 10], [8, 15, 17], [9, 12, 15]]);
+              const r = ab / 2, aire = (ac * bc) / 2;
+              return {
+                statement: `<p>On trace un cercle de centre <strong>O</strong> et de rayon <strong>${fmtFr(r)} cm</strong>, ainsi qu'un diamètre <strong>[AB]</strong>. On place un point <strong>C</strong> sur ce cercle tel que <strong>AC = ${ac} cm</strong>.</p>
+                  <div class="svg-row">${svgSemiCircleTri({ showRightAngle: false, showMedian: false, dLbl: `Diamètre AB = ${ab} cm`, caption: `C sur le cercle de rayon ${fmtFr(r)} cm` })}</div>
+                  <ol>
+                    <li>Quelle est la longueur du diamètre <strong>AB</strong> ? Démontre que <strong>ABC</strong> est rectangle en C.</li>
+                    <li>Calcule la longueur <strong>BC</strong>.</li>
+                    <li>Calcule l'<strong>aire</strong> du triangle ABC.</li>
+                  </ol>`,
+                steps: [
+                  { title: 'Question 1 — Diamètre & Angle droit', calc: calcLine('AB', `2 × ${fmtFr(r)}`, `${ab} cm`), response: `ABC est inscrit dans le cercle de diamètre [AB] ⇒ <strong>rectangle en C</strong>.` },
+                  { title: 'Question 2 — Longueur BC', calc: `<div class="pyth-redac"><div class="pyth-eq">BC² = ${ab}² − ${ac}² = ${bc * bc}</div><div class="pyth-eq">BC = ${sqrt(String(bc * bc))} = <span class="ans-value">${bc} cm</span></div></div>`, response: `<strong>BC = ${bc} cm</strong>.` },
+                  { title: 'Question 3 — Aire de ABC', calc: calcLine('Aire', frac(`${ac} × ${bc}`, '2'), `${aire} cm²`), response: `L'aire vaut <strong>${aire} cm²</strong>.` }
+                ]
+              };
+            }
           }
         ]
       }

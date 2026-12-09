@@ -74,7 +74,7 @@
     tag: 'Chapitre 19',
     title: 'Modèles en barres',
     fullTitle: 'Chapitre 19 : Modèles en barres — Égalités & Résolution de problèmes',
-    description: '2 feuilles • 12 exercices avec schémas SVG : Passage Égalité ↔ Diagramme (additif, multiplicatif, Pythagore) & Résolution de problèmes (comparaison, ratios, équations).',
+    description: '3 feuilles • 18 exercices avec schémas SVG : Égalités ↔ Barres, Fractions & Pourcentages inverses, Transferts, Équations ax+b = cx+d, Ratios 3 parts & Brevet.',
     pronoteChapter: 'Modélisation — Schémas en barres, égalités et résolution de problèmes',
     hasBarModels: true,
     buildMethodSummary(notionsArr) {
@@ -690,6 +690,298 @@
                 steps: [
                   { title: `Étape 1 — Retirer la partie fixe (${extra} km)`, calc: calcLine('5 parts égales', `${tot} − ${extra}`, `${5 * a} km`), response: `Les 5 parts égales représentent <strong>${5 * a} km</strong>.` },
                   { title: 'Étape 2 — Distance de chacun', calc: `${calcLine('Aïcha (1 part)', frac(String(5 * a), '5'), `${a} km`)} &nbsp; ${calcLine('Kylian (2 parts)', `2 × ${a}`, `${k} km`)}<div style="margin-top:6px;">${calcLine('Yanis', `${k} + ${extra}`, `${y} km`)}</div>`, response: `Aïcha : <strong>${a} km</strong> • Kylian : <strong>${k} km</strong> • Yanis : <strong>${y} km</strong> (vérif : ${a} + ${k} + ${y} = ${tot} km ✓).` }
+                ]
+              };
+            }
+          }
+        ]
+      },
+      {
+        id: 3, shortName: 'F3', fullName: 'Feuille 3 : Passerelles Fractions, Pourcentages, Équations (ax+b = cx+d) & Défis',
+        exercises: [
+          {
+            num: 13, title: 'Passerelle Fractions : Retrouver le total grâce aux barres', level: 'Mise en route', levelClass: 'badge-route', dotClass: 'dot-route',
+            displayType: 'steps',
+            notions: ['Modèle en barres & Fractions (BO 2026)', 'Retrouver l’unité'],
+            hint: `Si <strong>3 parts sur 5</strong> valent <strong>24 €</strong>, commence par trouver la valeur d'<strong>1 seule part</strong> (24 ÷ 3), puis multiplie par 5 !`,
+            statement: `<p>Nolan dépense les <strong>${frac('3', '5')}</strong> de ses économies pour acheter un jeu vidéo qui coûte <strong>24 €</strong>.</p>
+              <div class="svg-row">
+                ${svgMultiBar({ topLabel: 'Économies totales = ? € (5 parts)', parts: [
+                  { label: 'Jeu', flex: 1, color: '#dbeafe', stroke: '#2563eb' },
+                  { label: 'Jeu', flex: 1, color: '#dbeafe', stroke: '#2563eb' },
+                  { label: 'Jeu', flex: 1, color: '#dbeafe', stroke: '#2563eb' },
+                  { label: 'Reste', flex: 1, color: '#dcfce7', stroke: '#16a34a' },
+                  { label: 'Reste', flex: 1, color: '#dcfce7', stroke: '#16a34a' }
+                ], caption: '3 parts bleues = 24 €' })}
+              </div>
+              <ol>
+                <li>Combien vaut <strong>1 part</strong> (${frac('1', '5')} des économies) ?</li>
+                <li>Quel était le montant total des économies de Nolan avant l'achat ? Combien lui reste-t-il ?</li>
+              </ol>`,
+            steps: [
+              { title: 'Question 1 — Valeur d’1 part', calc: calcLine('1 part', frac('24', '3'), '8 €'), response: `Chaque part correspond à <strong>8 €</strong>.` },
+              { title: 'Question 2 — Total initial & Reste', calc: `${calcLine('Total (5 parts)', '5 × 8', '40 €')} &nbsp; ${calcLine('Reste (2 parts)', '2 × 8', '16 €')}`, response: `Nolan avait <strong>40 €</strong> au départ, et il lui reste <strong>16 €</strong>.` }
+            ],
+            generate() {
+              const cfg = pick([
+                { n: 3, d: 5, u: 8 }, { n: 2, d: 5, u: 9 },
+                { n: 3, d: 4, u: 11 }, { n: 4, d: 7, u: 6 }
+              ]);
+              const spent = cfg.n * cfg.u, tot = cfg.d * cfg.u, rem = (cfg.d - cfg.n) * cfg.u;
+              const partsArr = [
+                ...Array.from({ length: cfg.n }, () => ({ label: 'Jeu', flex: 1, color: '#dbeafe', stroke: '#2563eb' })),
+                ...Array.from({ length: cfg.d - cfg.n }, () => ({ label: 'Reste', flex: 1, color: '#dcfce7', stroke: '#16a34a' }))
+              ];
+              return {
+                hint: `Si <strong>${cfg.n} parts sur ${cfg.d}</strong> valent <strong>${spent} €</strong>, calcule 1 part = ${spent} ÷ ${cfg.n} !`,
+                statement: `<p>Nolan dépense les <strong>${frac(String(cfg.n), String(cfg.d))}</strong> de ses économies pour acheter un jeu vidéo qui coûte <strong>${spent} €</strong>.</p>
+                  <div class="svg-row">${svgMultiBar({ topLabel: `Économies totales = ? € (${cfg.d} parts)`, parts: partsArr, caption: `${cfg.n} parts bleues = ${spent} €` })}</div>
+                  <ol>
+                    <li>Combien vaut <strong>1 part</strong> ?</li>
+                    <li>Quel était le montant total des économies de Nolan avant l'achat ? Combien lui reste-t-il ?</li>
+                  </ol>`,
+                steps: [
+                  { title: 'Question 1 — Valeur d’1 part', calc: calcLine('1 part', frac(String(spent), String(cfg.n)), `${cfg.u} €`), response: `Une part vaut <strong>${cfg.u} €</strong>.` },
+                  { title: 'Question 2 — Total initial & Reste', calc: `${calcLine(`Total (${cfg.d} parts)`, `${cfg.d} × ${cfg.u}`, `${tot} €`)} &nbsp; ${calcLine('Reste', `${cfg.d - cfg.n} × ${cfg.u}`, `${rem} €`)}`, response: `Nolan avait <strong>${tot} €</strong> et il lui reste <strong>${rem} €</strong>.` }
+                ]
+              };
+            }
+          },
+          {
+            num: 14, title: 'Passerelle Pourcentages : Prix avant soldes (−20 %) par les barres', level: 'Mise en route', levelClass: 'badge-route', dotClass: 'dot-route',
+            displayType: 'steps',
+            notions: ['Pourcentage inverse (Retrouver 100 %)', 'Modèle en barres (5 parts de 20 %)'],
+            hint: `Une réduction de <strong>20 %</strong> enlève <strong>1 barre sur 5</strong> : le prix soldé de <strong>64 €</strong> représente donc les <strong>4 parts restantes</strong> (80 %) !`,
+            statement: `<p>Pendant les soldes à <strong>−20 %</strong>, Sofia paie une veste <strong>64 €</strong>. On découpe le prix initial (100 %) en <strong>5 parts égales de 20 %</strong> :</p>
+              <div class="svg-row">
+                ${svgMultiBar({ topLabel: 'Prix initial (100 % = 5 parts) = ? €', parts: [
+                  { label: '20 %', flex: 1, color: '#dcfce7', stroke: '#16a34a' },
+                  { label: '20 %', flex: 1, color: '#dcfce7', stroke: '#16a34a' },
+                  { label: '20 %', flex: 1, color: '#dcfce7', stroke: '#16a34a' },
+                  { label: '20 %', flex: 1, color: '#dcfce7', stroke: '#16a34a' },
+                  { label: '−20 %', flex: 1, color: '#fee2e2', stroke: '#dc2626' }
+                ], caption: '4 parts vertes (80 %) = 64 €' })}
+              </div>
+              <ol>
+                <li>Combien vaut <strong>1 part (20 %)</strong> ?</li>
+                <li>Quel était le <strong>prix initial</strong> de la veste avant les soldes ?</li>
+              </ol>`,
+            steps: [
+              { title: 'Question 1 — Valeur de 20 % (1 part)', calc: calcLine('1 part (20 %)', frac('64', '4'), '16 €'), response: `La réduction de 20 % représente <strong>16 €</strong>.` },
+              { title: 'Question 2 — Prix initial (100 % = 5 parts)', calc: calcLine('Prix initial', '5 × 16 (ou 64 + 16)', '80 €'), response: `La veste coûtait <strong>80 €</strong> avant les soldes (vérif : 80 × 0,80 = 64 € ✓).` }
+            ],
+            generate() {
+              const part = pick([12, 14, 16, 18, 22]);
+              const sold = 4 * part, init = 5 * part;
+              return {
+                hint: `Le prix soldé (${sold} €) correspond à <strong>4 parts de 20 %</strong> (80 %). Divise par 4 pour trouver 1 part !`,
+                statement: `<p>Pendant les soldes à <strong>−20 %</strong>, Sofia paie une veste <strong>${sold} €</strong>. On découpe le prix initial (100 %) en <strong>5 parts égales de 20 %</strong> :</p>
+                  <div class="svg-row">
+                    ${svgMultiBar({ topLabel: 'Prix initial (100 % = 5 parts) = ? €', parts: [
+                      { label: '20 %', flex: 1, color: '#dcfce7', stroke: '#16a34a' },
+                      { label: '20 %', flex: 1, color: '#dcfce7', stroke: '#16a34a' },
+                      { label: '20 %', flex: 1, color: '#dcfce7', stroke: '#16a34a' },
+                      { label: '20 %', flex: 1, color: '#dcfce7', stroke: '#16a34a' },
+                      { label: '−20 %', flex: 1, color: '#fee2e2', stroke: '#dc2626' }
+                    ], caption: `4 parts vertes (80 %) = ${sold} €` })}
+                  </div>
+                  <ol>
+                    <li>Combien vaut <strong>1 part (20 %)</strong> ?</li>
+                    <li>Quel était le <strong>prix initial</strong> de la veste avant les soldes ?</li>
+                  </ol>`,
+                steps: [
+                  { title: 'Question 1 — Valeur de 20 %', calc: calcLine('1 part (20 %)', frac(String(sold), '4'), `${part} €`), response: `Une part (20 %) vaut <strong>${part} €</strong>.` },
+                  { title: 'Question 2 — Prix initial', calc: calcLine('Prix initial', `5 × ${part}`, `${init} €`), response: `La veste coûtait <strong>${init} €</strong> avant les soldes.` }
+                ]
+              };
+            }
+          },
+          {
+            num: 15, title: 'Problème de transfert (Avant / Après) avec barres', level: 'En action', levelClass: 'badge-action', dotClass: 'dot-action',
+            displayType: 'steps',
+            notions: ['Problème de transfert', 'Modèle en barres de comparaison'],
+            hint: `Si Tom donne <strong>7 billes</strong> à Léa et qu'ils en ont alors autant, combien de billes Tom avait-il de plus au départ ? (Attention : <strong>2 × 7 = 14</strong> !)`,
+            statement: `<p>Au début de la récréation, Tom a plus de billes que Léa. Tom donne <strong>7 billes</strong> à Léa : ils se retrouvent alors tous les deux avec exactement <strong>25 billes chacun</strong>.</p>
+              <div class="svg-row">
+                ${svgCompareBars({
+                  rows: [
+                    { name: 'Tom (avant)', segs: [{ label: '25', flex: 2.5, color: '#dbeafe', stroke: '#2563eb' }, { label: '+ 7 données', flex: 0.9, color: '#fef3c7', stroke: '#d97706' }] },
+                    { name: 'Léa (avant)', segs: [{ label: '?', flex: 1.6, color: '#dcfce7', stroke: '#16a34a' }, { label: '7 reçues', flex: 0.9, color: '#fef3c7', stroke: '#d97706' }] }
+                  ],
+                  caption: 'Après transfert : chacun a 25 billes'
+                })}
+              </div>
+              <ol>
+                <li>Combien de billes avait <strong>Tom</strong> avant le transfert ? Et <strong>Léa</strong> ?</li>
+                <li>Quel était l'écart entre Tom et Léa au départ ?</li>
+              </ol>`,
+            steps: [
+              { title: 'Question 1 — Billes avant le transfert', calc: `${calcLine('Tom', '25 + 7', '32 billes')} &nbsp; ${calcLine('Léa', '25 − 7', '18 billes')}`, response: `Au départ, Tom avait <strong>32 billes</strong> et Léa avait <strong>18 billes</strong>.` },
+              { title: 'Question 2 — Écart initial', calc: calcLine('Écart', '32 − 18 = 2 × 7', '14 billes'), response: `Tom avait <strong>14 billes de plus</strong> que Léa (toujours le double du transfert !).` }
+            ],
+            generate() {
+              const finalEach = pick([20, 25, 30, 35]), gift = pick([5, 6, 7, 8, 9]);
+              const tom = finalEach + gift, lea = finalEach - gift;
+              return {
+                statement: `<p>Au début de la récréation, Tom donne <strong>${gift} billes</strong> à Léa : ils se retrouvent alors tous les deux avec exactement <strong>${finalEach} billes chacun</strong>.</p>
+                  <div class="svg-row">
+                    ${svgCompareBars({
+                      rows: [
+                        { name: 'Tom (avant)', segs: [{ label: String(finalEach), flex: 2.5, color: '#dbeafe', stroke: '#2563eb' }, { label: `+ ${gift}`, flex: 0.9, color: '#fef3c7', stroke: '#d97706' }] },
+                        { name: 'Léa (avant)', segs: [{ label: '?', flex: 1.6, color: '#dcfce7', stroke: '#16a34a' }, { label: `${gift} reçues`, flex: 0.9, color: '#fef3c7', stroke: '#d97706' }] }
+                      ],
+                      caption: `Après transfert : chacun a ${finalEach} billes`
+                    })}
+                  </div>
+                  <ol>
+                    <li>Combien de billes avait <strong>Tom</strong> avant le transfert ? Et <strong>Léa</strong> ?</li>
+                    <li>Quel était l'écart entre eux au départ ?</li>
+                  </ol>`,
+                steps: [
+                  { title: 'Question 1 — Avant le transfert', calc: `${calcLine('Tom', `${finalEach} + ${gift}`, `${tom} billes`)} &nbsp; ${calcLine('Léa', `${finalEach} − ${gift}`, `${lea} billes`)}`, response: `Tom avait <strong>${tom} billes</strong> et Léa <strong>${lea} billes</strong>.` },
+                  { title: 'Question 2 — Écart initial', calc: calcLine('Écart', `${tom} − ${lea} = 2 × ${gift}`, `${2 * gift} billes`), response: `L'écart initial était de <strong>${2 * gift} billes</strong>.` }
+                ]
+              };
+            }
+          },
+          {
+            num: 16, title: 'Passerelle Équation ax + b = cx + d par deux barres égales', level: 'En action', levelClass: 'badge-action', dotClass: 'dot-action',
+            displayType: 'steps',
+            notions: ['Équation ax + b = cx + d par les barres', 'Lien Calcul littéral ↔ Modèles en barres'],
+            hint: `Les deux barres ont la <strong>même longueur totale</strong> : supprime 2 cases « ${xVar()} » identiques sur chaque barre, puis retire 5 des deux côtés !`,
+            statement: `<p>Les deux barres ci-dessous ont exactement la <strong>même longueur totale</strong>, ce qui traduit l'équation <strong>5${xVar()} + 5 = 2${xVar()} + 26</strong> :</p>
+              <div class="svg-row">
+                ${svgCompareBars({
+                  rows: [
+                    { name: 'Barre 1', segs: [
+                      { label: 'x', flex: 1, color: '#dbeafe', stroke: '#2563eb' },
+                      { label: 'x', flex: 1, color: '#dbeafe', stroke: '#2563eb' },
+                      { label: 'x', flex: 1, color: '#dbeafe', stroke: '#2563eb' },
+                      { label: 'x', flex: 1, color: '#dbeafe', stroke: '#2563eb' },
+                      { label: 'x', flex: 1, color: '#dbeafe', stroke: '#2563eb' },
+                      { label: '5', flex: 0.9, color: '#fef3c7', stroke: '#d97706' }
+                    ]},
+                    { name: 'Barre 2', segs: [
+                      { label: 'x', flex: 1, color: '#dbeafe', stroke: '#2563eb' },
+                      { label: 'x', flex: 1, color: '#dbeafe', stroke: '#2563eb' },
+                      { label: '26', flex: 3.9, color: '#dcfce7', stroke: '#16a34a' }
+                    ]}
+                  ],
+                  caption: 'Deux barres de même longueur : 5x + 5 = 2x + 26'
+                })}
+              </div>
+              <ol>
+                <li>En enlevant <strong>2${xVar()}</strong> sur chaque barre, quelle égalité plus simple obtiens-tu ?</li>
+                <li>Trouve la valeur de <strong>${xVar()}</strong> et vérifie l'égalité des deux barres.</li>
+              </ol>`,
+            steps: [
+              { title: 'Question 1 — Simplification des barres', calc: `<div class="calc-formula-block">3${xVar()} + 5 = 26</div>`, response: `En enlevant 2 cases « ${xVar()} » à chaque barre, il reste <strong>3${xVar()} + 5 = 26</strong>.` },
+              { title: 'Question 2 — Valeur de x', calc: `<div class="pyth-redac"><div class="pyth-eq">3${xVar()} = 26 − 5 = 21</div><div class="pyth-eq">${xVar()} = ${frac('21', '3')} = <span class="ans-value">7</span></div></div>`, response: `<strong>${xVar()} = 7</strong> (vérif : 5×7 + 5 = 40 et 2×7 + 26 = 40 ✓).` }
+            ],
+            generate() {
+              const sol = randInt(4, 9), c = pick([2, 3]), diff = pick([2, 3, 4]), a = c + diff;
+              const b = pick([4, 5, 6, 8]), d = diff * sol + b;
+              const makeX = (cnt) => Array.from({ length: cnt }, () => ({ label: 'x', flex: 1, color: '#dbeafe', stroke: '#2563eb' }));
+              return {
+                statement: `<p>Les deux barres ci-dessous ont exactement la <strong>même longueur totale</strong>, ce qui traduit l'équation <strong>${a}${xVar()} + ${b} = ${c}${xVar()} + ${d}</strong> :</p>
+                  <div class="svg-row">
+                    ${svgCompareBars({
+                      rows: [
+                        { name: 'Barre 1', segs: [...makeX(a), { label: String(b), flex: 0.9, color: '#fef3c7', stroke: '#d97706' }] },
+                        { name: 'Barre 2', segs: [...makeX(c), { label: String(d), flex: diff + 0.9, color: '#dcfce7', stroke: '#16a34a' }] }
+                      ],
+                      caption: `Deux barres égales : ${a}x + ${b} = ${c}x + ${d}`
+                    })}
+                  </div>
+                  <ol>
+                    <li>En enlevant <strong>${c}${xVar()}</strong> sur chaque barre, quelle égalité obtiens-tu ?</li>
+                    <li>Trouve la valeur de <strong>${xVar()}</strong>.</li>
+                  </ol>`,
+                steps: [
+                  { title: 'Question 1 — Simplification', calc: `<div class="calc-formula-block">${diff}${xVar()} + ${b} = ${d}</div>`, response: `Il reste <strong>${diff}${xVar()} + ${b} = ${d}</strong>.` },
+                  { title: 'Question 2 — Valeur de x', calc: `<div class="pyth-redac"><div class="pyth-eq">${diff}${xVar()} = ${d} − ${b} = ${d - b}</div><div class="pyth-eq">${xVar()} = ${frac(String(d - b), String(diff))} = <span class="ans-value">${sol}</span></div></div>`, response: `<strong>${xVar()} = ${sol}</strong> (les deux barres valent ${a * sol + b} ✓).` }
+                ]
+              };
+            }
+          },
+          {
+            num: 17, title: 'Ratio à 3 parts (a : b : c) — Récolte de letchis', level: 'En action', levelClass: 'badge-action', dotClass: 'dot-action',
+            displayType: 'steps',
+            notions: ['Ratio à 3 parts (BO 2026)', 'Modèle en barres'],
+            hint: `Compte le nombre total de parts : <strong>2 + 3 + 5 = 10 parts égales</strong> pour <strong>30 kg</strong> de letchis !`,
+            statement: `<p>Trois cousins de Saint-Pierre se partagent une récolte de <strong>30 kg de letchis</strong> dans le <strong>ratio 2 : 3 : 5</strong> (2 parts pour Léo, 3 parts pour Inès, 5 parts pour Maël).</p>
+              <div class="svg-row">
+                ${svgMultiBar({ topLabel: '30 kg de letchis (10 parts égales)', parts: [
+                  { label: 'L', flex: 1, color: '#dbeafe', stroke: '#2563eb' },
+                  { label: 'L', flex: 1, color: '#dbeafe', stroke: '#2563eb' },
+                  { label: 'I', flex: 1, color: '#fef3c7', stroke: '#d97706' },
+                  { label: 'I', flex: 1, color: '#fef3c7', stroke: '#d97706' },
+                  { label: 'I', flex: 1, color: '#fef3c7', stroke: '#d97706' },
+                  { label: 'M', flex: 1, color: '#dcfce7', stroke: '#16a34a' },
+                  { label: 'M', flex: 1, color: '#dcfce7', stroke: '#16a34a' },
+                  { label: 'M', flex: 1, color: '#dcfce7', stroke: '#16a34a' },
+                  { label: 'M', flex: 1, color: '#dcfce7', stroke: '#16a34a' },
+                  { label: 'M', flex: 1, color: '#dcfce7', stroke: '#16a34a' }
+                ], caption: 'Ratio 2 : 3 : 5 (10 parts égales)' })}
+              </div>
+              <p>Quelle masse de letchis reçoit chacun des trois cousins ?</p>`,
+            steps: [
+              { title: 'Étape 1 — Valeur d’1 part', calc: calcLine('1 part', frac('30', '2 + 3 + 5') + ' = ' + frac('30', '10'), '3 kg'), response: `Chaque part représente <strong>3 kg</strong> de letchis.` },
+              { title: 'Étape 2 — Part de chacun', calc: `${calcLine('Léo (2)', '2 × 3', '6 kg')} &nbsp; ${calcLine('Inès (3)', '3 × 3', '9 kg')}<div style="margin-top:6px;">${calcLine('Maël (5)', '5 × 3', '15 kg')}</div>`, response: `Léo : <strong>6 kg</strong> • Inès : <strong>9 kg</strong> • Maël : <strong>15 kg</strong> (vérif : 6 + 9 + 15 = 30 kg ✓).` }
+            ],
+            generate() {
+              const u = pick([2, 3, 4, 5]), tot = 10 * u;
+              return {
+                statement: `<p>Trois cousins de Saint-Pierre se partagent une récolte de <strong>${tot} kg de letchis</strong> dans le <strong>ratio 2 : 3 : 5</strong> (Léo : 2, Inès : 3, Maël : 5).</p>
+                  <p>Quelle masse de letchis reçoit chacun des trois cousins ?</p>`,
+                steps: [
+                  { title: 'Étape 1 — Valeur d’1 part', calc: calcLine('1 part', frac(String(tot), '10'), `${u} kg`), response: `Une part vaut <strong>${u} kg</strong>.` },
+                  { title: 'Étape 2 — Part de chacun', calc: `${calcLine('Léo', `2 × ${u}`, `${2 * u} kg`)} &nbsp; ${calcLine('Inès', `3 × ${u}`, `${3 * u} kg`)}<div style="margin-top:6px;">${calcLine('Maël', `5 × ${u}`, `${5 * u} kg`)}</div>`, response: `Léo : <strong>${2 * u} kg</strong> • Inès : <strong>${3 * u} kg</strong> • Maël : <strong>${5 * u} kg</strong>.` }
+                ]
+              };
+            }
+          },
+          {
+            num: 18, title: 'Tâche complexe (Brevet) : Sortie scolaire & Budget en 3 postes', level: 'Défi bonus', levelClass: 'badge-defi', dotClass: 'dot-defi',
+            displayType: 'steps',
+            notions: ['Tâche complexe', 'Modèle en barres à 3 lignes + Parts égales'],
+            hint: `Ajoute <strong>40 €</strong> pour égaliser les barres (si les repas valaient exactement 2 parts sans les −40 €) : on obtient <strong>6 parts égales = 720 €</strong> !`,
+            statement: `<p>Pour organiser une sortie pédagogique au volcan, le budget total d'une classe est de <strong>680 €</strong> réparti en trois postes :</p>
+              <ul>
+                <li>Les <strong>visites</strong> coûtent une certaine somme (<strong>1 part</strong>) ;</li>
+                <li>Le <strong>bus</strong> coûte <strong>3 fois plus cher</strong> que les visites (<strong>3 parts</strong>) ;</li>
+                <li>Les <strong>repas</strong> coûtent le <strong>double des visites moins 40 €</strong> (<strong>2 parts − 40 €</strong>).</li>
+              </ul>
+              <div class="svg-row">
+                ${svgCompareBars({
+                  rows: [
+                    { name: 'Visites', segs: [{ label: '1 part', flex: 1, color: '#dcfce7', stroke: '#16a34a' }] },
+                    { name: 'Bus', segs: [{ label: '1 part', flex: 1, color: '#dbeafe', stroke: '#2563eb' }, { label: '1 part', flex: 1, color: '#dbeafe', stroke: '#2563eb' }, { label: '1 part', flex: 1, color: '#dbeafe', stroke: '#2563eb' }] },
+                    { name: 'Repas', segs: [{ label: '2 parts − 40 €', flex: 1.7, color: '#fef3c7', stroke: '#d97706' }] }
+                  ],
+                  totalLabel: '680 €',
+                  caption: 'Si on ajoute 40 € aux repas, le total fait 6 parts = 720 € !'
+                })}
+              </div>
+              <p>Calcule le coût exact de chaque poste (Visites, Bus et Repas).</p>`,
+            steps: [
+              { title: 'Étape 1 — Compléter les 6 parts égales (+ 40 €)', calc: calcLine('6 parts égales', '680 + 40', '720 €'), response: `Si les repas avaient coûté exactement 2 parts (sans les −40 €), le total aurait été de <strong>720 €</strong> pour 1 + 3 + 2 = <strong>6 parts égales</strong>.` },
+              { title: 'Étape 2 — Coût des Visites (1 part), du Bus et des Repas', calc: `${calcLine('Visites (1 part)', frac('720', '6'), '120 €')} &nbsp; ${calcLine('Bus (3 parts)', '3 × 120', '360 €')}<div style="margin-top:6px;">${calcLine('Repas', '2 × 120 − 40', '200 €')}</div>`, response: `Visites : <strong>120 €</strong> • Bus : <strong>360 €</strong> • Repas : <strong>200 €</strong> (vérif : 120 + 360 + 200 = 680 € ✓).` }
+            ],
+            generate() {
+              const part = pick([100, 110, 120, 140]), minus = pick([20, 30, 40, 50]);
+              const bus = 3 * part, repas = 2 * part - minus, tot = part + bus + repas;
+              return {
+                statement: `<p>Pour organiser une sortie pédagogique au volcan, le budget total d'une classe est de <strong>${tot} €</strong> réparti en trois postes :</p>
+                  <ul>
+                    <li>Les <strong>visites</strong> coûtent <strong>1 part</strong> ;</li>
+                    <li>Le <strong>bus</strong> coûte <strong>3 fois plus cher</strong> que les visites (<strong>3 parts</strong>) ;</li>
+                    <li>Les <strong>repas</strong> coûtent le <strong>double des visites moins ${minus} €</strong>.</li>
+                  </ul>
+                  <p>Calcule le coût exact de chaque poste (Visites, Bus et Repas).</p>`,
+                steps: [
+                  { title: `Étape 1 — Compléter les 6 parts (+ ${minus} €)`, calc: calcLine('6 parts égales', `${tot} + ${minus}`, `${6 * part} €`), response: `Les 6 parts égales valent <strong>${6 * part} €</strong>.` },
+                  { title: 'Étape 2 — Coût de chaque poste', calc: `${calcLine('Visites', frac(String(6 * part), '6'), `${part} €`)} &nbsp; ${calcLine('Bus', `3 × ${part}`, `${bus} €`)}<div style="margin-top:6px;">${calcLine('Repas', `2 × ${part} − ${minus}`, `${repas} €`)}</div>`, response: `Visites : <strong>${part} €</strong> • Bus : <strong>${bus} €</strong> • Repas : <strong>${repas} €</strong> (vérif : ${part} + ${bus} + ${repas} = ${tot} € ✓).` }
                 ]
               };
             }
