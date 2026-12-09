@@ -1,28 +1,23 @@
-ESPACE VIDÉOPROJECTION MATHS 4e — COLLÈGE PAUL HERMANN (v95)
-Architecture modulaire + Portail Élèves (Automatismes & Passeport) + Îlots TBI
-==============================================================================
+ESPACE VIDÉOPROJECTION MATHS 4e — COLLÈGE PAUL HERMANN (v96)
+Architecture modulaire + Affichages uniformisés 100 % pleine largeur TBI
+========================================================================
 
-1. NOUVEAUTÉS DE LA VERSION v95
+1. NOUVEAUTÉS DE LA VERSION v96
 -------------------------------
-- Portail Élèves augmenté (eleves.html) :
-  * 3e onglet « ⚡ Automatismes (39) » : entraînement autonome filtrable par période
-    (P1 à P5), séries de 5 / 10 / 15 questions chronométrées, correction détaillée et
-    génération d'un code de validation authentique Pronote (PH-AUT-...).
-  * Bandeau « Passeport 4e » (100 % local / RGPD) : cumule les XP et records chrono
-    des 12 exerciceurs + automatismes sur l'appareil de l'élève avec pastilles par carte.
-- Générateur d'îlots & projection TBI (index.html, js/tbi_tools.js, js/core.js) :
-  * Bouton direct « 👥 Îlots TBI » dans le Hub et le menu Activités.
-  * Mode par taille (2, 3, 4) ou par nombre exact d'îlots (2 à 8).
-  * Verrouillage individuel des îlots (🔒 / 🔓) avant remélange, permutation au clic,
-    sauvegarde automatique par classe et mode Projection Plein Écran TBI (📺 Projeter TBI).
-- Pointage classe dans le Vérificateur Pronote (index.html, js/rituels_jeux.js) :
-  * Reconnaissance native des codes PH-AUT-... (Automatismes Portail Élèves).
-  * Croisement automatique avec la classe active : barre d'avancement, liste des élèves
-    manquants prête à copier pour un rappel Pronote, et export CSV enrichi.
-- Cache PWA v95 (maths4e-paul-hermann-v95) avec mise à jour automatique en 1 clic.
+- Suppression du bouton « 📺 Projection » dans les 12 exerciceurs :
+  les 12 exerciceurs occupent désormais 100 % de la largeur de l'écran dès l'ouverture
+  (bandeau supérieur, onglets et zone d'exercices), avec typographie et fractions
+  automatiquement optimisées sur grand écran / TBI, sans bouton supplémentaire à cliquer.
+- Uniformisation pleine largeur sur l'ensemble des pages :
+  * Hub enseignant & Séances (css/app.css) : conteneurs et grilles fluides sur toute la
+    largeur de l'écran (adaptation automatique 1 / 2 / 3+ colonnes selon la résolution).
+  * Portail Élèves (eleves.html) : en-tête et grille de cartes sur 100 % de la largeur.
+  * 12 Exerciceurs (exerciceurs/exerciceur_theme.css + ex_*.html) : #app-shell et
+    #main-content unifiés sur 100 % de la largeur (y compris ex_relatifs_prog.html).
+- Cache PWA v96 (maths4e-paul-hermann-v96) avec mise à jour automatique en 1 clic.
 
-2. FICHIERS MODIFIÉS DEPUIS LA v94 (8 fichiers)
------------------------------------------------
-- Racine : index.html, eleves.html, sw.js, LISEZMOI.txt
-- css/   : app.css
-- js/    : core.js, rituels_jeux.js, tbi_tools.js
+2. FICHIERS MODIFIÉS DEPUIS LA v95 (17 fichiers)
+------------------------------------------------
+- Racine       : index.html, eleves.html, sw.js, LISEZMOI.txt
+- css/         : app.css
+- exerciceurs/ : exerciceur_theme.css + les 12 fichiers ex_*.html

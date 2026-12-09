@@ -54,7 +54,8 @@
       box-shadow: 0 4px 20px rgba(15, 23, 42, 0.2);
     }
     .portal-header-inner {
-      max-width: 1180px;
+      width: 100%;
+      max-width: 100%;
       margin: 0 auto;
       display: flex;
       flex-wrap: wrap;
@@ -102,11 +103,14 @@
     .btn-secondary:hover { background: #cbd5e1; }
 
     .portal-main {
-      max-width: 1180px;
+      max-width: 100%;
       width: 100%;
       margin: 0 auto;
-      padding: 18px 18px 40px;
+      padding: 20px 28px 40px;
       flex: 1;
+    }
+    @media (max-width: 640px) {
+      .portal-main { padding: 14px 14px 36px; }
     }
 
     /* Passeport 4e (Progression locale) */
@@ -507,7 +511,7 @@
   </main>
 
   <footer class="portal-footer">
-    Portail Élèves Maths 4<sup>e</sup> — Collège Paul Hermann • <strong style="font-family:monospace;">v95</strong> • Progression enregistrée uniquement sur cet appareil (RGPD)
+    Portail Élèves Maths 4<sup>e</sup> — Collège Paul Hermann • <strong style="font-family:monospace;">v96</strong> • Progression enregistrée uniquement sur cet appareil (RGPD)
   </footer>
 
   <!-- MODALE FICHE MÉTHODE -->
