@@ -1,39 +1,28 @@
-ESPACE VIDÉOPROJECTION MATHS 4e — COLLÈGE PAUL HERMANN (v114)
-Correctif mini-tableaux (Ch. 1 Ex 1) + Audit complet Exerciceurs & Banque « Trouve l'erreur »
-=============================================================================================
+ESPACE VIDÉOPROJECTION MATHS 4e — COLLÈGE PAUL HERMANN (v115)
+Chantier Contenu #4 : Visuels SVG (Arbres, Venn, Thalès) & +19 Variantes A/B (Ch. 7, Ch. 9, Ch. 13)
+====================================================================================================
 
-1. NOUVEAUTÉS DE LA VERSION v114
---------------------------------
-- Correctif largeurs de colonnes des mini-tableaux (css/app.css & js/exports.js) :
-  * Passage de `.mini-table-card table` en `table-layout: fixed` et suppression de
-    `width: 50%` sur `.mini-table-card td` : les mini-tableaux à 2, 3 ou 4 colonnes
-    (notamment Chapitre 1 Ex 1 — Tableaux A, B, C) ont désormais des colonnes strictement
-    équilibrées à l'écran et en PDF.
-- Correctifs globaux dans `exerciceurs/exerciceur_core.js` :
-  * Conservation des espaces dans les fractions MathML (`toMathMLNodes`, fin des mots
-    collés comme « Aire × h / 3 » dans Espace & Volumes).
-  * Correction de la regex d'exposant négatif (`/^-|−/` → `/^[-−]/`).
-- Enrichissement des exerciceurs interactifs (BO mars 2026) :
-  * `ex_calcul_litteral.html` : nouvel onglet « 📦 Factoriser » à 3 niveaux (facteur
-    commun numérique, piège du +1/−1, facteur commun littéral x ou kx), intégré au clavier
-    tactile et au suivi XP.
-  * `ex_proportionnalite.html` : nouveau mode « ⚡ Coeff. multiplicateur » dans l'onglet
-    Pourcentages (calcul du coefficient multiplicateur puis du nouveau prix en 1 opération)
-    + Mémo enrichi.
-  * `ex_fractions.html` & `registre_exerciceurs.js` : titre actualisé en « Fractions :
-    Opérations & Problèmes » (au lieu de « Additions & Soustractions »).
-  * Marqueurs `?v=114` uniformisés sur l'ensemble des 12 exerciceurs pour éviter tout
-    problème de cache tablette.
-- Banque « 🔍 Trouve l'erreur » (`chapitres/trouve_erreur_4e.js` — 27 → 30 copies) :
-  * Ajout de 3 erreurs fréquentes BO 2026 : deux baisses successives additionnées
-    (Proportionnalité), oubli du « 1 » en factorisation (Calcul littéral) et moyenne
-    pondérée divisée par le nombre de colonnes au lieu de l'effectif total (Statistiques).
-- Cache PWA v114 (`maths4e-paul-hermann-v114`).
+1. NOUVEAUTÉS DE LA VERSION v115 (100 % CONTENU PÉDAGOGIQUE — 214 GÉNÉRATEURS A/B)
+----------------------------------------------------------------------------------
+- Chapitre 9 (Probabilités — ch09_probabilites.js) :
+  * Ajout de 2 nouveaux générateurs SVG pédagogiques :
+    - Arbre des issues (`svgProbTree`) dans les corrigés d'expériences à 2 épreuves
+      (Ex 19 Lancer de 2 pièces, Ex 23 Tenues de sport).
+    - Diagramme de Venn (`svgVenn`) dans les corrigés d'ensembles BO 2026 (Ex 26
+      Intersection/Réunion au dé, Ex 30 Enquête Sport & Musique au collège).
+  * +7 nouveaux générateurs de variantes A/B (Ex 5, 18, 19, 21, 23, 26, 30) :
+    couverture doublée de 7/30 à 14/30 exercices.
+- Chapitre 13 (Grandeurs composées — ch13_grandeurs_composees.js) :
+  * +7 nouveaux générateurs de variantes A/B sur les problèmes concrets & locaux :
+    Ex 5 (Route des Tamarins), Ex 11 (Piège aller-retour), Ex 12 (Diagonale des Fous),
+    Ex 14 (Sécurité routière), Ex 20 (Recharge voiture électrique kWh Réunion),
+    Ex 21 (Masse volumique / métaux) et Ex 23 (Orage éclair & tonnerre) → 14/24.
+- Chapitre 7 (Théorème de Thalès — ch07_thales.js) :
+  * Ajout de figures SVG sur 5 exercices qui en étaient dépourvus (Ex 8, 9, 11, 15, 19).
+  * +5 nouveaux générateurs de variantes A/B (Ex 9, 11, 15, 16, 19) → 13/24.
+- Cache PWA v115 (`maths4e-paul-hermann-v115` + marqueurs `?v=115`).
 
-2. FICHIERS MODIFIÉS DEPUIS LA v113 (21 fichiers)
--------------------------------------------------
-- Racine       : index.html, eleves.html, sw.js, LISEZMOI.txt
-- css/         : app.css
-- js/          : exports.js
-- chapitres/   : trouve_erreur_4e.js
-- exerciceurs/ : exerciceur_core.js, registre_exerciceurs.js et les 12 fichiers ex_*.html
+2. FICHIERS MODIFIÉS DEPUIS LA v114 (7 fichiers)
+------------------------------------------------
+- Racine     : index.html, eleves.html, sw.js, LISEZMOI.txt
+- chapitres/ : ch07_thales.js, ch09_probabilites.js, ch13_grandeurs_composees.js
