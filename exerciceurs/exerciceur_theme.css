@@ -173,6 +173,9 @@ body.dys-mode #app-shell > header #btn-dys-toggle {
     padding-left: 1.75rem;
     padding-right: 1.75rem;
   }
+  #main-content .max-w-md {
+    max-width: 42rem;
+  }
 }
 @media (min-width: 1536px) {
   #main-content {

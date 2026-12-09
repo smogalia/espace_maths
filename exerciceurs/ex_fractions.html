@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>Exerciceur 4e - Additions & Soustractions de Fractions</title>
+    <link rel="icon" type="image/svg+xml" href="../assets/icon.svg">
     <link rel="stylesheet" href="exerciceur_theme.css">
     <style>
         body {
@@ -1492,11 +1493,11 @@
             if (!scaffoldEnabled) {
                 vHelp.classList.add('hidden');
                 wrapper.classList.remove('lg:grid-cols-2');
-                wrapper.classList.add('max-w-2xl', 'mx-auto', 'w-full');
+                wrapper.classList.add('w-full');
             } else {
                 vHelp.classList.remove('hidden');
                 wrapper.classList.add('lg:grid-cols-2');
-                wrapper.classList.remove('max-w-2xl', 'mx-auto', 'w-full');
+                
                 if (st.mode === 1) {
                     const sharedSlots = Math.max(1, Math.ceil(Math.abs(st.a) / st.d), Math.ceil(Math.abs(st.b) / st.d));
                     vHelp.innerHTML = `
@@ -1737,11 +1738,11 @@
             if (!scaffoldEnabled) {
                 vHelp4e.classList.add('hidden');
                 wrapper.classList.remove('lg:grid-cols-2');
-                wrapper.classList.add('max-w-2xl', 'mx-auto', 'w-full');
+                wrapper.classList.add('w-full');
             } else {
                 vHelp4e.classList.remove('hidden');
                 wrapper.classList.add('lg:grid-cols-2');
-                wrapper.classList.remove('max-w-2xl', 'mx-auto', 'w-full');
+                
                 const activeDen = s1Done ? st.userCommonDen : st.commonDen;
                 const k1 = activeDen / st.d1;
                 const k2 = activeDen / st.d2;
