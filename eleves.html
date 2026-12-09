@@ -511,7 +511,7 @@
   </main>
 
   <footer class="portal-footer">
-    Portail Élèves Maths 4<sup>e</sup> — Collège Paul Hermann • <strong style="font-family:monospace;">v96</strong> • Progression enregistrée uniquement sur cet appareil (RGPD)
+    Portail Élèves Maths 4<sup>e</sup> — Collège Paul Hermann • <strong style="font-family:monospace;">v97</strong> • Progression enregistrée uniquement sur cet appareil (RGPD)
   </footer>
 
   <!-- MODALE FICHE MÉTHODE -->
@@ -562,6 +562,7 @@
   <script>
     const EX_STORAGE_PREFIX = 'paul_hermann_exerciceur_v1_';
     const AUTO_STAT_ID = 'ex_automatismes';
+    const DNB_STAT_ID = 'ex_dnb_automatismes';
     let currentTab = 'exerciceurs';
     let activeMethodChapter = null;
 
@@ -612,9 +613,11 @@
         if (s.xp > 0 || s.bestScore > 0) activeModules++;
       });
       const autoStats = readLocalExStats(AUTO_STAT_ID);
-      totalXp += autoStats.xp;
+      const dnbStats = readLocalExStats(DNB_STAT_ID);
+      totalXp += autoStats.xp + dnbStats.xp;
       const pctModules = list.length ? Math.round((activeModules / list.length) * 100) : 0;
       const rank = getRankFromXp(totalXp);
+      const dnbBestStr = dnbStats.bestScore ? `${((dnbStats.bestScore / 100) * 6).toFixed(1).replace('.', ',')} / 6` : 'À tester';
 
       bar.innerHTML = `
         <div class="passport-left">
@@ -622,7 +625,8 @@
           <div class="passport-stats">
             <span class="passport-pill">⭐ ${totalXp} XP cumulés</span>
             <span class="passport-pill">🎮 ${activeModules} / ${list.length} exerciceurs pratiqués</span>
-            <span class="passport-pill">⚡ Automatismes : ${autoStats.bestScore ? autoStats.bestScore + ' % record' : 'À lancer'}</span>
+            <span class="passport-pill">⚡ Automatismes : ${autoStats.bestScore ? autoStats.bestScore + ' %' : 'À lancer'}</span>
+            <span class="passport-pill" style="background:#eef2ff; color:#312e81; border-color:#c7d2fe;">🎓 DNB /6 : ${dnbBestStr}</span>
           </div>
         </div>
         <div class="passport-progress-wrap">
@@ -749,9 +753,10 @@
       }
     }
 
-    /* -------------------- ENTRAÎNEMENT AUTONOME AUX 39 AUTOMATISMES -------------------- */
+    /* -------------------- ENTRAÎNEMENT AUTONOME AUX 39 AUTOMATISMES + SIMULATION DNB -------------------- */
     let autoQuiz = {
       phase: 'setup', // 'setup' | 'playing' | 'summary'
+      mode: 'free',   // 'free' | 'dnb'
       period: 'all',
       count: 10,
       questions: [],
@@ -763,6 +768,8 @@
       history: [],
       startTime: 0,
       elapsedSec: 0,
+      remainingSec: 1200,
+      timedOut: false,
       timerHandle: null,
       validationCode: ''
     };
@@ -777,20 +784,19 @@
       return (h >>> 0).toString(36).toUpperCase().slice(0, 4).padStart(4, '0');
     }
 
-    function buildAutoValidationCode(okCount, total) {
+    function buildAutoValidationCode(okCount, total, codePrefix = 'AUT') {
       const pct = total > 0 ? Math.round((okCount / total) * 100) : 0;
       const now = new Date();
       const dd = String(now.getDate()).padStart(2, '0');
       const mm = String(now.getMonth() + 1).padStart(2, '0');
       const dKey = `${dd}${mm}`;
-      const chk = computeAutoChecksum('AUT', okCount, pct, dKey);
-      return `PH-AUT-${okCount}R-${pct}-${dKey}-${chk}`;
+      const chk = computeAutoChecksum(codePrefix, okCount, pct, dKey);
+      return `PH-${codePrefix}-${okCount}R-${pct}-${dKey}-${chk}`;
     }
 
     function stripHtmlToPlain(htmlStr) {
       const tmp = document.createElement('div');
       tmp.innerHTML = String(htmlStr || '');
-      // Convertir les fractions MathML <mfrac><mn>a</mn><mn>b</mn></mfrac> en a/b pour la comparaison
       tmp.querySelectorAll('mfrac').forEach(mf => {
         const kids = Array.from(mf.children);
         if (kids.length >= 2) {
@@ -805,7 +811,7 @@
         .replace(/,/g, '.')
         .replace(/−|–/g, '-')
         .replace(/×/g, '*')
-        .replace(/(cm2|cm3|cm²|cm³|cm|m|€|%|eleves|eleve|°)/g, '')
+        .replace(/\b(cm2|cm3|cm²|cm³|cm|m|€|%|eleves|eleve|°)\b/g, '')
         .replace(/[\s()]+/g, '');
     }
 
@@ -816,11 +822,32 @@
       }
     }
 
-    function startAutoSeries() {
+    function finishAutoSeries(timedOut = false) {
+      stopAutoTimer();
+      autoQuiz.timedOut = timedOut;
+      autoQuiz.elapsedSec = Math.max(1, Math.floor((Date.now() - autoQuiz.startTime) / 1000));
+      // Compléter les questions non traitées en cas de fin de temps DNB
+      while (autoQuiz.history.length < autoQuiz.questions.length) {
+        const q = autoQuiz.questions[autoQuiz.history.length];
+        autoQuiz.history.push({ ...q, ok: false, draft: 'Temps écoulé' });
+      }
+      autoQuiz.phase = 'summary';
+      const total = autoQuiz.questions.length;
+      const pct = total > 0 ? Math.round((autoQuiz.okCount / total) * 100) : 0;
+      const isDnb = autoQuiz.mode === 'dnb';
+      autoQuiz.validationCode = buildAutoValidationCode(autoQuiz.okCount, total, isDnb ? 'DNB' : 'AUT');
+      saveLocalExStats(isDnb ? DNB_STAT_ID : AUTO_STAT_ID, autoQuiz.okCount * (isDnb ? 15 : 10), pct);
+      renderPassportBar();
+      renderAutoPanel();
+    }
+
+    function startAutoSeries(forcedMode = null) {
       const pSel = document.getElementById('autoPeriodSel');
       const cSel = document.getElementById('autoCountSel');
       if (pSel) autoQuiz.period = pSel.value;
-      if (cSel) autoQuiz.count = Number(cSel.value) || 10;
+      if (forcedMode) autoQuiz.mode = forcedMode;
+      const isDnb = autoQuiz.mode === 'dnb';
+      autoQuiz.count = isDnb ? 12 : (cSel ? Number(cSel.value) || 10 : autoQuiz.count);
 
       const bank = (AUTOMATISMES_BANK || []).filter(it =>
         autoQuiz.period === 'all' || String(it.period) === String(autoQuiz.period)
@@ -855,12 +882,25 @@
       autoQuiz.history = [];
       autoQuiz.startTime = Date.now();
       autoQuiz.elapsedSec = 0;
+      autoQuiz.remainingSec = 1200; // 20 min pour le DNB
+      autoQuiz.timedOut = false;
       autoQuiz.validationCode = '';
 
       autoQuiz.timerHandle = setInterval(() => {
         autoQuiz.elapsedSec = Math.floor((Date.now() - autoQuiz.startTime) / 1000);
         const tEl = document.getElementById('autoChronoText');
-        if (tEl) tEl.textContent = formatChrono(autoQuiz.elapsedSec);
+        if (autoQuiz.mode === 'dnb') {
+          autoQuiz.remainingSec = Math.max(0, 1200 - autoQuiz.elapsedSec);
+          if (tEl) {
+            tEl.textContent = formatChrono(autoQuiz.remainingSec);
+            tEl.style.color = autoQuiz.remainingSec <= 180 ? '#dc2626' : '';
+          }
+          if (autoQuiz.remainingSec <= 0) {
+            finishAutoSeries(true);
+          }
+        } else {
+          if (tEl) tEl.textContent = formatChrono(autoQuiz.elapsedSec);
+        }
       }, 500);
 
       renderAutoPanel();
@@ -894,13 +934,8 @@
       autoQuiz.autoMatched = false;
 
       if (autoQuiz.idx >= autoQuiz.questions.length) {
-        stopAutoTimer();
-        autoQuiz.elapsedSec = Math.max(1, Math.floor((Date.now() - autoQuiz.startTime) / 1000));
-        autoQuiz.phase = 'summary';
-        const pct = Math.round((autoQuiz.okCount / autoQuiz.questions.length) * 100);
-        autoQuiz.validationCode = buildAutoValidationCode(autoQuiz.okCount, autoQuiz.questions.length);
-        saveLocalExStats(AUTO_STAT_ID, autoQuiz.okCount * 10, pct);
-        renderPassportBar();
+        finishAutoSeries(false);
+        return;
       }
       renderAutoPanel();
     }
@@ -908,8 +943,12 @@
     function copyAutoValidationCode() {
       const code = autoQuiz.validationCode;
       if (!code) return;
-      const pct = Math.round((autoQuiz.okCount / autoQuiz.questions.length) * 100);
-      const txt = `Automatismes 4e : ${autoQuiz.okCount}/${autoQuiz.questions.length} (${pct} %) — Code : ${code}`;
+      const total = autoQuiz.questions.length;
+      const pct = total ? Math.round((autoQuiz.okCount / total) * 100) : 0;
+      const note6 = (autoQuiz.okCount * 0.5).toFixed(1).replace('.', ',');
+      const txt = autoQuiz.mode === 'dnb'
+        ? `Épreuve DNB Automatismes 4e : ${note6}/6 (${autoQuiz.okCount}/${total} • ${pct} %) — Code : ${code}`
+        : `Automatismes 4e : ${autoQuiz.okCount}/${total} (${pct} %) — Code : ${code}`;
       if (navigator.clipboard && navigator.clipboard.writeText) {
         navigator.clipboard.writeText(txt).catch(() => {});
       }
@@ -932,6 +971,14 @@
       if (autoQuiz.phase === 'setup') {
         const filtered = bank.filter(it => autoQuiz.period === 'all' || String(it.period) === String(autoQuiz.period));
         panel.innerHTML = `
+          <div style="background:linear-gradient(135deg,#eef2ff 0%,#e0f2fe 100%); border:1.5px solid #93c5fd; border-radius:12px; padding:14px 16px; margin-bottom:16px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px;">
+            <div>
+              <div style="font-size:1rem; font-weight:900; color:#1e3a8a;">🎓 Simulation Épreuve DNB — Automatismes (Nouveau Brevet)</div>
+              <div style="font-size:0.86rem; font-weight:600; color:#334155; margin-top:2px;">12 questions • Compte à rebours <strong>20 min</strong> • <strong>Sans calculatrice</strong> • Note sur <strong>6 points</strong> (0,5 pt / question) • Code Pronote <code>PH-DNB-...</code></div>
+            </div>
+            <button type="button" class="btn btn-indigo" style="padding:11px 20px; font-size:0.94rem;" onclick="startAutoSeries('dnb')">🎓 Lancer une épreuve DNB (/6)</button>
+          </div>
+
           <div class="auto-config-grid">
             <div class="auto-field">
               <label for="autoPeriodSel">Période du programme</label>
@@ -945,17 +992,17 @@
               </select>
             </div>
             <div class="auto-field">
-              <label for="autoCountSel">Nombre de questions</label>
+              <label for="autoCountSel">Entraînement libre</label>
               <select id="autoCountSel" class="auto-select" onchange="autoQuiz.count=Number(this.value);">
                 <option value="5" ${autoQuiz.count === 5 ? 'selected' : ''}>5 questions (Échauffement)</option>
                 <option value="10" ${autoQuiz.count === 10 ? 'selected' : ''}>10 questions (Série complète)</option>
-                <option value="15" ${autoQuiz.count === 15 ? 'selected' : ''}>15 questions (Défi Brevet)</option>
+                <option value="15" ${autoQuiz.count === 15 ? 'selected' : ''}>15 questions (Défi)</option>
               </select>
             </div>
-            <button type="button" class="btn btn-indigo" style="padding:10px 20px; font-size:0.95rem;" onclick="startAutoSeries()">⚡ Lancer l'entraînement</button>
+            <button type="button" class="btn btn-primary" style="padding:10px 18px; font-size:0.92rem;" onclick="startAutoSeries('free')">⚡ Lancer l'entraînement libre</button>
           </div>
           <div style="font-size:0.9rem; color:#334155; font-weight:600;">
-            🎯 <strong>${filtered.length} automatismes</strong> disponibles dans cette sélection. À la fin de la série, tu obtiendras un <strong>code de validation Pronote</strong> (<code>PH-AUT-...</code>) et des points XP pour ton Passeport 4<sup>e</sup>.
+            🎯 <strong>${filtered.length} automatismes</strong> disponibles dans cette sélection (utilisés en entraînement libre comme en simulation DNB).
           </div>
           <div class="auto-items-pills">
             ${filtered.map(it => `<span class="auto-item-chip"><strong>#${it.n}</strong> (P${it.period}) ${escapeHtml(it.title)}</span>`).join('')}
@@ -965,12 +1012,15 @@
 
       if (autoQuiz.phase === 'playing') {
         const q = autoQuiz.questions[autoQuiz.idx];
+        const isDnb = autoQuiz.mode === 'dnb';
         const pctProg = Math.round(((autoQuiz.idx) / autoQuiz.questions.length) * 100);
+        const timerLabel = isDnb ? `⏳ Restant : <strong id="autoChronoText">${formatChrono(autoQuiz.remainingSec)}</strong>` : `⏱️ <strong id="autoChronoText">${formatChrono(autoQuiz.elapsedSec)}</strong>`;
+        const scoreLabel = isDnb ? `${(autoQuiz.okCount * 0.5).toFixed(1).replace('.', ',')} / 6 pts` : `${autoQuiz.okCount} / ${autoQuiz.idx}`;
         panel.innerHTML = `
           <div class="auto-stage">
             <div class="auto-meta-bar">
-              <span>Question <strong>${autoQuiz.idx + 1} / ${autoQuiz.questions.length}</strong> • Item #${q.n} (P${q.period})</span>
-              <span>✅ Score : <strong>${autoQuiz.okCount}</strong> &nbsp;|&nbsp; ⏱️ <strong id="autoChronoText">${formatChrono(autoQuiz.elapsedSec)}</strong></span>
+              <span>${isDnb ? '🎓 <strong>Épreuve DNB (Sans calculatrice)</strong> • ' : ''}Question <strong>${autoQuiz.idx + 1} / ${autoQuiz.questions.length}</strong> • Item #${q.n} (P${q.period})</span>
+              <span>✅ ${scoreLabel} &nbsp;|&nbsp; ${timerLabel}</span>
               <button type="button" class="btn btn-secondary" style="padding:4px 10px; font-size:0.78rem;" onclick="stopAutoTimer(); autoQuiz.phase='setup'; renderAutoPanel();">✕ Quitter</button>
             </div>
             <div class="auto-progress-bar"><div class="auto-progress-fill" style="width:${pctProg}%;"></div></div>
@@ -979,10 +1029,10 @@
 
             ${!autoQuiz.revealed ? `
               <div class="auto-draft-row">
-                <input type="text" id="autoDraftInput" class="auto-draft-input" placeholder="Ta réponse (optionnel)" onkeydown="if(event.key==='Enter') revealAutoAnswer();">
+                <input type="text" id="autoDraftInput" class="auto-draft-input" placeholder="Ta réponse (sans calculatrice)" onkeydown="if(event.key==='Enter') revealAutoAnswer();">
                 <button type="button" class="btn btn-primary" onclick="revealAutoAnswer()">👁️ Voir la réponse</button>
               </div>
-              <div style="font-size:0.78rem; color:#64748b; font-weight:600;">Calcule de tête ou sur brouillon, puis clique sur « Voir la réponse » pour te corriger.</div>
+              <div style="font-size:0.78rem; color:#64748b; font-weight:600;">Calcule de tête ou sur brouillon (sans calculatrice), puis clique sur « Voir la réponse ».</div>
             ` : `
               <div class="auto-answer-card">
                 <div style="font-size:0.8rem; font-weight:800; text-transform:uppercase; color:#15803d;">Réponse attendue</div>
@@ -991,7 +1041,7 @@
                 ${autoQuiz.draftValue ? `<div style="font-size:0.84rem; margin-top:4px; padding-top:6px; border-top:1px solid #bbf7d0;">Ta proposition : <strong>${escapeHtml(autoQuiz.draftValue)}</strong> ${autoQuiz.autoMatched ? '— ✨ Bravo, c’est exact !' : ''}</div>` : ''}
               </div>
               <div style="display:flex; gap:10px; flex-wrap:wrap; justify-content:center;">
-                <button type="button" class="btn btn-success" style="padding:11px 22px; font-size:0.95rem;" onclick="recordAutoResult(true)">✅ J'avais juste</button>
+                <button type="button" class="btn btn-success" style="padding:11px 22px; font-size:0.95rem;" onclick="recordAutoResult(true)">✅ J'avais juste ${isDnb ? '(+0,5 pt)' : ''}</button>
                 <button type="button" class="btn btn-danger" style="padding:11px 22px; font-size:0.95rem;" onclick="recordAutoResult(false)">❌ Je me suis trompé(e)</button>
               </div>
             `}
@@ -1008,31 +1058,35 @@
       // Summary phase
       const total = autoQuiz.questions.length;
       const pct = total ? Math.round((autoQuiz.okCount / total) * 100) : 0;
+      const isDnb = autoQuiz.mode === 'dnb';
+      const note6 = (autoQuiz.okCount * 0.5).toFixed(1).replace('.', ',');
       const missed = autoQuiz.history.filter(h => !h.ok);
       panel.innerHTML = `
         <div class="auto-stage">
-          <div style="font-size:1.35rem; font-weight:900; color:#0f172a;">🏁 Série d'automatismes terminée !</div>
+          <div style="font-size:1.35rem; font-weight:900; color:#0f172a;">${isDnb ? '🎓 Épreuve DNB Automatismes terminée !' : '🏁 Série d\'automatismes terminée !'}</div>
+          ${autoQuiz.timedOut ? `<div style="font-size:0.86rem; font-weight:800; color:#b91c1c;">⏰ Les 20 minutes réglementaires sont écoulées.</div>` : ''}
           <div style="display:flex; gap:10px; flex-wrap:wrap; justify-content:center;">
+            ${isDnb ? `<span class="passport-pill" style="background:#eef2ff; color:#312e81; border-color:#818cf8; font-size:0.95rem;">🎓 Note DNB : ${note6} / 6</span>` : ''}
             <span class="passport-pill" style="background:#dcfce7; color:#166534; border-color:#86efac;">✅ ${autoQuiz.okCount} / ${total} (${pct} %)</span>
-            <span class="passport-pill">⏱️ Temps : ${formatChrono(autoQuiz.elapsedSec)}</span>
-            <span class="passport-pill" style="background:#e0e7ff; color:#3730a3;">⭐ +${autoQuiz.okCount * 10} XP</span>
+            <span class="passport-pill">⏱️ Durée : ${formatChrono(autoQuiz.elapsedSec)}</span>
+            <span class="passport-pill" style="background:#e0e7ff; color:#3730a3;">⭐ +${autoQuiz.okCount * (isDnb ? 15 : 10)} XP</span>
           </div>
           <div style="font-size:0.84rem; font-weight:700; color:#334155;">Code de validation authentique à envoyer sur Pronote :</div>
           <div class="auto-code-box">${escapeHtml(autoQuiz.validationCode)}</div>
           <div style="display:flex; gap:10px; flex-wrap:wrap; justify-content:center;">
             <button type="button" class="btn btn-primary" id="btnCopyAutoCode" onclick="copyAutoValidationCode()">📋 Copier le bilan pour Pronote</button>
-            <button type="button" class="btn btn-indigo" onclick="startAutoSeries()">🔄 Refaire une série</button>
-            <button type="button" class="btn btn-secondary" onclick="autoQuiz.phase='setup'; renderAutoPanel();">⚙️ Changer de période</button>
+            <button type="button" class="btn btn-indigo" onclick="startAutoSeries('${autoQuiz.mode}')">🔄 ${isDnb ? 'Nouveau sujet DNB' : 'Refaire une série'}</button>
+            <button type="button" class="btn btn-secondary" onclick="autoQuiz.phase='setup'; renderAutoPanel();">⚙️ Réglages</button>
           </div>
           ${missed.length ? `
-            <div style="width:100%; max-width:680px; text-align:left; background:#fff; border:1.5px solid #fca5a5; border-radius:12px; padding:12px 14px; margin-top:6px;">
+            <div style="width:100%; max-width:720px; text-align:left; background:#fff; border:1.5px solid #fca5a5; border-radius:12px; padding:12px 14px; margin-top:6px;">
               <div style="font-size:0.85rem; font-weight:900; color:#991b1b; margin-bottom:8px;">📌 À retravailler (${missed.length}) :</div>
               ${missed.map(m => `
                 <div style="padding:6px 0; border-bottom:1px solid #fee2e2; font-size:0.86rem;">
                   <strong>#${m.n} — ${escapeHtml(m.title)}</strong> : Réponse = <strong>${m.answer}</strong>
                   ${m.detail ? `<span style="color:#475569;"> (${m.detail})</span>` : ''}
                 </div>`).join('')}
-            </div>` : `<div style="font-weight:800; color:#166534;">🌟 Sans faute ! Tous les automatismes de cette série sont maîtrisés.</div>`}
+            </div>` : `<div style="font-weight:800; color:#166534;">🌟 Sans faute ! Tous les automatismes de cette épreuve sont maîtrisés.</div>`}
         </div>`;
     }
 
@@ -1093,7 +1147,9 @@
       const params = new URLSearchParams(window.location.search);
       const tabParam = params.get('tab');
       const chParam = params.get('ch');
+      const modeParam = params.get('mode');
       if (tabParam === 'automatismes') {
+        if (modeParam === 'dnb') autoQuiz.mode = 'dnb';
         switchStudentTab('automatismes');
       } else if (tabParam === 'methodes' || chParam) {
         switchStudentTab('methodes');

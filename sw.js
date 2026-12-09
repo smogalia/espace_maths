@@ -1,8 +1,8 @@
 /* ==========================================================================
- * SERVICE WORKER PWA — Espace Maths 4e (Collège Paul Hermann) — v96
+ * SERVICE WORKER PWA — Espace Maths 4e (Collège Paul Hermann) — v97
  * Précachage complet pour fonctionnement 100 % hors-ligne au collège.
  * ========================================================================== */
-const CACHE_NAME = 'maths4e-paul-hermann-v96';
+const CACHE_NAME = 'maths4e-paul-hermann-v97';
 const PRECACHE_URLS = [
   './',
   './index.html',

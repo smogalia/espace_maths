@@ -25,6 +25,7 @@
     </div>
     <div class="hub-row">
       <button class="btn btn-flash" onclick="launchAutomatismesFlash()" title="Lancer des Questions Flash sur les 39 automatismes officiels de 4e">⚡ Automatismes 4e (39 items)</button>
+      <button class="btn btn-dnb" onclick="openDnbModal()" title="Générer ou projeter une Épreuve DNB Automatismes (20 min • Sans calculatrice • /6 pts)">🎓 Épreuve DNB (/6)</button>
       <button class="btn btn-error-ritual" onclick="openErrorRitual('all')" title="Projeter une copie d'élève contenant une erreur typique de 4e">🕵️ Trouve l'erreur</button>
       <button class="btn btn-anim-lab" onclick="openVisualLab()" title="Labo d'animations visuelles : Équations, Relatifs, Puissances de 10, Fractions">🎬 Animations</button>
       <button class="btn btn-flashcards" onclick="openFlashcardsModal('hub')" title="Générer des cartes de révision (Flashcards) imprimables en PDF recto-verso">🃏 Flashcards PDF</button>
@@ -218,7 +219,7 @@
 
       <!-- PIED DE PAGE VERSION -->
       <footer style="text-align:center; font-size:0.78rem; color:var(--text-muted); padding:8px 0 4px 0; border-top:1px solid var(--border-color);">
-        Espace Vidéoprojection Maths 4<sup>e</sup> — Collège Paul Hermann • <span style="font-family:monospace; font-weight:800; color:var(--text-secondary);">v96</span>
+        Espace Vidéoprojection Maths 4<sup>e</sup> — Collège Paul Hermann • <span style="font-family:monospace; font-weight:800; color:var(--text-secondary);">v97</span>
       </footer>
     </div>
   </div>
@@ -325,6 +326,7 @@
             <div class="class-popover-title">Imprimer &amp; Exporter</div>
             <button type="button" class="class-popover-item" onclick="closeSessionExpMenu(); openEvalModal('session');"><span>📝 Évaluation / Révision</span><span class="class-popover-meta">E</span></button>
             <button type="button" class="class-popover-item" onclick="closeSessionExpMenu(); openPdtModal('session');"><span>🗺️ Plan de travail (PDT)</span></button>
+            <button type="button" class="class-popover-item" onclick="closeSessionExpMenu(); openDnbModal();"><span>🎓 Épreuve DNB (20 min / 6 pts)</span></button>
             <button type="button" class="class-popover-item" onclick="closeSessionExpMenu(); openFlashcardsModal('session');"><span>🃏 Flashcards recto-verso</span></button>
             <button type="button" class="class-popover-item" onclick="closeSessionExpMenu(); openPdfModal();"><span>📄 Fiche &amp; Corrigé PDF</span></button>
           </div>
@@ -1064,6 +1066,125 @@
   </div>
 </div>
 
+<!-- ==================== MODALE ÉPREUVE DNB AUTOMATISMES (20 MIN • /6 PTS — v97) ==================== -->
+<div class="modal-overlay" id="dnbModal" role="dialog" aria-modal="true" aria-labelledby="dnbModalTitle">
+  <div class="modal" style="max-width:980px;">
+    <div class="modal-header">
+      <h2 id="dnbModalTitle">🎓 Épreuve DNB — Automatismes (20 min • /6 pts)</h2>
+      <button class="modal-close" onclick="closeDnbModal()" aria-label="Fermer">✕</button>
+    </div>
+
+    <div class="modal-config">
+      <div class="field-group">
+        <label for="dnbSourceSelect">Banque d'automatismes</label>
+        <select id="dnbSourceSelect" onchange="onDnbSourceChange()">
+          <option value="all">Toute l'année (39 automatismes)</option>
+          <option value="fragiles">🔴+🟠 Items fragiles de la classe</option>
+          <option value="p1">Période 1 (Août → Octobre)</option>
+          <option value="p2">Période 2 (Octobre → Décembre)</option>
+          <option value="p3">Période 3 (Janvier → Mars)</option>
+          <option value="p4">Période 4 (Mars → Mai)</option>
+          <option value="p5">Période 5 (Mai → Juillet)</option>
+        </select>
+      </div>
+      <div class="field-group">
+        <label for="dnbTitleInput">Titre de l'épreuve</label>
+        <input type="text" id="dnbTitleInput" value="Épreuve DNB — Automatismes (Partie 1)" oninput="markDnbPreviewStale()">
+      </div>
+      <div class="field-group">
+        <label for="dnbDateInput">Date (optionnel)</label>
+        <input type="date" id="dnbDateInput" onchange="markDnbPreviewStale()">
+      </div>
+      <div class="field-group">
+        <label for="dnbDocType">Document PDF</label>
+        <select id="dnbDocType" onchange="markDnbPreviewStale()">
+          <option value="full" selected>📚 Sujet + Corrigé détaillé</option>
+          <option value="subject">📄 Sujet élève uniquement</option>
+          <option value="correction">✅ Corrigé détaillé uniquement</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="modal-tabs" id="dnbModalTabs">
+      <button class="modal-tab active" data-dnbtab="config" onclick="switchDnbModalTab('config')">⚙️ 1. Les 12 Questions &amp; Options</button>
+      <button class="modal-tab" data-dnbtab="preview" onclick="switchDnbModalTab('preview')">👁️ 2. Aperçu, Édition &amp; Docs/Word</button>
+    </div>
+
+    <div class="modal-body">
+      <div id="dnbTabConfig">
+        <div class="eval-summary-bar" style="margin-bottom:10px;">
+          <div style="display:flex; flex-wrap:wrap; align-items:center; gap:8px;">
+            <span class="eval-total-badge exact-target">12 questions • 20 min • Sans calculatrice • / 6 pts</span>
+            <button type="button" class="btn btn-regen" style="padding:5px 11px; font-size:0.8rem;" onclick="regenerateAllDnbQuestions()">🎲 Regénérer les 12 questions</button>
+          </div>
+          <button type="button" class="btn btn-dnb" style="padding:6px 13px; font-size:0.84rem;" onclick="openDnbProjection()">📺 Projeter au TBI (20 min)</button>
+        </div>
+
+        <div id="dnbQuestionList" style="display:flex; flex-direction:column; gap:6px; max-height:270px; overflow-y:auto; padding:6px; background:#f8fafc; border:1.5px solid #cbd5e1; border-radius:10px; margin-bottom:10px;"></div>
+
+        <div class="pdf-options-box" style="margin-bottom:10px;">
+          <div style="display:flex; flex-wrap:wrap; gap:14px;">
+            <label class="pdf-option-item" style="color:#4338ca; font-weight:800;">
+              <input type="checkbox" id="dnbOptAB" onchange="markDnbPreviewStale()">
+              <span>🔀 Sujets A / B anti-triche (2 sujets de 12 questions distincts)</span>
+            </label>
+            <label class="pdf-option-item" style="color:#0f766e; font-weight:800;">
+              <input type="checkbox" id="dnbOptDys" onchange="markDnbPreviewStale()">
+              <span>👁️ Version adaptée PAP / PPS (police Dys &amp; cases agrandies)</span>
+            </label>
+            <label class="pdf-option-item">
+              <input type="checkbox" id="dnbOptQr" checked onchange="markDnbPreviewStale()">
+              <span>📱 QR Code d'entraînement DNB (Portail Élèves)</span>
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <div id="dnbTabPreview" style="display:none;">
+        <div class="modal-actions" style="justify-content:space-between;">
+          <div style="display:flex; flex-wrap:wrap; gap:8px;">
+            <button class="btn btn-hint" id="btnEditDnbPreview" onclick="toggleEditableSheet('dnbLivePreview', 'btnEditDnbPreview', 'dnbEditBanner', 'dnb')">✏️ Modifier le texte</button>
+            <button class="btn btn-secondary" id="btnCopyDnbPreview" onclick="copyRichSheetForDocs('dnbLivePreview', 'btnCopyDnbPreview')">📋 Copier pour Docs/Word</button>
+            <button class="btn btn-secondary" onclick="resetDnbPreview()">↺ Réinitialiser</button>
+          </div>
+          <span style="font-size:0.8rem; font-weight:700; color:#475569;">Les modifications seront conservées à l'impression et dans le PDF.</span>
+        </div>
+        <div class="edit-mode-banner" id="dnbEditBanner">✏️ Mode édition actif : clique dans le sujet DNB ci-dessous pour ajuster les questions ou consignes.</div>
+        <div class="preview-sheet doc-preview-frame" id="dnbLivePreview"></div>
+      </div>
+
+      <div class="pdf-status-bar" id="dnbStatusBar" style="margin-top:10px;">
+        <span id="dnbStatusText">⏳ Génération du sujet DNB PDF en cours...</span>
+      </div>
+
+      <div style="display:flex; flex-wrap:wrap; gap:10px; justify-content:space-between; align-items:center; margin-top:12px;">
+        <button class="btn btn-secondary" id="btnDnbToggleView" onclick="switchDnbModalTab(dnbModalCurrentTab === 'config' ? 'preview' : 'config')">👁️ Aperçu, Édition &amp; Docs/Word</button>
+        <div style="display:flex; flex-wrap:wrap; gap:10px;">
+          <button class="btn btn-secondary" onclick="closeDnbModal()">Fermer</button>
+          <button class="btn btn-primary" onclick="openDnbPrintWindow()">🖨️ Imprimer (PDF natif)</button>
+          <button class="btn btn-dnb" id="btnDownloadDnbPdf" onclick="downloadDnbPdf()">⬇️ Télécharger le sujet DNB PDF</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== OVERLAY PLEIN ÉCRAN PROJECTION TBI ÉPREUVE DNB (20 MIN) ==================== -->
+<div class="groups-fs-overlay" id="dnbProjectOverlay" role="dialog" aria-modal="true" aria-labelledby="dnbProjTitle">
+  <div class="groups-fs-topbar">
+    <div class="groups-fs-title" id="dnbProjTitle">🎓 Épreuve DNB — Automatismes (Sans calculatrice • /6 pts)</div>
+    <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+      <span id="dnbProjClock" style="font-family:monospace; font-size:1.25rem; font-weight:900; padding:6px 14px; border-radius:10px; background:#0f172a; border:2px solid #38bdf8; color:#ffffff;">⏱️ 20:00</span>
+      <button type="button" class="btn btn-success" id="btnDnbProjPlay" onclick="toggleDnbProjTimer()">▶ Démarrer 20 min</button>
+      <button type="button" class="btn btn-secondary" onclick="resetDnbProjTimer()" title="Remettre le chrono à 20:00">↺ 20:00</button>
+      <button type="button" class="btn btn-secondary" onclick="setDnbProjView(dnbProjState.viewMode === 'grid' ? 'single' : 'grid')">🔀 Grille / 1 par 1</button>
+      <button type="button" class="btn btn-primary" id="btnDnbProjAns" onclick="toggleDnbProjAnswers()">✅ Afficher corrigé</button>
+      <button type="button" class="btn btn-secondary" onclick="closeDnbProjection()">✕ Fermer</button>
+    </div>
+  </div>
+  <div id="dnbProjBody" style="flex:1; overflow-y:auto; padding:20px; display:flex;"></div>
+</div>
+
 <!-- ==================== OVERLAY RITUELS QUESTIONS FLASH ==================== -->
 <div class="flash-overlay" id="flashOverlay" role="dialog" aria-modal="true" aria-labelledby="flashTitle">
   <header class="flash-topbar">
@@ -1208,6 +1329,7 @@
             <input type="file" id="codeBatchFileInput" accept=".csv,.txt" style="display:none;" onchange="importBatchCodesFile(event)">
           </div>
           <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button type="button" class="btn btn-indigo" id="btnSaveBatchToClass" style="display:none; background:#4f46e5; color:#fff;" onclick="saveBatchResultsToActiveClass()" title="Archiver les scores validés dans le suivi permanent de la classe">💾 Enregistrer dans le suivi</button>
             <button type="button" class="btn btn-secondary" id="btnCopyBatchSummary" style="display:none;" onclick="copyBatchSummary()">📋 Copier résumé</button>
             <button type="button" class="btn btn-success" id="btnExportBatchCsv" style="display:none;" onclick="exportBatchVerificationCsv()">⬇️ Exporter bilan (.csv)</button>
           </div>
@@ -1222,6 +1344,7 @@
             <span>Exclure les absents cochés</span>
           </label>
         </div>
+        <div id="codeBatchSaveFeedback" style="font-size:0.84rem;"></div>
         <div id="codeBatchSummary"></div>
         <div id="codeBatchClassReport"></div>
         <div id="codeBatchResult" style="max-height:32vh; overflow:auto;"></div>
@@ -1438,7 +1561,7 @@
 
 <!-- ==================== MODALE SYNTHÈSE BILAN DE CLASSE ==================== -->
 <div class="modal-overlay" id="classBilanModal" role="dialog" aria-modal="true" aria-labelledby="classBilanTitle">
-  <div class="modal" style="max-width:780px;">
+  <div class="modal" style="max-width:1020px;">
     <div class="modal-header">
       <h2 id="classBilanTitle">📊 Synthèse globale de la classe</h2>
       <button class="modal-close" onclick="closeClassBilanModal()" aria-label="Fermer">✕</button>
@@ -1598,7 +1721,7 @@
 <script src="chapitres/trouve_erreur_4e.js"></script>
 <script src="exerciceurs/registre_exerciceurs.js"></script>
 
-<!-- ==================== MODULES APPLICATIFS (v96) ==================== -->
+<!-- ==================== MODULES APPLICATIFS (v97) ==================== -->
 <script src="js/core.js"></script>
 <script src="js/tbi_tools.js"></script>
 <script src="js/exports.js"></script>

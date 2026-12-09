@@ -1,23 +1,28 @@
-ESPACE VIDÉOPROJECTION MATHS 4e — COLLÈGE PAUL HERMANN (v96)
-Architecture modulaire + Affichages uniformisés 100 % pleine largeur TBI
-========================================================================
+ESPACE VIDÉOPROJECTION MATHS 4e — COLLÈGE PAUL HERMANN (v97)
+Architecture modulaire + Épreuve DNB Automatismes + Matrice de suivi classe
+===========================================================================
 
-1. NOUVEAUTÉS DE LA VERSION v96
+1. NOUVEAUTÉS DE LA VERSION v97
 -------------------------------
-- Suppression du bouton « 📺 Projection » dans les 12 exerciceurs :
-  les 12 exerciceurs occupent désormais 100 % de la largeur de l'écran dès l'ouverture
-  (bandeau supérieur, onglets et zone d'exercices), avec typographie et fractions
-  automatiquement optimisées sur grand écran / TBI, sans bouton supplémentaire à cliquer.
-- Uniformisation pleine largeur sur l'ensemble des pages :
-  * Hub enseignant & Séances (css/app.css) : conteneurs et grilles fluides sur toute la
-    largeur de l'écran (adaptation automatique 1 / 2 / 3+ colonnes selon la résolution).
-  * Portail Élèves (eleves.html) : en-tête et grille de cartes sur 100 % de la largeur.
-  * 12 Exerciceurs (exerciceurs/exerciceur_theme.css + ex_*.html) : #app-shell et
-    #main-content unifiés sur 100 % de la largeur (y compris ex_relatifs_prog.html).
-- Cache PWA v96 (maths4e-paul-hermann-v96) avec mise à jour automatique en 1 clic.
+- Simulateur & Générateur « Épreuve DNB — Automatismes » (20 min • /6 pts • Sans calculatrice) :
+  * Enseignant (Hub & Exports) : tirage de 12 questions (programme complet, P1–P5 ou items
+    fragiles de la classe), projection plein écran TBI avec compte à rebours 20 min (vue grille
+    ou question par question + corrigé en 1 clic), et export PDF / Docs-Word (Sujets A/B,
+    version PAP/PPS et QR Code vers l'entraînement DNB élève).
+  * Portail Élèves (eleves.html) : mode Simulation Épreuve DNB dans l'onglet Automatismes
+    (12 questions, 20 min, note sur 6, code de validation Pronote PH-DNB-...).
+- Suivi persistant des exerciceurs & Matrice Élèves × Modules :
+  * Bouton « 💾 Enregistrer dans le suivi » dans le Vérificateur en lot Pronote pour archiver
+    les scores validés (incluant PH-AUT et PH-DNB) par élève et par classe.
+  * Matrice colorée Élèves × Modules intégrée dans « 📊 Bilan Classe » avec moyennes par
+    module et export CSV complet.
+- Finition des 12 exerciceurs & PWA v97 :
+  * Icône d'onglet (assets/icon.svg) ajoutée sur les 12 exerciceurs, élargissement des blocs
+    internes sur grand écran / TBI, et mise à jour du cache Service Worker (v97).
 
-2. FICHIERS MODIFIÉS DEPUIS LA v95 (17 fichiers)
+2. FICHIERS MODIFIÉS DEPUIS LA v96 (22 fichiers)
 ------------------------------------------------
 - Racine       : index.html, eleves.html, sw.js, LISEZMOI.txt
 - css/         : app.css
+- js/          : core.js, exports.js, rituels_jeux.js, tbi_tools.js
 - exerciceurs/ : exerciceur_theme.css + les 12 fichiers ex_*.html
