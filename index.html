@@ -10,8 +10,8 @@
   <link rel="manifest" href="manifest.json">
   <link rel="icon" type="image/svg+xml" href="assets/icon.svg">
   <link rel="apple-touch-icon" href="assets/icon-192.png">
-  <link rel="stylesheet" href="css/app.css?v=103">
-  <link rel="stylesheet" href="css/calc_college.css?v=103">
+  <link rel="stylesheet" href="css/app.css?v=104">
+  <link rel="stylesheet" href="css/calc_college.css?v=104">
 </head>
 <body>
 
@@ -49,6 +49,7 @@
           <button type="button" class="class-popover-item" onclick="closeAllHubMenus(); openPdtModal('hub');"><span>🗺️ Plan de travail différencié (PDT)</span></button>
           <button type="button" class="class-popover-item" onclick="closeAllHubMenus(); openMethodModal('carnet');"><span>📚 Carnet de Méthodes (Formulaire 4e)</span></button>
           <button type="button" class="class-popover-item" onclick="closeAllHubMenus(); openFlashcardsModal('hub');"><span>🃏 Flashcards PDF recto-verso</span></button>
+          <button type="button" class="class-popover-item" onclick="closeAllHubMenus(); openObjectifsModal(null, 'contract');"><span>🎯 Contrats d'objectifs A5 (BO 2026)</span></button>
         </div>
       </div>
 
@@ -59,6 +60,7 @@
           <div class="class-popover-title">Suivi de classe &amp; Élèves</div>
           <button type="button" class="class-popover-item" onclick="closeAllHubMenus(); openPickerModal('groups');"><span>👥 Îlots &amp; Groupes TBI (Plein écran)</span></button>
           <button type="button" class="class-popover-item" onclick="closeAllHubMenus(); openClassBilanModal();"><span>📊 Bilan Classe, DNB &amp; Matrice</span></button>
+          <button type="button" class="class-popover-item" onclick="closeAllHubMenus(); openObjectifsModal(null, 'track');"><span>🎯 Suivi des objectifs par classe</span></button>
           <button type="button" class="class-popover-item" onclick="closeAllHubMenus(); openCodeVerifierModal('batch');"><span>🔍 Vérifier des codes Pronote (Lot)</span></button>
           <button type="button" class="class-popover-item" onclick="closeAllHubMenus(); window.open('eleves.html', '_blank', 'noopener');"><span>🎓 Ouvrir le Portail Élèves</span></button>
           <button type="button" class="class-popover-item" onclick="closeAllHubMenus(); openQrModal('eleves.html', 'Portail Élèves — Maths 4e');"><span>📱 QR Code du Portail Élèves</span></button>
@@ -251,7 +253,7 @@
 
       <!-- PIED DE PAGE VERSION -->
       <footer style="text-align:center; font-size:0.78rem; color:var(--text-muted); padding:8px 0 4px 0; border-top:1px solid var(--border-color);">
-        Espace Vidéoprojection Maths 4<sup>e</sup> — Collège Paul Hermann • <span style="font-family:monospace; font-weight:800; color:var(--text-secondary);">v103</span>
+        Espace Vidéoprojection Maths 4<sup>e</sup> — Collège Paul Hermann • <span style="font-family:monospace; font-weight:800; color:var(--text-secondary);">v104</span>
       </footer>
     </div>
   </div>
@@ -336,6 +338,7 @@
           <button type="button" class="btn btn-anim-lab" onclick="toggleSessionActMenu(event)" title="Rituels, Animations, Duel TBI, Coin Jeux et Scores">🎯 Activités ▾</button>
           <div class="class-popover" id="sessionActPopover" style="width:245px;">
             <div class="class-popover-title">Rituels &amp; Jeux TBI</div>
+            <button type="button" class="class-popover-item" onclick="closeSessionActMenu(); openObjectifsModal(activeChapterId, 'track');"><span>🎯 Objectifs du chapitre (TBI)</span></button>
             <button type="button" class="class-popover-item" onclick="closeSessionActMenu(); openErrorRitual('chapter');"><span>🕵️ Trouve l'erreur !</span><span class="class-popover-meta">L</span></button>
             <button type="button" class="class-popover-item" onclick="closeSessionActMenu(); openVisualLab();"><span>🎬 Labo Animations</span><span class="class-popover-meta">A</span></button>
             <button type="button" class="class-popover-item" onclick="closeSessionActMenu(); openDuelModal('session');"><span>⚔️ Duel TBI (2J)</span></button>
@@ -360,6 +363,7 @@
             <button type="button" class="class-popover-item" onclick="closeSessionExpMenu(); openPdtModal('session');"><span>🗺️ Plan de travail (PDT)</span></button>
             <button type="button" class="class-popover-item" onclick="closeSessionExpMenu(); openDnbModal();"><span>🎓 Épreuve DNB (20 min / 6 pts)</span></button>
             <button type="button" class="class-popover-item" onclick="closeSessionExpMenu(); openFlashcardsModal('session');"><span>🃏 Flashcards recto-verso</span></button>
+            <button type="button" class="class-popover-item" onclick="closeSessionExpMenu(); openObjectifsModal(activeChapterId, 'contract');"><span>🎯 Contrat d'objectifs A5 (2/A4)</span></button>
             <button type="button" class="class-popover-item" onclick="closeSessionExpMenu(); openPdfModal();"><span>📄 Fiche &amp; Corrigé PDF</span></button>
           </div>
         </div>
@@ -980,6 +984,10 @@
               <input type="checkbox" id="evalOptQr" onchange="markEvalPreviewStale()">
               <span>📱 QR Codes exerciceurs (mode révision)</span>
             </label>
+            <label class="pdf-option-item" style="color:#047857; font-weight:800;">
+              <input type="checkbox" id="evalOptObjectives" onchange="markEvalPreviewStale()">
+              <span>🎯 Afficher la grille des objectifs évalués (MI / MF / MS / TBM)</span>
+            </label>
             <label class="pdf-option-item" id="evalOptBarModelsWrap" style="display:none;">
               <input type="checkbox" id="evalOptBarModels" checked onchange="markEvalPreviewStale()">
               <span>Diagrammes en barres (corrigé)</span>
@@ -1128,6 +1136,91 @@
       </div>
     </div>
   </div>
+</div>
+
+<!-- ==================== MODALE OBJECTIFS D'APPRENTISSAGE & CONTRAT A5 PDF (v104) ==================== -->
+<div class="modal-overlay" id="objectifsModal" role="dialog" aria-modal="true" aria-labelledby="objectifsModalTitle">
+  <div class="modal" style="max-width:960px;">
+    <div class="modal-header">
+      <h2 id="objectifsModalTitle">🎯 Objectifs d'apprentissage 4<sup>e</sup> (BO 2026)</h2>
+      <button class="modal-close" onclick="closeObjectifsModal()" aria-label="Fermer">✕</button>
+    </div>
+
+    <div class="modal-config">
+      <div class="field-group" style="flex:2;">
+        <label for="objChapterSelect">Chapitre (19 chapitres — BO mars 2026)</label>
+        <select id="objChapterSelect" onchange="onObjChapterSelectChange()"></select>
+      </div>
+      <div class="field-group" style="justify-content:flex-end;">
+        <label>&nbsp;</label>
+        <button type="button" class="btn btn-ilots" onclick="openObjectifsTbiOverlay()" title="Afficher les objectifs du jour en plein écran au TBI">📺 Projeter au TBI</button>
+      </div>
+    </div>
+
+    <div class="modal-tabs" id="objectifsModalTabs">
+      <button type="button" class="modal-tab active" data-objtab="track" onclick="switchObjectifsModalTab('track')">✅ 1. Suivi classe &amp; Objectifs du jour</button>
+      <button type="button" class="modal-tab" data-objtab="contract" onclick="switchObjectifsModalTab('contract')">🖨️ 2. Contrat papier A5 (2 par A4) &amp; QR</button>
+    </div>
+
+    <div class="modal-body">
+      <div id="objTabTrack">
+        <div class="eval-summary-bar" style="margin-bottom:10px;">
+          <span class="eval-total-badge exact-target" id="objChapterProgressBadge">0 / 0 traités</span>
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <button type="button" class="btn btn-secondary" style="padding:5px 10px; font-size:0.78rem;" onclick="setAllClassObjDone(true)">✓ Tout cocher (traité)</button>
+            <button type="button" class="btn btn-secondary" style="padding:5px 10px; font-size:0.78rem;" onclick="setAllClassObjDone(false)">Tout décocher</button>
+            <button type="button" class="btn btn-secondary" style="padding:5px 10px; font-size:0.78rem;" onclick="clearClassObjToday()">☆ Vider « Du jour »</button>
+          </div>
+        </div>
+        <div style="font-size:0.82rem; font-weight:700; color:#475569; margin-bottom:8px;">
+          💡 Coche les objectifs déjà vus avec cette classe (suivi synchronisé dans <strong>📊 Bilan Classe</strong>) et marque <strong>⭐ Du jour</strong> ceux à projeter au tableau.
+        </div>
+        <div id="objTeacherList" style="display:flex; flex-direction:column; gap:7px; max-height:46vh; overflow-y:auto;"></div>
+      </div>
+
+      <div id="objTabContract" style="display:none;">
+        <div class="pdf-options-box" style="margin-bottom:10px;">
+          <div style="display:flex; flex-wrap:wrap; gap:14px;">
+            <label class="pdf-option-item" style="font-weight:800; color:#047857;">
+              <input type="checkbox" id="objOptTwoUp" checked onchange="renderObjContractPreview()">
+              <span>✂️ 2 fiches A5 identiques par page A4 (économique, prêtes à coller)</span>
+            </label>
+            <label class="pdf-option-item">
+              <input type="checkbox" id="objOptQr" checked onchange="renderObjContractPreview()">
+              <span>📱 QR Code vers « Mes Objectifs » (Portail Élèves)</span>
+            </label>
+            <label class="pdf-option-item" style="color:#0f766e; font-weight:800;">
+              <input type="checkbox" id="objOptDys" onchange="renderObjContractPreview()">
+              <span>👁️ Version adaptée PAP / PPS</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="modal-actions" style="justify-content:space-between;">
+          <button type="button" class="btn btn-secondary" id="btnCopyObjContract" onclick="copyRichSheetForDocs('objContractPreview', 'btnCopyObjContract')">📋 Copier pour Docs/Word</button>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button type="button" class="btn btn-primary" onclick="openObjContractPrintWindow()">🖨️ Imprimer (PDF natif)</button>
+            <button type="button" class="btn btn-success" onclick="downloadObjContractPdf()">⬇️ Télécharger le Contrat A5 PDF</button>
+          </div>
+        </div>
+        <div class="pdf-status-bar" id="objPdfStatusBar" style="margin-bottom:8px;">
+          <span id="objPdfStatusText">⏳ Génération du Contrat A5 PDF...</span>
+        </div>
+        <div class="preview-sheet doc-preview-frame" id="objContractPreview" style="max-height:44vh;"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== OVERLAY PLEIN ÉCRAN PROJECTION TBI OBJECTIFS DU JOUR ==================== -->
+<div class="groups-fs-overlay" id="objectifsTbiOverlay" role="dialog" aria-modal="true" aria-labelledby="objTbiTitle">
+  <div class="groups-fs-topbar">
+    <div class="groups-fs-title" id="objTbiTitle">🎯 Objectifs du jour</div>
+    <div style="display:flex; gap:8px; flex-wrap:wrap;">
+      <button type="button" class="btn btn-secondary" onclick="closeObjectifsTbiOverlay()">✕ Fermer (Échap)</button>
+    </div>
+  </div>
+  <div id="objTbiBody" style="flex:1; overflow-y:auto; padding:26px; display:flex;"></div>
 </div>
 
 <!-- ==================== MODALE ÉPREUVE DNB AUTOMATISMES (20 MIN • /6 PTS — v97) ==================== -->
@@ -1756,8 +1849,8 @@
 <div id="print-area"></div>
 
 <!-- ==================== SOCLE MATHÉMATIQUE & QR SVG LOCAL ==================== -->
-<script src="js/math_helpers.js?v=103"></script>
-<script src="js/qr_svg.js?v=103"></script>
+<script src="js/math_helpers.js?v=104"></script>
+<script src="js/qr_svg.js?v=104"></script>
 
 <!-- ==================== CHAPITRES CHARGÉS ==================== -->
 <!-- Pour ajouter un chapitre : place son fichier .js dans chapitres/ puis ajoute une ligne <script> ici -->
@@ -1783,14 +1876,15 @@
 <script src="chapitres/progression_spiralee.js"></script>
 <script src="chapitres/automatismes_4e_flash.js"></script>
 <script src="chapitres/trouve_erreur_4e.js"></script>
+<script src="chapitres/objectifs_4e.js?v=104"></script>
 <script src="exerciceurs/registre_exerciceurs.js"></script>
 
-<!-- ==================== MODULES APPLICATIFS (v103) ==================== -->
-<script src="js/core.js?v=103"></script>
-<script src="js/calc_college.js?v=103"></script>
-<script src="js/tbi_tools.js?v=103"></script>
-<script src="js/exports.js?v=103"></script>
-<script src="js/rituels_jeux.js?v=103"></script>
-<script src="js/init.js?v=103"></script>
+<!-- ==================== MODULES APPLICATIFS (v104) ==================== -->
+<script src="js/core.js?v=104"></script>
+<script src="js/calc_college.js?v=104"></script>
+<script src="js/tbi_tools.js?v=104"></script>
+<script src="js/exports.js?v=104"></script>
+<script src="js/rituels_jeux.js?v=104"></script>
+<script src="js/init.js?v=104"></script>
 </body>
 </html>

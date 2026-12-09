@@ -9,7 +9,7 @@
   <link rel="manifest" href="manifest.json">
   <link rel="icon" type="image/svg+xml" href="assets/icon.svg">
   <link rel="apple-touch-icon" href="assets/icon-192.png">
-  <link rel="stylesheet" href="css/calc_college.css?v=103">
+  <link rel="stylesheet" href="css/calc_college.css?v=104">
   <style>
     :root {
       --bg: #f1f5f9;
@@ -392,6 +392,154 @@
       border-radius: 8px;
     }
 
+    /* Onglet Mes Objectifs (v104) */
+    .obj-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .obj-guide-card {
+      background: var(--surface);
+      border: 1.5px solid #a7f3d0;
+      border-left: 5px solid #059669;
+      border-radius: var(--radius);
+      padding: 13px 16px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .obj-controls-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius);
+      padding: 11px 14px;
+      box-shadow: var(--shadow);
+    }
+    .obj-global-bar {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius);
+      padding: 11px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .obj-acc-card {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+    .obj-acc-card.completed {
+      border-color: #86efac;
+    }
+    .obj-acc-head {
+      width: 100%;
+      border: none;
+      background: transparent;
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      cursor: pointer;
+      text-align: left;
+      font-family: inherit;
+    }
+    .obj-acc-head:hover { background: #f8fafc; }
+    .obj-num-pill {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: #ecfdf5;
+      color: #047857;
+      border: 1px solid #a7f3d0;
+      font-weight: 900;
+      font-size: 0.88rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .obj-acc-card.completed .obj-num-pill {
+      background: #16a34a;
+      color: #ffffff;
+      border-color: #16a34a;
+    }
+    .obj-acc-body {
+      padding: 0 16px 16px 16px;
+      border-top: 1px solid #e2e8f0;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .obj-item-row {
+      width: 100%;
+      border: 1.5px solid #e2e8f0;
+      background: #ffffff;
+      border-radius: 10px;
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+      text-align: left;
+      font-family: inherit;
+      transition: background 0.12s ease, border-color 0.12s ease;
+    }
+    .obj-item-row:hover { border-color: #93c5fd; background: #f8fafc; }
+    .obj-item-row.st-1 { background: #fffbeb; border-color: #fcd34d; }
+    .obj-item-row.st-2 { background: #f0fdf4; border-color: #86efac; }
+    .obj-status-chip {
+      flex-shrink: 0;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 800;
+      white-space: nowrap;
+      border: 1px solid #cbd5e1;
+      background: #f1f5f9;
+      color: #475569;
+    }
+    .obj-item-row.st-1 .obj-status-chip {
+      background: #fef3c7;
+      border-color: #f59e0b;
+      color: #92400e;
+    }
+    .obj-item-row.st-2 .obj-status-chip {
+      background: #dcfce7;
+      border-color: #22c55e;
+      color: #166534;
+    }
+    .obj-item-text {
+      flex: 1;
+      font-size: 0.91rem;
+      font-weight: 600;
+      color: var(--text);
+      line-height: 1.4;
+    }
+    .obj-remediation-box {
+      background: #f0fdf4;
+      border: 1px solid #bbf7d0;
+      border-left: 4px solid #059669;
+      border-radius: 10px;
+      padding: 10px 12px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 4px;
+    }
+
     /* Modale Fiche Méthode */
     .modal-overlay {
       position: fixed; inset: 0; background: rgba(15, 23, 42, 0.6);
@@ -484,7 +632,7 @@
     <div class="portal-header-inner">
       <div class="portal-brand">
         <h1>🎓 Portail Élèves — Mathématiques 4<sup>e</sup></h1>
-        <p>Collège Paul Hermann • Exerciceurs, 39 Automatismes &amp; Fiches Méthodes (100 % hors-ligne)</p>
+        <p>Collège Paul Hermann • Exerciceurs, 39 Automatismes, Mes Objectifs &amp; Fiches Méthodes (100 % hors-ligne)</p>
       </div>
       <div class="portal-controls">
         <button type="button" class="btn btn-ghost-dark" id="btnStudentCalc" onclick="toggleCalc()" title="Ouvrir la calculatrice Collège Plus Solaire">🧮 Calculatrice</button>
@@ -502,6 +650,7 @@
         <button type="button" class="tab-btn active" id="tabBtnEx" role="tab" aria-selected="true" onclick="switchStudentTab('exerciceurs')">🎮 Exerciceurs (<span id="countEx">12</span>)</button>
         <button type="button" class="tab-btn" id="tabBtnAuto" role="tab" aria-selected="false" onclick="switchStudentTab('automatismes')">⚡ Automatismes (<span id="countAuto">39</span>)</button>
         <button type="button" class="tab-btn" id="tabBtnMeth" role="tab" aria-selected="false" onclick="switchStudentTab('methodes')">📖 Fiches Méthodes (<span id="countMeth">19</span>)</button>
+        <button type="button" class="tab-btn" id="tabBtnObj" role="tab" aria-selected="false" onclick="switchStudentTab('objectifs')">🎯 Mes Objectifs (<span id="countObj">0</span>)</button>
       </div>
       <div class="search-wrap" id="studentSearchWrap">
         <span class="search-icon">🔍</span>
@@ -511,10 +660,11 @@
 
     <div class="cards-grid" id="portalGrid"></div>
     <section class="auto-panel" id="autoPanel" style="display:none;"></section>
+    <section class="obj-panel" id="objPanel" style="display:none;"></section>
   </main>
 
   <footer class="portal-footer">
-    Portail Élèves Maths 4<sup>e</sup> — Collège Paul Hermann • <strong style="font-family:monospace;">v103</strong> • Progression enregistrée uniquement sur cet appareil (RGPD)
+    Portail Élèves Maths 4<sup>e</sup> — Collège Paul Hermann • <strong style="font-family:monospace;">v104</strong> • Progression enregistrée uniquement sur cet appareil (RGPD)
   </footer>
 
   <!-- MODALE FICHE MÉTHODE -->
@@ -538,9 +688,9 @@
   <div id="printZone"></div>
 
   <!-- SOCLE & DONNÉES (aucun corrigé d'exercices de classe exposé) -->
-  <script src="js/math_helpers.js?v=103"></script>
-  <script src="js/qr_svg.js?v=103"></script>
-  <script src="js/calc_college.js?v=103"></script>
+  <script src="js/math_helpers.js?v=104"></script>
+  <script src="js/qr_svg.js?v=104"></script>
+  <script src="js/calc_college.js?v=104"></script>
   <script src="chapitres/ch01_produit_en_croix.js"></script>
   <script src="chapitres/ch02_pythagore.js"></script>
   <script src="chapitres/ch03_relatifs.js"></script>
@@ -561,12 +711,14 @@
   <script src="chapitres/ch18_pensee_informatique_scratch.js"></script>
   <script src="chapitres/ch19_modeles_en_barres.js"></script>
   <script src="chapitres/automatismes_4e_flash.js"></script>
+  <script src="chapitres/objectifs_4e.js?v=104"></script>
   <script src="exerciceurs/registre_exerciceurs.js"></script>
 
   <script>
     const EX_STORAGE_PREFIX = 'paul_hermann_exerciceur_v1_';
     const AUTO_STAT_ID = 'ex_automatismes';
     const DNB_STAT_ID = 'ex_dnb_automatismes';
+    const STUDENT_OBJ_KEY = 'ph_maths4e_student_objectifs_v1';
     let currentTab = 'exerciceurs';
     let activeMethodChapter = null;
 
@@ -622,14 +774,15 @@
       const pctModules = list.length ? Math.round((activeModules / list.length) * 100) : 0;
       const rank = getRankFromXp(totalXp);
       const dnbBestStr = dnbStats.bestScore ? `${((dnbStats.bestScore / 100) * 6).toFixed(1).replace('.', ',')} / 6` : 'À tester';
+      const objCounts = getStudentObjectifsSummary();
 
       bar.innerHTML = `
         <div class="passport-left">
           <span class="passport-rank-badge">${rank}</span>
           <div class="passport-stats">
             <span class="passport-pill">⭐ ${totalXp} XP cumulés</span>
-            <span class="passport-pill">🎮 ${activeModules} / ${list.length} exerciceurs pratiqués</span>
-            <span class="passport-pill">⚡ Automatismes : ${autoStats.bestScore ? autoStats.bestScore + ' %' : 'À lancer'}</span>
+            <span class="passport-pill">🎮 ${activeModules} / ${list.length} exerciceurs</span>
+            <span class="passport-pill" style="background:#ecfdf5; color:#047857; border-color:#a7f3d0; cursor:pointer;" onclick="switchStudentTab('objectifs')" title="Ouvrir mes objectifs d'apprentissage">🎯 Objectifs : ${objCounts.mastered} / ${objCounts.total}</span>
             <span class="passport-pill" style="background:#eef2ff; color:#312e81; border-color:#c7d2fe;">🎓 DNB /6 : ${dnbBestStr}</span>
           </div>
         </div>
@@ -662,30 +815,48 @@
 
     function switchStudentTab(tab) {
       currentTab = tab;
-      document.getElementById('tabBtnEx').classList.toggle('active', tab === 'exerciceurs');
-      document.getElementById('tabBtnEx').setAttribute('aria-selected', tab === 'exerciceurs' ? 'true' : 'false');
-      document.getElementById('tabBtnAuto').classList.toggle('active', tab === 'automatismes');
-      document.getElementById('tabBtnAuto').setAttribute('aria-selected', tab === 'automatismes' ? 'true' : 'false');
-      document.getElementById('tabBtnMeth').classList.toggle('active', tab === 'methodes');
-      document.getElementById('tabBtnMeth').setAttribute('aria-selected', tab === 'methodes' ? 'true' : 'false');
+      const tabsMap = [
+        ['tabBtnEx', 'exerciceurs'],
+        ['tabBtnAuto', 'automatismes'],
+        ['tabBtnMeth', 'methodes'],
+        ['tabBtnObj', 'objectifs']
+      ];
+      tabsMap.forEach(([id, key]) => {
+        const el = document.getElementById(id);
+        if (el) {
+          el.classList.toggle('active', tab === key);
+          el.setAttribute('aria-selected', tab === key ? 'true' : 'false');
+        }
+      });
 
       const searchWrap = document.getElementById('studentSearchWrap');
       const grid = document.getElementById('portalGrid');
       const autoPanel = document.getElementById('autoPanel');
+      const objPanel = document.getElementById('objPanel');
+
+      if (tab !== 'automatismes' && autoQuiz.phase === 'playing') {
+        stopAutoTimer();
+        autoQuiz.phase = 'setup';
+      }
+      syncStudentCalcLock();
+
       if (tab === 'automatismes') {
         if (searchWrap) searchWrap.style.display = 'none';
         if (grid) grid.style.display = 'none';
         if (autoPanel) autoPanel.style.display = 'block';
+        if (objPanel) objPanel.style.display = 'none';
         renderAutoPanel();
+      } else if (tab === 'objectifs') {
+        if (searchWrap) searchWrap.style.display = 'none';
+        if (grid) grid.style.display = 'none';
+        if (autoPanel) autoPanel.style.display = 'none';
+        if (objPanel) objPanel.style.display = 'flex';
+        renderObjectifsPanel();
       } else {
-        if (autoQuiz.phase === 'playing') {
-          stopAutoTimer();
-          autoQuiz.phase = 'setup';
-        }
-        syncStudentCalcLock();
         if (searchWrap) searchWrap.style.display = 'block';
         if (grid) grid.style.display = 'grid';
         if (autoPanel) autoPanel.style.display = 'none';
+        if (objPanel) objPanel.style.display = 'none';
         renderStudentPortal();
       }
     }
@@ -696,6 +867,8 @@
       document.getElementById('countEx').textContent = (EXERCICEURS || []).length;
       document.getElementById('countAuto').textContent = (AUTOMATISMES_BANK || []).length;
       document.getElementById('countMeth').textContent = (CHAPTERS || []).length;
+      const cObjEl = document.getElementById('countObj');
+      if (cObjEl) cObjEl.textContent = getStudentObjectifsSummary().total;
       renderPassportBar();
 
       if (currentTab === 'exerciceurs') {
@@ -1123,6 +1296,234 @@
         </div>`;
     }
 
+    /* -------------------- MES OBJECTIFS D'APPRENTISSAGE 4e (v104) -------------------- */
+    let objFilterQuery = '';
+    let objFilterPeriod = 'all';
+    let objFilterStatus = 'all'; // 'all' | 'review' | 'todo' | 'done'
+    let objExpandedSet = new Set();
+
+    function loadStudentObjectifsMap() {
+      try {
+        const raw = localStorage.getItem(STUDENT_OBJ_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === 'object') return parsed;
+        }
+      } catch (e) {}
+      return {};
+    }
+
+    function saveStudentObjectifsMap(map) {
+      try { localStorage.setItem(STUDENT_OBJ_KEY, JSON.stringify(map)); } catch (e) {}
+    }
+
+    function getStudentObjectifsSummary() {
+      const map = loadStudentObjectifsMap();
+      let total = 0, mastered = 0, review = 0;
+      (OBJECTIFS_4E || []).forEach(ch => {
+        (ch.items || []).forEach(it => {
+          total++;
+          const st = Number(map[it.id]) || 0;
+          if (st === 2) mastered++;
+          else if (st === 1) review++;
+        });
+      });
+      return { total, mastered, review, pct: total ? Math.round((mastered / total) * 100) : 0 };
+    }
+
+    function cycleStudentObjectif(objId) {
+      const map = loadStudentObjectifsMap();
+      const cur = Number(map[objId]) || 0;
+      const next = (cur + 1) % 3; // 0: pas encore vu -> 1: à retravailler -> 2: maîtrisé
+      if (next === 0) delete map[objId];
+      else map[objId] = next;
+      saveStudentObjectifsMap(map);
+      renderPassportBar();
+      renderObjectifsPanel();
+    }
+
+    function toggleObjAccordion(chId) {
+      if (objExpandedSet.has(chId)) objExpandedSet.delete(chId);
+      else objExpandedSet.add(chId);
+      renderObjectifsPanel();
+    }
+
+    function expandAllObjAccordions(openAll) {
+      if (openAll) {
+        objExpandedSet = new Set((OBJECTIFS_4E || []).map(c => c.chapterId));
+      } else {
+        objExpandedSet = new Set();
+      }
+      renderObjectifsPanel();
+    }
+
+    function resetChapterObjectifs(chId) {
+      const ch = (OBJECTIFS_4E || []).find(c => c.chapterId === chId);
+      if (!ch) return;
+      if (!confirm(`Réinitialiser ton auto-évaluation pour « ${ch.title} » ?`)) return;
+      const map = loadStudentObjectifsMap();
+      (ch.items || []).forEach(it => { delete map[it.id]; });
+      saveStudentObjectifsMap(map);
+      renderPassportBar();
+      renderObjectifsPanel();
+    }
+
+    function resetAllStudentObjectifs() {
+      if (!confirm("Réinitialiser toute ton auto-évaluation des objectifs de 4e sur cet appareil ?")) return;
+      saveStudentObjectifsMap({});
+      renderPassportBar();
+      renderObjectifsPanel();
+    }
+
+    function renderObjectifsPanel() {
+      const panel = document.getElementById('objPanel');
+      if (!panel) return;
+      const map = loadStudentObjectifsMap();
+      const sum = getStudentObjectifsSummary();
+      const cObjEl = document.getElementById('countObj');
+      if (cObjEl) cObjEl.textContent = sum.total;
+      renderPassportBar();
+
+      const q = normSearch(objFilterQuery || '');
+      const chapters = (OBJECTIFS_4E || []).filter(ch => {
+        if (objFilterPeriod !== 'all' && !(ch.periods || []).includes(Number(objFilterPeriod))) return false;
+        if (!q) return true;
+        const hay = normSearch([ch.num, ch.title, ch.domain, ...(ch.items || []).map(i => i.text)].join(' '));
+        return hay.includes(q);
+      });
+
+      if (objExpandedSet.size === 0 && !q && objFilterStatus === 'all' && chapters.length > 0) {
+        // Ouvrir le premier chapitre si aucun n'est encore ouvert à la première visite
+        if (!window._objInitOpened) {
+          window._objInitOpened = true;
+          objExpandedSet.add(chapters[0].chapterId);
+        }
+      }
+
+      const cardsHtml = chapters.map(ch => {
+        const allItems = ch.items || [];
+        const masteredCnt = allItems.filter(it => Number(map[it.id]) === 2).length;
+        const reviewCnt = allItems.filter(it => Number(map[it.id]) === 1).length;
+        const chPct = allItems.length ? Math.round((masteredCnt / allItems.length) * 100) : 0;
+        const isDone = allItems.length > 0 && masteredCnt === allItems.length;
+
+        const visibleItems = allItems.filter(it => {
+          const st = Number(map[it.id]) || 0;
+          if (objFilterStatus === 'review' && st !== 1) return false;
+          if (objFilterStatus === 'todo' && st === 2) return false;
+          if (objFilterStatus === 'done' && st !== 2) return false;
+          if (q && !normSearch(ch.title + ' ' + ch.domain).includes(q)) {
+            return normSearch(it.text).includes(q);
+          }
+          return true;
+        });
+        if ((objFilterStatus !== 'all' || q) && visibleItems.length === 0) return '';
+
+        const isOpen = objExpandedSet.has(ch.chapterId) || !!q || objFilterStatus !== 'all';
+        const ex = getExForChapterId(ch.chapterId);
+        const periodBadges = (ch.periods || []).map(p => `P${p}`).join(' · ');
+
+        return `
+          <article class="obj-acc-card ${isDone ? 'completed' : ''}" id="objCard_${ch.chapterId}">
+            <button type="button" class="obj-acc-head" onclick="toggleObjAccordion('${ch.chapterId}')" aria-expanded="${isOpen ? 'true' : 'false'}">
+              <div style="display:flex; align-items:center; gap:11px; min-width:0; flex:1;">
+                <span class="obj-num-pill">${escapeHtml(ch.num)}</span>
+                <div style="min-width:0; flex:1;">
+                  <div style="font-size:1.02rem; font-weight:900; color:var(--text);">${escapeHtml(ch.title)}</div>
+                  <div style="font-size:0.78rem; font-weight:700; color:var(--muted);">${escapeHtml(ch.domain)} • ${periodBadges}</div>
+                </div>
+              </div>
+              <div style="display:flex; align-items:center; gap:10px; flex-shrink:0;">
+                ${reviewCnt ? `<span style="background:#fef3c7; color:#92400e; border:1px solid #fcd34d; padding:2px 8px; border-radius:999px; font-size:0.74rem; font-weight:800;">🟠 ${reviewCnt}</span>` : ''}
+                <span style="font-size:0.84rem; font-weight:900; color:${isDone ? '#15803d' : '#0f4c5c'};">${masteredCnt}/${allItems.length} acquis</span>
+                <span style="font-size:1rem; font-weight:900; color:#64748b;">${isOpen ? '−' : '+'}</span>
+              </div>
+            </button>
+
+            ${isOpen ? `
+              <div class="obj-acc-body">
+                <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-top:10px;">
+                  <span style="font-size:0.86rem; font-weight:800; color:#0f172a;">À la fin du chapitre, je dois être capable de :</span>
+                  <span style="font-size:0.76rem; font-weight:800; color:#047857;">${chPct} %</span>
+                </div>
+                <div style="height:7px; background:#e2e8f0; border-radius:999px; overflow:hidden;">
+                  <div style="height:100%; width:${chPct}%; background:linear-gradient(90deg, #059669, #16a34a); transition:width 0.25s ease;"></div>
+                </div>
+                <div style="display:flex; flex-direction:column; gap:7px; margin-top:2px;">
+                  ${visibleItems.map(it => {
+                    const st = Number(map[it.id]) || 0;
+                    const chip = st === 2 ? '🟢 Je sais faire seul' : (st === 1 ? '🟠 À retravailler' : '⚪ À voir');
+                    return `
+                      <button type="button" class="obj-item-row st-${st}" onclick="cycleStudentObjectif('${it.id}')" title="Clique pour changer ton niveau de maîtrise">
+                        <span class="obj-status-chip">${chip}</span>
+                        <span class="obj-item-text">${escapeHtml(it.text)}</span>
+                      </button>`;
+                  }).join('')}
+                </div>
+                <div class="obj-remediation-box">
+                  <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
+                    <span style="font-size:0.8rem; font-weight:800; color:#065f46;">💡 Pour réviser ce chapitre :</span>
+                    <button type="button" class="btn btn-indigo" style="padding:6px 12px; font-size:0.8rem;" onclick="openStudentMethod('${ch.chapterId}')">📖 Fiche Méthode</button>
+                    ${ex ? `<a class="btn btn-primary" style="padding:6px 12px; font-size:0.8rem;" href="${escapeHtml(buildStudentExUrl(ex.file))}">🎮 Exerciceur</a>` : ''}
+                    <button type="button" class="btn btn-secondary" style="padding:6px 11px; font-size:0.8rem;" onclick="switchStudentTab('automatismes')">⚡ Automatismes</button>
+                  </div>
+                  <button type="button" class="btn btn-secondary" style="padding:5px 10px; font-size:0.76rem;" onclick="resetChapterObjectifs('${ch.chapterId}')">↺ Réinitialiser</button>
+                </div>
+              </div>` : ''}
+          </article>`;
+      }).filter(Boolean).join('');
+
+      panel.innerHTML = `
+        <div class="obj-guide-card">
+          <div>
+            <div style="font-size:1rem; font-weight:900; color:#064e3b;">🎯 Mes objectifs d'apprentissage — Quatrième (Programme BO 2026)</div>
+            <div style="font-size:0.86rem; color:#334155; font-weight:600; margin-top:2px;">
+              Je prépare mon évaluation en vérifiant ce que je sais faire seul, sans aide. Clique sur un objectif pour alterner :
+              <strong>⚪ À voir</strong> → <strong>🟠 À retravailler</strong> → <strong>🟢 Je sais faire seul</strong>.
+            </div>
+          </div>
+          <button type="button" class="btn btn-secondary" style="padding:6px 12px; font-size:0.8rem;" onclick="resetAllStudentObjectifs()">↺ Tout réinitialiser</button>
+        </div>
+
+        <div class="obj-controls-row">
+          <input type="search" id="objSearchInput" class="search-input" style="flex:1; min-width:220px; padding-left:14px;" placeholder="🔍 Rechercher un chapitre ou un objectif (Pythagore, ratio, médiane...)" value="${escapeHtml(objFilterQuery)}" oninput="objFilterQuery=this.value; renderObjectifsPanel();">
+          <select class="auto-select" onchange="objFilterPeriod=this.value; renderObjectifsPanel();" aria-label="Filtrer par période">
+            <option value="all" ${objFilterPeriod === 'all' ? 'selected' : ''}>Toutes périodes</option>
+            <option value="1" ${objFilterPeriod === '1' ? 'selected' : ''}>Période 1</option>
+            <option value="2" ${objFilterPeriod === '2' ? 'selected' : ''}>Période 2</option>
+            <option value="3" ${objFilterPeriod === '3' ? 'selected' : ''}>Période 3</option>
+            <option value="4" ${objFilterPeriod === '4' ? 'selected' : ''}>Période 4</option>
+            <option value="5" ${objFilterPeriod === '5' ? 'selected' : ''}>Période 5</option>
+          </select>
+          <select class="auto-select" onchange="objFilterStatus=this.value; renderObjectifsPanel();" aria-label="Filtrer par statut">
+            <option value="all" ${objFilterStatus === 'all' ? 'selected' : ''}>Tous les objectifs</option>
+            <option value="review" ${objFilterStatus === 'review' ? 'selected' : ''}>🟠 À retravailler (${sum.review})</option>
+            <option value="todo" ${objFilterStatus === 'todo' ? 'selected' : ''}>⚪ Non maîtrisés (${sum.total - sum.mastered})</option>
+            <option value="done" ${objFilterStatus === 'done' ? 'selected' : ''}>🟢 Maîtrisés (${sum.mastered})</option>
+          </select>
+          <button type="button" class="btn btn-secondary" style="padding:8px 11px; font-size:0.82rem;" onclick="expandAllObjAccordions(true)">Tout développer</button>
+          <button type="button" class="btn btn-secondary" style="padding:8px 11px; font-size:0.82rem;" onclick="expandAllObjAccordions(false)">Tout réduire</button>
+        </div>
+
+        <div class="obj-global-bar">
+          <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px; font-size:0.86rem; font-weight:800; color:#0f172a;">
+            <span><strong>${sum.mastered} objectif${sum.mastered > 1 ? 's' : ''} acquis sur ${sum.total}</strong> • ${sum.pct} %</span>
+            <span style="color:#b45309;">${sum.review ? `🟠 ${sum.review} objectif${sum.review > 1 ? 's' : ''} à retravailler` : 'Progression enregistrée sur cet appareil'}</span>
+          </div>
+          <div style="height:9px; background:#e2e8f0; border-radius:999px; overflow:hidden;">
+            <div style="height:100%; width:${sum.pct}%; background:linear-gradient(90deg, #059669, #2563eb); transition:width 0.3s ease;"></div>
+          </div>
+        </div>
+
+        ${cardsHtml || `<div class="empty-state">Aucun objectif ne correspond à ce filtre.</div>`}`;
+
+      // Restaurer le focus si l'élève est en train de taper dans la recherche
+      if (document.activeElement && document.activeElement.id === 'objSearchInput') {
+        const inp = document.getElementById('objSearchInput');
+        if (inp) { inp.focus(); inp.setSelectionRange(inp.value.length, inp.value.length); }
+      }
+    }
+
     /* -------------------- MODALE FICHE MÉTHODE -------------------- */
     function openStudentMethod(chId) {
       const ch = (CHAPTERS || []).find(c => c.id === chId);
@@ -1184,12 +1585,24 @@
       if (tabParam === 'automatismes') {
         if (modeParam === 'dnb') autoQuiz.mode = 'dnb';
         switchStudentTab('automatismes');
+      } else if (tabParam === 'objectifs') {
+        if (chParam) {
+          window._objInitOpened = true;
+          objExpandedSet = new Set([chParam]);
+        }
+        switchStudentTab('objectifs');
+        if (chParam) {
+          setTimeout(() => {
+            const targetCard = document.getElementById('objCard_' + chParam);
+            if (targetCard) targetCard.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          }, 80);
+        }
       } else if (tabParam === 'methodes' || chParam) {
         switchStudentTab('methodes');
+        if (chParam) openStudentMethod(chParam);
       } else {
         renderStudentPortal();
       }
-      if (chParam) openStudentMethod(chParam);
     })();
 
     // Actualiser le Passeport si l'élève revient d'un exerciceur

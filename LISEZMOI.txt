@@ -1,30 +1,36 @@
-ESPACE VIDÉOPROJECTION MATHS 4e — COLLÈGE PAUL HERMANN (v103)
-Blindage PWA anti-conflits + Calculatrice Collège+ dans 5 exerciceurs
-=====================================================================
+ESPACE VIDÉOPROJECTION MATHS 4e — COLLÈGE PAUL HERMANN (v104)
+Référentiel « Mes Objectifs d'apprentissage 4e » (BO mars 2026) — 4 usages intégrés
+===================================================================================
 
-1. NOUVEAUTÉS DE LA VERSION v103
+1. NOUVEAUTÉS DE LA VERSION v104
 --------------------------------
-- Blindage complet des mises à jour PWA (zéro mélange de versions) :
-  * Service Worker (sw.js) passé en mode « Network-First » pour les fichiers HTML/JS/CSS/JSON :
-    dès qu'un appareil est en ligne, il charge la dernière version cohérente et met à jour
-    le cache ; en cas de coupure réseau au collège, le cache hors-ligne prend le relais.
-  * Isolation complète en IIFE de js/calc_college.js (aucune variable globale interne) +
-    marqueur de version ?v=103 sur les scripts et feuilles de style.
-- Calculatrice « Collège Plus Solaire » disponible directement dans les 5 exerciceurs où
-  elle est pertinente (bouton « 🧮 Calculatrice » dans la barre supérieure, masquée à
-  l'impression des fiches papier et sans conflit avec le pavé numérique des réponses) :
-  * Théorème de Pythagore (ex_pythagore.html)
-  * Thalès & Cosinus (ex_thales_cosinus.html)
-  * Espace & Volumes (ex_espace_volumes.html)
-  * Proportionnalité, Pourcentages & Vitesses (ex_proportionnalite.html)
-  * Statistiques & Probabilités (ex_stats_probas.html)
-  (Les 7 exerciceurs de calcul mental / fractions / relatifs / littéral / arithmétique /
-   puissances / géométrie restent volontairement sans calculatrice.)
+- Nouveau référentiel partagé (chapitres/objectifs_4e.js) : 101 objectifs d'apprentissage
+  formulés en langage élève (« À la fin du chapitre, je dois être capable de… »), couvrant
+  les 19 chapitres et alignés sur le Programme officiel 4e (BO n°10 du 5 mars 2026).
+- Usage 1 — Portail Élèves (eleves.html) : 4e onglet « 🎯 Mes Objectifs » :
+  * Accordéon par chapitre, recherche, filtres par période (P1–P5) et par statut
+    (À retravailler / Non maîtrisés / Maîtrisés), boutons Tout développer / Tout réduire.
+  * Auto-évaluation locale en 3 états (⚪ À voir → 🟠 À retravailler → 🟢 Je sais faire seul)
+    reliée au Passeport 4e (100 % local / RGPD).
+  * Encart de remédiation intégré sous chaque chapitre : accès direct à la 📖 Fiche Méthode,
+    au 🎮 Exerciceur et aux ⚡ Automatismes.
+- Usage 2 — Côté Enseignant & TBI (index.html, js/core.js, js/exports.js) :
+  * Modale « 🎯 Objectifs du chapitre » (menus Hub & Séance) : cochage par classe des
+    objectifs traités, sélection d'« ⭐ Objectifs du jour » et mode « 📺 Projeter au TBI »
+    plein écran haute lisibilité.
+  * Couverture des objectifs BO 2026 intégrée automatiquement dans « 📊 Bilan Classe »
+    (carte indicateur + comparateur multi-classes).
+- Usage 3 — Contrat papier A5 économique (2 fiches identiques par feuille A4) :
+  * Onglet « 🖨️ Contrat papier A5 » avec ligne de découpe, colonnes d'auto-évaluation
+    (Avant révision / Prêt pour DS), QR Code SVG local vers l'onglet Mes Objectifs de
+    l'élève, option PAP/PPS et copie Docs/Word.
+- Usage 4 — Grille des objectifs évalués dans les Évaluations PDF :
+  * Nouvelle case « 🎯 Afficher la grille des objectifs évalués (MI / MF / MS / TBM) »
+    dans le générateur d'Évaluations / Révisions multi-chapitres.
+- Cache PWA v104 (maths4e-paul-hermann-v104) incluant chapitres/objectifs_4e.js.
 
-2. FICHIERS MODIFIÉS DEPUIS LA v102 (11 fichiers)
--------------------------------------------------
-- Racine       : index.html, eleves.html, sw.js, LISEZMOI.txt
-- css/         : calc_college.css
-- js/          : calc_college.js
-- exerciceurs/ : ex_pythagore.html, ex_thales_cosinus.html, ex_espace_volumes.html,
-                 ex_proportionnalite.html, ex_stats_probas.html
+2. FICHIERS AJOUTÉS OU MODIFIÉS DEPUIS LA v103 (9 fichiers)
+-----------------------------------------------------------
+- Racine     : index.html, eleves.html, sw.js, LISEZMOI.txt
+- chapitres/ : objectifs_4e.js (nouveau)
+- js/        : core.js, exports.js, math_helpers.js, tbi_tools.js
