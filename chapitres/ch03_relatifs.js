@@ -10,6 +10,66 @@
   const pRel = (n) => (n < 0 ? `(−${fmtFr(Math.abs(n))})` : fmtFr(n));
   const signWord = (n) => (n >= 0 ? 'positif (+)' : 'négatif (−)');
 
+  // Droite graduée / thermomètre horizontal SVG pour visualiser écarts et sauts relatifs
+  function svgRelLine({ min = -10, max = 10, start = -6, end = 4, unit = '°C', caption = '' }) {
+    const W = 340, H = 76, xL = 26, xR = 314, yAxis = 44;
+    const toX = (v) => xL + ((v - min) / (max - min)) * (xR - xL);
+    const step = (max - min) <= 16 ? 2 : 5;
+    let ticks = '';
+    for (let v = Math.ceil(min / step) * step; v <= max; v += step) {
+      const tx = toX(v);
+      const isZ = v === 0;
+      ticks += `<line x1="${tx.toFixed(1)}" y1="${yAxis - (isZ ? 7 : 4)}" x2="${tx.toFixed(1)}" y2="${yAxis + (isZ ? 7 : 4)}" stroke="${isZ ? '#0f172a' : '#64748b'}" stroke-width="${isZ ? 2.2 : 1.2}"/>`;
+      ticks += `<text x="${tx.toFixed(1)}" y="${yAxis + 19}" text-anchor="middle" font-size="9.5" font-weight="${isZ ? '900' : '700'}" fill="${isZ ? '#0f172a' : '#475569'}">${v < 0 ? '−' + Math.abs(v) : v}</text>`;
+    }
+    const xs = toX(start), xe = toX(end), xm = (xs + xe) / 2;
+    const delta = end - start;
+    const col = delta >= 0 ? '#059669' : '#dc2626';
+    const dLbl = `${delta >= 0 ? '+' : '−'}${Math.abs(delta)} ${unit}`;
+    return `
+      <div class="svg-box" style="margin-top:8px;">
+        <svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${caption || 'Droite graduée des relatifs'}">
+          <line x1="${xL - 8}" y1="${yAxis}" x2="${xR + 10}" y2="${yAxis}" stroke="#1e293b" stroke-width="2"/>
+          <polyline points="${xR + 5},${yAxis - 4} ${xR + 11},${yAxis} ${xR + 5},${yAxis + 4}" fill="none" stroke="#1e293b" stroke-width="2"/>
+          ${ticks}
+          <path d="M ${xs.toFixed(1)},${yAxis - 6} Q ${xm.toFixed(1)},12 ${xe.toFixed(1)},${yAxis - 6}" fill="none" stroke="${col}" stroke-width="2.2" stroke-dasharray="4,2"/>
+          <circle cx="${xs.toFixed(1)}" cy="${yAxis}" r="4.5" fill="#2563eb"/>
+          <circle cx="${xe.toFixed(1)}" cy="${yAxis}" r="4.8" fill="${col}"/>
+          <text x="${xm.toFixed(1)}" y="14" text-anchor="middle" font-size="10.5" font-weight="900" fill="${col}">${dLbl}</text>
+        </svg>
+        ${caption ? `<div class="svg-caption">${caption}</div>` : ''}
+      </div>`;
+  }
+
+  // Échelle verticale SVG (ascenseur, plongée sous-marine ou altitude montagne)
+  function svgVerticalScale({ items, theme = 'dive', caption = '' }) {
+    // items = [{ label: 'Surface', val: '0 m', yPct: 15, color: '#0284c7' }, ...]
+    const W = 250, H = 132, axX = 76;
+    const bgTop = theme === 'dive' ? '#e0f2fe' : (theme === 'mount' ? '#eff6ff' : '#f8fafc');
+    const bgBot = theme === 'dive' ? '#bae6fd' : (theme === 'mount' ? '#dcfce7' : '#f1f5f9');
+    const zeroItem = items.find(it => it.isZero);
+    const splitY = zeroItem ? (16 + (zeroItem.yPct / 100) * 96) : 64;
+    let marks = '';
+    items.forEach(it => {
+      const y = 16 + (it.yPct / 100) * 96;
+      marks += `<line x1="${axX - 6}" y1="${y.toFixed(1)}" x2="${axX + 6}" y2="${y.toFixed(1)}" stroke="${it.color}" stroke-width="2.4"/>`;
+      marks += `<circle cx="${axX}" cy="${y.toFixed(1)}" r="4.2" fill="${it.color}"/>`;
+      marks += `<text x="${axX - 12}" y="${(y + 4).toFixed(1)}" text-anchor="end" font-size="10.5" font-weight="900" fill="${it.color}">${it.val}</text>`;
+      marks += `<text x="${axX + 14}" y="${(y + 4).toFixed(1)}" font-size="10.2" font-weight="800" fill="#1e293b">${it.label}</text>`;
+    });
+    return `
+      <div class="svg-box" style="margin-top:8px;">
+        <svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${caption || 'Échelle verticale'}">
+          <rect x="6" y="6" width="${W - 12}" height="${(splitY - 6).toFixed(1)}" rx="6" fill="${bgTop}"/>
+          <rect x="6" y="${splitY.toFixed(1)}" width="${W - 12}" height="${(H - 6 - splitY).toFixed(1)}" rx="6" fill="${bgBot}"/>
+          <line x1="12" y1="${splitY.toFixed(1)}" x2="${W - 12}" y2="${splitY.toFixed(1)}" stroke="#0284c7" stroke-width="1.3" stroke-dasharray="4,3"/>
+          <line x1="${axX}" y1="14" x2="${axX}" y2="${H - 14}" stroke="#1e293b" stroke-width="2.2"/>
+          ${marks}
+        </svg>
+        ${caption ? `<div class="svg-caption">${caption}</div>` : ''}
+      </div>`;
+  }
+
   window.registerChapter({
     id: 'nombres-relatifs',
     tag: 'Chapitre 3',
@@ -270,7 +330,7 @@
                 <li><strong>Montréal :</strong> −14 °C le matin → baisse encore de 7 °C le soir. Quelle température le soir ?</li>
               </ul>`,
             items: [
-              { badge: 'Chamonix', html: calcLine('Écart', '4 − (−6) = 4 + 6', '+10 °C') },
+              { badge: 'Chamonix', html: calcLine('Écart', '4 − (−6) = 4 + 6', '+10 °C') + svgRelLine({ min: -10, max: 10, start: -6, end: 4, unit: '°C', caption: 'De −6 °C à +4 °C : saut de +10 °C' }) },
               { badge: 'Val Thorens', html: calcLine('Écart', '−3 − (−11) = −3 + 11', '+8 °C') },
               { badge: 'Piton', html: calcLine('Nuit', '5 − 8', '−3 °C') },
               { badge: 'Montréal', html: calcLine('Soir', '−14 − 7', '−21 °C') }
@@ -289,7 +349,7 @@
                     <li><strong>Montréal :</strong> ${fmtRel(t4a)} °C le matin → baisse encore de ${drop4} °C le soir. Quelle température le soir ?</li>
                   </ul>`,
                 items: [
-                  { badge: 'Chamonix', html: calcLine('Écart', `${t1b} − ${pRel(t1a)}`, `+${t1b - t1a} °C`) },
+                  { badge: 'Chamonix', html: calcLine('Écart', `${t1b} − ${pRel(t1a)}`, `+${t1b - t1a} °C`) + svgRelLine({ min: -10, max: 10, start: t1a, end: t1b, unit: '°C', caption: `De ${fmtRel(t1a)} °C à +${t1b} °C` }) },
                   { badge: 'Val Thorens', html: calcLine('Écart', `${fmtRel(t2b)} − ${pRel(t2a)}`, `+${t2b - t2a} °C`) },
                   { badge: 'Piton', html: calcLine('Nuit', `${t3a} − ${drop3}`, `${fmtRel(t3a - drop3)} °C`) },
                   { badge: 'Montréal', html: calcLine('Soir', `${fmtRel(t4a)} − ${drop4}`, `${fmtRel(t4a - drop4)} °C`) }
@@ -315,10 +375,38 @@
               },
               {
                 title: "Question 2 — Étage d'arrivée",
-                calc: calcLine('E', '(9 + 6) + (−2 − 4 − 12) = 15 − 18', '−3'),
+                calc: calcLine('E', '(9 + 6) + (−2 − 4 − 12) = 15 − 18', '−3')
+                  + svgVerticalScale({ theme: 'lift', items: [
+                    { label: 'Étage max (+9)', val: '+9', yPct: 8, color: '#059669' },
+                    { label: 'Rez-de-chaussée', val: '0', yPct: 58, color: '#0284c7', isZero: true },
+                    { label: 'Départ (2e sous-sol)', val: '−2', yPct: 76, color: '#2563eb' },
+                    { label: 'Arrivée (3e sous-sol)', val: '−3', yPct: 92, color: '#dc2626' }
+                  ], caption: 'Trajet vertical de l’ascenseur' }),
                 response: `Le livreur arrive au <strong>3<sup>e</sup> sous-sol (étage −3)</strong>.`
               }
-            ]
+            ],
+            generate() {
+              const cfg = pick([
+                { start: -2, m1: 9, d1: 4, m2: 6, d2: 12 }, // -3
+                { start: -3, m1: 8, d1: 3, m2: 5, d2: 11 }, // -4
+                { start: -1, m1: 7, d1: 5, m2: 4, d2: 8 },  // -3
+                { start: -2, m1: 10, d1: 6, m2: 3, d2: 7 }  // -2
+              ]);
+              const posSum = cfg.m1 + cfg.m2;
+              const negSum = Math.abs(cfg.start) + cfg.d1 + cfg.d2;
+              const res = posSum - negSum;
+              return {
+                statement: `<p>Un livreur entre dans l'ascenseur au <strong>${Math.abs(cfg.start)}<sup>e</sup> sous-sol (étage ${fmtRel(cfg.start)})</strong>. Il monte de <strong>${cfg.m1} étages</strong>, redescend de <strong>${cfg.d1} étages</strong>, monte de <strong>${cfg.m2} étages</strong>, puis redescend de <strong>${cfg.d2} étages</strong>.</p>
+                  <ol>
+                    <li>Écris une seule expression numérique représentant ce trajet.</li>
+                    <li>À quel étage le livreur arrive-t-il finalement ?</li>
+                  </ol>`,
+                steps: [
+                  { title: 'Question 1 — Expression du trajet', calc: `<div class="calc-formula-block">E = ${fmtRel(cfg.start)} + ${cfg.m1} − ${cfg.d1} + ${cfg.m2} − ${cfg.d2}</div>`, response: `Le trajet correspond à <strong>${fmtRel(cfg.start)} + ${cfg.m1} − ${cfg.d1} + ${cfg.m2} − ${cfg.d2}</strong>.` },
+                  { title: "Question 2 — Étage d'arrivée", calc: calcLine('E', `(${cfg.m1} + ${cfg.m2}) + (${fmtRel(cfg.start)} − ${cfg.d1} − ${cfg.d2}) = ${posSum} − ${negSum}`, fmtRel(res)), response: `Le livreur arrive au <strong>${Math.abs(res)}<sup>e</sup> sous-sol (étage ${fmtRel(res)})</strong>.` }
+                ]
+              };
+            }
           },
           {
             num: 6, title: 'Gestion de compte & Achat gaming', level: 'En action', levelClass: 'badge-action', dotClass: 'dot-action',
@@ -529,7 +617,24 @@
                 calc: calcLine('Total', '60 − 56 − 24 = 60 − 80', '−20 points'),
                 response: `Le score final de l'équipe est de <strong>−20 points</strong>.`
               }
-            ]
+            ],
+            generate() {
+              const v = randInt(3, 6), d = randInt(4, 8), a = randInt(1, 3);
+              const pv = v * 15, pd = d * -8, pa = a * -12;
+              const tot = pv + pd + pa;
+              return {
+                statement: `<p>Lors d'un tournoi Rocket League, chaque victoire rapporte <strong>+15 points</strong>, chaque défaite enlève <strong>8 points (−8)</strong> et chaque abandon coûte une pénalité de <strong>−12 points</strong>.</p>
+                  <p>L'équipe de Rayan fait <strong>${v} victoires</strong>, <strong>${d} défaites</strong> et <strong>${a} abandon${a > 1 ? 's' : ''}</strong>.</p>
+                  <ol>
+                    <li>Calcule les points rapportés par les victoires, puis ceux perdus par les défaites et les abandons.</li>
+                    <li>Quel est le score final de l'équipe ?</li>
+                  </ol>`,
+                steps: [
+                  { title: 'Question 1 — Détail par catégorie', calc: `${calcLine('Victoires', `${v} × 15`, `+${pv}`)}<div style="margin-top:6px;">${calcLine('Défaites', `${d} × (−8)`, fmtRel(pd))}</div><div style="margin-top:6px;">${calcLine('Abandons', `${a} × (−12)`, fmtRel(pa))}</div>`, response: `Victoires : <strong>+${pv}</strong> • Défaites : <strong>${fmtRel(pd)}</strong> • Abandons : <strong>${fmtRel(pa)}</strong>.` },
+                  { title: 'Question 2 — Score final', calc: calcLine('Total', `${pv} − ${Math.abs(pd)} − ${Math.abs(pa)}`, `${tot > 0 ? '+' : ''}${fmtRel(tot)} points`), response: `Le score final de l'équipe est de <strong>${tot > 0 ? '+' : ''}${fmtRel(tot)} points</strong>.` }
+                ]
+              };
+            }
           },
           {
             num: 12, title: 'Carrés et cubes de nombres relatifs', level: 'Défi bonus', levelClass: 'badge-defi', dotClass: 'dot-defi',
@@ -552,7 +657,32 @@
               { badge: 'D', html: calcLine('(−1)⁴', '4 négatifs (pair)', '1') },
               { badge: 'E', html: calcLine('(−1)⁵', '5 négatifs (impair)', '−1') },
               { badge: 'F', html: calcLine('−(−3)²', '−(+9)', '−9') }
-            ]
+            ],
+            generate() {
+              const a = pick([4, 5, 6, 7, 8, 9]);
+              const c = pick([2, 3, 4]);
+              const f = pick([2, 3, 4, 5]);
+              const pEven = pick([4, 6, 8]), pOdd = pick([5, 7, 9]);
+              return {
+                statement: `<p>Calcule attentivement chaque puissance en faisant attention aux parenthèses :</p>
+                  <table class="math-table">
+                    <thead><tr><th>A</th><th>B</th><th>C</th></tr></thead>
+                    <tbody><tr><td>(−${a})²</td><td>−${a}²</td><td>(−${c})³</td></tr></tbody>
+                  </table>
+                  <table class="math-table">
+                    <thead><tr><th>D</th><th>E</th><th>F</th></tr></thead>
+                    <tbody><tr><td>(−1)<sup>${pEven}</sup></td><td>(−1)<sup>${pOdd}</sup></td><td>−(−${f})²</td></tr></tbody>
+                  </table>`,
+                items: [
+                  { badge: 'A', html: calcLine(`(−${a})²`, `(−${a}) × (−${a})`, String(a * a)) },
+                  { badge: 'B', html: calcLine(`−${a}²`, `−(${a} × ${a})`, `−${a * a}`) },
+                  { badge: 'C', html: calcLine(`(−${c})³`, `(−${c}) × (−${c}) × (−${c})`, `−${c * c * c}`) },
+                  { badge: 'D', html: calcLine(`(−1)<sup>${pEven}</sup>`, `${pEven} négatifs (pair)`, '1') },
+                  { badge: 'E', html: calcLine(`(−1)<sup>${pOdd}</sup>`, `${pOdd} négatifs (impair)`, '−1') },
+                  { badge: 'F', html: calcLine(`−(−${f})²`, `−(+${f * f})`, `−${f * f}`) }
+                ]
+              };
+            }
           }
         ]
       },
@@ -711,10 +841,33 @@
               },
               {
                 title: 'Question 2 — Altitude au bout de 4 minutes',
-                calc: calcLine('Altitude', '4 × (−6)', '−24 m'),
+                calc: calcLine('Altitude', '4 × (−6)', '−24 m')
+                  + svgVerticalScale({ theme: 'dive', items: [
+                    { label: 'Surface du lagon', val: '0 m', yPct: 14, color: '#0284c7', isZero: true },
+                    { label: 'Après 4 min', val: '−24 m', yPct: 62, color: '#2563eb' },
+                    { label: 'Fond atteint (6 min)', val: '−36 m', yPct: 90, color: '#1e3a8a' }
+                  ], caption: 'Descente à −6 m/min dans le lagon' }),
                 response: `Au bout de 4 minutes, elle se trouvait à <strong>−24 m</strong> (24 m de profondeur).`
               }
-            ]
+            ],
+            generate() {
+              const v = pick([4, 5, 6, 7]);
+              const tTot = pick([5, 6, 8]);
+              const tMid = randInt(2, tTot - 2);
+              const depth = -v * tTot, mid = -v * tMid;
+              return {
+                hint: `Une profondeur de ${Math.abs(depth)} m sous l'eau correspond à une altitude de <strong>${fmtRel(depth)} m</strong>.`,
+                statement: `<p>Une plongeuse part de la surface (altitude <strong>0 m</strong>) et descend à vitesse constante jusqu'à l'altitude <strong>${fmtRel(depth)} m</strong> en <strong>${tTot} minutes</strong>.</p>
+                  <ol>
+                    <li>Quelle est sa variation d'altitude par minute ?</li>
+                    <li>À quelle altitude se trouvait-elle au bout de <strong>${tMid} minutes</strong> ?</li>
+                  </ol>`,
+                steps: [
+                  { title: "Question 1 — Variation d'altitude par minute", calc: calcLine('Vitesse', frac(fmtRel(depth), String(tTot)), `−${v} m/min`), response: `Elle descend de <strong>${v} m par minute</strong> (variation de <strong>−${v} m/min</strong>).` },
+                  { title: `Question 2 — Altitude au bout de ${tMid} minutes`, calc: calcLine('Altitude', `${tMid} × (−${v})`, `${fmtRel(mid)} m`) + svgVerticalScale({ theme: 'dive', items: [{ label: 'Surface', val: '0 m', yPct: 14, color: '#0284c7', isZero: true }, { label: `Après ${tMid} min`, val: `${fmtRel(mid)} m`, yPct: Math.round(14 + (tMid / tTot) * 76), color: '#2563eb' }, { label: `Arrivée (${tTot} min)`, val: `${fmtRel(depth)} m`, yPct: 90, color: '#1e3a8a' }], caption: `Descente à −${v} m/min` }), response: `Au bout de ${tMid} minutes, elle se trouvait à <strong>${fmtRel(mid)} m</strong>.` }
+                ]
+              };
+            }
           },
           {
             num: 17, title: 'Championnat de foot — Différence de buts', level: 'En action', levelClass: 'badge-action', dotClass: 'dot-action',
@@ -896,7 +1049,27 @@
               { title: 'Question 1 — A = 3x + 5', calc: calcLine('A', '3 × (−4) + 5 = −12 + 5', '−7'), response: `Pour x = −4, <strong>A = −7</strong>.` },
               { title: 'Question 2 — B = 7 − 2x', calc: calcLine('B', '7 − 2 × (−4) = 7 − (−8) = 7 + 8', '15'), response: `Pour x = −4, <strong>B = 15</strong>.` },
               { title: 'Question 3 — C = x² − 2x', calc: calcLine('C', '(−4)² − 2 × (−4) = 16 + 8', '24'), response: `Pour x = −4, <strong>C = 24</strong>.` }
-            ]
+            ],
+            generate() {
+              const x = -pick([2, 3, 4, 5, 6]);
+              const a = 3 * x + 5;
+              const b = 7 - 2 * x;
+              const c = x * x - 2 * x;
+              return {
+                hint: `Mets toujours des <strong>parenthèses</strong> autour de ${fmtRel(x)} quand tu remplaces ${xVar()} !`,
+                statement: `<p>Calcule les expressions suivantes pour <strong>${xVar()} = ${fmtRel(x)}</strong> :</p>
+                  <ol>
+                    <li><strong>A =</strong> 3${xVar()} + 5</li>
+                    <li><strong>B =</strong> 7 − 2${xVar()}</li>
+                    <li><strong>C =</strong> ${xVar()}² − 2${xVar()}</li>
+                  </ol>`,
+                steps: [
+                  { title: 'Question 1 — A = 3x + 5', calc: calcLine('A', `3 × ${pRel(x)} + 5 = ${fmtRel(3 * x)} + 5`, fmtRel(a)), response: `Pour x = ${fmtRel(x)}, <strong>A = ${fmtRel(a)}</strong>.` },
+                  { title: 'Question 2 — B = 7 − 2x', calc: calcLine('B', `7 − 2 × ${pRel(x)} = 7 + ${Math.abs(2 * x)}`, fmtRel(b)), response: `Pour x = ${fmtRel(x)}, <strong>B = ${fmtRel(b)}</strong>.` },
+                  { title: 'Question 3 — C = x² − 2x', calc: calcLine('C', `${pRel(x)}² − 2 × ${pRel(x)} = ${x * x} + ${Math.abs(2 * x)}`, fmtRel(c)), response: `Pour x = ${fmtRel(x)}, <strong>C = ${fmtRel(c)}</strong>.` }
+                ]
+              };
+            }
           },
           {
             num: 23, title: "Physique-SVT : Température et altitude", level: 'Défi bonus', levelClass: 'badge-defi', dotClass: 'dot-defi',
@@ -917,10 +1090,43 @@
               },
               {
                 title: 'Question 2 — Altitude pour −2 °C',
-                calc: `${calcLine('Baisse totale', '−2 − 7', '−9 °C')}<div style="margin-top:6px;">${calcLine('Tranches de 100 m', frac('−9', '−0,6'), '15 → +1 500 m')}</div>`,
+                calc: `${calcLine('Baisse totale', '−2 − 7', '−9 °C')}<div style="margin-top:6px;">${calcLine('Tranches de 100 m', frac('−9', '−0,6'), '15 → +1 500 m')}</div>`
+                  + svgVerticalScale({ theme: 'mount', items: [
+                    { label: 'Sommet (3 000 m)', val: '−5 °C', yPct: 12, color: '#2563eb' },
+                    { label: 'Palier 2 500 m', val: '−2 °C', yPct: 40, color: '#4f46e5' },
+                    { label: 'Départ (1 000 m)', val: '+7 °C', yPct: 86, color: '#059669', isZero: true }
+                  ], caption: '−0,6 °C tous les +100 m d’altitude' }),
                 response: `La température atteint −2 °C à 1 000 + 1 500 = <strong>2 500 m d'altitude</strong>.`
               }
-            ]
+            ],
+            generate() {
+              const cfg = pick([
+                { alt0: 1000, t0: 7, altTop: 3000, tTarget: -2 },  // top=-5, target=2500m
+                { alt0: 1000, t0: 8, altTop: 2500, tTarget: -1 },  // top=-1, target=2500m -> let's pick distinct!
+                { alt0: 500,  t0: 10, altTop: 2500, tTarget: -2 }, // top=-2 -> pick -5? Let's make exact distinct!
+                { alt0: 1000, t0: 9, altTop: 3000, tTarget: 0 }    // top=-3, target=2500m
+              ]);
+              const alt0 = cfg.alt0, t0 = cfg.t0, altTop = cfg.altTop;
+              const tranchesTop = (altTop - alt0) / 100;
+              const tTop = Math.round((t0 + tranchesTop * -0.6) * 10) / 10;
+              const tTarget = cfg.tTarget === tTop ? tTop + 3 : cfg.tTarget;
+              const dropTarget = tTarget - t0;
+              const trTarget = Math.round(dropTarget / -0.6);
+              const altTarget = alt0 + trTarget * 100;
+              return {
+                hint: `Calcule combien de tranches de <strong>100 m</strong> séparent ${alt0} m de ${altTop} m : (${altTop} − ${alt0}) ÷ 100 = ${tranchesTop}.`,
+                statement: `<p>En montagne, la température varie de <strong>−0,6 °C</strong> chaque fois que l'altitude augmente de <strong>100 m</strong>.</p>
+                  <p>Au départ d'une randonnée à <strong>${alt0.toLocaleString('fr-FR')} m</strong> d'altitude, il fait <strong>+${t0} °C</strong>.</p>
+                  <ol>
+                    <li>Quelle sera la température au sommet situé à <strong>${altTop.toLocaleString('fr-FR')} m</strong> d'altitude ?</li>
+                    <li>À quelle altitude la température atteint-elle exactement <strong>${fmtRel(tTarget)} °C</strong> ?</li>
+                  </ol>`,
+                steps: [
+                  { title: `Question 1 — Température à ${altTop.toLocaleString('fr-FR')} m`, calc: `${calcLine('Tranches de 100 m', frac(`${altTop} − ${alt0}`, '100'), String(tranchesTop))}<div style="margin-top:6px;">${calcLine('Température', `${t0} + ${tranchesTop} × (−0,6)`, `${fmtRel(tTop)} °C`)}</div>`, response: `Au sommet, il fait <strong>${fmtRel(tTop)} °C</strong>.` },
+                  { title: `Question 2 — Altitude pour ${fmtRel(tTarget)} °C`, calc: `${calcLine('Baisse totale', `${fmtRel(tTarget)} − ${t0}`, `${fmtRel(dropTarget)} °C`)}<div style="margin-top:6px;">${calcLine('Tranches de 100 m', frac(fmtRel(dropTarget), '−0,6'), `${trTarget} → +${trTarget * 100} m`)}</div>`, response: `La température atteint ${fmtRel(tTarget)} °C à <strong>${altTarget.toLocaleString('fr-FR')} m d'altitude</strong>.` }
+                ]
+              };
+            }
           },
           {
             num: 24, title: 'Tâche complexe : Le QCM à points négatifs', level: 'Défi bonus', levelClass: 'badge-defi', dotClass: 'dot-defi',
@@ -946,7 +1152,34 @@
                 title: 'Question 2 — Comparaison',
                 response: `26 &gt; 25,5 : <strong>Jade</strong> a obtenu la meilleure note (de 0,5 point).`
               }
-            ]
+            ],
+            generate() {
+              const cfg = pick([
+                { jb: 12, jm: 6, lb: 11, lm: 3 },
+                { jb: 14, jm: 4, lb: 13, lm: 2 },
+                { jb: 10, jm: 8, lb: 9,  lm: 2 },
+                { jb: 13, jm: 5, lb: 12, lm: 2 }
+              ]);
+              const ja = 20 - cfg.jb - cfg.jm, la = 20 - cfg.lb - cfg.lm;
+              const sj = cfg.jb * 3 - cfg.jm * 1.5 - ja * 0.5;
+              const sl = cfg.lb * 3 - cfg.lm * 1.5 - la * 0.5;
+              const winner = sj > sl ? 'Jade' : (sl > sj ? 'Liam' : 'Égalité parfaite');
+              return {
+                statement: `<p>Un QCM de <strong>20 questions</strong> est noté selon ce barème : <strong>+3 points</strong> par bonne réponse, <strong>−1,5 point</strong> par mauvaise réponse et <strong>−0,5 point</strong> par absence de réponse.</p>
+                  <ul>
+                    <li><strong>Jade</strong> a ${cfg.jb} bonnes réponses, ${cfg.jm} mauvaises et ne répond pas aux autres.</li>
+                    <li><strong>Liam</strong> a ${cfg.lb} bonnes réponses, ${cfg.lm} mauvaises et ne répond pas aux autres.</li>
+                  </ul>
+                  <ol>
+                    <li>Calcule le score de Jade et celui de Liam.</li>
+                    <li>Qui a obtenu la meilleure note ?</li>
+                  </ol>`,
+                steps: [
+                  { title: 'Question 1 — Scores de Jade et Liam', calc: `${calcLine(`Jade (${ja} abs.)`, `${cfg.jb}×3 + ${cfg.jm}×(−1,5) + ${ja}×(−0,5)`, `${fmtFr(sj)} points`)}<div style="margin-top:6px;">${calcLine(`Liam (${la} abs.)`, `${cfg.lb}×3 + ${cfg.lm}×(−1,5) + ${la}×(−0,5)`, `${fmtFr(sl)} points`)}</div>`, response: `Jade obtient <strong>${fmtFr(sj)} points</strong> et Liam obtient <strong>${fmtFr(sl)} points</strong>.` },
+                  { title: 'Question 2 — Comparaison', response: winner === 'Égalité parfaite' ? `<strong>Égalité parfaite</strong> (${fmtFr(sj)} points chacun) !` : `<strong>${winner}</strong> a obtenu la meilleure note.` }
+                ]
+              };
+            }
           }
         ]
       }

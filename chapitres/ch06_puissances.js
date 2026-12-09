@@ -15,6 +15,49 @@
     return `0,${'0'.repeat(Math.abs(exp) - 1)}1`;
   }
 
+  // Échelle visuelle des puissances de 10 et préfixes scientifiques (10⁻⁹ → 10¹²)
+  function svgPow10Scale({ highlights = [], caption = '' }) {
+    const stops = [
+      { e: -9, p: 'nano (n)' },
+      { e: -6, p: 'micro (µ)' },
+      { e: -3, p: 'milli (m)' },
+      { e: 0,  p: 'unité (1)' },
+      { e: 3,  p: 'kilo (k)' },
+      { e: 6,  p: 'Méga (M)' },
+      { e: 9,  p: 'Giga (G)' },
+      { e: 12, p: 'Téra (T)' }
+    ];
+    const W = 420, H = 82, xL = 28, xR = 392, y = 40;
+    const step = (xR - xL) / (stops.length - 1);
+    let nodes = '';
+    stops.forEach((st, i) => {
+      const x = xL + i * step;
+      const hi = highlights.includes(st.e);
+      const col = hi ? '#4f46e5' : (st.e < 0 ? '#0284c7' : (st.e === 0 ? '#0f172a' : '#059669'));
+      const expTxt = st.e < 0 ? `−${Math.abs(st.e)}` : String(st.e);
+      nodes += `<line x1="${x.toFixed(1)}" y1="${y - 6}" x2="${x.toFixed(1)}" y2="${y + 6}" stroke="${col}" stroke-width="${hi ? 2.6 : 1.6}"/>`;
+      nodes += `<circle cx="${x.toFixed(1)}" cy="${y}" r="${hi ? 5.2 : 3.4}" fill="${hi ? '#4f46e5' : '#ffffff'}" stroke="${col}" stroke-width="2"/>`;
+      nodes += `<text x="${x.toFixed(1)}" y="${y - 14}" text-anchor="middle" font-size="${hi ? '10.8' : '9.6'}" font-weight="900" fill="${col}">10<tspan dy="-4" font-size="7.5">${expTxt}</tspan></text>`;
+      nodes += `<text x="${x.toFixed(1)}" y="${y + 21}" text-anchor="middle" font-size="8.4" font-weight="${hi ? '900' : '700'}" fill="${hi ? '#312e81' : '#475569'}">${st.p}</text>`;
+    });
+    return `
+      <div class="svg-box" style="margin-top:8px;">
+        <svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${caption || 'Échelle des puissances de 10'}">
+          <defs>
+            <linearGradient id="powGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="#0284c7"/>
+              <stop offset="45%" stop-color="#334155"/>
+              <stop offset="100%" stop-color="#059669"/>
+            </linearGradient>
+          </defs>
+          <line x1="${xL - 10}" y1="${y}" x2="${xR + 12}" y2="${y}" stroke="url(#powGrad)" stroke-width="2.4"/>
+          <polyline points="${xR + 7},${y - 4} ${xR + 13},${y} ${xR + 7},${y + 4}" fill="none" stroke="#059669" stroke-width="2.2"/>
+          ${nodes}
+        </svg>
+        ${caption ? `<div class="svg-caption">${caption}</div>` : ''}
+      </div>`;
+  }
+
   window.registerChapter({
     id: 'puissances',
     tag: 'Chapitre 6',
@@ -291,7 +334,8 @@
             displayType: 'grid',
             notions: ['Préfixes scientifiques', 'Puissances de 10'],
             hint: `kilo = 10<sup>3</sup> • Méga = 10<sup>6</sup> • Giga = 10<sup>9</sup> • Téra = 10<sup>12</sup> • milli = 10<sup>−3</sup> • micro = 10<sup>−6</sup> • nano = 10<sup>−9</sup>.`,
-            statement: `<p>Associe chaque unité à la puissance de 10 correspondante :</p>
+            statement: `<p>Associe chaque unité à la puissance de 10 correspondante (tu peux t'aider de l'échelle des préfixes ci-dessous) :</p>
+              <div class="svg-row">${svgPow10Scale({ highlights: [-9, -6, -3, 3, 9, 12], caption: 'De l’infiniment petit (nano) à l’infiniment grand (Téra)' })}</div>
               <ol>
                 <li><strong>1 kilomètre (km)</strong> = 10<sup>?</sup> m</li>
                 <li><strong>1 Gigaoctet (Go)</strong> = 10<sup>?</sup> octets</li>
@@ -704,7 +748,37 @@
               { badge: 'B', html: calcLine('5,08 × 10<sup>5</sup>', '', '508 000') },
               { badge: 'C', html: calcLine('4,2 × 10<sup>−3</sup>', '', '0,0042') },
               { badge: 'D', html: calcLine('9,1 × 10<sup>−5</sup>', '', '0,000091') }
-            ]
+            ],
+            generate() {
+              const a1 = pick([2.4, 3.7, 4.5, 6.2, 8.3]), e1 = pick([3, 4, 5]);
+              const a2 = pick([1.25, 3.04, 5.08, 7.12]), e2 = pick([4, 5, 6]);
+              const a3 = pick([2.3, 4.2, 6.5, 8.1]), e3 = -pick([2, 3, 4]);
+              const a4 = pick([1.9, 3.5, 7.4, 9.1]), e4 = -pick([4, 5]);
+              const fmtPos = (a, e) => fmtSp(Math.round(a * Math.pow(10, e)));
+              const fmtNeg = (a, e) => {
+                const digits = String(a).replace('.', '');
+                const zeros = Math.abs(e) - 1;
+                return `0,${'0'.repeat(zeros)}${digits}`;
+              };
+              return {
+                statement: `<p>Donne l'écriture décimale de chaque nombre :</p>
+                  <table class="math-table">
+                    <thead><tr><th>A</th><th>B</th><th>C</th><th>D</th></tr></thead>
+                    <tbody><tr>
+                      <td>${fmtFr(a1)} × ${pow10(e1)}</td>
+                      <td>${fmtFr(a2)} × ${pow10(e2)}</td>
+                      <td>${fmtFr(a3)} × ${pow10(e3)}</td>
+                      <td>${fmtFr(a4)} × ${pow10(e4)}</td>
+                    </tr></tbody>
+                  </table>`,
+                items: [
+                  { badge: 'A', html: calcLine(`${fmtFr(a1)} × ${pow10(e1)}`, '', fmtPos(a1, e1)) },
+                  { badge: 'B', html: calcLine(`${fmtFr(a2)} × ${pow10(e2)}`, '', fmtPos(a2, e2)) },
+                  { badge: 'C', html: calcLine(`${fmtFr(a3)} × ${pow10(e3)}`, '', fmtNeg(a3, e3)) },
+                  { badge: 'D', html: calcLine(`${fmtFr(a4)} × ${pow10(e4)}`, '', fmtNeg(a4, e4)) }
+                ]
+              };
+            }
           },
           {
             num: 17, title: 'Comparer et ranger en notation scientifique', level: 'En action', levelClass: 'badge-action', dotClass: 'dot-action',
@@ -722,7 +796,22 @@
                 title: 'Étape 2 — Départager A et C (même exposant 10⁵)',
                 response: `Comme 3,5 &lt; 4,8, on a <strong>C &lt; A</strong>.<br>Ordre croissant : <strong>B &lt; C &lt; A &lt; D</strong>.`
               }
-            ]
+            ],
+            generate() {
+              const eMid = pick([4, 5, 6, -4, -3]);
+              const eLow = eMid - 1, eHigh = eMid + 1;
+              const mLow = pick([7.8, 8.5, 9.2]);
+              const m1 = pick([2.4, 3.1, 3.5]), m2 = pick([4.8, 5.6, 6.9]);
+              const mHigh = pick([1.2, 1.7, 2.1]);
+              return {
+                statement: `<p>Range ces 4 nombres dans l'<strong>ordre croissant</strong> (du plus petit au plus grand) :</p>
+                  <p style="text-align:center; font-weight:700;">A = ${fmtFr(m2)} × ${pow10(eMid)} &nbsp;•&nbsp; B = ${fmtFr(mLow)} × ${pow10(eLow)} &nbsp;•&nbsp; C = ${fmtFr(m1)} × ${pow10(eMid)} &nbsp;•&nbsp; D = ${fmtFr(mHigh)} × ${pow10(eHigh)}</p>`,
+                steps: [
+                  { title: 'Étape 1 — Comparaison des exposants de 10', response: `On compare d'abord les exposants : ${pow10(eLow)} &lt; ${pow10(eMid)} &lt; ${pow10(eHigh)}. Donc <strong>B</strong> est le plus petit et <strong>D</strong> le plus grand.` },
+                  { title: `Étape 2 — Départager A et C (même exposant ${pow10(eMid)})`, response: `Comme ${fmtFr(m1)} &lt; ${fmtFr(m2)}, on a <strong>C &lt; A</strong>.<br>Ordre croissant : <strong>B &lt; C &lt; A &lt; D</strong>.` }
+                ]
+              };
+            }
           },
           {
             num: 18, title: 'Encadrer par deux puissances de 10 consécutives', level: 'Défi bonus', levelClass: 'badge-defi', dotClass: 'dot-defi',
@@ -741,7 +830,28 @@
               { badge: '2', html: `7,8 × 10<sup>5</sup> → <span class="ans-value">10<sup>5</sup> &lt; 780 000 &lt; 10<sup>6</sup></span>` },
               { badge: '3', html: `<span class="ans-value">10<sup>−3</sup> &lt; 2,3 × 10<sup>−3</sup> &lt; 10<sup>−2</sup></span>` },
               { badge: '4', html: `4,5 × 10<sup>−4</sup> → <span class="ans-value">10<sup>−4</sup> &lt; 0,00045 &lt; 10<sup>−3</sup></span>` }
-            ]
+            ],
+            generate() {
+              const a1 = pick([2.8, 4.3, 5.6, 7.9]), e1 = pick([3, 4, 5, 6]);
+              const n2 = pick([[45000, 4.5, 4], [780000, 7.8, 5], [3200000, 3.2, 6], [64000, 6.4, 4]]);
+              const a3 = pick([1.9, 2.3, 5.4, 8.2]), e3 = -pick([2, 3, 4]);
+              const n4 = pick([['0,00045', '4,5', -4], ['0,0062', '6,2', -3], ['0,000081', '8,1', -5]]);
+              return {
+                statement: `<p>Encadre chaque nombre par deux puissances de 10 consécutives :</p>
+                  <ol>
+                    <li>${fmtFr(a1)} × ${pow10(e1)}</li>
+                    <li>${fmtSp(n2[0])}</li>
+                    <li>${fmtFr(a3)} × ${pow10(e3)}</li>
+                    <li>${n4[0]}</li>
+                  </ol>`,
+                items: [
+                  { badge: '1', html: `<span class="ans-value">${pow10(e1)} &lt; ${fmtFr(a1)} × ${pow10(e1)} &lt; ${pow10(e1 + 1)}</span>` },
+                  { badge: '2', html: `${fmtFr(n2[1])} × ${pow10(n2[2])} → <span class="ans-value">${pow10(n2[2])} &lt; ${fmtSp(n2[0])} &lt; ${pow10(n2[2] + 1)}</span>` },
+                  { badge: '3', html: `<span class="ans-value">${pow10(e3)} &lt; ${fmtFr(a3)} × ${pow10(e3)} &lt; ${pow10(e3 + 1)}</span>` },
+                  { badge: '4', html: `${n4[1]} × ${pow10(n4[2])} → <span class="ans-value">${pow10(n4[2])} &lt; ${n4[0]} &lt; ${pow10(n4[2] + 1)}</span>` }
+                ]
+              };
+            }
           }
         ]
       },
@@ -826,8 +936,27 @@
               </ol>`,
             steps: [
               { title: 'Question 1 — En micromètres', calc: calcLine('Diamètre', '7 × 10<sup>−6</sup> m', '7 µm'), response: `Un globule rouge mesure environ <strong>7 µm</strong>.` },
-              { title: 'Question 2 — Rapport des diamètres', calc: calcLine('Rapport', `${frac('7 × 10<sup>−6</sup>', '1,4 × 10<sup>−7</sup>')} = 5 × 10<sup>1</sup>`, '50 fois'), response: `Le globule rouge est <strong>50 fois plus grand</strong> que ce virus.` }
-            ]
+              { title: 'Question 2 — Rapport des diamètres', calc: calcLine('Rapport', `${frac('7 × 10<sup>−6</sup>', '1,4 × 10<sup>−7</sup>')} = 5 × 10<sup>1</sup>`, '50 fois') + svgPow10Scale({ highlights: [-9, -6, -3], caption: 'Globule rouge (7 µm = 7×10⁻⁶ m) vs Virus (140 nm = 1,4×10⁻⁷ m)' }), response: `Le globule rouge est <strong>50 fois plus grand</strong> que ce virus.` }
+            ],
+            generate() {
+              const cfg = pick([
+                { dGlob: 7, dVir: 1.4, ratio: 50 },
+                { dGlob: 8, dVir: 1.6, ratio: 50 },
+                { dGlob: 7.5, dVir: 1.5, ratio: 50 },
+                { dGlob: 8, dVir: 2.0, ratio: 40 }
+              ]);
+              return {
+                statement: `<p>En SVT, un <strong>globule rouge</strong> a un diamètre d'environ <strong>${fmtFr(cfg.dGlob)} × 10<sup>−6</sup> m</strong> et un <strong>virus</strong> a un diamètre d'environ <strong>${fmtFr(cfg.dVir)} × 10<sup>−7</sup> m</strong>.</p>
+                  <ol>
+                    <li>Convertis le diamètre du globule rouge en <strong>micromètres (µm)</strong> (rappel : 1 µm = 10<sup>−6</sup> m).</li>
+                    <li>Combien de fois le globule rouge est-il plus grand que ce virus ?</li>
+                  </ol>`,
+                steps: [
+                  { title: 'Question 1 — En micromètres', calc: calcLine('Diamètre', `${fmtFr(cfg.dGlob)} × 10<sup>−6</sup> m`, `${fmtFr(cfg.dGlob)} µm`), response: `Un globule rouge mesure environ <strong>${fmtFr(cfg.dGlob)} µm</strong>.` },
+                  { title: 'Question 2 — Rapport des diamètres', calc: calcLine('Rapport', `${frac(`${fmtFr(cfg.dGlob)} × 10<sup>−6</sup>`, `${fmtFr(cfg.dVir)} × 10<sup>−7</sup>`)} = ${fmtFr(cfg.ratio / 10)} × 10<sup>1</sup>`, `${cfg.ratio} fois`), response: `Le globule rouge est <strong>${cfg.ratio} fois plus grand</strong> que ce virus.` }
+                ]
+              };
+            }
           },
           {
             num: 22, title: 'Astronomie : Terre–Soleil & Vitesse de la lumière', level: 'En action', levelClass: 'badge-action', dotClass: 'dot-action',
@@ -842,7 +971,27 @@
             steps: [
               { title: 'Question 1 — Durée en secondes', calc: calcLine('Temps', `${frac('1,5 × 10<sup>8</sup>', '3 × 10<sup>5</sup>')} = 0,5 × 10<sup>3</sup>`, '500 s'), response: `La lumière met <strong>500 secondes</strong> pour nous parvenir.` },
               { title: 'Question 2 — En minutes et secondes', calc: calcLine('500 s', '8 × 60 + 20', '8 min 20 s'), response: `Cela correspond à <strong>8 minutes et 20 secondes</strong>.` }
-            ]
+            ],
+            generate() {
+              const cfg = pick([
+                { planet: 'la Terre', d: 1.5, exp: 8, sec: 500, min: 8, rem: 20 },
+                { planet: 'Mars',     d: 2.28, exp: 8, sec: 760, min: 12, rem: 40 },
+                { planet: 'Vénus',    d: 1.08, exp: 8, sec: 360, min: 6, rem: 0 },
+                { planet: 'Mercure',  d: 5.7, exp: 7, sec: 190, min: 3, rem: 10 }
+              ]);
+              const durTxt = cfg.rem === 0 ? `${cfg.min} min` : `${cfg.min} min ${cfg.rem} s`;
+              return {
+                statement: `<p>La distance Soleil–${cfg.planet.replace(/^la /, '')} est d'environ <strong>${fmtFr(cfg.d)} × ${pow10(cfg.exp)} km</strong>. La lumière voyage à la vitesse de <strong>3 × 10<sup>5</sup> km/s</strong>.</p>
+                  <ol>
+                    <li>Calcule le temps (en secondes) que met la lumière du Soleil pour arriver jusqu'à ${cfg.planet}.</li>
+                    <li>Convertis cette durée en <strong>minutes et secondes</strong>.</li>
+                  </ol>`,
+                steps: [
+                  { title: 'Question 1 — Durée en secondes', calc: calcLine('Temps', frac(`${fmtFr(cfg.d)} × ${pow10(cfg.exp)}`, '3 × 10<sup>5</sup>'), `${cfg.sec} s`), response: `La lumière met <strong>${cfg.sec} secondes</strong>.` },
+                  { title: 'Question 2 — En minutes et secondes', calc: calcLine(`${cfg.sec} s`, cfg.rem ? `${cfg.min} × 60 + ${cfg.rem}` : `${cfg.min} × 60`, durTxt), response: `Cela correspond à <strong>${durTxt}</strong>.` }
+                ]
+              };
+            }
           },
           {
             num: 23, title: 'Informatique : Capacité de stockage (Go & To)', level: 'Défi bonus', levelClass: 'badge-defi', dotClass: 'dot-defi',
@@ -854,16 +1003,31 @@
             steps: [
               {
                 title: 'Calcul du nombre de photos',
-                calc: calcLine('Photos', `${frac('2 × 10<sup>12</sup>', '4 × 10<sup>6</sup>')} = 0,5 × 10<sup>6</sup> = 500 000`, '5 × 10<sup>5</sup> photos'),
+                calc: calcLine('Photos', `${frac('2 × 10<sup>12</sup>', '4 × 10<sup>6</sup>')} = 0,5 × 10<sup>6</sup> = 500 000`, '5 × 10<sup>5</sup> photos') + svgPow10Scale({ highlights: [6, 9, 12], caption: '1 Mo = 10⁶ o • 1 Go = 10⁹ o • 1 To = 10¹² o' }),
                 response: `On peut stocker <strong>500 000 photos</strong>, soit <strong>5 × 10<sup>5</sup> photos</strong>.`
               }
-            ]
+            ],
+            generate() {
+              const cfg = pick([
+                { capTo: 2, photoMo: 4, nb: 500000, sci: '5 × 10<sup>5</sup>' },
+                { capTo: 1, photoMo: 5, nb: 200000, sci: '2 × 10<sup>5</sup>' },
+                { capTo: 4, photoMo: 5, nb: 800000, sci: '8 × 10<sup>5</sup>' },
+                { capTo: 3, photoMo: 5, nb: 600000, sci: '6 × 10<sup>5</sup>' }
+              ]);
+              return {
+                statement: `<p>Un disque dur externe a une capacité de <strong>${cfg.capTo} To</strong> (${cfg.capTo} × 10<sup>12</sup> octets). Une photo haute qualité pèse en moyenne <strong>${cfg.photoMo} Mo</strong> (${cfg.photoMo} × 10<sup>6</sup> octets).</p>
+                  <p>Combien de photos peut-on stocker sur ce disque dur ? Donne ta réponse en écriture décimale puis en notation scientifique.</p>`,
+                steps: [
+                  { title: 'Calcul du nombre de photos', calc: calcLine('Photos', `${frac(`${cfg.capTo} × 10<sup>12</sup>`, `${cfg.photoMo} × 10<sup>6</sup>`)} = ${fmtSp(cfg.nb)}`, `${cfg.sci} photos`), response: `On peut stocker <strong>${fmtSp(cfg.nb)} photos</strong>, soit <strong>${cfg.sci} photos</strong>.` }
+                ]
+              };
+            }
           },
           {
             num: 24, title: 'Tâche complexe : Production solaire photovoltaïque', level: 'Défi bonus', levelClass: 'badge-defi', dotClass: 'dot-defi',
             displayType: 'steps',
             notions: ['Tâche complexe', 'Calculs en notation scientifique'],
-            hint: `Calcule d'abord l'énergie produite en 1 an par un panneau (en Wh ou kWh), puis multiplie par le nombre de panneaux.`,
+            hint: `1) Multiplie la production annuelle d'un panneau (6 × 10<sup>2</sup> kWh) par le nombre de panneaux (1,5 × 10<sup>4</sup>).<br>2) Divise l'énergie totale par la consommation d'une famille !`,
             statement: `<p>À La Réunion, un panneau solaire produit en moyenne <strong>6 × 10<sup>2</sup> kWh</strong> d'électricité par an. Une centrale solaire compte <strong>1,5 × 10<sup>4</sup> panneaux</strong>.</p>
               <ol>
                 <li>Quelle énergie totale (en kWh) cette centrale produit-elle en 1 an ? <em>(Donne la réponse en notation scientifique.)</em></li>
@@ -880,7 +1044,29 @@
                 calc: calcLine('Familles', `${frac('9 × 10<sup>6</sup>', '4,5 × 10<sup>3</sup>')} = 2 × 10<sup>3</sup>`, '2 000 familles'),
                 response: `Cette centrale peut alimenter environ <strong>2 000 familles</strong>.`
               }
-            ]
+            ],
+            generate() {
+              const cfg = pick([
+                { p: 6, nb: 1.5, prodA: 9,   fam: 4.5, res: 2000 },
+                { p: 6, nb: 2.0, prodA: 1.2, prodE: 7, fam: 4.0, res: 3000 },
+                { p: 5, nb: 1.8, prodA: 9,   fam: 4.5, res: 2000 },
+                { p: 6, nb: 2.5, prodA: 1.5, prodE: 7, fam: 5.0, res: 3000 }
+              ]);
+              const eTot = cfg.prodE || 6;
+              const totSci = `${fmtFr(cfg.prodA)} × ${pow10(eTot)}`;
+              return {
+                hint: `1) Multiplie ${cfg.p} × 10<sup>2</sup> par ${fmtFr(cfg.nb)} × 10<sup>4</sup>.<br>2) Divise ensuite par ${fmtFr(cfg.fam)} × 10<sup>3</sup> !`,
+                statement: `<p>À La Réunion, un panneau solaire produit en moyenne <strong>${cfg.p} × 10<sup>2</sup> kWh</strong> d'électricité par an. Une centrale solaire compte <strong>${fmtFr(cfg.nb)} × 10<sup>4</sup> panneaux</strong>.</p>
+                  <ol>
+                    <li>Quelle énergie totale (en kWh) cette centrale produit-elle en 1 an ? <em>(Donne la réponse en notation scientifique.)</em></li>
+                    <li>Une famille consomme en moyenne <strong>${fmtFr(cfg.fam)} × 10<sup>3</sup> kWh</strong> par an. Combien de familles cette centrale peut-elle alimenter ?</li>
+                  </ol>`,
+                steps: [
+                  { title: 'Question 1 — Production annuelle de la centrale', calc: calcLine('Production', `(${cfg.p} × 10<sup>2</sup>) × (${fmtFr(cfg.nb)} × 10<sup>4</sup>)`, `${totSci} kWh`), response: `La centrale produit <strong>${totSci} kWh</strong> par an.` },
+                  { title: 'Question 2 — Nombre de familles alimentées', calc: calcLine('Familles', frac(totSci, `${fmtFr(cfg.fam)} × 10<sup>3</sup>`), `${fmtSp(cfg.res)} familles`), response: `Cette centrale peut alimenter environ <strong>${fmtSp(cfg.res)} familles</strong>.` }
+                ]
+              };
+            }
           }
         ]
       }
