@@ -154,7 +154,31 @@
               { badge: '2. Homol. de B', html: `B (entre 6 et 7) ↔ <span class="ans-value">D</span>` },
               { badge: '3. Homol. de C', html: `C (entre 4 et 6) ↔ <span class="ans-value">F</span>` },
               { badge: '4. Angle 52°', html: `<span class="ans-value">Angle Ê = 52°</span>` }
-            ]
+            ],
+            generate() {
+              const [s1, s2, s3] = pick([[4, 6, 7], [5, 7, 9], [4, 5, 8], [6, 8, 10]]);
+              const angA = pick([46, 52, 58, 64]);
+              return {
+                statement: `<p>Les deux triangles <strong>ABC</strong> et <strong>DEF</strong> ci-dessous sont égaux :</p>
+                  <div class="svg-row">${svgTwoTriangles({
+                    t1: { A:'A', B:'B', C:'C', ab:`${s3} cm`, ac:`${s1} cm`, bc:`${s2} cm` },
+                    t2: { A:'D', B:'E', C:'F', ab:`${s3} cm`, ac:`${s2} cm`, bc:`${s1} cm` },
+                    caption: 'Triangles ABC et DEF égaux'
+                  })}</div>
+                  <ol>
+                    <li>Quel est le sommet homologue de <strong>A</strong> ?</li>
+                    <li>Quel est le sommet homologue de <strong>B</strong> ?</li>
+                    <li>Quel est le sommet homologue de <strong>C</strong> ?</li>
+                    <li>Si l'angle <strong>Â = ${angA}°</strong>, quel angle de DEF mesure aussi <strong>${angA}°</strong> ?</li>
+                  </ol>`,
+                items: [
+                  { badge: '1. Homol. de A', html: `A (entre ${s1} et ${s3}) ↔ <span class="ans-value">E</span>` },
+                  { badge: '2. Homol. de B', html: `B (entre ${s2} et ${s3}) ↔ <span class="ans-value">D</span>` },
+                  { badge: '3. Homol. de C', html: `C (entre ${s1} et ${s2}) ↔ <span class="ans-value">F</span>` },
+                  { badge: `4. Angle ${angA}°`, html: `<span class="ans-value">Angle Ê = ${angA}°</span>` }
+                ]
+              };
+            }
           },
           {
             num: 2, title: 'Appliquer les 3 cas d’égalité (CCC, CAC, ACA)', level: 'Mise en route', levelClass: 'badge-route', dotClass: 'dot-route',
@@ -384,7 +408,21 @@
             steps: [
               { title: 'Question 1 — Preuve (Cas ACA)', response: `• <strong>OA = OC</strong> par construction.<br>• Les angles OAB et OCD valent <strong>90°</strong>.<br>• Les angles AOB et COD sont <strong>opposés par le sommet</strong>, donc égaux.<br>D'après le cas ACA, les triangles <strong>OAB et OCD sont égaux</strong>.` },
               { title: 'Question 2 — Largeur de l’étang', calc: calcLine('AB', 'CD (côtés homologues)', '42 m'), response: `L'étang mesure exactement <strong>42 m</strong> de large !` }
-            ]
+            ],
+            generate() {
+              const cd = pick([28, 35, 42, 48, 54]);
+              return {
+                statement: `<p>Pour mesurer la largeur <strong>AB</strong> d'un étang sans le traverser, un géomètre place un piquet en <strong>O</strong> au bord de l'eau tel que l'angle OAB = 90°. Il prolonge [AO] d'une même longueur jusqu'en <strong>C</strong> (donc <strong>OC = OA</strong>), puis se déplace perpendiculairement jusqu'au point <strong>D</strong> aligné avec O et B.</p>
+                  <ol>
+                    <li>Démontre que les triangles <strong>OAB</strong> et <strong>OCD</strong> sont égaux.</li>
+                    <li>Le géomètre mesure <strong>CD = ${cd} m</strong> sur la terre ferme. Quelle est la largeur <strong>AB</strong> de l'étang ?</li>
+                  </ol>`,
+                steps: [
+                  { title: 'Question 1 — Preuve (Cas ACA)', response: `• <strong>OA = OC</strong> par construction.<br>• Les angles OAB et OCD valent <strong>90°</strong>.<br>• Les angles AOB et COD sont <strong>opposés par le sommet</strong>, donc égaux.<br>D'après le cas ACA, les triangles <strong>OAB et OCD sont égaux</strong>.` },
+                  { title: 'Question 2 — Largeur de l’étang', calc: calcLine('AB', 'CD (côtés homologues)', `${cd} m`), response: `L'étang mesure exactement <strong>${cd} m</strong> de large !` }
+                ]
+              };
+            }
           }
         ]
       }

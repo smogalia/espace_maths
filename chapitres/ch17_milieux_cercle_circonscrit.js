@@ -283,7 +283,23 @@
             steps: [
               { title: 'Question 1 — Preuve que J est le milieu de [AC]', response: `Dans le triangle ABC, la droite (IJ) passe par le milieu I du côté [AB] et est <strong>parallèle au côté (BC)</strong>.<br>Or, la droite qui passe par le milieu d'un côté d'un triangle parallèlement à un deuxième côté <strong>coupe le troisième côté en son milieu</strong>.<br>Donc <strong>J est le milieu de [AC]</strong>.` },
               { title: 'Question 2 — Longueur AJ', calc: calcLine('AJ', frac('9,6', '2'), '4,8 cm'), response: `Comme J est le milieu de [AC], <strong>AJ = 4,8 cm</strong>.` }
-            ]
+            ],
+            generate() {
+              const ac = pick([7.4, 8.6, 9.6, 10.8, 11.4, 12.6]);
+              const aj = Math.round((ac / 2) * 10) / 10;
+              return {
+                statement: `<p>Dans le triangle ABC ci-dessous, <strong>I est le milieu de [AB]</strong> et la droite passant par I <strong>parallèle à (BC)</strong> coupe le côté [AC] en J. On donne <strong>AC = ${fmtFr(ac)} cm</strong>.</p>
+                  <div class="svg-row">${svgMidlineTri({ showTicksI: true, showTicksJ: false, showPar: true, caption: 'I milieu de [AB] et (IJ) // (BC)' })}</div>
+                  <ol>
+                    <li>Démontre que <strong>J est le milieu du segment [AC]</strong>.</li>
+                    <li>Déduis-en la longueur <strong>AJ</strong>.</li>
+                  </ol>`,
+                steps: [
+                  { title: 'Question 1 — Preuve que J est le milieu de [AC]', response: `Dans le triangle ABC, la droite (IJ) passe par le milieu I du côté [AB] et est <strong>parallèle au côté (BC)</strong>.<br>Or, la droite qui passe par le milieu d'un côté parallèlement à un deuxième côté <strong>coupe le troisième côté en son milieu</strong>.<br>Donc <strong>J est le milieu de [AC]</strong>.` },
+                  { title: 'Question 2 — Longueur AJ', calc: calcLine('AJ', frac(fmtFr(ac), '2'), `${fmtFr(aj)} cm`), response: `Comme J est le milieu de [AC], <strong>AJ = ${fmtFr(aj)} cm</strong>.` }
+                ]
+              };
+            }
           },
           {
             num: 5, title: 'Périmètre du triangle des milieux', level: 'En action', levelClass: 'badge-action', dotClass: 'dot-action',

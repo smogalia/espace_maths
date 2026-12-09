@@ -375,13 +375,31 @@
             steps: [
               { title: 'Question 1 — Translation résultante', response: `Horizontalement : 3 + 2 = <strong>5 carreaux à droite</strong>.<br>Verticalement : 2 − 4 = −2, soit <strong>2 carreaux vers le bas</strong>.` },
               { title: 'Question 2 — Position finale P’’', calc: calcLine("P''", '(1 + 5 ; 5 − 2)', '(6 ; 3)'), response: `Le pion arrive au point <strong>P''(6 ; 3)</strong>.` }
-            ]
+            ],
+            generate() {
+              const dx1 = randInt(2, 5), dy1 = randInt(1, 4);
+              const dx2 = randInt(1, 4), dy2 = -randInt(2, 5);
+              const dx = dx1 + dx2, dy = dy1 + dy2;
+              const px = randInt(1, 4), py = randInt(4, 8);
+              const vDir = dy >= 0 ? `${dy} carreau${dy > 1 ? 'x' : ''} vers le haut` : `${Math.abs(dy)} carreau${Math.abs(dy) > 1 ? 'x' : ''} vers le bas`;
+              return {
+                statement: `<p>Un pion est placé sur un quadrillage. On lui applique une <strong>1<sup>re</sup> translation</strong> de <em>${dx1} carreaux à droite et ${dy1} carreau${dy1 > 1 ? 'x' : ''} vers le haut</em>, puis une <strong>2<sup>e</sup> translation</strong> de <em>${dx2} carreau${dx2 > 1 ? 'x' : ''} à droite et ${Math.abs(dy2)} carreaux vers le bas</em>.</p>
+                  <ol>
+                    <li>Par quelle <strong>unique translation</strong> peut-on remplacer ces deux déplacements successifs ?</li>
+                    <li>Si le pion part du point <strong>P(${px} ; ${py})</strong>, quelles sont les coordonnées de sa position finale <strong>P''</strong> ?</li>
+                  </ol>`,
+                steps: [
+                  { title: 'Question 1 — Translation résultante', response: `Horizontalement : ${dx1} + ${dx2} = <strong>${dx} carreaux à droite</strong>.<br>Verticalement : ${dy1} − ${Math.abs(dy2)} = ${dy < 0 ? `−${Math.abs(dy)}` : dy}, soit <strong>${vDir}</strong>.` },
+                  { title: 'Question 2 — Position finale P’’', calc: calcLine("P''", `(${px} + ${dx} ; ${py} ${dy < 0 ? `− ${Math.abs(dy)}` : `+ ${dy}`})`, `(${px + dx} ; ${py + dy})`), response: `Le pion arrive au point <strong>P''(${px + dx} ; ${py + dy})</strong>.` }
+                ]
+              };
+            }
           },
           {
             num: 6, title: 'Programme Scratch & Translation', level: 'En action', levelClass: 'badge-action', dotClass: 'dot-action',
             displayType: 'steps',
             notions: ['Algorithmique & Scratch', 'Translation dans le plan repéré'],
-            hint: `Dans Scratch, « ajouter 80 à x » déplace le lutin de 80 pixels vers la droite, et « ajouter −50 à y » le déplace de 50 pixels vers le bas.`,
+            hint: `Dans Scratch, « ajouter 50 à x » déplace le lutin de 50 pixels vers la droite, et « ajouter −30 à y » le déplace de 30 pixels vers le bas.`,
             statement: `<p>Dans un script Scratch, un lutin situé au point de départ <strong>(−40 ; 60)</strong> exécute deux fois de suite le bloc suivant :</p>
               <div class="calc-formula-block" style="background:var(--indigo-50); padding:10px 14px; border-radius:8px; border:1px solid #c7d2fe;">
                 <strong>ajouter 50 à x</strong> &nbsp;•&nbsp; <strong>ajouter −30 à y</strong>
@@ -393,7 +411,29 @@
             steps: [
               { title: 'Question 1 — Après 1 translation', calc: calcLine('Position 1', '(−40 + 50 ; 60 − 30)', '(10 ; 30)'), response: `Après la 1<sup>re</sup> exécution, le lutin est en <strong>(10 ; 30)</strong>.` },
               { title: 'Question 2 — Après 2 translations', calc: calcLine('Position 2', '(10 + 50 ; 30 − 30)', '(60 ; 0)'), response: `Après la 2<sup>e</sup> exécution, le lutin est en <strong>(60 ; 0)</strong>.` }
-            ]
+            ],
+            generate() {
+              const x0 = pick([-60, -40, -20, 10]), y0 = pick([40, 60, 80]);
+              const dx = pick([30, 40, 50, 60]), dy = -pick([20, 25, 30]);
+              const x1 = x0 + dx, y1 = y0 + dy;
+              const x2 = x1 + dx, y2 = y1 + dy;
+              const fmtN = (n) => (n < 0 ? `−${Math.abs(n)}` : String(n));
+              return {
+                hint: `Dans Scratch, « ajouter ${dx} à x » déplace le lutin de ${dx} pixels vers la droite, et « ajouter −${Math.abs(dy)} à y » le déplace de ${Math.abs(dy)} pixels vers le bas.`,
+                statement: `<p>Dans un script Scratch, un lutin situé au point de départ <strong>(${fmtN(x0)} ; ${fmtN(y0)})</strong> exécute deux fois de suite le bloc suivant :</p>
+                  <div class="calc-formula-block" style="background:var(--indigo-50); padding:10px 14px; border-radius:8px; border:1px solid #c7d2fe;">
+                    <strong>ajouter ${dx} à x</strong> &nbsp;•&nbsp; <strong>ajouter −${Math.abs(dy)} à y</strong>
+                  </div>
+                  <ol>
+                    <li>Quelles sont les coordonnées du lutin après la 1<sup>re</sup> exécution ?</li>
+                    <li>Quelles sont ses coordonnées finales après la 2<sup>e</sup> exécution ?</li>
+                  </ol>`,
+                steps: [
+                  { title: 'Question 1 — Après 1 translation', calc: calcLine('Position 1', `(${fmtN(x0)} + ${dx} ; ${fmtN(y0)} − ${Math.abs(dy)})`, `(${fmtN(x1)} ; ${fmtN(y1)})`), response: `Après la 1<sup>re</sup> exécution, le lutin est en <strong>(${fmtN(x1)} ; ${fmtN(y1)})</strong>.` },
+                  { title: 'Question 2 — Après 2 translations', calc: calcLine('Position 2', `(${fmtN(x1)} + ${dx} ; ${fmtN(y1)} − ${Math.abs(dy)})`, `(${fmtN(x2)} ; ${fmtN(y2)})`), response: `Après la 2<sup>e</sup> exécution, le lutin est en <strong>(${fmtN(x2)} ; ${fmtN(y2)})</strong>.` }
+                ]
+              };
+            }
           }
         ]
       },
@@ -594,7 +634,23 @@
             steps: [
               { title: 'Question 1 — Nature de R’S’T’', response: `R'S'T' est l'image de RST par une translation. Or la translation <strong>conserve les mesures d'angles</strong>, donc l'angle en R' vaut 90° : <strong>R'S'T' est rectangle en R'</strong>.` },
               { title: 'Question 2 — Aire de R’S’T’', calc: calcLine('Aire', frac('6 × 8', '2'), '24 cm²'), response: `La translation conserve les longueurs et les aires : l'aire de R'S'T' vaut <strong>24 cm²</strong>.` }
-            ]
+            ],
+            generate() {
+              const a = pick([4, 6, 8, 10]), b = pick([5, 7, 8, 9]);
+              const area = (a * b) / 2;
+              return {
+                statement: `<p>Le triangle <strong>RST</strong> est rectangle en <strong>R</strong> avec <strong>RS = ${a} cm</strong> et <strong>RT = ${b} cm</strong>.</p>
+                  <p>On construit le triangle <strong>R'S'T'</strong>, image de RST par la translation qui transforme A en B.</p>
+                  <ol>
+                    <li>Démontre que le triangle <strong>R'S'T'</strong> est rectangle en <strong>R'</strong>.</li>
+                    <li>Calcule l'aire du triangle <strong>R'S'T'</strong>.</li>
+                  </ol>`,
+                steps: [
+                  { title: 'Question 1 — Nature de R’S’T’', response: `R'S'T' est l'image de RST par une translation. Or la translation <strong>conserve les mesures d'angles</strong>, donc l'angle en R' vaut 90° : <strong>R'S'T' est rectangle en R'</strong>.` },
+                  { title: 'Question 2 — Aire de R’S’T’', calc: calcLine('Aire', frac(`${a} × ${b}`, '2'), `${area} cm²`), response: `La translation conserve les longueurs et les aires : l'aire de R'S'T' vaut <strong>${area} cm²</strong>.` }
+                ]
+              };
+            }
           },
           {
             num: 15, title: 'Démontrer que deux droites sont parallèles', level: 'En action', levelClass: 'badge-action', dotClass: 'dot-action',
@@ -620,7 +676,22 @@
             steps: [
               { title: 'Question 1 — Centre et rayon de (C’)', response: `La rotation conserve les distances : <em>(C')</em> est le cercle de centre <strong>I'</strong> (image de I) et de rayon <strong>4 cm</strong>.` },
               { title: 'Question 2 — Périmètre exact', calc: calcLine('P', '2 × π × 4', '8π cm'), response: `Le périmètre exact vaut <strong>8π cm</strong> (soit environ 25,1 cm).` }
-            ]
+            ],
+            generate() {
+              const r = pick([3, 4, 5, 6, 7]);
+              const approx = fmtFr(Math.round(2 * Math.PI * r * 10) / 10);
+              return {
+                statement: `<p>On considère un cercle <em>(C)</em> de centre <strong>I</strong> et de rayon <strong>${r} cm</strong>. On construit son image <em>(C')</em> par la rotation de centre O et d'angle 90°.</p>
+                  <ol>
+                    <li>Quel est le centre et quel est le rayon du cercle image <em>(C')</em> ?</li>
+                    <li>Calcule le périmètre exact de <em>(C')</em> (en fonction de π).</li>
+                  </ol>`,
+                steps: [
+                  { title: 'Question 1 — Centre et rayon de (C’)', response: `La rotation conserve les distances : <em>(C')</em> est le cercle de centre <strong>I'</strong> (image de I) et de rayon <strong>${r} cm</strong>.` },
+                  { title: 'Question 2 — Périmètre exact', calc: calcLine('P', `2 × π × ${r}`, `${2 * r}π cm`), response: `Le périmètre exact vaut <strong>${2 * r}π cm</strong> (soit environ ${approx} cm).` }
+                ]
+              };
+            }
           },
           {
             num: 17, title: 'Reconnaître la transformation (Tableau bilan)', level: 'Mise en route', levelClass: 'badge-route', dotClass: 'dot-route',
@@ -693,7 +764,20 @@
               { badge: '2. 8 pétales', html: calcLine('Angle', frac('360°', '8'), '45°') },
               { badge: '3. 9 pétales', html: calcLine('Angle', frac('360°', '9'), '40°') },
               { badge: '4. 15 pétales', html: calcLine('Angle', frac('360°', '15'), '24°') }
-            ]
+            ],
+            generate() {
+              const ns = shuffle([5, 6, 8, 9, 10, 12, 15, 18, 20]).slice(0, 4).sort((a, b) => a - b);
+              return {
+                statement: `<p>Pour construire une rosace régulière à partir d'un seul pétale que l'on fait tourner autour d'un centre O, quel <strong>angle de rotation</strong> faut-il programmer dans Scratch si la rosace comporte :</p>
+                  <ol>
+                    ${ns.map(n => `<li><strong>${n} pétales</strong> ;</li>`).join('')}
+                  </ol>`,
+                items: ns.map((n, i) => ({
+                  badge: `${i + 1}. ${n} pétales`,
+                  html: calcLine('Angle', frac('360°', String(n)), `${360 / n}°`)
+                }))
+              };
+            }
           },
           {
             num: 21, title: 'Le pavage d’Escher (Brevet)', level: 'En action', levelClass: 'badge-action', dotClass: 'dot-action',
@@ -723,7 +807,23 @@
             steps: [
               { title: 'Question 1 — Durée d’un tour complet', calc: calcLine('Durée', frac('60 s', '15'), '4 secondes'), response: `Elle met <strong>4 secondes</strong> pour faire un tour complet (360°).` },
               { title: 'Question 2 — Angle parcouru en 1 seconde', calc: calcLine('Angle', frac('360°', '4'), '90°'), response: `En 1 seconde, chaque pale tourne d'un quart de tour, soit <strong>90°</strong>.` }
-            ]
+            ],
+            generate() {
+              const rpm = pick([10, 12, 15, 20, 30]);
+              const secPerTurn = 60 / rpm;
+              const degPerSec = 360 / secPerTurn;
+              return {
+                statement: `<p>Le rotor d'une éolienne tourne à vitesse constante et effectue <strong>${rpm} tours par minute</strong>.</p>
+                  <ol>
+                    <li>Combien de secondes met-elle pour faire <strong>1 tour complet (360°)</strong> ?</li>
+                    <li>De quel angle (en degrés) tourne une pale en <strong>1 seconde</strong> ?</li>
+                  </ol>`,
+                steps: [
+                  { title: 'Question 1 — Durée d’un tour complet', calc: calcLine('Durée', frac('60 s', String(rpm)), `${secPerTurn} secondes`), response: `Elle met <strong>${secPerTurn} secondes</strong> pour faire un tour complet (360°).` },
+                  { title: 'Question 2 — Angle parcouru en 1 seconde', calc: calcLine('Angle', frac('360°', String(secPerTurn)), `${degPerSec}°`), response: `En 1 seconde, chaque pale tourne de <strong>${degPerSec}°</strong>.` }
+                ]
+              };
+            }
           },
           {
             num: 23, title: 'Identifier la transformation entre deux triangles sur quadrillage', level: 'Défi bonus', levelClass: 'badge-defi', dotClass: 'dot-defi',

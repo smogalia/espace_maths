@@ -340,7 +340,29 @@
               { badge: '49', html: `<span class="ans-value">Non premier</span> (49 = 7 × 7)` },
               { badge: '57', html: `<span class="ans-value">Non premier</span> (57 = 3 × 19)` },
               { badge: '71', html: `<span class="ans-value">Premier</span>` }
-            ]
+            ],
+            generate() {
+              const primes = shuffle([13, 17, 19, 23, 29, 31, 37, 41, 43, 53, 59, 61, 67, 71, 73, 79, 83, 89]).slice(0, 3);
+              const comps = shuffle([
+                [21, '3 × 7'], [27, '3 × 9'], [33, '3 × 11'], [39, '3 × 13'],
+                [49, '7 × 7'], [51, '3 × 17'], [57, '3 × 19'], [63, '7 × 9'],
+                [69, '3 × 23'], [77, '7 × 11'], [87, '3 × 29'], [91, '7 × 13']
+              ]).slice(0, 3);
+              const list = shuffle([
+                ...primes.map(p => ({ n: p, prime: true, why: '' })),
+                ...comps.map(([n, why]) => ({ n, prime: false, why }))
+              ]).sort((a, b) => a.n - b.n);
+              return {
+                statement: `<p>Indique si chacun des 6 nombres suivants est <strong>premier</strong> ou <strong>non premier</strong> (en justifiant s'il n'est pas premier) :</p>
+                  <p style="text-align:center; font-weight:800; font-size:1.1em;">${list.map(x => x.n).join(' &nbsp;•&nbsp; ')}</p>`,
+                items: list.map(x => ({
+                  badge: String(x.n),
+                  html: x.prime
+                    ? `<span class="ans-value">Premier</span>`
+                    : `<span class="ans-value">Non premier</span> (${x.n} = ${x.why})`
+                }))
+              };
+            }
           },
           {
             num: 8, title: 'Décomposer un entier en produit de facteurs premiers', level: 'Mise en route', levelClass: 'badge-route', dotClass: 'dot-route',
@@ -459,7 +481,29 @@
               { title: 'Question 1 — Décompositions', calc: `${calcLine('180', '', '2² × 3² × 5')}<div style="margin-top:6px;">${calcLine('126', '', '2 × 3² × 7')}</div>`, response: `180 = 2² × 3² × 5 et 126 = 2 × 3² × 7.` },
               { title: 'Question 2 — Nombre maximal de coffrets', calc: calcLine('PGCD', '2 × 3² = 2 × 9', '18 coffrets'), response: `Les facteurs communs donnent 2 × 3² = <strong>18 coffrets</strong> au maximum.` },
               { title: 'Question 3 — Composition d’un coffret', calc: `${calcLine('Chocolat', frac('180', '18'), '10 macarons')}<div style="margin-top:6px;">${calcLine('Vanille', frac('126', '18'), '7 macarons')}</div>`, response: `Chaque coffret contiendra <strong>10 macarons au chocolat</strong> et <strong>7 macarons à la vanille</strong>.` }
-            ]
+            ],
+            generate() {
+              const cfg = pick([
+                { a: 180, da: '2² × 3² × 5', b: 126, db: '2 × 3² × 7', g: 18, dg: '2 × 3²' },
+                { a: 120, da: '2³ × 3 × 5', b: 84,  db: '2² × 3 × 7', g: 12, dg: '2² × 3' },
+                { a: 150, da: '2 × 3 × 5²', b: 90,  db: '2 × 3² × 5', g: 30, dg: '2 × 3 × 5' },
+                { a: 168, da: '2³ × 3 × 7', b: 120, db: '2³ × 3 × 5', g: 24, dg: '2³ × 3' }
+              ]);
+              return {
+                hint: `Décompose <strong>${cfg.a}</strong> et <strong>${cfg.b}</strong> en produit de facteurs premiers pour trouver leur plus grand diviseur commun !`,
+                statement: `<p>Un pâtissier dispose de <strong>${cfg.a} macarons au chocolat</strong> et <strong>${cfg.b} macarons à la vanille</strong>. Il souhaite préparer le plus grand nombre possible de coffrets identiques en utilisant tous ses macarons.</p>
+                  <ol>
+                    <li>Décompose ${cfg.a} et ${cfg.b} en produit de facteurs premiers.</li>
+                    <li>Quel est le nombre maximal de coffrets qu'il peut réaliser ?</li>
+                    <li>Combien de macarons de chaque parfum y aura-t-il dans un coffret ?</li>
+                  </ol>`,
+                steps: [
+                  { title: 'Question 1 — Décompositions', calc: `${calcLine(String(cfg.a), '', cfg.da)}<div style="margin-top:6px;">${calcLine(String(cfg.b), '', cfg.db)}</div>`, response: `${cfg.a} = ${cfg.da} et ${cfg.b} = ${cfg.db}.` },
+                  { title: 'Question 2 — Nombre maximal de coffrets', calc: calcLine('PGCD', cfg.dg, `${cfg.g} coffrets`), response: `Il peut réaliser au maximum <strong>${cfg.g} coffrets</strong> identiques.` },
+                  { title: 'Question 3 — Composition d’un coffret', calc: `${calcLine('Chocolat', frac(String(cfg.a), String(cfg.g)), `${cfg.a / cfg.g} macarons`)}<div style="margin-top:6px;">${calcLine('Vanille', frac(String(cfg.b), String(cfg.g)), `${cfg.b / cfg.g} macarons`)}</div>`, response: `Chaque coffret contiendra <strong>${cfg.a / cfg.g} macarons au chocolat</strong> et <strong>${cfg.b / cfg.g} macarons à la vanille</strong>.` }
+                ]
+              };
+            }
           }
         ]
       }

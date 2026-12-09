@@ -556,7 +556,25 @@
             steps: [
               { title: 'Étape 1 — Valeur d’1 part', calc: calcLine('1 part', frac('56', '3 + 5') + ' = ' + frac('56', '8'), '7 €'), response: `Une part vaut <strong>7 €</strong>.` },
               { title: 'Étape 2 — Part de chacun', calc: `${calcLine('Chloé', '3 × 7', '21 €')} &nbsp; ${calcLine('Rayan', '5 × 7', '35 €')}`, response: `Chloé reçoit <strong>21 €</strong> et Rayan reçoit <strong>35 €</strong> (vérif : 21 + 35 = 56 € ✓).` }
-            ]
+            ],
+            generate() {
+              const a = pick([2, 3, 4]), b = pick([3, 5, 7]);
+              const u = randInt(4, 9), tot = (a + b) * u;
+              const partsArr = [
+                ...Array.from({ length: a }, () => ({ label: 'C', flex: 1, color: '#dbeafe', stroke: '#2563eb' })),
+                ...Array.from({ length: b }, () => ({ label: 'R', flex: 1, color: '#dcfce7', stroke: '#16a34a' }))
+              ];
+              return {
+                hint: `Dessine <strong>${a} parts</strong> pour Chloé et <strong>${b} parts</strong> pour Rayan : cela fait <strong>${a + b} parts égales</strong> pour ${tot} € !`,
+                statement: `<p>Chloé et Rayan se partagent un gain de <strong>${tot} €</strong> dans le <strong>ratio ${a} : ${b}</strong> (${a} parts pour Chloé, ${b} parts pour Rayan).</p>
+                  <div class="svg-row">${svgMultiBar({ topLabel: `${tot} € (${a + b} parts égales)`, parts: partsArr, caption: `Ratio ${a} : ${b}` })}</div>
+                  <p>Combien reçoit chacun d'eux ?</p>`,
+                steps: [
+                  { title: 'Étape 1 — Valeur d’1 part', calc: calcLine('1 part', `${frac(String(tot), `${a} + ${b}`)} = ${frac(String(tot), String(a + b))}`, `${u} €`), response: `Une part vaut <strong>${u} €</strong>.` },
+                  { title: 'Étape 2 — Part de chacun', calc: `${calcLine('Chloé', `${a} × ${u}`, `${a * u} €`)} &nbsp; ${calcLine('Rayan', `${b} × ${u}`, `${b * u} €`)}`, response: `Chloé reçoit <strong>${a * u} €</strong> et Rayan reçoit <strong>${b * u} €</strong>.` }
+                ]
+              };
+            }
           },
           {
             num: 11, title: 'Le Magasin de Sport (Problème à étapes)', level: 'En action', levelClass: 'badge-action', dotClass: 'dot-action',
@@ -577,7 +595,25 @@
             steps: [
               { title: 'Étape 1 — Prix des 4 maillots', calc: calcLine('4 maillots', '135 − 27', '108 €'), response: `Les 4 maillots coûtent <strong>108 €</strong> au total.` },
               { title: 'Étape 2 — Prix d’un maillot', calc: calcLine('1 maillot', frac('108', '4'), '27 €'), response: `Un maillot coûte <strong>27 €</strong>.` }
-            ]
+            ],
+            generate() {
+              const nb = pick([3, 4, 5]), pMaillot = pick([18, 22, 25, 27, 30]), pBallon = pick([20, 24, 27, 32]);
+              const tot = pBallon + nb * pMaillot;
+              const partsArr = [
+                { label: `Ballon : ${pBallon} €`, flex: 1.3, color: '#fef3c7', stroke: '#d97706' },
+                ...Array.from({ length: nb }, () => ({ label: 'M', flex: 1, color: '#dbeafe', stroke: '#2563eb' }))
+              ];
+              return {
+                hint: `Le total de <strong>${tot} €</strong> est composé d'<strong>1 ballon à ${pBallon} €</strong> et de <strong>${nb} maillots identiques</strong>.`,
+                statement: `<p>Pour équiper son équipe, un entraîneur dépense <strong>${tot} €</strong> au magasin de sport. Il achète <strong>1 ballon à ${pBallon} €</strong> et <strong>${nb} maillots identiques</strong>.</p>
+                  <div class="svg-row">${svgMultiBar({ topLabel: `Budget total : ${tot} €`, parts: partsArr, caption: 'Schéma du panier d’achats' })}</div>
+                  <p>Quel est le prix d'<strong>un seul maillot</strong> ?</p>`,
+                steps: [
+                  { title: `Étape 1 — Prix des ${nb} maillots`, calc: calcLine(`${nb} maillots`, `${tot} − ${pBallon}`, `${nb * pMaillot} €`), response: `Les ${nb} maillots coûtent <strong>${nb * pMaillot} €</strong> au total.` },
+                  { title: 'Étape 2 — Prix d’un maillot', calc: calcLine('1 maillot', frac(String(nb * pMaillot), String(nb)), `${pMaillot} €`), response: `Un maillot coûte <strong>${pMaillot} €</strong>.` }
+                ]
+              };
+            }
           },
           {
             num: 12, title: 'Défi : Trois amis au triathlon (3 barres)', level: 'Défi bonus', levelClass: 'badge-defi', dotClass: 'dot-defi',
@@ -605,7 +641,36 @@
             steps: [
               { title: 'Étape 1 — Retirer la partie fixe (5 km)', calc: calcLine('5 parts égales', '45 − 5', '40 km'), response: `Les 5 parts égales représentent <strong>40 km</strong>.` },
               { title: 'Étape 2 — Distance de chacun', calc: `${calcLine('Aïcha (1 part)', frac('40', '5'), '8 km')} &nbsp; ${calcLine('Kylian (2 parts)', '2 × 8', '16 km')}<div style="margin-top:6px;">${calcLine('Yanis', '16 + 5', '21 km')}</div>`, response: `Aïcha : <strong>8 km</strong> • Kylian : <strong>16 km</strong> • Yanis : <strong>21 km</strong> (vérif : 8 + 16 + 21 = 45 km ✓).` }
-            ]
+            ],
+            generate() {
+              const a = pick([6, 7, 8, 9, 10]), extra = pick([4, 5, 6, 8]);
+              const k = 2 * a, y = k + extra, tot = a + k + y;
+              return {
+                hint: `Retire d'abord les <strong>${extra} km</strong> de plus de Yanis au total de <strong>${tot} km</strong> : il te reste <strong>1 + 2 + 2 = 5 parts égales</strong> !`,
+                statement: `<p>Trois amis s'entraînent en course à pied et parcourent ensemble <strong>${tot} km</strong> cette semaine :</p>
+                  <ul>
+                    <li><strong>Aïcha</strong> parcourt une certaine distance (1 part) ;</li>
+                    <li><strong>Kylian</strong> parcourt <strong>le double</strong> d'Aïcha ;</li>
+                    <li><strong>Yanis</strong> parcourt <strong>${extra} km de plus que Kylian</strong>.</li>
+                  </ul>
+                  <div class="svg-row">
+                    ${svgCompareBars({
+                      rows: [
+                        { name: 'Aïcha', segs: [{ label: '1 part', flex: 1, color: '#dcfce7', stroke: '#16a34a' }] },
+                        { name: 'Kylian', segs: [{ label: '1 part', flex: 1, color: '#dbeafe', stroke: '#2563eb' }, { label: '1 part', flex: 1, color: '#dbeafe', stroke: '#2563eb' }] },
+                        { name: 'Yanis', segs: [{ label: '1 part', flex: 1, color: '#dbeafe', stroke: '#2563eb' }, { label: '1 part', flex: 1, color: '#dbeafe', stroke: '#2563eb' }, { label: `+ ${extra} km`, flex: 0.7, color: '#fef3c7', stroke: '#d97706' }] }
+                      ],
+                      totalLabel: `${tot} km`,
+                      caption: `Schéma à 3 barres (5 parts + ${extra} km = ${tot} km)`
+                    })}
+                  </div>
+                  <p>Quelle distance a parcourue chacun des trois amis ?</p>`,
+                steps: [
+                  { title: `Étape 1 — Retirer la partie fixe (${extra} km)`, calc: calcLine('5 parts égales', `${tot} − ${extra}`, `${5 * a} km`), response: `Les 5 parts égales représentent <strong>${5 * a} km</strong>.` },
+                  { title: 'Étape 2 — Distance de chacun', calc: `${calcLine('Aïcha (1 part)', frac(String(5 * a), '5'), `${a} km`)} &nbsp; ${calcLine('Kylian (2 parts)', `2 × ${a}`, `${k} km`)}<div style="margin-top:6px;">${calcLine('Yanis', `${k} + ${extra}`, `${y} km`)}</div>`, response: `Aïcha : <strong>${a} km</strong> • Kylian : <strong>${k} km</strong> • Yanis : <strong>${y} km</strong> (vérif : ${a} + ${k} + ${y} = ${tot} km ✓).` }
+                ]
+              };
+            }
           }
         ]
       }

@@ -215,7 +215,31 @@
               { badge: '1. À 12 h', html: `<span class="ans-value">29 °C</span>` },
               { badge: '2. Pour 25 °C', html: `<span class="ans-value">9 h et 18 h</span> (2 réponses !)` },
               { badge: '3. Maximum', html: `<span class="ans-value">29 °C</span> (à 12 h et 15 h)` }
-            ]
+            ],
+            generate() {
+              const cfg = pick([
+                { temps: [21, 25, 29, 29, 25, 22], target: 25, maxT: 29, h12: 29 },
+                { temps: [18, 22, 25, 25, 22, 19], target: 22, maxT: 25, h12: 25 },
+                { temps: [20, 24, 28, 28, 24, 21], target: 24, maxT: 28, h12: 28 }
+              ]);
+              return {
+                statement: `<p>Le tableau ci-dessous donne la température <em>T</em> (en °C) relevée à Saint-Pierre en fonction de l'heure <em>h</em> de la journée :</p>
+                  <table class="math-table">
+                    <thead><tr><th class="row-label">Heure h</th><th>6 h</th><th>9 h</th><th>12 h</th><th>15 h</th><th>18 h</th><th>21 h</th></tr></thead>
+                    <tbody><tr><td class="row-label">Température T (°C)</td>${cfg.temps.map(t => `<td>${t}</td>`).join('')}</tr></tbody>
+                  </table>
+                  <ol>
+                    <li>Quelle température fait-il à <strong>12 h</strong> ?</li>
+                    <li>À quelle(s) heure(s) fait-il exactement <strong>${cfg.target} °C</strong> ?</li>
+                    <li>Quelle est la température maximale relevée ?</li>
+                  </ol>`,
+                items: [
+                  { badge: '1. À 12 h', html: `<span class="ans-value">${cfg.h12} °C</span>` },
+                  { badge: `2. Pour ${cfg.target} °C`, html: `<span class="ans-value">9 h et 18 h</span> (2 réponses !)` },
+                  { badge: '3. Maximum', html: `<span class="ans-value">${cfg.maxT} °C</span> (à 12 h et 15 h)` }
+                ]
+              };
+            }
           },
           {
             num: 4, title: 'Traduire un programme de calcul en formule et tableau', level: 'En action', levelClass: 'badge-action', dotClass: 'dot-action',
@@ -411,7 +435,32 @@
               { title: 'Question 1 — Comparaison des tarifs', response: `• 3 séances : A = <strong>24 €</strong> ; B = 30 €.<br>• 5 séances : A = <strong>40 €</strong> ; B = <strong>40 €</strong> (égalité !).<br>• 8 séances : A = 64 € ; B = <strong>55 €</strong>.` },
               { title: 'Question 2 — Origine (0 ; 0)', response: `C'est le <strong>Tarif A</strong> (car 8 × 0 = 0 € : c'est une situation de proportionnalité).` },
               { title: 'Question 3 — Seuil de rentabilité', response: `À partir de <strong>6 séances</strong>, le Tarif B est strictement moins cher que le Tarif A.` }
-            ]
+            ],
+            generate() {
+              const cfg = pick([
+                { pa: 8, abo: 15, pb: 5, eq: 5 }, // 8x = 15 + 5x -> x=5
+                { pa: 9, abo: 12, pb: 6, eq: 4 }, // 9x = 12 + 6x -> x=4
+                { pa: 7, abo: 18, pb: 4, eq: 6 }  // 7x = 18 + 4x -> x=6
+              ]);
+              const s1 = cfg.eq - 2, s2 = cfg.eq, s3 = cfg.eq + 3;
+              return {
+                statement: `<p>Une salle d'escalade propose deux tarifs :</p>
+                  <ul>
+                    <li><strong>Tarif A :</strong> <strong>${cfg.pa} € par séance</strong> (sans abonnement) ;</li>
+                    <li><strong>Tarif B :</strong> abonnement de <strong>${cfg.abo} €</strong> puis <strong>${cfg.pb} € par séance</strong>.</li>
+                  </ul>
+                  <ol>
+                    <li>Calcule le coût de chaque tarif pour <strong>${s1} séances</strong>, <strong>${s2} séances</strong> et <strong>${s3} séances</strong>.</li>
+                    <li>Lequel des deux tarifs a un graphique qui passe par l'origine (0 ; 0) ?</li>
+                    <li>À partir de combien de séances le <strong>Tarif B</strong> devient-il plus avantageux ?</li>
+                  </ol>`,
+                steps: [
+                  { title: 'Question 1 — Comparaison des tarifs', response: `• ${s1} séances : A = <strong>${cfg.pa * s1} €</strong> ; B = ${cfg.abo + cfg.pb * s1} €.<br>• ${s2} séances : A = <strong>${cfg.pa * s2} €</strong> ; B = <strong>${cfg.abo + cfg.pb * s2} €</strong> (égalité !).<br>• ${s3} séances : A = ${cfg.pa * s3} € ; B = <strong>${cfg.abo + cfg.pb * s3} €</strong>.` },
+                  { title: 'Question 2 — Origine (0 ; 0)', response: `C'est le <strong>Tarif A</strong> (car ${cfg.pa} × 0 = 0 € : situation de proportionnalité).` },
+                  { title: 'Question 3 — Seuil de rentabilité', response: `À partir de <strong>${cfg.eq + 1} séances</strong>, le Tarif B est strictement moins cher que le Tarif A.` }
+                ]
+              };
+            }
           },
           {
             num: 11, title: 'Physique-Chimie : Refroidissement d’une eau chaude', level: 'En action', levelClass: 'badge-action', dotClass: 'dot-action',
@@ -441,7 +490,7 @@
             num: 12, title: 'Tâche complexe (Brevet) : Consommation d’une voiture selon la vitesse', level: 'Défi bonus', levelClass: 'badge-defi', dotClass: 'dot-defi',
             displayType: 'steps',
             notions: ['Tâche complexe', 'Lecture graphique & Proportionnalité'],
-            hint: `Lis d'abord la consommation (en L pour 100 km) à 90 km/h puis à 130 km/h, puis calcule le coût pour 300 km !`,
+            hint: `Lis la consommation (en L pour 100 km) à <strong>70 km/h</strong> puis à <strong>130 km/h</strong>, calcule la différence pour 100 km, puis multiplie par 3 pour 300 km !`,
             statement: `<p>Le graphique ci-dessous donne la consommation d'essence (en L pour 100 km) d'une voiture en fonction de sa vitesse :</p>
               <div class="svg-row">${svgFuncGraph({
                 xLabels: ['50', '70', '90', '110', '130'],

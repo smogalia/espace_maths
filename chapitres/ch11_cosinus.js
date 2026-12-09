@@ -349,7 +349,20 @@
               tri: 'ABC', ra: 'A', angleName: 'B', adjName: 'AB', hypName: 'BC',
               eqValHtml: `cos(60°) = ${frac('AB', '14')} &nbsp;⇒&nbsp; 0,5 = ${frac('AB', '14')}`,
               calcHtml: '14 × 0,5', resVal: '7', unit: 'cm', approx: false, targetName: 'AB'
-            })
+            }),
+            generate() {
+              const hyp = pick([8, 10, 12, 14, 16, 18, 20]);
+              const adj = hyp / 2;
+              return {
+                statement: `<p>Le triangle ABC est rectangle en A avec <strong>BC = ${hyp} cm</strong> et <strong>${ang('B')} = 60°</strong>.</p>
+                  <p>Calcule mentalement la longueur <strong>AB</strong> en utilisant <strong>cos(60°) = 0,5</strong>.</p>`,
+                steps: cosSteps({
+                  tri: 'ABC', ra: 'A', angleName: 'B', adjName: 'AB', hypName: 'BC',
+                  eqValHtml: `cos(60°) = ${frac('AB', String(hyp))} &nbsp;⇒&nbsp; 0,5 = ${frac('AB', String(hyp))}`,
+                  calcHtml: `${hyp} × 0,5`, resVal: String(adj), unit: 'cm', approx: false, targetName: 'AB'
+                })
+              };
+            }
           }
         ]
       },
@@ -431,7 +444,32 @@
               { badge: '2. JK (hyp)', html: calcLine('JK', frac('6', 'cos(25°)'), '6,6 cm', '≈') },
               { badge: '3. RT (adj)', html: calcLine('RT', '9 × cos(62°)', '4,2 cm', '≈') },
               { badge: '4. NP (hyp)', html: calcLine('NP', frac('8', 'cos(55°)'), '13,9 cm', '≈') }
-            ]
+            ],
+            generate() {
+              const h1 = pick([10, 12, 14, 15]), a1 = pick([35, 40, 50, 55]);
+              const r1 = fmtFr(Math.round(h1 * cosDeg(a1) * 10) / 10);
+              const adj2 = pick([5, 6, 7, 8]), a2 = pick([25, 30, 35, 40]);
+              const r2 = fmtFr(Math.round((adj2 / cosDeg(a2)) * 10) / 10);
+              const h3 = pick([8, 9, 11, 13]), a3 = pick([52, 58, 62, 65]);
+              const r3 = fmtFr(Math.round(h3 * cosDeg(a3) * 10) / 10);
+              const adj4 = pick([6, 7, 8, 9]), a4 = pick([45, 50, 55, 60]);
+              const r4 = fmtFr(Math.round((adj4 / cosDeg(a4)) * 10) / 10);
+              return {
+                statement: `<p>Dans chaque triangle rectangle, calcule la longueur demandée <em>(arrondir au dixième)</em> :</p>
+                  <ol>
+                    <li><strong>DEF</strong> rectangle en D : EF = ${h1} cm et ${ang('E')} = ${a1}°. Calcule <strong>DE</strong>.</li>
+                    <li><strong>IJK</strong> rectangle en I : IJ = ${adj2} cm et ${ang('J')} = ${a2}°. Calcule <strong>JK</strong>.</li>
+                    <li><strong>RST</strong> rectangle en R : ST = ${h3} cm et ${ang('T')} = ${a3}°. Calcule <strong>RT</strong>.</li>
+                    <li><strong>MNP</strong> rectangle en M : MP = ${adj4} cm et ${ang('P')} = ${a4}°. Calcule <strong>NP</strong>.</li>
+                  </ol>`,
+                items: [
+                  { badge: '1. DE (adj)', html: calcLine('DE', `${h1} × cos(${a1}°)`, `${r1} cm`, '≈') },
+                  { badge: '2. JK (hyp)', html: calcLine('JK', frac(String(adj2), `cos(${a2}°)`), `${r2} cm`, '≈') },
+                  { badge: '3. RT (adj)', html: calcLine('RT', `${h3} × cos(${a3}°)`, `${r3} cm`, '≈') },
+                  { badge: '4. NP (hyp)', html: calcLine('NP', frac(String(adj4), `cos(${a4}°)`), `${r4} cm`, '≈') }
+                ]
+              };
+            }
           },
           {
             num: 10, title: "Cherche l'erreur ! (Multiplication au lieu de division)", level: 'En action', levelClass: 'badge-action', dotClass: 'dot-action',
@@ -446,7 +484,24 @@
             steps: [
               { title: 'Question 1 — Contrôle de cohérence', response: `4,6 cm &lt; 6 cm : c'est <strong>impossible</strong> car l'hypoténuse BC est toujours le <strong>plus grand côté</strong> du triangle rectangle !` },
               { title: 'Question 2 — Bon calcul', calc: calcLine('BC', frac('6', 'cos(40°)'), '7,8 cm', '≈'), response: `L'hypoténuse BC mesure environ <strong>7,8 cm</strong> (bien supérieur à 6 cm ✓).` }
-            ]
+            ],
+            generate() {
+              const adj = pick([5, 6, 7, 8, 9]), angle = pick([35, 40, 45, 50]);
+              const wrong = fmtFr(Math.round(adj * cosDeg(angle) * 10) / 10);
+              const right = fmtFr(Math.round((adj / cosDeg(angle)) * 10) / 10);
+              return {
+                hint: `Compare le résultat d'Inès (${wrong} cm) avec le côté adjacent (${adj} cm) : l'hypoténuse peut-elle être <strong>plus petite</strong> qu'un côté de l'angle droit ?`,
+                statement: `<p>Dans un triangle ABC rectangle en A avec <strong>AB = ${adj} cm</strong> et <strong>${ang('B')} = ${angle}°</strong>, Inès cherche l'hypoténuse BC et écrit : BC = ${adj} × cos(${angle}°) ≈ <strong>${wrong} cm</strong>.</p>
+                  <ol>
+                    <li>Sans même refaire le calcul, comment voir immédiatement que ${wrong} cm est impossible ?</li>
+                    <li>Corrige le calcul d'Inès (arrondir au dixième).</li>
+                  </ol>`,
+                steps: [
+                  { title: 'Question 1 — Contrôle de cohérence', response: `${wrong} cm &lt; ${adj} cm : c'est <strong>impossible</strong> car l'hypoténuse BC est toujours le <strong>plus grand côté</strong> du triangle rectangle !` },
+                  { title: 'Question 2 — Bon calcul', calc: calcLine('BC', frac(String(adj), `cos(${angle}°)`), `${right} cm`, '≈'), response: `L'hypoténuse BC mesure environ <strong>${right} cm</strong> (bien supérieur à ${adj} cm ✓).` }
+                ]
+              };
+            }
           },
           {
             num: 11, title: 'Calculer l’angle complémentaire avant le cosinus', level: 'En action', levelClass: 'badge-action', dotClass: 'dot-action',
@@ -466,7 +521,29 @@
                 eqValHtml: `cos(58°) = ${frac('AC', '10')}`,
                 calcHtml: '10 × cos(58°)', resVal: '5,3', unit: 'cm', approx: true, targetName: 'AC'
               })
-            ]
+            ],
+            generate() {
+              const hyp = pick([8, 10, 12, 14]), angB = pick([28, 32, 36, 42]);
+              const angC = 90 - angB;
+              const res = fmtFr(Math.round(hyp * cosDeg(angC) * 10) / 10);
+              return {
+                hint: `Le côté AC est adjacent à l'angle <strong>${ang('C')}</strong> ! Commence par calculer <strong>${ang('C')} = 90° − ${angB}°</strong>.`,
+                statement: `<p>Dans le triangle ABC rectangle en A, on donne <strong>BC = ${hyp} cm</strong> et <strong>${ang('B')} = ${angB}°</strong>. On veut calculer la longueur <strong>AC</strong>.</p>
+                  <div class="svg-row">${svgCosTri({ lblA:'A', lblB:'B', lblC:'C', sideAC:'AC = ?', sideBC:`${hyp} cm`, angleLbl:`${angB}°`, angleAt:'B', caption:'Calculer AC' })}</div>
+                  <ol>
+                    <li>Calcule la mesure de l'angle <strong>${ang('C')}</strong>.</li>
+                    <li>En utilisant <strong>cos(${ang('C')})</strong>, calcule la longueur <strong>AC</strong> <em>(arrondir au dixième)</em>.</li>
+                  </ol>`,
+                steps: [
+                  { title: 'Question 1 — Angle C', calc: calcLine(ang('C'), `90° − ${angB}°`, `${angC}°`), response: `L'angle ${ang('C')} mesure <strong>${angC}°</strong>.` },
+                  ...cosSteps({
+                    tri: 'ABC', ra: 'A', angleName: 'C', adjName: 'AC', hypName: 'BC',
+                    eqValHtml: `cos(${angC}°) = ${frac('AC', String(hyp))}`,
+                    calcHtml: `${hyp} × cos(${angC}°)`, resVal: res, unit: 'cm', approx: true, targetName: 'AC'
+                  })
+                ]
+              };
+            }
           },
           {
             num: 12, title: 'Hauteur d’un cerf-volant (Problème concret)', level: 'Défi bonus', levelClass: 'badge-defi', dotClass: 'dot-defi',
@@ -592,7 +669,31 @@
               { badge: '2. B', html: calcLine(ang('B'), 'arccos(0,7)', '46°', '≈') },
               { badge: '3. C', html: calcLine(ang('C'), `arccos(${frac('4', '9')})`, '64°', '≈') },
               { badge: '4. D', html: calcLine(ang('D'), `arccos(${frac('11', '12')})`, '24°', '≈') }
-            ]
+            ],
+            generate() {
+              const pairs = [
+                pick([[3, 4], [2, 3], [3, 5]]),
+                pick([[7, 10], [3, 8], [5, 8]]),
+                pick([[4, 9], [5, 9], [5, 11]]),
+                pick([[11, 12], [7, 12], [9, 13]])
+              ];
+              const degs = pairs.map(([a, h]) => Math.round(acosDeg(a / h)));
+              return {
+                statement: `<p>Calcule la mesure au degré près de chaque angle aigu :</p>
+                  <ol>
+                    <li>cos(Â) = ${frac(String(pairs[0][0]), String(pairs[0][1]))}</li>
+                    <li>cos(${ang('B')}) = ${frac(String(pairs[1][0]), String(pairs[1][1]))}</li>
+                    <li>cos(${ang('C')}) = ${frac(String(pairs[2][0]), String(pairs[2][1]))}</li>
+                    <li>cos(${ang('D')}) = ${frac(String(pairs[3][0]), String(pairs[3][1]))}</li>
+                  </ol>`,
+                items: [
+                  { badge: '1. Â', html: calcLine('Â', `arccos(${frac(String(pairs[0][0]), String(pairs[0][1]))})`, `${degs[0]}°`, '≈') },
+                  { badge: '2. B', html: calcLine(ang('B'), `arccos(${frac(String(pairs[1][0]), String(pairs[1][1]))})`, `${degs[1]}°`, '≈') },
+                  { badge: '3. C', html: calcLine(ang('C'), `arccos(${frac(String(pairs[2][0]), String(pairs[2][1]))})`, `${degs[2]}°`, '≈') },
+                  { badge: '4. D', html: calcLine(ang('D'), `arccos(${frac(String(pairs[3][0]), String(pairs[3][1]))})`, `${degs[3]}°`, '≈') }
+                ]
+              };
+            }
           },
           {
             num: 16, title: 'Sécurité : inclinaison d’une échelle', level: 'En action', levelClass: 'badge-action', dotClass: 'dot-action',
@@ -608,7 +709,31 @@
                 calcHtml: 'arccos(0,3)', resVal: '72,5°', unit: '', approx: true, targetName: 'Angle',
                 conclusion: `70° ≤ 72,5° ≤ 75° : <strong>oui</strong>, l'échelle est parfaitement positionnée en sécurité !`
               })
-            ]
+            ],
+            generate() {
+              const cfg = pick([
+                { L: 4, d: 1.2 },  // 72.5° -> oui
+                { L: 5, d: 1.5 },  // 72.5° -> oui
+                { L: 4, d: 1.6 },  // 66.4° -> non (trop couchée)
+                { L: 5, d: 1.0 }   // 78.5° -> non (trop verticale)
+              ]);
+              const ratio = Math.round((cfg.d / cfg.L) * 1000) / 1000;
+              const deg = Math.round(acosDeg(cfg.d / cfg.L) * 10) / 10;
+              const ok = deg >= 70 && deg <= 75;
+              return {
+                hint: `L'échelle (${cfg.L} m) est l'hypoténuse ; la distance au mur (${fmtFr(cfg.d)} m) est le côté adjacent à l'angle avec le sol !`,
+                statement: `<p>Pour qu'une échelle posée contre un mur vertical soit sécurisée, l'angle qu'elle forme avec le sol horizontal doit être compris entre <strong>70° et 75°</strong>.</p>
+                  <p>On pose une échelle de <strong>${cfg.L} m</strong> dont le pied est à <strong>${fmtFr(cfg.d)} m</strong> du mur. Cette échelle est-elle bien positionnée ? Justifie.</p>`,
+                steps: cosSteps({
+                  tri: 'rectangle', ra: 'M', angleName: 'Sol', adjName: fmtFr(cfg.d), hypName: String(cfg.L),
+                  eqValHtml: `cos(angle) = ${frac(fmtFr(cfg.d), String(cfg.L))} = ${fmtFr(ratio)}`,
+                  calcHtml: `arccos(${fmtFr(ratio)})`, resVal: `${fmtFr(deg)}°`, unit: '', approx: true, targetName: 'Angle',
+                  conclusion: ok
+                    ? `70° ≤ ${fmtFr(deg)}° ≤ 75° : <strong>oui</strong>, l'échelle est parfaitement positionnée en sécurité !`
+                    : `${fmtFr(deg)}° n'est pas entre 70° et 75° : <strong>non</strong>, l'échelle n'est pas sécurisée !`
+                })
+              };
+            }
           },
           {
             num: 17, title: 'Rampe d’accès PMR (Norme d’inclinaison)', level: 'En action', levelClass: 'badge-action', dotClass: 'dot-action',
@@ -664,7 +789,22 @@
               eqValHtml: `cos(15°) = ${frac('120', 'L')}`,
               calcHtml: frac('120', 'cos(15°)'), resVal: '124', unit: 'm', approx: true, targetName: 'L',
               conclusion: `Le câble mesure environ <strong>124 m</strong>.`
-            })
+            }),
+            generate() {
+              const d = pick([90, 120, 150, 180]), a = pick([12, 15, 18, 20]);
+              const L = Math.round(d / cosDeg(a));
+              return {
+                hint: `La distance horizontale (${d} m) est le côté adjacent à l'angle de ${a}° ; le câble est l'<strong>hypoténuse</strong>.`,
+                statement: `<p>Une tyrolienne relie deux plateformes séparées par une distance horizontale de <strong>${d} m</strong>. Le câble tendu fait un angle de <strong>${a}°</strong> avec l'horizontale.</p>
+                  <p>Calcule la longueur <em>L</em> du câble de la tyrolienne <em>(arrondir au mètre près)</em>.</p>`,
+                steps: cosSteps({
+                  tri: 'rectangle', ra: 'H', angleName: `${a}°`, adjName: String(d), hypName: 'L',
+                  eqValHtml: `cos(${a}°) = ${frac(String(d), 'L')}`,
+                  calcHtml: frac(String(d), `cos(${a}°)`), resVal: String(L), unit: 'm', approx: true, targetName: 'L',
+                  conclusion: `Le câble mesure environ <strong>${L} m</strong>.`
+                })
+              };
+            }
           },
           {
             num: 20, title: 'Piste de ski & Dénivelé (Cosinus + Pythagore)', level: 'En action', levelClass: 'badge-action', dotClass: 'dot-action',
@@ -749,7 +889,7 @@
             hint: `1) Calcule la distance de vol (hypoténuse) avec cos(3°).<br>2) Temps = Distance ÷ Vitesse (en heures, puis en minutes).`,
             statement: `<p>Un avion entame sa descente finale vers l'aéroport de Pierrefonds à <strong>20 km</strong> de la piste (distance horizontale au sol) selon un angle de descente de <strong>3°</strong>.</p>
               <ol>
-                <li>Calcule la longueur réelle <em>D</em> de la trajectoire de descente <em>(arrondir au dixième de km)</em>.</li>
+                <li>Calcule la longueur réelle <em>D</em> de la trajectoire de descente <em>(arrondir au centième de km)</em>.</li>
                 <li>Sachant que l'avion descend à la vitesse moyenne de <strong>240 km/h</strong>, combien de <strong>minutes</strong> dure cette approche finale ?</li>
               </ol>`,
             steps: [
@@ -757,7 +897,7 @@
                 tri: 'rectangle', ra: 'H', angleName: '3°', adjName: '20', hypName: 'D',
                 eqValHtml: `cos(3°) = ${frac('20', 'D')}`,
                 calcHtml: frac('20', 'cos(3°)'), resVal: '20,03', unit: 'km', approx: true, targetName: 'D',
-                conclusion: `La trajectoire mesure environ <strong>20,0 km</strong> (l'angle de 3° étant très faible).`
+                conclusion: `La trajectoire mesure environ <strong>20,03 km</strong> (très proche de 20 km car l'angle de 3° est très faible).`
               }),
               {
                 title: 'Question 2 — Durée de l’approche à 240 km/h',

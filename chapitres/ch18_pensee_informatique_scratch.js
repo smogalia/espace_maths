@@ -264,7 +264,30 @@
             steps: [
               { title: 'Question 1 — Exécution', response: `• Pour 13 ans : 13 &lt; 14 est Vrai → <strong>À payer : 6</strong>.<br>• Pour 14 ans : 14 &lt; 14 est Faux → <strong>À payer : 9</strong>.` },
               { title: 'Question 2 — Remise de 1 €', response: `On ajoute le bloc <strong>« ajouter −1 à prix »</strong> (ou « mettre prix à prix − 1 ») juste avant « dire ».` }
-            ]
+            ],
+            generate() {
+              const lim = pick([12, 14, 16]), pRed = pick([5, 6, 7]), pFull = pick([9, 10, 11]);
+              return {
+                hint: `Moins de ${lim} ans → ${pRed} € ; ${lim} ans ou plus → ${pFull} €.`,
+                statement: `<p>Un cinéma applique un tarif réduit de <strong>${pRed} €</strong> pour les jeunes de <strong>moins de ${lim} ans</strong>, et <strong>${pFull} €</strong> sinon. On observe le script :</p>
+                  <div class="svg-row">${scratchScript([
+                    { type: 'sensing', text: `demander ${sPill('Quel est ton âge ?')} et attendre` },
+                    { type: 'control', text: `si ${sOp(`${sSens('réponse')} &lt; ${sPill(String(lim))}`)} alors` },
+                    { type: 'var',     text: `mettre ${sVar('prix')} à ${sPill(String(pRed))}`, indent: 1 },
+                    { type: 'control', text: `sinon` },
+                    { type: 'var',     text: `mettre ${sVar('prix')} à ${sPill(String(pFull))}`, indent: 1 },
+                    { type: 'looks',   text: `dire ${sOp(`regrouper ${sPill('À payer : ')} et ${sVar('prix')}`)}` }
+                  ])}</div>
+                  <ol>
+                    <li>Qu'affiche le script pour un élève de <strong>${lim - 1} ans</strong> ? Et pour un élève de <strong>${lim} ans</strong> ?</li>
+                    <li>On ajoute une remise de <strong>1 €</strong> le mercredi. Quel bloc faut-il ajouter juste avant le bloc « dire » ?</li>
+                  </ol>`,
+                steps: [
+                  { title: 'Question 1 — Exécution', response: `• Pour ${lim - 1} ans : ${lim - 1} &lt; ${lim} est Vrai → <strong>À payer : ${pRed}</strong>.<br>• Pour ${lim} ans : ${lim} &lt; ${lim} est Faux → <strong>À payer : ${pFull}</strong>.` },
+                  { title: 'Question 2 — Remise de 1 €', response: `On ajoute le bloc <strong>« ajouter −1 à prix »</strong> juste avant « dire ».` }
+                ]
+              };
+            }
           },
           {
             num: 5, title: 'Tester si un triangle est rectangle (Pythagore en Scratch)', level: 'En action', levelClass: 'badge-action', dotClass: 'dot-action',
@@ -306,7 +329,29 @@
               { title: '1) Pour réponse = 5', calc: calcLine('R', '5 × 3 + 2 (car 5 > 0)', '17'), response: `Le lutin affiche <strong>17</strong>.` },
               { title: '2) Pour réponse = −4', calc: calcLine('R', '(−4) × (−2) (car −4 ≤ 0)', '8'), response: `Le lutin affiche <strong>8</strong>.` },
               { title: '3) Pour réponse = 0', calc: calcLine('R', '0 × (−2) (car 0 > 0 est Faux)', '0'), response: `Le lutin affiche <strong>0</strong>.` }
-            ]
+            ],
+            generate() {
+              const m1 = pick([2, 3, 4]), b1 = pick([2, 3, 5]), m2 = -pick([2, 3]);
+              const vPos = randInt(3, 7), vNeg = -randInt(2, 6);
+              const r1 = vPos * m1 + b1, r2 = vNeg * m2;
+              return {
+                statement: `<p>On considère le script suivant :</p>
+                  <div class="svg-row">${scratchScript([
+                    { type: 'sensing', text: `demander ${sPill('Choisir un nombre')} et attendre` },
+                    { type: 'control', text: `si ${sOp(`${sSens('réponse')} &gt; ${sPill('0')}`)} alors` },
+                    { type: 'var',     text: `mettre ${sVar('R')} à ${sOp(`${sSens('réponse')} × ${sPill(String(m1))} + ${sPill(String(b1))}`)}`, indent: 1 },
+                    { type: 'control', text: `sinon` },
+                    { type: 'var',     text: `mettre ${sVar('R')} à ${sOp(`${sSens('réponse')} × ${sPill(String(m2))}`)}`, indent: 1 },
+                    { type: 'looks',   text: `dire ${sVar('R')}` }
+                  ])}</div>
+                  <p>Calcule le résultat <strong>R</strong> affiché si on saisit : <strong>1) ${vPos}</strong> &nbsp;•&nbsp; <strong>2) −${Math.abs(vNeg)}</strong> &nbsp;•&nbsp; <strong>3) 0</strong>.</p>`,
+                steps: [
+                  { title: `1) Pour réponse = ${vPos}`, calc: calcLine('R', `${vPos} × ${m1} + ${b1} (car ${vPos} > 0)`, String(r1)), response: `Le lutin affiche <strong>${r1}</strong>.` },
+                  { title: `2) Pour réponse = −${Math.abs(vNeg)}`, calc: calcLine('R', `(−${Math.abs(vNeg)}) × (−${Math.abs(m2)}) (car −${Math.abs(vNeg)} ≤ 0)`, String(r2)), response: `Le lutin affiche <strong>${r2}</strong>.` },
+                  { title: '3) Pour réponse = 0', calc: calcLine('R', `0 × (−${Math.abs(m2)}) (car 0 > 0 est Faux)`, '0'), response: `Le lutin affiche <strong>0</strong>.` }
+                ]
+              };
+            }
           }
         ]
       },
@@ -498,7 +543,35 @@
             steps: [
               { title: 'Question 1 — Nombre de carrés & Espacement', calc: calcLine('Espace vide', '60 − 40', '20 pas'), response: `Le lutin trace <strong>5 carrés</strong> de côté 40 pas, séparés par un espace vide de <strong>20 pas</strong> (translation de +60 en x).` },
               { title: 'Question 2 — Abscisse finale x', calc: calcLine('x final', '−150 + 5 × 60 = −150 + 300', '150'), response: `À la fin du script, le lutin se trouve à l'abscisse <strong>x = 150</strong>.` }
-            ]
+            ],
+            generate() {
+              const nb = pick([4, 5, 6]), side = pick([30, 40, 50]), shift = side + pick([15, 20, 25]);
+              const x0 = -pick([120, 150, 180]);
+              const xEnd = x0 + nb * shift;
+              return {
+                hint: `La boucle intérieure trace <strong>1 carré</strong> de côté ${side} pas ; la boucle extérieure répète ce tracé <strong>${nb} fois</strong> en décalant le lutin de ${shift} pas !`,
+                statement: `<p>On exécute ce script pour dessiner une frise horizontale :</p>
+                  <div class="svg-row">${scratchScript([
+                    { type: 'event',   text: `quand ⚑ est cliqué` },
+                    { type: 'pen',     text: `effacer tout` },
+                    { type: 'motion',  text: `aller à x: ${sPill(String(x0))} y: ${sPill('0')}` },
+                    { type: 'control', text: `répéter ${sPill(String(nb))} fois` },
+                    { type: 'pen',     text: `stylo en position d'écriture`, indent: 1 },
+                    { type: 'control', text: `répéter ${sPill('4')} fois`, indent: 1 },
+                    { type: 'motion',  text: `avancer de ${sPill(String(side))} pas ; tourner ↻ de ${sPill('90')}°`, indent: 2 },
+                    { type: 'pen',     text: `relever le stylo`, indent: 1 },
+                    { type: 'motion',  text: `ajouter ${sPill(String(shift))} à x`, indent: 1 }
+                  ], 'Frise par translation en Scratch')}</div>
+                  <ol>
+                    <li>Combien de carrés sont dessinés au total ? Quel espace vide sépare deux carrés voisins ?</li>
+                    <li>Quelle est l'abscisse <strong>x</strong> du lutin à la toute fin du script ?</li>
+                  </ol>`,
+                steps: [
+                  { title: 'Question 1 — Nombre de carrés & Espacement', calc: calcLine('Espace vide', `${shift} − ${side}`, `${shift - side} pas`), response: `Le lutin trace <strong>${nb} carrés</strong> de côté ${side} pas, séparés par un espace vide de <strong>${shift - side} pas</strong>.` },
+                  { title: 'Question 2 — Abscisse finale x', calc: calcLine('x final', `−${Math.abs(x0)} + ${nb} × ${shift} = −${Math.abs(x0)} + ${nb * shift}`, xEnd < 0 ? `−${Math.abs(xEnd)}` : String(xEnd)), response: `À la fin du script, le lutin se trouve à l'abscisse <strong>x = ${xEnd < 0 ? `−${Math.abs(xEnd)}` : xEnd}</strong>.` }
+                ]
+              };
+            }
           }
         ]
       }
