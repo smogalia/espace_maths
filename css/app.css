@@ -2998,8 +2998,19 @@ math.math-native mi.math-x {
       padding: 10px 12px;
       text-align: center;
       font-weight: 700;
-      font-size: 1.04rem;
+      font-size: 1.02rem;
+      line-height: 1.55;
       color: var(--slate-900);
+    }
+    .method-example {
+      background: #f0fdf4;
+      border: 1px solid #bbf7d0;
+      border-left: 4px solid #059669;
+      border-radius: 6px;
+      padding: 7px 10px;
+      font-size: 0.87rem;
+      color: #14532d;
+      line-height: 1.48;
     }
     .method-warn {
       background: #fef2f2;
