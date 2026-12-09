@@ -36,6 +36,7 @@
       <button class="btn btn-duel" onclick="openDuelModal('hub')" title="Lancer un Duel TBI Split-Screen (2 joueurs côte à côte)">⚔️ Duel TBI</button>
       <button class="btn btn-games" onclick="openGamesModal('morpion')" title="Coin Jeux TBI : Morpion mathématique &amp; Memory d'équivalences">🎮 Jeux TBI</button>
       <button class="btn btn-ghost" onclick="openClassBilanModal()" title="Synthèse globale de la classe active (progression, automatismes, séance)">📊 Bilan Classe</button>
+      <button type="button" class="btn btn-ghost" id="btnHubCalc" onclick="toggleCalc()" title="Ouvrir la Calculatrice Collège 4e (fractions, puissances, trigonométrie, arithmétique)">🧮 Calculatrice</button>
       <button type="button" class="btn btn-success" id="btnPwaInstall" style="display:none;" onclick="promptPwaInstall()" title="Installer l'application sur cet ordinateur pour un accès 100 % hors-ligne">📲 Installer l'appli</button>
       <button type="button" class="clock-pill-top" id="hubClockBtn" onclick="openScheduleModal()" title="Emploi du temps &amp; rappels de fin de cours">🕒 <span id="hubClockText">--:--</span> • 📅 EDT</button>
       <div class="class-dropdown-wrap" id="hubMoreWrap">
@@ -220,7 +221,7 @@
 
       <!-- PIED DE PAGE VERSION -->
       <footer style="text-align:center; font-size:0.78rem; color:var(--text-muted); padding:8px 0 4px 0; border-top:1px solid var(--border-color);">
-        Espace Vidéoprojection Maths 4<sup>e</sup> — Collège Paul Hermann • <span style="font-family:monospace; font-weight:800; color:var(--text-secondary);">v98</span>
+        Espace Vidéoprojection Maths 4<sup>e</sup> — Collège Paul Hermann • <span style="font-family:monospace; font-weight:800; color:var(--text-secondary);">v99</span>
       </footer>
     </div>
   </div>
@@ -457,45 +458,75 @@
   </div>
 </div>
 
-<!-- ==================== CALCULATRICE FLOTTANTE (AVEC x² et √) ==================== -->
-<div class="calc-widget" id="calcWidget" role="region" aria-label="Calculatrice flottante">
+<!-- ==================== CALCULATRICE COLLÈGE 4e (100 % HORS-LIGNE — v99) ==================== -->
+<div class="calc-widget" id="calcWidget" role="region" aria-label="Calculatrice Collège 4e">
   <div class="calc-header" id="calcDragHandle">
-    <span>🧮 Calculatrice</span>
+    <span>🧮 Calculatrice Collège 4<sup>e</sup></span>
     <div style="display:flex; align-items:center; gap:5px;">
+      <button type="button" class="calc-guide-btn" id="btnCalcSize" onclick="toggleCalcLargeMode()" title="Agrandir / réduire la calculatrice pour le TBI">🔍 TBI</button>
       <button type="button" class="calc-guide-btn" onclick="openCalcGuideModal()" title="Ouvrir le mémo des touches Casio fx-92 et TI-Collège">📱 Casio / TI</button>
       <button class="calc-close" onclick="toggleCalc(false)" aria-label="Fermer">✕</button>
     </div>
   </div>
-  <div class="calc-screen">
-    <div class="calc-expr" id="calcExpr"></div>
+  <div class="calc-lcd">
+    <div class="calc-status-bar">
+      <span><strong class="calc-status-pill">DEG</strong> <strong class="calc-status-pill" id="calcModeBadge">EXACT</strong></span>
+      <span id="calcAnsBadge" style="opacity:0.85;">Ans = 0</span>
+    </div>
+    <div class="calc-expr" id="calcExpr">0</div>
     <div class="calc-res" id="calcRes">0</div>
+    <div class="calc-subnote" id="calcSubnote"></div>
   </div>
-  <div class="calc-history" id="calcHistory">Historique vide</div>
-  <div class="calc-grid">
-    <button class="calc-btn clr" onclick="calcClear()">C</button>
-    <button class="calc-btn fn" onclick="calcSquare()" title="Mettre au carré">x²</button>
-    <button class="calc-btn fn" onclick="calcSqrt()" title="Racine carrée">√</button>
-    <button class="calc-btn" onclick="calcBackspace()">⌫</button>
+  <div class="calc-history" id="calcHistory">Historique vide (clique un calcul pour le rappeler)</div>
+  <div class="calc-grid calc-grid-5">
+    <!-- Ligne 1 : Spécial Collège 4e -->
+    <button type="button" class="calc-btn sd" onclick="calcToggleSD()" title="Basculer entre valeur exacte (fraction, √, π) et valeur décimale">S⇔D</button>
+    <button type="button" class="calc-btn arith" onclick="calcPrimeFactor()" title="Décomposer le nombre en produit de facteurs premiers (Ch. 14)">Décomp</button>
+    <button type="button" class="calc-btn arith" onclick="calcAppend(' ÷R ')" title="Division euclidienne : quotient et reste (ex : 125 ÷R 7)">÷R</button>
+    <button type="button" class="calc-btn fn" onclick="calcAppend('Ans')" title="Rappeler le résultat précédent">Ans</button>
+    <button type="button" class="calc-btn fn" onclick="calcAppend('π')" title="Constante Pi (Ch. 10 Volumes)">π</button>
 
-    <button class="calc-btn" onclick="calcAppend('7')">7</button>
-    <button class="calc-btn" onclick="calcAppend('8')">8</button>
-    <button class="calc-btn" onclick="calcAppend('9')">9</button>
-    <button class="calc-btn op" onclick="calcAppend('÷')">÷</button>
+    <!-- Ligne 2 : Trigonométrie (DEG) & Puissances de 10 -->
+    <button type="button" class="calc-btn trig" onclick="calcAppend('cos(')" title="Cosinus d'un angle en degrés (Ch. 11)">cos</button>
+    <button type="button" class="calc-btn trig" onclick="calcAppend('arccos(')" title="Arccos / cos⁻¹ : trouver un angle en degrés (Ch. 11)">cos⁻¹</button>
+    <button type="button" class="calc-btn trig" onclick="calcAppend('sin(')" title="Sinus d'un angle en degrés">sin</button>
+    <button type="button" class="calc-btn trig" onclick="calcAppend('tan(')" title="Tangente d'un angle en degrés">tan</button>
+    <button type="button" class="calc-btn fn" onclick="calcAppend('×10^')" title="Notation scientifique ×10ⁿ (Ch. 6)">×10ˣ</button>
 
-    <button class="calc-btn" onclick="calcAppend('4')">4</button>
-    <button class="calc-btn" onclick="calcAppend('5')">5</button>
-    <button class="calc-btn" onclick="calcAppend('6')">6</button>
-    <button class="calc-btn op" onclick="calcAppend('×')">×</button>
+    <!-- Ligne 3 : Parenthèses, Fractions exactes, Puissances -->
+    <button type="button" class="calc-btn fn" onclick="calcAppend('(')">(</button>
+    <button type="button" class="calc-btn fn" onclick="calcAppend(')')">)</button>
+    <button type="button" class="calc-btn frac-key" onclick="calcAppend('⁄')" title="Trait de fraction exacte a/b (ex : 3⁄4 + 1⁄2)">a/b</button>
+    <button type="button" class="calc-btn fn" onclick="calcAppend('²')" title="Mettre au carré (ex : (−5)² = 25, −5² = −25)">x²</button>
+    <button type="button" class="calc-btn fn" onclick="calcAppend('^')" title="Puissance xʸ (ex : 2^5 ou 10^−3)">xʸ</button>
 
-    <button class="calc-btn" onclick="calcAppend('1')">1</button>
-    <button class="calc-btn" onclick="calcAppend('2')">2</button>
-    <button class="calc-btn" onclick="calcAppend('3')">3</button>
-    <button class="calc-btn op" onclick="calcAppend('−')">−</button>
+    <!-- Ligne 4 -->
+    <button type="button" class="calc-btn num" onclick="calcAppend('7')">7</button>
+    <button type="button" class="calc-btn num" onclick="calcAppend('8')">8</button>
+    <button type="button" class="calc-btn num" onclick="calcAppend('9')">9</button>
+    <button type="button" class="calc-btn del" onclick="calcBackspace()" title="Effacer le dernier caractère">⌫</button>
+    <button type="button" class="calc-btn clr" onclick="calcClear()" title="Tout effacer">AC</button>
 
-    <button class="calc-btn" onclick="calcAppend('0')">0</button>
-    <button class="calc-btn" onclick="calcAppend(',')">,</button>
-    <button class="calc-btn eq" onclick="calcEval()">=</button>
-    <button class="calc-btn op" onclick="calcAppend('+')">+</button>
+    <!-- Ligne 5 -->
+    <button type="button" class="calc-btn num" onclick="calcAppend('4')">4</button>
+    <button type="button" class="calc-btn num" onclick="calcAppend('5')">5</button>
+    <button type="button" class="calc-btn num" onclick="calcAppend('6')">6</button>
+    <button type="button" class="calc-btn op" onclick="calcAppend('×')">×</button>
+    <button type="button" class="calc-btn op" onclick="calcAppend('÷')">÷</button>
+
+    <!-- Ligne 6 -->
+    <button type="button" class="calc-btn num" onclick="calcAppend('1')">1</button>
+    <button type="button" class="calc-btn num" onclick="calcAppend('2')">2</button>
+    <button type="button" class="calc-btn num" onclick="calcAppend('3')">3</button>
+    <button type="button" class="calc-btn op" onclick="calcAppend('+')">+</button>
+    <button type="button" class="calc-btn op" onclick="calcAppend('−')">−</button>
+
+    <!-- Ligne 7 -->
+    <button type="button" class="calc-btn num" onclick="calcAppend('0')">0</button>
+    <button type="button" class="calc-btn num" onclick="calcAppend(',')">,</button>
+    <button type="button" class="calc-btn fn" onclick="calcAppend('√(')" title="Racine carrée (Ch. 2 Pythagore)">√(</button>
+    <button type="button" class="calc-btn fn" onclick="calcAppend('−')" title="Signe négatif (−)">(−)</button>
+    <button type="button" class="calc-btn eq" onclick="calcEval()" title="Calculer (Entrée)">EXE</button>
   </div>
 </div>
 
@@ -1794,7 +1825,7 @@
 <script src="chapitres/trouve_erreur_4e.js"></script>
 <script src="exerciceurs/registre_exerciceurs.js"></script>
 
-<!-- ==================== MODULES APPLICATIFS (v98) ==================== -->
+<!-- ==================== MODULES APPLICATIFS (v99) ==================== -->
 <script src="js/core.js"></script>
 <script src="js/tbi_tools.js"></script>
 <script src="js/exports.js"></script>

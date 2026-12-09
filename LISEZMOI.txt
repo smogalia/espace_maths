@@ -1,25 +1,26 @@
-ESPACE VIDÉOPROJECTION MATHS 4e — COLLÈGE PAUL HERMANN (v98)
-Architecture modulaire + Carnet Méthodes multi-chapitres + Tableau blanc TBI multi-pages
-=========================================================================================
+ESPACE VIDÉOPROJECTION MATHS 4e — COLLÈGE PAUL HERMANN (v99)
+Architecture modulaire + Calculatrice Scientifique Collège 4e (100 % hors-ligne)
+================================================================================
 
-1. NOUVEAUTÉS DE LA VERSION v98
+1. NOUVEAUTÉS DE LA VERSION v99
 -------------------------------
-- Carnet de Méthodes & Formulaire 4e multi-chapitres (Hub « 📚 Carnet Méthodes » & modale Méthode) :
-  * Assemblage d'un livret sur mesure : sélection libre de chapitres, période P1–P5 ou
-    programme complet (19 chapitres), page de garde avec sommaire automatique, sauts de page,
-    QR Codes SVG locaux vers les exerciceurs et mode adapté PAP/PPS.
-  * Édition en direct, copie vers Google Docs / Word, impression native et téléchargement PDF.
-- Tableau de bord DNB & Remédiation ciblée dans « 📊 Bilan Classe » :
-  * Synthèse automatique des résultats Épreuve DNB (/6 pts) : moyenne de classe et répartition
-    par paliers (< 2,5/6, 2,5 à 4/6, ≥ 4,5/6).
-  * Détection des modules d'exerciceurs fragiles avec boutons d'action directe vers le
-    Plan de travail du chapitre correspondant ou la Flash remédiation.
-- Tableau blanc TBI multi-pages (barre d'annotation) :
-  * Navigation ◀ Page 1/N ▶ et bouton « + Page » pour conserver les corrections d'un exercice
-    tout en ouvrant une nouvelle page vierge, quadrillée ou repère orthonormé.
-- Cache PWA v98 (maths4e-paul-hermann-v98) avec mise à jour automatique en 1 clic.
+- Nouvelle Calculatrice Scientifique Collège 4e (100 % originale et hors-ligne) :
+  * Accessible depuis le Hub (« 🧮 Calculatrice ») et en Séance (raccourci clavier C).
+  * Écran LCD haute lisibilité avec barre d'état (DEG, EXACT / DÉC, Ans), bouton
+    d'agrandissement « 🔍 TBI » pour le fond de classe et saisie possible au clavier.
+  * Calcul exact sur fractions (touche a/b avec barre ⁄, réduction automatique),
+    simplification des racines carrées (ex. √20 = 2√5), multiples exacts de π (ex. 25π/3)
+    et touche S⇔D (Exact ↔ Décimal).
+  * Respect strict des priorités 4e (−5² = −25 vs (−5)² = 25), multiplication implicite
+    (2π, 3(4+5), 2√(9)), puissances xʸ et notation scientifique ×10ˣ.
+  * Trigonométrie en degrés (cos, cos⁻¹/arccos, sin, tan) pour le chapitre Cosinus.
+  * Arithmétique 4e intégrée : division euclidienne (touche ÷R → Q et R + vérification)
+    et décomposition en produit de facteurs premiers (touche Décomp → 360 = 2³ × 3² × 5).
+  * Historique cliquable des 5 derniers calculs pour rappeler et éditer une expression.
+- Cache PWA v99 (maths4e-paul-hermann-v99) avec mise à jour automatique en 1 clic.
 
-2. FICHIERS MODIFIÉS DEPUIS LA v97 (7 fichiers)
+2. FICHIERS MODIFIÉS DEPUIS LA v98 (6 fichiers)
 -----------------------------------------------
 - Racine : index.html, eleves.html, sw.js, LISEZMOI.txt
-- js/    : core.js, exports.js, tbi_tools.js
+- css/   : app.css
+- js/    : tbi_tools.js
