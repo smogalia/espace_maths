@@ -1,31 +1,39 @@
-ESPACE VIDÉOPROJECTION MATHS 4e — COLLÈGE PAUL HERMANN (v113)
-Chantier Contenu #3 : Audit final + Renforcement des variantes A/B (Ch. 11, Ch. 12 & Ch. 14 à 19)
-==================================================================================================
+ESPACE VIDÉOPROJECTION MATHS 4e — COLLÈGE PAUL HERMANN (v114)
+Correctif mini-tableaux (Ch. 1 Ex 1) + Audit complet Exerciceurs & Banque « Trouve l'erreur »
+=============================================================================================
 
-1. NOUVEAUTÉS DE LA VERSION v113 (100 % CONTENU PÉDAGOGIQUE — 195 GÉNÉRATEURS A/B)
-----------------------------------------------------------------------------------
-- 3 correctifs d'incohérences repérées par l'audit approfondi :
-  * Chapitre 11 (Cosinus), Ex 24 (Descente d'avion vers Pierrefonds) : cohérence d'arrondi
-    alignée au centième de km (20,03 km dans l'énoncé, le calcul et la conclusion).
-  * Chapitre 12 (Transformations), Ex 6 (Scratch & Translation) : coup de pouce aligné sur
-    l'énoncé (« ajouter 50 à x » et « ajouter −30 à y », au lieu de 80 / −50).
-  * Chapitre 16 (Notion de fonction), Ex 12 (Consommation voiture) : coup de pouce aligné
-    sur l'énoncé (comparaison 70 km/h vs 130 km/h et économie en litres sur 300 km).
-- Renforcement massif des générateurs de variantes A/B (+26 nouveaux générateurs) :
-  * Ch. 11 (Cosinus)        : +7 générateurs (Ex 6, 9, 10, 11, 15, 16, 19) → 13 / 24
-  * Ch. 12 (Transformations): +6 générateurs (Ex 5, 6, 14, 16, 20, 22)     → 10 / 24
-  * Ch. 14 (Arithmétique)   : +2 générateurs (Ex 7, 12)                    → 10 / 12
-  * Ch. 15 (Triangles égaux): +2 générateurs (Ex 1 avec SVG, Ex 12)        →  5 / 12
-  * Ch. 16 (Fonctions)      : +2 générateurs (Ex 3, 10)                    →  7 / 12
-  * Ch. 17 (Milieux/Cercle) : +1 générateur  (Ex 4)                        →  5 / 12
-  * Ch. 18 (Scratch)        : +3 générateurs (Ex 4, 6, 12 avec blocs SVG)  →  7 / 12
-  * Ch. 19 (Barres)         : +3 générateurs (Ex 10, 11, 12 avec SVG)      → 10 / 12
-- Cache PWA v113 (maths4e-paul-hermann-v113) + marqueurs ?v=113.
+1. NOUVEAUTÉS DE LA VERSION v114
+--------------------------------
+- Correctif largeurs de colonnes des mini-tableaux (css/app.css & js/exports.js) :
+  * Passage de `.mini-table-card table` en `table-layout: fixed` et suppression de
+    `width: 50%` sur `.mini-table-card td` : les mini-tableaux à 2, 3 ou 4 colonnes
+    (notamment Chapitre 1 Ex 1 — Tableaux A, B, C) ont désormais des colonnes strictement
+    équilibrées à l'écran et en PDF.
+- Correctifs globaux dans `exerciceurs/exerciceur_core.js` :
+  * Conservation des espaces dans les fractions MathML (`toMathMLNodes`, fin des mots
+    collés comme « Aire × h / 3 » dans Espace & Volumes).
+  * Correction de la regex d'exposant négatif (`/^-|−/` → `/^[-−]/`).
+- Enrichissement des exerciceurs interactifs (BO mars 2026) :
+  * `ex_calcul_litteral.html` : nouvel onglet « 📦 Factoriser » à 3 niveaux (facteur
+    commun numérique, piège du +1/−1, facteur commun littéral x ou kx), intégré au clavier
+    tactile et au suivi XP.
+  * `ex_proportionnalite.html` : nouveau mode « ⚡ Coeff. multiplicateur » dans l'onglet
+    Pourcentages (calcul du coefficient multiplicateur puis du nouveau prix en 1 opération)
+    + Mémo enrichi.
+  * `ex_fractions.html` & `registre_exerciceurs.js` : titre actualisé en « Fractions :
+    Opérations & Problèmes » (au lieu de « Additions & Soustractions »).
+  * Marqueurs `?v=114` uniformisés sur l'ensemble des 12 exerciceurs pour éviter tout
+    problème de cache tablette.
+- Banque « 🔍 Trouve l'erreur » (`chapitres/trouve_erreur_4e.js` — 27 → 30 copies) :
+  * Ajout de 3 erreurs fréquentes BO 2026 : deux baisses successives additionnées
+    (Proportionnalité), oubli du « 1 » en factorisation (Calcul littéral) et moyenne
+    pondérée divisée par le nombre de colonnes au lieu de l'effectif total (Statistiques).
+- Cache PWA v114 (`maths4e-paul-hermann-v114`).
 
-2. FICHIERS MODIFIÉS DEPUIS LA v112 (12 fichiers)
+2. FICHIERS MODIFIÉS DEPUIS LA v113 (21 fichiers)
 -------------------------------------------------
-- Racine     : index.html, eleves.html, sw.js, LISEZMOI.txt
-- chapitres/ : ch11_cosinus.js, ch12_transformations.js, ch14_arithmetique.js,
-               ch15_triangles_egaux.js, ch16_notion_fonction.js,
-               ch17_milieux_cercle_circonscrit.js, ch18_pensee_informatique_scratch.js,
-               ch19_modeles_en_barres.js
+- Racine       : index.html, eleves.html, sw.js, LISEZMOI.txt
+- css/         : app.css
+- js/          : exports.js
+- chapitres/   : trouve_erreur_4e.js
+- exerciceurs/ : exerciceur_core.js, registre_exerciceurs.js et les 12 fichiers ex_*.html
