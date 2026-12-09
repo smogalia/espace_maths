@@ -30,6 +30,7 @@
       <button class="btn btn-flashcards" onclick="openFlashcardsModal('hub')" title="Générer des cartes de révision (Flashcards) imprimables en PDF recto-verso">🃏 Flashcards PDF</button>
       <button class="btn btn-eval" onclick="openEvalModal('hub')" title="Créer une évaluation ou une fiche de révision multi-chapitres (A/B, PAP/PPS)">📝 Éval / Révision</button>
       <button class="btn btn-pdt" onclick="openPdtModal('hub')" title="Générer un Plan de travail différencié en 3 parcours avec tableau d'auto-évaluation">🗺️ Plan de travail</button>
+      <button class="btn btn-ilots" onclick="openPickerModal('groups')" title="Générer, verrouiller et projeter en plein écran les îlots de la classe active">👥 Îlots TBI</button>
       <button class="btn btn-duel" onclick="openDuelModal('hub')" title="Lancer un Duel TBI Split-Screen (2 joueurs côte à côte)">⚔️ Duel TBI</button>
       <button class="btn btn-games" onclick="openGamesModal('morpion')" title="Coin Jeux TBI : Morpion mathématique &amp; Memory d'équivalences">🎮 Jeux TBI</button>
       <button class="btn btn-ghost" onclick="openClassBilanModal()" title="Synthèse globale de la classe active (progression, automatismes, séance)">📊 Bilan Classe</button>
@@ -217,7 +218,7 @@
 
       <!-- PIED DE PAGE VERSION -->
       <footer style="text-align:center; font-size:0.78rem; color:var(--text-muted); padding:8px 0 4px 0; border-top:1px solid var(--border-color);">
-        Espace Vidéoprojection Maths 4<sup>e</sup> — Collège Paul Hermann • <span style="font-family:monospace; font-weight:800; color:var(--text-secondary);">v94</span>
+        Espace Vidéoprojection Maths 4<sup>e</sup> — Collège Paul Hermann • <span style="font-family:monospace; font-weight:800; color:var(--text-secondary);">v95</span>
       </footer>
     </div>
   </div>
@@ -306,6 +307,7 @@
             <button type="button" class="class-popover-item" onclick="closeSessionActMenu(); openVisualLab();"><span>🎬 Labo Animations</span><span class="class-popover-meta">A</span></button>
             <button type="button" class="class-popover-item" onclick="closeSessionActMenu(); openDuelModal('session');"><span>⚔️ Duel TBI (2J)</span></button>
             <button type="button" class="class-popover-item" onclick="closeSessionActMenu(); openGamesModal('morpion');"><span>🎮 Coin Jeux (Morpion / Quiz)</span></button>
+            <button type="button" class="class-popover-item" onclick="closeSessionActMenu(); openPickerModal('groups');"><span>👥 Îlots &amp; Groupes TBI</span></button>
             <button type="button" class="class-popover-item" id="btnScoreboard" onclick="closeSessionActMenu(); toggleScoreboard();"><span>🏆 Scores des îlots</span></button>
             <button type="button" class="class-popover-item" onclick="closeSessionActMenu(); openExitTicketModal();"><span>🎫 Ticket de sortie (2 min)</span></button>
             <button type="button" class="class-popover-item" onclick="closeSessionActMenu(); openActiveChapterQrModal();"><span>📱 QR Code Exerciceur</span></button>
@@ -555,10 +557,22 @@
             <button type="button" class="btn btn-secondary" id="grpBtn2" onclick="generateClassGroups('size', 2)">👥 Binômes (2)</button>
             <button type="button" class="btn btn-secondary" id="grpBtn3" onclick="generateClassGroups('size', 3)">🔺 Îlots de 3</button>
             <button type="button" class="btn btn-secondary" id="grpBtn4" onclick="generateClassGroups('size', 4)">🟦 Îlots de 4</button>
+            <select id="grpCountSelect" class="hub-select" style="padding:6px 8px; font-size:0.82rem; font-weight:700;" onchange="if(this.value) generateClassGroups('count', Number(this.value))" title="Choisir directement le nombre exact d'îlots">
+              <option value="">Nb d'îlots…</option>
+              <option value="2">2 îlots</option>
+              <option value="3">3 îlots</option>
+              <option value="4">4 îlots</option>
+              <option value="5">5 îlots</option>
+              <option value="6">6 îlots</option>
+              <option value="7">7 îlots</option>
+              <option value="8">8 îlots</option>
+            </select>
           </div>
           <div style="display:flex; gap:6px; flex-wrap:wrap;">
             <button type="button" class="btn btn-primary" onclick="generateClassGroups()">🎲 Remélanger</button>
-            <button type="button" class="btn btn-flash" onclick="syncScoreboardFromGroups(); closePickerModal(); toggleScoreboard(true);">🏆 Compteur de points</button>
+            <button type="button" class="btn btn-secondary" onclick="unlockAllGroups()" title="Déverrouiller tous les îlots">🔓 Tout déverr.</button>
+            <button type="button" class="btn btn-ilots" onclick="openGroupsFullscreen()" title="Afficher les îlots en grand plein écran au TBI">📺 Projeter TBI</button>
+            <button type="button" class="btn btn-flash" onclick="syncScoreboardFromGroups(); closePickerModal(); toggleScoreboard(true);">🏆 Scores</button>
           </div>
         </div>
         <div id="groupsSwapHint" style="font-size:0.82rem; font-weight:700; color:#475569; margin-bottom:10px;">
@@ -568,6 +582,19 @@
       </div>
     </div>
   </div>
+</div>
+
+<!-- ==================== OVERLAY PLEIN ÉCRAN PROJECTION ÎLOTS TBI (v95) ==================== -->
+<div class="groups-fs-overlay" id="groupsFullscreenOverlay" role="dialog" aria-modal="true" aria-labelledby="groupsFsTitle">
+  <div class="groups-fs-topbar">
+    <div class="groups-fs-title" id="groupsFsTitle">👥 Îlots du jour</div>
+    <div style="display:flex; gap:8px; flex-wrap:wrap;">
+      <button type="button" class="btn btn-primary" onclick="generateClassGroups()">🎲 Remélanger les non-verrouillés</button>
+      <button type="button" class="btn btn-flash" onclick="syncScoreboardFromGroups(); closeGroupsFullscreen(); closePickerModal(); toggleScoreboard(true);">🏆 Compteur de points</button>
+      <button type="button" class="btn btn-secondary" onclick="closeGroupsFullscreen()">✕ Fermer (Échap)</button>
+    </div>
+  </div>
+  <div class="groups-fs-grid" id="groupsFsGrid"></div>
 </div>
 
 <!-- ==================== MODALE PRONOTE ==================== -->
@@ -1185,8 +1212,19 @@
             <button type="button" class="btn btn-success" id="btnExportBatchCsv" style="display:none;" onclick="exportBatchVerificationCsv()">⬇️ Exporter bilan (.csv)</button>
           </div>
         </div>
+        <div style="display:flex; flex-wrap:wrap; align-items:center; gap:14px; background:#f8fafc; border:1px solid #cbd5e1; border-radius:9px; padding:7px 11px; font-size:0.83rem; font-weight:700; color:#334155;">
+          <label style="display:inline-flex; align-items:center; gap:6px; cursor:pointer; color:#312e81; font-weight:800;">
+            <input type="checkbox" id="codeBatchCrossCheck" checked onchange="renderBatchClassReport()">
+            <span>👥 Croiser avec la classe active (<span id="codeBatchActiveClassName">4e A</span>)</span>
+          </label>
+          <label style="display:inline-flex; align-items:center; gap:6px; cursor:pointer;">
+            <input type="checkbox" id="codeBatchIgnoreAbsents" checked onchange="renderBatchClassReport()">
+            <span>Exclure les absents cochés</span>
+          </label>
+        </div>
         <div id="codeBatchSummary"></div>
-        <div id="codeBatchResult" style="max-height:36vh; overflow:auto;"></div>
+        <div id="codeBatchClassReport"></div>
+        <div id="codeBatchResult" style="max-height:32vh; overflow:auto;"></div>
       </div>
     </div>
   </div>
@@ -1560,7 +1598,7 @@
 <script src="chapitres/trouve_erreur_4e.js"></script>
 <script src="exerciceurs/registre_exerciceurs.js"></script>
 
-<!-- ==================== MODULES APPLICATIFS (v94) ==================== -->
+<!-- ==================== MODULES APPLICATIFS (v95) ==================== -->
 <script src="js/core.js"></script>
 <script src="js/tbi_tools.js"></script>
 <script src="js/exports.js"></script>

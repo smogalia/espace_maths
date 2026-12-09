@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Portail Élèves — Maths 4e • Collège Paul Hermann</title>
   <meta name="theme-color" content="#0f172a">
-  <meta name="description" content="Portail Élèves Maths 4e — Collège Paul Hermann : 12 exerciceurs interactifs autonomes et 19 fiches méthodes imprimables, 100 % hors-ligne.">
+  <meta name="description" content="Portail Élèves Maths 4e — Collège Paul Hermann : 12 exerciceurs interactifs autonomes, 39 automatismes chronométrés et 19 fiches méthodes imprimables, 100 % hors-ligne.">
   <link rel="manifest" href="manifest.json">
   <link rel="icon" type="image/svg+xml" href="assets/icon.svg">
   <link rel="apple-touch-icon" href="assets/icon-192.png">
@@ -22,6 +22,8 @@
       --primary-dark: #1d4ed8;
       --indigo: #4f46e5;
       --success: #16a34a;
+      --amber: #d97706;
+      --danger: #dc2626;
       --radius: 14px;
       --shadow: 0 4px 16px rgba(15, 23, 42, 0.08);
     }
@@ -43,7 +45,7 @@
       line-height: 1.75;
       background: #fdfbf7;
     }
-    body.dys-mode .card, body.dys-mode .modal-box { background: #fffdf8; }
+    body.dys-mode .card, body.dys-mode .modal-box, body.dys-mode .passport-bar, body.dys-mode .auto-panel { background: #fffdf8; }
 
     .portal-header {
       background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 60%, #312e81 100%);
@@ -60,24 +62,10 @@
       justify-content: space-between;
       gap: 14px;
     }
-    .portal-brand h1 {
-      margin: 0;
-      font-size: 1.35rem;
-      font-weight: 900;
-      letter-spacing: -0.01em;
-    }
-    .portal-brand p {
-      margin: 4px 0 0 0;
-      font-size: 0.88rem;
-      color: #cbd5e1;
-      font-weight: 600;
-    }
-    .portal-controls {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 8px;
-    }
+    .portal-brand h1 { margin: 0; font-size: 1.35rem; font-weight: 900; letter-spacing: -0.01em; }
+    .portal-brand p { margin: 4px 0 0 0; font-size: 0.88rem; color: #cbd5e1; font-weight: 600; }
+    .portal-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+
     .btn {
       display: inline-flex;
       align-items: center;
@@ -97,6 +85,12 @@
     .btn-primary:hover { background: var(--primary-dark); }
     .btn-indigo { background: var(--indigo); color: #fff; }
     .btn-indigo:hover { background: #4338ca; }
+    .btn-success { background: var(--success); color: #fff; }
+    .btn-success:hover { background: #15803d; }
+    .btn-danger { background: var(--danger); color: #fff; }
+    .btn-danger:hover { background: #b91c1c; }
+    .btn-amber { background: #f59e0b; color: #0f172a; }
+    .btn-amber:hover { background: #d97706; color: #fff; }
     .btn-ghost-dark {
       background: rgba(255,255,255,0.14);
       color: #fff;
@@ -104,29 +98,81 @@
     }
     .btn-ghost-dark:hover { background: rgba(255,255,255,0.24); }
     .btn-ghost-dark.active { background: #fde68a; color: #78350f; border-color: #f59e0b; }
-    .btn-secondary {
-      background: #e2e8f0;
-      color: #0f172a;
-    }
+    .btn-secondary { background: #e2e8f0; color: #0f172a; }
     .btn-secondary:hover { background: #cbd5e1; }
 
     .portal-main {
       max-width: 1180px;
       width: 100%;
       margin: 0 auto;
-      padding: 20px 18px 40px;
+      padding: 18px 18px 40px;
       flex: 1;
     }
+
+    /* Passeport 4e (Progression locale) */
+    .passport-bar {
+      background: var(--surface);
+      border: 1.5px solid #c7d2fe;
+      border-left: 5px solid var(--indigo);
+      border-radius: var(--radius);
+      padding: 12px 16px;
+      margin-bottom: 16px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .passport-left { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+    .passport-rank-badge {
+      background: linear-gradient(135deg, #4f46e5, #2563eb);
+      color: #fff;
+      font-weight: 900;
+      font-size: 0.88rem;
+      padding: 6px 12px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .passport-stats { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .passport-pill {
+      background: #f1f5f9;
+      border: 1px solid #cbd5e1;
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 0.8rem;
+      font-weight: 800;
+      color: var(--text-2);
+    }
+    .passport-progress-wrap {
+      min-width: 170px;
+      flex: 0 1 220px;
+    }
+    .passport-progress-track {
+      height: 9px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 4px;
+    }
+    .passport-progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #4f46e5, #16a34a);
+      border-radius: 999px;
+      transition: width 0.3s ease;
+    }
+
     .toolbar {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
       gap: 12px;
-      margin-bottom: 18px;
+      margin-bottom: 16px;
     }
     .tabs {
       display: inline-flex;
+      flex-wrap: wrap;
       background: #e2e8f0;
       padding: 4px;
       border-radius: 12px;
@@ -137,8 +183,8 @@
       background: transparent;
       color: var(--text-2);
       font-weight: 800;
-      font-size: 0.92rem;
-      padding: 9px 16px;
+      font-size: 0.9rem;
+      padding: 9px 15px;
       border-radius: 9px;
       cursor: pointer;
       transition: all 0.15s ease;
@@ -151,8 +197,8 @@
     .search-wrap {
       position: relative;
       flex: 1;
-      min-width: 240px;
-      max-width: 380px;
+      min-width: 230px;
+      max-width: 360px;
     }
     .search-input {
       width: 100%;
@@ -166,28 +212,7 @@
       outline: none;
     }
     .search-input:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15); }
-    .search-icon {
-      position: absolute;
-      left: 12px;
-      top: 50%;
-      transform: translateY(-50%);
-      pointer-events: none;
-      opacity: 0.65;
-    }
-
-    .info-banner {
-      background: #eff6ff;
-      border: 1.5px solid #bfdbfe;
-      color: #1e40af;
-      border-radius: 12px;
-      padding: 11px 15px;
-      font-size: 0.88rem;
-      font-weight: 700;
-      margin-bottom: 18px;
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
+    .search-icon { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); pointer-events: none; opacity: 0.65; }
 
     .cards-grid {
       display: grid;
@@ -210,181 +235,204 @@
       border-color: #93c5fd;
       box-shadow: 0 8px 24px rgba(15, 23, 42, 0.11);
     }
-    .card-top {
-      display: flex;
-      align-items: flex-start;
-      justify-content: space-between;
-      gap: 10px;
-    }
+    .card-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
     .card-icon {
-      font-size: 1.7rem;
-      line-height: 1;
-      width: 44px;
-      height: 44px;
-      border-radius: 11px;
-      background: #eef2ff;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
+      font-size: 1.7rem; line-height: 1; width: 44px; height: 44px; border-radius: 11px;
+      background: #eef2ff; display: flex; align-items: center; justify-content: center; flex-shrink: 0;
     }
     .card-badge {
-      font-size: 0.74rem;
-      font-weight: 800;
-      padding: 3px 9px;
-      border-radius: 999px;
-      background: #e0e7ff;
-      color: #3730a3;
-      white-space: nowrap;
+      font-size: 0.74rem; font-weight: 800; padding: 3px 9px; border-radius: 999px;
+      background: #e0e7ff; color: #3730a3; white-space: nowrap;
     }
-    .card-title {
-      margin: 0;
-      font-size: 1.04rem;
-      font-weight: 900;
-      color: var(--text);
-      line-height: 1.25;
-    }
-    .card-sub {
-      margin: 0;
-      font-size: 0.85rem;
-      color: var(--text-2);
-      flex: 1;
-    }
-    .tags-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 5px;
-    }
+    .card-title { margin: 0; font-size: 1.04rem; font-weight: 900; color: var(--text); line-height: 1.25; }
+    .card-sub { margin: 0; font-size: 0.85rem; color: var(--text-2); flex: 1; }
+    .tags-row { display: flex; flex-wrap: wrap; gap: 5px; }
     .tag-pill {
-      font-size: 0.73rem;
-      font-weight: 700;
-      background: #f1f5f9;
-      color: #334155;
-      border: 1px solid #e2e8f0;
-      padding: 2px 8px;
-      border-radius: 6px;
+      font-size: 0.73rem; font-weight: 700; background: #f1f5f9; color: #334155;
+      border: 1px solid #e2e8f0; padding: 2px 8px; border-radius: 6px;
     }
-    .card-actions {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-top: 4px;
+    .card-progress-pill {
+      display: inline-flex; align-items: center; gap: 6px; font-size: 0.76rem; font-weight: 800;
+      padding: 4px 10px; border-radius: 8px; width: fit-content;
     }
+    .card-progress-pill.active { background: #dcfce7; color: #166534; border: 1px solid #86efac; }
+    .card-progress-pill.new { background: #f8fafc; color: #64748b; border: 1px dashed #cbd5e1; }
+    .card-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
     .card-actions .btn { flex: 1; min-width: 120px; }
 
     .empty-state {
-      grid-column: 1 / -1;
-      text-align: center;
-      padding: 40px 20px;
+      grid-column: 1 / -1; text-align: center; padding: 40px 20px; background: var(--surface);
+      border: 1.5px dashed var(--border); border-radius: var(--radius); color: var(--muted); font-weight: 700;
+    }
+
+    /* Onglet Automatismes 39 */
+    .auto-panel {
       background: var(--surface);
-      border: 1.5px dashed var(--border);
+      border: 1.5px solid var(--border);
       border-radius: var(--radius);
-      color: var(--muted);
+      padding: 20px;
+      box-shadow: var(--shadow);
+    }
+    .auto-config-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: flex-end;
+      padding-bottom: 16px;
+      border-bottom: 1.5px solid #e2e8f0;
+      margin-bottom: 16px;
+    }
+    .auto-field { display: flex; flex-direction: column; gap: 4px; }
+    .auto-field label { font-size: 0.78rem; font-weight: 800; color: var(--text-2); text-transform: uppercase; }
+    .auto-select {
+      padding: 9px 12px; border-radius: 10px; border: 1.5px solid var(--border);
+      background: #fff; font-weight: 700; font-size: 0.88rem; color: var(--text);
+    }
+    .auto-stage {
+      background: #f8fafc;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 14px;
+      padding: 22px 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+      text-align: center;
+    }
+    .auto-meta-bar {
+      width: 100%;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.84rem;
+      font-weight: 800;
+      color: var(--text-2);
+    }
+    .auto-progress-bar {
+      width: 100%;
+      height: 8px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .auto-progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #4f46e5, #0284c7);
+      transition: width 0.25s ease;
+    }
+    .auto-question-box {
+      font-size: 1.28rem;
       font-weight: 700;
+      color: var(--text);
+      padding: 10px 0;
+      max-width: 720px;
+    }
+    .auto-draft-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: center;
+      width: 100%;
+      max-width: 480px;
+    }
+    .auto-draft-input {
+      flex: 1;
+      min-width: 180px;
+      padding: 10px 14px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border);
+      font-size: 1rem;
+      font-weight: 700;
+      text-align: center;
+    }
+    .auto-answer-card {
+      width: 100%;
+      max-width: 620px;
+      background: #f0fdf4;
+      border: 2px solid #22c55e;
+      border-radius: 12px;
+      padding: 14px 16px;
+      color: #14532d;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .auto-code-box {
+      background: #0f172a;
+      color: #38bdf8;
+      font-family: monospace;
+      font-size: 1.18rem;
+      font-weight: 900;
+      padding: 12px 18px;
+      border-radius: 12px;
+      letter-spacing: 0.06em;
+      user-select: all;
+    }
+    .auto-items-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 12px;
+    }
+    .auto-item-chip {
+      font-size: 0.76rem;
+      font-weight: 700;
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      color: #334155;
+      padding: 4px 9px;
+      border-radius: 8px;
     }
 
     /* Modale Fiche Méthode */
     .modal-overlay {
-      position: fixed;
-      inset: 0;
-      background: rgba(15, 23, 42, 0.6);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-      z-index: 1000;
+      position: fixed; inset: 0; background: rgba(15, 23, 42, 0.6);
+      display: none; align-items: center; justify-content: center; padding: 16px; z-index: 1000;
     }
     .modal-overlay.open { display: flex; }
     .modal-box {
-      background: #ffffff;
-      border-radius: 16px;
-      width: 100%;
-      max-width: 940px;
-      max-height: 92vh;
-      display: flex;
-      flex-direction: column;
-      overflow: hidden;
-      box-shadow: 0 20px 50px rgba(15, 23, 42, 0.35);
+      background: #ffffff; border-radius: 16px; width: 100%; max-width: 940px; max-height: 92vh;
+      display: flex; flex-direction: column; overflow: hidden; box-shadow: 0 20px 50px rgba(15, 23, 42, 0.35);
     }
     .modal-head {
-      background: #0f172a;
-      color: #ffffff;
-      padding: 14px 18px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
+      background: #0f172a; color: #ffffff; padding: 14px 18px;
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
     }
     .modal-head h2 { margin: 0; font-size: 1.08rem; font-weight: 900; }
     .modal-close {
-      background: rgba(255,255,255,0.14);
-      color: #fff;
-      border: none;
-      border-radius: 8px;
-      width: 34px;
-      height: 34px;
-      font-size: 1.1rem;
-      font-weight: 900;
-      cursor: pointer;
+      background: rgba(255,255,255,0.14); color: #fff; border: none; border-radius: 8px;
+      width: 34px; height: 34px; font-size: 1.1rem; font-weight: 900; cursor: pointer;
     }
     .modal-close:hover { background: rgba(255,255,255,0.28); }
     .modal-toolbar {
-      padding: 10px 18px;
-      background: #f8fafc;
-      border-bottom: 1px solid #e2e8f0;
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      align-items: center;
-      justify-content: space-between;
+      padding: 10px 18px; background: #f8fafc; border-bottom: 1px solid #e2e8f0;
+      display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between;
     }
-    .modal-body {
-      padding: 18px;
-      overflow-y: auto;
-      flex: 1;
-    }
+    .modal-body { padding: 18px; overflow-y: auto; flex: 1; }
 
-    /* Styles Fiches Méthodes & MathML compatibles chapitres */
+    /* Styles Fiches Méthodes & MathML */
     .method-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
     @media (max-width: 720px) { .method-grid { grid-template-columns: 1fr; } }
     .method-card {
-      background: #f8fafc;
-      border: 1.5px solid #cbd5e1;
-      border-top: 4px solid #4f46e5;
-      border-radius: 10px;
-      padding: 12px 14px;
-      page-break-inside: avoid;
+      background: #f8fafc; border: 1.5px solid #cbd5e1; border-top: 4px solid #4f46e5;
+      border-radius: 10px; padding: 12px 14px; page-break-inside: avoid;
     }
     .method-card.full-span { grid-column: 1 / -1; }
     .method-card h3 { margin: 0 0 8px 0; font-size: 1rem; color: #0f172a; }
     .method-formula {
-      background: #ffffff;
-      border: 1px solid #c7d2fe;
-      border-radius: 8px;
-      padding: 8px 12px;
-      text-align: center;
-      font-weight: 700;
-      margin: 6px 0;
+      background: #ffffff; border: 1px solid #c7d2fe; border-radius: 8px;
+      padding: 8px 12px; text-align: center; font-weight: 700; margin: 6px 0;
     }
     .method-warn {
-      background: #fef2f2;
-      border: 1px solid #fca5a5;
-      border-left: 4px solid #dc2626;
-      padding: 7px 10px;
-      font-size: 0.88rem;
-      color: #991b1b;
-      border-radius: 6px;
-      margin-top: 6px;
+      background: #fef2f2; border: 1px solid #fca5a5; border-left: 4px solid #dc2626;
+      padding: 7px 10px; font-size: 0.88rem; color: #991b1b; border-radius: 6px; margin-top: 6px;
     }
     .method-squares-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
     .method-sq-pill {
-      background: #fff;
-      border: 1px solid #cbd5e1;
-      border-radius: 6px;
-      padding: 5px;
-      text-align: center;
-      font-size: 0.86rem;
-      font-weight: 700;
+      background: #fff; border: 1px solid #cbd5e1; border-radius: 6px;
+      padding: 5px; text-align: center; font-size: 0.86rem; font-weight: 700;
     }
     .math-table { width: 100%; border-collapse: collapse; margin: 8px 0; font-size: 0.9rem; }
     .math-table th, .math-table td { border: 1px solid #475569; padding: 5px 8px; text-align: center; }
@@ -410,34 +458,14 @@
     .pyth-bar-s2 { background: #fef3c7; color: #78350f; border: 1.5px solid #d97706; }
 
     .portal-footer {
-      text-align: center;
-      font-size: 0.8rem;
-      color: var(--muted);
-      padding: 14px 16px;
-      border-top: 1px solid var(--border);
-      background: #ffffff;
+      text-align: center; font-size: 0.8rem; color: var(--muted);
+      padding: 14px 16px; border-top: 1px solid var(--border); background: #ffffff;
     }
-
-    /* Bandeau mise à jour PWA */
     .pwa-update-toast {
-      position: fixed;
-      bottom: 18px;
-      right: 18px;
-      z-index: 2000;
-      background: #0f172a;
-      color: #ffffff;
-      border: 2px solid #38bdf8;
-      border-radius: 14px;
-      padding: 12px 16px;
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      box-shadow: 0 12px 30px rgba(15, 23, 42, 0.35);
-      font-size: 0.88rem;
-      font-weight: 700;
-      max-width: 92vw;
+      position: fixed; bottom: 18px; right: 18px; z-index: 2000; background: #0f172a; color: #ffffff;
+      border: 2px solid #38bdf8; border-radius: 14px; padding: 12px 16px; display: flex; align-items: center;
+      gap: 12px; box-shadow: 0 12px 30px rgba(15, 23, 42, 0.35); font-size: 0.88rem; font-weight: 700; max-width: 92vw;
     }
-
     @media print {
       body > *:not(#printZone) { display: none !important; }
       #printZone { display: block !important; }
@@ -450,7 +478,7 @@
     <div class="portal-header-inner">
       <div class="portal-brand">
         <h1>🎓 Portail Élèves — Mathématiques 4<sup>e</sup></h1>
-        <p>Collège Paul Hermann • Exerciceurs interactifs &amp; Fiches Méthodes (100 % hors-ligne)</p>
+        <p>Collège Paul Hermann • Exerciceurs, 39 Automatismes &amp; Fiches Méthodes (100 % hors-ligne)</p>
       </div>
       <div class="portal-controls">
         <button type="button" class="btn btn-ghost-dark" id="btnDysToggle" onclick="toggleStudentDys()">👁️ Confort / Dys</button>
@@ -459,27 +487,27 @@
   </header>
 
   <main class="portal-main">
-    <div class="info-banner">
-      <span>💡</span>
-      <span>Entraîne-toi sur les <strong>12 exerciceurs interactifs</strong> (avec code de validation à copier dans Pronote) ou révise avec les <strong>19 fiches méthodes</strong> du programme de 4<sup>e</sup>.</span>
-    </div>
+    <!-- PASSEPORT DE PROGRESSION LOCAL (100 % RGPD) -->
+    <section class="passport-bar" id="passportBar" aria-label="Passeport de progression"></section>
 
     <div class="toolbar">
       <div class="tabs" role="tablist">
         <button type="button" class="tab-btn active" id="tabBtnEx" role="tab" aria-selected="true" onclick="switchStudentTab('exerciceurs')">🎮 Exerciceurs (<span id="countEx">12</span>)</button>
+        <button type="button" class="tab-btn" id="tabBtnAuto" role="tab" aria-selected="false" onclick="switchStudentTab('automatismes')">⚡ Automatismes (<span id="countAuto">39</span>)</button>
         <button type="button" class="tab-btn" id="tabBtnMeth" role="tab" aria-selected="false" onclick="switchStudentTab('methodes')">📖 Fiches Méthodes (<span id="countMeth">19</span>)</button>
       </div>
-      <div class="search-wrap">
+      <div class="search-wrap" id="studentSearchWrap">
         <span class="search-icon">🔍</span>
         <input type="search" id="studentSearch" class="search-input" placeholder="Rechercher un thème (Pythagore, fractions, équations...)" oninput="renderStudentPortal()">
       </div>
     </div>
 
     <div class="cards-grid" id="portalGrid"></div>
+    <section class="auto-panel" id="autoPanel" style="display:none;"></section>
   </main>
 
   <footer class="portal-footer">
-    Portail Élèves Maths 4<sup>e</sup> — Collège Paul Hermann • <strong style="font-family:monospace;">v94</strong> • Aucun compte requis, zéro donnée personnelle collectée
+    Portail Élèves Maths 4<sup>e</sup> — Collège Paul Hermann • <strong style="font-family:monospace;">v95</strong> • Progression enregistrée uniquement sur cet appareil (RGPD)
   </footer>
 
   <!-- MODALE FICHE MÉTHODE -->
@@ -502,33 +530,107 @@
 
   <div id="printZone"></div>
 
-  <!-- SOCLE & DONNÉES (uniquement exerciceurs + fiches méthodes exposés) -->
+  <!-- SOCLE & DONNÉES (aucun corrigé d'exercices de classe exposé) -->
   <script src="js/math_helpers.js"></script>
   <script src="js/qr_svg.js"></script>
-<script src="chapitres/ch01_produit_en_croix.js"></script>
-<script src="chapitres/ch02_pythagore.js"></script>
-<script src="chapitres/ch03_relatifs.js"></script>
-<script src="chapitres/ch04_fractions.js"></script>
-<script src="chapitres/ch05_calcul_litteral_equations.js"></script>
-<script src="chapitres/ch06_puissances.js"></script>
-<script src="chapitres/ch07_thales.js"></script>
-<script src="chapitres/ch08_statistiques.js"></script>
-<script src="chapitres/ch09_probabilites.js"></script>
-<script src="chapitres/ch10_espace_volumes.js"></script>
-<script src="chapitres/ch11_cosinus.js"></script>
-<script src="chapitres/ch12_transformations.js"></script>
-<script src="chapitres/ch13_grandeurs_composees.js"></script>
-<script src="chapitres/ch14_arithmetique.js"></script>
-<script src="chapitres/ch15_triangles_egaux.js"></script>
-<script src="chapitres/ch16_notion_fonction.js"></script>
-<script src="chapitres/ch17_milieux_cercle_circonscrit.js"></script>
-<script src="chapitres/ch18_pensee_informatique_scratch.js"></script>
-<script src="chapitres/ch19_modeles_en_barres.js"></script>
+  <script src="chapitres/ch01_produit_en_croix.js"></script>
+  <script src="chapitres/ch02_pythagore.js"></script>
+  <script src="chapitres/ch03_relatifs.js"></script>
+  <script src="chapitres/ch04_fractions.js"></script>
+  <script src="chapitres/ch05_calcul_litteral_equations.js"></script>
+  <script src="chapitres/ch06_puissances.js"></script>
+  <script src="chapitres/ch07_thales.js"></script>
+  <script src="chapitres/ch08_statistiques.js"></script>
+  <script src="chapitres/ch09_probabilites.js"></script>
+  <script src="chapitres/ch10_espace_volumes.js"></script>
+  <script src="chapitres/ch11_cosinus.js"></script>
+  <script src="chapitres/ch12_transformations.js"></script>
+  <script src="chapitres/ch13_grandeurs_composees.js"></script>
+  <script src="chapitres/ch14_arithmetique.js"></script>
+  <script src="chapitres/ch15_triangles_egaux.js"></script>
+  <script src="chapitres/ch16_notion_fonction.js"></script>
+  <script src="chapitres/ch17_milieux_cercle_circonscrit.js"></script>
+  <script src="chapitres/ch18_pensee_informatique_scratch.js"></script>
+  <script src="chapitres/ch19_modeles_en_barres.js"></script>
+  <script src="chapitres/automatismes_4e_flash.js"></script>
   <script src="exerciceurs/registre_exerciceurs.js"></script>
 
   <script>
+    const EX_STORAGE_PREFIX = 'paul_hermann_exerciceur_v1_';
+    const AUTO_STAT_ID = 'ex_automatismes';
     let currentTab = 'exerciceurs';
     let activeMethodChapter = null;
+
+    /* -------------------- LECTURE PROGRESSION LOCALE (PASSEPORT 4e) -------------------- */
+    function readLocalExStats(exId) {
+      try {
+        const raw = localStorage.getItem(EX_STORAGE_PREFIX + exId);
+        if (raw) {
+          const p = JSON.parse(raw);
+          return { xp: Number(p.xp) || 0, bestScore: Number(p.bestScore) || 0 };
+        }
+      } catch (e) {}
+      return { xp: 0, bestScore: 0 };
+    }
+
+    function saveLocalExStats(exId, addXp, scoreVal) {
+      try {
+        const prev = readLocalExStats(exId);
+        const next = {
+          xp: prev.xp + Math.max(0, Number(addXp) || 0),
+          bestScore: Math.max(prev.bestScore, Number(scoreVal) || 0),
+          updatedAt: new Date().toISOString()
+        };
+        localStorage.setItem(EX_STORAGE_PREFIX + exId, JSON.stringify(next));
+        return next;
+      } catch (e) {
+        return { xp: 0, bestScore: 0 };
+      }
+    }
+
+    function getRankFromXp(totalXp) {
+      if (totalXp >= 1500) return '👑 Maître 4e';
+      if (totalXp >= 800)  return '🏆 Expert 4e';
+      if (totalXp >= 350)  return '🚀 Confirmé';
+      if (totalXp >= 100)  return '⭐ Apprenti';
+      return '🧭 Explorateur';
+    }
+
+    function renderPassportBar() {
+      const bar = document.getElementById('passportBar');
+      if (!bar) return;
+      let totalXp = 0;
+      let activeModules = 0;
+      const list = EXERCICEURS || [];
+      list.forEach(ex => {
+        const s = readLocalExStats(ex.id);
+        totalXp += s.xp;
+        if (s.xp > 0 || s.bestScore > 0) activeModules++;
+      });
+      const autoStats = readLocalExStats(AUTO_STAT_ID);
+      totalXp += autoStats.xp;
+      const pctModules = list.length ? Math.round((activeModules / list.length) * 100) : 0;
+      const rank = getRankFromXp(totalXp);
+
+      bar.innerHTML = `
+        <div class="passport-left">
+          <span class="passport-rank-badge">${rank}</span>
+          <div class="passport-stats">
+            <span class="passport-pill">⭐ ${totalXp} XP cumulés</span>
+            <span class="passport-pill">🎮 ${activeModules} / ${list.length} exerciceurs pratiqués</span>
+            <span class="passport-pill">⚡ Automatismes : ${autoStats.bestScore ? autoStats.bestScore + ' % record' : 'À lancer'}</span>
+          </div>
+        </div>
+        <div class="passport-progress-wrap">
+          <div style="display:flex; justify-content:space-between; font-size:0.74rem; font-weight:800; color:#475569;">
+            <span>Passeport 4<sup>e</sup></span>
+            <span>${pctModules} %</span>
+          </div>
+          <div class="passport-progress-track">
+            <div class="passport-progress-fill" style="width:${pctModules}%;"></div>
+          </div>
+        </div>`;
+    }
 
     function getExForChapterId(chId) {
       return (EXERCICEURS || []).find(ex => Array.isArray(ex.chapterIds) && ex.chapterIds.includes(chId)) || null;
@@ -550,16 +652,34 @@
       currentTab = tab;
       document.getElementById('tabBtnEx').classList.toggle('active', tab === 'exerciceurs');
       document.getElementById('tabBtnEx').setAttribute('aria-selected', tab === 'exerciceurs' ? 'true' : 'false');
+      document.getElementById('tabBtnAuto').classList.toggle('active', tab === 'automatismes');
+      document.getElementById('tabBtnAuto').setAttribute('aria-selected', tab === 'automatismes' ? 'true' : 'false');
       document.getElementById('tabBtnMeth').classList.toggle('active', tab === 'methodes');
       document.getElementById('tabBtnMeth').setAttribute('aria-selected', tab === 'methodes' ? 'true' : 'false');
-      renderStudentPortal();
+
+      const searchWrap = document.getElementById('studentSearchWrap');
+      const grid = document.getElementById('portalGrid');
+      const autoPanel = document.getElementById('autoPanel');
+      if (tab === 'automatismes') {
+        if (searchWrap) searchWrap.style.display = 'none';
+        if (grid) grid.style.display = 'none';
+        if (autoPanel) autoPanel.style.display = 'block';
+        renderAutoPanel();
+      } else {
+        if (searchWrap) searchWrap.style.display = 'block';
+        if (grid) grid.style.display = 'grid';
+        if (autoPanel) autoPanel.style.display = 'none';
+        renderStudentPortal();
+      }
     }
 
     function renderStudentPortal() {
       const grid = document.getElementById('portalGrid');
       const q = normSearch(document.getElementById('studentSearch').value || '');
       document.getElementById('countEx').textContent = (EXERCICEURS || []).length;
+      document.getElementById('countAuto').textContent = (AUTOMATISMES_BANK || []).length;
       document.getElementById('countMeth').textContent = (CHAPTERS || []).length;
+      renderPassportBar();
 
       if (currentTab === 'exerciceurs') {
         const list = (EXERCICEURS || []).filter(ex => {
@@ -573,6 +693,11 @@
         }
         grid.innerHTML = list.map(ex => {
           const firstCh = (ex.chapterIds || []).map(id => CHAPTERS.find(c => c.id === id)).find(Boolean);
+          const st = readLocalExStats(ex.id);
+          const hasStats = st.xp > 0 || st.bestScore > 0;
+          const progHtml = hasStats
+            ? `<div class="card-progress-pill active">⭐ ${st.xp} XP${st.bestScore ? ` • 🏆 Record : ${st.bestScore}` : ''}</div>`
+            : `<div class="card-progress-pill new">🆕 Pas encore pratiqué sur cet appareil</div>`;
           return `
             <article class="card">
               <div class="card-top">
@@ -581,6 +706,7 @@
               </div>
               <h2 class="card-title">${escapeHtml(ex.title)}</h2>
               <p class="card-sub">${escapeHtml(ex.subtitle || '')}</p>
+              ${progHtml}
               <div class="tags-row">
                 ${(ex.tags || []).map(t => `<span class="tag-pill">${escapeHtml(t)}</span>`).join('')}
               </div>
@@ -590,7 +716,7 @@
               </div>
             </article>`;
         }).join('');
-      } else {
+      } else if (currentTab === 'methodes') {
         const list = (CHAPTERS || []).filter(ch => {
           if (!q) return true;
           const hay = normSearch([ch.title, ch.subtitle, ch.id, ch.period].join(' '));
@@ -619,6 +745,294 @@
       }
     }
 
+    /* -------------------- ENTRAÎNEMENT AUTONOME AUX 39 AUTOMATISMES -------------------- */
+    let autoQuiz = {
+      phase: 'setup', // 'setup' | 'playing' | 'summary'
+      period: 'all',
+      count: 10,
+      questions: [],
+      idx: 0,
+      revealed: false,
+      draftValue: '',
+      autoMatched: false,
+      okCount: 0,
+      history: [],
+      startTime: 0,
+      elapsedSec: 0,
+      timerHandle: null,
+      validationCode: ''
+    };
+
+    function computeAutoChecksum(exCode, okCount, pct, dateKey) {
+      const raw = `PH4E|${exCode}|${okCount}|${pct}|${dateKey}|HERMANN`;
+      let h = 2166136261;
+      for (let i = 0; i < raw.length; i++) {
+        h ^= raw.charCodeAt(i);
+        h = Math.imul(h, 16777619);
+      }
+      return (h >>> 0).toString(36).toUpperCase().slice(0, 4).padStart(4, '0');
+    }
+
+    function buildAutoValidationCode(okCount, total) {
+      const pct = total > 0 ? Math.round((okCount / total) * 100) : 0;
+      const now = new Date();
+      const dd = String(now.getDate()).padStart(2, '0');
+      const mm = String(now.getMonth() + 1).padStart(2, '0');
+      const dKey = `${dd}${mm}`;
+      const chk = computeAutoChecksum('AUT', okCount, pct, dKey);
+      return `PH-AUT-${okCount}R-${pct}-${dKey}-${chk}`;
+    }
+
+    function stripHtmlToPlain(htmlStr) {
+      const tmp = document.createElement('div');
+      tmp.innerHTML = String(htmlStr || '');
+      // Convertir les fractions MathML <mfrac><mn>a</mn><mn>b</mn></mfrac> en a/b pour la comparaison
+      tmp.querySelectorAll('mfrac').forEach(mf => {
+        const kids = Array.from(mf.children);
+        if (kids.length >= 2) {
+          mf.replaceWith(document.createTextNode(`${kids[0].textContent.trim()}/${kids[1].textContent.trim()}`));
+        }
+      });
+      return (tmp.textContent || '').trim();
+    }
+
+    function normMathAnswer(str) {
+      return normSearch(str)
+        .replace(/,/g, '.')
+        .replace(/−|–/g, '-')
+        .replace(/×/g, '*')
+        .replace(/(cm2|cm3|cm²|cm³|cm|m|€|%|eleves|eleve|°)/g, '')
+        .replace(/[\s()]+/g, '');
+    }
+
+    function stopAutoTimer() {
+      if (autoQuiz.timerHandle) {
+        clearInterval(autoQuiz.timerHandle);
+        autoQuiz.timerHandle = null;
+      }
+    }
+
+    function startAutoSeries() {
+      const pSel = document.getElementById('autoPeriodSel');
+      const cSel = document.getElementById('autoCountSel');
+      if (pSel) autoQuiz.period = pSel.value;
+      if (cSel) autoQuiz.count = Number(cSel.value) || 10;
+
+      const bank = (AUTOMATISMES_BANK || []).filter(it =>
+        autoQuiz.period === 'all' || String(it.period) === String(autoQuiz.period)
+      );
+      if (!bank.length) return;
+
+      const picked = [];
+      let pool = shuffle(bank);
+      while (picked.length < autoQuiz.count) {
+        if (!pool.length) pool = shuffle(bank);
+        const item = pool.pop();
+        const q = item.gen();
+        picked.push({
+          n: item.n,
+          period: item.period,
+          domain: item.domain,
+          title: item.title,
+          question: q.question,
+          answer: q.answer,
+          detail: q.detail || ''
+        });
+      }
+
+      stopAutoTimer();
+      autoQuiz.phase = 'playing';
+      autoQuiz.questions = picked;
+      autoQuiz.idx = 0;
+      autoQuiz.revealed = false;
+      autoQuiz.draftValue = '';
+      autoQuiz.autoMatched = false;
+      autoQuiz.okCount = 0;
+      autoQuiz.history = [];
+      autoQuiz.startTime = Date.now();
+      autoQuiz.elapsedSec = 0;
+      autoQuiz.validationCode = '';
+
+      autoQuiz.timerHandle = setInterval(() => {
+        autoQuiz.elapsedSec = Math.floor((Date.now() - autoQuiz.startTime) / 1000);
+        const tEl = document.getElementById('autoChronoText');
+        if (tEl) tEl.textContent = formatChrono(autoQuiz.elapsedSec);
+      }, 500);
+
+      renderAutoPanel();
+    }
+
+    function formatChrono(sec) {
+      const m = Math.floor(sec / 60);
+      const s = sec % 60;
+      return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+    }
+
+    function revealAutoAnswer() {
+      const inp = document.getElementById('autoDraftInput');
+      autoQuiz.draftValue = inp ? inp.value.trim() : '';
+      const q = autoQuiz.questions[autoQuiz.idx];
+      const expectedPlain = stripHtmlToPlain(q.answer);
+      const normUser = normMathAnswer(autoQuiz.draftValue);
+      const normExp = normMathAnswer(expectedPlain);
+      autoQuiz.autoMatched = !!(normUser && normExp && (normUser === normExp || (normExp.startsWith('x=') && normUser === normExp.slice(2))));
+      autoQuiz.revealed = true;
+      renderAutoPanel();
+    }
+
+    function recordAutoResult(isCorrect) {
+      const q = autoQuiz.questions[autoQuiz.idx];
+      if (isCorrect) autoQuiz.okCount++;
+      autoQuiz.history.push({ ...q, ok: !!isCorrect, draft: autoQuiz.draftValue });
+      autoQuiz.idx++;
+      autoQuiz.revealed = false;
+      autoQuiz.draftValue = '';
+      autoQuiz.autoMatched = false;
+
+      if (autoQuiz.idx >= autoQuiz.questions.length) {
+        stopAutoTimer();
+        autoQuiz.elapsedSec = Math.max(1, Math.floor((Date.now() - autoQuiz.startTime) / 1000));
+        autoQuiz.phase = 'summary';
+        const pct = Math.round((autoQuiz.okCount / autoQuiz.questions.length) * 100);
+        autoQuiz.validationCode = buildAutoValidationCode(autoQuiz.okCount, autoQuiz.questions.length);
+        saveLocalExStats(AUTO_STAT_ID, autoQuiz.okCount * 10, pct);
+        renderPassportBar();
+      }
+      renderAutoPanel();
+    }
+
+    function copyAutoValidationCode() {
+      const code = autoQuiz.validationCode;
+      if (!code) return;
+      const pct = Math.round((autoQuiz.okCount / autoQuiz.questions.length) * 100);
+      const txt = `Automatismes 4e : ${autoQuiz.okCount}/${autoQuiz.questions.length} (${pct} %) — Code : ${code}`;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(txt).catch(() => {});
+      }
+      const btn = document.getElementById('btnCopyAutoCode');
+      if (btn) {
+        btn.textContent = '✓ Copié pour Pronote !';
+        btn.className = 'btn btn-success';
+        setTimeout(() => {
+          btn.textContent = '📋 Copier le bilan pour Pronote';
+          btn.className = 'btn btn-primary';
+        }, 1800);
+      }
+    }
+
+    function renderAutoPanel() {
+      const panel = document.getElementById('autoPanel');
+      if (!panel) return;
+      const bank = AUTOMATISMES_BANK || [];
+
+      if (autoQuiz.phase === 'setup') {
+        const filtered = bank.filter(it => autoQuiz.period === 'all' || String(it.period) === String(autoQuiz.period));
+        panel.innerHTML = `
+          <div class="auto-config-grid">
+            <div class="auto-field">
+              <label for="autoPeriodSel">Période du programme</label>
+              <select id="autoPeriodSel" class="auto-select" onchange="autoQuiz.period=this.value; renderAutoPanel();">
+                <option value="all" ${autoQuiz.period === 'all' ? 'selected' : ''}>Toutes les périodes (39 automatismes)</option>
+                <option value="1" ${autoQuiz.period === '1' ? 'selected' : ''}>Période 1 (Août → Octobre)</option>
+                <option value="2" ${autoQuiz.period === '2' ? 'selected' : ''}>Période 2 (Octobre → Décembre)</option>
+                <option value="3" ${autoQuiz.period === '3' ? 'selected' : ''}>Période 3 (Janvier → Mars)</option>
+                <option value="4" ${autoQuiz.period === '4' ? 'selected' : ''}>Période 4 (Mars → Mai)</option>
+                <option value="5" ${autoQuiz.period === '5' ? 'selected' : ''}>Période 5 (Mai → Juillet)</option>
+              </select>
+            </div>
+            <div class="auto-field">
+              <label for="autoCountSel">Nombre de questions</label>
+              <select id="autoCountSel" class="auto-select" onchange="autoQuiz.count=Number(this.value);">
+                <option value="5" ${autoQuiz.count === 5 ? 'selected' : ''}>5 questions (Échauffement)</option>
+                <option value="10" ${autoQuiz.count === 10 ? 'selected' : ''}>10 questions (Série complète)</option>
+                <option value="15" ${autoQuiz.count === 15 ? 'selected' : ''}>15 questions (Défi Brevet)</option>
+              </select>
+            </div>
+            <button type="button" class="btn btn-indigo" style="padding:10px 20px; font-size:0.95rem;" onclick="startAutoSeries()">⚡ Lancer l'entraînement</button>
+          </div>
+          <div style="font-size:0.9rem; color:#334155; font-weight:600;">
+            🎯 <strong>${filtered.length} automatismes</strong> disponibles dans cette sélection. À la fin de la série, tu obtiendras un <strong>code de validation Pronote</strong> (<code>PH-AUT-...</code>) et des points XP pour ton Passeport 4<sup>e</sup>.
+          </div>
+          <div class="auto-items-pills">
+            ${filtered.map(it => `<span class="auto-item-chip"><strong>#${it.n}</strong> (P${it.period}) ${escapeHtml(it.title)}</span>`).join('')}
+          </div>`;
+        return;
+      }
+
+      if (autoQuiz.phase === 'playing') {
+        const q = autoQuiz.questions[autoQuiz.idx];
+        const pctProg = Math.round(((autoQuiz.idx) / autoQuiz.questions.length) * 100);
+        panel.innerHTML = `
+          <div class="auto-stage">
+            <div class="auto-meta-bar">
+              <span>Question <strong>${autoQuiz.idx + 1} / ${autoQuiz.questions.length}</strong> • Item #${q.n} (P${q.period})</span>
+              <span>✅ Score : <strong>${autoQuiz.okCount}</strong> &nbsp;|&nbsp; ⏱️ <strong id="autoChronoText">${formatChrono(autoQuiz.elapsedSec)}</strong></span>
+              <button type="button" class="btn btn-secondary" style="padding:4px 10px; font-size:0.78rem;" onclick="stopAutoTimer(); autoQuiz.phase='setup'; renderAutoPanel();">✕ Quitter</button>
+            </div>
+            <div class="auto-progress-bar"><div class="auto-progress-fill" style="width:${pctProg}%;"></div></div>
+            <div style="font-size:0.8rem; font-weight:800; color:#4f46e5; text-transform:uppercase;">${escapeHtml(q.title)}</div>
+            <div class="auto-question-box">${q.question}</div>
+
+            ${!autoQuiz.revealed ? `
+              <div class="auto-draft-row">
+                <input type="text" id="autoDraftInput" class="auto-draft-input" placeholder="Ta réponse (optionnel)" onkeydown="if(event.key==='Enter') revealAutoAnswer();">
+                <button type="button" class="btn btn-primary" onclick="revealAutoAnswer()">👁️ Voir la réponse</button>
+              </div>
+              <div style="font-size:0.78rem; color:#64748b; font-weight:600;">Calcule de tête ou sur brouillon, puis clique sur « Voir la réponse » pour te corriger.</div>
+            ` : `
+              <div class="auto-answer-card">
+                <div style="font-size:0.8rem; font-weight:800; text-transform:uppercase; color:#15803d;">Réponse attendue</div>
+                <div style="font-size:1.35rem; font-weight:900;">${q.answer}</div>
+                ${q.detail ? `<div style="font-size:0.9rem; color:#166534;">💡 ${q.detail}</div>` : ''}
+                ${autoQuiz.draftValue ? `<div style="font-size:0.84rem; margin-top:4px; padding-top:6px; border-top:1px solid #bbf7d0;">Ta proposition : <strong>${escapeHtml(autoQuiz.draftValue)}</strong> ${autoQuiz.autoMatched ? '— ✨ Bravo, c’est exact !' : ''}</div>` : ''}
+              </div>
+              <div style="display:flex; gap:10px; flex-wrap:wrap; justify-content:center;">
+                <button type="button" class="btn btn-success" style="padding:11px 22px; font-size:0.95rem;" onclick="recordAutoResult(true)">✅ J'avais juste</button>
+                <button type="button" class="btn btn-danger" style="padding:11px 22px; font-size:0.95rem;" onclick="recordAutoResult(false)">❌ Je me suis trompé(e)</button>
+              </div>
+            `}
+          </div>`;
+        if (!autoQuiz.revealed) {
+          setTimeout(() => {
+            const inp = document.getElementById('autoDraftInput');
+            if (inp) inp.focus();
+          }, 30);
+        }
+        return;
+      }
+
+      // Summary phase
+      const total = autoQuiz.questions.length;
+      const pct = total ? Math.round((autoQuiz.okCount / total) * 100) : 0;
+      const missed = autoQuiz.history.filter(h => !h.ok);
+      panel.innerHTML = `
+        <div class="auto-stage">
+          <div style="font-size:1.35rem; font-weight:900; color:#0f172a;">🏁 Série d'automatismes terminée !</div>
+          <div style="display:flex; gap:10px; flex-wrap:wrap; justify-content:center;">
+            <span class="passport-pill" style="background:#dcfce7; color:#166534; border-color:#86efac;">✅ ${autoQuiz.okCount} / ${total} (${pct} %)</span>
+            <span class="passport-pill">⏱️ Temps : ${formatChrono(autoQuiz.elapsedSec)}</span>
+            <span class="passport-pill" style="background:#e0e7ff; color:#3730a3;">⭐ +${autoQuiz.okCount * 10} XP</span>
+          </div>
+          <div style="font-size:0.84rem; font-weight:700; color:#334155;">Code de validation authentique à envoyer sur Pronote :</div>
+          <div class="auto-code-box">${escapeHtml(autoQuiz.validationCode)}</div>
+          <div style="display:flex; gap:10px; flex-wrap:wrap; justify-content:center;">
+            <button type="button" class="btn btn-primary" id="btnCopyAutoCode" onclick="copyAutoValidationCode()">📋 Copier le bilan pour Pronote</button>
+            <button type="button" class="btn btn-indigo" onclick="startAutoSeries()">🔄 Refaire une série</button>
+            <button type="button" class="btn btn-secondary" onclick="autoQuiz.phase='setup'; renderAutoPanel();">⚙️ Changer de période</button>
+          </div>
+          ${missed.length ? `
+            <div style="width:100%; max-width:680px; text-align:left; background:#fff; border:1.5px solid #fca5a5; border-radius:12px; padding:12px 14px; margin-top:6px;">
+              <div style="font-size:0.85rem; font-weight:900; color:#991b1b; margin-bottom:8px;">📌 À retravailler (${missed.length}) :</div>
+              ${missed.map(m => `
+                <div style="padding:6px 0; border-bottom:1px solid #fee2e2; font-size:0.86rem;">
+                  <strong>#${m.n} — ${escapeHtml(m.title)}</strong> : Réponse = <strong>${m.answer}</strong>
+                  ${m.detail ? `<span style="color:#475569;"> (${m.detail})</span>` : ''}
+                </div>`).join('')}
+            </div>` : `<div style="font-weight:800; color:#166534;">🌟 Sans faute ! Tous les automatismes de cette série sont maîtrisés.</div>`}
+        </div>`;
+    }
+
+    /* -------------------- MODALE FICHE MÉTHODE -------------------- */
     function openStudentMethod(chId) {
       const ch = (CHAPTERS || []).find(c => c.id === chId);
       if (!ch) return;
@@ -663,7 +1077,6 @@
       window.print();
     }
 
-    // Initialisation & lecture paramètres URL (?tab=methodes&ch=pythagore)
     (function initStudentPortal() {
       try {
         if (localStorage.getItem('ph_maths4e_student_dys') === '1') {
@@ -676,23 +1089,26 @@
       const params = new URLSearchParams(window.location.search);
       const tabParam = params.get('tab');
       const chParam = params.get('ch');
-      if (tabParam === 'methodes' || chParam) {
-        currentTab = 'methodes';
-        document.getElementById('tabBtnEx').classList.remove('active');
-        document.getElementById('tabBtnMeth').classList.add('active');
+      if (tabParam === 'automatismes') {
+        switchStudentTab('automatismes');
+      } else if (tabParam === 'methodes' || chParam) {
+        switchStudentTab('methodes');
+      } else {
+        renderStudentPortal();
       }
-      renderStudentPortal();
-      if (chParam) {
-        openStudentMethod(chParam);
-      }
+      if (chParam) openStudentMethod(chParam);
     })();
 
-    // Fermeture Échap
+    // Actualiser le Passeport si l'élève revient d'un exerciceur
+    window.addEventListener('focus', () => {
+      renderPassportBar();
+      if (currentTab === 'exerciceurs') renderStudentPortal();
+    });
+
     document.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') closeStudentMethod();
     });
 
-    // Enregistrement Service Worker + notification mise à jour auto
     function showPortalUpdateBanner(worker) {
       if (document.getElementById('pwaUpdateBanner')) return;
       const div = document.createElement('div');

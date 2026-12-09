@@ -1,33 +1,28 @@
-ESPACE VIDÉOPROJECTION MATHS 4e — COLLÈGE PAUL HERMANN (v94)
-Architecture modulaire + Portail Élèves + Évals multi-chapitres & Plans de travail
-==================================================================================
+ESPACE VIDÉOPROJECTION MATHS 4e — COLLÈGE PAUL HERMANN (v95)
+Architecture modulaire + Portail Élèves (Automatismes & Passeport) + Îlots TBI
+==============================================================================
 
-1. NOUVEAUTÉS DE LA VERSION v94
+1. NOUVEAUTÉS DE LA VERSION v95
 -------------------------------
-- Générateur d'évaluations & fiches de révision multi-chapitres (Hub & Séance) :
-  combinaison libre de plusieurs chapitres ou d'une période complète (P1 à P5),
-  filtre par niveau, présélections en 1 clic (Interro /10, DS Bilan /20, Fiche révision),
-  Sujets A/B anti-triche (🎲), version adaptée PAP/PPS et bande de QR Codes SVG locaux.
-- Générateur de Plans de travail différenciés (PDT) en 3 parcours :
-  répartition automatique en « Parcours 1 — Mise en route », « Parcours 2 — En action »
-  et « Parcours 3 — Défi bonus », tableau d'auto-évaluation (Fait, 🟢/🟠/🔴, code exerciceur,
-  zone bilan), QR Codes locaux (exerciceur + fiche méthode) et annexe d'énoncés optionnelle.
-- Cloisonnement complet de la navigation élève :
-  tout exerciceur ouvert depuis eleves.html ou depuis un QR Code élève affiche un bouton
-  « 🎓 Portail Élèves » ramenant vers eleves.html (et jamais vers le Hub enseignant).
-- Mise à jour PWA v94 (maths4e-paul-hermann-v94) :
-  bandeau automatique « 🚀 Nouvelle version disponible » sur les postes déjà en v93.
+- Portail Élèves augmenté (eleves.html) :
+  * 3e onglet « ⚡ Automatismes (39) » : entraînement autonome filtrable par période
+    (P1 à P5), séries de 5 / 10 / 15 questions chronométrées, correction détaillée et
+    génération d'un code de validation authentique Pronote (PH-AUT-...).
+  * Bandeau « Passeport 4e » (100 % local / RGPD) : cumule les XP et records chrono
+    des 12 exerciceurs + automatismes sur l'appareil de l'élève avec pastilles par carte.
+- Générateur d'îlots & projection TBI (index.html, js/tbi_tools.js, js/core.js) :
+  * Bouton direct « 👥 Îlots TBI » dans le Hub et le menu Activités.
+  * Mode par taille (2, 3, 4) ou par nombre exact d'îlots (2 à 8).
+  * Verrouillage individuel des îlots (🔒 / 🔓) avant remélange, permutation au clic,
+    sauvegarde automatique par classe et mode Projection Plein Écran TBI (📺 Projeter TBI).
+- Pointage classe dans le Vérificateur Pronote (index.html, js/rituels_jeux.js) :
+  * Reconnaissance native des codes PH-AUT-... (Automatismes Portail Élèves).
+  * Croisement automatique avec la classe active : barre d'avancement, liste des élèves
+    manquants prête à copier pour un rappel Pronote, et export CSV enrichi.
+- Cache PWA v95 (maths4e-paul-hermann-v95) avec mise à jour automatique en 1 clic.
 
-2. FICHIERS MODIFIÉS DEPUIS LA v93 (8 fichiers)
+2. FICHIERS MODIFIÉS DEPUIS LA v94 (8 fichiers)
 -----------------------------------------------
 - Racine : index.html, eleves.html, sw.js, LISEZMOI.txt
 - css/   : app.css
-- js/    : exports.js, rituels_jeux.js, tbi_tools.js
-- exerciceurs/ : exerciceur_core.js
-(Note : 9 fichiers au total ; les 45 autres fichiers, dont chapitres/ et assets/, sont inchangés.)
-
-3. DÉPLOIEMENT RAPIDE SUR GITHUB PAGES
---------------------------------------
-- Remplace les fichiers modifiés dans ton dépôt GitHub Pages (racine, css/, js/, exerciceurs/).
-- Dès le déploiement vert, le bandeau « 🚀 Nouvelle version disponible » proposera de basculer
-  en v94 en un clic sur les appareils ayant déjà la v93 en cache.
+- js/    : core.js, rituels_jeux.js, tbi_tools.js
