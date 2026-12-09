@@ -10,8 +10,8 @@
   <link rel="manifest" href="manifest.json">
   <link rel="icon" type="image/svg+xml" href="assets/icon.svg">
   <link rel="apple-touch-icon" href="assets/icon-192.png">
-  <link rel="stylesheet" href="css/app.css?v=104">
-  <link rel="stylesheet" href="css/calc_college.css?v=104">
+  <link rel="stylesheet" href="css/app.css?v=105">
+  <link rel="stylesheet" href="css/calc_college.css?v=105">
 </head>
 <body>
 
@@ -253,7 +253,7 @@
 
       <!-- PIED DE PAGE VERSION -->
       <footer style="text-align:center; font-size:0.78rem; color:var(--text-muted); padding:8px 0 4px 0; border-top:1px solid var(--border-color);">
-        Espace Vidéoprojection Maths 4<sup>e</sup> — Collège Paul Hermann • <span style="font-family:monospace; font-weight:800; color:var(--text-secondary);">v104</span>
+        Espace Vidéoprojection Maths 4<sup>e</sup> — Collège Paul Hermann • <span style="font-family:monospace; font-weight:800; color:var(--text-secondary);">v105</span>
       </footer>
     </div>
   </div>
@@ -985,13 +985,25 @@
               <span>📱 QR Codes exerciceurs (mode révision)</span>
             </label>
             <label class="pdf-option-item" style="color:#047857; font-weight:800;">
-              <input type="checkbox" id="evalOptObjectives" onchange="markEvalPreviewStale()">
+              <input type="checkbox" id="evalOptObjectives" onchange="onEvalObjectivesToggle(this.checked)">
               <span>🎯 Afficher la grille des objectifs évalués (MI / MF / MS / TBM)</span>
             </label>
             <label class="pdf-option-item" id="evalOptBarModelsWrap" style="display:none;">
               <input type="checkbox" id="evalOptBarModels" checked onchange="markEvalPreviewStale()">
               <span>Diagrammes en barres (corrigé)</span>
             </label>
+          </div>
+          <div id="evalObjectivesPickerWrap" style="display:none; border-top:1px solid #cbd5e1; padding-top:8px; margin-top:4px;">
+            <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:6px; margin-bottom:6px;">
+              <span id="evalObjectivesCountBadge" style="font-size:0.78rem; font-weight:800; color:#065f46;">🎯 0 objectif sélectionné</span>
+              <div style="display:flex; flex-wrap:wrap; gap:5px;">
+                <button type="button" class="btn btn-secondary" style="padding:3px 8px; font-size:0.74rem;" onclick="applyEvalObjectivesPreset('all')">✓ Tout cocher</button>
+                <button type="button" class="btn btn-secondary" style="padding:3px 8px; font-size:0.74rem;" onclick="applyEvalObjectivesPreset('done')" title="Cocher uniquement les objectifs déjà traités avec la classe active">✅ Traités en classe</button>
+                <button type="button" class="btn btn-secondary" style="padding:3px 8px; font-size:0.74rem;" onclick="applyEvalObjectivesPreset('today')" title="Cocher uniquement les objectifs étoilés « Du jour »">⭐ Marqués « Du jour »</button>
+                <button type="button" class="btn btn-secondary" style="padding:3px 8px; font-size:0.74rem;" onclick="applyEvalObjectivesPreset('none')">Tout décocher</button>
+              </div>
+            </div>
+            <div id="evalObjectivesPickerList" style="display:flex; flex-direction:column; gap:4px; max-height:155px; overflow-y:auto; background:#ffffff; border:1px solid #cbd5e1; border-radius:8px; padding:6px;"></div>
           </div>
           <div id="evalABInfoBanner" style="display:none; font-size:0.8rem; font-weight:700; color:#3730a3; background:#eef2ff; border:1px solid #c7d2fe; border-radius:8px; padding:6px 10px;"></div>
         </div>
@@ -1180,7 +1192,15 @@
 
       <div id="objTabContract" style="display:none;">
         <div class="pdf-options-box" style="margin-bottom:10px;">
-          <div style="display:flex; flex-wrap:wrap; gap:14px;">
+          <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px; padding-bottom:8px; border-bottom:1px solid #e2e8f0;">
+            <label for="objContractScopeSelect" style="font-size:0.84rem; font-weight:800; color:#0f172a;">🎯 Objectifs à inclure sur la fiche :</label>
+            <select id="objContractScopeSelect" class="hub-select" style="flex:1; min-width:250px; padding:6px 10px; font-size:0.84rem; font-weight:700;" onchange="renderObjContractPreview()">
+              <option value="all">📚 Tout le chapitre</option>
+              <option value="today">⭐ Uniquement les objectifs marqués « Du jour »</option>
+              <option value="done">✅ Uniquement les objectifs cochés « traités »</option>
+            </select>
+          </div>
+          <div style="display:flex; flex-wrap:wrap; gap:14px; padding-top:4px;">
             <label class="pdf-option-item" style="font-weight:800; color:#047857;">
               <input type="checkbox" id="objOptTwoUp" checked onchange="renderObjContractPreview()">
               <span>✂️ 2 fiches A5 identiques par page A4 (économique, prêtes à coller)</span>
@@ -1849,8 +1869,8 @@
 <div id="print-area"></div>
 
 <!-- ==================== SOCLE MATHÉMATIQUE & QR SVG LOCAL ==================== -->
-<script src="js/math_helpers.js?v=104"></script>
-<script src="js/qr_svg.js?v=104"></script>
+<script src="js/math_helpers.js?v=105"></script>
+<script src="js/qr_svg.js?v=105"></script>
 
 <!-- ==================== CHAPITRES CHARGÉS ==================== -->
 <!-- Pour ajouter un chapitre : place son fichier .js dans chapitres/ puis ajoute une ligne <script> ici -->
@@ -1876,15 +1896,15 @@
 <script src="chapitres/progression_spiralee.js"></script>
 <script src="chapitres/automatismes_4e_flash.js"></script>
 <script src="chapitres/trouve_erreur_4e.js"></script>
-<script src="chapitres/objectifs_4e.js?v=104"></script>
+<script src="chapitres/objectifs_4e.js?v=105"></script>
 <script src="exerciceurs/registre_exerciceurs.js"></script>
 
-<!-- ==================== MODULES APPLICATIFS (v104) ==================== -->
-<script src="js/core.js?v=104"></script>
-<script src="js/calc_college.js?v=104"></script>
-<script src="js/tbi_tools.js?v=104"></script>
-<script src="js/exports.js?v=104"></script>
-<script src="js/rituels_jeux.js?v=104"></script>
-<script src="js/init.js?v=104"></script>
+<!-- ==================== MODULES APPLICATIFS (v105) ==================== -->
+<script src="js/core.js?v=105"></script>
+<script src="js/calc_college.js?v=105"></script>
+<script src="js/tbi_tools.js?v=105"></script>
+<script src="js/exports.js?v=105"></script>
+<script src="js/rituels_jeux.js?v=105"></script>
+<script src="js/init.js?v=105"></script>
 </body>
 </html>
