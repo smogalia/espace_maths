@@ -3,7 +3,7 @@
  * Fichier autonome : s'enregistre automatiquement via window.registerChapter()
  * ========================================================================== */
 (function () {
-  const { frac, xVar, calcLine, fmtFr, randInt, pick, shuffle } = window.MathTools;
+  const { frac, xVar, calcLine, fmtFr, randInt, pick, shuffle, renderBarModel } = window.MathTools;
 
   const fmtRel = (n) => (n < 0 ? `−${fmtFr(Math.abs(n))}` : fmtFr(n));
   const fmtTerm = (coef, varHtml = '', isFirst = false) => {
@@ -27,6 +27,49 @@
     return (t1 + t2 + t3) || '0';
   };
 
+  function svgMatchsticks(n = 3, caption = '') {
+    const s = 44, padX = 24, padY = 22;
+    const W = Math.max(210, padX * 2 + n * s + 16), H = 96;
+    let lines = '';
+    for (let i = 0; i <= n; i++) {
+      const x = padX + i * s;
+      lines += `<line x1="${x}" y1="${padY}" x2="${x}" y2="${padY + s}" stroke="#d97706" stroke-width="4" stroke-linecap="round"/>`;
+      lines += `<circle cx="${x}" cy="${padY}" r="3.2" fill="#dc2626"/>`;
+    }
+    for (let i = 0; i < n; i++) {
+      const x = padX + i * s;
+      lines += `<line x1="${x + 4}" y1="${padY}" x2="${x + s - 4}" y2="${padY}" stroke="#d97706" stroke-width="4" stroke-linecap="round"/>`;
+      lines += `<line x1="${x + 4}" y1="${padY + s}" x2="${x + s - 4}" y2="${padY + s}" stroke="#d97706" stroke-width="4" stroke-linecap="round"/>`;
+      lines += `<text x="${x + s / 2}" y="${padY + s / 2 + 4}" text-anchor="middle" font-size="11" font-weight="800" fill="#475569">${i + 1}</text>`;
+    }
+    return `
+      <div class="svg-box">
+        <svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${caption || 'Carrés en allumettes'}">
+          ${lines}
+          ${caption ? `<text x="${W / 2}" y="${H - 6}" text-anchor="middle" font-size="10.5" font-weight="800" fill="#334155">${caption}</text>` : ''}
+        </svg>
+      </div>`;
+  }
+
+  function svgBorderedSquare(n = 3, caption = '') {
+    const tot = n + 2, cell = 22, pad = 16;
+    const W = tot * cell + pad * 2, H = tot * cell + pad * 2 + 16;
+    let cells = '';
+    for (let r = 0; r < tot; r++) {
+      for (let c = 0; c < tot; c++) {
+        const isBorder = r === 0 || r === tot - 1 || c === 0 || c === tot - 1;
+        cells += `<rect x="${pad + c * cell}" y="${pad + r * cell}" width="${cell}" height="${cell}" fill="${isBorder ? '#6366f1' : '#f8fafc'}" stroke="#1e293b" stroke-width="1.2"/>`;
+      }
+    }
+    return `
+      <div class="svg-box">
+        <svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${caption || 'Carré bordé'}">
+          ${cells}
+          <text x="${W / 2}" y="${H - 4}" text-anchor="middle" font-size="10.5" font-weight="800" fill="#334155">${caption || `Carré central de côté n = ${n}`}</text>
+        </svg>
+      </div>`;
+  }
+
   function svgRectExpr(longLbl, largLbl, caption = '') {
     return `
       <div class="svg-box">
@@ -48,9 +91,9 @@
     tag: 'Chapitre 5',
     title: 'Calcul littéral & Équations',
     fullTitle: 'Chapitre 5 : Calcul littéral & Équations',
-    description: '4 feuilles • 24 exercices : Réduction, Simple distributivité, Factorisation, Programmes de calcul & Équations du 1er degré.',
+    description: '5 feuilles • 30 exercices : Réduction, Simple distributivité, Factorisation, Équations, Preuves (2n / 2n+1), Contre-exemple & Tableur (BO 2026).',
     pronoteChapter: 'Nombres et calculs — Calcul littéral & Équations du 1er degré',
-    hasBarModels: false,
+    hasBarModels: true,
     buildMethodSummary(notionsArr) {
       const lines = ["• Réduire une expression : on regroupe les termes de même famille (les x² ensemble, les x ensemble, les nombres seuls ensemble)."];
       if (notionsArr.some(n => n.toLowerCase().includes('distributivité') || n.toLowerCase().includes('développer'))) {
@@ -774,7 +817,7 @@
               </ol>`,
             items: [
               { badge: '1', html: `Gauche : 3×5 + 4 = <strong>19</strong> ; Droite : <strong>19</strong> → <span class="ans-value">VRAIE</span>` },
-              { badge: '2', html: `Gauche : 4×4 − 3 = <strong>13</strong> ; Droite : 2×4 + 7 = <strong>15</strong> → <span class="ans-value">FAUSSE</span>` },
+              { badge: '2', html: `Gauche : 4×4 − 3 = <strong>13</strong> ; Droite : 2×4 + 7 = <strong>15</strong> → <span class="ans-value">FAUSSE</span> <em>(x = 4 est un <strong>contre-exemple</strong>)</em>` },
               { badge: '3', html: `Gauche : 5×4 − 2 = <strong>18</strong> ; Droite : 3×4 + 6 = <strong>18</strong> → <span class="ans-value">VRAIE</span>` },
               { badge: '4', html: `Gauche : (−3)² + 2 = <strong>11</strong> ; Droite : <strong>11</strong> → <span class="ans-value">VRAIE</span>` }
             ],
@@ -950,7 +993,7 @@
                 <li><strong>(E<sub>3</sub>) :</strong> 2${xVar()} + 9 = 3</li>
               </ul>`,
             steps: [
-              { title: 'Équation (E1) : 3x + 5 = 20', calc: `<div class="pyth-redac"><div class="pyth-eq">3${xVar()} = 20 − 5 = 15</div><div class="pyth-eq">${xVar()} = ${frac('15', '3')} = <span class="ans-value">5</span></div></div>`, response: `La solution de (E<sub>1</sub>) est <strong>5</strong>.` },
+              { title: 'Équation (E1) : 3x + 5 = 20', barModel: { top: { label: 'Total = 20' }, left: { label: `3${xVar()} = 15`, solved: true }, right: { label: '5' }, ratio: 15 / 20, note: `On enlève 5 à 20 → 3${xVar()} = 15, puis 15 ÷ 3 = 5.` }, calc: `<div class="pyth-redac"><div class="pyth-eq">3${xVar()} = 20 − 5 = 15</div><div class="pyth-eq">${xVar()} = ${frac('15', '3')} = <span class="ans-value">5</span></div></div>`, response: `La solution de (E<sub>1</sub>) est <strong>5</strong>.` },
               { title: 'Équation (E2) : 4x − 7 = 13', calc: `<div class="pyth-redac"><div class="pyth-eq">4${xVar()} = 13 + 7 = 20</div><div class="pyth-eq">${xVar()} = ${frac('20', '4')} = <span class="ans-value">5</span></div></div>`, response: `La solution de (E<sub>2</sub>) est <strong>5</strong>.` },
               { title: 'Équation (E3) : 2x + 9 = 3', calc: `<div class="pyth-redac"><div class="pyth-eq">2${xVar()} = 3 − 9 = −6</div><div class="pyth-eq">${xVar()} = ${frac('−6', '2')} = <span class="ans-value">−3</span></div></div>`, response: `La solution de (E<sub>3</sub>) est <strong>−3</strong>.` }
             ],
@@ -1036,10 +1079,49 @@
               },
               {
                 title: 'Question 2 — Résolution & Conclusion',
+                barModel: {
+                  top: { label: 'Total payé = 95 €' },
+                  left: { label: `3 cartes (${xVar()} + ${xVar()} + ${xVar()}) = 60 €`, solved: true },
+                  right: { label: 'Casque = 35 €' },
+                  ratio: 60 / 95,
+                  note: 'Les 3 cartes ensemble valent 95 − 35 = 60 €, donc 1 carte vaut 60 ÷ 3 = 20 €.'
+                },
                 calc: `<div class="pyth-redac"><div class="pyth-eq">3${xVar()} = 95 − 35 = 60</div><div class="pyth-eq">${xVar()} = ${frac('60', '3')} = <span class="ans-value">20 €</span></div></div>`,
                 response: `Une carte cadeau coûte <strong>20 €</strong>.`
               }
-            ]
+            ],
+            generate() {
+              const nb = pick([3, 4, 5]);
+              const prix = pick([10, 15, 20, 25]);
+              const casque = pick([25, 30, 35, 40]);
+              const total = nb * prix + casque;
+              return {
+                statement: `<p>Pour son anniversaire, Nolan achète <strong>${nb} cartes cadeaux identiques</strong> et un casque gaming à <strong>${casque} €</strong>. Il paie <strong>${total} €</strong> au total.</p>
+                  <ol>
+                    <li>En notant <strong>${xVar()}</strong> le prix d'une carte cadeau, écris une équation traduisant cette situation.</li>
+                    <li>Résous cette équation pour trouver le prix d'une carte cadeau.</li>
+                  </ol>`,
+                steps: [
+                  {
+                    title: 'Question 1 — Mise en équation',
+                    calc: `<div class="calc-formula-block">${nb}${xVar()} + ${casque} = ${total}</div>`,
+                    response: `L'équation traduisant le problème est <strong>${nb}${xVar()} + ${casque} = ${total}</strong>.`
+                  },
+                  {
+                    title: 'Question 2 — Résolution & Conclusion',
+                    barModel: {
+                      top: { label: `Total payé = ${total} €` },
+                      left: { label: `${nb} cartes (${nb}${xVar()}) = ${nb * prix} €`, solved: true },
+                      right: { label: `Casque = ${casque} €` },
+                      ratio: (nb * prix) / total,
+                      note: `On retire ${casque} € au total, puis on divise par ${nb}.`
+                    },
+                    calc: `<div class="pyth-redac"><div class="pyth-eq">${nb}${xVar()} = ${total} − ${casque} = ${nb * prix}</div><div class="pyth-eq">${xVar()} = ${frac(String(nb * prix), String(nb))} = <span class="ans-value">${prix} €</span></div></div>`,
+                    response: `Une carte cadeau coûte <strong>${prix} €</strong>.`
+                  }
+                ]
+              };
+            }
           },
           {
             num: 23, title: 'Géométrie & Équation — Périmètres égaux', level: 'Défi bonus', levelClass: 'badge-defi', dotClass: 'dot-defi',
@@ -1095,6 +1177,219 @@
                 title: 'Question 3 — Seuil de rentabilité du Tarif A',
                 response: `À partir de <strong>6 séances</strong>, le <strong>Tarif A</strong> devient plus intéressant.`
               }
+            ]
+          }
+        ]
+      },
+
+      /* ====================================================================
+       * FEUILLE 5 : APPROFONDISSEMENTS BO 2026 (2n / 2n+1, CONTRE-EXEMPLE & TABLEUR)
+       * ==================================================================== */
+      {
+        id: 5, shortName: 'F5', fullName: 'Feuille 5 : Formules, Preuves (2n / 2n+1), Contre-exemple & Tableur (BO 2026)',
+        exercises: [
+          {
+            num: 25, title: 'Nombres pairs (2n), impairs (2n+1) & consécutifs (BO 2026)', level: 'Mise en route', levelClass: 'badge-route', dotClass: 'dot-route',
+            displayType: 'grid',
+            notions: ['Produire une formule (BO 2026)', 'Nombres pairs 2n et impairs 2n+1'],
+            hint: `Un nombre <strong>pair</strong> est un multiple de 2 (<strong>2n</strong>) ; un nombre <strong>impair</strong> est juste après un pair (<strong>2n + 1</strong>).`,
+            statement: `<p>Soit <strong><em>n</em></strong> un nombre entier. Exprime en fonction de <em>n</em> :</p>
+              <ol>
+                <li>L'entier qui <strong>suit</strong> <em>n</em> (son successeur) et l'entier qui le <strong>précède</strong> (son prédécesseur).</li>
+                <li>Un nombre entier <strong>pair</strong> quelconque, puis le nombre <strong>impair</strong> qui le suit.</li>
+                <li>La somme d'un nombre pair <strong>2<em>n</em></strong> et de l'impair qui le suit <strong>2<em>n</em> + 1</strong>. Est-elle paire ou impaire ?</li>
+                <li>La somme de deux nombres impairs <strong>(2<em>n</em> + 1) + (2<em>n</em> + 3)</strong>. Prouve qu'elle est toujours paire.</li>
+              </ol>`,
+            items: [
+              { badge: '1', html: `Successeur : <span class="ans-value">n + 1</span> &nbsp;•&nbsp; Prédécesseur : <span class="ans-value">n − 1</span>` },
+              { badge: '2', html: `Pair : <span class="ans-value">2n</span> &nbsp;•&nbsp; Impair suivant : <span class="ans-value">2n + 1</span>` },
+              { badge: '3', html: calcLine('S', '2n + (2n + 1) = 4n + 1 = 2(2n) + 1', 'Toujours impaire') },
+              { badge: '4', html: calcLine('S', '4n + 4 = 2(2n + 2)', 'Multiple de 2 → Paire') }
+            ],
+            generate() {
+              const k = pick([2, 3, 5]);
+              return {
+                statement: `<p>Soit <strong><em>n</em></strong> un nombre entier. Exprime en fonction de <em>n</em> et justifie :</p>
+                  <ol>
+                    <li>Un multiple de <strong>${k}</strong> quelconque.</li>
+                    <li>Un nombre pair quelconque et le nombre pair suivant.</li>
+                    <li>La somme de deux nombres pairs consécutifs : <strong>2<em>n</em> + (2<em>n</em> + 2)</strong>.</li>
+                    <li>La somme d'un nombre impair <strong>2<em>n</em> + 1</strong> et de <strong>5</strong> : est-elle paire ou impaire ?</li>
+                  </ol>`,
+                items: [
+                  { badge: '1', html: `Multiple de ${k} : <span class="ans-value">${k}n</span>` },
+                  { badge: '2', html: `Pair : <span class="ans-value">2n</span> &nbsp;•&nbsp; Pair suivant : <span class="ans-value">2n + 2</span>` },
+                  { badge: '3', html: calcLine('S', '4n + 2 = 2(2n + 1)', 'Toujours paire') },
+                  { badge: '4', html: calcLine('S', '2n + 1 + 5 = 2n + 6 = 2(n + 3)', 'Multiple de 2 → Paire') }
+                ]
+              };
+            }
+          },
+          {
+            num: 26, title: 'Invalider une formule par un contre-exemple (BO 2026)', level: 'Mise en route', levelClass: 'badge-route', dotClass: 'dot-route',
+            displayType: 'steps',
+            notions: ['Contre-exemple (BO 2026)', 'Raisonnement logique'],
+            hint: `Un <strong>seul contre-exemple</strong> (une valeur de ${xVar()} où les deux expressions donnent des résultats différents) suffit à prouver qu'une égalité est <strong>fausse en général</strong> !`,
+            statement: `<p>Pour chacune des affirmations ci-dessous, indique si elle est <strong>vraie pour tout nombre ${xVar()}</strong> ou <strong>fausse</strong>. Si elle est fausse, donne un <strong>contre-exemple</strong> :</p>
+              <ol>
+                <li><strong>Affirmation A :</strong> « Pour tout nombre ${xVar()}, 2(${xVar()} + 3) = 2${xVar()} + 3. »</li>
+                <li><strong>Affirmation B :</strong> « Pour tout nombre ${xVar()}, (${xVar()} + 2)² = ${xVar()}² + 4. »</li>
+                <li><strong>Affirmation C :</strong> « Pour tout nombre ${xVar()}, 3(${xVar()} + 2) − ${xVar()} = 2(${xVar()} + 3). »</li>
+              </ol>`,
+            steps: [
+              {
+                title: 'Affirmation A — FAUSSE (Contre-exemple)',
+                calc: `Pour <strong>${xVar()} = 1</strong> : gauche = 2(1 + 3) = <strong>8</strong> ; droite = 2×1 + 3 = <strong>5</strong> (8 ≠ 5).`,
+                response: `<strong>FAUSSE</strong> (contre-exemple : ${xVar()} = 1). La bonne formule développée est 2${xVar()} + 6.`
+              },
+              {
+                title: 'Affirmation B — FAUSSE (Contre-exemple)',
+                calc: `Pour <strong>${xVar()} = 1</strong> : gauche = (1 + 2)² = 3² = <strong>9</strong> ; droite = 1² + 4 = <strong>5</strong> (9 ≠ 5).`,
+                response: `<strong>FAUSSE</strong> (même si ça marche pour ${xVar()} = 0, le contre-exemple ${xVar()} = 1 suffit à l'invalider !).`
+              },
+              {
+                title: 'Affirmation C — VRAIE (Preuve littérale)',
+                calc: `${calcLine('Gauche', `3${xVar()} + 6 − ${xVar()}`, `2${xVar()} + 6`)}<div style="margin-top:6px;">${calcLine('Droite', `2(${xVar()} + 3)`, `2${xVar()} + 6`)}</div>`,
+                response: `<strong>VRAIE pour tout ${xVar()}</strong> : les deux expressions réduites sont identiques (2${xVar()} + 6).`
+              }
+            ]
+          },
+          {
+            num: 27, title: 'Produire une formule : Carrés en allumettes (BO 2026)', level: 'En action', levelClass: 'badge-action', dotClass: 'dot-action',
+            displayType: 'steps',
+            notions: ['Produire une formule (BO 2026)', 'Généralisation'],
+            hint: `Le 1<sup>er</sup> carré nécessite 4 allumettes (1 + 3), puis chaque carré ajouté côte à côte demande seulement <strong>3 nouvelles allumettes</strong> !`,
+            statement: `<p>On construit une rangée de carrés côte à côte avec des allumettes :</p>
+              <div class="svg-row">${svgMatchsticks(3, 'Exemple : 3 carrés côte à côte (10 allumettes)')}</div>
+              <ol>
+                <li>Combien d'allumettes faut-il pour construire <strong>1 carré</strong> ? <strong>2 carrés</strong> ? <strong>4 carrés</strong> ?</li>
+                <li>Exprime en fonction du nombre <strong><em>n</em></strong> de carrés le nombre total d'allumettes nécessaires.</li>
+                <li>Combien faut-il d'allumettes pour <strong>25 carrés</strong> ?</li>
+                <li>Avec <strong>61 allumettes</strong>, combien de carrés peut-on construire au maximum ?</li>
+              </ol>`,
+            steps: [
+              { title: 'Question 1 — Premières valeurs', calc: `1 carré : <strong>4</strong> • 2 carrés : 4 + 3 = <strong>7</strong> • 4 carrés : 10 + 3 = <strong>13 allumettes</strong>.`, response: `On ajoute 3 allumettes pour chaque nouveau carré.` },
+              { title: 'Question 2 — Formule en fonction de n', calc: calcLine('Allumettes', '1 + 3 × n', '3n + 1'), response: `Pour <em>n</em> carrés, il faut <strong>3n + 1</strong> allumettes (vérif. pour n = 3 : 3×3 + 1 = 10 ✓).` },
+              { title: 'Question 3 — Pour 25 carrés', calc: calcLine('Total', '3 × 25 + 1 = 75 + 1', '76 allumettes'), response: `Il faut <strong>76 allumettes</strong> pour 25 carrés.` },
+              { title: 'Question 4 — Équation avec 61 allumettes', calc: `<div class="pyth-redac"><div class="pyth-eq">3n + 1 = 61 ⇒ 3n = 60</div><div class="pyth-eq">n = ${frac('60', '3')} = <span class="ans-value">20 carrés</span></div></div>`, response: `Avec 61 allumettes, on peut construire <strong>20 carrés</strong>.` }
+            ],
+            generate() {
+              const nTest = pick([15, 20, 25, 30]);
+              const nInv = pick([12, 16, 18, 22]);
+              const allumInv = 3 * nInv + 1;
+              return {
+                statement: `<p>On construit une rangée de carrés côte à côte avec des allumettes :</p>
+                  <div class="svg-row">${svgMatchsticks(4, 'Exemple : 4 carrés côte à côte (13 allumettes)')}</div>
+                  <ol>
+                    <li>Combien d'allumettes faut-il pour construire <strong>1 carré</strong> ? <strong>2 carrés</strong> ? <strong>5 carrés</strong> ?</li>
+                    <li>Exprime en fonction du nombre <strong><em>n</em></strong> de carrés le nombre total d'allumettes nécessaires.</li>
+                    <li>Combien faut-il d'allumettes pour <strong>${nTest} carrés</strong> ?</li>
+                    <li>Avec <strong>${allumInv} allumettes</strong>, combien de carrés peut-on construire ?</li>
+                  </ol>`,
+                steps: [
+                  { title: 'Question 1 — Premières valeurs', calc: `1 carré : <strong>4</strong> • 2 carrés : <strong>7</strong> • 5 carrés : 13 + 3 = <strong>16 allumettes</strong>.`, response: `Chaque carré supplémentaire ajoute 3 allumettes.` },
+                  { title: 'Question 2 — Formule en fonction de n', calc: calcLine('Allumettes', '1 + 3 × n', '3n + 1'), response: `Formule : <strong>3n + 1</strong>.` },
+                  { title: `Question 3 — Pour ${nTest} carrés`, calc: calcLine('Total', `3 × ${nTest} + 1`, `${3 * nTest + 1} allumettes`), response: `Il faut <strong>${3 * nTest + 1} allumettes</strong>.` },
+                  { title: `Question 4 — Avec ${allumInv} allumettes`, calc: `<div class="pyth-redac"><div class="pyth-eq">3n + 1 = ${allumInv} ⇒ 3n = ${allumInv - 1}</div><div class="pyth-eq">n = ${frac(String(allumInv - 1), '3')} = <span class="ans-value">${nInv} carrés</span></div></div>`, response: `On peut construire <strong>${nInv} carrés</strong>.` }
+                ]
+              };
+            }
+          },
+          {
+            num: 28, title: 'Démontrer : Somme de 3 entiers consécutifs (BO 2026)', level: 'En action', levelClass: 'badge-action', dotClass: 'dot-action',
+            displayType: 'steps',
+            notions: ['Démonstration algébrique (BO 2026)', 'Factorisation'],
+            hint: `Note <strong><em>n</em></strong> le plus petit des 3 entiers : les deux suivants s'écrivent <strong><em>n</em> + 1</strong> et <strong><em>n</em> + 2</strong>. Additionne-les puis factorise par <strong>3</strong> !`,
+            statement: `<p>On affirme que : <em>« La somme de trois nombres entiers consécutifs est toujours un multiple de 3. »</em></p>
+              <ol>
+                <li>Vérifie cette affirmation sur deux exemples : <strong>4 + 5 + 6</strong> et <strong>11 + 12 + 13</strong>.</li>
+                <li>Ces deux essais suffisent-ils pour prouver que c'est <strong>toujours</strong> vrai ?</li>
+                <li>En notant <strong><em>n</em></strong> le premier entier, exprime la somme des trois entiers consécutifs, réduis-la puis factorise par <strong>3</strong> pour conclure.</li>
+              </ol>`,
+            steps: [
+              { title: 'Question 1 — Vérification sur 2 exemples', calc: `4 + 5 + 6 = <strong>15</strong> (= 3 × 5) &nbsp;•&nbsp; 11 + 12 + 13 = <strong>36</strong> (= 3 × 12).`, response: `Les deux résultats sont bien des multiples de 3.` },
+              { title: 'Question 2 — Valeur de la preuve', response: `<strong>Non</strong> : des exemples permettent de conjecturer, mais ne prouvent jamais une propriété pour une infinité de nombres.` },
+              { title: 'Question 3 — Démonstration littérale', calc: calcLine('Somme', 'n + (n + 1) + (n + 2) = 3n + 3', '3(n + 1)'), response: `Comme <em>n + 1</em> est un entier, <strong>3(n + 1)</strong> est toujours un multiple de 3 (c'est même le triple du nombre du milieu !).` }
+            ]
+          },
+          {
+            num: 29, title: 'Conjecturer une solution d’équation au tableur (BO 2026)', level: 'En action', levelClass: 'badge-action', dotClass: 'dot-action',
+            displayType: 'steps',
+            notions: ['Tableur & Conjecture (BO 2026)', 'Résolution d’équation'],
+            hint: `Dans un tableur, une formule commence toujours par <strong>=</strong> et utilise le nom de la cellule (ex : <strong>A2</strong>) avec <strong>*</strong> pour la multiplication.`,
+            statement: `<p>Pour résoudre l'équation <strong>4${xVar()} − 5 = 2${xVar()} + 7</strong>, Maëlys réalise la feuille de calcul suivante :</p>
+              <table class="math-table">
+                <thead><tr><th></th><th>A (${xVar()})</th><th>B (4${xVar()} − 5)</th><th>C (2${xVar()} + 7)</th></tr></thead>
+                <tbody>
+                  <tr><td><strong>2</strong></td><td>4</td><td>11</td><td>15</td></tr>
+                  <tr><td><strong>3</strong></td><td>5</td><td>15</td><td>17</td></tr>
+                  <tr><td><strong>4</strong></td><td>6</td><td>19</td><td>19</td></tr>
+                  <tr><td><strong>5</strong></td><td>7</td><td>23</td><td>21</td></tr>
+                </tbody>
+              </table>
+              <ol>
+                <li>Quelle formule de tableur Maëlys a-t-elle saisie dans la cellule <strong>B2</strong> ? Et dans <strong>C2</strong> ?</li>
+                <li>À l'aide du tableau, quelle <strong>conjecture</strong> peut-on faire sur la solution de l'équation ?</li>
+                <li>Vérifie cette solution en résolvant l'équation <strong>4${xVar()} − 5 = 2${xVar()} + 7</strong> par le calcul.</li>
+              </ol>`,
+            steps: [
+              { title: 'Question 1 — Formules du tableur', calc: `Cellule B2 : <span class="ans-value">=4*A2-5</span> &nbsp;•&nbsp; Cellule C2 : <span class="ans-value">=2*A2+7</span>`, response: `On étire ensuite ces deux formules vers le bas.` },
+              { title: 'Question 2 — Lecture du tableau', response: `À la <strong>ligne 4</strong> (pour <strong>${xVar()} = 6</strong>), les colonnes B et C affichent toutes les deux <strong>19</strong> : on conjecture que la solution est <strong>6</strong>.` },
+              { title: 'Question 3 — Vérification algébrique', calc: `<div class="pyth-redac"><div class="pyth-eq">4${xVar()} − 2${xVar()} = 7 + 5 ⇒ 2${xVar()} = 12</div><div class="pyth-eq">${xVar()} = ${frac('12', '2')} = <span class="ans-value">6</span></div></div>`, response: `La solution exacte est bien <strong>${xVar()} = 6</strong>.` }
+            ],
+            generate() {
+              const sol = pick([3, 4, 5, 6]);
+              const a = pick([4, 5]), c = pick([2, 3]);
+              const b = randInt(-6, -2);
+              const d = (a - c) * sol + b;
+              const xs = [sol - 2, sol - 1, sol, sol + 1];
+              const bSign = b < 0 ? `− ${Math.abs(b)}` : `+ ${b}`;
+              const dSign = d < 0 ? `− ${Math.abs(d)}` : `+ ${d}`;
+              const bFrm = `=${a}*A2${b < 0 ? b : '+' + b}`;
+              const cFrm = `=${c}*A2${d < 0 ? d : '+' + d}`;
+              return {
+                statement: `<p>Pour résoudre l'équation <strong>${a}${xVar()} ${bSign} = ${c}${xVar()} ${dSign}</strong>, Maëlys réalise la feuille de calcul suivante :</p>
+                  <table class="math-table">
+                    <thead><tr><th></th><th>A (${xVar()})</th><th>B (${a}${xVar()} ${bSign})</th><th>C (${c}${xVar()} ${dSign})</th></tr></thead>
+                    <tbody>
+                      ${xs.map((v, i) => `<tr><td><strong>${i + 2}</strong></td><td>${v}</td><td>${a * v + b}</td><td>${c * v + d}</td></tr>`).join('')}
+                    </tbody>
+                  </table>
+                  <ol>
+                    <li>Quelle formule de tableur a-t-elle saisie dans <strong>B2</strong> ? Et dans <strong>C2</strong> ?</li>
+                    <li>À l'aide du tableau, quelle solution conjecture-t-on ?</li>
+                    <li>Retrouve cette solution par le calcul.</li>
+                  </ol>`,
+                steps: [
+                  { title: 'Question 1 — Formules du tableur', calc: `B2 : <span class="ans-value">${bFrm}</span> &nbsp;•&nbsp; C2 : <span class="ans-value">${cFrm}</span>`, response: `Ces formules sont ensuite étirées vers le bas.` },
+                  { title: 'Question 2 — Conjecture', response: `Pour <strong>${xVar()} = ${sol}</strong> (ligne 4), les deux colonnes donnent <strong>${a * sol + b}</strong> : la solution conjecturée est <strong>${sol}</strong>.` },
+                  { title: 'Question 3 — Résolution exacte', calc: `<div class="pyth-redac"><div class="pyth-eq">${a - c}${xVar()} = ${d - b}</div><div class="pyth-eq">${xVar()} = ${frac(String(d - b), String(a - c))} = <span class="ans-value">${sol}</span></div></div>`, response: `La solution est bien <strong>${sol}</strong>.` }
+                ]
+              };
+            }
+          },
+          {
+            num: 30, title: 'Défi (BO 2026) : Le carré bordé — 3 formules équivalentes', level: 'Défi bonus', levelClass: 'badge-defi', dotClass: 'dot-defi',
+            displayType: 'steps',
+            notions: ['Problème du carré bordé (BO 2026)', 'Équivalence d’expressions littérales'],
+            hint: `Développe et réduis chacune des trois expressions proposées pour vérifier si elles donnent toutes la même forme réduite !`,
+            statement: `<p>On entoure un carré blanc de côté <strong><em>n</em></strong> carreaux par une bordure de carreaux violets (ci-dessous pour <em>n</em> = 3) :</p>
+              <div class="svg-row">${svgBorderedSquare(3, 'Pour n = 3 : 16 carreaux violets en bordure')}</div>
+              <p>Trois élèves proposent chacun une formule pour compter les carreaux violets :</p>
+              <ul>
+                <li><strong>Lina :</strong> 4<em>n</em> + 4</li>
+                <li><strong>Yanis :</strong> 4(<em>n</em> + 1)</li>
+                <li><strong>Chloé :</strong> 2(<em>n</em> + 2) + 2<em>n</em></li>
+              </ul>
+              <ol>
+                <li>Vérifie que les trois formules donnent bien <strong>16</strong> pour <em>n</em> = 3.</li>
+                <li>En développant et réduisant les formules de Yanis et Chloé, prouve que les <strong>trois élèves ont tous raison</strong> quel que soit <em>n</em>.</li>
+                <li>Combien faut-il de carreaux violets pour entourer un carré de côté <strong><em>n</em> = 50</strong> ?</li>
+              </ol>`,
+            steps: [
+              { title: 'Question 1 — Test pour n = 3', calc: `Lina : 4×3 + 4 = <strong>16</strong> • Yanis : 4×(3 + 1) = <strong>16</strong> • Chloé : 2×5 + 2×3 = <strong>16</strong>.`, response: `Les trois formules donnent bien 16 carreaux violets.` },
+              { title: 'Question 2 — Preuve d’équivalence', calc: `${calcLine('Yanis', '4(n + 1)', '4n + 4')}<div style="margin-top:6px;">${calcLine('Chloé', '2(n + 2) + 2n = 2n + 4 + 2n', '4n + 4')}</div>`, response: `Les trois expressions sont toutes égales à <strong>4n + 4</strong> : les trois méthodes de comptage sont correctes pour tout entier <em>n</em> !` },
+              { title: 'Question 3 — Pour n = 50', calc: calcLine('Carreaux', '4 × 50 + 4', '204 carreaux'), response: `Il faut <strong>204 carreaux violets</strong>.` }
             ]
           }
         ]

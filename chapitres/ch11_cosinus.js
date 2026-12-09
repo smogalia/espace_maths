@@ -471,16 +471,33 @@
           {
             num: 12, title: 'Hauteur d’un cerf-volant (Problème concret)', level: 'Défi bonus', levelClass: 'badge-defi', dotClass: 'dot-defi',
             displayType: 'steps',
-            notions: ['Modélisation par le cosinus', 'Angles complémentaires'],
-            hint: `La corde tendue (40 m) est l'<strong>hypoténuse</strong>. Si la corde fait 35° avec le sol, quel angle fait-elle avec la verticale ?`,
+            notions: ['Modélisation par le cosinus', 'Calculer le côté adjacent'],
+            hint: `La corde tendue (40 m) est l'<strong>hypoténuse</strong> et la hauteur verticale <em>h</em> est le <strong>côté adjacent</strong> à l'angle de 55° : utilise <strong>cos(55°) = h / 40</strong>.`,
             statement: `<p>Sur la plage de Saint-Pierre, Nolan fait voler un cerf-volant au bout d'une corde tendue de <strong>40 m</strong> qui fait un angle de <strong>55° avec la verticale</strong>.</p>
+              <div class="svg-row">${svgCosTri({ lblA: 'H', lblB: 'N', lblC: 'C', sideAC: 'h = ?', sideBC: '40 m', angleAt: 'C', angleLbl: '55°', caption: 'Cerf-volant C • Main de Nolan N' })}</div>
               <p>Calcule la hauteur <em>h</em> du cerf-volant au-dessus de la main de Nolan <em>(arrondir au dixième de mètre)</em>.</p>`,
             steps: cosSteps({
-              tri: 'rectangle', ra: 'H', angleName: '55°', adjName: 'h', hypName: '40',
+              tri: 'CHN', ra: 'H', angleName: ang('HCN'), adjName: 'CH', hypName: 'CN',
               eqValHtml: `cos(55°) = ${frac('h', '40')}`,
               calcHtml: '40 × cos(55°)', resVal: '22,9', unit: 'm', approx: true, targetName: 'h',
               conclusion: `Le cerf-volant vole à environ <strong>22,9 m</strong> au-dessus de la main de Nolan.`
-            })
+            }),
+            generate() {
+              const corde = pick([30, 35, 40, 45, 50]);
+              const angle = pick([40, 45, 50, 55, 60]);
+              const hVal = fmtFr(Math.round(corde * cosDeg(angle) * 10) / 10);
+              return {
+                statement: `<p>Sur la plage de Saint-Pierre, Nolan fait voler un cerf-volant au bout d'une corde tendue de <strong>${corde} m</strong> qui fait un angle de <strong>${angle}° avec la verticale</strong>.</p>
+                  <div class="svg-row">${svgCosTri({ lblA: 'H', lblB: 'N', lblC: 'C', sideAC: 'h = ?', sideBC: `${corde} m`, angleAt: 'C', angleLbl: `${angle}°`, caption: 'Cerf-volant C • Main de Nolan N' })}</div>
+                  <p>Calcule la hauteur <em>h</em> du cerf-volant au-dessus de la main de Nolan <em>(arrondir au dixième de mètre)</em>.</p>`,
+                steps: cosSteps({
+                  tri: 'CHN', ra: 'H', angleName: ang('HCN'), adjName: 'CH', hypName: 'CN',
+                  eqValHtml: `cos(${angle}°) = ${frac('h', String(corde))}`,
+                  calcHtml: `${corde} × cos(${angle}°)`, resVal: hVal, unit: 'm', approx: true, targetName: 'h',
+                  conclusion: `Le cerf-volant vole à environ <strong>${hVal} m</strong> au-dessus de la main de Nolan.`
+                })
+              };
+            }
           }
         ]
       },

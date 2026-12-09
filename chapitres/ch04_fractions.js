@@ -22,6 +22,66 @@
   };
   const rawF = (n, d) => (n < 0 ? `−${frac(String(Math.abs(n)), String(d))}` : frac(String(n), String(d)));
 
+  // Carré-unité quadrillé (BO mars 2026) pour visualiser la fraction d'une fraction
+  function svgFracSquare(cols, rows, colsFill, rowsFill, caption = '') {
+    const W = 190, H = 135, padL = 22, padT = 18, gw = 146, gh = 92;
+    const cw = gw / cols, ch = gh / rows;
+    let cells = '';
+    for (let r = 0; r < rows; r++) {
+      for (let c = 0; c < cols; c++) {
+        let fill = '#f8fafc';
+        if (c < colsFill && r < rowsFill) fill = '#4f46e5';
+        else if (c < colsFill) fill = '#dbeafe';
+        cells += `<rect x="${(padL + c * cw).toFixed(1)}" y="${(padT + r * ch).toFixed(1)}" width="${cw.toFixed(1)}" height="${ch.toFixed(1)}" fill="${fill}" stroke="#334155" stroke-width="1.2"/>`;
+      }
+    }
+    return `
+      <div class="svg-box" style="margin-top:8px;">
+        <svg viewBox="0 0 ${W} ${H}" width="186" height="132" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${caption || 'Carré-unité fraction'}">
+          ${cells}
+          <rect x="${padL}" y="${padT}" width="${gw}" height="${gh}" fill="none" stroke="#0f172a" stroke-width="2"/>
+          <text x="${(padL + (colsFill * cw) / 2).toFixed(1)}" y="13" text-anchor="middle" font-size="10.5" font-weight="800" fill="#1d4ed8">${colsFill}/${cols}</text>
+          <text x="11" y="${(padT + (rowsFill * ch) / 2 + 4).toFixed(1)}" text-anchor="middle" font-size="10.5" font-weight="800" fill="#4338ca">${rowsFill}/${rows}</text>
+          ${caption ? `<text x="${W / 2}" y="${H - 5}" text-anchor="middle" font-size="9.5" font-weight="800" fill="#334155">${caption}</text>` : ''}
+        </svg>
+      </div>`;
+  }
+
+  // Schéma en barres fractionnaires colorées (BO 2026 / REP+)
+  function svgFracBar(totalParts, segments, caption = '') {
+    const W = 380, pad = 14, bw = W - 2 * pad, bh = 32, y0 = 18;
+    let x = pad;
+    let rects = '';
+    let legend = '';
+    segments.forEach((seg, idx) => {
+      const w = (seg.parts / totalParts) * bw;
+      rects += `<rect x="${x.toFixed(1)}" y="${y0}" width="${w.toFixed(1)}" height="${bh}" fill="${seg.fill}" stroke="#0f172a" stroke-width="1.4"/>`;
+      if (w >= 38) {
+        rects += `<text x="${(x + w / 2).toFixed(1)}" y="${y0 + 20}" text-anchor="middle" font-size="10.5" font-weight="800" fill="${seg.text || '#0f172a'}">${seg.short || `${seg.parts}/${totalParts}`}</text>`;
+      }
+      x += w;
+      const lx = pad + idx * (bw / segments.length);
+      legend += `<rect x="${lx.toFixed(1)}" y="${y0 + bh + 10}" width="10" height="10" rx="2" fill="${seg.fill}" stroke="#334155" stroke-width="1"/>`;
+      legend += `<text x="${(lx + 14).toFixed(1)}" y="${y0 + bh + 19}" font-size="9.6" font-weight="700" fill="#1e293b">${seg.label}</text>`;
+    });
+    let ticks = '';
+    if (totalParts <= 20) {
+      for (let i = 1; i < totalParts; i++) {
+        const tx = pad + (i / totalParts) * bw;
+        ticks += `<line x1="${tx.toFixed(1)}" y1="${y0}" x2="${tx.toFixed(1)}" y2="${y0 + bh}" stroke="rgba(15,23,42,0.28)" stroke-width="0.9" stroke-dasharray="2,2"/>`;
+      }
+    }
+    return `
+      <div class="svg-box" style="margin-top:8px;">
+        <svg viewBox="0 0 ${W} 82" width="370" height="80" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${caption || 'Modèle en barres fractionnaire'}">
+          <text x="${W / 2}" y="12" text-anchor="middle" font-size="10" font-weight="800" fill="#475569">${caption || `Total = 1 (${totalParts}/${totalParts})`}</text>
+          ${rects}
+          ${ticks}
+          ${legend}
+        </svg>
+      </div>`;
+  }
+
   window.registerChapter({
     id: 'fractions',
     tag: 'Chapitre 4',
@@ -570,10 +630,49 @@
               },
               {
                 title: 'Question 2 — Fraction économisée',
-                calc: calcLine('Reste', `1 − ${frac('11', '15')} = ${frac('15', '15')} − ${frac('11', '15')}`, frac('4', '15')),
+                calc: calcLine('Reste', `1 − ${frac('11', '15')} = ${frac('15', '15')} − ${frac('11', '15')}`, frac('4', '15'))
+                  + svgFracBar(15, [
+                    { parts: 5, fill: '#bfdbfe', short: '5/15', label: 'Vêtements (1/3)' },
+                    { parts: 6, fill: '#ddd6fe', short: '6/15', label: 'Sorties (2/5)' },
+                    { parts: 4, fill: '#bbf7d0', short: '4/15', label: 'Économies' }
+                  ], 'Budget total = 15/15 (1)'),
                 response: `Il lui reste <strong>${frac('4', '15')}</strong> pour ses économies.`
               }
-            ]
+            ],
+            generate() {
+              const cfg = pick([
+                { n1: 1, d1: 3, n2: 2, d2: 5, cd: 15, m1: 5, m2: 6 },
+                { n1: 1, d1: 4, n2: 2, d2: 5, cd: 20, m1: 5, m2: 8 },
+                { n1: 1, d1: 3, n2: 1, d2: 4, cd: 12, m1: 4, m2: 3 },
+                { n1: 2, d1: 5, n2: 1, d2: 4, cd: 20, m1: 8, m2: 5 }
+              ]);
+              const spent = cfg.m1 + cfg.m2;
+              const rem = cfg.cd - spent;
+              return {
+                statement: `<p>Ce mois-ci, Sofia dépense <strong>${frac(String(cfg.n1), String(cfg.d1))}</strong> de son argent de poche en vêtements et <strong>${frac(String(cfg.n2), String(cfg.d2))}</strong> en sorties avec ses amies. Elle économise le reste.</p>
+                  <ol>
+                    <li>Quelle fraction de son argent de poche a-t-elle dépensée au total ?</li>
+                    <li>Quelle fraction lui reste-t-il pour ses économies ?</li>
+                  </ol>`,
+                steps: [
+                  {
+                    title: 'Question 1 — Fraction dépensée',
+                    calc: calcLine('Dépenses', `${frac(String(cfg.n1), String(cfg.d1))} + ${frac(String(cfg.n2), String(cfg.d2))} = ${frac(String(cfg.m1), String(cfg.cd))} + ${frac(String(cfg.m2), String(cfg.cd))}`, fmtF(spent, cfg.cd)),
+                    response: `Sofia a dépensé <strong>${fmtF(spent, cfg.cd)}</strong> de son argent de poche.`
+                  },
+                  {
+                    title: 'Question 2 — Fraction économisée',
+                    calc: calcLine('Reste', `1 − ${frac(String(spent), String(cfg.cd))} = ${frac(String(cfg.cd), String(cfg.cd))} − ${frac(String(spent), String(cfg.cd))}`, fmtF(rem, cfg.cd))
+                      + svgFracBar(cfg.cd, [
+                        { parts: cfg.m1, fill: '#bfdbfe', short: `${cfg.m1}/${cfg.cd}`, label: `Vêtements (${cfg.n1}/${cfg.d1})` },
+                        { parts: cfg.m2, fill: '#ddd6fe', short: `${cfg.m2}/${cfg.cd}`, label: `Sorties (${cfg.n2}/${cfg.d2})` },
+                        { parts: rem, fill: '#bbf7d0', short: `${rem}/${cfg.cd}`, label: 'Économies' }
+                      ], `Budget total = ${cfg.cd}/${cfg.cd} (1)`),
+                    response: `Il lui reste <strong>${fmtF(rem, cfg.cd)}</strong> pour ses économies.`
+                  }
+                ]
+              };
+            }
           },
           {
             num: 12, title: 'Randonnée au Piton de la Fournaise', level: 'Défi bonus', levelClass: 'badge-defi', dotClass: 'dot-defi',
@@ -593,10 +692,45 @@
               },
               {
                 title: 'Question 2 — Reste à parcourir',
-                calc: `${calcLine('Fraction', `1 − ${frac('3', '4')}`, frac('1', '4'))}<div style="margin-top:6px;">${calcLine('Distance', `${frac('1', '4')} × 12`, '3 km')}</div>`,
+                calc: `${calcLine('Fraction', `1 − ${frac('3', '4')}`, frac('1', '4'))}<div style="margin-top:6px;">${calcLine('Distance', `${frac('1', '4')} × 12`, '3 km')}</div>`
+                  + svgFracBar(12, [
+                    { parts: 3, fill: '#bfdbfe', short: '3/12', label: '1re étape (1/4)' },
+                    { parts: 4, fill: '#ddd6fe', short: '4/12', label: '2e étape (1/3)' },
+                    { parts: 2, fill: '#fde68a', short: '2/12', label: '3e étape (1/6)' },
+                    { parts: 3, fill: '#bbf7d0', short: '3/12 = 3 km', label: 'Reste' }
+                  ], 'Trajet total = 12 km (12/12)'),
                 response: `Il reste <strong>${frac('1', '4')}</strong> du trajet, soit <strong>3 km</strong>.`
               }
-            ]
+            ],
+            generate() {
+              const dist = pick([12, 16, 20, 24]);
+              const remKm = dist / 4;
+              return {
+                statement: `<p>Lors d'une randonnée de <strong>${dist} km</strong> au volcan, un groupe parcourt <strong>${frac('1', '4')}</strong> du trajet avant la première pause, puis <strong>${frac('1', '3')}</strong> avant le pique-nique, et enfin <strong>${frac('1', '6')}</strong> avant une dernière photo.</p>
+                  <ol>
+                    <li>Quelle fraction totale du trajet a déjà été parcourue ?</li>
+                    <li>Quelle fraction (et combien de kilomètres) reste-t-il à parcourir pour arriver ?</li>
+                  </ol>`,
+                steps: [
+                  {
+                    title: 'Question 1 — Fraction parcourue',
+                    calc: calcLine('Parcouru', `${frac('1', '4')} + ${frac('1', '3')} + ${frac('1', '6')} = ${frac('3', '12')} + ${frac('4', '12')} + ${frac('2', '12')} = ${frac('9', '12')}`, frac('3', '4')),
+                    response: `Le groupe a déjà parcouru <strong>${frac('3', '4')}</strong> du trajet.`
+                  },
+                  {
+                    title: 'Question 2 — Reste à parcourir',
+                    calc: `${calcLine('Fraction', `1 − ${frac('3', '4')}`, frac('1', '4'))}<div style="margin-top:6px;">${calcLine('Distance', `${frac('1', '4')} × ${dist}`, `${remKm} km`)}</div>`
+                      + svgFracBar(12, [
+                        { parts: 3, fill: '#bfdbfe', short: '3/12', label: '1re étape (1/4)' },
+                        { parts: 4, fill: '#ddd6fe', short: '4/12', label: '2e étape (1/3)' },
+                        { parts: 2, fill: '#fde68a', short: '2/12', label: '3e étape (1/6)' },
+                        { parts: 3, fill: '#bbf7d0', short: `${remKm} km`, label: 'Reste (1/4)' }
+                      ], `Trajet total = ${dist} km`),
+                    response: `Il reste <strong>${frac('1', '4')}</strong> du trajet, soit <strong>${remKm} km</strong>.`
+                  }
+                ]
+              };
+            }
           }
         ]
       },
@@ -735,7 +869,7 @@
             items: [
               { badge: '1', html: calcLine('', `${frac('3', '4')} × 60 = ${frac('180', '4')}`, '45 €') },
               { badge: '2', html: calcLine('', `${frac('2', '5')} × 45 = ${frac('90', '5')}`, '18 min') },
-              { badge: '3', html: calcLine('', `${frac('2', '3')} × ${frac('3', '5')} = ${frac('6', '15')}`, frac('2', '5')) },
+              { badge: '3', html: calcLine('', `${frac('2', '3')} × ${frac('3', '5')} = ${frac('6', '15')}`, frac('2', '5')) + svgFracSquare(5, 3, 3, 2, '6 cases sur 15 = 2/5 du carré') },
               { badge: '4', html: calcLine('', `${frac('1', '2')} × ${frac('4', '7')} = ${frac('4', '14')}`, frac('2', '7')) }
             ],
             generate() {
@@ -754,7 +888,7 @@
                 items: [
                   { badge: '1', html: calcLine('', `${frac(String(n1), '4')} × ${q1}`, `${(n1 * q1) / 4} €`) },
                   { badge: '2', html: calcLine('', `${frac(String(n2), '5')} × ${q2}`, `${(n2 * q2) / 5} min`) },
-                  { badge: '3', html: calcLine('', `${frac(String(n3a), String(d3))} × ${frac(String(d3), String(d3b))}`, fmtF(n3a, d3b)) },
+                  { badge: '3', html: calcLine('', `${frac(String(n3a), String(d3))} × ${frac(String(d3), String(d3b))}`, fmtF(n3a, d3b)) + (d3b <= 7 ? svgFracSquare(d3b, d3, d3, n3a, `${n3a * d3} cases sur ${d3 * d3b}`) : '') },
                   { badge: '4', html: calcLine('', `${frac('1', '2')} × ${frac(String(n4), String(d4))}`, fmtF(n4, 2 * d4)) }
                 ]
               };
@@ -784,10 +918,56 @@
               },
               {
                 title: 'Question 3 — Fraction restante pour les repas',
-                calc: calcLine('Repas', `1 − (${frac('2', '5')} + ${frac('1', '5')}) = 1 − ${frac('3', '5')}`, frac('2', '5')),
+                calc: calcLine('Repas', `1 − (${frac('2', '5')} + ${frac('1', '5')}) = 1 − ${frac('3', '5')}`, frac('2', '5'))
+                  + svgFracBar(5, [
+                    { parts: 2, fill: '#bfdbfe', short: '2/5', label: 'Transport (2/5)' },
+                    { parts: 1, fill: '#fde68a', short: '1/5', label: 'Visites (1/3 du reste)' },
+                    { parts: 2, fill: '#bbf7d0', short: '2/5', label: 'Repas (reste final)' }
+                  ], 'Cagnotte totale = 5/5 (1/3 des 3 parts restantes = 1 part)'),
                 response: `Il reste <strong>${frac('2', '5')}</strong> de la cagnotte pour les repas.`
               }
-            ]
+            ],
+            generate() {
+              const cfg = pick([
+                { tN: 2, tD: 5, vN: 1, vD: 3 },
+                { tN: 1, tD: 4, vN: 2, vD: 3 },
+                { tN: 3, tD: 7, vN: 1, vD: 4 },
+                { tN: 1, tD: 5, vN: 1, vD: 2 }
+              ]);
+              const rem1N = cfg.tD - cfg.tN;
+              const visParts = (rem1N * cfg.vN) / cfg.vD;
+              const finParts = cfg.tD - cfg.tN - visParts;
+              return {
+                statement: `<p>Pour financer un voyage scolaire, une classe utilise <strong>${frac(String(cfg.tN), String(cfg.tD))}</strong> de sa cagnotte pour le transport, puis <strong>${frac(String(cfg.vN), String(cfg.vD))} du reste</strong> pour les visites.</p>
+                  <ol>
+                    <li>Quelle fraction de la cagnotte reste-t-il après avoir payé le transport ?</li>
+                    <li>Quelle fraction de la cagnotte totale représentent les visites ?</li>
+                    <li>Quelle fraction reste-t-il finalement pour les repas ?</li>
+                  </ol>`,
+                steps: [
+                  {
+                    title: 'Question 1 — Reste après le transport',
+                    calc: calcLine('Reste', `1 − ${frac(String(cfg.tN), String(cfg.tD))}`, fmtF(rem1N, cfg.tD)),
+                    response: `Après le transport, il reste <strong>${fmtF(rem1N, cfg.tD)}</strong> de la cagnotte.`
+                  },
+                  {
+                    title: 'Question 2 — Fraction pour les visites',
+                    calc: calcLine('Visites', `${frac(String(cfg.vN), String(cfg.vD))} × ${frac(String(rem1N), String(cfg.tD))}`, fmtF(visParts, cfg.tD)),
+                    response: `Les visites représentent <strong>${fmtF(visParts, cfg.tD)}</strong> de la cagnotte totale.`
+                  },
+                  {
+                    title: 'Question 3 — Fraction restante pour les repas',
+                    calc: calcLine('Repas', `1 − (${frac(String(cfg.tN), String(cfg.tD))} + ${frac(String(visParts), String(cfg.tD))})`, fmtF(finParts, cfg.tD))
+                      + svgFracBar(cfg.tD, [
+                        { parts: cfg.tN, fill: '#bfdbfe', short: `${cfg.tN}/${cfg.tD}`, label: 'Transport' },
+                        { parts: visParts, fill: '#fde68a', short: `${visParts}/${cfg.tD}`, label: 'Visites' },
+                        { parts: finParts, fill: '#bbf7d0', short: `${finParts}/${cfg.tD}`, label: 'Repas' }
+                      ], `Cagnotte totale = ${cfg.tD}/${cfg.tD}`),
+                    response: `Il reste <strong>${fmtF(finParts, cfg.tD)}</strong> de la cagnotte pour les repas.`
+                  }
+                ]
+              };
+            }
           },
           {
             num: 17, title: 'Partage de jus de fruits (Division)', level: 'En action', levelClass: 'badge-action', dotClass: 'dot-action',
@@ -810,7 +990,32 @@
                 calc: calcLine('Gobelets', `6 ÷ ${frac('3', '10')} = 6 × ${frac('10', '3')} = ${frac('60', '3')}`, '20 gobelets'),
                 response: `On peut servir <strong>20 gobelets pleins</strong>.`
               }
-            ]
+            ],
+            generate() {
+              const vol = pick([6, 9, 12]);
+              const d1 = pick([4, 5]);
+              const v1 = vol * d1;
+              const v2 = (vol * 10) / 3;
+              return {
+                statement: `<p>Pour la fête du collège, on dispose d'une fontaine contenant <strong>${vol} litres</strong> de jus de fruits. Chaque verre a une contenance de <strong>${frac('1', String(d1))} de litre</strong>.</p>
+                  <ol>
+                    <li>Combien de verres pleins peut-on servir avec cette fontaine ?</li>
+                    <li>Et si on utilise des gobelets de <strong>${frac('3', '10')} de litre</strong> ?</li>
+                  </ol>`,
+                steps: [
+                  {
+                    title: `Question 1 — Verres de 1/${d1} L`,
+                    calc: calcLine('Verres', `${vol} ÷ ${frac('1', String(d1))} = ${vol} × ${d1}`, `${v1} verres`),
+                    response: `On peut servir <strong>${v1} verres pleins</strong>.`
+                  },
+                  {
+                    title: 'Question 2 — Gobelets de 3/10 L',
+                    calc: calcLine('Gobelets', `${vol} ÷ ${frac('3', '10')} = ${vol} × ${frac('10', '3')} = ${frac(String(vol * 10), '3')}`, `${v2} gobelets`),
+                    response: `On peut servir <strong>${v2} gobelets pleins</strong>.`
+                  }
+                ]
+              };
+            }
           },
           {
             num: 18, title: 'Découpage de ruban pour médailles', level: 'Défi bonus', levelClass: 'badge-defi', dotClass: 'dot-defi',
@@ -995,7 +1200,7 @@
             num: 24, title: 'Tâche complexe : Le tournoi sportif du collège', level: 'Défi bonus', levelClass: 'badge-defi', dotClass: 'dot-defi',
             displayType: 'steps',
             notions: ['Tâche complexe', 'Retrouver le total à partir d’une fraction'],
-            hint: `1) Trouve la fraction des élèves inscrits en athlétisme.<br>2) Utilise le fait que cette fraction correspond à <strong>26 élèves</strong>.`,
+            hint: `1) Trouve la fraction des élèves inscrits en athlétisme.<br>2) Utilise le fait que cette fraction (${frac('9', '40')}) correspond à <strong>27 élèves</strong> (1 part = 27 ÷ 9).`,
             statement: `<p>Lors de la journée sportive du Collège Paul Hermann, <strong>${frac('2', '5')}</strong> des élèves de 4<sup>e</sup> choisissent le football, <strong>${frac('3', '8')}</strong> choisissent le basket, et les <strong>27 élèves restants</strong> choisissent l'athlétisme.</p>
               <ol>
                 <li>Quelle fraction des élèves de 4<sup>e</sup> a choisi l'athlétisme ?</li>
@@ -1009,10 +1214,44 @@
               },
               {
                 title: "Question 2 — Nombre total d'élèves",
-                calc: calcLine('Total', `27 ÷ ${frac('9', '40')} = 27 × ${frac('40', '9')} = 3 × 40`, '120 élèves'),
+                calc: calcLine('Total', `27 ÷ ${frac('9', '40')} = 27 × ${frac('40', '9')} = 3 × 40`, '120 élèves')
+                  + svgFracBar(40, [
+                    { parts: 16, fill: '#bfdbfe', short: '16/40', label: 'Foot (48 él.)' },
+                    { parts: 15, fill: '#ddd6fe', short: '15/40', label: 'Basket (45 él.)' },
+                    { parts: 9, fill: '#bbf7d0', short: '9/40 = 27 él.', label: 'Athlétisme' }
+                  ], '9 parts = 27 élèves ⇒ 1 part = 3 élèves ⇒ 40 parts = 120 élèves'),
                 response: `Il y a <strong>120 élèves de 4<sup>e</sup></strong> au total dans ce tournoi.`
               }
-            ]
+            ],
+            generate() {
+              const partVal = pick([2, 3, 4]);
+              const athl = 9 * partVal;
+              const tot = 40 * partVal;
+              return {
+                statement: `<p>Lors de la journée sportive du Collège Paul Hermann, <strong>${frac('2', '5')}</strong> des élèves de 4<sup>e</sup> choisissent le football, <strong>${frac('3', '8')}</strong> choisissent le basket, et les <strong>${athl} élèves restants</strong> choisissent l'athlétisme.</p>
+                  <ol>
+                    <li>Quelle fraction des élèves de 4<sup>e</sup> a choisi l'athlétisme ?</li>
+                    <li>Combien y a-t-il d'élèves de 4<sup>e</sup> au total dans ce tournoi ?</li>
+                  </ol>`,
+                steps: [
+                  {
+                    title: "Question 1 — Fraction choisissant l'athlétisme",
+                    calc: `${calcLine('Foot + Basket', `${frac('2', '5')} + ${frac('3', '8')} = ${frac('16', '40')} + ${frac('15', '40')}`, frac('31', '40'))}<div style="margin-top:6px;">${calcLine('Athlétisme', `1 − ${frac('31', '40')}`, frac('9', '40'))}</div>`,
+                    response: `<strong>${frac('9', '40')}</strong> des élèves ont choisi l'athlétisme.`
+                  },
+                  {
+                    title: "Question 2 — Nombre total d'élèves",
+                    calc: calcLine('Total', `${athl} ÷ ${frac('9', '40')} = ${athl} × ${frac('40', '9')} = ${partVal} × 40`, `${tot} élèves`)
+                      + svgFracBar(40, [
+                        { parts: 16, fill: '#bfdbfe', short: '16/40', label: `Foot (${16 * partVal} él.)` },
+                        { parts: 15, fill: '#ddd6fe', short: '15/40', label: `Basket (${15 * partVal} él.)` },
+                        { parts: 9, fill: '#bbf7d0', short: `${athl} él.`, label: 'Athlétisme (9/40)' }
+                      ], `9 parts = ${athl} élèves ⇒ 1 part = ${partVal} él. ⇒ Total = ${tot} élèves`),
+                    response: `Il y a <strong>${tot} élèves de 4<sup>e</sup></strong> au total dans ce tournoi.`
+                  }
+                ]
+              };
+            }
           }
         ]
       }
