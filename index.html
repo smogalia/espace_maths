@@ -28,6 +28,8 @@
       <button class="btn btn-error-ritual" onclick="openErrorRitual('all')" title="Projeter une copie d'élève contenant une erreur typique de 4e">🕵️ Trouve l'erreur</button>
       <button class="btn btn-anim-lab" onclick="openVisualLab()" title="Labo d'animations visuelles : Équations, Relatifs, Puissances de 10, Fractions">🎬 Animations</button>
       <button class="btn btn-flashcards" onclick="openFlashcardsModal('hub')" title="Générer des cartes de révision (Flashcards) imprimables en PDF recto-verso">🃏 Flashcards PDF</button>
+      <button class="btn btn-eval" onclick="openEvalModal('hub')" title="Créer une évaluation ou une fiche de révision multi-chapitres (A/B, PAP/PPS)">📝 Éval / Révision</button>
+      <button class="btn btn-pdt" onclick="openPdtModal('hub')" title="Générer un Plan de travail différencié en 3 parcours avec tableau d'auto-évaluation">🗺️ Plan de travail</button>
       <button class="btn btn-duel" onclick="openDuelModal('hub')" title="Lancer un Duel TBI Split-Screen (2 joueurs côte à côte)">⚔️ Duel TBI</button>
       <button class="btn btn-games" onclick="openGamesModal('morpion')" title="Coin Jeux TBI : Morpion mathématique &amp; Memory d'équivalences">🎮 Jeux TBI</button>
       <button class="btn btn-ghost" onclick="openClassBilanModal()" title="Synthèse globale de la classe active (progression, automatismes, séance)">📊 Bilan Classe</button>
@@ -215,7 +217,7 @@
 
       <!-- PIED DE PAGE VERSION -->
       <footer style="text-align:center; font-size:0.78rem; color:var(--text-muted); padding:8px 0 4px 0; border-top:1px solid var(--border-color);">
-        Espace Vidéoprojection Maths 4<sup>e</sup> — Collège Paul Hermann • <span style="font-family:monospace; font-weight:800; color:var(--text-secondary);">v93</span>
+        Espace Vidéoprojection Maths 4<sup>e</sup> — Collège Paul Hermann • <span style="font-family:monospace; font-weight:800; color:var(--text-secondary);">v94</span>
       </footer>
     </div>
   </div>
@@ -319,7 +321,8 @@
           <button type="button" class="btn btn-eval" onclick="toggleSessionExpMenu(event)" title="Générer une Évaluation, des Flashcards ou le PDF complet">🖨️ Exports PDF ▾</button>
           <div class="class-popover" id="sessionExpPopover" style="left:auto; right:0; width:235px;">
             <div class="class-popover-title">Imprimer &amp; Exporter</div>
-            <button type="button" class="class-popover-item" onclick="closeSessionExpMenu(); openEvalModal();"><span>📝 Évaluation / Barème</span><span class="class-popover-meta">E</span></button>
+            <button type="button" class="class-popover-item" onclick="closeSessionExpMenu(); openEvalModal('session');"><span>📝 Évaluation / Révision</span><span class="class-popover-meta">E</span></button>
+            <button type="button" class="class-popover-item" onclick="closeSessionExpMenu(); openPdtModal('session');"><span>🗺️ Plan de travail (PDT)</span></button>
             <button type="button" class="class-popover-item" onclick="closeSessionExpMenu(); openFlashcardsModal('session');"><span>🃏 Flashcards recto-verso</span></button>
             <button type="button" class="class-popover-item" onclick="closeSessionExpMenu(); openPdfModal();"><span>📄 Fiche &amp; Corrigé PDF</span></button>
           </div>
@@ -763,22 +766,29 @@
   </div>
 </div>
 
-<!-- ==================== MODALE GÉNÉRATEUR D'ÉVALUATIONS PDF ==================== -->
+<!-- ==================== MODALE GÉNÉRATEUR D'ÉVALUATIONS & RÉVISIONS MULTI-CHAPITRES PDF ==================== -->
 <div class="modal-overlay" id="evalModal" role="dialog" aria-modal="true" aria-labelledby="evalModalTitle">
-  <div class="modal" style="max-width:940px;">
+  <div class="modal" style="max-width:980px;">
     <div class="modal-header">
-      <h2 id="evalModalTitle">📝 Générateur d'évaluation / Interrogation PDF</h2>
+      <h2 id="evalModalTitle">📝 Générateur d'évaluation / Fiche de révision PDF</h2>
       <button class="modal-close" onclick="closeEvalModal()" aria-label="Fermer">✕</button>
     </div>
 
     <div class="modal-config">
       <div class="field-group">
-        <label for="evalTitleInput">Titre du sujet</label>
+        <label for="evalTitleInput">Titre du document</label>
         <input type="text" id="evalTitleInput" value="Évaluation bilan" oninput="markEvalPreviewStale()">
       </div>
       <div class="field-group">
+        <label for="evalModeType">Type de fiche</label>
+        <select id="evalModeType" onchange="onEvalModeTypeChange()">
+          <option value="eval">📝 Évaluation notée (avec barème)</option>
+          <option value="revision">📚 Fiche de révision (sans note + QR)</option>
+        </select>
+      </div>
+      <div class="field-group">
         <label for="evalDurationInput">Durée</label>
-        <input type="text" id="evalDurationInput" value="45 min" placeholder="Ex : 20 min, 55 min" oninput="markEvalPreviewStale()">
+        <input type="text" id="evalDurationInput" value="50 min" placeholder="Ex : 20 min, 55 min" oninput="markEvalPreviewStale()">
       </div>
       <div class="field-group">
         <label for="evalCalcSelect">Calculatrice</label>
@@ -794,23 +804,56 @@
     </div>
 
     <div class="modal-tabs" id="evalModalTabs">
-      <button class="modal-tab active" data-evaltab="config" onclick="switchEvalModalTab('config')">⚙️ 1. Sélection &amp; Barème</button>
+      <button class="modal-tab active" data-evaltab="config" onclick="switchEvalModalTab('config')">⚙️ 1. Chapitres, Sélection &amp; Barème</button>
       <button class="modal-tab" data-evaltab="preview" onclick="switchEvalModalTab('preview')">👁️ 2. Aperçu, Édition &amp; Docs/Word</button>
     </div>
 
     <div class="modal-body">
       <div id="evalTabConfig">
+        <div class="eval-scope-bar">
+          <strong style="font-size:0.82rem; color:#334155;">📚 Source :</strong>
+          <select id="evalScopeSelect" class="hub-select" style="padding:5px 10px; font-size:0.83rem; font-weight:700;" onchange="onEvalScopeChange()">
+            <option value="chapter">Chapitre unique</option>
+            <option value="multi">Sélection libre multi-chapitres</option>
+            <option value="p1">Période 1 (Août → Octobre)</option>
+            <option value="p2">Période 2 (Octobre → Décembre)</option>
+            <option value="p3">Période 3 (Janvier → Mars)</option>
+            <option value="p4">Période 4 (Mars → Mai)</option>
+            <option value="p5">Période 5 (Mai → Juillet)</option>
+          </select>
+          <select id="evalSingleChapterSelect" class="hub-select" style="padding:5px 10px; font-size:0.83rem; font-weight:700; max-width:260px;" onchange="onEvalSingleChapterChange()"></select>
+          <span style="font-size:0.82rem; font-weight:700; color:#475569; margin-left:auto;">🎯 Niveau :</span>
+          <select id="evalLevelFilter" class="hub-select" style="padding:5px 10px; font-size:0.83rem;" onchange="renderEvalPicker()">
+            <option value="all">Tous les niveaux</option>
+            <option value="Mise en route">Mise en route</option>
+            <option value="En action">En action</option>
+            <option value="Défi bonus">Défi bonus</option>
+          </select>
+        </div>
+
+        <div id="evalMultiChaptersWrap" style="display:none;">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:5px; flex-wrap:wrap; gap:6px;">
+            <span style="font-size:0.78rem; font-weight:800; color:#475569; text-transform:uppercase;">Coche les chapitres à combiner :</span>
+            <div style="display:flex; gap:6px;">
+              <button type="button" class="btn btn-secondary" style="padding:3px 8px; font-size:0.75rem;" onclick="selectAllEvalMultiChapters(true)">Tout cocher</button>
+              <button type="button" class="btn btn-secondary" style="padding:3px 8px; font-size:0.75rem;" onclick="selectAllEvalMultiChapters(false)">Tout décocher</button>
+            </div>
+          </div>
+          <div class="eval-chapter-chips" id="evalMultiChaptersGrid"></div>
+        </div>
+
         <div class="eval-summary-bar">
           <div style="display:flex; flex-wrap:wrap; align-items:center; gap:8px;">
             <span class="eval-total-badge" id="evalTotalBadge">0 exo • Total : 0 pt</span>
-            <button class="btn btn-secondary" style="padding:5px 10px; font-size:0.8rem;" onclick="applyEvalPreset('flash10')">⚡ Interro flash (/10)</button>
-            <button class="btn btn-secondary" style="padding:5px 10px; font-size:0.8rem;" onclick="applyEvalPreset('bilan20')">📋 Éval bilan (/20)</button>
-            <button class="btn btn-secondary" style="padding:5px 10px; font-size:0.8rem;" onclick="clearEvalSelection()">Tout décocher</button>
+            <button type="button" class="btn btn-secondary" style="padding:5px 10px; font-size:0.8rem;" onclick="applyEvalPreset('flash10')">⚡ Interro (/10)</button>
+            <button type="button" class="btn btn-secondary" style="padding:5px 10px; font-size:0.8rem;" onclick="applyEvalPreset('bilan20')">📋 DS Bilan (/20)</button>
+            <button type="button" class="btn btn-secondary" style="padding:5px 10px; font-size:0.8rem;" onclick="applyEvalPreset('revision')">📚 Fiche révision</button>
+            <button type="button" class="btn btn-secondary" style="padding:5px 10px; font-size:0.8rem;" onclick="clearEvalSelection()">Vider</button>
           </div>
           <select id="evalDocType" class="hub-select" style="padding:6px 10px; font-size:0.84rem; font-weight:700;" onchange="markEvalPreviewStale()">
-            <option value="subject">📄 Sujet élève uniquement</option>
-            <option value="correction">✅ Corrigé barémé uniquement</option>
-            <option value="full" selected>📚 Sujet + Corrigé barémé</option>
+            <option value="subject">📄 Sujet / Fiche élève uniquement</option>
+            <option value="correction">✅ Corrigé uniquement</option>
+            <option value="full" selected>📚 Sujet + Corrigé</option>
           </select>
         </div>
 
@@ -840,6 +883,10 @@
               <input type="checkbox" id="evalOptHints" onchange="markEvalPreviewStale()">
               <span>Inclure les coups de pouce</span>
             </label>
+            <label class="pdf-option-item">
+              <input type="checkbox" id="evalOptQr" onchange="markEvalPreviewStale()">
+              <span>📱 QR Codes exerciceurs (mode révision)</span>
+            </label>
             <label class="pdf-option-item" id="evalOptBarModelsWrap" style="display:none;">
               <input type="checkbox" id="evalOptBarModels" checked onchange="markEvalPreviewStale()">
               <span>Diagrammes en barres (corrigé)</span>
@@ -864,7 +911,7 @@
       </div>
 
       <div class="pdf-status-bar" id="evalStatusBar" style="margin-top:10px;">
-        <span id="evalStatusText">⏳ Génération du PDF d'évaluation en cours...</span>
+        <span id="evalStatusText">⏳ Génération du PDF en cours...</span>
       </div>
 
       <div style="display:flex; flex-wrap:wrap; gap:10px; justify-content:space-between; align-items:center; margin-top:12px;">
@@ -872,7 +919,118 @@
         <div style="display:flex; flex-wrap:wrap; gap:10px;">
           <button class="btn btn-secondary" onclick="closeEvalModal()">Annuler</button>
           <button class="btn btn-primary" onclick="openEvalPrintWindow()">🖨️ Imprimer (PDF natif)</button>
-          <button class="btn btn-eval" id="btnDownloadEvalPdf" onclick="downloadEvalPdf()">⬇️ Télécharger l'évaluation PDF</button>
+          <button class="btn btn-eval" id="btnDownloadEvalPdf" onclick="downloadEvalPdf()">⬇️ Télécharger le PDF</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== MODALE GÉNÉRATEUR DE PLANS DE TRAVAIL DIFFÉRENCIÉS (PDT) ==================== -->
+<div class="modal-overlay" id="pdtModal" role="dialog" aria-modal="true" aria-labelledby="pdtModalTitle">
+  <div class="modal" style="max-width:1020px;">
+    <div class="modal-header">
+      <h2 id="pdtModalTitle">🗺️ Plan de travail différencié (3 parcours &amp; Auto-évaluation)</h2>
+      <button class="modal-close" onclick="closePdtModal()" aria-label="Fermer">✕</button>
+    </div>
+
+    <div class="modal-config">
+      <div class="field-group">
+        <label for="pdtSourceSelect">Source du plan de travail</label>
+        <select id="pdtSourceSelect" onchange="onPdtSourceChange()">
+          <option value="chapter">Un chapitre précis</option>
+          <option value="p1">Période 1 (Août → Octobre)</option>
+          <option value="p2">Période 2 (Octobre → Décembre)</option>
+          <option value="p3">Période 3 (Janvier → Mars)</option>
+          <option value="p4">Période 4 (Mars → Mai)</option>
+          <option value="p5">Période 5 (Mai → Juillet)</option>
+        </select>
+      </div>
+      <div class="field-group" id="pdtChapterSelectWrap">
+        <label for="pdtChapterSelect">Chapitre</label>
+        <select id="pdtChapterSelect" onchange="onPdtChapterChange()"></select>
+      </div>
+      <div class="field-group">
+        <label for="pdtTitleInput">Titre de la feuille de route</label>
+        <input type="text" id="pdtTitleInput" value="Plan de travail — Mathématiques 4e" oninput="markPdtPreviewStale()">
+      </div>
+      <div class="field-group">
+        <label for="pdtDurationInput">Durée / Échéance</label>
+        <input type="text" id="pdtDurationInput" value="2 semaines • Autonomie" placeholder="Ex : Jusqu'au 18/12" oninput="markPdtPreviewStale()">
+      </div>
+    </div>
+
+    <div class="modal-tabs" id="pdtModalTabs">
+      <button class="modal-tab active" data-pdttab="config" onclick="switchPdtModalTab('config')">⚙️ 1. Parcours &amp; Options</button>
+      <button class="modal-tab" data-pdttab="preview" onclick="switchPdtModalTab('preview')">👁️ 2. Aperçu, Édition &amp; Docs/Word</button>
+    </div>
+
+    <div class="modal-body">
+      <div id="pdtTabConfig">
+        <div class="eval-summary-bar" style="margin-bottom:10px;">
+          <div style="display:flex; flex-wrap:wrap; align-items:center; gap:8px;">
+            <span class="eval-total-badge" id="pdtSummaryBadge">0 exercice réparti</span>
+            <button type="button" class="btn btn-secondary" style="padding:5px 10px; font-size:0.8rem;" onclick="applyPdtAutoSelect('balanced')">✨ Sélection équilibrée (3×4)</button>
+            <button type="button" class="btn btn-secondary" style="padding:5px 10px; font-size:0.8rem;" onclick="applyPdtAutoSelect('all')">Tout cocher</button>
+            <button type="button" class="btn btn-secondary" style="padding:5px 10px; font-size:0.8rem;" onclick="applyPdtAutoSelect('none')">Tout décocher</button>
+          </div>
+          <span style="font-size:0.8rem; font-weight:700; color:#475569;">Répartition automatique par niveau non stigmatisant</span>
+        </div>
+
+        <div class="pdt-parcours-grid" id="pdtParcoursGrid"></div>
+
+        <div class="field-group" style="margin-bottom:10px;">
+          <label for="pdtNoteInput" style="font-size:0.82rem; font-weight:800; color:#334155;">Consigne d'accompagnement affichée en haut de la fiche</label>
+          <input type="text" id="pdtNoteInput" class="hub-input" value="Avance à ton rythme : commence par le Parcours 1, coche chaque exercice terminé puis évalue ta réussite (🟢 Maîtrisé • 🟠 À revoir • 🔴 Besoin d'aide)." oninput="markPdtPreviewStale()">
+        </div>
+
+        <div class="pdf-options-box" style="margin-bottom:10px;">
+          <div style="display:flex; flex-wrap:wrap; gap:14px;">
+            <label class="pdf-option-item" style="font-weight:800; color:#0369a1;">
+              <input type="checkbox" id="pdtOptAutoEval" checked onchange="markPdtPreviewStale()">
+              <span>✅ Inclure les colonnes d'auto-évaluation &amp; zone bilan élève</span>
+            </label>
+            <label class="pdf-option-item" style="font-weight:800; color:#4338ca;">
+              <input type="checkbox" id="pdtOptQr" checked onchange="markPdtPreviewStale()">
+              <span>📱 Inclure les QR Codes SVG locaux (Exerciceur &amp; Fiche Méthode)</span>
+            </label>
+          </div>
+          <div style="display:flex; flex-wrap:wrap; gap:14px; border-top:1px solid #e2e8f0; padding-top:8px;">
+            <label class="pdf-option-item">
+              <input type="checkbox" id="pdtOptStatements" onchange="markPdtPreviewStale()">
+              <span>📄 Annexer les énoncés complets des exercices sélectionnés (livret autonome)</span>
+            </label>
+            <label class="pdf-option-item">
+              <input type="checkbox" id="pdtOptDys" onchange="markPdtPreviewStale()">
+              <span>👁️ Version adaptée PAP / PPS (police aérée + coups de pouce en annexe)</span>
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <div id="pdtTabPreview" style="display:none;">
+        <div class="modal-actions" style="justify-content:space-between;">
+          <div style="display:flex; flex-wrap:wrap; gap:8px;">
+            <button class="btn btn-hint" id="btnEditPdtPreview" onclick="toggleEditableSheet('pdtLivePreview', 'btnEditPdtPreview', 'pdtEditBanner', 'pdt')">✏️ Modifier le texte</button>
+            <button class="btn btn-secondary" id="btnCopyPdtPreview" onclick="copyRichSheetForDocs('pdtLivePreview', 'btnCopyPdtPreview')">📋 Copier pour Docs/Word</button>
+            <button class="btn btn-secondary" onclick="resetPdtPreview()" title="Revenir au plan de travail généré automatiquement">↺ Réinitialiser</button>
+          </div>
+          <span style="font-size:0.8rem; font-weight:700; color:#475569;">Les modifications seront conservées à l'impression et dans le PDF.</span>
+        </div>
+        <div class="edit-mode-banner" id="pdtEditBanner">✏️ Mode édition actif : clique directement dans le plan de travail ci-dessous pour ajuster les consignes ou objectifs.</div>
+        <div class="preview-sheet doc-preview-frame" id="pdtLivePreview"></div>
+      </div>
+
+      <div class="pdf-status-bar" id="pdtStatusBar" style="margin-top:10px;">
+        <span id="pdtStatusText">⏳ Génération du Plan de travail PDF en cours...</span>
+      </div>
+
+      <div style="display:flex; flex-wrap:wrap; gap:10px; justify-content:space-between; align-items:center; margin-top:12px;">
+        <button class="btn btn-secondary" id="btnPdtToggleView" onclick="switchPdtModalTab(pdtModalCurrentTab === 'config' ? 'preview' : 'config')">👁️ Aperçu &amp; Modifier le texte</button>
+        <div style="display:flex; flex-wrap:wrap; gap:10px;">
+          <button class="btn btn-secondary" onclick="closePdtModal()">Annuler</button>
+          <button class="btn btn-primary" onclick="openPdtPrintWindow()">🖨️ Imprimer (PDF natif)</button>
+          <button class="btn btn-pdt" id="btnDownloadPdtPdf" onclick="downloadPdtPdf()">⬇️ Télécharger le Plan de travail PDF</button>
         </div>
       </div>
     </div>
@@ -1402,7 +1560,7 @@
 <script src="chapitres/trouve_erreur_4e.js"></script>
 <script src="exerciceurs/registre_exerciceurs.js"></script>
 
-<!-- ==================== MODULES APPLICATIFS (v93) ==================== -->
+<!-- ==================== MODULES APPLICATIFS (v94) ==================== -->
 <script src="js/core.js"></script>
 <script src="js/tbi_tools.js"></script>
 <script src="js/exports.js"></script>

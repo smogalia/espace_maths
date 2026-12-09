@@ -479,7 +479,7 @@
   </main>
 
   <footer class="portal-footer">
-    Portail Élèves Maths 4<sup>e</sup> — Collège Paul Hermann • <strong style="font-family:monospace;">v93</strong> • Aucun compte requis, zéro donnée personnelle collectée
+    Portail Élèves Maths 4<sup>e</sup> — Collège Paul Hermann • <strong style="font-family:monospace;">v94</strong> • Aucun compte requis, zéro donnée personnelle collectée
   </footer>
 
   <!-- MODALE FICHE MÉTHODE -->
@@ -534,6 +534,11 @@
       return (EXERCICEURS || []).find(ex => Array.isArray(ex.chapterIds) && ex.chapterIds.includes(chId)) || null;
     }
 
+    function buildStudentExUrl(file) {
+      if (!file) return 'eleves.html';
+      return file + (file.includes('?') ? '&' : '?') + 'from=eleves';
+    }
+
     function toggleStudentDys() {
       const isDys = document.body.classList.toggle('dys-mode');
       const btn = document.getElementById('btnDysToggle');
@@ -580,7 +585,7 @@
                 ${(ex.tags || []).map(t => `<span class="tag-pill">${escapeHtml(t)}</span>`).join('')}
               </div>
               <div class="card-actions">
-                <a class="btn btn-primary" href="${escapeHtml(ex.file)}">▶ S'entraîner</a>
+                <a class="btn btn-primary" href="${escapeHtml(buildStudentExUrl(ex.file))}">▶ S'entraîner</a>
                 ${firstCh ? `<button type="button" class="btn btn-secondary" onclick="openStudentMethod('${firstCh.id}')">📖 Fiche méthode</button>` : ''}
               </div>
             </article>`;
@@ -607,7 +612,7 @@
               <p class="card-sub">${escapeHtml(ch.subtitle || "Rappels essentiels, méthodes pas-à-pas et pièges à éviter.")}</p>
               <div class="card-actions">
                 <button type="button" class="btn btn-indigo" onclick="openStudentMethod('${ch.id}')">📖 Lire la fiche</button>
-                ${ex ? `<a class="btn btn-secondary" href="${escapeHtml(ex.file)}">🎮 Exerciceur</a>` : ''}
+                ${ex ? `<a class="btn btn-secondary" href="${escapeHtml(buildStudentExUrl(ex.file))}">🎮 Exerciceur</a>` : ''}
               </div>
             </article>`;
         }).join('');
@@ -622,7 +627,7 @@
       document.getElementById('studentMethodBody').innerHTML = ch.methodSheetHtml || `<div class="method-card"><h3>📌 Rappel de cours</h3><p>Fiche méthode disponible prochainement.</p></div>`;
       const ex = getExForChapterId(ch.id);
       document.getElementById('studentMethodExLink').innerHTML = ex
-        ? `<a class="btn btn-indigo" href="${escapeHtml(ex.file)}">🎮 S'entraîner sur ce chapitre (${escapeHtml(ex.badge)})</a>`
+        ? `<a class="btn btn-indigo" href="${escapeHtml(buildStudentExUrl(ex.file))}">🎮 S'entraîner sur ce chapitre (${escapeHtml(ex.badge)})</a>`
         : `<span style="font-size:0.84rem; font-weight:700; color:#475569;">Collège Paul Hermann • Maths 4<sup>e</sup></span>`;
       document.getElementById('studentMethodModal').classList.add('open');
     }
@@ -637,7 +642,7 @@
       const ex = getExForChapterId(ch.id);
       let qrHtml = '';
       if (typeof window.generateQrSvg === 'function') {
-        const rel = ex ? ex.file : `eleves.html?tab=methodes&ch=${encodeURIComponent(ch.id)}`;
+        const rel = ex ? buildStudentExUrl(ex.file) : `eleves.html?tab=methodes&ch=${encodeURIComponent(ch.id)}`;
         let url = rel;
         try { url = new URL(rel, window.location.href).href; } catch (e) {}
         const svg = window.generateQrSvg(url, 66);

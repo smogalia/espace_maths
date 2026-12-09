@@ -1,39 +1,33 @@
-ESPACE VIDÉOPROJECTION MATHS 4e — COLLÈGE PAUL HERMANN (v93)
-Architecture modulaire + Portail Élèves + PWA 100 % hors-ligne
-========================================================================
+ESPACE VIDÉOPROJECTION MATHS 4e — COLLÈGE PAUL HERMANN (v94)
+Architecture modulaire + Portail Élèves + Évals multi-chapitres & Plans de travail
+==================================================================================
 
-1. NOUVEAUTÉS DE LA VERSION v93
+1. NOUVEAUTÉS DE LA VERSION v94
 -------------------------------
-- Portail Élèves autonome (eleves.html) : interface épurée sans corrigés donnant accès
-  aux 12 exerciceurs interactifs et aux 19 fiches méthodes imprimables (avec mode Dys/Confort).
-- Vérificateur de codes en lot (Pronote) : collage multi-lignes ou import .csv/.txt de rendus
-  élèves, vérification groupée des signatures, détection des doublons et export CSV.
-- QR Codes SVG locaux dans les PDF : insertion optionnelle du QR Code vers l'exerciceur du
-  chapitre ou le Portail Élèves dans les fiches d'exercices et fiches méthodes imprimées.
-- Mise à jour PWA automatique : cache v93 incluant eleves.html, gestion SKIP_WAITING et
-  bandeau discret de notification lorsqu'une nouvelle version est déployée.
+- Générateur d'évaluations & fiches de révision multi-chapitres (Hub & Séance) :
+  combinaison libre de plusieurs chapitres ou d'une période complète (P1 à P5),
+  filtre par niveau, présélections en 1 clic (Interro /10, DS Bilan /20, Fiche révision),
+  Sujets A/B anti-triche (🎲), version adaptée PAP/PPS et bande de QR Codes SVG locaux.
+- Générateur de Plans de travail différenciés (PDT) en 3 parcours :
+  répartition automatique en « Parcours 1 — Mise en route », « Parcours 2 — En action »
+  et « Parcours 3 — Défi bonus », tableau d'auto-évaluation (Fait, 🟢/🟠/🔴, code exerciceur,
+  zone bilan), QR Codes locaux (exerciceur + fiche méthode) et annexe d'énoncés optionnelle.
+- Cloisonnement complet de la navigation élève :
+  tout exerciceur ouvert depuis eleves.html ou depuis un QR Code élève affiche un bouton
+  « 🎓 Portail Élèves » ramenant vers eleves.html (et jamais vers le Hub enseignant).
+- Mise à jour PWA v94 (maths4e-paul-hermann-v94) :
+  bandeau automatique « 🚀 Nouvelle version disponible » sur les postes déjà en v93.
 
-2. STRUCTURE DU DOSSIER (v93 — 54 fichiers)
--------------------------------------------
-- index.html                      : Interface enseignant / vidéoprojection TBI (Hub + Séance)
-- eleves.html                     : Portail Élèves indépendant (12 exerciceurs + 19 fiches méthodes)
-- manifest.json & sw.js           : Application Web Progressive (PWA) installable & cache hors-ligne v93
-- css/app.css                     : Feuille de styles complète (Hub, Séance, Mode Focus, Mode Confort/Dys)
-- js/math_helpers.js              : Rendu MathML natif, SVG, sécurité HTML, recherche sans accents
-- js/qr_svg.js                    : Générateur de QR Code SVG 100 % local (ISO 18004, sans API externe)
-- js/core.js                      : Persistance, gestion des classes, Hub, suivi, Journal de bord, SOS
-- js/tbi_tools.js                 : Minuteur, tableau blanc/annotations, règle/rapporteur, calculatrice, EDT A/B
-- js/exports.js                   : Pronote, PDF complet avec QR local, Évaluations A/B & PAP/PPS, Fiches Méthodes, Flashcards
-- js/rituels_jeux.js              : Questions Flash, 39 automatismes, Trouve l'erreur, Labo, Duel, Jeux, Vérificateur lot Pronote
-- js/init.js                      : Initialisation, PWA & bandeau de mise à jour automatique
-- assets/                         : Icônes PWA (icon.svg, icon-192.png, icon-512.png)
-- chapitres/                      : 19 chapitres (414 exercices), progression spiralée P1–P5, 39 automatismes, Trouve l'erreur
-- exerciceurs/                    : 12 exerciceurs autonomes 100 % hors-ligne + socle commun
+2. FICHIERS MODIFIÉS DEPUIS LA v93 (8 fichiers)
+-----------------------------------------------
+- Racine : index.html, eleves.html, sw.js, LISEZMOI.txt
+- css/   : app.css
+- js/    : exports.js, rituels_jeux.js, tbi_tools.js
+- exerciceurs/ : exerciceur_core.js
+(Note : 9 fichiers au total ; les 45 autres fichiers, dont chapitres/ et assets/, sont inchangés.)
 
-3. DÉPLOIEMENT SUR GITHUB PAGES / UTILISATION HORS-LIGNE
---------------------------------------------------------
-- Déploie l'intégralité du contenu du dossier à la racine de ton dépôt GitHub Pages :
-  index.html, eleves.html, manifest.json, sw.js, css/, js/, assets/, chapitres/, exerciceurs/.
-- Partage le lien « eleves.html » (ou son QR Code depuis le Hub) aux élèves sur Pronote.
-- Dès la première ouverture en ligne, le Service Worker (sw.js) met automatiquement en cache
-  l'ensemble des fichiers pour un fonctionnement 100 % hors-ligne au collège.
+3. DÉPLOIEMENT RAPIDE SUR GITHUB PAGES
+--------------------------------------
+- Remplace les fichiers modifiés dans ton dépôt GitHub Pages (racine, css/, js/, exerciceurs/).
+- Dès le déploiement vert, le bandeau « 🚀 Nouvelle version disponible » proposera de basculer
+  en v94 en un clic sur les appareils ayant déjà la v93 en cache.
