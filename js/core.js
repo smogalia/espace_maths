@@ -66,6 +66,8 @@ function loadAppState() {
     if (c.lastSession === undefined) c.lastSession = null;
     if (c.lastExitTicket === undefined) c.lastExitTicket = null;
     if (!c.exRecords || typeof c.exRecords !== 'object') c.exRecords = {};
+    if (!c.objectifsDone || typeof c.objectifsDone !== 'object') c.objectifsDone = {};
+    if (!c.objectifsToday || typeof c.objectifsToday !== 'object') c.objectifsToday = {};
   });
   if (!Array.isArray(appState.schedule)) appState.schedule = [];
   // Nettoyer d'éventuels créneaux pointant vers une classe supprimée et normaliser la semaine
@@ -360,7 +362,7 @@ function confirmNewClass() {
   const name = document.getElementById('newClassNameInput').value.trim();
   if (!name) return;
   const id = 'cls_' + Date.now();
-  appState.classes[id] = { name, students: [], absent: [], passed: [], progress: buildEmptyProgress(), automatismes: {}, exRecords: {} };
+  appState.classes[id] = { name, students: [], absent: [], passed: [], progress: buildEmptyProgress(), automatismes: {}, exRecords: {}, objectifsDone: {}, objectifsToday: {} };
   appState.activeClassId = id;
   saveAppState();
   closeNewClassForm();
@@ -1371,6 +1373,18 @@ function renderHubTargetBanner() {
     </div>`;
 }
 
+function getClassObjectifsStats(cls) {
+  const total = (typeof getTotalObjectifsCount === 'function') ? getTotalObjectifsCount() : 0;
+  const doneMap = (cls && cls.objectifsDone && typeof cls.objectifsDone === 'object') ? cls.objectifsDone : {};
+  let done = 0;
+  (typeof OBJECTIFS_4E !== 'undefined' ? OBJECTIFS_4E : []).forEach(ch => {
+    const arr = Array.isArray(doneMap[ch.chapterId]) ? doneMap[ch.chapterId] : [];
+    const validIds = new Set((ch.items || []).map(it => it.id));
+    done += arr.filter(id => validIds.has(id)).length;
+  });
+  return { done, total, pct: total ? Math.round((done / total) * 100) : 0 };
+}
+
 function openClassBilanModal() {
   const cls = getActiveClass();
   document.getElementById('classBilanTitle').innerHTML = `📊 Synthèse globale — ${escapeHtml(cls.name)}`;
@@ -1388,22 +1402,28 @@ function openClassBilanModal() {
   }).filter(x => x.done > 0).sort((a, b) => b.pct - a.pct);
 
   const presentCount = cls.students.filter(s => !cls.absent.includes(s)).length;
+  const objStats = getClassObjectifsStats(cls);
 
   document.getElementById('classBilanBody').innerHTML = `
-    <div style="display:grid; grid-template-columns:repeat(3, 1fr); gap:10px; text-align:center;">
+    <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(170px, 1fr)); gap:10px; text-align:center;">
       <div style="background:#eef2ff; border:1.5px solid #c7d2fe; border-radius:12px; padding:12px;">
         <div style="font-size:0.74rem; font-weight:800; color:#4338ca; text-transform:uppercase;">Exercices faits</div>
-        <div style="font-size:1.4rem; font-weight:900; color:#1e1b4b;">${doneExosAll} / ${totalExosAll}</div>
+        <div style="font-size:1.35rem; font-weight:900; color:#1e1b4b;">${doneExosAll} / ${totalExosAll}</div>
         <div style="font-size:0.8rem; font-weight:700; color:#4338ca;">${pctExos} % du programme</div>
+      </div>
+      <div style="background:#ecfdf5; border:1.5px solid #6ee7b7; border-radius:12px; padding:12px; cursor:pointer;" onclick="closeClassBilanModal(); openObjectifsModal();" title="Ouvrir le suivi des objectifs BO 2026">
+        <div style="font-size:0.74rem; font-weight:800; color:#047857; text-transform:uppercase;">Objectifs BO 2026</div>
+        <div style="font-size:1.35rem; font-weight:900; color:#064e3b;">${objStats.done} / ${objStats.total}</div>
+        <div style="font-size:0.8rem; font-weight:700; color:#047857;">${objStats.pct} % traités en cours</div>
       </div>
       <div style="background:#f0fdf4; border:1.5px solid #86efac; border-radius:12px; padding:12px;">
         <div style="font-size:0.74rem; font-weight:800; color:#15803d; text-transform:uppercase;">Automatismes acquis</div>
-        <div style="font-size:1.4rem; font-weight:900; color:#14532d;">${autoCounts.green.length} / ${autoCounts.total}</div>
+        <div style="font-size:1.35rem; font-weight:900; color:#14532d;">${autoCounts.green.length} / ${autoCounts.total}</div>
         <div style="font-size:0.8rem; font-weight:700; color:#15803d;">${autoCounts.red.length} 🔴 • ${autoCounts.orange.length} 🟠</div>
       </div>
       <div style="background:#fffbeb; border:1.5px solid #fcd34d; border-radius:12px; padding:12px;">
         <div style="font-size:0.74rem; font-weight:800; color:#b45309; text-transform:uppercase;">Effectif présent</div>
-        <div style="font-size:1.4rem; font-weight:900; color:#78350f;">${presentCount} / ${cls.students.length}</div>
+        <div style="font-size:1.35rem; font-weight:900; color:#78350f;">${presentCount} / ${cls.students.length}</div>
         <div style="font-size:0.8rem; font-weight:700; color:#b45309;">${cls.absent.length} absent${cls.absent.length > 1 ? 's' : ''}</div>
       </div>
     </div>
@@ -1434,6 +1454,7 @@ function openClassBilanModal() {
             <tr>
               <th>Classe</th>
               <th>Exercices faits</th>
+              <th>Objectifs BO 2026</th>
               <th>Automatismes (🟢 / 🟠 / 🔴)</th>
               <th>Action</th>
             </tr>
@@ -1443,10 +1464,12 @@ function openClassBilanModal() {
               const cDone = CHAPTERS.reduce((s, ch) => s + ((cObj.progress && cObj.progress[ch.id]) ? cObj.progress[ch.id].length : 0), 0);
               const cPct = totalExosAll > 0 ? Math.round((cDone / totalExosAll) * 100) : 0;
               const cAuto = getAutoStatusCounts(cObj);
+              const cObjSt = getClassObjectifsStats(cObj);
               const isAct = cid === appState.activeClassId;
               return `<tr style="${isAct ? 'background:#eef2ff; font-weight:800;' : ''}">
                 <td>${isAct ? '⭐ ' : ''}${cObj.name}</td>
                 <td>${cDone} / ${totalExosAll} (${cPct} %)</td>
+                <td>🎯 ${cObjSt.done} / ${cObjSt.total} (${cObjSt.pct} %)</td>
                 <td>🟢 ${cAuto.green.length} &nbsp;•&nbsp; 🟠 ${cAuto.orange.length} &nbsp;•&nbsp; 🔴 ${cAuto.red.length}</td>
                 <td>${isAct
                   ? '<span style="color:#4338ca; font-weight:800;">Active</span>'

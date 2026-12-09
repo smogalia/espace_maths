@@ -371,6 +371,7 @@ const fmtSp = (n) => {
 const CHAPTERS = [];
 let SPIRAL_PROGRESSION = [];
 let AUTOMATISMES_BANK = [];
+let OBJECTIFS_4E = [];
 let EXERCICEURS = [];
 let ERROR_BANK = [];
 window.MathTools = { frac, sqrt, xVar, eqAns, calcLine, fmtFr, fmtSp, randInt, pick, shuffle, renderBarModel, pythSteps, svgRightTri };
@@ -383,6 +384,15 @@ window.registerSpiralProgression = function (list) {
 window.registerAutomatismesBank = function (list) {
   if (Array.isArray(list)) AUTOMATISMES_BANK = list;
 };
+window.registerObjectifs4e = function (list) {
+  if (Array.isArray(list)) OBJECTIFS_4E = list;
+};
+function getObjectifsChapter(chapterId) {
+  return (OBJECTIFS_4E || []).find(o => o.chapterId === chapterId) || null;
+}
+function getTotalObjectifsCount() {
+  return (OBJECTIFS_4E || []).reduce((sum, ch) => sum + (Array.isArray(ch.items) ? ch.items.length : 0), 0);
+}
 window.registerExerciceurs = function (list) {
   if (Array.isArray(list)) EXERCICEURS = list;
 };

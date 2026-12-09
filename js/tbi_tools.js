@@ -1007,6 +1007,8 @@ function closeTopOpenModal() {
     ['visualLabModal', closeVisualLab],
     ['methodModal', closeMethodModal],
     ['evalModal', closeEvalModal],
+    ['objectifsTbiOverlay', closeObjectifsTbiOverlay],
+    ['objectifsModal', closeObjectifsModal],
     ['dnbProjectOverlay', closeDnbProjection],
     ['dnbModal', closeDnbModal],
     ['pdtModal', closePdtModal],

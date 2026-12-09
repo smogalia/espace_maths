@@ -1405,6 +1405,50 @@ function getOrderedSelectedEvalItems() {
   return evalCatalog.filter(it => evalSelection[it.key] !== undefined);
 }
 
+function buildEvalObjectivesGridHtml(chapterIds) {
+  if (!Array.isArray(chapterIds) || !chapterIds.length) return '';
+  const blocks = chapterIds.map(id => (typeof getObjectifsChapter === 'function') ? getObjectifsChapter(id) : null).filter(Boolean);
+  if (!blocks.length) return '';
+  const multi = blocks.length > 1;
+  const rows = [];
+  blocks.forEach(b => {
+    (b.items || []).forEach(it => {
+      rows.push({
+        prefix: multi ? `<strong style="color:#4338ca;">[${escapeHtml(b.num)}]</strong> ` : '',
+        text: it.text
+      });
+    });
+  });
+  return `
+    <div style="border:1.5px solid #cbd5e1; border-left:4px solid #059669; border-radius:7px; padding:7px 10px; margin-bottom:10px; background:#f8fafc; page-break-inside:avoid;">
+      <div style="font-size:8.6pt; font-weight:900; color:#065f46; margin-bottom:4px; display:flex; justify-content:space-between; align-items:center;">
+        <span>🎯 Objectifs d'apprentissage évalués (BO 2026)</span>
+        <span style="font-size:7.4pt; font-weight:700; color:#475569;">MI : Insuff. • MF : Fragile • MS : Satisf. • TBM : Très bonne</span>
+      </div>
+      <table style="width:100%; border-collapse:collapse; font-size:8pt;">
+        <thead>
+          <tr style="background:#ecfdf5; color:#064e3b;">
+            <th style="border:1px solid #cbd5e1; padding:3px 6px; text-align:left;">À la fin du chapitre, je suis capable de :</th>
+            <th style="border:1px solid #cbd5e1; padding:3px 4px; width:28px; text-align:center;">MI</th>
+            <th style="border:1px solid #cbd5e1; padding:3px 4px; width:28px; text-align:center;">MF</th>
+            <th style="border:1px solid #cbd5e1; padding:3px 4px; width:28px; text-align:center;">MS</th>
+            <th style="border:1px solid #cbd5e1; padding:3px 4px; width:34px; text-align:center;">TBM</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${rows.map(r => `
+            <tr>
+              <td style="border:1px solid #cbd5e1; padding:3px 6px; background:#ffffff;">${r.prefix}${escapeHtml(r.text)}</td>
+              <td style="border:1px solid #cbd5e1; background:#ffffff;"></td>
+              <td style="border:1px solid #cbd5e1; background:#ffffff;"></td>
+              <td style="border:1px solid #cbd5e1; background:#ffffff;"></td>
+              <td style="border:1px solid #cbd5e1; background:#ffffff;"></td>
+            </tr>`).join('')}
+        </tbody>
+      </table>
+    </div>`;
+}
+
 function buildEvalPdfSection(mode, opts, versionTag = '', exoOverrideMap = null) {
   const isCorr = mode === 'correction';
   const isRev = opts.modeType === 'revision';
@@ -1447,6 +1491,7 @@ function buildEvalPdfSection(mode, opts, versionTag = '', exoOverrideMap = null)
     </div>`;
 
   const qrStripHtml = (!isCorr && (opts.includeQr || isRev)) ? buildMultiChapterQrStrip(usedChIds, true) : '';
+  const objGridHtml = (!isCorr && opts.includeObjectives) ? buildEvalObjectivesGridHtml(usedChIds) : '';
 
   let bodyHtml = '';
   items.forEach((item, idx) => {
@@ -1468,7 +1513,7 @@ function buildEvalPdfSection(mode, opts, versionTag = '', exoOverrideMap = null)
       </div>`;
   });
 
-  return `${headerHtml}${qrStripHtml}${bodyHtml}<div class="pdf-footer">Collège Paul Hermann • Classe : ${escapeHtml(getActiveClass().name)} • ${escapeHtml(opts.title)}${versionTag ? ` • Sujet ${versionTag}` : ''}${opts.dysAdapted ? ' • Version adaptée' : ''}</div>`;
+  return `${headerHtml}${qrStripHtml}${objGridHtml}${bodyHtml}<div class="pdf-footer">Collège Paul Hermann • Classe : ${escapeHtml(getActiveClass().name)} • ${escapeHtml(opts.title)}${versionTag ? ` • Sujet ${versionTag}` : ''}${opts.dysAdapted ? ' • Version adaptée' : ''}</div>`;
 }
 
 function buildEvalPdfBodyRaw() {
@@ -1486,6 +1531,7 @@ function buildEvalPdfBodyRaw() {
     spaces: document.getElementById('evalOptSpaces').checked,
     hints: document.getElementById('evalOptHints').checked,
     includeQr: document.getElementById('evalOptQr') ? document.getElementById('evalOptQr').checked : false,
+    includeObjectives: document.getElementById('evalOptObjectives') ? document.getElementById('evalOptObjectives').checked : false,
     abMode: document.getElementById('evalOptAB') ? document.getElementById('evalOptAB').checked : false,
     dysAdapted: document.getElementById('evalOptDys') ? document.getElementById('evalOptDys').checked : false,
     barModels: hasBars && document.getElementById('evalOptBarModels') && document.getElementById('evalOptBarModels').checked
@@ -2773,4 +2819,319 @@ function renderDnbProjection() {
           ${dnbProjState.showAnswers ? `<div class="dnb-proj-ans">✅ ${q.answer}</div>` : ''}
         </div>`).join('')}
     </div>`;
+}
+
+
+/* ==================== OBJECTIFS D'APPRENTISSAGE 4e : SUIVI TBI & CONTRAT A5 PDF (v104) ==================== */
+let activeObjModalChapterId = '';
+let objModalCurrentTab = 'track'; // 'track' | 'contract'
+
+function openObjectifsModal(forceChId = null, defaultTab = 'track') {
+  const list = (typeof OBJECTIFS_4E !== 'undefined' && Array.isArray(OBJECTIFS_4E)) ? OBJECTIFS_4E : [];
+  if (!list.length) return;
+  const sel = document.getElementById('objChapterSelect');
+  if (sel) {
+    sel.innerHTML = list.map(o => `<option value="${o.chapterId}">${escapeHtml(o.num)} — ${escapeHtml(o.title)}</option>`).join('');
+  }
+  const preferred = forceChId || (document.getElementById('viewSession').classList.contains('active-view') ? activeChapterId : '') || activeObjModalChapterId || list[0].chapterId;
+  activeObjModalChapterId = list.some(o => o.chapterId === preferred) ? preferred : list[0].chapterId;
+  if (sel) sel.value = activeObjModalChapterId;
+
+  const stBar = document.getElementById('objPdfStatusBar');
+  if (stBar) stBar.classList.remove('show');
+  document.getElementById('objectifsModal').classList.add('open');
+  switchObjectifsModalTab(defaultTab === 'contract' ? 'contract' : 'track');
+}
+
+function closeObjectifsModal() {
+  document.getElementById('objectifsModal').classList.remove('open');
+}
+
+function onObjChapterSelectChange() {
+  const sel = document.getElementById('objChapterSelect');
+  if (!sel) return;
+  activeObjModalChapterId = sel.value;
+  renderObjectifsModalBody();
+  if (objModalCurrentTab === 'contract') renderObjContractPreview();
+}
+
+function switchObjectifsModalTab(tab) {
+  objModalCurrentTab = tab === 'contract' ? 'contract' : 'track';
+  document.querySelectorAll('#objectifsModalTabs .modal-tab').forEach(b => {
+    b.classList.toggle('active', b.dataset.objtab === objModalCurrentTab);
+  });
+  const tTrack = document.getElementById('objTabTrack');
+  const tCont = document.getElementById('objTabContract');
+  if (tTrack) tTrack.style.display = objModalCurrentTab === 'track' ? 'block' : 'none';
+  if (tCont) tCont.style.display = objModalCurrentTab === 'contract' ? 'block' : 'none';
+  renderObjectifsModalBody();
+  if (objModalCurrentTab === 'contract') renderObjContractPreview();
+}
+
+function toggleClassObjDone(objId) {
+  const cls = getActiveClass();
+  if (!cls.objectifsDone || typeof cls.objectifsDone !== 'object') cls.objectifsDone = {};
+  if (!Array.isArray(cls.objectifsDone[activeObjModalChapterId])) cls.objectifsDone[activeObjModalChapterId] = [];
+  const arr = cls.objectifsDone[activeObjModalChapterId];
+  const idx = arr.indexOf(objId);
+  if (idx === -1) arr.push(objId);
+  else arr.splice(idx, 1);
+  saveAppState();
+  renderObjectifsModalBody();
+}
+
+function toggleClassObjToday(objId) {
+  const cls = getActiveClass();
+  if (!cls.objectifsToday || typeof cls.objectifsToday !== 'object') cls.objectifsToday = {};
+  if (!Array.isArray(cls.objectifsToday[activeObjModalChapterId])) cls.objectifsToday[activeObjModalChapterId] = [];
+  const arr = cls.objectifsToday[activeObjModalChapterId];
+  const idx = arr.indexOf(objId);
+  if (idx === -1) arr.push(objId);
+  else arr.splice(idx, 1);
+  saveAppState();
+  renderObjectifsModalBody();
+}
+
+function setAllClassObjDone(markDone) {
+  const cls = getActiveClass();
+  const objCh = getObjectifsChapter(activeObjModalChapterId);
+  if (!objCh) return;
+  if (!cls.objectifsDone || typeof cls.objectifsDone !== 'object') cls.objectifsDone = {};
+  cls.objectifsDone[activeObjModalChapterId] = markDone ? (objCh.items || []).map(i => i.id) : [];
+  saveAppState();
+  renderObjectifsModalBody();
+}
+
+function clearClassObjToday() {
+  const cls = getActiveClass();
+  if (!cls.objectifsToday || typeof cls.objectifsToday !== 'object') cls.objectifsToday = {};
+  cls.objectifsToday[activeObjModalChapterId] = [];
+  saveAppState();
+  renderObjectifsModalBody();
+}
+
+function renderObjectifsModalBody() {
+  const cls = getActiveClass();
+  const objCh = getObjectifsChapter(activeObjModalChapterId);
+  const titleEl = document.getElementById('objectifsModalTitle');
+  if (titleEl && objCh) {
+    titleEl.innerHTML = `🎯 Objectifs 4<sup>e</sup> (BO 2026) — ${escapeHtml(cls.name)}`;
+  }
+  const listEl = document.getElementById('objTeacherList');
+  const badgeEl = document.getElementById('objChapterProgressBadge');
+  if (!listEl || !objCh) return;
+
+  const doneArr = (cls.objectifsDone && Array.isArray(cls.objectifsDone[activeObjModalChapterId])) ? cls.objectifsDone[activeObjModalChapterId] : [];
+  const todayArr = (cls.objectifsToday && Array.isArray(cls.objectifsToday[activeObjModalChapterId])) ? cls.objectifsToday[activeObjModalChapterId] : [];
+  const items = objCh.items || [];
+  const doneCount = items.filter(it => doneArr.includes(it.id)).length;
+  const todayCount = items.filter(it => todayArr.includes(it.id)).length;
+
+  if (badgeEl) {
+    badgeEl.textContent = `${cls.name} : ${doneCount} / ${items.length} traités${todayCount ? ` • ⭐ ${todayCount} du jour` : ''}`;
+  }
+
+  listEl.innerHTML = items.map((it, idx) => {
+    const isDone = doneArr.includes(it.id);
+    const isToday = todayArr.includes(it.id);
+    return `
+      <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; padding:9px 11px; border-radius:10px; border:1.5px solid ${isToday ? '#f59e0b' : (isDone ? '#86efac' : '#cbd5e1')}; background:${isToday ? '#fffbeb' : (isDone ? '#f0fdf4' : '#ffffff')};">
+        <label style="display:flex; align-items:flex-start; gap:9px; flex:1; cursor:pointer; font-size:0.89rem; font-weight:600; color:#0f172a; line-height:1.4;">
+          <input type="checkbox" ${isDone ? 'checked' : ''} onchange="toggleClassObjDone('${it.id}')" style="margin-top:3px; width:16px; height:16px; accent-color:#16a34a; flex-shrink:0;">
+          <span><strong style="color:#4338ca;">${idx + 1}.</strong> ${escapeHtml(it.text)}</span>
+        </label>
+        <button type="button" class="btn ${isToday ? 'btn-flash' : 'btn-secondary'}" style="padding:4px 9px; font-size:0.76rem; white-space:nowrap;" onclick="toggleClassObjToday('${it.id}')" title="Mettre en avant comme objectif travaillé aujourd'hui au TBI">
+          ${isToday ? '⭐ Du jour' : '☆ Du jour'}
+        </button>
+      </div>`;
+  }).join('');
+}
+
+/* ---------- PROJECTION PLEIN ÉCRAN TBI DES OBJECTIFS DU JOUR ---------- */
+function openObjectifsTbiOverlay() {
+  const cls = getActiveClass();
+  const objCh = getObjectifsChapter(activeObjModalChapterId);
+  if (!objCh) return;
+  const todayArr = (cls.objectifsToday && Array.isArray(cls.objectifsToday[activeObjModalChapterId])) ? cls.objectifsToday[activeObjModalChapterId] : [];
+  const doneArr = (cls.objectifsDone && Array.isArray(cls.objectifsDone[activeObjModalChapterId])) ? cls.objectifsDone[activeObjModalChapterId] : [];
+  const allItems = objCh.items || [];
+  const focusItems = todayArr.length ? allItems.filter(it => todayArr.includes(it.id)) : allItems;
+  const isTodayOnly = todayArr.length > 0;
+
+  const titleEl = document.getElementById('objTbiTitle');
+  const bodyEl = document.getElementById('objTbiBody');
+  if (titleEl) {
+    titleEl.textContent = isTodayOnly
+      ? `🎯 Objectif${focusItems.length > 1 ? 's' : ''} de la séance — ${objCh.title} (${cls.name})`
+      : `🎯 Objectifs du chapitre ${objCh.num} — ${objCh.title} (${cls.name})`;
+  }
+  if (bodyEl) {
+    bodyEl.innerHTML = `
+      <div style="max-width:1100px; width:100%; margin:auto; display:flex; flex-direction:column; gap:16px;">
+        <div style="text-align:center; font-size:1.35rem; font-weight:800; color:#bae6fd; letter-spacing:0.01em;">
+          ${isTodayOnly ? "Aujourd'hui, je vais apprendre à :" : "À la fin du chapitre, je dois être capable de :"}
+        </div>
+        <div style="display:flex; flex-direction:column; gap:14px;">
+          ${focusItems.map((it, idx) => {
+            const isDone = doneArr.includes(it.id);
+            return `
+              <div style="background:#ffffff; color:#0f172a; border-radius:16px; padding:18px 24px; border-left:8px solid ${isTodayOnly ? '#f59e0b' : (isDone ? '#16a34a' : '#2563eb')}; box-shadow:0 10px 28px rgba(0,0,0,0.28); display:flex; align-items:center; gap:16px;">
+                <span style="width:42px; height:42px; border-radius:12px; background:${isTodayOnly ? '#fef3c7' : (isDone ? '#dcfce7' : '#e0e7ff')}; color:${isTodayOnly ? '#92400e' : (isDone ? '#166534' : '#312e81')}; font-size:1.25rem; font-weight:900; display:inline-flex; align-items:center; justify-content:center; flex-shrink:0;">
+                  ${isDone ? '✓' : (idx + 1)}
+                </span>
+                <span style="font-size:${focusItems.length <= 3 ? '1.65rem' : '1.32rem'}; font-weight:800; line-height:1.35;">${escapeHtml(it.text)}</span>
+              </div>`;
+          }).join('')}
+        </div>
+      </div>`;
+  }
+  document.getElementById('objectifsTbiOverlay').classList.add('open');
+}
+
+function closeObjectifsTbiOverlay() {
+  document.getElementById('objectifsTbiOverlay').classList.remove('open');
+}
+
+/* ---------- CONTRAT DE CHAPITRE PAPIER A5 (2 FICHES IDENTIQUES PAR PAGE A4) ---------- */
+function buildSingleA5ContractHtml(objCh, opts) {
+  const cls = getActiveClass();
+  let qrBox = '';
+  if (opts.includeQr && typeof window.generateQrSvg === 'function') {
+    const rel = `eleves.html?tab=objectifs&ch=${encodeURIComponent(objCh.chapterId)}`;
+    let fullUrl = rel;
+    try { fullUrl = new URL(rel, window.location.href).href; } catch (e) {}
+    const svg = window.generateQrSvg(fullUrl, 54);
+    if (svg) {
+      qrBox = `<div style="display:flex; flex-direction:column; align-items:center; gap:2px; border:1px solid #cbd5e1; border-radius:6px; padding:3px 5px; background:#fff; flex-shrink:0;">${svg}<span style="font-size:6.2pt; font-weight:800; color:#065f46; text-align:center;">Objectifs &amp; Exos</span></div>`;
+    }
+  }
+  const dysStyle = opts.dysAdapted ? "font-family:Verdana,'Trebuchet MS',sans-serif; letter-spacing:0.03em; line-height:1.55;" : "";
+  return `
+    <div class="a5-contract-card" style="${dysStyle}">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; border:1.5px solid #065f46; border-left:5px solid #059669; border-radius:7px; padding:6px 10px; background:#f0fdf4; margin-bottom:7px;">
+        <div style="flex:1; min-width:0;">
+          <div style="font-size:7.6pt; font-weight:800; color:#047857; text-transform:uppercase;">Collège Paul Hermann • Mathématiques 4<sup>e</sup> (${escapeHtml(cls.name)})</div>
+          <div style="font-size:11pt; font-weight:900; color:#0f172a; margin-top:1px;">🎯 Contrat d'objectifs — Ch. ${escapeHtml(objCh.num)} : ${escapeHtml(objCh.title)}</div>
+          <div style="font-size:7.8pt; color:#334155; margin-top:2px;">Nom &amp; Prénom : ..................................................... &nbsp;•&nbsp; À coller en début de chapitre</div>
+        </div>
+        ${qrBox}
+      </div>
+      <table style="width:100%; border-collapse:collapse; font-size:${opts.dysAdapted ? '8.4pt' : '8.2pt'};">
+        <thead>
+          <tr style="background:#0f172a; color:#ffffff;">
+            <th style="border:1px solid #475569; padding:4px 6px; text-align:left;">À la fin du chapitre, je dois être capable de :</th>
+            <th style="border:1px solid #475569; padding:4px 4px; width:56px; text-align:center; font-size:7pt;">Avant<br>révision</th>
+            <th style="border:1px solid #475569; padding:4px 4px; width:56px; text-align:center; font-size:7pt;">Prêt<br>pour DS</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${(objCh.items || []).map((it, idx) => `
+            <tr>
+              <td style="border:1px solid #94a3b8; padding:${opts.dysAdapted ? '5px 7px' : '4px 6px'}; background:#ffffff;"><strong>${idx + 1}.</strong> ${escapeHtml(it.text)}</td>
+              <td style="border:1px solid #94a3b8; text-align:center; background:#ffffff; color:#94a3b8; font-size:9pt;">☐</td>
+              <td style="border:1px solid #94a3b8; text-align:center; background:#ffffff; color:#94a3b8; font-size:9pt;">☐</td>
+            </tr>`).join('')}
+        </tbody>
+      </table>
+      <div style="margin-top:5px; display:flex; justify-content:space-between; font-size:7.2pt; color:#475569; font-weight:700;">
+        <span>Auto-évaluation : 🟢 Je sais faire seul &nbsp;•&nbsp; 🟠 À retravailler &nbsp;•&nbsp; 🔴 Besoin d'aide</span>
+        <span>Programme 4e (BO 2026)</span>
+      </div>
+    </div>`;
+}
+
+function getObjContractPrintCss(twoUp) {
+  return `
+    @page { size: A4 portrait; margin: 9mm 10mm; }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: 'Segoe UI', system-ui, Arial, sans-serif; color: #0f172a; background: #ffffff; }
+    .a5-sheet-wrap { display: flex; flex-direction: column; gap: 0; }
+    .a5-contract-card { padding: 4px 2px; }
+    .a5-cut-line {
+      border-top: 1.5px dashed #94a3b8;
+      margin: 11px 0;
+      position: relative;
+      text-align: center;
+    }
+    .a5-cut-line span {
+      position: relative;
+      top: -8px;
+      background: #ffffff;
+      padding: 0 8px;
+      font-size: 7.5pt;
+      font-weight: 800;
+      color: #64748b;
+    }
+  `;
+}
+
+function buildObjContractBody() {
+  const objCh = getObjectifsChapter(activeObjModalChapterId);
+  if (!objCh) return { html: '', opts: {}, objCh: null };
+  const opts = {
+    twoUp: document.getElementById('objOptTwoUp') ? document.getElementById('objOptTwoUp').checked : true,
+    includeQr: document.getElementById('objOptQr') ? document.getElementById('objOptQr').checked : true,
+    dysAdapted: document.getElementById('objOptDys') ? document.getElementById('objOptDys').checked : false
+  };
+  const card = buildSingleA5ContractHtml(objCh, opts);
+  const html = opts.twoUp
+    ? `<div class="a5-sheet-wrap">${card}<div class="a5-cut-line"><span>✂️ Découper ici (2 fiches A5 par feuille A4)</span></div>${card}</div>`
+    : `<div class="a5-sheet-wrap">${card}</div>`;
+  return { html, opts, objCh };
+}
+
+function renderObjContractPreview() {
+  const box = document.getElementById('objContractPreview');
+  if (!box) return;
+  const { html } = buildObjContractBody();
+  box.innerHTML = `<style>${getObjContractPrintCss(true)}</style>${html}`;
+}
+
+function openObjContractPrintWindow() {
+  const { html, opts, objCh } = buildObjContractBody();
+  if (!objCh) return;
+  const css = getObjContractPrintCss(opts.twoUp);
+  const win = window.open('', '_blank', 'width=940,height=780');
+  if (!win) {
+    document.getElementById('print-area').innerHTML = `<style>${css}</style>${html}`;
+    window.print();
+    return;
+  }
+  win.document.open();
+  win.document.write(`<!DOCTYPE html><html lang="fr"><head><meta charset="UTF-8"><title>Contrat d'objectifs — ${escapeHtml(objCh.title)}</title><style>${css}</style></head><body>${html}</body></html>`);
+  win.document.close(); win.focus();
+  setTimeout(() => win.print(), 350);
+}
+
+async function downloadObjContractPdf() {
+  const statusBar = document.getElementById('objPdfStatusBar');
+  const statusText = document.getElementById('objPdfStatusText');
+  const { html, opts, objCh } = buildObjContractBody();
+  if (!objCh) return;
+  if (typeof html2pdf === 'undefined') {
+    if (statusBar) statusBar.classList.add('show');
+    if (statusText) statusText.textContent = '⚠️ Mode hors ligne : ouverture de l’impression PDF native...';
+    setTimeout(openObjContractPrintWindow, 350);
+    return;
+  }
+  if (statusBar) statusBar.classList.add('show');
+  if (statusText) statusText.textContent = '⏳ Génération du Contrat A5 PDF...';
+  const container = document.createElement('div');
+  container.style.cssText = 'position:fixed; left:-99999px; top:0; width:190mm; background:#fff; z-index:-1;';
+  container.innerHTML = `<style>${getObjContractPrintCss(opts.twoUp)}</style><div class="pdf-root">${html}</div>`;
+  document.body.appendChild(container);
+  try {
+    await html2pdf().set({
+      margin: [9, 10, 9, 10],
+      filename: `Contrat_Objectifs_Ch${objCh.num}_4e_Paul_Hermann.pdf`,
+      image: { type: 'jpeg', quality: 0.96 },
+      html2canvas: { scale: 2, useCORS: true, logging: false },
+      jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
+    }).from(container.querySelector('.pdf-root')).save();
+    if (statusText) statusText.textContent = '✅ Contrat d’objectifs A5 PDF téléchargé !';
+  } catch (err) {
+    openObjContractPrintWindow();
+  } finally {
+    document.body.removeChild(container);
+  }
 }
