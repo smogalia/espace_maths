@@ -1360,12 +1360,11 @@
       text-align: center;
       padding: 5px;
     }
-    .mini-table-card table { width: 100%; border-collapse: collapse; }
+    .mini-table-card table { width: 100%; border-collapse: collapse; table-layout: fixed; }
     .mini-table-card td {
       border: 1px solid var(--border-strong);
-      padding: 8px;
+      padding: 8px 6px;
       text-align: center;
-      width: 50%;
       font-weight: 600;
     }
 
