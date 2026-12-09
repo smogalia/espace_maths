@@ -1,33 +1,36 @@
-ESPACE VIDÉOPROJECTION MATHS 4e — COLLÈGE PAUL HERMANN (v111)
-Chantier Contenu #1 : Audit cohérence + Enrichissement visuel & BO 2026 (Ch. 4, Ch. 5, Ch. 11)
-==============================================================================================
+ESPACE VIDÉOPROJECTION MATHS 4e — COLLÈGE PAUL HERMANN (v112)
+Chantier Contenu #2 : Conformité BO 2026 & Variantes A/B (Ch. 1, Ch. 2, Ch. 8, Ch. 10 & Progression)
+====================================================================================================
 
-1. NOUVEAUTÉS DE LA VERSION v111 (100 % CONTENU PÉDAGOGIQUE — 420 EXERCICES)
-----------------------------------------------------------------------------
-- Correctifs d'incohérences repérées par l'audit global des 414 exercices :
-  * Chapitre 4 (Fractions), Ex 24 : coup de pouce corrigé (« 26 élèves » → « 27 élèves »).
-  * Chapitre 11 (Cosinus), Ex 12 (Cerf-volant à Saint-Pierre) : coup de pouce aligné sur
-    l'angle de 55° avec la verticale, ajout de la figure SVG du triangle rectangle CHN et
-    d'un générateur de variantes A/B.
-- Chapitre 4 (Fractions — ch04_fractions.js) : supports visuels BO 2026 & +5 générateurs A/B :
-  * Carré-unité quadrillé officiel (BO mars 2026, p. 18) intégré sur Ex 15 (fraction d'une
-    fraction) dans le corrigé statique et les variantes.
-  * Modèles en barres fractionnaires colorés (SVG) ajoutés dans les corrigés des problèmes
-    Ex 11 (Budget), Ex 12 (Piton de la Fournaise), Ex 16 (Fraction du reste) et Ex 24
-    (Tournoi sportif du collège), avec générateurs de variantes sur Ex 11, 12, 16, 17 et 24.
-- Chapitre 5 (Calcul littéral & Équations — ch05_calcul_litteral_equations.js) : 30 exercices :
-  * Ajout de modèles en barres interactifs sur les équations (Ex 20 & Ex 22 + générateur sur
-    Ex 22) et explicitation de la notion de contre-exemple dans Ex 15.
-  * Nouvelle Feuille 5 (Ex 25 à 30) couvrant les attendus clés du BO mars 2026 (p. 20–21) :
-    - Ex 25 : Nombres pairs (2n), impairs (2n+1) et consécutifs (+ variantes)
-    - Ex 26 : Invalider une formule par un contre-exemple
-    - Ex 27 : Produire une formule — Carrés en allumettes (3n + 1, SVG + variantes)
-    - Ex 28 : Démonstration algébrique — Somme de 3 entiers consécutifs multiple de 3
-    - Ex 29 : Conjecturer la solution d'une équation au tableur (+ variantes)
-    - Ex 30 : Défi du carré bordé — Prouver l'équivalence de 3 formules (SVG)
-- Cache PWA v111 (maths4e-paul-hermann-v111) + marqueurs ?v=111.
+1. NOUVEAUTÉS DE LA VERSION v112 (100 % CONTENU PÉDAGOGIQUE — 70 SÉQUENCES / 420 EXERCICES)
+--------------------------------------------------------------------------------------------
+- Progression spiralée (chapitres/progression_spiralee.js & objectifs_4e.js) :
+  * Ajout de la 70e micro-séquence (S70, Période 5) intégrant la Feuille 5 du Chapitre 5
+    (Ex 25–30 : 2n/2n+1, contre-exemple, allumettes, tableur, carré bordé) → 100 % des
+    420 exercices couverts dans la progression spiralée.
+- Chapitre 1 (Proportionnalité — ch01_produit_en_croix.js) :
+  * Ex 35 (Réunion de deux populations — BO 2026) : passage à des effectifs inégaux
+    (20 filles / 10 garçons) pour travailler explicitement le piège de la moyenne naïve
+    des pourcentages, avec générateur de variantes A/B.
+  * Ajout de générateurs de variantes A/B sur Ex 33 (coefficient multiplicateur) et Ex 36
+    (baisses successives).
+- Chapitre 2 (Pythagore — ch02_pythagore.js) :
+  * Ex 21 (Étagère gaming) : passerelle explicite vers le raisonnement par l'absurde en
+    lien avec la contraposée (BO mars 2026) + générateur de variantes.
+  * Ajout de générateurs de variantes A/B sur Ex 20 (Équerre du menuisier) et Ex 22
+    (Rampe de skatepark avec figure SVG dynamique).
+- Chapitre 8 (Statistiques — ch08_statistiques.js) :
+  * Ex 21 (Formules de tableur — Type Brevet) : ajout de la fonction =NB(B2:G2) pour
+    couvrir les 6 fonctions officielles du BO (SOMME, MOYENNE, MEDIANE, MAX, MIN, NB)
+    + générateur de variantes de plages.
+- Chapitre 10 (Espace & Volumes — ch10_espace_volumes.js) :
+  * Ajout du lien concret de transvasement (3 pyramides = 1 pavé droit sur Ex 3 ; 3 cônes
+    = 1 cylindre de même base et hauteur sur Ex 11) + 6 nouveaux générateurs de variantes
+    A/B (Ex 3, 10, 11, 14, 15, 16).
+- Cache PWA v112 (maths4e-paul-hermann-v112) + marqueurs ?v=112.
 
-2. FICHIERS MODIFIÉS DEPUIS LA v110 (7 fichiers)
-------------------------------------------------
+2. FICHIERS MODIFIÉS DEPUIS LA v111 (10 fichiers)
+-------------------------------------------------
 - Racine     : index.html, eleves.html, sw.js, LISEZMOI.txt
-- chapitres/ : ch04_fractions.js, ch05_calcul_litteral_equations.js, ch11_cosinus.js
+- chapitres/ : ch01_produit_en_croix.js, ch02_pythagore.js, ch08_statistiques.js,
+               ch10_espace_volumes.js, objectifs_4e.js, progression_spiralee.js
