@@ -1,2 +1,2 @@
 # espace_maths
-espace maths cph
+Espace Maths Collège Paul Hermann
