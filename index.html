@@ -221,7 +221,7 @@
 
       <!-- PIED DE PAGE VERSION -->
       <footer style="text-align:center; font-size:0.78rem; color:var(--text-muted); padding:8px 0 4px 0; border-top:1px solid var(--border-color);">
-        Espace Vidéoprojection Maths 4<sup>e</sup> — Collège Paul Hermann • <span style="font-family:monospace; font-weight:800; color:var(--text-secondary);">v99</span>
+        Espace Vidéoprojection Maths 4<sup>e</sup> — Collège Paul Hermann • <span style="font-family:monospace; font-weight:800; color:var(--text-secondary);">v100</span>
       </footer>
     </div>
   </div>
@@ -458,75 +458,256 @@
   </div>
 </div>
 
-<!-- ==================== CALCULATRICE COLLÈGE 4e (100 % HORS-LIGNE — v99) ==================== -->
-<div class="calc-widget" id="calcWidget" role="region" aria-label="Calculatrice Collège 4e">
+<!-- ==================== CALCULATRICE COLLÈGE PLUS SOLAIRE (100 % HORS-LIGNE — v100) ==================== -->
+<div class="calc-widget" id="calcWidget" role="region" aria-label="Calculatrice Collège Plus Solaire">
   <div class="calc-header" id="calcDragHandle">
-    <span>🧮 Calculatrice Collège 4<sup>e</sup></span>
+    <span>🧮 Collège Plus Solaire</span>
     <div style="display:flex; align-items:center; gap:5px;">
+      <button type="button" class="calc-guide-btn" id="btnCalcKeys" onclick="toggleCalcKeyTrail()" title="Afficher / Masquer le fil des touches pressées (utile au TBI)">⌨️ Touches</button>
       <button type="button" class="calc-guide-btn" id="btnCalcSize" onclick="toggleCalcLargeMode()" title="Agrandir / réduire la calculatrice pour le TBI">🔍 TBI</button>
-      <button type="button" class="calc-guide-btn" onclick="openCalcGuideModal()" title="Ouvrir le mémo des touches Casio fx-92 et TI-Collège">📱 Casio / TI</button>
-      <button class="calc-close" onclick="toggleCalc(false)" aria-label="Fermer">✕</button>
+      <button type="button" class="calc-guide-btn" onclick="openCalcGuideModal()" title="Ouvrir le mémo des touches Casio fx-92 et TI-Collège">📱 Mémo</button>
+      <button type="button" class="calc-close" onclick="toggleCalc(false)" aria-label="Fermer">✕</button>
     </div>
   </div>
-  <div class="calc-lcd">
-    <div class="calc-status-bar">
-      <span><strong class="calc-status-pill">DEG</strong> <strong class="calc-status-pill" id="calcModeBadge">EXACT</strong></span>
-      <span id="calcAnsBadge" style="opacity:0.85;">Ans = 0</span>
-    </div>
-    <div class="calc-expr" id="calcExpr">0</div>
-    <div class="calc-res" id="calcRes">0</div>
-    <div class="calc-subnote" id="calcSubnote"></div>
+
+  <!-- Fil pédagogique des touches pressées au TBI -->
+  <div class="ti-keytrail" id="tiKeyTrail" title="Séquence des dernières touches appuyées">
+    <span class="ti-keytrail-empty">Touches : prêt…</span>
   </div>
-  <div class="calc-history" id="calcHistory">Historique vide (clique un calcul pour le rappeler)</div>
-  <div class="calc-grid calc-grid-5">
-    <!-- Ligne 1 : Spécial Collège 4e -->
-    <button type="button" class="calc-btn sd" onclick="calcToggleSD()" title="Basculer entre valeur exacte (fraction, √, π) et valeur décimale">S⇔D</button>
-    <button type="button" class="calc-btn arith" onclick="calcPrimeFactor()" title="Décomposer le nombre en produit de facteurs premiers (Ch. 14)">Décomp</button>
-    <button type="button" class="calc-btn arith" onclick="calcAppend(' ÷R ')" title="Division euclidienne : quotient et reste (ex : 125 ÷R 7)">÷R</button>
-    <button type="button" class="calc-btn fn" onclick="calcAppend('Ans')" title="Rappeler le résultat précédent">Ans</button>
-    <button type="button" class="calc-btn fn" onclick="calcAppend('π')" title="Constante Pi (Ch. 10 Volumes)">π</button>
 
-    <!-- Ligne 2 : Trigonométrie (DEG) & Puissances de 10 -->
-    <button type="button" class="calc-btn trig" onclick="calcAppend('cos(')" title="Cosinus d'un angle en degrés (Ch. 11)">cos</button>
-    <button type="button" class="calc-btn trig" onclick="calcAppend('arccos(')" title="Arccos / cos⁻¹ : trouver un angle en degrés (Ch. 11)">cos⁻¹</button>
-    <button type="button" class="calc-btn trig" onclick="calcAppend('sin(')" title="Sinus d'un angle en degrés">sin</button>
-    <button type="button" class="calc-btn trig" onclick="calcAppend('tan(')" title="Tangente d'un angle en degrés">tan</button>
-    <button type="button" class="calc-btn fn" onclick="calcAppend('×10^')" title="Notation scientifique ×10ⁿ (Ch. 6)">×10ˣ</button>
+  <!-- Coque blanche arrondie -->
+  <div class="ti-shell" id="tiShell">
+    <div class="ti-top-brand">
+      <div class="ti-brand-main"><strong>Collège</strong> <span>Plus</span></div>
+      <div class="ti-brand-sub">Solaire</div>
+    </div>
 
-    <!-- Ligne 3 : Parenthèses, Fractions exactes, Puissances -->
-    <button type="button" class="calc-btn fn" onclick="calcAppend('(')">(</button>
-    <button type="button" class="calc-btn fn" onclick="calcAppend(')')">)</button>
-    <button type="button" class="calc-btn frac-key" onclick="calcAppend('⁄')" title="Trait de fraction exacte a/b (ex : 3⁄4 + 1⁄2)">a/b</button>
-    <button type="button" class="calc-btn fn" onclick="calcAppend('²')" title="Mettre au carré (ex : (−5)² = 25, −5² = −25)">x²</button>
-    <button type="button" class="calc-btn fn" onclick="calcAppend('^')" title="Puissance xʸ (ex : 2^5 ou 10^−3)">xʸ</button>
+    <!-- Façade bleu marine → bleu sarcelle -->
+    <div class="ti-face">
+      <div class="ti-solar-wrap" aria-hidden="true">
+        <div class="ti-solar-cell">
+          <span></span><span></span><span></span><span></span>
+        </div>
+      </div>
+      <div class="ti-face-label">MATHS 4<sup>e</sup> • PAUL HERMANN</div>
 
-    <!-- Ligne 4 -->
-    <button type="button" class="calc-btn num" onclick="calcAppend('7')">7</button>
-    <button type="button" class="calc-btn num" onclick="calcAppend('8')">8</button>
-    <button type="button" class="calc-btn num" onclick="calcAppend('9')">9</button>
-    <button type="button" class="calc-btn del" onclick="calcBackspace()" title="Effacer le dernier caractère">⌫</button>
-    <button type="button" class="calc-btn clr" onclick="calcClear()" title="Tout effacer">AC</button>
+      <!-- Écran LCD vert-gris classique -->
+      <div class="ti-lcd">
+        <div class="ti-lcd-status">
+          <div style="display:flex; align-items:center; gap:6px;">
+            <span>DEG</span>
+            <span id="calcModeBadge">MATH</span>
+            <span class="ti-2nd-ind" id="ti2ndIndicator">2nde</span>
+            <span class="ti-sci-ind" id="tiSciIndicator">SCI</span>
+          </div>
+          <span id="calcAnsBadge" style="font-size:0.64rem; opacity:0.8;"></span>
+        </div>
+        <div class="ti-lcd-expr" id="calcExpr"><span class="ti-cursor">|</span></div>
+        <div class="ti-lcd-res" id="calcRes">0</div>
+        <div class="ti-lcd-sub" id="calcSubnote"></div>
+      </div>
 
-    <!-- Ligne 5 -->
-    <button type="button" class="calc-btn num" onclick="calcAppend('4')">4</button>
-    <button type="button" class="calc-btn num" onclick="calcAppend('5')">5</button>
-    <button type="button" class="calc-btn num" onclick="calcAppend('6')">6</button>
-    <button type="button" class="calc-btn op" onclick="calcAppend('×')">×</button>
-    <button type="button" class="calc-btn op" onclick="calcAppend('÷')">÷</button>
+      <!-- Bloc supérieur : 6 touches à gauche + Croix directionnelle ovale à droite -->
+      <div class="ti-top-pad">
+        <div class="ti-top-left-grid">
+          <div class="ti-cell">
+            <span class="ti-sec">&nbsp;</span>
+            <button type="button" class="ti-btn ti-btn-2nd" id="tiBtn2nd" onclick="calcToggle2nd()">2nde</button>
+          </div>
+          <div class="ti-cell">
+            <span class="ti-sec">quitter</span>
+            <button type="button" class="ti-btn ti-btn-teal" onclick="calcKey('mode')">mode</button>
+          </div>
+          <div class="ti-cell">
+            <span class="ti-sec">insérer</span>
+            <button type="button" class="ti-btn ti-btn-teal" onclick="calcKey('suppr')">suppr</button>
+          </div>
 
-    <!-- Ligne 6 -->
-    <button type="button" class="calc-btn num" onclick="calcAppend('1')">1</button>
-    <button type="button" class="calc-btn num" onclick="calcAppend('2')">2</button>
-    <button type="button" class="calc-btn num" onclick="calcAppend('3')">3</button>
-    <button type="button" class="calc-btn op" onclick="calcAppend('+')">+</button>
-    <button type="button" class="calc-btn op" onclick="calcAppend('−')">−</button>
+          <div class="ti-cell">
+            <span class="ti-sec">f◄►d</span>
+            <button type="button" class="ti-btn ti-btn-teal ti-btn-nd" onclick="calcKey('nd')">
+              <span class="ti-nd-stack"><span>n</span><span class="ti-nd-bar"></span><span>d</span></span>
+            </button>
+          </div>
+          <div class="ti-cell">
+            <span class="ti-sec">stats calc</span>
+            <button type="button" class="ti-btn ti-btn-teal" onclick="calcKey('stats')">stats</button>
+          </div>
+          <div class="ti-cell">
+            <span class="ti-sec">expr</span>
+            <button type="button" class="ti-btn ti-btn-teal" onclick="calcKey('fx')"><em>f</em>(<em>x</em>)</button>
+          </div>
+        </div>
 
-    <!-- Ligne 7 -->
-    <button type="button" class="calc-btn num" onclick="calcAppend('0')">0</button>
-    <button type="button" class="calc-btn num" onclick="calcAppend(',')">,</button>
-    <button type="button" class="calc-btn fn" onclick="calcAppend('√(')" title="Racine carrée (Ch. 2 Pythagore)">√(</button>
-    <button type="button" class="calc-btn fn" onclick="calcAppend('−')" title="Signe négatif (−)">(−)</button>
-    <button type="button" class="calc-btn eq" onclick="calcEval()" title="Calculer (Entrée)">EXE</button>
+        <!-- Pavé directionnel ovale 4 directions -->
+        <div class="ti-dpad-wrap">
+          <div class="ti-dpad" role="group" aria-label="Flèches directionnelles">
+            <button type="button" class="ti-dpad-btn ti-dpad-up" onclick="calcArrow('up')" title="Historique précédent (▲)">▲</button>
+            <button type="button" class="ti-dpad-btn ti-dpad-left" onclick="calcArrow('left')" title="Curseur à gauche (◀)">◀</button>
+            <button type="button" class="ti-dpad-btn ti-dpad-right" onclick="calcArrow('right')" title="Curseur à droite (▶)">▶</button>
+            <button type="button" class="ti-dpad-btn ti-dpad-down" onclick="calcArrow('down')" title="Historique suivant (▼)">▼</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Grille principale 5 colonnes × 7 lignes -->
+      <div class="ti-main-grid">
+        <!-- Ligne 3 -->
+        <div class="ti-cell">
+          <span class="ti-sec">►décomp</span>
+          <button type="button" class="ti-btn ti-btn-teal" onclick="calcKey('simp')">►simp</button>
+        </div>
+        <div class="ti-cell">
+          <span class="ti-sec">1/x</span>
+          <button type="button" class="ti-btn ti-btn-teal" onclick="calcKey('pow10')">×10<sup>n</sup></button>
+        </div>
+        <div class="ti-cell">
+          <span class="ti-sec">déf op</span>
+          <button type="button" class="ti-btn ti-btn-teal" onclick="calcKey('op')">op</button>
+        </div>
+        <div class="ti-cell">
+          <span class="ti-sec">système</span>
+          <button type="button" class="ti-btn ti-btn-teal" onclick="calcKey('maths')">maths</button>
+        </div>
+        <div class="ti-cell">
+          <span class="ti-sec">&nbsp;</span>
+          <button type="button" class="ti-btn ti-btn-teal" onclick="calcKey('annul')">annul</button>
+        </div>
+
+        <!-- Ligne 4 -->
+        <div class="ti-cell">
+          <span class="ti-sec">angle</span>
+          <button type="button" class="ti-btn ti-btn-ring" onclick="calcKey('pi')">π</button>
+        </div>
+        <div class="ti-cell">
+          <span class="ti-sec">arcsin</span>
+          <button type="button" class="ti-btn ti-btn-ring" onclick="calcKey('sin')">sin</button>
+        </div>
+        <div class="ti-cell">
+          <span class="ti-sec">arccos</span>
+          <button type="button" class="ti-btn ti-btn-ring" onclick="calcKey('cos')">cos</button>
+        </div>
+        <div class="ti-cell">
+          <span class="ti-sec">arctan</span>
+          <button type="button" class="ti-btn ti-btn-ring" onclick="calcKey('tan')">tan</button>
+        </div>
+        <div class="ti-cell">
+          <span class="ti-sec">⊢</span>
+          <button type="button" class="ti-btn ti-btn-op" onclick="calcKey('div')">÷</button>
+        </div>
+
+        <!-- Ligne 5 -->
+        <div class="ti-cell">
+          <span class="ti-sec"><sup>x</sup>√</span>
+          <button type="button" class="ti-btn ti-btn-teal" onclick="calcKey('pow')">x<sup>n</sup></button>
+        </div>
+        <div class="ti-cell">
+          <span class="ti-sec">►%</span>
+          <button type="button" class="ti-btn ti-btn-teal" onclick="calcKey('pct')">%</button>
+        </div>
+        <div class="ti-cell">
+          <span class="ti-sec">►a·10<sup>n</sup></span>
+          <button type="button" class="ti-btn ti-btn-teal" onclick="calcKey('lparen')">(</button>
+        </div>
+        <div class="ti-cell">
+          <span class="ti-sec">►norm</span>
+          <button type="button" class="ti-btn ti-btn-teal" onclick="calcKey('rparen')">)</button>
+        </div>
+        <div class="ti-cell">
+          <span class="ti-sec">&nbsp;</span>
+          <button type="button" class="ti-btn ti-btn-op" onclick="calcKey('mul')">×</button>
+        </div>
+
+        <!-- Ligne 6 -->
+        <div class="ti-cell">
+          <span class="ti-sec">√</span>
+          <button type="button" class="ti-btn ti-btn-teal" onclick="calcKey('sq')">x<sup>2</sup></button>
+        </div>
+        <div class="ti-cell">
+          <span class="ti-sec">&nbsp;</span>
+          <button type="button" class="ti-btn ti-btn-num" onclick="calcKey('7')">7</button>
+        </div>
+        <div class="ti-cell">
+          <span class="ti-sec">&nbsp;</span>
+          <button type="button" class="ti-btn ti-btn-num" onclick="calcKey('8')">8</button>
+        </div>
+        <div class="ti-cell">
+          <span class="ti-sec">&nbsp;</span>
+          <button type="button" class="ti-btn ti-btn-num" onclick="calcKey('9')">9</button>
+        </div>
+        <div class="ti-cell">
+          <span class="ti-sec">◄D</span>
+          <button type="button" class="ti-btn ti-btn-op" onclick="calcKey('sub')">−</button>
+        </div>
+
+        <!-- Ligne 7 -->
+        <div class="ti-cell">
+          <span class="ti-sec">eff var</span>
+          <button type="button" class="ti-btn ti-btn-teal ti-btn-var" onclick="calcKey('var')">x<sup>yzt</sup><sub>abc</sub></button>
+        </div>
+        <div class="ti-cell">
+          <span class="ti-sec">&nbsp;</span>
+          <button type="button" class="ti-btn ti-btn-num" onclick="calcKey('4')">4</button>
+        </div>
+        <div class="ti-cell">
+          <span class="ti-sec">&nbsp;</span>
+          <button type="button" class="ti-btn ti-btn-num" onclick="calcKey('5')">5</button>
+        </div>
+        <div class="ti-cell">
+          <span class="ti-sec">&nbsp;</span>
+          <button type="button" class="ti-btn ti-btn-num" onclick="calcKey('6')">6</button>
+        </div>
+        <div class="ti-cell">
+          <span class="ti-sec">D►</span>
+          <button type="button" class="ti-btn ti-btn-op" onclick="calcKey('add')">+</button>
+        </div>
+
+        <!-- Ligne 8 -->
+        <div class="ti-cell">
+          <span class="ti-sec">rap var</span>
+          <button type="button" class="ti-btn ti-btn-teal" onclick="calcKey('sto')">sto►</button>
+        </div>
+        <div class="ti-cell">
+          <span class="ti-sec">&nbsp;</span>
+          <button type="button" class="ti-btn ti-btn-num" onclick="calcKey('1')">1</button>
+        </div>
+        <div class="ti-cell">
+          <span class="ti-sec">&nbsp;</span>
+          <button type="button" class="ti-btn ti-btn-num" onclick="calcKey('2')">2</button>
+        </div>
+        <div class="ti-cell">
+          <span class="ti-sec">&nbsp;</span>
+          <button type="button" class="ti-btn ti-btn-num" onclick="calcKey('3')">3</button>
+        </div>
+        <div class="ti-cell">
+          <span class="ti-sec">&nbsp;</span>
+          <button type="button" class="ti-btn ti-btn-op" onclick="calcKey('sd')" title="Convertir Valeur exacte ◄► Décimale">◄►</button>
+        </div>
+
+        <!-- Ligne 9 -->
+        <div class="ti-cell">
+          <span class="ti-sec">off</span>
+          <button type="button" class="ti-btn ti-btn-teal" onclick="calcKey('on')">on</button>
+          <span class="ti-on-dash" aria-hidden="true"></span>
+        </div>
+        <div class="ti-cell">
+          <span class="ti-sec">réinit</span>
+          <button type="button" class="ti-btn ti-btn-num" onclick="calcKey('0')">0</button>
+        </div>
+        <div class="ti-cell">
+          <span class="ti-sec">;</span>
+          <button type="button" class="ti-btn ti-btn-num" onclick="calcKey('comma')">,</button>
+        </div>
+        <div class="ti-cell">
+          <span class="ti-sec">rép</span>
+          <button type="button" class="ti-btn ti-btn-num" onclick="calcKey('neg')">(−)</button>
+        </div>
+        <div class="ti-cell">
+          <span class="ti-sec">&nbsp;</span>
+          <button type="button" class="ti-btn ti-btn-enter" onclick="calcKey('enter')">entrer<span>=</span></button>
+        </div>
+      </div>
+    </div>
   </div>
 </div>
 
@@ -1825,7 +2006,7 @@
 <script src="chapitres/trouve_erreur_4e.js"></script>
 <script src="exerciceurs/registre_exerciceurs.js"></script>
 
-<!-- ==================== MODULES APPLICATIFS (v99) ==================== -->
+<!-- ==================== MODULES APPLICATIFS (v100) ==================== -->
 <script src="js/core.js"></script>
 <script src="js/tbi_tools.js"></script>
 <script src="js/exports.js"></script>

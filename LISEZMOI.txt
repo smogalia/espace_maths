@@ -1,25 +1,30 @@
-ESPACE VIDÉOPROJECTION MATHS 4e — COLLÈGE PAUL HERMANN (v99)
-Architecture modulaire + Calculatrice Scientifique Collège 4e (100 % hors-ligne)
-================================================================================
+ESPACE VIDÉOPROJECTION MATHS 4e — COLLÈGE PAUL HERMANN (v100)
+Architecture modulaire + Calculatrice Collège Plus Solaire (100 % hors-ligne)
+=============================================================================
 
-1. NOUVEAUTÉS DE LA VERSION v99
+1. NOUVEAUTÉS DE LA VERSION v100
 -------------------------------
-- Nouvelle Calculatrice Scientifique Collège 4e (100 % originale et hors-ligne) :
-  * Accessible depuis le Hub (« 🧮 Calculatrice ») et en Séance (raccourci clavier C).
-  * Écran LCD haute lisibilité avec barre d'état (DEG, EXACT / DÉC, Ans), bouton
-    d'agrandissement « 🔍 TBI » pour le fond de classe et saisie possible au clavier.
-  * Calcul exact sur fractions (touche a/b avec barre ⁄, réduction automatique),
-    simplification des racines carrées (ex. √20 = 2√5), multiples exacts de π (ex. 25π/3)
-    et touche S⇔D (Exact ↔ Décimal).
-  * Respect strict des priorités 4e (−5² = −25 vs (−5)² = 25), multiplication implicite
-    (2π, 3(4+5), 2√(9)), puissances xʸ et notation scientifique ×10ˣ.
-  * Trigonométrie en degrés (cos, cos⁻¹/arccos, sin, tan) pour le chapitre Cosinus.
-  * Arithmétique 4e intégrée : division euclidienne (touche ÷R → Q et R + vérification)
-    et décomposition en produit de facteurs premiers (touche Décomp → 360 = 2³ × 3² × 5).
-  * Historique cliquable des 5 derniers calculs pour rappeler et éditer une expression.
-- Cache PWA v99 (maths4e-paul-hermann-v99) avec mise à jour automatique en 1 clic.
+- Calculatrice « Collège Plus Solaire » (visuel et ergonomie fidèles au modèle collège) :
+  * Coque blanche arrondie, façade bleu marine/sarcelle, panneau solaire, écran LCD vert pâle
+    avec curseur clignotant (DEG / MATH / 2nde / SCI) et mode agrandi « 🔍 TBI ».
+  * Fil pédagogique des touches pressées (« ⌨️ Touches ») en direct pour que les élèves au
+    fond de la salle reproduisent exactement les mêmes manipulations.
+  * Touche « 2nde » avec surbrillance des fonctions secondaires blanches au-dessus de chaque
+    touche et séquences authentiques :
+      - Racine carrée : 2nde + x² (√)
+      - Arccos / Arcsin / Arctan : 2nde + cos / sin / tan
+      - Fraction exacte : n/d  |  Exact ↔ Décimal : ◄► ou 2nde + n/d (f◄►d)
+      - Division euclidienne : 2nde + ÷ (⊢)
+      - Décomposition en facteurs premiers : 2nde + ►simp (►décomp)
+      - Notation scientifique : 2nde + ( (►a·10ⁿ) et 2nde + ) (►norm)
+      - Rappel résultat précédent : 2nde + (−) (rép)
+      - Variable x : sto► / x / 2nde+sto► (rap var) / f(x) (tableau de valeurs)
+      - Statistiques (moyenne, médiane, étendue) : valeurs séparées par ; (2nde + ,) puis stats
+  * Croix directionnelle ovale 4 directions : ◀ ▶ déplacent le curseur dans le calcul,
+    ▲ ▼ rappellent l'historique des calculs précédents.
+- Cache PWA v100 (maths4e-paul-hermann-v100) avec mise à jour automatique en 1 clic.
 
-2. FICHIERS MODIFIÉS DEPUIS LA v98 (6 fichiers)
+2. FICHIERS MODIFIÉS DEPUIS LA v99 (6 fichiers)
 -----------------------------------------------
 - Racine : index.html, eleves.html, sw.js, LISEZMOI.txt
 - css/   : app.css
