@@ -699,6 +699,99 @@
           reflexe: `Toujours vérifier la somme finale avec l'énoncé !`
         };
       }
+    },
+
+    // ==================== AJOUTS BO 2026 (v114) : +3 COPIES CLASSIQUES ====================
+    {
+      id: 'err_prop_3',
+      chapterId: 'produit-en-croix',
+      chapterLabel: 'Proportionnalité',
+      title: 'Deux baisses successives additionnées (Soldes −20 % puis −10 %)',
+      generate() {
+        const name = pickName();
+        const cfg = pick([
+          { p: 100, t1: 20, t2: 10 },
+          { p: 100, t1: 30, t2: 10 },
+          { p: 200, t1: 20, t2: 25 },
+          { p: 80,  t1: 25, t2: 20 }
+        ]);
+        const c1 = 1 - cfg.t1 / 100, c2 = 1 - cfg.t2 / 100;
+        const p1 = Math.round(cfg.p * c1 * 100) / 100;
+        const pOk = Math.round(p1 * c2 * 100) / 100;
+        const sumT = cfg.t1 + cfg.t2;
+        const pWrong = Math.round(cfg.p * (1 - sumT / 100) * 100) / 100;
+        const realDrop = Math.round((1 - c1 * c2) * 1000) / 10;
+        return {
+          studentName: name,
+          enonce: `Un article à <strong>${cfg.p} €</strong> subit une baisse de <strong>${cfg.t1} %</strong>, puis une seconde baisse de <strong>${cfg.t2} %</strong>. Quel est le prix final ?`,
+          copieHtml: `
+            <div>J'additionne les deux baisses : ${cfg.t1} % + ${cfg.t2} % = ${sumT} %.</div>
+            <div class="err-line">Prix final = ${cfg.p} × ${fmtFr(1 - sumT / 100)} = <strong>${fmtFr(pWrong)} €</strong></div>`,
+          erreurHtml: `${name} a <strong>additionné les deux pourcentages</strong> ! Or la 2<sup>e</sup> baisse de ${cfg.t2} % ne s'applique pas sur ${cfg.p} €, mais sur le <strong>nouveau prix (${fmtFr(p1)} €)</strong>.`,
+          correctionHtml: `
+            <div>On multiplie les deux coefficients multiplicateurs :</div>
+            <div class="err-ok-line">Prix final = ${cfg.p} × ${fmtFr(c1)} × ${fmtFr(c2)} = ${fmtFr(p1)} × ${fmtFr(c2)} = <strong>${fmtFr(pOk)} €</strong> (baisse réelle : ${fmtFr(realDrop)} %)</div>`,
+          reflexe: `On n'additionne JAMAIS deux pourcentages d'évolution successifs : on multiplie les coefficients multiplicateurs !`
+        };
+      }
+    },
+    {
+      id: 'err_lit_4',
+      chapterId: 'calcul-litteral-equations',
+      chapterLabel: 'Calcul littéral & Équations',
+      title: 'Factorisation : oubli du terme « 1 »',
+      generate() {
+        const name = pickName();
+        const k = pick([3, 4, 5, 6, 7]);
+        const a = pick([2, 3, 4]);
+        return {
+          studentName: name,
+          enonce: `Factoriser au maximum l'expression <strong>A = ${k * a}${xVar()} + ${k}</strong>.`,
+          copieHtml: `
+            <div>Le facteur commun est ${k}, donc je mets ${k} devant la parenthèse :</div>
+            <div class="err-line">A = ${k}(${a}${xVar()})</div>`,
+          erreurHtml: `En redéveloppant la réponse de ${name}, on obtient ${k} × ${a}${xVar()} = <strong>${k * a}${xVar()}</strong> : le « <strong>+ ${k}</strong> » a complètement disparu ! Quand on factorise un terme entier, il reste toujours <strong>1</strong> (car ${k} = ${k} × 1).`,
+          correctionHtml: `
+            <div>A = <strong>${k}</strong> × ${a}${xVar()} + <strong>${k}</strong> × <strong>1</strong></div>
+            <div class="err-ok-line">A = <strong>${k}(${a}${xVar()} + 1)</strong></div>`,
+          reflexe: `Toujours redévelopper mentalement sa factorisation : ${k} × ${a}${xVar()} + ${k} × 1 = ${k * a}${xVar()} + ${k} ✓.`
+        };
+      }
+    },
+    {
+      id: 'err_stat_2',
+      chapterId: 'statistiques',
+      chapterLabel: 'Statistiques',
+      title: 'Moyenne pondérée divisée par le nombre de colonnes',
+      generate() {
+        const name = pickName();
+        const cfg = pick([
+          { v: [8, 12, 16], e: [2, 5, 3] },
+          { v: [10, 12, 16], e: [3, 4, 3] },
+          { v: [8, 12, 14], e: [2, 4, 4] },
+          { v: [10, 14, 16], e: [4, 2, 4] }
+        ]);
+        const sumV = cfg.v[0] * cfg.e[0] + cfg.v[1] * cfg.e[1] + cfg.v[2] * cfg.e[2];
+        const effTot = cfg.e[0] + cfg.e[1] + cfg.e[2];
+        const wrongAvg = fmtFr(Math.round((sumV / 3) * 10) / 10);
+        const okAvg = fmtFr(sumV / effTot);
+        return {
+          studentName: name,
+          enonce: `Calculer la moyenne des notes de ce tableau :
+            <table class="flash-mini-table" style="margin:8px auto;">
+              <tr><th>Note</th><td>${cfg.v[0]}</td><td>${cfg.v[1]}</td><td>${cfg.v[2]}</td></tr>
+              <tr><th>Effectif</th><td>${cfg.e[0]}</td><td>${cfg.e[1]}</td><td>${cfg.e[2]}</td></tr>
+            </table>`,
+          copieHtml: `
+            <div>Moyenne = ${frac(`${cfg.v[0]}×${cfg.e[0]} + ${cfg.v[1]}×${cfg.e[1]} + ${cfg.v[2]}×${cfg.e[2]}`, '3')} = ${frac(String(sumV), '3')}</div>
+            <div class="err-line">Moyenne ≈ <strong>${wrongAvg} / 20</strong></div>`,
+          erreurHtml: `${name} a divisé par <strong>3</strong> (le nombre de colonnes) au lieu de diviser par l'<strong>effectif total (${cfg.e.join(' + ')} = ${effTot} élèves)</strong> ! Une moyenne sur 20 ne peut d'ailleurs jamais dépasser 20 !`,
+          correctionHtml: `
+            <div>Effectif total : ${cfg.e.join(' + ')} = <strong>${effTot}</strong>.</div>
+            <div class="err-ok-line">Moyenne = ${frac(String(sumV), String(effTot))} = <strong>${okAvg} / 20</strong></div>`,
+          reflexe: `Pour une moyenne pondérée, on divise TOUJOURS par l'effectif total, et on vérifie que la moyenne est comprise entre la plus petite et la plus grande note !`
+        };
+      }
     }
   ];
 
