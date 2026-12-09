@@ -1,36 +1,31 @@
-ESPACE VIDÉOPROJECTION MATHS 4e — COLLÈGE PAUL HERMANN (v112)
-Chantier Contenu #2 : Conformité BO 2026 & Variantes A/B (Ch. 1, Ch. 2, Ch. 8, Ch. 10 & Progression)
-====================================================================================================
+ESPACE VIDÉOPROJECTION MATHS 4e — COLLÈGE PAUL HERMANN (v113)
+Chantier Contenu #3 : Audit final + Renforcement des variantes A/B (Ch. 11, Ch. 12 & Ch. 14 à 19)
+==================================================================================================
 
-1. NOUVEAUTÉS DE LA VERSION v112 (100 % CONTENU PÉDAGOGIQUE — 70 SÉQUENCES / 420 EXERCICES)
---------------------------------------------------------------------------------------------
-- Progression spiralée (chapitres/progression_spiralee.js & objectifs_4e.js) :
-  * Ajout de la 70e micro-séquence (S70, Période 5) intégrant la Feuille 5 du Chapitre 5
-    (Ex 25–30 : 2n/2n+1, contre-exemple, allumettes, tableur, carré bordé) → 100 % des
-    420 exercices couverts dans la progression spiralée.
-- Chapitre 1 (Proportionnalité — ch01_produit_en_croix.js) :
-  * Ex 35 (Réunion de deux populations — BO 2026) : passage à des effectifs inégaux
-    (20 filles / 10 garçons) pour travailler explicitement le piège de la moyenne naïve
-    des pourcentages, avec générateur de variantes A/B.
-  * Ajout de générateurs de variantes A/B sur Ex 33 (coefficient multiplicateur) et Ex 36
-    (baisses successives).
-- Chapitre 2 (Pythagore — ch02_pythagore.js) :
-  * Ex 21 (Étagère gaming) : passerelle explicite vers le raisonnement par l'absurde en
-    lien avec la contraposée (BO mars 2026) + générateur de variantes.
-  * Ajout de générateurs de variantes A/B sur Ex 20 (Équerre du menuisier) et Ex 22
-    (Rampe de skatepark avec figure SVG dynamique).
-- Chapitre 8 (Statistiques — ch08_statistiques.js) :
-  * Ex 21 (Formules de tableur — Type Brevet) : ajout de la fonction =NB(B2:G2) pour
-    couvrir les 6 fonctions officielles du BO (SOMME, MOYENNE, MEDIANE, MAX, MIN, NB)
-    + générateur de variantes de plages.
-- Chapitre 10 (Espace & Volumes — ch10_espace_volumes.js) :
-  * Ajout du lien concret de transvasement (3 pyramides = 1 pavé droit sur Ex 3 ; 3 cônes
-    = 1 cylindre de même base et hauteur sur Ex 11) + 6 nouveaux générateurs de variantes
-    A/B (Ex 3, 10, 11, 14, 15, 16).
-- Cache PWA v112 (maths4e-paul-hermann-v112) + marqueurs ?v=112.
+1. NOUVEAUTÉS DE LA VERSION v113 (100 % CONTENU PÉDAGOGIQUE — 195 GÉNÉRATEURS A/B)
+----------------------------------------------------------------------------------
+- 3 correctifs d'incohérences repérées par l'audit approfondi :
+  * Chapitre 11 (Cosinus), Ex 24 (Descente d'avion vers Pierrefonds) : cohérence d'arrondi
+    alignée au centième de km (20,03 km dans l'énoncé, le calcul et la conclusion).
+  * Chapitre 12 (Transformations), Ex 6 (Scratch & Translation) : coup de pouce aligné sur
+    l'énoncé (« ajouter 50 à x » et « ajouter −30 à y », au lieu de 80 / −50).
+  * Chapitre 16 (Notion de fonction), Ex 12 (Consommation voiture) : coup de pouce aligné
+    sur l'énoncé (comparaison 70 km/h vs 130 km/h et économie en litres sur 300 km).
+- Renforcement massif des générateurs de variantes A/B (+26 nouveaux générateurs) :
+  * Ch. 11 (Cosinus)        : +7 générateurs (Ex 6, 9, 10, 11, 15, 16, 19) → 13 / 24
+  * Ch. 12 (Transformations): +6 générateurs (Ex 5, 6, 14, 16, 20, 22)     → 10 / 24
+  * Ch. 14 (Arithmétique)   : +2 générateurs (Ex 7, 12)                    → 10 / 12
+  * Ch. 15 (Triangles égaux): +2 générateurs (Ex 1 avec SVG, Ex 12)        →  5 / 12
+  * Ch. 16 (Fonctions)      : +2 générateurs (Ex 3, 10)                    →  7 / 12
+  * Ch. 17 (Milieux/Cercle) : +1 générateur  (Ex 4)                        →  5 / 12
+  * Ch. 18 (Scratch)        : +3 générateurs (Ex 4, 6, 12 avec blocs SVG)  →  7 / 12
+  * Ch. 19 (Barres)         : +3 générateurs (Ex 10, 11, 12 avec SVG)      → 10 / 12
+- Cache PWA v113 (maths4e-paul-hermann-v113) + marqueurs ?v=113.
 
-2. FICHIERS MODIFIÉS DEPUIS LA v111 (10 fichiers)
+2. FICHIERS MODIFIÉS DEPUIS LA v112 (12 fichiers)
 -------------------------------------------------
 - Racine     : index.html, eleves.html, sw.js, LISEZMOI.txt
-- chapitres/ : ch01_produit_en_croix.js, ch02_pythagore.js, ch08_statistiques.js,
-               ch10_espace_volumes.js, objectifs_4e.js, progression_spiralee.js
+- chapitres/ : ch11_cosinus.js, ch12_transformations.js, ch14_arithmetique.js,
+               ch15_triangles_egaux.js, ch16_notion_fonction.js,
+               ch17_milieux_cercle_circonscrit.js, ch18_pensee_informatique_scratch.js,
+               ch19_modeles_en_barres.js
