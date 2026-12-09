@@ -1,28 +1,25 @@
-ESPACE VIDÉOPROJECTION MATHS 4e — COLLÈGE PAUL HERMANN (v115)
-Chantier Contenu #4 : Visuels SVG (Arbres, Venn, Thalès) & +19 Variantes A/B (Ch. 7, Ch. 9, Ch. 13)
-====================================================================================================
+ESPACE VIDÉOPROJECTION MATHS 4e — COLLÈGE PAUL HERMANN (v116)
+Chantier Contenu #5 : Supports visuels SVG & +14 Variantes A/B sur Nombres relatifs (Ch. 3) & Puissances (Ch. 6)
+================================================================================================================
 
-1. NOUVEAUTÉS DE LA VERSION v115 (100 % CONTENU PÉDAGOGIQUE — 214 GÉNÉRATEURS A/B)
+1. NOUVEAUTÉS DE LA VERSION v116 (100 % CONTENU PÉDAGOGIQUE — 228 GÉNÉRATEURS A/B)
 ----------------------------------------------------------------------------------
-- Chapitre 9 (Probabilités — ch09_probabilites.js) :
-  * Ajout de 2 nouveaux générateurs SVG pédagogiques :
-    - Arbre des issues (`svgProbTree`) dans les corrigés d'expériences à 2 épreuves
-      (Ex 19 Lancer de 2 pièces, Ex 23 Tenues de sport).
-    - Diagramme de Venn (`svgVenn`) dans les corrigés d'ensembles BO 2026 (Ex 26
-      Intersection/Réunion au dé, Ex 30 Enquête Sport & Musique au collège).
-  * +7 nouveaux générateurs de variantes A/B (Ex 5, 18, 19, 21, 23, 26, 30) :
-    couverture doublée de 7/30 à 14/30 exercices.
-- Chapitre 13 (Grandeurs composées — ch13_grandeurs_composees.js) :
-  * +7 nouveaux générateurs de variantes A/B sur les problèmes concrets & locaux :
-    Ex 5 (Route des Tamarins), Ex 11 (Piège aller-retour), Ex 12 (Diagonale des Fous),
-    Ex 14 (Sécurité routière), Ex 20 (Recharge voiture électrique kWh Réunion),
-    Ex 21 (Masse volumique / métaux) et Ex 23 (Orage éclair & tonnerre) → 14/24.
-- Chapitre 7 (Théorème de Thalès — ch07_thales.js) :
-  * Ajout de figures SVG sur 5 exercices qui en étaient dépourvus (Ex 8, 9, 11, 15, 19).
-  * +5 nouveaux générateurs de variantes A/B (Ex 9, 11, 15, 16, 19) → 13/24.
-- Cache PWA v115 (`maths4e-paul-hermann-v115` + marqueurs `?v=115`).
+- Chapitre 3 (Nombres relatifs — ch03_relatifs.js) :
+  * Ajout de 2 générateurs SVG pédagogiques :
+    - Droite graduée / thermomètre (`svgRelLine`) dans Ex 4 (écarts de températures).
+    - Échelle verticale (`svgVerticalScale`) dans Ex 5 (Ascenseur), Ex 16 (Plongée
+      sous-marine dans le lagon) et Ex 23 (Température et altitude en montagne).
+  * +7 nouveaux générateurs de variantes A/B (Ex 5, 11, 12, 16, 22, 23, 24) → 17 / 24.
+- Chapitre 6 (Les puissances — ch06_puissances.js) :
+  * Ajout d'une échelle logarithmique visuelle SVG des puissances de 10 (`svgPow10Scale`,
+    de 10⁻⁹ nano à 10¹² Téra) intégrée dans Ex 5 (Préfixes), Ex 21 (SVT globule rouge /
+    virus) et Ex 23 (Stockage informatique Mo / Go / To).
+  * Coup de pouce de l'Ex 24 (Centrale solaire photovoltaïque à La Réunion) clarifié.
+  * +7 nouveaux générateurs de variantes A/B (Ex 16, 17, 18, 21, 22 astronomie multi-planètes,
+    Ex 23 stockage, Ex 24 centrale solaire) → 18 / 24.
+- Cache PWA v116 (`maths4e-paul-hermann-v116` + marqueurs `?v=116`).
 
-2. FICHIERS MODIFIÉS DEPUIS LA v114 (7 fichiers)
+2. FICHIERS MODIFIÉS DEPUIS LA v115 (6 fichiers)
 ------------------------------------------------
 - Racine     : index.html, eleves.html, sw.js, LISEZMOI.txt
-- chapitres/ : ch07_thales.js, ch09_probabilites.js, ch13_grandeurs_composees.js
+- chapitres/ : ch03_relatifs.js, ch06_puissances.js
