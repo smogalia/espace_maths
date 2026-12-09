@@ -4480,9 +4480,10 @@ let lastGeneratedQrLabel = '';
 function openActiveChapterQrModal() {
   const ex = getExerciceurForChapter(activeChapterId);
   if (ex) {
-    openQrModal(ex.file, ex.title);
+    const sep = ex.file.includes('?') ? '&' : '?';
+    openQrModal(`${ex.file}${sep}from=eleves`, ex.title);
   } else {
-    openQrModal('index.html', 'Espace Maths 4e — Collège Paul Hermann');
+    openQrModal('eleves.html', 'Portail Élèves — Maths 4e');
   }
 }
 
@@ -4493,11 +4494,15 @@ function openQrModal(relFile, label) {
   if (!modal || !body) return;
 
   const isLocal = window.location.protocol === 'file:';
+  let targetRel = relFile;
+  if (/exerciceurs\/ex_/i.test(targetRel) && !/[?&]from=/i.test(targetRel)) {
+    targetRel += (targetRel.includes('?') ? '&' : '?') + 'from=eleves';
+  }
   let fullUrl = '';
   try {
-    fullUrl = new URL(relFile, window.location.href).href;
+    fullUrl = new URL(targetRel, window.location.href).href;
   } catch (e) {
-    fullUrl = relFile;
+    fullUrl = targetRel;
   }
 
   titleEl.textContent = `📱 QR Code — ${label}`;

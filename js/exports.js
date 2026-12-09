@@ -176,7 +176,7 @@ function downloadHtml(type) {
 
 
 /* ==================== ÉDITION & COPIE POUR DOCS/WORD (PDF / ÉVAL / PRONOTE / MÉTHODE) ==================== */
-const editedSheetState = { pdf: false, eval: false };
+const editedSheetState = { pdf: false, eval: false, pdt: false };
 
 function setSheetEditState(containerId, btnId, bannerId, enable) {
   const el = document.getElementById(containerId);
@@ -325,6 +325,20 @@ function getFullPdfCss(compact, dysAdapted = false) {
     .pdf-qr-box { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; background: #ffffff; border: 1px solid #cbd5e1; border-radius: 6px; padding: 4px 6px; flex-shrink: 0; }
     .pdf-qr-box svg { display: block; width: 64px; height: 64px; }
     .pdf-qr-cap { font-size: 6.8pt; font-weight: 800; color: #1e3a5f; text-align: center; line-height: 1.15; max-width: 78px; }
+    .pdf-qr-strip { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 8px 0 12px 0; padding: 8px 10px; background: #f8fafc; border: 1.5px solid #cbd5e1; border-radius: 8px; page-break-inside: avoid; }
+    .pdf-qr-strip-title { font-size: 8.5pt; font-weight: 800; color: #1e3a5f; flex: 1; min-width: 150px; }
+    .pdt-note-box { background: #eff6ff; border: 1px solid #93c5fd; border-left: 4px solid #2563eb; border-radius: 6px; padding: 7px 10px; font-size: 9pt; color: #1e3a8a; margin-bottom: 10px; }
+    .pdt-sec-head { padding: 6px 10px; border-radius: 6px 6px 0 0; font-size: 10pt; font-weight: 900; display: flex; justify-content: space-between; align-items: center; margin-top: 10px; page-break-after: avoid; }
+    .pdt-sec-1 { background: #dbeafe; color: #1e40af; border: 1px solid #93c5fd; }
+    .pdt-sec-2 { background: #dcfce7; color: #166534; border: 1px solid #86efac; }
+    .pdt-sec-3 { background: #f3e8ff; color: #6b21a8; border: 1px solid #d8b4fe; }
+    .pdt-table { width: 100%; border-collapse: collapse; margin-bottom: 10px; font-size: 8.8pt; }
+    .pdt-table th, .pdt-table td { border: 1px solid #94a3b8; padding: 5px 7px; vertical-align: middle; }
+    .pdt-table thead th { background: #f1f5f9; color: #0f172a; font-size: 8pt; font-weight: 800; text-transform: uppercase; }
+    .pdt-checkbox-cell { text-align: center; font-size: 12pt; width: 34px; }
+    .pdt-mastery-cell { text-align: center; white-space: nowrap; font-size: 8.4pt; width: 118px; color: #334155; }
+    .pdt-bilan-box { border: 1.5px solid #1e3a5f; border-radius: 8px; padding: 9px 12px; background: #f8fafc; margin-top: 10px; page-break-inside: avoid; }
+    .pdt-bilan-title { font-size: 9.5pt; font-weight: 900; color: #1e3a5f; margin-bottom: 6px; }
     .pdf-meta-row { display: flex; justify-content: space-between; font-size: 9pt; color: #334155; border-bottom: 1px solid #cbd5e1; padding-bottom: 4px; margin-bottom: 6px; }
     .pdf-student-row { display: flex; justify-content: space-between; gap: 10px; font-size: 9.5pt; color: #334155; margin-bottom: 6px; flex-wrap: wrap; }
     .pdf-main-title { font-size: 13.5pt; font-weight: 800; color: #1e3a5f; margin: 2px 0; }
@@ -448,7 +462,7 @@ function buildPdfQrSnippetForActiveChapter(contextMode = 'exercises') {
   let relTarget = 'eleves.html';
   let caption = 'Portail Élèves 4e';
   if (ex && ex.file) {
-    relTarget = ex.file;
+    relTarget = ex.file + (ex.file.includes('?') ? '&' : '?') + 'from=eleves';
     caption = 'Exerciceur en ligne';
   } else if (contextMode === 'method' && activeChapterId) {
     relTarget = `eleves.html?tab=methodes&ch=${encodeURIComponent(activeChapterId)}`;
@@ -612,10 +626,162 @@ function printMethodSheet() {
 }
 
 
-/* ==================== GÉNÉRATEUR D'ÉVALUATIONS PDF ==================== */
-let evalSelection = {}; // { globalIdx: points }
+/* ==================== GÉNÉRATEUR D'ÉVALUATIONS & RÉVISIONS MULTI-CHAPITRES PDF (v94) ==================== */
+let evalCatalog = [];          // [{ key, chId, chTag, chTitle, sheetId, sheetFull, exo }]
+let evalCatalogMap = {};       // { key: item }
+let evalSelection = {};        // { key: points }
+let evalMultiSelectedChapters = new Set();
 let evalModalCurrentTab = 'config';
-let evalSubjectBCache = {}; // { globalIdx: clonedExoVariant }
+let evalSubjectBCache = {};    // { key: clonedExoVariant }
+let evalOrigin = 'session';
+
+function makeEvalExoKey(chId, sheetId, exoNum, idxFallback) {
+  return `${chId}::${sheetId || 's'}::${exoNum !== undefined ? exoNum : idxFallback}`;
+}
+
+function getPeriodChapterIdsAndExos(periodNum) {
+  const p = Number(periodNum);
+  const seqs = (typeof SPIRAL_PROGRESSION !== 'undefined' && Array.isArray(SPIRAL_PROGRESSION))
+    ? SPIRAL_PROGRESSION.filter(s => Number(s.period) === p)
+    : [];
+  const byCh = new Map();
+  seqs.forEach(s => {
+    if (!byCh.has(s.chapterId)) byCh.set(s.chapterId, new Set());
+    const set = byCh.get(s.chapterId);
+    if (Array.isArray(s.exNums)) s.exNums.forEach(n => set.add(Number(n)));
+  });
+  return byCh;
+}
+
+function buildItemsForChapterList(chapterIds, allowedNumsByCh = null) {
+  const items = [];
+  chapterIds.forEach(chId => {
+    const ch = CHAPTERS.find(c => c.id === chId);
+    if (!ch || !Array.isArray(ch.sheets)) return;
+    const allowedSet = allowedNumsByCh ? allowedNumsByCh.get(chId) : null;
+    ch.sheets.forEach((sheet, sIdx) => {
+      (sheet.exercises || []).forEach((exo, eIdx) => {
+        if (allowedSet && allowedSet.size > 0 && !allowedSet.has(Number(exo.num))) return;
+        const key = makeEvalExoKey(ch.id, sheet.id || sIdx, exo.num, eIdx);
+        items.push({
+          key,
+          chId: ch.id,
+          chTag: ch.tag || ch.id,
+          chTitle: ch.title || ch.id,
+          sheetId: sheet.id || String(sIdx),
+          sheetFull: sheet.fullTitle || sheet.title || `Feuille ${sIdx + 1}`,
+          exo
+        });
+      });
+    });
+  });
+  return items;
+}
+
+function rebuildEvalCatalog() {
+  const scope = document.getElementById('evalScopeSelect') ? document.getElementById('evalScopeSelect').value : 'chapter';
+  let items = [];
+  if (scope === 'chapter') {
+    const chId = (document.getElementById('evalSingleChapterSelect') && document.getElementById('evalSingleChapterSelect').value) || activeChapterId || (CHAPTERS[0] && CHAPTERS[0].id);
+    items = buildItemsForChapterList([chId]);
+  } else if (scope === 'multi') {
+    const chIds = CHAPTERS.map(c => c.id).filter(id => evalMultiSelectedChapters.has(id));
+    items = buildItemsForChapterList(chIds);
+  } else if (/^p[1-5]$/.test(scope)) {
+    const pNum = Number(scope.slice(1));
+    const mapByCh = getPeriodChapterIdsAndExos(pNum);
+    const chIds = Array.from(mapByCh.keys());
+    items = buildItemsForChapterList(chIds, mapByCh);
+  }
+  evalCatalog = items;
+  evalCatalogMap = {};
+  items.forEach(it => { evalCatalogMap[it.key] = it; });
+
+  // Supprimer de evalSelection les clés qui ne sont plus dans le catalogue
+  Object.keys(evalSelection).forEach(k => {
+    if (!evalCatalogMap[k]) delete evalSelection[k];
+  });
+
+  // Vérifier si au moins un chapitre du catalogue possède des diagrammes en barres
+  const usedChIds = new Set(items.map(it => it.chId));
+  const hasBars = Array.from(usedChIds).some(id => chapterHasBarModels(getChapterById(id)));
+  const bmWrap = document.getElementById('evalOptBarModelsWrap');
+  if (bmWrap) bmWrap.style.display = hasBars ? 'inline-flex' : 'none';
+}
+
+function renderEvalMultiChaptersGrid() {
+  const grid = document.getElementById('evalMultiChaptersGrid');
+  if (!grid) return;
+  grid.innerHTML = CHAPTERS.map(ch => {
+    const checked = evalMultiSelectedChapters.has(ch.id);
+    return `
+      <label class="eval-ch-chip ${checked ? 'selected' : ''}">
+        <input type="checkbox" ${checked ? 'checked' : ''} onchange="toggleEvalMultiChapter('${ch.id}', this.checked)">
+        <span>${escapeHtml(ch.tag)} — ${escapeHtml(ch.title)}</span>
+      </label>`;
+  }).join('');
+}
+
+function toggleEvalMultiChapter(chId, checked) {
+  if (checked) evalMultiSelectedChapters.add(chId);
+  else evalMultiSelectedChapters.delete(chId);
+  editedSheetState.eval = false;
+  renderEvalMultiChaptersGrid();
+  rebuildEvalCatalog();
+  renderEvalPicker();
+}
+
+function selectAllEvalMultiChapters(selectAll) {
+  evalMultiSelectedChapters = new Set(selectAll ? CHAPTERS.map(c => c.id) : []);
+  editedSheetState.eval = false;
+  renderEvalMultiChaptersGrid();
+  rebuildEvalCatalog();
+  renderEvalPicker();
+}
+
+function getEvalContextLabel() {
+  const scope = document.getElementById('evalScopeSelect') ? document.getElementById('evalScopeSelect').value : 'chapter';
+  if (scope === 'chapter') {
+    const chId = (document.getElementById('evalSingleChapterSelect') && document.getElementById('evalSingleChapterSelect').value) || activeChapterId;
+    const ch = getChapterById(chId);
+    return ch ? ch.title : 'Mathématiques 4e';
+  }
+  if (/^p[1-5]$/.test(scope)) {
+    return `Bilan Période ${scope.slice(1)}`;
+  }
+  const n = evalMultiSelectedChapters.size;
+  return n > 1 ? `Bilan multi-chapitres (${n} chapitres)` : 'Bilan Mathématiques 4e';
+}
+
+function onEvalScopeChange() {
+  const scope = document.getElementById('evalScopeSelect').value;
+  const singleSel = document.getElementById('evalSingleChapterSelect');
+  const multiWrap = document.getElementById('evalMultiChaptersWrap');
+  if (singleSel) singleSel.style.display = (scope === 'chapter') ? 'inline-block' : 'none';
+  if (multiWrap) multiWrap.style.display = (scope === 'multi') ? 'block' : 'none';
+  if (scope === 'multi' && evalMultiSelectedChapters.size === 0) {
+    if (activeChapterId) evalMultiSelectedChapters.add(activeChapterId);
+    else if (CHAPTERS.length >= 2) { evalMultiSelectedChapters.add(CHAPTERS[0].id); evalMultiSelectedChapters.add(CHAPTERS[1].id); }
+    renderEvalMultiChaptersGrid();
+  }
+  editedSheetState.eval = false;
+  rebuildEvalCatalog();
+  renderEvalPicker();
+}
+
+function onEvalSingleChapterChange() {
+  editedSheetState.eval = false;
+  rebuildEvalCatalog();
+  renderEvalPicker();
+}
+
+function onEvalModeTypeChange() {
+  const isRev = document.getElementById('evalModeType') && document.getElementById('evalModeType').value === 'revision';
+  const qrCb = document.getElementById('evalOptQr');
+  if (qrCb && isRev) qrCb.checked = true;
+  editedSheetState.eval = false;
+  updateEvalTotalBadge();
+}
 
 function onEvalABToggle(checked) {
   editedSheetState.eval = false;
@@ -633,8 +799,8 @@ function onEvalDysToggle(checked) {
 
 function buildEvalSubjectBVariants() {
   evalSubjectBCache = {};
-  Object.keys(evalSelection).map(Number).forEach(gIdx => {
-    const item = flatExercises[gIdx];
+  Object.keys(evalSelection).forEach(key => {
+    const item = evalCatalogMap[key];
     if (!item || !item.exo) return;
     const exo = item.exo;
     if (typeof exo.generate === 'function') {
@@ -647,9 +813,9 @@ function buildEvalSubjectBVariants() {
         }
         if (gen) variant = { ...exo, ...gen };
       }
-      evalSubjectBCache[gIdx] = variant || exo;
+      evalSubjectBCache[key] = variant || exo;
     } else {
-      evalSubjectBCache[gIdx] = exo;
+      evalSubjectBCache[key] = exo;
     }
   });
 }
@@ -667,10 +833,10 @@ function updateEvalABInfoBanner() {
   if (regenBtn) regenBtn.style.display = abOn ? 'inline-flex' : 'none';
   if (!banner) return;
   if (!abOn) { banner.style.display = 'none'; return; }
-  const indices = Object.keys(evalSelection).map(Number);
-  const regenCount = indices.filter(gIdx => flatExercises[gIdx] && typeof flatExercises[gIdx].exo.generate === 'function').length;
+  const keys = Object.keys(evalSelection);
+  const regenCount = keys.filter(k => evalCatalogMap[k] && typeof evalCatalogMap[k].exo.generate === 'function').length;
   banner.style.display = 'block';
-  banner.innerHTML = `🔀 <strong>Mode A / B actif :</strong> ${regenCount} / ${indices.length} exercice${indices.length > 1 ? 's' : ''} sélectionné${indices.length > 1 ? 's' : ''} (marqués 🎲) auront des <strong>valeurs différentes</strong> dans le Sujet B et son corrigé.`;
+  banner.innerHTML = `🔀 <strong>Mode A / B actif :</strong> ${regenCount} / ${keys.length} exercice${keys.length > 1 ? 's' : ''} sélectionné${keys.length > 1 ? 's' : ''} (marqués 🎲) auront des <strong>valeurs différentes</strong> dans le Sujet B et son corrigé.`;
 }
 
 function markEvalPreviewStale() {
@@ -681,7 +847,7 @@ function renderEvalLivePreview(forceReset = false) {
   const box = document.getElementById('evalLivePreview');
   if (!box) return;
   if (Object.keys(evalSelection).length === 0) {
-    box.innerHTML = `<div style="padding:20px; text-align:center; color:#991b1b; font-weight:700;">⚠️ Sélectionne au moins un exercice dans l'onglet « Sélection &amp; Barème ».</div>`;
+    box.innerHTML = `<div style="padding:20px; text-align:center; color:#991b1b; font-weight:700;">⚠️ Sélectionne au moins un exercice dans l'onglet « Chapitres, Sélection &amp; Barème ».</div>`;
     return;
   }
   if (forceReset || !editedSheetState.eval) {
@@ -710,18 +876,45 @@ function switchEvalModalTab(tab) {
   if (tab === 'preview') renderEvalLivePreview(false);
 }
 
-function openEvalModal() {
-  const ch = getChapterById(activeChapterId);
-  document.getElementById('evalModalTitle').innerHTML = `📝 Générateur d'évaluation — ${getActiveContextTitle()} (${escapeHtml(getActiveClass().name)})`;
-  document.getElementById('evalTitleInput').value = `Évaluation — ${getActiveContextTitle()}`;
-  document.getElementById('evalOptBarModelsWrap').style.display = chapterHasBarModels(ch) ? 'inline-flex' : 'none';
+function openEvalModal(origin = 'session') {
+  evalOrigin = origin || 'session';
+  const singleSel = document.getElementById('evalSingleChapterSelect');
+  if (singleSel && singleSel.options.length === 0) {
+    singleSel.innerHTML = CHAPTERS.map(ch => `<option value="${ch.id}">${escapeHtml(ch.tag)} — ${escapeHtml(ch.title)}</option>`).join('');
+  }
+  if (singleSel && activeChapterId) singleSel.value = activeChapterId;
+
+  const scopeSel = document.getElementById('evalScopeSelect');
+  if (scopeSel) {
+    if (evalOrigin === 'hub') {
+      scopeSel.value = 'multi';
+      if (evalMultiSelectedChapters.size === 0) {
+        CHAPTERS.slice(0, 3).forEach(c => evalMultiSelectedChapters.add(c.id));
+      }
+    } else {
+      scopeSel.value = 'chapter';
+    }
+  }
+  const lvlSel = document.getElementById('evalLevelFilter');
+  if (lvlSel) lvlSel.value = 'all';
+
+  renderEvalMultiChaptersGrid();
+  const isMulti = scopeSel && scopeSel.value === 'multi';
+  const isChapter = !scopeSel || scopeSel.value === 'chapter';
+  if (singleSel) singleSel.style.display = isChapter ? 'inline-block' : 'none';
+  const multiWrap = document.getElementById('evalMultiChaptersWrap');
+  if (multiWrap) multiWrap.style.display = isMulti ? 'block' : 'none';
+
+  rebuildEvalCatalog();
+
+  const ctxLabel = getEvalContextLabel();
+  document.getElementById('evalModalTitle').innerHTML = `📝 Générateur d'évaluation &amp; Révision — ${escapeHtml(getActiveClass().name)}`;
+  document.getElementById('evalTitleInput').value = `Évaluation — ${ctxLabel}`;
   document.getElementById('evalStatusBar').classList.remove('show');
   document.getElementById('btnDownloadEvalPdf').disabled = false;
   editedSheetState.eval = false;
 
-  // Initialiser avec un preset /20 si rien n'est encore sélectionné pour ce chapitre
-  const validKeys = Object.keys(evalSelection).filter(k => Number(k) < flatExercises.length);
-  if (validKeys.length === 0) {
+  if (Object.keys(evalSelection).length === 0 && evalCatalog.length > 0) {
     applyEvalPreset('bilan20', false);
   } else {
     renderEvalPicker();
@@ -744,54 +937,96 @@ function clearEvalSelection() {
 function applyEvalPreset(preset, updateTitle = true) {
   evalSelection = {};
   editedSheetState.eval = false;
-  const ch = getChapterById(activeChapterId);
-  const ctxTitle = getActiveContextTitle();
+  const lvlFilter = document.getElementById('evalLevelFilter') ? document.getElementById('evalLevelFilter').value : 'all';
+  const pool = evalCatalog.filter(it => lvlFilter === 'all' || it.exo.level === lvlFilter);
+  const src = pool.length ? pool : evalCatalog;
+  if (!src.length) { renderEvalPicker(); return; }
+
+  const ctxLabel = getEvalContextLabel();
+  const modeSel = document.getElementById('evalModeType');
+  const qrCb = document.getElementById('evalOptQr');
+
+  if (preset === 'revision') {
+    if (modeSel) modeSel.value = 'revision';
+    if (qrCb) qrCb.checked = true;
+    if (updateTitle) {
+      document.getElementById('evalTitleInput').value = `Fiche de révision — ${ctxLabel}`;
+      document.getElementById('evalDurationInput').value = 'Travail personnel';
+    }
+    const byCh = new Map();
+    src.forEach(it => {
+      if (!byCh.has(it.chId)) byCh.set(it.chId, []);
+      byCh.get(it.chId).push(it);
+    });
+    const perCh = byCh.size <= 2 ? 4 : (byCh.size <= 4 ? 2 : 1);
+    byCh.forEach(list => {
+      const step = Math.max(1, Math.floor(list.length / Math.max(1, perCh)));
+      let picked = 0;
+      for (let i = 0; i < list.length && picked < perCh; i += step) {
+        evalSelection[list[i].key] = 4;
+        picked++;
+      }
+    });
+    renderEvalPicker();
+    return;
+  }
+
+  if (modeSel) modeSel.value = 'eval';
   if (preset === 'flash10') {
     if (updateTitle) {
-      document.getElementById('evalTitleInput').value = `Interrogation flash — ${ctxTitle}`;
+      document.getElementById('evalTitleInput').value = `Interrogation flash — ${ctxLabel}`;
       document.getElementById('evalDurationInput').value = '20 min';
     }
-    const count = Math.min(3, flatExercises.length);
-    const step = Math.max(1, Math.floor(flatExercises.length / Math.max(1, count)));
+    const count = Math.min(3, src.length);
+    const step = Math.max(1, Math.floor(src.length / Math.max(1, count)));
     const picks = [];
-    for (let i = 0; i < flatExercises.length && picks.length < count; i += step) picks.push(i);
+    for (let i = 0; i < src.length && picks.length < count; i += step) picks.push(src[i]);
     const pts = count === 2 ? [5, 5] : (count === 1 ? [10] : [3, 3, 4]);
-    picks.forEach((gIdx, i) => { evalSelection[gIdx] = pts[i] || 3; });
+    picks.forEach((it, i) => { evalSelection[it.key] = pts[i] || 3; });
   } else {
     if (updateTitle) {
-      document.getElementById('evalTitleInput').value = `Évaluation bilan — ${ctxTitle}`;
+      document.getElementById('evalTitleInput').value = `Évaluation bilan — ${ctxLabel}`;
       document.getElementById('evalDurationInput').value = '50 min';
     }
     const picks = [];
-    ch.sheets.forEach(s => {
-      const match = flatExercises.find(it => it.sheetId === s.id);
-      if (match && !picks.includes(match.globalIdx)) picks.push(match.globalIdx);
+    const seenGroups = new Set();
+    const targetCount = Math.min(6, Math.max(4, Math.min(src.length, 5)));
+    // 1er passage : un exercice par chapitre/feuille distinct
+    src.forEach(it => {
+      const grp = `${it.chId}::${it.sheetId}`;
+      if (!seenGroups.has(grp) && picks.length < targetCount) {
+        seenGroups.add(grp);
+        picks.push(it);
+      }
     });
-    for (let i = 0; i < flatExercises.length && picks.length < Math.min(5, flatExercises.length); i++) {
-      if (!picks.includes(i)) picks.push(i);
+    // 2e passage : compléter si nécessaire
+    for (let i = 0; i < src.length && picks.length < Math.min(5, src.length); i++) {
+      if (!picks.includes(src[i])) picks.push(src[i]);
     }
     const n = picks.length || 1;
     const basePt = Math.floor((20 / n) * 2) / 2;
-    let rem = Math.round((20 - basePt * n) * 10) / 10;
-    picks.forEach((gIdx, i) => {
+    const rem = Math.round((20 - basePt * n) * 10) / 10;
+    picks.forEach((it, i) => {
       const extra = (i === n - 1) ? rem : 0;
-      evalSelection[gIdx] = Math.round((basePt + extra) * 10) / 10;
+      evalSelection[it.key] = Math.round((basePt + extra) * 10) / 10;
     });
   }
   renderEvalPicker();
 }
 
-function toggleEvalExo(gIdx) {
+function toggleEvalExo(encodedKey) {
+  const key = decodeURIComponent(encodedKey);
   editedSheetState.eval = false;
-  if (evalSelection[gIdx] !== undefined) delete evalSelection[gIdx];
-  else evalSelection[gIdx] = 4;
+  if (evalSelection[key] !== undefined) delete evalSelection[key];
+  else evalSelection[key] = 4;
   renderEvalPicker();
 }
 
-function setEvalExoPoints(gIdx, val) {
+function setEvalExoPoints(encodedKey, val) {
+  const key = decodeURIComponent(encodedKey);
   editedSheetState.eval = false;
   const num = Math.max(0.5, Math.min(20, Number(val) || 1));
-  evalSelection[gIdx] = num;
+  evalSelection[key] = num;
   updateEvalTotalBadge();
 }
 
@@ -801,37 +1036,60 @@ function getEvalTotalPoints() {
 
 function updateEvalTotalBadge() {
   const count = Object.keys(evalSelection).length;
+  const isRev = document.getElementById('evalModeType') && document.getElementById('evalModeType').value === 'revision';
   const total = Math.round(getEvalTotalPoints() * 10) / 10;
   const badge = document.getElementById('evalTotalBadge');
-  badge.textContent = `${count} exo${count > 1 ? 's' : ''} • Total : ${fmtFr(total)} pt${total > 1 ? 's' : ''}`;
-  badge.classList.toggle('exact-target', total === 10 || total === 20);
+  if (isRev) {
+    const chCount = new Set(Object.keys(evalSelection).map(k => evalCatalogMap[k] && evalCatalogMap[k].chId).filter(Boolean)).size;
+    badge.textContent = `${count} exo${count > 1 ? 's' : ''} • ${chCount} chapitre${chCount > 1 ? 's' : ''} (Révision)`;
+    badge.classList.toggle('exact-target', count > 0);
+  } else {
+    badge.textContent = `${count} exo${count > 1 ? 's' : ''} • Total : ${fmtFr(total)} pt${total > 1 ? 's' : ''}`;
+    badge.classList.toggle('exact-target', total === 10 || total === 20);
+  }
   updateEvalABInfoBanner();
 }
 
 function renderEvalPicker() {
   const picker = document.getElementById('evalExoPicker');
+  if (!picker) return;
+  const lvlFilter = document.getElementById('evalLevelFilter') ? document.getElementById('evalLevelFilter').value : 'all';
+  const isRev = document.getElementById('evalModeType') && document.getElementById('evalModeType').value === 'revision';
+  const filtered = evalCatalog.filter(it => lvlFilter === 'all' || it.exo.level === lvlFilter);
+
+  if (!filtered.length) {
+    picker.innerHTML = `<div style="padding:18px; text-align:center; color:#64748b; font-weight:700; font-size:0.86rem;">Aucun exercice disponible pour ce filtre. Coche au moins un chapitre ou élargis le filtre de niveau.</div>`;
+    updateEvalTotalBadge();
+    return;
+  }
+
   let html = '';
-  let lastSheet = null;
-  flatExercises.forEach(item => {
-    if (item.sheetId !== lastSheet) {
-      html += `<div class="eval-sheet-title">${item.sheetFull}</div>`;
-      lastSheet = item.sheetId;
+  let lastGroup = null;
+  const multiCh = new Set(filtered.map(it => it.chId)).size > 1;
+
+  filtered.forEach(item => {
+    const grp = `${item.chId}::${item.sheetId}`;
+    if (grp !== lastGroup) {
+      const grpTitle = multiCh ? `${escapeHtml(item.chTag)} : ${escapeHtml(item.chTitle)} — ${item.sheetFull}` : item.sheetFull;
+      html += `<div class="eval-sheet-title">${grpTitle}</div>`;
+      lastGroup = grp;
     }
-    const isSel = evalSelection[item.globalIdx] !== undefined;
-    const pts = isSel ? evalSelection[item.globalIdx] : 4;
+    const isSel = evalSelection[item.key] !== undefined;
+    const pts = isSel ? evalSelection[item.key] : 4;
+    const enc = encodeURIComponent(item.key);
     html += `
       <div class="eval-exo-row ${isSel ? 'selected' : ''}">
         <label class="eval-exo-left">
-          <input type="checkbox" ${isSel ? 'checked' : ''} onchange="toggleEvalExo(${item.globalIdx})">
+          <input type="checkbox" ${isSel ? 'checked' : ''} onchange="toggleEvalExo('${enc}')">
           <span class="mini-dot ${item.exo.dotClass}"></span>
           <strong style="font-size:0.86rem; white-space:nowrap;">Ex ${item.exo.num}</strong>
           <span style="font-size:0.86rem; color:var(--text-main); overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${item.exo.title}</span>
           ${typeof item.exo.generate === 'function' ? '<span title="Possède un générateur de variantes pour le Sujet B" style="font-size:0.78rem;">🎲</span>' : ''}
           <span class="badge ${item.exo.levelClass}" style="font-size:0.68rem; padding:2px 7px;">${item.exo.level}</span>
         </label>
-        ${isSel ? `
+        ${(isSel && !isRev) ? `
           <div class="eval-pts-wrap">
-            <input type="number" class="eval-pts-input" min="0.5" max="20" step="0.5" value="${pts}" oninput="setEvalExoPoints(${item.globalIdx}, this.value)">
+            <input type="number" class="eval-pts-input" min="0.5" max="20" step="0.5" value="${pts}" oninput="setEvalExoPoints('${enc}', this.value)">
             <span>pts</span>
           </div>` : ''}
       </div>`;
@@ -840,12 +1098,60 @@ function renderEvalPicker() {
   updateEvalTotalBadge();
 }
 
+function buildMultiChapterQrStrip(chapterIds, includeMethodForSingle = false) {
+  if (typeof window.generateQrSvg !== 'function') return '';
+  const targets = [];
+  const seenFiles = new Set();
+
+  chapterIds.forEach(chId => {
+    const ex = (typeof getExerciceurForChapter === 'function') ? getExerciceurForChapter(chId) : null;
+    if (ex && ex.file && !seenFiles.has(ex.file)) {
+      seenFiles.add(ex.file);
+      const rel = ex.file + (ex.file.includes('?') ? '&' : '?') + 'from=eleves';
+      targets.push({ rel, cap: ex.badge || ex.title });
+    }
+  });
+
+  if (includeMethodForSingle && chapterIds.length === 1) {
+    targets.push({
+      rel: `eleves.html?tab=methodes&ch=${encodeURIComponent(chapterIds[0])}`,
+      cap: 'Fiche Méthode'
+    });
+  }
+
+  let finalTargets = targets;
+  if (targets.length === 0 || targets.length > 4) {
+    finalTargets = [{ rel: 'eleves.html', cap: 'Portail Élèves 4e (12 exerciceurs)' }];
+  }
+
+  const boxes = finalTargets.map(t => {
+    let url = t.rel;
+    try { url = new URL(t.rel, window.location.href).href; } catch (e) {}
+    const svg = window.generateQrSvg(url, 60);
+    if (!svg) return '';
+    return `<div class="pdf-qr-box">${svg}<div class="pdf-qr-cap">${escapeHtml(t.cap)}</div></div>`;
+  }).filter(Boolean).join('');
+
+  if (!boxes) return '';
+  return `
+    <div class="pdf-qr-strip">
+      <div class="pdf-qr-strip-title">📱 <strong>S'entraîner &amp; réviser en ligne :</strong><br><span style="font-weight:600; color:#475569; font-size:7.8pt;">Scanne un QR Code avec ta tablette ou ton téléphone pour accéder aux exerciceurs interactifs et fiches méthodes.</span></div>
+      ${boxes}
+    </div>`;
+}
+
+function getOrderedSelectedEvalItems() {
+  return evalCatalog.filter(it => evalSelection[it.key] !== undefined);
+}
+
 function buildEvalPdfSection(mode, opts, versionTag = '', exoOverrideMap = null) {
-  const ch = getChapterById(activeChapterId);
   const isCorr = mode === 'correction';
-  const indices = Object.keys(evalSelection).map(Number).sort((a, b) => a - b);
+  const isRev = opts.modeType === 'revision';
+  const items = getOrderedSelectedEvalItems();
   const totalPts = Math.round(getEvalTotalPoints() * 10) / 10;
   const dateStr = formatFrenchDate(opts.dateIso);
+  const usedChIds = Array.from(new Set(items.map(it => it.chId)));
+  const multiCh = usedChIds.length > 1;
 
   const verBadge = versionTag
     ? `<span class="pdf-version-pill ${versionTag === 'B' ? 'pdf-ver-b' : 'pdf-ver-a'}">SUJET ${versionTag}</span>`
@@ -855,58 +1161,73 @@ function buildEvalPdfSection(mode, opts, versionTag = '', exoOverrideMap = null)
     : '';
 
   const headerHtml = `
-    <div class="pdf-first-header" style="border-left-color:${isCorr ? '#16a34a' : (versionTag === 'B' ? '#7c3aed' : '#1e3a5f')};">
+    <div class="pdf-first-header" style="border-left-color:${isCorr ? '#16a34a' : (isRev ? '#0284c7' : (versionTag === 'B' ? '#7c3aed' : '#1e3a5f'))};">
       <div class="pdf-meta-row">
         <strong>COLLÈGE PAUL HERMANN</strong>
         <span>Mathématiques — ${escapeHtml(getActiveClass().name)}${dateStr ? ` • ${dateStr}` : ''}</span>
       </div>
-      ${!isCorr ? `
+      ${!isCorr ? (isRev ? `
+        <div class="pdf-student-row">
+          <span><strong>Nom &amp; Prénom :</strong> ..................................................</span>
+          <span><strong>Objectif :</strong> ${escapeHtml(opts.duration)}</span>
+          <span><strong>Calculatrice :</strong> ${escapeHtml(opts.calcAllowed)}</span>
+        </div>` : `
         <div style="display:flex; justify-content:space-between; align-items:center; gap:12px; margin-bottom:8px; flex-wrap:wrap;">
           <div style="font-size:9.8pt; line-height:1.7;">
             <div><strong>Nom &amp; Prénom :</strong> ............................................................</div>
-            <div><strong>Durée :</strong> ${opts.duration} &nbsp;•&nbsp; <strong>Calculatrice :</strong> ${opts.calcAllowed}</div>
+            <div><strong>Durée :</strong> ${escapeHtml(opts.duration)} &nbsp;•&nbsp; <strong>Calculatrice :</strong> ${escapeHtml(opts.calcAllowed)}</div>
           </div>
           <div style="border:2px solid #1e3a5f; border-radius:8px; padding:8px 18px; text-align:center; background:#ffffff; min-width:110px;">
             <div style="font-size:8pt; font-weight:800; color:#475569; text-transform:uppercase;">Note</div>
             <div style="font-size:15pt; font-weight:900; color:#0f172a; margin-top:2px;">..... / ${fmtFr(totalPts)}</div>
           </div>
-        </div>` : ''}
-      <div class="pdf-main-title">${isCorr ? `Corrigé barémé — ${opts.title}` : opts.title} (${fmtFr(totalPts)} points) ${verBadge}${dysBadge}</div>
+        </div>`) : ''}
+      <div class="pdf-main-title">${isCorr ? `Corrigé${isRev ? '' : ' barémé'} — ${escapeHtml(opts.title)}` : escapeHtml(opts.title)}${isRev ? ` (${items.length} exercice${items.length > 1 ? 's' : ''})` : ` (${fmtFr(totalPts)} points)`} ${verBadge}${dysBadge}</div>
     </div>`;
 
+  const qrStripHtml = (!isCorr && (opts.includeQr || isRev)) ? buildMultiChapterQrStrip(usedChIds, true) : '';
+
   let bodyHtml = '';
-  indices.forEach((gIdx, idx) => {
-    const item = flatExercises[gIdx];
-    const exo = (exoOverrideMap && exoOverrideMap[gIdx]) ? exoOverrideMap[gIdx] : item.exo;
-    const pts = evalSelection[gIdx];
+  items.forEach((item, idx) => {
+    const exo = (exoOverrideMap && exoOverrideMap[item.key]) ? exoOverrideMap[item.key] : item.exo;
+    const pts = evalSelection[item.key];
+    const chBadge = multiCh ? `<span style="font-size:7.6pt; font-weight:700; color:#475569; margin-left:6px;">[${escapeHtml(item.chTitle)}]</span>` : '';
+    const rightBadge = isRev
+      ? `<span class="pdf-badge ${exo.levelClass}">${escapeHtml(exo.level)}</span>`
+      : `<span class="pdf-badge" style="background:#e0e7ff; color:#312e81; border:1px solid #a5b4fc; font-weight:800;">${fmtFr(pts)} point${pts > 1 ? 's' : ''}</span>`;
     const hintHtml = (!isCorr && opts.hints) ? `<div class="pdf-hint"><strong>💡 Coup de pouce :</strong> ${exo.hint}</div>` : '';
     const spacesHtml = (!isCorr && opts.spaces) ? `<div>${'<div class="pdf-line"></div>'.repeat(opts.dysAdapted ? 5 : (opts.compact ? 3 : 5))}</div>` : '';
     bodyHtml += `
       <div class="pdf-exo-item">
         <div class="pdf-exo-head">
-          <span class="pdf-exo-title">Exercice ${idx + 1} — ${exo.title}</span>
-          <span class="pdf-badge" style="background:#e0e7ff; color:#312e81; border:1px solid #a5b4fc; font-weight:800;">${fmtFr(pts)} point${pts > 1 ? 's' : ''}</span>
+          <span class="pdf-exo-title">Exercice ${idx + 1} — ${exo.title}${chBadge}</span>
+          ${rightBadge}
         </div>
         ${isCorr ? buildPrintableCorrection(exo, opts.barModels) : `<div class="statement">${exo.statement}</div>${hintHtml}${spacesHtml}`}
       </div>`;
   });
 
-  return `${headerHtml}${bodyHtml}<div class="pdf-footer">Collège Paul Hermann • Classe : ${escapeHtml(getActiveClass().name)} • ${escapeHtml(opts.title)}${versionTag ? ` • Sujet ${versionTag}` : ''}${opts.dysAdapted ? ' • Version adaptée' : ''}</div>`;
+  return `${headerHtml}${qrStripHtml}${bodyHtml}<div class="pdf-footer">Collège Paul Hermann • Classe : ${escapeHtml(getActiveClass().name)} • ${escapeHtml(opts.title)}${versionTag ? ` • Sujet ${versionTag}` : ''}${opts.dysAdapted ? ' • Version adaptée' : ''}</div>`;
 }
 
 function buildEvalPdfBodyRaw() {
+  const modeType = document.getElementById('evalModeType') ? document.getElementById('evalModeType').value : 'eval';
+  const items = getOrderedSelectedEvalItems();
+  const hasBars = items.some(it => chapterHasBarModels(getChapterById(it.chId)));
   const opts = {
-    title: document.getElementById('evalTitleInput').value.trim() || `Évaluation — ${getChapterById(activeChapterId).title}`,
-    duration: document.getElementById('evalDurationInput').value.trim() || '45 min',
+    modeType,
+    title: document.getElementById('evalTitleInput').value.trim() || `${modeType === 'revision' ? 'Fiche de révision' : 'Évaluation'} — ${getEvalContextLabel()}`,
+    duration: document.getElementById('evalDurationInput').value.trim() || '50 min',
     calcAllowed: document.getElementById('evalCalcSelect').value,
     dateIso: document.getElementById('evalDateInput').value,
     docType: document.getElementById('evalDocType').value,
     compact: document.getElementById('evalOptCompact').checked,
     spaces: document.getElementById('evalOptSpaces').checked,
     hints: document.getElementById('evalOptHints').checked,
+    includeQr: document.getElementById('evalOptQr') ? document.getElementById('evalOptQr').checked : false,
     abMode: document.getElementById('evalOptAB') ? document.getElementById('evalOptAB').checked : false,
     dysAdapted: document.getElementById('evalOptDys') ? document.getElementById('evalOptDys').checked : false,
-    barModels: chapterHasBarModels(getChapterById(activeChapterId)) && document.getElementById('evalOptBarModels').checked
+    barModels: hasBars && document.getElementById('evalOptBarModels') && document.getElementById('evalOptBarModels').checked
   };
   let body = '';
   if (!opts.abMode) {
@@ -914,7 +1235,7 @@ function buildEvalPdfBodyRaw() {
     else if (opts.docType === 'correction') body = buildEvalPdfSection('correction', opts);
     else body = buildEvalPdfSection('subject', opts) + `<div class="pdf-page-break"></div>` + buildEvalPdfSection('correction', opts);
   } else {
-    const neededKeys = Object.keys(evalSelection).map(Number);
+    const neededKeys = Object.keys(evalSelection);
     if (neededKeys.some(k => !evalSubjectBCache[k])) buildEvalSubjectBVariants();
     if (opts.docType === 'subject') {
       body = buildEvalPdfSection('subject', opts, 'A') + `<div class="pdf-page-break"></div>` + buildEvalPdfSection('subject', opts, 'B', evalSubjectBCache);
@@ -929,6 +1250,7 @@ function buildEvalPdfBodyRaw() {
   }
   return { body, opts };
 }
+
 function buildEvalPdfBody() {
   const raw = buildEvalPdfBodyRaw();
   const live = document.getElementById('evalLivePreview');
@@ -941,7 +1263,7 @@ function buildEvalPdfBody() {
 function openEvalPrintWindow() {
   if (Object.keys(evalSelection).length === 0) {
     document.getElementById('evalStatusBar').classList.add('show');
-    document.getElementById('evalStatusText').textContent = '⚠️ Sélectionne au moins un exercice pour générer l’évaluation.';
+    document.getElementById('evalStatusText').textContent = '⚠️ Sélectionne au moins un exercice pour générer le document.';
     return;
   }
   const { body, opts } = buildEvalPdfBody();
@@ -952,7 +1274,7 @@ function openEvalPrintWindow() {
     return;
   }
   win.document.open();
-  win.document.write(`<!DOCTYPE html><html lang="fr"><head><meta charset="UTF-8"><title>${opts.title}</title><style>${getFullPdfCss(opts.compact, opts.dysAdapted)}</style></head><body>${body}</body></html>`);
+  win.document.write(`<!DOCTYPE html><html lang="fr"><head><meta charset="UTF-8"><title>${escapeHtml(opts.title)}</title><style>${getFullPdfCss(opts.compact, opts.dysAdapted)}</style></head><body>${body}</body></html>`);
   win.document.close(); win.focus();
   setTimeout(() => win.print(), 350);
 }
@@ -964,7 +1286,7 @@ async function downloadEvalPdf() {
 
   if (Object.keys(evalSelection).length === 0) {
     statusBar.classList.add('show');
-    statusText.textContent = '⚠️ Sélectionne au moins un exercice pour générer l’évaluation.';
+    statusText.textContent = '⚠️ Sélectionne au moins un exercice pour générer le document.';
     return;
   }
   if (typeof html2pdf === 'undefined') {
@@ -974,13 +1296,13 @@ async function downloadEvalPdf() {
     return;
   }
 
-  const ch = getChapterById(activeChapterId);
   const { body, opts } = buildEvalPdfBody();
+  const slug = normSearch(opts.title).replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '').slice(0, 42) || 'evaluation';
   const suffix = (opts.abMode ? '_AB' : '') + (opts.dysAdapted ? '_Adapte' : '');
-  const filename = `Evaluation_${ch.id}_${getActiveClass().name.replace(/\s+/g, '')}${suffix}_Paul_Hermann.pdf`;
+  const filename = `${slug}_${getActiveClass().name.replace(/\s+/g, '')}${suffix}_Paul_Hermann.pdf`;
 
   statusBar.classList.add('show');
-  statusText.textContent = '⏳ Génération du PDF d’évaluation en cours...';
+  statusText.textContent = '⏳ Génération du PDF en cours...';
   btn.disabled = true;
 
   const container = document.createElement('div');
@@ -998,10 +1320,405 @@ async function downloadEvalPdf() {
       jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' },
       pagebreak: { mode: ['css', 'legacy'] }
     }).from(container.querySelector('.pdf-root')).save();
-    statusText.textContent = '✅ Évaluation PDF téléchargée avec succès !';
+    statusText.textContent = '✅ PDF téléchargé avec succès !';
   } catch (err) {
     statusText.textContent = '⚠️ Ouverture de l’impression PDF native...';
     openEvalPrintWindow();
+  } finally {
+    document.body.removeChild(container);
+    btn.disabled = false;
+  }
+}
+
+
+/* ==================== GÉNÉRATEUR DE PLANS DE TRAVAIL DIFFÉRENCIÉS (PDT — v94) ==================== */
+let pdtCatalog = [];
+let pdtSelectedKeys = new Set();
+let pdtModalCurrentTab = 'config';
+
+const PDT_PARCOURS_META = [
+  { level: 'Mise en route', num: 1, title: 'Parcours 1 — Mise en route', sub: 'Les incontournables pour démarrer sereinement', cssCol: 'pdt-p1', secClass: 'pdt-sec-1' },
+  { level: 'En action',     num: 2, title: 'Parcours 2 — En action',     sub: 'Consolider et s’entraîner en autonomie',      cssCol: 'pdt-p2', secClass: 'pdt-sec-2' },
+  { level: 'Défi bonus',    num: 3, title: 'Parcours 3 — Défi bonus',    sub: 'Approfondir et relever des problèmes',        cssCol: 'pdt-p3', secClass: 'pdt-sec-3' }
+];
+
+function markPdtPreviewStale() {
+  editedSheetState.pdt = false;
+}
+
+function getPdtContextLabel() {
+  const src = document.getElementById('pdtSourceSelect') ? document.getElementById('pdtSourceSelect').value : 'chapter';
+  if (src === 'chapter') {
+    const chId = (document.getElementById('pdtChapterSelect') && document.getElementById('pdtChapterSelect').value) || activeChapterId;
+    const ch = getChapterById(chId);
+    return ch ? ch.title : 'Mathématiques 4e';
+  }
+  return `Période ${src.slice(1)}`;
+}
+
+function rebuildPdtCatalog(autoBalanced = true) {
+  const src = document.getElementById('pdtSourceSelect') ? document.getElementById('pdtSourceSelect').value : 'chapter';
+  if (src === 'chapter') {
+    const chId = (document.getElementById('pdtChapterSelect') && document.getElementById('pdtChapterSelect').value) || activeChapterId || (CHAPTERS[0] && CHAPTERS[0].id);
+    pdtCatalog = buildItemsForChapterList([chId]);
+  } else if (/^p[1-5]$/.test(src)) {
+    const pNum = Number(src.slice(1));
+    const mapByCh = getPeriodChapterIdsAndExos(pNum);
+    pdtCatalog = buildItemsForChapterList(Array.from(mapByCh.keys()), mapByCh);
+  } else {
+    pdtCatalog = [];
+  }
+
+  if (autoBalanced) {
+    applyPdtAutoSelect('balanced', false);
+  } else {
+    const valid = new Set(pdtCatalog.map(it => it.key));
+    pdtSelectedKeys = new Set(Array.from(pdtSelectedKeys).filter(k => valid.has(k)));
+  }
+  renderPdtParcoursGrid();
+}
+
+function applyPdtAutoSelect(mode = 'balanced', reRender = true) {
+  editedSheetState.pdt = false;
+  pdtSelectedKeys = new Set();
+  if (mode === 'all') {
+    pdtCatalog.forEach(it => pdtSelectedKeys.add(it.key));
+  } else if (mode === 'balanced') {
+    PDT_PARCOURS_META.forEach(pm => {
+      const list = pdtCatalog.filter(it => it.exo.level === pm.level);
+      const maxPick = 4;
+      if (list.length <= maxPick) {
+        list.forEach(it => pdtSelectedKeys.add(it.key));
+      } else {
+        const step = Math.max(1, Math.floor(list.length / maxPick));
+        let picked = 0;
+        for (let i = 0; i < list.length && picked < maxPick; i += step) {
+          pdtSelectedKeys.add(list[i].key);
+          picked++;
+        }
+      }
+    });
+  }
+  if (reRender) renderPdtParcoursGrid();
+}
+
+function togglePdtExo(encodedKey) {
+  const key = decodeURIComponent(encodedKey);
+  editedSheetState.pdt = false;
+  if (pdtSelectedKeys.has(key)) pdtSelectedKeys.delete(key);
+  else pdtSelectedKeys.add(key);
+  renderPdtParcoursGrid();
+}
+
+function renderPdtParcoursGrid() {
+  const grid = document.getElementById('pdtParcoursGrid');
+  if (!grid) return;
+  const multiCh = new Set(pdtCatalog.map(it => it.chId)).size > 1;
+  let totalSel = 0;
+
+  grid.innerHTML = PDT_PARCOURS_META.map(pm => {
+    const list = pdtCatalog.filter(it => it.exo.level === pm.level);
+    const selCount = list.filter(it => pdtSelectedKeys.has(it.key)).length;
+    totalSel += selCount;
+    return `
+      <div class="pdt-parcours-col ${pm.cssCol}">
+        <div class="pdt-parcours-head">
+          <span>${pm.title}</span>
+          <span style="font-size:0.75rem; background:rgba(255,255,255,0.75); padding:2px 7px; border-radius:999px;">${selCount}/${list.length}</span>
+        </div>
+        <div class="pdt-parcours-list">
+          ${list.length ? list.map(it => {
+            const checked = pdtSelectedKeys.has(it.key);
+            const enc = encodeURIComponent(it.key);
+            return `
+              <label class="pdt-exo-chip ${checked ? 'selected' : ''}">
+                <input type="checkbox" ${checked ? 'checked' : ''} onchange="togglePdtExo('${enc}')">
+                <div style="min-width:0; flex:1;">
+                  <div style="font-weight:800; color:#0f172a;">Ex ${it.exo.num}${multiCh ? ` <span style="font-weight:600; color:#475569;">(${escapeHtml(it.chTag)})</span>` : ''}</div>
+                  <div style="font-size:0.75rem; color:#475569; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escapeHtml(it.exo.title)}</div>
+                </div>
+              </label>`;
+          }).join('') : `<div style="font-size:0.78rem; color:#64748b; padding:10px; text-align:center;">Aucun exercice dans ce niveau.</div>`}
+        </div>
+      </div>`;
+  }).join('');
+
+  const badge = document.getElementById('pdtSummaryBadge');
+  if (badge) {
+    badge.textContent = `${totalSel} exercice${totalSel > 1 ? 's' : ''} réparti${totalSel > 1 ? 's' : ''} sur 3 parcours`;
+    badge.classList.toggle('exact-target', totalSel > 0);
+  }
+}
+
+function onPdtSourceChange() {
+  const src = document.getElementById('pdtSourceSelect').value;
+  const chWrap = document.getElementById('pdtChapterSelectWrap');
+  if (chWrap) chWrap.style.display = (src === 'chapter') ? 'flex' : 'none';
+  document.getElementById('pdtTitleInput').value = `Plan de travail — ${getPdtContextLabel()}`;
+  editedSheetState.pdt = false;
+  rebuildPdtCatalog(true);
+}
+
+function onPdtChapterChange() {
+  document.getElementById('pdtTitleInput').value = `Plan de travail — ${getPdtContextLabel()}`;
+  editedSheetState.pdt = false;
+  rebuildPdtCatalog(true);
+}
+
+function openPdtModal(origin = 'session') {
+  const chSel = document.getElementById('pdtChapterSelect');
+  if (chSel && chSel.options.length === 0) {
+    chSel.innerHTML = CHAPTERS.map(ch => `<option value="${ch.id}">${escapeHtml(ch.tag)} — ${escapeHtml(ch.title)}</option>`).join('');
+  }
+  if (chSel && activeChapterId) chSel.value = activeChapterId;
+
+  const srcSel = document.getElementById('pdtSourceSelect');
+  if (srcSel) {
+    if (origin === 'session') {
+      srcSel.value = 'chapter';
+    } else if (activeSequence && activeSequence.period) {
+      srcSel.value = `p${activeSequence.period}`;
+    } else {
+      srcSel.value = 'chapter';
+    }
+  }
+  const chWrap = document.getElementById('pdtChapterSelectWrap');
+  if (chWrap) chWrap.style.display = (!srcSel || srcSel.value === 'chapter') ? 'flex' : 'none';
+
+  document.getElementById('pdtTitleInput').value = `Plan de travail — ${getPdtContextLabel()}`;
+  document.getElementById('pdtStatusBar').classList.remove('show');
+  document.getElementById('btnDownloadPdtPdf').disabled = false;
+  editedSheetState.pdt = false;
+
+  rebuildPdtCatalog(true);
+  switchPdtModalTab('config');
+  document.getElementById('pdtModal').classList.add('open');
+}
+
+function closePdtModal() {
+  setSheetEditState('pdtLivePreview', 'btnEditPdtPreview', 'pdtEditBanner', false);
+  document.getElementById('pdtModal').classList.remove('open');
+}
+
+function switchPdtModalTab(tab) {
+  pdtModalCurrentTab = tab;
+  document.querySelectorAll('#pdtModalTabs .modal-tab').forEach(b => b.classList.toggle('active', b.dataset.pdttab === tab));
+  document.getElementById('pdtTabConfig').style.display = tab === 'config' ? 'block' : 'none';
+  document.getElementById('pdtTabPreview').style.display = tab === 'preview' ? 'block' : 'none';
+  const tBtn = document.getElementById('btnPdtToggleView');
+  if (tBtn) tBtn.textContent = tab === 'config' ? '👁️ Aperçu & Modifier le texte' : '← Retour aux parcours';
+  if (tab === 'preview') renderPdtLivePreview(false);
+}
+
+function renderPdtLivePreview(forceReset = false) {
+  const box = document.getElementById('pdtLivePreview');
+  if (!box) return;
+  if (pdtSelectedKeys.size === 0) {
+    box.innerHTML = `<div style="padding:20px; text-align:center; color:#991b1b; font-weight:700;">⚠️ Sélectionne au moins un exercice dans l'onglet « Parcours &amp; Options ».</div>`;
+    return;
+  }
+  if (forceReset || !editedSheetState.pdt) {
+    setSheetEditState('pdtLivePreview', 'btnEditPdtPreview', 'pdtEditBanner', false);
+    const { body, opts } = buildPdtPdfBodyRaw();
+    box.innerHTML = body;
+    box.style.fontFamily = opts.dysAdapted ? "Verdana, 'Trebuchet MS', sans-serif" : '';
+    box.style.lineHeight = opts.dysAdapted ? '1.85' : '';
+    editedSheetState.pdt = false;
+  }
+}
+
+function resetPdtPreview() {
+  renderPdtLivePreview(true);
+}
+
+function buildPdtPdfBodyRaw() {
+  const opts = {
+    title: (document.getElementById('pdtTitleInput').value || '').trim() || `Plan de travail — ${getPdtContextLabel()}`,
+    duration: (document.getElementById('pdtDurationInput').value || '').trim() || 'Travail en autonomie',
+    note: (document.getElementById('pdtNoteInput').value || '').trim(),
+    includeAutoEval: document.getElementById('pdtOptAutoEval').checked,
+    includeQr: document.getElementById('pdtOptQr').checked,
+    includeStatements: document.getElementById('pdtOptStatements').checked,
+    dysAdapted: document.getElementById('pdtOptDys').checked
+  };
+
+  const selectedItems = pdtCatalog.filter(it => pdtSelectedKeys.has(it.key));
+  const usedChIds = Array.from(new Set(selectedItems.map(it => it.chId)));
+  const multiCh = usedChIds.length > 1;
+  const dysBadge = opts.dysAdapted ? `<span class="pdf-version-pill pdf-ver-dys">VERSION ADAPTÉE</span>` : '';
+
+  let html = `
+    <div class="pdf-first-header" style="border-left-color:#0284c7;">
+      <div class="pdf-meta-row">
+        <strong>COLLÈGE PAUL HERMANN</strong>
+        <span>Mathématiques — ${escapeHtml(getActiveClass().name)} • ${escapeHtml(opts.duration)}</span>
+      </div>
+      <div class="pdf-student-row">
+        <span><strong>Nom &amp; Prénom :</strong> ..................................................</span>
+        <span><strong>Classe :</strong> ${escapeHtml(getActiveClass().name)}</span>
+        <span><strong>Début :</strong> .... / .... / ........</span>
+      </div>
+      <div class="pdf-main-title">${escapeHtml(opts.title)} ${dysBadge}</div>
+    </div>`;
+
+  if (opts.note) {
+    html += `<div class="pdt-note-box"><strong>🧭 Mode d'emploi :</strong> ${escapeHtml(opts.note)}</div>`;
+  }
+
+  if (opts.includeQr) {
+    html += buildMultiChapterQrStrip(usedChIds, true);
+  }
+
+  PDT_PARCOURS_META.forEach(pm => {
+    const items = selectedItems.filter(it => it.exo.level === pm.level);
+    if (!items.length) return;
+    html += `
+      <div class="pdt-sec-head ${pm.secClass}">
+        <span>${pm.title}</span>
+        <span style="font-size:8pt; font-weight:700;">${pm.sub} (${items.length} exo${items.length > 1 ? 's' : ''})</span>
+      </div>
+      <table class="pdt-table">
+        <thead>
+          <tr>
+            <th style="width:62px;">Exo</th>
+            <th>Activité / Notion travaillée</th>
+            ${opts.includeAutoEval ? `
+              <th style="width:40px; text-align:center;">Fait</th>
+              <th style="width:125px; text-align:center;">Auto-évaluation</th>
+              <th style="width:110px; text-align:center;">Aide / Remarque</th>` : ''}
+          </tr>
+        </thead>
+        <tbody>
+          ${items.map(it => `
+            <tr>
+              <td style="font-weight:800; text-align:center; white-space:nowrap;">Ex ${it.exo.num}</td>
+              <td><strong>${it.exo.title}</strong>${multiCh ? ` <span style="font-size:7.8pt; color:#475569;">(${escapeHtml(it.chTitle)})</span>` : ''}</td>
+              ${opts.includeAutoEval ? `
+                <td class="pdt-checkbox-cell">☐</td>
+                <td class="pdt-mastery-cell">☐ 🟢 &nbsp;☐ 🟠 &nbsp;☐ 🔴</td>
+                <td></td>` : ''}
+            </tr>`).join('')}
+        </tbody>
+      </table>`;
+  });
+
+  if (opts.includeAutoEval) {
+    html += `
+      <div class="pdt-bilan-box">
+        <div class="pdt-bilan-title">🎯 Mon bilan &amp; Entraînement numérique (Portail Élèves)</div>
+        <div style="display:flex; flex-wrap:wrap; gap:14px; font-size:8.8pt; margin-bottom:6px;">
+          <span><strong>Code de validation Exerciceur :</strong> ............................................</span>
+          <span><strong>Score obtenu :</strong> ........ %</span>
+        </div>
+        <div style="font-size:8.6pt; color:#334155;">
+          <strong>Ce que j'ai bien réussi / ce que je veux revoir avec le professeur :</strong>
+          <div class="pdf-line"></div>
+          <div class="pdf-line"></div>
+        </div>
+      </div>`;
+  }
+
+  if (opts.includeStatements && selectedItems.length > 0) {
+    html += `<div class="pdf-page-break"></div>
+      <div class="pdf-first-header" style="border-left-color:#0284c7;">
+        <div class="pdf-meta-row"><strong>COLLÈGE PAUL HERMANN</strong><span>Annexe — Énoncés du Plan de travail</span></div>
+        <div class="pdf-main-title">${escapeHtml(opts.title)} — Énoncés (${selectedItems.length} exercices)</div>
+      </div>`;
+    PDT_PARCOURS_META.forEach(pm => {
+      const items = selectedItems.filter(it => it.exo.level === pm.level);
+      if (!items.length) return;
+      html += `<div class="pdf-sheet-banner">${pm.title}</div>`;
+      items.forEach(it => {
+        const hintHtml = opts.dysAdapted && it.exo.hint ? `<div class="pdf-hint"><strong>💡 Coup de pouce :</strong> ${it.exo.hint}</div>` : '';
+        html += `
+          <div class="pdf-exo-item">
+            <div class="pdf-exo-head">
+              <span class="pdf-exo-title">Exercice ${it.exo.num} — ${it.exo.title}${multiCh ? ` [${escapeHtml(it.chTitle)}]` : ''}</span>
+              <span class="pdf-badge ${it.exo.levelClass}">${escapeHtml(it.exo.level)}</span>
+            </div>
+            <div class="statement">${it.exo.statement}</div>
+            ${hintHtml}
+          </div>`;
+      });
+    });
+  }
+
+  html += `<div class="pdf-footer">Collège Paul Hermann • Classe : ${escapeHtml(getActiveClass().name)} • ${escapeHtml(opts.title)}</div>`;
+  return { body: html, opts };
+}
+
+function buildPdtPdfBody() {
+  const raw = buildPdtPdfBodyRaw();
+  const live = document.getElementById('pdtLivePreview');
+  if (editedSheetState.pdt && live && live.innerHTML.trim()) {
+    return { body: live.innerHTML, opts: raw.opts };
+  }
+  return raw;
+}
+
+function openPdtPrintWindow() {
+  if (pdtSelectedKeys.size === 0) {
+    document.getElementById('pdtStatusBar').classList.add('show');
+    document.getElementById('pdtStatusText').textContent = '⚠️ Sélectionne au moins un exercice pour générer le plan de travail.';
+    return;
+  }
+  const { body, opts } = buildPdtPdfBody();
+  const win = window.open('', '_blank', 'width=960,height=800');
+  if (!win) {
+    document.getElementById('print-area').innerHTML = `<style>${getFullPdfCss(true, opts.dysAdapted)}</style>${body}`;
+    window.print();
+    return;
+  }
+  win.document.open();
+  win.document.write(`<!DOCTYPE html><html lang="fr"><head><meta charset="UTF-8"><title>${escapeHtml(opts.title)}</title><style>${getFullPdfCss(true, opts.dysAdapted)}</style></head><body>${body}</body></html>`);
+  win.document.close(); win.focus();
+  setTimeout(() => win.print(), 350);
+}
+
+async function downloadPdtPdf() {
+  const statusBar = document.getElementById('pdtStatusBar');
+  const statusText = document.getElementById('pdtStatusText');
+  const btn = document.getElementById('btnDownloadPdtPdf');
+
+  if (pdtSelectedKeys.size === 0) {
+    statusBar.classList.add('show');
+    statusText.textContent = '⚠️ Sélectionne au moins un exercice pour générer le plan de travail.';
+    return;
+  }
+  if (typeof html2pdf === 'undefined') {
+    statusBar.classList.add('show');
+    statusText.textContent = '⚠️ Mode hors ligne : ouverture de l’impression PDF native...';
+    setTimeout(openPdtPrintWindow, 400);
+    return;
+  }
+
+  const { body, opts } = buildPdtPdfBody();
+  const slug = normSearch(opts.title).replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '').slice(0, 42) || 'plan_de_travail';
+  const filename = `${slug}_${getActiveClass().name.replace(/\s+/g, '')}_Paul_Hermann.pdf`;
+
+  statusBar.classList.add('show');
+  statusText.textContent = '⏳ Génération du Plan de travail PDF en cours...';
+  btn.disabled = true;
+
+  const container = document.createElement('div');
+  container.style.cssText = 'position:fixed; left:-99999px; top:0; width:182mm; background:#fff; z-index:-1;';
+  container.innerHTML = `<style>${getFullPdfCss(true, opts.dysAdapted)}</style><div class="pdf-root">${body}</div>`;
+  convertMathMLForCanvas(container);
+  document.body.appendChild(container);
+
+  try {
+    await html2pdf().set({
+      margin: [11, 13, 13, 13],
+      filename,
+      image: { type: 'jpeg', quality: 0.96 },
+      html2canvas: { scale: 2, useCORS: true, logging: false },
+      jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' },
+      pagebreak: { mode: ['css', 'legacy'] }
+    }).from(container.querySelector('.pdf-root')).save();
+    statusText.textContent = '✅ Plan de travail PDF téléchargé avec succès !';
+  } catch (err) {
+    statusText.textContent = '⚠️ Ouverture de l’impression PDF native...';
+    openPdtPrintWindow();
   } finally {
     document.body.removeChild(container);
     btn.disabled = false;

@@ -883,6 +883,7 @@ function closeTopOpenModal() {
     ['visualLabModal', closeVisualLab],
     ['methodModal', closeMethodModal],
     ['evalModal', closeEvalModal],
+    ['pdtModal', closePdtModal],
     ['pdfModal', closePdfModal],
     ['flashcardsModal', closeFlashcardsModal],
     ['pickerModal', closePickerModal],
