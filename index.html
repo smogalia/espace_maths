@@ -31,6 +31,7 @@
       <button class="btn btn-flashcards" onclick="openFlashcardsModal('hub')" title="Générer des cartes de révision (Flashcards) imprimables en PDF recto-verso">🃏 Flashcards PDF</button>
       <button class="btn btn-eval" onclick="openEvalModal('hub')" title="Créer une évaluation ou une fiche de révision multi-chapitres (A/B, PAP/PPS)">📝 Éval / Révision</button>
       <button class="btn btn-pdt" onclick="openPdtModal('hub')" title="Générer un Plan de travail différencié en 3 parcours avec tableau d'auto-évaluation">🗺️ Plan de travail</button>
+      <button class="btn btn-method" onclick="openMethodModal('carnet')" title="Assembler un Carnet de Méthodes &amp; Formulaire 4e multi-chapitres (PDF / Docs)">📚 Carnet Méthodes</button>
       <button class="btn btn-ilots" onclick="openPickerModal('groups')" title="Générer, verrouiller et projeter en plein écran les îlots de la classe active">👥 Îlots TBI</button>
       <button class="btn btn-duel" onclick="openDuelModal('hub')" title="Lancer un Duel TBI Split-Screen (2 joueurs côte à côte)">⚔️ Duel TBI</button>
       <button class="btn btn-games" onclick="openGamesModal('morpion')" title="Coin Jeux TBI : Morpion mathématique &amp; Memory d'équivalences">🎮 Jeux TBI</button>
@@ -219,7 +220,7 @@
 
       <!-- PIED DE PAGE VERSION -->
       <footer style="text-align:center; font-size:0.78rem; color:var(--text-muted); padding:8px 0 4px 0; border-top:1px solid var(--border-color);">
-        Espace Vidéoprojection Maths 4<sup>e</sup> — Collège Paul Hermann • <span style="font-family:monospace; font-weight:800; color:var(--text-secondary);">v97</span>
+        Espace Vidéoprojection Maths 4<sup>e</sup> — Collège Paul Hermann • <span style="font-family:monospace; font-weight:800; color:var(--text-secondary);">v98</span>
       </footer>
     </div>
   </div>
@@ -423,9 +424,14 @@
   <button class="tool-chip" id="bgBtn-grid" onclick="setBoardBg('grid')" title="Quadrillage petits carreaux">📏 Grille</button>
   <button class="tool-chip" id="bgBtn-axes" onclick="setBoardBg('axes')" title="Repère orthonormé (O ; I ; J)">📈 Repère</button>
   <span style="width:1px; height:20px; background:rgba(255,255,255,0.25);"></span>
-  <button class="tool-chip" onclick="undoStroke()">↩</button>
-  <button class="tool-chip" onclick="clearCanvas()">🗑️</button>
-  <button class="tool-chip" onclick="exportBoardPng()" title="Enregistrer le tableau en image PNG pour Pronote">📸 PNG</button>
+  <button class="tool-chip" id="btnBoardPrevPage" onclick="switchBoardPage(-1)" title="Page précédente du tableau">◀</button>
+  <span id="boardPageIndicator" style="font-size:0.78rem; font-weight:800; color:#f8fafc; padding:0 4px; white-space:nowrap;">Page 1/1</span>
+  <button class="tool-chip" id="btnBoardNextPage" onclick="switchBoardPage(1)" title="Page suivante du tableau">▶</button>
+  <button class="tool-chip" onclick="addBoardPage()" title="Ajouter une nouvelle page au tableau blanc">+ Page</button>
+  <span style="width:1px; height:20px; background:rgba(255,255,255,0.25);"></span>
+  <button class="tool-chip" onclick="undoStroke()" title="Annuler le dernier tracé">↩</button>
+  <button class="tool-chip" onclick="clearCanvas()" title="Effacer la page courante">🗑️</button>
+  <button class="tool-chip" onclick="exportBoardPng()" title="Enregistrer cette page du tableau en image PNG pour Pronote">📸 PNG</button>
   <button class="tool-chip" style="background:#dc2626; border-color:#ef4444;" onclick="toggleDrawing(false)">✕ Quitter</button>
 </div>
 
@@ -767,30 +773,97 @@
   </div>
 </div>
 
-<!-- ==================== MODALE FICHE MÉTHODE / RAPPEL DE COURS ==================== -->
+<!-- ==================== MODALE FICHE MÉTHODE & CARNET MULTI-CHAPITRES ==================== -->
 <div class="modal-overlay" id="methodModal" role="dialog" aria-modal="true" aria-labelledby="methodModalTitle">
-  <div class="modal" style="max-width:920px;">
+  <div class="modal" style="max-width:980px;">
     <div class="modal-header">
-      <h2 id="methodModalTitle">📖 Fiche Méthode &amp; Rappel de cours</h2>
+      <h2 id="methodModalTitle">📖 Fiche Méthode &amp; Carnet Formulaire 4<sup>e</sup></h2>
       <button class="modal-close" onclick="closeMethodModal()" aria-label="Fermer">✕</button>
     </div>
+    <div class="modal-tabs" id="methodModalTabs">
+      <button type="button" class="modal-tab active" data-methtab="single" onclick="switchMethodModalTab('single')">📖 Fiche du chapitre</button>
+      <button type="button" class="modal-tab" data-methtab="carnet" onclick="switchMethodModalTab('carnet')">📚 Carnet multi-chapitres (Livret PDF)</button>
+    </div>
     <div class="modal-body">
-      <div class="modal-actions" style="justify-content:space-between;">
-        <div style="display:flex; flex-wrap:wrap; gap:8px;">
-          <button class="btn btn-hint" id="btnEditMethod" onclick="toggleEditableSheet('methodSheetContent', 'btnEditMethod', 'methodEditBanner')">✏️ Modifier le texte</button>
-          <button class="btn btn-secondary" id="btnCopyMethod" onclick="copyRichSheetForDocs('methodSheetContent', 'btnCopyMethod')">📋 Copier pour Docs/Word</button>
-          <label style="display:inline-flex; align-items:center; gap:6px; font-size:0.84rem; font-weight:700; color:#334155; cursor:pointer; padding:4px 8px; background:#f1f5f9; border-radius:8px; border:1px solid #cbd5e1;">
-            <input type="checkbox" id="methodOptQr" checked>
-            <span>📱 QR Code sur le PDF</span>
-          </label>
+      <div id="methodTabSingle">
+        <div class="modal-actions" style="justify-content:space-between;">
+          <div style="display:flex; flex-wrap:wrap; gap:8px;">
+            <button class="btn btn-hint" id="btnEditMethod" onclick="toggleEditableSheet('methodSheetContent', 'btnEditMethod', 'methodEditBanner')">✏️ Modifier le texte</button>
+            <button class="btn btn-secondary" id="btnCopyMethod" onclick="copyRichSheetForDocs('methodSheetContent', 'btnCopyMethod')">📋 Copier pour Docs/Word</button>
+            <label style="display:inline-flex; align-items:center; gap:6px; font-size:0.84rem; font-weight:700; color:#334155; cursor:pointer; padding:4px 8px; background:#f1f5f9; border-radius:8px; border:1px solid #cbd5e1;">
+              <input type="checkbox" id="methodOptQr" checked>
+              <span>📱 QR Code sur le PDF</span>
+            </label>
+          </div>
+          <div style="display:flex; gap:8px;">
+            <button class="btn btn-primary" onclick="printMethodSheet()">🖨️ Imprimer / PDF</button>
+            <button class="btn btn-secondary" onclick="closeMethodModal()">Fermer</button>
+          </div>
         </div>
-        <div style="display:flex; gap:8px;">
-          <button class="btn btn-primary" onclick="printMethodSheet()">🖨️ Imprimer / PDF</button>
-          <button class="btn btn-secondary" onclick="closeMethodModal()">Fermer</button>
-        </div>
+        <div class="edit-mode-banner" id="methodEditBanner">✏️ Mode édition actif : clique dans la fiche méthode ci-dessous pour ajuster le texte avant impression ou copie.</div>
+        <div class="preview-sheet" id="methodSheetContent" style="border:none; padding:4px;"></div>
       </div>
-      <div class="edit-mode-banner" id="methodEditBanner">✏️ Mode édition actif : clique dans la fiche méthode ci-dessous pour ajuster le texte avant impression ou copie.</div>
-      <div class="preview-sheet" id="methodSheetContent" style="border:none; padding:4px;"></div>
+
+      <div id="methodTabCarnet" style="display:none;">
+        <div class="eval-scope-bar">
+          <strong style="font-size:0.82rem; color:#334155;">📚 Périmètre du carnet :</strong>
+          <select id="carnetScopeSelect" class="hub-select" style="padding:5px 10px; font-size:0.83rem; font-weight:700;" onchange="onCarnetScopeChange()">
+            <option value="multi">Sélection libre de chapitres</option>
+            <option value="all">Tout le programme (19 chapitres)</option>
+            <option value="p1">Période 1 (Août → Octobre)</option>
+            <option value="p2">Période 2 (Octobre → Décembre)</option>
+            <option value="p3">Période 3 (Janvier → Mars)</option>
+            <option value="p4">Période 4 (Mars → Mai)</option>
+            <option value="p5">Période 5 (Mai → Juillet)</option>
+          </select>
+          <input type="text" id="carnetTitleInput" class="hub-input" style="flex:1; min-width:220px; padding:5px 10px; font-size:0.85rem;" value="Carnet de Méthodes &amp; Formulaire — Mathématiques 4e" oninput="markCarnetPreviewStale()">
+          <div style="display:flex; gap:6px;">
+            <button type="button" class="btn btn-secondary" style="padding:4px 9px; font-size:0.78rem;" onclick="selectAllCarnetChapters(true)">Tout cocher</button>
+            <button type="button" class="btn btn-secondary" style="padding:4px 9px; font-size:0.78rem;" onclick="selectAllCarnetChapters(false)">Tout décocher</button>
+          </div>
+        </div>
+
+        <div class="eval-chapter-chips" id="carnetChaptersGrid" style="max-height:130px;"></div>
+
+        <div class="pdf-options-box" style="margin-bottom:10px;">
+          <div style="display:flex; flex-wrap:wrap; gap:14px;">
+            <label class="pdf-option-item" style="font-weight:800; color:#4338ca;">
+              <input type="checkbox" id="carnetOptToc" checked onchange="renderCarnetLivePreview(true)">
+              <span>📑 Inclure une page de garde avec sommaire</span>
+            </label>
+            <label class="pdf-option-item">
+              <input type="checkbox" id="carnetOptPageBreak" checked onchange="renderCarnetLivePreview(true)">
+              <span>📄 Saut de page entre chaque fiche chapitre</span>
+            </label>
+            <label class="pdf-option-item">
+              <input type="checkbox" id="carnetOptQr" checked onchange="renderCarnetLivePreview(true)">
+              <span>📱 QR Code exerciceur sur chaque fiche</span>
+            </label>
+            <label class="pdf-option-item" style="color:#0f766e; font-weight:800;">
+              <input type="checkbox" id="carnetOptDys" onchange="renderCarnetLivePreview(true)">
+              <span>👁️ Version adaptée PAP / PPS (police aérée)</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="modal-actions" style="justify-content:space-between;">
+          <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
+            <span class="eval-total-badge exact-target" id="carnetCountBadge">0 fiche</span>
+            <button type="button" class="btn btn-hint" id="btnEditCarnet" onclick="toggleEditableSheet('carnetLivePreview', 'btnEditCarnet', 'carnetEditBanner', 'carnet')">✏️ Modifier le livret</button>
+            <button type="button" class="btn btn-secondary" id="btnCopyCarnet" onclick="copyRichSheetForDocs('carnetLivePreview', 'btnCopyCarnet')">📋 Copier pour Docs/Word</button>
+            <button type="button" class="btn btn-secondary" onclick="renderCarnetLivePreview(true)">↺ Actualiser</button>
+          </div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button type="button" class="btn btn-primary" onclick="openCarnetPrintWindow()">🖨️ Imprimer (PDF natif)</button>
+            <button type="button" class="btn btn-method" id="btnDownloadCarnetPdf" onclick="downloadCarnetPdf()">⬇️ Télécharger le Carnet PDF</button>
+          </div>
+        </div>
+        <div class="edit-mode-banner" id="carnetEditBanner">✏️ Mode édition actif : clique dans le carnet ci-dessous pour personnaliser les rappels de cours avant impression ou export.</div>
+        <div class="pdf-status-bar" id="carnetStatusBar" style="margin-bottom:8px;">
+          <span id="carnetStatusText">⏳ Génération du Carnet PDF en cours...</span>
+        </div>
+        <div class="preview-sheet doc-preview-frame" id="carnetLivePreview" style="max-height:36vh;"></div>
+      </div>
     </div>
   </div>
 </div>
@@ -1721,7 +1794,7 @@
 <script src="chapitres/trouve_erreur_4e.js"></script>
 <script src="exerciceurs/registre_exerciceurs.js"></script>
 
-<!-- ==================== MODULES APPLICATIFS (v97) ==================== -->
+<!-- ==================== MODULES APPLICATIFS (v98) ==================== -->
 <script src="js/core.js"></script>
 <script src="js/tbi_tools.js"></script>
 <script src="js/exports.js"></script>
