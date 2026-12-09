@@ -1459,6 +1459,7 @@ function openClassBilanModal() {
       </div>
     </div>
 
+    ${buildClassDnbAndRemediationHtml(cls)}
     ${buildClassExMatrixHtml(cls)}
 
     <div class="bilan-no-print" style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px;">
@@ -1475,6 +1476,142 @@ function openClassBilanModal() {
 
 function closeClassBilanModal() {
   document.getElementById('classBilanModal').classList.remove('open');
+}
+
+const EX_CODE_TO_CHAPTER_ID = {
+  FRA: 'fractions',
+  REL: 'nombres-relatifs',
+  PYT: 'pythagore',
+  LIT: 'calcul-litteral-equations',
+  PUI: 'puissances',
+  PRO: 'produit-en-croix',
+  THA: 'thales',
+  STA: 'statistiques',
+  ESP: 'espace-volumes',
+  ARI: 'arithmetique',
+  GEO: 'transformations',
+  FSB: 'notion-fonction'
+};
+
+function openPdtForChapterFromBilan(chId) {
+  closeClassBilanModal();
+  if (typeof openPdtModal === 'function') {
+    openPdtModal('hub');
+    const srcSel = document.getElementById('pdtSourceSelect');
+    const chSel = document.getElementById('pdtChapterSelect');
+    if (srcSel) srcSel.value = 'chapter';
+    if (chSel) chSel.value = chId;
+    if (typeof onPdtSourceChange === 'function') onPdtSourceChange();
+  }
+}
+
+function buildClassDnbAndRemediationHtml(cls) {
+  const recs = (cls && cls.exRecords && typeof cls.exRecords === 'object') ? cls.exRecords : {};
+  const students = Array.isArray(cls.students) ? cls.students : [];
+  const extraStudents = Object.keys(recs).filter(s => !students.includes(s));
+  const allStudents = [...students, ...extraStudents];
+  const labels = (typeof EX_CODE_LABELS !== 'undefined') ? EX_CODE_LABELS : {};
+
+  // 1. Statistiques Épreuve DNB (/6)
+  const dnbEntries = [];
+  allStudents.forEach(stu => {
+    const d = recs[stu] && recs[stu].DNB;
+    if (d && typeof d.pct === 'number') {
+      const note6 = Math.round((d.pct / 100) * 6 * 10) / 10;
+      dnbEntries.push({ stu, pct: d.pct, note6, dateFmt: d.dateFmt || '' });
+    }
+  });
+
+  // 2. Détection des modules d'exerciceurs en difficulté (< 65 % de moyenne)
+  const codes = getClassExRecordCodes(cls).filter(c => c !== 'DNB');
+  const weakModules = [];
+  codes.forEach(code => {
+    let sum = 0, cnt = 0;
+    const lowStudents = [];
+    allStudents.forEach(stu => {
+      const e = recs[stu] && recs[stu][code];
+      if (e && typeof e.pct === 'number') {
+        sum += e.pct;
+        cnt++;
+        if (e.pct < 60) lowStudents.push(`${stu} (${e.pct}%)`);
+      }
+    });
+    if (cnt > 0) {
+      const avg = Math.round(sum / cnt);
+      if (avg < 65 || lowStudents.length >= 2) {
+        weakModules.push({
+          code,
+          label: labels[code] || code,
+          avg,
+          cnt,
+          lowStudents,
+          chId: EX_CODE_TO_CHAPTER_ID[code] || ''
+        });
+      }
+    }
+  });
+
+  if (dnbEntries.length === 0 && weakModules.length === 0) return '';
+
+  let dnbHtml = '';
+  if (dnbEntries.length > 0) {
+    const avg6 = (dnbEntries.reduce((s, x) => s + x.note6, 0) / dnbEntries.length).toFixed(1).replace('.', ',');
+    const lowTier = dnbEntries.filter(x => x.note6 < 2.5).length;
+    const midTier = dnbEntries.filter(x => x.note6 >= 2.5 && x.note6 < 4.5).length;
+    const highTier = dnbEntries.filter(x => x.note6 >= 4.5).length;
+    dnbHtml = `
+      <div class="rgpd-card" style="border-left-color:#be123c; margin-bottom:10px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
+          <h3 style="margin:0;">🎓 Tableau de bord Épreuve DNB — Automatismes (/6 pts)</h3>
+          <button type="button" class="btn btn-dnb bilan-no-print" style="padding:4px 10px; font-size:0.78rem;" onclick="closeClassBilanModal(); openDnbModal();">🎓 Nouvelle épreuve DNB</button>
+        </div>
+        <div style="display:grid; grid-template-columns:repeat(4, 1fr); gap:8px; text-align:center;">
+          <div style="background:#fff1f2; border:1px solid #fecdd3; border-radius:8px; padding:8px;">
+            <div style="font-size:0.72rem; font-weight:800; color:#9f1239; text-transform:uppercase;">Moyenne DNB</div>
+            <div style="font-size:1.25rem; font-weight:900; color:#881337;">${avg6} / 6</div>
+            <div style="font-size:0.72rem; color:#9f1239;">${dnbEntries.length} élève${dnbEntries.length > 1 ? 's' : ''}</div>
+          </div>
+          <div style="background:#fef2f2; border:1px solid #fca5a5; border-radius:8px; padding:8px;">
+            <div style="font-size:0.72rem; font-weight:800; color:#991b1b;">🔴 &lt; 2,5 / 6</div>
+            <div style="font-size:1.25rem; font-weight:900; color:#7f1d1d;">${lowTier}</div>
+            <div style="font-size:0.72rem; color:#991b1b;">À reprendre</div>
+          </div>
+          <div style="background:#fffbeb; border:1px solid #fcd34d; border-radius:8px; padding:8px;">
+            <div style="font-size:0.72rem; font-weight:800; color:#92400e;">🟠 2,5 à 4 / 6</div>
+            <div style="font-size:1.25rem; font-weight:900; color:#78350f;">${midTier}</div>
+            <div style="font-size:0.72rem; color:#92400e;">En cours</div>
+          </div>
+          <div style="background:#f0fdf4; border:1px solid #86efac; border-radius:8px; padding:8px;">
+            <div style="font-size:0.72rem; font-weight:800; color:#166534;">🟢 ≥ 4,5 / 6</div>
+            <div style="font-size:1.25rem; font-weight:900; color:#14532d;">${highTier}</div>
+            <div style="font-size:0.72rem; color:#166534;">Solide</div>
+          </div>
+        </div>
+      </div>`;
+  }
+
+  let remHtml = '';
+  if (weakModules.length > 0) {
+    remHtml = `
+      <div class="rgpd-card" style="border-left-color:#d97706;">
+        <h3 style="margin:0 0 8px 0;">🧭 Remédiation ciblée recommandée (${weakModules.length} module${weakModules.length > 1 ? 's' : ''})</h3>
+        <div style="display:flex; flex-direction:column; gap:7px;">
+          ${weakModules.map(wm => `
+            <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; background:#fffbeb; border:1px solid #fde68a; border-radius:8px; padding:7px 10px;">
+              <div style="font-size:0.84rem;">
+                <strong>${escapeHtml(wm.label)} (${wm.code})</strong> : moyenne <strong>${wm.avg} %</strong>
+                ${wm.lowStudents.length ? `<span style="color:#92400e;"> • Fragiles : ${escapeHtml(wm.lowStudents.join(', '))}</span>` : ''}
+              </div>
+              <div class="bilan-no-print" style="display:flex; gap:6px; flex-wrap:wrap;">
+                ${wm.chId ? `<button type="button" class="btn btn-pdt" style="padding:4px 9px; font-size:0.76rem;" onclick="openPdtForChapterFromBilan('${wm.chId}')">🗺️ Plan de travail</button>` : ''}
+                ${wm.code === 'AUT' ? `<button type="button" class="btn btn-flash" style="padding:4px 9px; font-size:0.76rem;" onclick="closeClassBilanModal(); launchRemediationFlash(true);">⚡ Flash remédiation</button>` : ''}
+              </div>
+            </div>`).join('')}
+        </div>
+      </div>`;
+  }
+
+  return `${dnbHtml}${remHtml}`;
 }
 
 function getClassExRecordCodes(cls) {

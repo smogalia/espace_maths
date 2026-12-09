@@ -441,13 +441,49 @@ function toggleTimerSound() {
 }
 
 
-/* ==================== ANNOTATIONS CANVAS & TABLEAU BLANC TBI ==================== */
+/* ==================== ANNOTATIONS CANVAS & TABLEAU BLANC TBI MULTI-PAGES (v98) ==================== */
 const canvas = document.getElementById('annotationCanvas');
 const ctx = canvas.getContext('2d');
 let drawingActive = false, isDrawing = false, drawMode = 'pen', drawColor = '#DC2626';
 let straightLineMode = false;
-let boardBgMode = 'transparent'; // 'transparent' | 'white' | 'grid' | 'axes'
-let strokes = [], currentStroke = null;
+let boardPages = [{ strokes: [], bgMode: 'transparent' }];
+let currentBoardPage = 0;
+let currentStroke = null;
+
+function getActiveBoardPage() {
+  if (!boardPages[currentBoardPage]) {
+    boardPages[currentBoardPage] = { strokes: [], bgMode: 'transparent' };
+  }
+  return boardPages[currentBoardPage];
+}
+
+function updateBoardPageUI() {
+  const ind = document.getElementById('boardPageIndicator');
+  const prevBtn = document.getElementById('btnBoardPrevPage');
+  const nextBtn = document.getElementById('btnBoardNextPage');
+  if (ind) ind.textContent = `Page ${currentBoardPage + 1}/${boardPages.length}`;
+  if (prevBtn) prevBtn.disabled = currentBoardPage <= 0;
+  if (nextBtn) nextBtn.disabled = currentBoardPage >= boardPages.length - 1;
+}
+
+function addBoardPage() {
+  const curBg = getActiveBoardPage().bgMode;
+  const nextBg = curBg === 'transparent' ? 'white' : curBg;
+  boardPages.push({ strokes: [], bgMode: nextBg });
+  currentBoardPage = boardPages.length - 1;
+  updateBoardBgButtons();
+  updateBoardPageUI();
+  redrawAllStrokes();
+}
+
+function switchBoardPage(delta) {
+  const nextIdx = currentBoardPage + delta;
+  if (nextIdx < 0 || nextIdx >= boardPages.length) return;
+  currentBoardPage = nextIdx;
+  updateBoardBgButtons();
+  updateBoardPageUI();
+  redrawAllStrokes();
+}
 
 function resizeCanvas() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; redrawAllStrokes(); }
 window.addEventListener('resize', resizeCanvas);
@@ -456,12 +492,16 @@ resizeCanvas();
 function toggleDrawing(forceState) {
   drawingActive = typeof forceState === 'boolean' ? forceState : !drawingActive;
   if (!drawingActive) {
-    if (boardBgMode !== 'transparent') {
-      boardBgMode = 'transparent';
+    const pg = getActiveBoardPage();
+    if (pg.bgMode !== 'transparent') {
+      pg.bgMode = 'transparent';
       updateBoardBgButtons();
     }
     toggleGeoTool('ruler', false);
     toggleGeoTool('protractor', false);
+  } else {
+    updateBoardBgButtons();
+    updateBoardPageUI();
   }
   canvas.classList.toggle('drawing-active', drawingActive);
   document.getElementById('drawToolbar').classList.toggle('open', drawingActive);
@@ -481,26 +521,28 @@ function toggleStraightLine() {
   if (b) b.classList.toggle('selected', straightLineMode);
 }
 function updateBoardBgButtons() {
+  const activeBg = getActiveBoardPage().bgMode;
   ['transparent', 'white', 'grid', 'axes'].forEach(m => {
     const b = document.getElementById('bgBtn-' + m);
-    if (b) b.classList.toggle('selected', boardBgMode === m);
+    if (b) b.classList.toggle('selected', activeBg === m);
   });
 }
 function setBoardBg(mode) {
-  boardBgMode = mode;
+  getActiveBoardPage().bgMode = mode;
   updateBoardBgButtons();
   redrawAllStrokes();
 }
 function drawBoardBackground() {
-  if (boardBgMode === 'transparent') return;
+  const mode = getActiveBoardPage().bgMode;
+  if (mode === 'transparent') return;
   const W = canvas.width, H = canvas.height;
   ctx.save();
   ctx.fillStyle = '#ffffff';
   ctx.fillRect(0, 0, W, H);
-  if (boardBgMode === 'grid' || boardBgMode === 'axes') {
+  if (mode === 'grid' || mode === 'axes') {
     const step = 36;
-    const ox = boardBgMode === 'axes' ? Math.round(W / 2) : 0;
-    const oy = boardBgMode === 'axes' ? Math.round(H / 2) : 0;
+    const ox = mode === 'axes' ? Math.round(W / 2) : 0;
+    const oy = mode === 'axes' ? Math.round(H / 2) : 0;
     ctx.strokeStyle = '#cbd5e1';
     ctx.lineWidth = 1;
     ctx.beginPath();
@@ -508,18 +550,16 @@ function drawBoardBackground() {
     for (let y = oy % step; y < H; y += step) { ctx.moveTo(0, y); ctx.lineTo(W, y); }
     ctx.stroke();
 
-    if (boardBgMode === 'axes') {
+    if (mode === 'axes') {
       ctx.strokeStyle = '#0f172a';
       ctx.lineWidth = 2.5;
       ctx.beginPath();
       ctx.moveTo(20, oy); ctx.lineTo(W - 20, oy);
       ctx.moveTo(ox, H - 20); ctx.lineTo(ox, 20);
       ctx.stroke();
-      // Flèches des axes
       ctx.fillStyle = '#0f172a';
       ctx.beginPath(); ctx.moveTo(W - 14, oy); ctx.lineTo(W - 26, oy - 6); ctx.lineTo(W - 26, oy + 6); ctx.fill();
       ctx.beginPath(); ctx.moveTo(ox, 14); ctx.lineTo(ox - 6, 26); ctx.lineTo(ox + 6, 26); ctx.fill();
-      // Graduations entières
       ctx.font = 'bold 12px Inter, sans-serif';
       ctx.fillStyle = '#334155';
       ctx.textAlign = 'center';
@@ -548,7 +588,7 @@ function drawBoardBackground() {
 function redrawAllStrokes() {
   ctx.clearRect(0, 0, canvas.width, canvas.height);
   drawBoardBackground();
-  strokes.forEach(s => {
+  getActiveBoardPage().strokes.forEach(s => {
     if (s.points.length < 2) return;
     ctx.save(); ctx.beginPath(); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
     ctx.strokeStyle = s.color; ctx.lineWidth = s.width;
@@ -559,7 +599,7 @@ function redrawAllStrokes() {
 }
 function exportBoardPng() {
   const link = document.createElement('a');
-  link.download = `tableau_maths_4e_${new Date().toISOString().slice(0, 10)}.png`;
+  link.download = `tableau_maths_4e_p${currentBoardPage + 1}_${new Date().toISOString().slice(0, 10)}.png`;
   link.href = canvas.toDataURL('image/png');
   link.click();
 }
@@ -567,7 +607,7 @@ canvas.addEventListener('pointerdown', e => {
   if (!drawingActive) return;
   isDrawing = true; canvas.setPointerCapture(e.pointerId);
   currentStroke = { color: drawColor, width: drawMode === 'highlighter' ? 22 : 4, line: straightLineMode, points: [{ x: e.clientX, y: e.clientY }] };
-  strokes.push(currentStroke);
+  getActiveBoardPage().strokes.push(currentStroke);
 });
 canvas.addEventListener('pointermove', e => {
   if (!isDrawing || !currentStroke) return;
@@ -579,8 +619,8 @@ canvas.addEventListener('pointermove', e => {
   redrawAllStrokes();
 });
 canvas.addEventListener('pointerup', () => { isDrawing = false; currentStroke = null; });
-function undoStroke() { strokes.pop(); redrawAllStrokes(); }
-function clearCanvas() { strokes = []; redrawAllStrokes(); }
+function undoStroke() { getActiveBoardPage().strokes.pop(); redrawAllStrokes(); }
+function clearCanvas() { getActiveBoardPage().strokes = []; redrawAllStrokes(); }
 
 
 /* ==================== CALCULATRICE FLOTTANTE (AVEC x² et √) ==================== */

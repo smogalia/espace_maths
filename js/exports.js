@@ -176,7 +176,7 @@ function downloadHtml(type) {
 
 
 /* ==================== ÉDITION & COPIE POUR DOCS/WORD (PDF / ÉVAL / PRONOTE / MÉTHODE) ==================== */
-const editedSheetState = { pdf: false, eval: false, pdt: false, dnb: false };
+const editedSheetState = { pdf: false, eval: false, pdt: false, dnb: false, carnet: false };
 
 function setSheetEditState(containerId, btnId, bannerId, enable) {
   const el = document.getElementById(containerId);
@@ -565,10 +565,62 @@ async function downloadFullPdf() {
 }
 
 
-/* ==================== FICHE MÉTHODE & RAPPEL DE COURS ==================== */
-function openMethodModal() {
+/* ==================== FICHE MÉTHODE & CARNET FORMULAIRE MULTI-CHAPITRES (v98) ==================== */
+let carnetSelectedChapters = new Set();
+let methodModalCurrentTab = 'single';
+
+function getMethodSheetPrintCss(dysAdapted = false) {
+  return getFullPdfCss(false, dysAdapted) + `
+    .method-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    .method-card { background: #f8fafc; border: 1.5px solid #cbd5e1; border-top: 4px solid #4f46e5; border-radius: 8px; padding: 10px 12px; page-break-inside: avoid; }
+    .method-card.full-span { grid-column: 1 / -1; }
+    .method-card h3 { margin: 0 0 6px 0; font-size: 10.5pt; color: #0f172a; }
+    .method-formula { background: #fff; border: 1px solid #c7d2fe; border-radius: 6px; padding: 7px 10px; text-align: center; font-weight: 700; margin: 5px 0; }
+    .method-warn { background: #fef2f2; border: 1px solid #fca5a5; border-left: 3.5px solid #dc2626; padding: 6px 8px; font-size: 8.8pt; color: #991b1b; border-radius: 5px; margin-top: 5px; }
+    .method-squares-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px; }
+    .method-sq-pill { background: #fff; border: 1px solid #cbd5e1; border-radius: 4px; padding: 4px; text-align: center; font-size: 8.6pt; font-weight: 700; }
+    .carnet-toc-item { display: flex; justify-content: space-between; align-items: center; padding: 6px 10px; border-bottom: 1px dashed #cbd5e1; font-size: 9.6pt; }
+  `;
+}
+
+function buildQrSnippetForChapterId(chId) {
+  if (typeof window.generateQrSvg !== 'function') return '';
+  const ex = (typeof getExerciceurForChapter === 'function') ? getExerciceurForChapter(chId) : null;
+  const rel = ex && ex.file
+    ? ex.file + (ex.file.includes('?') ? '&' : '?') + 'from=eleves'
+    : `eleves.html?tab=methodes&ch=${encodeURIComponent(chId)}`;
+  const cap = ex && ex.file ? 'Exerciceur' : 'Fiche en ligne';
+  let fullUrl = rel;
+  try { fullUrl = new URL(rel, window.location.href).href; } catch (e) {}
+  const svg = window.generateQrSvg(fullUrl, 58);
+  if (!svg) return '';
+  return `<div class="pdf-qr-box">${svg}<div class="pdf-qr-cap">${escapeHtml(cap)}</div></div>`;
+}
+
+function switchMethodModalTab(tab) {
+  methodModalCurrentTab = tab === 'carnet' ? 'carnet' : 'single';
+  document.querySelectorAll('#methodModalTabs .modal-tab').forEach(b => {
+    b.classList.toggle('active', b.dataset.methtab === methodModalCurrentTab);
+  });
+  const sEl = document.getElementById('methodTabSingle');
+  const cEl = document.getElementById('methodTabCarnet');
+  if (sEl) sEl.style.display = methodModalCurrentTab === 'single' ? 'block' : 'none';
+  if (cEl) cEl.style.display = methodModalCurrentTab === 'carnet' ? 'block' : 'none';
+  if (methodModalCurrentTab === 'carnet') {
+    if (carnetSelectedChapters.size === 0) {
+      if (activeChapterId) carnetSelectedChapters.add(activeChapterId);
+      else CHAPTERS.slice(0, 4).forEach(c => carnetSelectedChapters.add(c.id));
+    }
+    renderCarnetChaptersGrid();
+    renderCarnetLivePreview(false);
+  }
+}
+
+function openMethodModal(defaultTab = 'single') {
   const ch = getChapterById(activeChapterId);
-  document.getElementById('methodModalTitle').innerHTML = `📖 Fiche Méthode — ${ch.title}`;
+  document.getElementById('methodModalTitle').innerHTML = defaultTab === 'carnet'
+    ? '📚 Carnet de Méthodes &amp; Formulaire 4<sup>e</sup>'
+    : `📖 Fiche Méthode — ${ch.title}`;
   const container = document.getElementById('methodSheetContent');
   if (ch && ch.methodSheetHtml) {
     container.innerHTML = ch.methodSheetHtml;
@@ -578,11 +630,15 @@ function openMethodModal() {
     const summaryLines = buildMethodSummary(allNotions).split('\n').map(l => `<p style="margin:6px 0;">${l}</p>`).join('');
     container.innerHTML = `<div class="method-card"><h3>📌 L'essentiel du chapitre</h3>${summaryLines}</div>`;
   }
+  const stBar = document.getElementById('carnetStatusBar');
+  if (stBar) stBar.classList.remove('show');
   document.getElementById('methodModal').classList.add('open');
+  switchMethodModalTab(defaultTab === 'carnet' ? 'carnet' : 'single');
 }
 
 function closeMethodModal() {
   setSheetEditState('methodSheetContent', 'btnEditMethod', 'methodEditBanner', false);
+  setSheetEditState('carnetLivePreview', 'btnEditCarnet', 'carnetEditBanner', false);
   document.getElementById('methodModal').classList.remove('open');
 }
 
@@ -590,16 +646,7 @@ function printMethodSheet() {
   const ch = getChapterById(activeChapterId);
   const content = document.getElementById('methodSheetContent').innerHTML;
   const win = window.open('', '_blank', 'width=940,height=780');
-  const css = getFullPdfCss(false) + `
-    .method-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
-    .method-card { background: #f8fafc; border: 1.5px solid #cbd5e1; border-top: 4px solid #4f46e5; border-radius: 8px; padding: 10px 12px; page-break-inside: avoid; }
-    .method-card.full-span { grid-column: 1 / -1; }
-    .method-card h3 { margin: 0 0 6px 0; font-size: 10.5pt; color: #0f172a; }
-    .method-formula { background: #fff; border: 1px solid #c7d2fe; border-radius: 6px; padding: 7px 10px; text-align: center; font-weight: 700; margin: 5px 0; }
-    .method-warn { background: #fef2f2; border: 1px solid #fca5a5; border-left: 3.5px solid #dc2626; padding: 6px 8px; font-size: 8.8pt; color: #991b1b; border-radius: 5px; margin-top: 5px; }
-    .method-squares-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px; }
-    .method-sq-pill { background: #fff; border: 1px solid #cbd5e1; border-radius: 4px; padding: 4px; text-align: center; font-size: 8.6pt; font-weight: 700; }
-  `;
+  const css = getMethodSheetPrintCss(false);
   const includeMethodQr = document.getElementById('methodOptQr') ? document.getElementById('methodOptQr').checked : true;
   const methodQrBox = includeMethodQr ? buildPdfQrSnippetForActiveChapter('method') : '';
   const body = `
@@ -623,6 +670,220 @@ function printMethodSheet() {
   win.document.write(`<!DOCTYPE html><html lang="fr"><head><meta charset="UTF-8"><title>Fiche Méthode — ${ch.title}</title><style>${css}</style></head><body>${body}</body></html>`);
   win.document.close(); win.focus();
   setTimeout(() => win.print(), 350);
+}
+
+function markCarnetPreviewStale() {
+  editedSheetState.carnet = false;
+}
+
+function onCarnetScopeChange() {
+  const scope = document.getElementById('carnetScopeSelect').value;
+  const titleEl = document.getElementById('carnetTitleInput');
+  if (scope === 'all') {
+    carnetSelectedChapters = new Set(CHAPTERS.map(c => c.id));
+    if (titleEl) titleEl.value = 'Carnet de Méthodes & Formulaire complet — Mathématiques 4e';
+  } else if (/^p[1-5]$/.test(scope)) {
+    const pNum = Number(scope.slice(1));
+    const mapByCh = getPeriodChapterIdsAndExos(pNum);
+    carnetSelectedChapters = new Set(Array.from(mapByCh.keys()));
+    if (titleEl) titleEl.value = `Carnet de Méthodes 4e — Période ${pNum}`;
+  } else {
+    if (titleEl) titleEl.value = 'Carnet de Méthodes & Formulaire — Mathématiques 4e';
+  }
+  editedSheetState.carnet = false;
+  renderCarnetChaptersGrid();
+  renderCarnetLivePreview(true);
+}
+
+function toggleCarnetChapter(chId, checked) {
+  if (checked) carnetSelectedChapters.add(chId);
+  else carnetSelectedChapters.delete(chId);
+  const scopeSel = document.getElementById('carnetScopeSelect');
+  if (scopeSel && scopeSel.value !== 'multi') scopeSel.value = 'multi';
+  editedSheetState.carnet = false;
+  renderCarnetChaptersGrid();
+  renderCarnetLivePreview(true);
+}
+
+function selectAllCarnetChapters(selectAll) {
+  carnetSelectedChapters = new Set(selectAll ? CHAPTERS.map(c => c.id) : []);
+  const scopeSel = document.getElementById('carnetScopeSelect');
+  if (scopeSel) scopeSel.value = selectAll ? 'all' : 'multi';
+  editedSheetState.carnet = false;
+  renderCarnetChaptersGrid();
+  renderCarnetLivePreview(true);
+}
+
+function renderCarnetChaptersGrid() {
+  const grid = document.getElementById('carnetChaptersGrid');
+  const badge = document.getElementById('carnetCountBadge');
+  if (badge) {
+    const n = carnetSelectedChapters.size;
+    badge.textContent = `${n} fiche${n > 1 ? 's' : ''} sélectionnée${n > 1 ? 's' : ''}`;
+  }
+  if (!grid) return;
+  grid.innerHTML = CHAPTERS.map(ch => {
+    const checked = carnetSelectedChapters.has(ch.id);
+    return `
+      <label class="eval-ch-chip ${checked ? 'selected' : ''}">
+        <input type="checkbox" ${checked ? 'checked' : ''} onchange="toggleCarnetChapter('${ch.id}', this.checked)">
+        <span>${escapeHtml(ch.tag)} — ${escapeHtml(ch.title)}</span>
+      </label>`;
+  }).join('');
+}
+
+function buildCarnetBodyRaw() {
+  const selectedChapters = CHAPTERS.filter(c => carnetSelectedChapters.has(c.id));
+  const opts = {
+    title: (document.getElementById('carnetTitleInput').value || '').trim() || 'Carnet de Méthodes & Formulaire — Mathématiques 4e',
+    includeToc: document.getElementById('carnetOptToc').checked,
+    pageBreakEach: document.getElementById('carnetOptPageBreak').checked,
+    includeQr: document.getElementById('carnetOptQr').checked,
+    dysAdapted: document.getElementById('carnetOptDys').checked
+  };
+  const dysBadge = opts.dysAdapted ? `<span class="pdf-version-pill pdf-ver-dys">VERSION ADAPTÉE</span>` : '';
+
+  let html = '';
+  if (opts.includeToc) {
+    let portalQr = '';
+    if (opts.includeQr && typeof window.generateQrSvg === 'function') {
+      let pUrl = 'eleves.html?tab=methodes';
+      try { pUrl = new URL(pUrl, window.location.href).href; } catch (e) {}
+      const svg = window.generateQrSvg(pUrl, 66);
+      if (svg) portalQr = `<div class="pdf-qr-box">${svg}<div class="pdf-qr-cap">Portail Méthodes</div></div>`;
+    }
+    html += `
+      <div class="pdf-first-header" style="border-left-color:#4f46e5;">
+        <div class="pdf-header-flex">
+          <div class="pdf-header-main">
+            <div class="pdf-meta-row"><strong>COLLÈGE PAUL HERMANN</strong><span>Mathématiques — Niveau 4<sup>e</sup> • ${escapeHtml(getActiveClass().name)}</span></div>
+            <div class="pdf-student-row">
+              <span><strong>Nom &amp; Prénom :</strong> ..................................................</span>
+              <span><strong>Classe :</strong> ${escapeHtml(getActiveClass().name)}</span>
+            </div>
+            <div class="pdf-main-title">${escapeHtml(opts.title)} ${dysBadge}</div>
+          </div>
+          ${portalQr}
+        </div>
+      </div>
+      <div style="border:1.5px solid #cbd5e1; border-radius:10px; padding:12px 16px; background:#f8fafc; margin-bottom:12px;">
+        <div style="font-size:10.5pt; font-weight:900; color:#1e3a5f; margin-bottom:8px;">📑 Sommaire du carnet (${selectedChapters.length} fiches méthodes)</div>
+        ${selectedChapters.map((ch, idx) => `
+          <div class="carnet-toc-item">
+            <span><strong>Fiche ${idx + 1}</strong> — ${escapeHtml(ch.title)}</span>
+            <span style="font-size:8.2pt; font-weight:700; color:#4f46e5;">${escapeHtml(ch.tag)}</span>
+          </div>`).join('')}
+      </div>`;
+  }
+
+  selectedChapters.forEach((ch, idx) => {
+    if ((opts.includeToc || idx > 0) && opts.pageBreakEach) {
+      html += `<div class="pdf-page-break"></div>`;
+    }
+    const qrBox = opts.includeQr ? buildQrSnippetForChapterId(ch.id) : '';
+    const sheetHtml = ch.methodSheetHtml || `<div class="method-card"><h3>📌 ${escapeHtml(ch.title)}</h3><p>Rappels de cours du chapitre.</p></div>`;
+    html += `
+      <div class="pdf-first-header" style="margin-top:${idx > 0 && !opts.pageBreakEach ? '14px' : '0'};">
+        <div class="pdf-header-flex">
+          <div class="pdf-header-main">
+            <div class="pdf-meta-row"><strong>COLLÈGE PAUL HERMANN • FICHE ${idx + 1}/${selectedChapters.length}</strong><span>${escapeHtml(ch.tag)} • Niveau 4<sup>e</sup></span></div>
+            <div class="pdf-main-title">${escapeHtml(ch.title)}</div>
+          </div>
+          ${qrBox}
+        </div>
+      </div>
+      ${sheetHtml}`;
+  });
+
+  html += `<div class="pdf-footer">Collège Paul Hermann • ${escapeHtml(opts.title)} • Classe : ${escapeHtml(getActiveClass().name)}</div>`;
+  return { body: html, opts, count: selectedChapters.length };
+}
+
+function buildCarnetBody() {
+  const raw = buildCarnetBodyRaw();
+  const live = document.getElementById('carnetLivePreview');
+  if (editedSheetState.carnet && live && live.innerHTML.trim()) {
+    return { body: live.innerHTML, opts: raw.opts, count: raw.count };
+  }
+  return raw;
+}
+
+function renderCarnetLivePreview(forceReset = false) {
+  const box = document.getElementById('carnetLivePreview');
+  if (!box) return;
+  if (carnetSelectedChapters.size === 0) {
+    box.innerHTML = `<div style="padding:20px; text-align:center; color:#991b1b; font-weight:700;">⚠️ Coche au moins un chapitre pour générer le carnet de méthodes.</div>`;
+    return;
+  }
+  if (forceReset || !editedSheetState.carnet) {
+    setSheetEditState('carnetLivePreview', 'btnEditCarnet', 'carnetEditBanner', false);
+    const { body, opts } = buildCarnetBodyRaw();
+    box.innerHTML = body;
+    box.style.fontFamily = opts.dysAdapted ? "Verdana, 'Trebuchet MS', sans-serif" : '';
+    box.style.lineHeight = opts.dysAdapted ? '1.85' : '';
+    editedSheetState.carnet = false;
+  }
+}
+
+function openCarnetPrintWindow() {
+  if (carnetSelectedChapters.size === 0) return;
+  const { body, opts } = buildCarnetBody();
+  const css = getMethodSheetPrintCss(opts.dysAdapted);
+  const win = window.open('', '_blank', 'width=960,height=800');
+  if (!win) {
+    document.getElementById('print-area').innerHTML = `<style>${css}</style>${body}`;
+    window.print();
+    return;
+  }
+  win.document.open();
+  win.document.write(`<!DOCTYPE html><html lang="fr"><head><meta charset="UTF-8"><title>${escapeHtml(opts.title)}</title><style>${css}</style></head><body>${body}</body></html>`);
+  win.document.close(); win.focus();
+  setTimeout(() => win.print(), 350);
+}
+
+async function downloadCarnetPdf() {
+  const statusBar = document.getElementById('carnetStatusBar');
+  const statusText = document.getElementById('carnetStatusText');
+  const btn = document.getElementById('btnDownloadCarnetPdf');
+  if (carnetSelectedChapters.size === 0) {
+    statusBar.classList.add('show');
+    statusText.textContent = '⚠️ Coche au moins un chapitre avant de télécharger le carnet.';
+    return;
+  }
+  if (typeof html2pdf === 'undefined') {
+    statusBar.classList.add('show');
+    statusText.textContent = '⚠️ Mode hors ligne : ouverture de l’impression PDF native...';
+    setTimeout(openCarnetPrintWindow, 400);
+    return;
+  }
+  const { body, opts } = buildCarnetBody();
+  const filename = `Carnet_Methodes_4e_${getActiveClass().name.replace(/\s+/g, '')}_Paul_Hermann.pdf`;
+  statusBar.classList.add('show');
+  statusText.textContent = '⏳ Génération du Carnet de Méthodes PDF...';
+  btn.disabled = true;
+
+  const container = document.createElement('div');
+  container.style.cssText = 'position:fixed; left:-99999px; top:0; width:182mm; background:#fff; z-index:-1;';
+  container.innerHTML = `<style>${getMethodSheetPrintCss(opts.dysAdapted)}</style><div class="pdf-root">${body}</div>`;
+  convertMathMLForCanvas(container);
+  document.body.appendChild(container);
+  try {
+    await html2pdf().set({
+      margin: [11, 13, 13, 13],
+      filename,
+      image: { type: 'jpeg', quality: 0.96 },
+      html2canvas: { scale: 2, useCORS: true, logging: false },
+      jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' },
+      pagebreak: { mode: ['css', 'legacy'] }
+    }).from(container.querySelector('.pdf-root')).save();
+    statusText.textContent = '✅ Carnet de Méthodes PDF téléchargé !';
+  } catch (err) {
+    statusText.textContent = '⚠️ Ouverture de l’impression PDF native...';
+    openCarnetPrintWindow();
+  } finally {
+    document.body.removeChild(container);
+    btn.disabled = false;
+  }
 }
 
 
