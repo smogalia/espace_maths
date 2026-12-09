@@ -671,11 +671,15 @@
             const pairs = [[4, 8, 60], [3, 5, 53], [4, 5, 37], [5, 8, 51], [7, 10, 46], [6, 10, 53], [9, 12, 41]];
             const [adj, hyp, deg] = pick(pairs);
             angState = { adj, hyp, ans: deg, solved: false };
+            renderAngle();
+        }
+        function renderAngle() {
+            const st = angState;
             document.getElementById('angle-stage').innerHTML = `
-                <div class="text-sm sm:text-base font-bold bg-slate-950 border border-slate-800 rounded-xl p-4">Dans ABC rectangle en A, <b>AB = ${adj} cm</b> (adjacent) et <b>BC = ${hyp} cm</b> (hypoténuse). Calcule l'angle <b>B̂</b> arrondi au degré près.</div>
+                <div class="text-sm sm:text-base font-bold bg-slate-950 border border-slate-800 rounded-xl p-4">Dans ABC rectangle en A, <b>AB = ${st.adj} cm</b> (adjacent) et <b>BC = ${st.hyp} cm</b> (hypoténuse). Calcule l'angle <b>B̂</b> arrondi au degré près.</div>
                 <div class="flex items-center justify-center gap-3 bg-slate-950 border border-slate-800 rounded-xl p-4 math-font text-lg font-extrabold">
-                    <span>cos(B̂) = ${mFrac(adj, hyp)} ➔ B̂ ≈</span>
-                    <button type="button" onclick="openKeypadFor('ang-ans')" class="min-w-[70px] h-10 px-3 rounded-lg font-extrabold bg-indigo-600/20 border-2 border-indigo-500 text-amber-300">?</button>
+                    <span>cos(B̂) = ${mFrac(st.adj, st.hyp)} ➔ B̂ ≈</span>
+                    <button type="button" ${st.solved ? 'disabled' : ''} onclick="openKeypadFor('ang-ans')" class="min-w-[70px] h-10 px-3 rounded-lg font-extrabold ${st.solved ? 'bg-emerald-600/20 border border-emerald-500 text-emerald-300' : 'bg-indigo-600/20 border-2 border-indigo-500 text-amber-300'}">${st.solved ? st.ans : '?'}</button>
                     <span>°</span>
                 </div>`;
         }
@@ -798,7 +802,7 @@
                 if (Math.abs(val - cosState.ans) < 0.11) { cosState.solved = true; addXP(15); closeKeypad(); renderCos(); showFeedback('cos-feedback', `🏆 <b>Bravo !</b> La longueur arrondie au dixième est <b>${fmtFr(cosState.ans)} cm</b>.`, 'success'); }
                 else showFeedback('cos-feedback', buildErrorHtml(`❌ Ce n'est pas ${fmtFr(val)} cm.`, cosState.mode === 'adj' ? `Adjacent = Hypoténuse × cos(angle).` : `Hypoténuse = Adjacent ÷ cos(angle).`, `Vérifie que ta calculatrice est en mode DEGRÉS.`), 'error');
             } else if (activeKeypadTarget === 'ang-ans') {
-                if (Math.abs(val - angState.ans) <= 1) { angState.solved = true; addXP(15); closeKeypad(); showFeedback('angle-feedback', `🏆 <b>Exact !</b> B̂ ≈ <b>${angState.ans}°</b>.`, 'success'); }
+                if (Math.abs(val - angState.ans) <= 1) { angState.solved = true; addXP(15); closeKeypad(); renderAngle(); showFeedback('angle-feedback', `🏆 <b>Exact !</b> B̂ ≈ <b>${angState.ans}°</b>.`, 'success'); }
                 else showFeedback('angle-feedback', buildErrorHtml(`❌ Ce n'est pas ${val}°.`, `Angle = arccos(Adjacent ÷ Hypoténuse).`, `Tape arccos(${angState.adj} ÷ ${angState.hyp}) en mode DEGRÉS.`), 'error');
             } else if (activeKeypadTarget === 'chrono-ans') {
                 if (Math.abs(val - currentChronoQ.expected) < 0.05) {

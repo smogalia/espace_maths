@@ -544,12 +544,16 @@
             closeKeypad(); hideFeedback('trans-feedback');
             if (Math.random() < 0.5) {
                 const n = pick([3, 4, 5, 6, 8, 9, 10, 12]);
-                trState = { q: `Une rosace régulière possède <b>${n} branches identiques</b>. Quel est l'angle de la rotation qui passe d'une branche à la suivante ?`, a: 360 / n, u: '°', c: `360° ÷ ${n} = ${360/n}°.` };
+                trState = { q: `Une rosace régulière possède <b>${n} branches identiques</b>. Quel est l'angle de la rotation qui passe d'une branche à la suivante ?`, a: 360 / n, u: '°', hint: `Un tour complet vaut 360° : divise 360° par le nombre de branches (${n}).`, c: `360° ÷ ${n} = ${360 / n}°.`, solved: false };
             } else {
                 const x = pick([1, 2, 3, 4]), dx = pick([2, 3, 4, 5]);
-                trState = { q: `Le point A(${x} ; 2) subit la translation de <b>+${dx} carreaux vers la droite</b>. Quelle est la nouvelle abscisse x de A' ?`, a: x + dx, u: '', c: `On ajoute ${dx} à l'abscisse : ${x} + ${dx} = ${x+dx}.` };
+                trState = { q: `Le point A(${x} ; 2) subit la translation de <b>+${dx} carreaux vers la droite</b>. Quelle est la nouvelle abscisse x de A' ?`, a: x + dx, u: '', hint: `Déplacer vers la droite ajoute ${dx} à l'abscisse de départ (${x}).`, c: `On ajoute ${dx} à l'abscisse : ${x} + ${dx} = ${x + dx}.`, solved: false };
             }
-            document.getElementById('trans-stage').innerHTML = `<div class="text-base font-bold bg-slate-950 border border-slate-800 rounded-xl p-4">${trState.q}</div><div class="flex items-center justify-center gap-3 bg-slate-950 border border-slate-800 rounded-xl p-4 math-font text-lg font-extrabold"><button type="button" onclick="openKeypadFor('tr-ans')" class="min-w-[74px] h-10 px-3 rounded-lg bg-indigo-600/20 border-2 border-indigo-500 text-amber-300">?</button><span>${trState.u}</span></div>`;
+            renderTrans();
+        }
+        function renderTrans() {
+            const st = trState;
+            document.getElementById('trans-stage').innerHTML = `<div class="text-base font-bold bg-slate-950 border border-slate-800 rounded-xl p-4">${st.q}</div><div class="flex items-center justify-center gap-3 bg-slate-950 border border-slate-800 rounded-xl p-4 math-font text-lg font-extrabold"><button type="button" ${st.solved ? 'disabled' : ''} onclick="openKeypadFor('tr-ans')" class="min-w-[74px] h-10 px-3 rounded-lg font-extrabold ${st.solved ? 'bg-emerald-600/20 border border-emerald-500 text-emerald-300' : 'bg-indigo-600/20 border-2 border-indigo-500 text-amber-300'}">${st.solved ? fmtFr(st.a) : '?'}</button><span>${st.u}</span></div>`;
         }
         function generateEgaux() {
             closeKeypad(); hideFeedback('egaux-feedback');
@@ -559,28 +563,37 @@
                 { q: 'ABC : BC = 7, B̂ = 40°, Ĉ = 60° &nbsp;|&nbsp; DEF : EF = 7, Ê = 40°, F̂ = 60°', ans: 'ACA', msg: '1 côté égal compris entre 2 angles égaux (cas ACA).' },
                 { q: 'ABC : angles 50°, 60°, 70° &nbsp;|&nbsp; DEF : angles 50°, 60°, 70° (sans longueur)', ans: 'NON', msg: '3 angles égaux (AAA) donnent des triangles semblables, pas forcément égaux !' }
             ];
-            egState = pick(bank);
-            document.getElementById('egaux-stage').innerHTML = `<div class="text-sm sm:text-base font-bold bg-slate-950 border border-slate-800 rounded-xl p-4">${egState.q}</div>
+            egState = { ...pick(bank), solved: false };
+            renderEgaux();
+        }
+        function renderEgaux() {
+            const st = egState;
+            document.getElementById('egaux-stage').innerHTML = `<div class="text-sm sm:text-base font-bold bg-slate-950 border border-slate-800 rounded-xl p-4">${st.q}</div>
                 <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
                     ${[['CCC','✅ Cas CCC'],['CAC','✅ Cas CAC'],['ACA','✅ Cas ACA'],['NON','❌ Pas suffisant']].map(([k,lbl]) =>
-                        `<button type="button" onclick="checkEgaux('${k}')" class="py-3 px-2 rounded-xl bg-slate-950 hover:bg-slate-800 border border-indigo-500/40 font-extrabold text-xs sm:text-sm">${lbl}</button>`
+                        `<button type="button" ${st.solved ? 'disabled' : ''} onclick="checkEgaux('${k}')" class="py-3 px-2 rounded-xl font-extrabold text-xs sm:text-sm ${st.solved && k === st.ans ? 'bg-emerald-600/25 border-2 border-emerald-500 text-emerald-300' : 'bg-slate-950 hover:bg-slate-800 border border-indigo-500/40'}">${lbl}</button>`
                     ).join('')}
                 </div>`;
         }
         function checkEgaux(k) {
-            if (k === egState.ans) { addXP(15); showFeedback('egaux-feedback', `🏆 <b>Exact !</b> ${egState.msg}`, 'success'); }
+            if (egState.solved) return;
+            if (k === egState.ans) { egState.solved = true; addXP(15); renderEgaux(); showFeedback('egaux-feedback', `🏆 <b>Exact !</b> ${egState.msg}`, 'success'); }
             else showFeedback('egaux-feedback', buildErrorHtml(`❌ Ce n'est pas ${k}.`, `Cas d'égalité : CCC, CAC (angle compris), ACA. AAA ne suffit pas.`, `Relis les données : combien de côtés et où sont placés les angles ?`), 'error');
         }
         function generateMilieu() {
             closeKeypad(); hideFeedback('milieu-feedback');
             if (Math.random() < 0.5) {
                 const bc = pick([6, 8, 10, 12, 14, 16]);
-                milState = { q: `Dans le triangle ABC, I est le milieu de [AB] et J est le milieu de [AC]. Sachant que <b>BC = ${bc} cm</b>, combien mesure <b>IJ</b> ?`, a: bc / 2, u: 'cm', c: `Théorème des milieux : IJ = BC ÷ 2.` };
+                milState = { q: `Dans le triangle ABC, I est le milieu de [AB] et J est le milieu de [AC]. Sachant que <b>BC = ${bc} cm</b>, combien mesure <b>IJ</b> ?`, a: bc / 2, u: 'cm', c: `Théorème des milieux : IJ = BC ÷ 2.`, solved: false };
             } else {
                 const hyp = pick([6, 8, 10, 12, 14]);
-                milState = { q: `ABC est rectangle en A avec <b>BC = ${hyp} cm</b>. Quel est le <b>rayon</b> de son cercle circonscrit ?`, a: hyp / 2, u: 'cm', c: `Le diamètre est l'hypoténuse BC, donc le rayon vaut BC ÷ 2.` };
+                milState = { q: `ABC est rectangle en A avec <b>BC = ${hyp} cm</b>. Quel est le <b>rayon</b> de son cercle circonscrit ?`, a: hyp / 2, u: 'cm', c: `Le diamètre est l'hypoténuse BC, donc le rayon vaut BC ÷ 2.`, solved: false };
             }
-            document.getElementById('milieu-stage').innerHTML = `<div class="text-base font-bold bg-slate-950 border border-slate-800 rounded-xl p-4">${milState.q}</div><div class="flex items-center justify-center gap-3 bg-slate-950 border border-slate-800 rounded-xl p-4 math-font text-lg font-extrabold"><button type="button" onclick="openKeypadFor('mil-ans')" class="min-w-[74px] h-10 px-3 rounded-lg bg-indigo-600/20 border-2 border-indigo-500 text-amber-300">?</button><span>${milState.u}</span></div>`;
+            renderMilieu();
+        }
+        function renderMilieu() {
+            const st = milState;
+            document.getElementById('milieu-stage').innerHTML = `<div class="text-base font-bold bg-slate-950 border border-slate-800 rounded-xl p-4">${st.q}</div><div class="flex items-center justify-center gap-3 bg-slate-950 border border-slate-800 rounded-xl p-4 math-font text-lg font-extrabold"><button type="button" ${st.solved ? 'disabled' : ''} onclick="openKeypadFor('mil-ans')" class="min-w-[74px] h-10 px-3 rounded-lg font-extrabold ${st.solved ? 'bg-emerald-600/20 border border-emerald-500 text-emerald-300' : 'bg-indigo-600/20 border-2 border-indigo-500 text-amber-300'}">${st.solved ? fmtFr(st.a) : '?'}</button><span>${st.u}</span></div>`;
         }
         const ERR_BANK = [
             { title: "Triangles égaux — Croire que AAA suffit", copy: "Deux triangles ont les mêmes angles 50°, 60°, 70° ➔ donc ils sont égaux", corr: "✅ <b>Correction :</b> Ils sont <b>semblables</b> (l'un peut être un agrandissement de l'autre), pas forcément égaux !", options: [
@@ -660,10 +673,10 @@
             const val = parseFloat(currentKeypadBuffer);
             if (isNaN(val)) return;
             if (activeKeypadTarget === 'tr-ans') {
-                if (Math.abs(val - trState.a) < 0.05) { addXP(15); closeKeypad(); showFeedback('trans-feedback', `🏆 <b>Parfait !</b> ${trState.c}`, 'success'); }
-                else showFeedback('trans-feedback', buildErrorHtml(`❌ Ce n'est pas ${fmtFr(val)}.`, trState.c, `Vérifie ton calcul.`), 'error');
+                if (Math.abs(val - trState.a) < 0.05) { trState.solved = true; addXP(15); closeKeypad(); renderTrans(); showFeedback('trans-feedback', `🏆 <b>Parfait !</b> ${trState.c}`, 'success'); }
+                else showFeedback('trans-feedback', buildErrorHtml(`❌ Ce n'est pas ${fmtFr(val)}.`, trState.hint, `Refais le calcul étape par étape.`), 'error');
             } else if (activeKeypadTarget === 'mil-ans') {
-                if (Math.abs(val - milState.a) < 0.05) { addXP(15); closeKeypad(); showFeedback('milieu-feedback', `🏆 <b>Exact !</b> ${fmtFr(milState.a)} cm.`, 'success'); }
+                if (Math.abs(val - milState.a) < 0.05) { milState.solved = true; addXP(15); closeKeypad(); renderMilieu(); showFeedback('milieu-feedback', `🏆 <b>Exact !</b> ${fmtFr(milState.a)} cm.`, 'success'); }
                 else showFeedback('milieu-feedback', buildErrorHtml(`❌ Ce n'est pas ${fmtFr(val)} cm.`, milState.c, `Divise la longueur donnée par 2.`), 'error');
             } else if (activeKeypadTarget === 'chrono-ans') {
                 if (Math.abs(val - currentChronoQ.expected) < 0.05) {

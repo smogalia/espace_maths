@@ -619,7 +619,11 @@
                 { q: 'Solide de <b>5 cm³</b> agrandi par <b>k = 3</b> ➔ Nouveau volume ?', a: 135, u: 'cm³', c: 'Volume multiplié par k³ = 3³ = 27.' }
             ];
             convState = { ...pick(pool), solved: false };
-            document.getElementById('conv-stage').innerHTML = `<div class="text-base font-bold bg-slate-950 border border-slate-800 rounded-xl p-4">${convState.q}</div><div class="flex items-center justify-center gap-3 bg-slate-950 border border-slate-800 rounded-xl p-4 math-font text-lg font-extrabold"><button type="button" onclick="openKeypadFor('conv-ans')" class="min-w-[78px] h-10 px-3 rounded-lg bg-indigo-600/20 border-2 border-indigo-500 text-amber-300">?</button><span>${convState.u}</span></div>`;
+            renderConv();
+        }
+        function renderConv() {
+            const st = convState;
+            document.getElementById('conv-stage').innerHTML = `<div class="text-base font-bold bg-slate-950 border border-slate-800 rounded-xl p-4">${st.q}</div><div class="flex items-center justify-center gap-3 bg-slate-950 border border-slate-800 rounded-xl p-4 math-font text-lg font-extrabold"><button type="button" ${st.solved ? 'disabled' : ''} onclick="openKeypadFor('conv-ans')" class="min-w-[78px] h-10 px-3 rounded-lg font-extrabold ${st.solved ? 'bg-emerald-600/20 border border-emerald-500 text-emerald-300' : 'bg-indigo-600/20 border-2 border-indigo-500 text-amber-300'}">${st.solved ? fmtFr(st.a) : '?'}</button><span>${st.u}</span></div>`;
         }
         const ERR_BANK = [
             { title: "Pyramide — Oublier de diviser par 3", copy: "Base carrée 5 cm, h = 6 cm ➔ V = 5 × 5 × 6 = 150 cm³", corr: "✅ <b>Correction :</b> Il faut diviser par 3 : 150 ÷ 3 = <b>50 cm³</b>.", options: [
@@ -726,7 +730,7 @@
                 if (Math.abs(val - coneState.coef) < 0.05) { coneState.solved = true; addXP(15); closeKeypad(); renderCone(); showFeedback('cone-feedback', `🏆 <b>Parfait !</b> V = <b>${coneState.coef}π cm³</b>.`, 'success'); }
                 else showFeedback('cone-feedback', buildErrorHtml(`❌ Ce n'est pas ${val}π.`, `V = (π × r² × h) ÷ 3.`, `Calcule (${coneState.r}² × ${coneState.h}) ÷ 3.`), 'error');
             } else if (activeKeypadTarget === 'conv-ans') {
-                if (Math.abs(val - convState.a) < 0.02) { addXP(15); closeKeypad(); showFeedback('conv-feedback', `🏆 <b>Exact !</b> ${fmtFr(convState.a)} ${convState.u}.`, 'success'); }
+                if (Math.abs(val - convState.a) < 0.02) { convState.solved = true; addXP(15); closeKeypad(); renderConv(); showFeedback('conv-feedback', `🏆 <b>Exact !</b> ${fmtFr(convState.a)} ${convState.u}.`, 'success'); }
                 else showFeedback('conv-feedback', buildErrorHtml(`❌ Ce n'est pas ${fmtFr(val)} ${convState.u}.`, convState.c, `Vérifie le facteur de conversion.`), 'error');
             } else if (activeKeypadTarget === 'chrono-ans') {
                 if (Math.abs(val - currentChronoQ.expected) < 0.05) {

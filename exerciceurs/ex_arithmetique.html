@@ -671,7 +671,7 @@
             if (isNaN(val)) return;
             if (activeKeypadTarget === 'eu-q') {
                 if (val === euclState.q) { euclState.s1Done = true; addXP(5); renderEucl(); if (!euclState.s2Done) openKeypadFor('eu-r'); else closeKeypad(); showFeedback('eucl-feedback', `✅ Quotient validé (${euclState.q}) !`, 'success'); }
-                else showFeedback('eucl-feedback', buildErrorHtml(`❌ Ce n'est pas ${val}.`, `Cherche combien de fois ${euclState.b} rentre dans ${euclState.a}.`, `Table de ${euclState.b} : ${euclState.b} × ${euclState.q} = ${euclState.b * euclState.q}.`), 'error');
+                else showFeedback('eucl-feedback', buildErrorHtml(`❌ Ce n'est pas ${val}.`, `Cherche combien de fois ${euclState.b} rentre entièrement dans ${euclState.a}.`, `Cherche dans la table de ${euclState.b} le plus grand multiple inférieur ou égal à ${euclState.a}.`), 'error');
             } else if (activeKeypadTarget === 'eu-r') {
                 if (val === euclState.r) { euclState.s2Done = true; addXP(10); renderEucl(); if (!euclState.s1Done) openKeypadFor('eu-q'); else closeKeypad(); showFeedback('eucl-feedback', `🏆 <b>Parfait !</b> ${euclState.a} = ${euclState.b} × ${euclState.q} + ${euclState.r}.`, 'success'); }
                 else showFeedback('eucl-feedback', buildErrorHtml(`❌ Ce n'est pas ${val}.`, `Le reste vérifie 0 ≤ r < ${euclState.b}.`, `Calcule ${euclState.a} − ${euclState.b * euclState.q}.`), 'error');

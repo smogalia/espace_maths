@@ -533,46 +533,58 @@
             closeKeypad(); hideFeedback('fonc-feedback');
             const a = pick([2, 3, 4, -2]), b = pick([1, 3, 5, -2]), x = pick([2, 3, 4, 5, -1]);
             const y = a * x + b;
-            fState = { a, b, x, y };
-            const bStr = b >= 0 ? `+ ${b}` : `− ${Math.abs(b)}`;
+            fState = { a, b, x, y, solved: false };
+            renderFonc();
+        }
+        function renderFonc() {
+            const st = fState;
+            const bStr = st.b >= 0 ? `+ ${st.b}` : `− ${Math.abs(st.b)}`;
             document.getElementById('fonc-stage').innerHTML = `
-                <div class="text-base font-bold bg-slate-950 border border-slate-800 rounded-xl p-4">Soit la fonction <span class="math-font text-indigo-400">f(x) = ${a}x ${bStr}</span>. Calcule l'image de <b>${x}</b>, c'est-à-dire <b>f(${x})</b> :</div>
+                <div class="text-base font-bold bg-slate-950 border border-slate-800 rounded-xl p-4">Soit la fonction <span class="math-font text-indigo-400">f(x) = ${st.a}x ${bStr}</span>. Calcule l'image de <b>${st.x}</b>, c'est-à-dire <b>f(${st.x})</b> :</div>
                 <div class="flex items-center justify-center gap-3 bg-slate-950 border border-slate-800 rounded-xl p-4 math-font text-lg font-extrabold">
-                    <span>f(${x}) =</span>
-                    <button type="button" onclick="openKeypadFor('f-ans')" class="min-w-[74px] h-10 px-3 rounded-lg bg-indigo-600/20 border-2 border-indigo-500 text-amber-300">?</button>
+                    <span>f(${st.x}) =</span>
+                    <button type="button" ${st.solved ? 'disabled' : ''} onclick="openKeypadFor('f-ans')" class="min-w-[74px] h-10 px-3 rounded-lg font-extrabold ${st.solved ? 'bg-emerald-600/20 border border-emerald-500 text-emerald-300' : 'bg-indigo-600/20 border-2 border-indigo-500 text-amber-300'}">${st.solved ? st.y : '?'}</button>
                 </div>`;
         }
         function generateScratch() {
             closeKeypad(); hideFeedback('scratch-feedback');
             const x = pick([3, 4, 5, 6, 8]), add = pick([2, 3, 4]), mult = pick([2, 3]);
             const ans = (x + add) * mult;
-            scState = { x, add, mult, ans };
+            scState = { x, add, mult, ans, solved: false };
+            renderScratch();
+        }
+        function renderScratch() {
+            const st = scState;
             document.getElementById('scratch-stage').innerHTML = `
                 <div class="inline-flex flex-col items-start bg-slate-950 border border-slate-800 rounded-xl p-4 mx-auto">
                     <div class="sb sb-ev">🏁 Quand le drapeau vert est cliqué</div>
-                    <div class="sb sb-var">mettre [x] à (${x})</div>
-                    <div class="sb sb-var">ajouter (${add}) à [x]</div>
-                    <div class="sb sb-var">mettre [x] à ( [x] * ${mult} )</div>
+                    <div class="sb sb-var">mettre [x] à (${st.x})</div>
+                    <div class="sb sb-var">ajouter (${st.add}) à [x]</div>
+                    <div class="sb sb-var">mettre [x] à ( [x] * ${st.mult} )</div>
                     <div class="sb sb-look">dire [x]</div>
                 </div>
                 <div class="flex items-center justify-center gap-3 bg-slate-950 border border-slate-800 rounded-xl p-4 math-font text-lg font-extrabold">
                     <span>Le lutin dit :</span>
-                    <button type="button" onclick="openKeypadFor('sc-ans')" class="min-w-[74px] h-10 px-3 rounded-lg bg-indigo-600/20 border-2 border-indigo-500 text-amber-300">?</button>
+                    <button type="button" ${st.solved ? 'disabled' : ''} onclick="openKeypadFor('sc-ans')" class="min-w-[74px] h-10 px-3 rounded-lg font-extrabold ${st.solved ? 'bg-emerald-600/20 border border-emerald-500 text-emerald-300' : 'bg-indigo-600/20 border-2 border-indigo-500 text-amber-300'}">${st.solved ? st.ans : '?'}</button>
                 </div>`;
         }
         function generateBarres() {
             closeKeypad(); hideFeedback('barres-feedback');
             const part = pick([8, 10, 12, 15, 20]), diff = pick([4, 6, 8, 10]), tot = 2 * part + diff;
-            barState = { part, diff, tot };
+            barState = { part, diff, tot, solved: false };
+            renderBarres();
+        }
+        function renderBarres() {
+            const st = barState;
             document.getElementById('barres-stage').innerHTML = `
-                <div class="text-sm sm:text-base font-bold bg-slate-950 border border-slate-800 rounded-xl p-4">Léa et Hugo ont <b>${tot} €</b> à eux deux. Hugo a <b>${diff} € de plus</b> que Léa. Combien a <b>Léa</b> ?</div>
+                <div class="text-sm sm:text-base font-bold bg-slate-950 border border-slate-800 rounded-xl p-4">Léa et Hugo ont <b>${st.tot} €</b> à eux deux. Hugo a <b>${st.diff} € de plus</b> que Léa. Combien a <b>Léa</b> ?</div>
                 <div class="max-w-md mx-auto space-y-2 text-xs font-extrabold">
-                    <div class="flex items-center gap-2"><span class="w-12 text-right">Léa :</span><div class="h-8 rounded-lg bg-sky-500/30 border-2 border-sky-500 flex items-center justify-center" style="width:55%;">?</div></div>
-                    <div class="flex items-center gap-2"><span class="w-12 text-right">Hugo :</span><div class="h-8 rounded-lg bg-sky-500/30 border-2 border-sky-500 flex items-center justify-center" style="width:55%;">?</div><div class="h-8 rounded-lg bg-amber-500/30 border-2 border-amber-500 flex items-center justify-center" style="width:28%;">+${diff} €</div></div>
+                    <div class="flex items-center gap-2"><span class="w-12 text-right">Léa :</span><div class="h-8 rounded-lg bg-sky-500/30 border-2 border-sky-500 flex items-center justify-center" style="width:55%;">${st.solved ? st.part + ' €' : '?'}</div></div>
+                    <div class="flex items-center gap-2"><span class="w-12 text-right">Hugo :</span><div class="h-8 rounded-lg bg-sky-500/30 border-2 border-sky-500 flex items-center justify-center" style="width:55%;">${st.solved ? st.part + ' €' : '?'}</div><div class="h-8 rounded-lg bg-amber-500/30 border-2 border-amber-500 flex items-center justify-center" style="width:28%;">+${st.diff} €</div></div>
                 </div>
                 <div class="flex items-center justify-center gap-3 bg-slate-950 border border-slate-800 rounded-xl p-4 math-font text-lg font-extrabold">
                     <span>Part de Léa =</span>
-                    <button type="button" onclick="openKeypadFor('bar-ans')" class="min-w-[74px] h-10 px-3 rounded-lg bg-indigo-600/20 border-2 border-indigo-500 text-amber-300">?</button>
+                    <button type="button" ${st.solved ? 'disabled' : ''} onclick="openKeypadFor('bar-ans')" class="min-w-[74px] h-10 px-3 rounded-lg font-extrabold ${st.solved ? 'bg-emerald-600/20 border border-emerald-500 text-emerald-300' : 'bg-indigo-600/20 border-2 border-indigo-500 text-amber-300'}">${st.solved ? st.part : '?'}</button>
                     <span>€</span>
                 </div>`;
         }
@@ -654,13 +666,13 @@
             const val = parseFloat(currentKeypadBuffer);
             if (isNaN(val)) return;
             if (activeKeypadTarget === 'f-ans') {
-                if (val === fState.y) { addXP(15); closeKeypad(); showFeedback('fonc-feedback', `🏆 <b>Parfait !</b> f(${fState.x}) = <b>${fState.y}</b>.`, 'success'); }
-                else showFeedback('fonc-feedback', buildErrorHtml(`❌ Ce n'est pas ${val}.`, `Remplace x par ${fState.x} dans l'expression.`, `Calcule ${fState.a} × (${fState.x}) + (${fState.b}).`), 'error');
+                if (val === fState.y) { fState.solved = true; addXP(15); closeKeypad(); renderFonc(); showFeedback('fonc-feedback', `🏆 <b>Parfait !</b> f(${fState.x}) = <b>${fState.y}</b>.`, 'success'); }
+                else showFeedback('fonc-feedback', buildErrorHtml(`❌ Ce n'est pas ${val}.`, `Remplace x par ${fState.x} dans l'expression.`, `Calcule ${fState.a} × (${fState.x}) ${fState.b >= 0 ? '+ ' + fState.b : '− ' + Math.abs(fState.b)}.`), 'error');
             } else if (activeKeypadTarget === 'sc-ans') {
-                if (val === scState.ans) { addXP(15); closeKeypad(); showFeedback('scratch-feedback', `🏆 <b>Exact !</b> (${scState.x} + ${scState.add}) × ${scState.mult} = <b>${scState.ans}</b>.`, 'success'); }
-                else showFeedback('scratch-feedback', buildErrorHtml(`❌ Ce n'est pas ${val}.`, `Suis les blocs dans l'ordre du haut vers le bas.`, `x part de ${scState.x}, puis +${scState.add} = ${scState.x + scState.add}, puis ×${scState.mult}.`), 'error');
+                if (val === scState.ans) { scState.solved = true; addXP(15); closeKeypad(); renderScratch(); showFeedback('scratch-feedback', `🏆 <b>Exact !</b> (${scState.x} + ${scState.add}) × ${scState.mult} = <b>${scState.ans}</b>.`, 'success'); }
+                else showFeedback('scratch-feedback', buildErrorHtml(`❌ Ce n'est pas ${val}.`, `Suis les blocs dans l'ordre du haut vers le bas.`, `Ajoute d'abord ${scState.add} à ${scState.x}, puis multiplie le résultat par ${scState.mult}.`), 'error');
             } else if (activeKeypadTarget === 'bar-ans') {
-                if (val === barState.part) { addXP(15); closeKeypad(); showFeedback('barres-feedback', `🏆 <b>Bravo !</b> (${barState.tot} − ${barState.diff}) ÷ 2 = <b>${barState.part} €</b>.`, 'success'); }
+                if (val === barState.part) { barState.solved = true; addXP(15); closeKeypad(); renderBarres(); showFeedback('barres-feedback', `🏆 <b>Bravo !</b> (${barState.tot} − ${barState.diff}) ÷ 2 = <b>${barState.part} €</b>.`, 'success'); }
                 else showFeedback('barres-feedback', buildErrorHtml(`❌ Ce n'est pas ${val} €.`, `Retire d'abord l'écart (+${barState.diff} €) au total.`, `Calcule (${barState.tot} − ${barState.diff}) ÷ 2.`), 'error');
             } else if (activeKeypadTarget === 'chrono-ans') {
                 if (Math.abs(val - currentChronoQ.expected) < 0.05) {

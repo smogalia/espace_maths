@@ -880,7 +880,7 @@
             else if (k === 'sign') currentKeypadBuffer = currentKeypadBuffer.startsWith('-') ? currentKeypadBuffer.slice(1) : '-' + currentKeypadBuffer;
             else if (k === '-') { if (currentKeypadBuffer === '') currentKeypadBuffer = '-'; }
             else if (k === '.') { if (!currentKeypadBuffer.includes('.')) currentKeypadBuffer = (currentKeypadBuffer === '' || currentKeypadBuffer === '-') ? currentKeypadBuffer + '0.' : currentKeypadBuffer + '.'; }
-            else if (currentKeypadBuffer.length < 7) currentKeypadBuffer += k;
+            else if (currentKeypadBuffer.length < 10) currentKeypadBuffer += k;
             document.getElementById('keypad-preview').textContent = currentKeypadBuffer === '' ? '_' : currentKeypadBuffer.replace('.', ',');
         }
         function keypadSubmit() {
