@@ -1,8 +1,11 @@
 /* ==========================================================================
- * SERVICE WORKER PWA — Espace Maths 4e (Collège Paul Hermann) — v102
- * Précachage complet pour fonctionnement 100 % hors-ligne au collège.
+ * SERVICE WORKER PWA — Espace Maths 4e (Collège Paul Hermann) — v103
+ * Stratégie hybride anti-désynchronisation :
+ *   - HTML / JS / CSS / JSON : Network-First (toujours à jour en ligne,
+ *     bascule instantanée sur le cache si hors-ligne au collège).
+ *   - Images & icônes statiques : Cache-First avec rafraîchissement en arrière-plan.
  * ========================================================================== */
-const CACHE_NAME = 'maths4e-paul-hermann-v102';
+const CACHE_NAME = 'maths4e-paul-hermann-v103';
 const PRECACHE_URLS = [
   './',
   './index.html',
@@ -86,9 +89,29 @@ self.addEventListener('fetch', (event) => {
   const req = event.request;
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
-  // Ne mettre en cache que les ressources locales (même origine)
   if (url.origin !== self.location.origin) return;
 
+  const isCodeAsset =
+    req.mode === 'navigate' ||
+    url.pathname.endsWith('/') ||
+    /\.(html|js|css|json)$/i.test(url.pathname);
+
+  if (isCodeAsset) {
+    // Network-First : garantit la cohérence des versions HTML/JS/CSS en ligne,
+    // tout en restant 100 % fonctionnel hors-ligne grâce au repli cache.
+    event.respondWith(
+      fetch(req).then((res) => {
+        if (res && res.status === 200 && res.type === 'basic') {
+          const clone = res.clone();
+          caches.open(CACHE_NAME).then((cache) => cache.put(req, clone)).catch(() => {});
+        }
+        return res;
+      }).catch(() => caches.match(req, { ignoreSearch: true }))
+    );
+    return;
+  }
+
+  // Cache-First pour les icônes et images statiques
   event.respondWith(
     caches.match(req, { ignoreSearch: true }).then((cached) => {
       const networkFetch = fetch(req).then((res) => {

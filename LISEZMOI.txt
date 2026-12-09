@@ -1,24 +1,30 @@
-ESPACE VIDÉOPROJECTION MATHS 4e — COLLÈGE PAUL HERMANN (v102)
-Architecture modulaire + Calculatrice dans Portail Élèves + Hub aéré
-====================================================================
+ESPACE VIDÉOPROJECTION MATHS 4e — COLLÈGE PAUL HERMANN (v103)
+Blindage PWA anti-conflits + Calculatrice Collège+ dans 5 exerciceurs
+=====================================================================
 
-1. NOUVEAUTÉS DE LA VERSION v102
+1. NOUVEAUTÉS DE LA VERSION v103
 --------------------------------
-- Calculatrice « Collège Plus Solaire » intégrée au Portail Élèves (eleves.html) :
-  * Module partagé (css/calc_college.css + js/calc_college.js) garantissant exactement
-    la même calculatrice redimensionnable côté enseignant et côté élèves (100 % hors-ligne).
-  * Verrouillage automatique pendant la Simulation Épreuve DNB (« 🚫 Calculatrice (DNB) ») :
-    la calculatrice se ferme et reste bloquée pendant les 20 minutes de l'épreuve sans
-    calculatrice, puis redevient disponible dès la fin de l'épreuve.
-- Bandeau d'accueil du Hub aéré en 3 menus thématiques clairs (index.html, js/core.js) :
-  * Accès direct : ⚡ Automatismes, 🧮 Calculatrice, 🕒 Horloge / EDT.
-  * 🎯 Rituels & Jeux ▾ : Épreuve DNB (/6), Trouve l'erreur, Labo Animations, Duel & Jeux TBI.
-  * 🖨️ Documents & PDF ▾ : Éval/Révision multi-chapitres, Plan de travail, Carnet Méthodes, Flashcards.
-  * 👥 Classe & Outils ▾ : Îlots TBI, Bilan Classe & Matrice, Vérificateur Pronote, Portail & QR Élèves.
-- Cache PWA v102 (maths4e-paul-hermann-v102) incluant css/calc_college.css et js/calc_college.js.
+- Blindage complet des mises à jour PWA (zéro mélange de versions) :
+  * Service Worker (sw.js) passé en mode « Network-First » pour les fichiers HTML/JS/CSS/JSON :
+    dès qu'un appareil est en ligne, il charge la dernière version cohérente et met à jour
+    le cache ; en cas de coupure réseau au collège, le cache hors-ligne prend le relais.
+  * Isolation complète en IIFE de js/calc_college.js (aucune variable globale interne) +
+    marqueur de version ?v=103 sur les scripts et feuilles de style.
+- Calculatrice « Collège Plus Solaire » disponible directement dans les 5 exerciceurs où
+  elle est pertinente (bouton « 🧮 Calculatrice » dans la barre supérieure, masquée à
+  l'impression des fiches papier et sans conflit avec le pavé numérique des réponses) :
+  * Théorème de Pythagore (ex_pythagore.html)
+  * Thalès & Cosinus (ex_thales_cosinus.html)
+  * Espace & Volumes (ex_espace_volumes.html)
+  * Proportionnalité, Pourcentages & Vitesses (ex_proportionnalite.html)
+  * Statistiques & Probabilités (ex_stats_probas.html)
+  (Les 7 exerciceurs de calcul mental / fractions / relatifs / littéral / arithmétique /
+   puissances / géométrie restent volontairement sans calculatrice.)
 
-2. FICHIERS AJOUTÉS OU MODIFIÉS DEPUIS LA v101 (9 fichiers)
------------------------------------------------------------
-- Racine : index.html, eleves.html, sw.js, LISEZMOI.txt
-- css/   : app.css, calc_college.css (nouveau)
-- js/    : calc_college.js (nouveau), core.js, tbi_tools.js
+2. FICHIERS MODIFIÉS DEPUIS LA v102 (11 fichiers)
+-------------------------------------------------
+- Racine       : index.html, eleves.html, sw.js, LISEZMOI.txt
+- css/         : calc_college.css
+- js/          : calc_college.js
+- exerciceurs/ : ex_pythagore.html, ex_thales_cosinus.html, ex_espace_volumes.html,
+                 ex_proportionnalite.html, ex_stats_probas.html
