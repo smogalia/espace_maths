@@ -176,7 +176,7 @@ function downloadHtml(type) {
 
 
 /* ==================== ÉDITION & COPIE POUR DOCS/WORD (PDF / ÉVAL / PRONOTE / MÉTHODE) ==================== */
-const editedSheetState = { pdf: false, eval: false, pdt: false };
+const editedSheetState = { pdf: false, eval: false, pdt: false, dnb: false };
 
 function setSheetEditState(containerId, btnId, bannerId, enable) {
   const el = document.getElementById(containerId);
@@ -2068,4 +2068,448 @@ function printClassBilan() {
     win.document.open(); win.document.write(html); win.document.close(); win.focus();
     setTimeout(() => win.print(), 300);
   }
+}
+
+
+/* ==================== SIMULATEUR & GÉNÉRATEUR ÉPREUVE DNB AUTOMATISMES (20 MIN • /6 PTS — v97) ==================== */
+let dnbQuestionsA = [];
+let dnbQuestionsB = [];
+let dnbModalCurrentTab = 'config';
+let dnbProjState = {
+  viewMode: 'grid', // 'grid' | 'single'
+  qIdx: 0,
+  showAnswers: false,
+  remainingSec: 1200,
+  running: false,
+  timerHandle: null
+};
+
+function markDnbPreviewStale() {
+  editedSheetState.dnb = false;
+}
+
+function getDnbBankForSource(source) {
+  const bank = (typeof AUTOMATISMES_BANK !== 'undefined' && Array.isArray(AUTOMATISMES_BANK)) ? AUTOMATISMES_BANK : [];
+  if (!bank.length) return [];
+  if (source === 'fragiles' && typeof getActiveClass === 'function' && typeof getAutoStatusCounts === 'function') {
+    const counts = getAutoStatusCounts(getActiveClass());
+    const targets = new Set([...counts.red, ...counts.orange]);
+    const list = bank.filter(it => targets.has(it.n));
+    if (list.length) return list;
+  }
+  if (/^p[1-5]$/.test(source)) {
+    const p = Number(source.slice(1));
+    const list = bank.filter(it => Number(it.period) === p);
+    if (list.length) return list;
+  }
+  return bank;
+}
+
+function buildDnbQuestionSet(source, count = 12) {
+  const bank = getDnbBankForSource(source);
+  if (!bank.length) return [];
+  const res = [];
+  let pool = shuffle(bank);
+  while (res.length < count) {
+    if (!pool.length) pool = shuffle(bank);
+    const it = pool.pop();
+    const q = it.gen();
+    res.push({
+      n: it.n,
+      period: it.period,
+      domain: it.domain || '',
+      title: it.title,
+      question: q.question,
+      answer: q.answer,
+      detail: q.detail || ''
+    });
+  }
+  return res;
+}
+
+function openDnbModal() {
+  const cls = getActiveClass();
+  document.getElementById('dnbModalTitle').innerHTML = `🎓 Épreuve DNB — Automatismes (20 min • /6 pts) — ${escapeHtml(cls.name)}`;
+  document.getElementById('dnbStatusBar').classList.remove('show');
+  document.getElementById('btnDownloadDnbPdf').disabled = false;
+  editedSheetState.dnb = false;
+  if (dnbQuestionsA.length !== 12) {
+    regenerateAllDnbQuestions();
+  } else {
+    renderDnbQuestionList();
+  }
+  switchDnbModalTab('config');
+  document.getElementById('dnbModal').classList.add('open');
+}
+
+function closeDnbModal() {
+  setSheetEditState('dnbLivePreview', 'btnEditDnbPreview', 'dnbEditBanner', false);
+  document.getElementById('dnbModal').classList.remove('open');
+}
+
+function onDnbSourceChange() {
+  regenerateAllDnbQuestions();
+}
+
+function regenerateAllDnbQuestions() {
+  const src = document.getElementById('dnbSourceSelect') ? document.getElementById('dnbSourceSelect').value : 'all';
+  dnbQuestionsA = buildDnbQuestionSet(src, 12);
+  dnbQuestionsB = buildDnbQuestionSet(src, 12);
+  editedSheetState.dnb = false;
+  renderDnbQuestionList();
+  if (dnbModalCurrentTab === 'preview') renderDnbLivePreview(true);
+}
+
+function swapSingleDnbQuestion(idx) {
+  const src = document.getElementById('dnbSourceSelect') ? document.getElementById('dnbSourceSelect').value : 'all';
+  const bank = getDnbBankForSource(src);
+  if (!bank.length || idx < 0 || idx >= dnbQuestionsA.length) return;
+  const it = pick(bank);
+  const q = it.gen();
+  dnbQuestionsA[idx] = {
+    n: it.n, period: it.period, domain: it.domain || '',
+    title: it.title, question: q.question, answer: q.answer, detail: q.detail || ''
+  };
+  editedSheetState.dnb = false;
+  renderDnbQuestionList();
+}
+
+function renderDnbQuestionList() {
+  const box = document.getElementById('dnbQuestionList');
+  if (!box) return;
+  box.innerHTML = dnbQuestionsA.map((q, idx) => `
+    <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; padding:7px 10px; background:#ffffff; border:1px solid #cbd5e1; border-radius:9px;">
+      <div style="min-width:0; flex:1;">
+        <div style="font-size:0.75rem; font-weight:800; color:#4f46e5;">Q${idx + 1} • Item #${q.n} (P${q.period}) — ${escapeHtml(q.title)}</div>
+        <div style="font-size:0.84rem; color:#0f172a; margin-top:2px;">${q.question}</div>
+      </div>
+      <div style="display:flex; align-items:center; gap:8px; flex-shrink:0;">
+        <span style="background:#f0fdf4; border:1px solid #86efac; color:#166534; padding:3px 8px; border-radius:7px; font-size:0.78rem; font-weight:800;">${q.answer}</span>
+        <button type="button" class="btn btn-secondary" style="padding:4px 8px; font-size:0.78rem;" onclick="swapSingleDnbQuestion(${idx})" title="Remplacer cette question par un autre tirage">🎲</button>
+      </div>
+    </div>`).join('');
+}
+
+function switchDnbModalTab(tab) {
+  dnbModalCurrentTab = tab;
+  document.querySelectorAll('#dnbModalTabs .modal-tab').forEach(b => b.classList.toggle('active', b.dataset.dnbtab === tab));
+  document.getElementById('dnbTabConfig').style.display = tab === 'config' ? 'block' : 'none';
+  document.getElementById('dnbTabPreview').style.display = tab === 'preview' ? 'block' : 'none';
+  const tBtn = document.getElementById('btnDnbToggleView');
+  if (tBtn) tBtn.textContent = tab === 'config' ? '👁️ Aperçu, Édition & Docs/Word' : '← Retour aux questions';
+  if (tab === 'preview') renderDnbLivePreview(false);
+}
+
+function renderDnbLivePreview(forceReset = false) {
+  const box = document.getElementById('dnbLivePreview');
+  if (!box) return;
+  if (forceReset || !editedSheetState.dnb) {
+    setSheetEditState('dnbLivePreview', 'btnEditDnbPreview', 'dnbEditBanner', false);
+    const { body, opts } = buildDnbPdfBodyRaw();
+    box.innerHTML = body;
+    box.style.fontFamily = opts.dysAdapted ? "Verdana, 'Trebuchet MS', sans-serif" : '';
+    box.style.lineHeight = opts.dysAdapted ? '1.85' : '';
+    editedSheetState.dnb = false;
+  }
+}
+
+function resetDnbPreview() {
+  renderDnbLivePreview(true);
+}
+
+function buildDnbPdfSection(mode, questions, opts, versionTag = '') {
+  const isCorr = mode === 'correction';
+  const dateStr = formatFrenchDate(opts.dateIso);
+  const verBadge = versionTag ? `<span class="pdf-version-pill ${versionTag === 'B' ? 'pdf-ver-b' : 'pdf-ver-a'}">SUJET ${versionTag}</span>` : '';
+  const dysBadge = opts.dysAdapted ? `<span class="pdf-version-pill pdf-ver-dys">VERSION ADAPTÉE</span>` : '';
+
+  let qrBox = '';
+  if (!isCorr && opts.includeQr && typeof window.generateQrSvg === 'function') {
+    const rel = 'eleves.html?tab=automatismes&mode=dnb';
+    let url = rel;
+    try { url = new URL(rel, window.location.href).href; } catch (e) {}
+    const svg = window.generateQrSvg(url, 60);
+    if (svg) qrBox = `<div class="pdf-qr-box">${svg}<div class="pdf-qr-cap">S'entraîner DNB</div></div>`;
+  }
+
+  const header = `
+    <div class="pdf-first-header" style="border-left-color:${isCorr ? '#16a34a' : (versionTag === 'B' ? '#7c3aed' : '#0f172a')};">
+      <div class="pdf-header-flex">
+        <div class="pdf-header-main">
+          <div class="pdf-meta-row">
+            <strong>COLLÈGE PAUL HERMANN • ENTRAÎNEMENT DNB</strong>
+            <span>Mathématiques — ${escapeHtml(getActiveClass().name)}${dateStr ? ` • ${dateStr}` : ''}</span>
+          </div>
+          ${!isCorr ? `
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:6px; flex-wrap:wrap;">
+              <div style="font-size:9.4pt; line-height:1.6;">
+                <div><strong>Nom &amp; Prénom :</strong> ............................................................</div>
+                <div><strong>Durée :</strong> 20 minutes &nbsp;•&nbsp; <strong>Calculatrice : INTERDITE</strong> &nbsp;•&nbsp; 0,5 pt / question</div>
+              </div>
+              <div style="border:2px solid #0f172a; border-radius:8px; padding:6px 16px; text-align:center; background:#fff; min-width:96px;">
+                <div style="font-size:7.6pt; font-weight:800; color:#475569; text-transform:uppercase;">Note</div>
+                <div style="font-size:14pt; font-weight:900; color:#0f172a;">..... / 6</div>
+              </div>
+            </div>` : ''}
+          <div class="pdf-main-title">${isCorr ? `Corrigé détaillé — ${escapeHtml(opts.title)}` : escapeHtml(opts.title)} ${verBadge}${dysBadge}</div>
+        </div>
+        ${qrBox}
+      </div>
+    </div>`;
+
+  const instruction = !isCorr
+    ? `<div style="font-size:8.8pt; color:#334155; background:#f8fafc; border:1px solid #cbd5e1; border-radius:6px; padding:6px 10px; margin-bottom:8px;"><strong>Consigne :</strong> Réponds directement dans la colonne de droite sans utiliser la calculatrice. Seule la réponse finale est évaluée (0,5 point par bonne réponse).</div>`
+    : '';
+
+  const rowsHtml = questions.map((q, i) => `
+    <tr style="page-break-inside:avoid;">
+      <td style="text-align:center; font-weight:900; width:34px; background:#f1f5f9;">${i + 1}</td>
+      <td style="padding:${opts.dysAdapted ? '10px 10px' : '7px 9px'};">${q.question}</td>
+      ${isCorr
+        ? `<td style="width:170px; background:#f0fdf4; color:#14532d; font-weight:900; text-align:center;">${q.answer}${q.detail ? `<div style="font-size:7.8pt; font-weight:600; color:#166534; margin-top:2px;">${q.detail}</div>` : ''}</td>`
+        : `<td style="width:155px; height:${opts.dysAdapted ? '46px' : '34px'}; background:#ffffff;"></td>`
+      }
+      <td style="width:42px; text-align:center; font-size:8pt; color:#475569; font-weight:700;">/0,5</td>
+    </tr>`).join('');
+
+  return `${header}${instruction}
+    <table class="pdt-table" style="margin-top:4px;">
+      <thead>
+        <tr>
+          <th style="text-align:center;">N°</th>
+          <th>Énoncé (Automatismes — Sans calculatrice)</th>
+          <th style="text-align:center;">${isCorr ? 'Réponse attendue' : 'Ta réponse'}</th>
+          <th style="text-align:center;">Pts</th>
+        </tr>
+      </thead>
+      <tbody>${rowsHtml}</tbody>
+    </table>
+    <div class="pdf-footer">Collège Paul Hermann • Épreuve DNB Automatismes (20 min • Sans calculatrice • /6 pts) • ${escapeHtml(getActiveClass().name)}</div>`;
+}
+
+function buildDnbPdfBodyRaw() {
+  if (dnbQuestionsA.length !== 12) regenerateAllDnbQuestions();
+  const opts = {
+    title: (document.getElementById('dnbTitleInput').value || '').trim() || 'Épreuve DNB — Automatismes (Partie 1)',
+    dateIso: document.getElementById('dnbDateInput') ? document.getElementById('dnbDateInput').value : '',
+    docType: document.getElementById('dnbDocType') ? document.getElementById('dnbDocType').value : 'full',
+    abMode: document.getElementById('dnbOptAB') ? document.getElementById('dnbOptAB').checked : false,
+    dysAdapted: document.getElementById('dnbOptDys') ? document.getElementById('dnbOptDys').checked : false,
+    includeQr: document.getElementById('dnbOptQr') ? document.getElementById('dnbOptQr').checked : true
+  };
+  let body = '';
+  if (!opts.abMode) {
+    if (opts.docType === 'subject') body = buildDnbPdfSection('subject', dnbQuestionsA, opts);
+    else if (opts.docType === 'correction') body = buildDnbPdfSection('correction', dnbQuestionsA, opts);
+    else body = buildDnbPdfSection('subject', dnbQuestionsA, opts) + `<div class="pdf-page-break"></div>` + buildDnbPdfSection('correction', dnbQuestionsA, opts);
+  } else {
+    if (dnbQuestionsB.length !== 12) dnbQuestionsB = buildDnbQuestionSet(document.getElementById('dnbSourceSelect').value, 12);
+    if (opts.docType === 'subject') {
+      body = buildDnbPdfSection('subject', dnbQuestionsA, opts, 'A') + `<div class="pdf-page-break"></div>` + buildDnbPdfSection('subject', dnbQuestionsB, opts, 'B');
+    } else if (opts.docType === 'correction') {
+      body = buildDnbPdfSection('correction', dnbQuestionsA, opts, 'A') + `<div class="pdf-page-break"></div>` + buildDnbPdfSection('correction', dnbQuestionsB, opts, 'B');
+    } else {
+      body = buildDnbPdfSection('subject', dnbQuestionsA, opts, 'A')
+        + `<div class="pdf-page-break"></div>` + buildDnbPdfSection('correction', dnbQuestionsA, opts, 'A')
+        + `<div class="pdf-page-break"></div>` + buildDnbPdfSection('subject', dnbQuestionsB, opts, 'B')
+        + `<div class="pdf-page-break"></div>` + buildDnbPdfSection('correction', dnbQuestionsB, opts, 'B');
+    }
+  }
+  return { body, opts };
+}
+
+function buildDnbPdfBody() {
+  const raw = buildDnbPdfBodyRaw();
+  const live = document.getElementById('dnbLivePreview');
+  if (editedSheetState.dnb && live && live.innerHTML.trim()) {
+    return { body: live.innerHTML, opts: raw.opts };
+  }
+  return raw;
+}
+
+function openDnbPrintWindow() {
+  const { body, opts } = buildDnbPdfBody();
+  const win = window.open('', '_blank', 'width=960,height=800');
+  if (!win) {
+    document.getElementById('print-area').innerHTML = `<style>${getFullPdfCss(true, opts.dysAdapted)}</style>${body}`;
+    window.print();
+    return;
+  }
+  win.document.open();
+  win.document.write(`<!DOCTYPE html><html lang="fr"><head><meta charset="UTF-8"><title>${escapeHtml(opts.title)}</title><style>${getFullPdfCss(true, opts.dysAdapted)}</style></head><body>${body}</body></html>`);
+  win.document.close(); win.focus();
+  setTimeout(() => win.print(), 350);
+}
+
+async function downloadDnbPdf() {
+  const statusBar = document.getElementById('dnbStatusBar');
+  const statusText = document.getElementById('dnbStatusText');
+  const btn = document.getElementById('btnDownloadDnbPdf');
+  if (typeof html2pdf === 'undefined') {
+    statusBar.classList.add('show');
+    statusText.textContent = '⚠️ Mode hors ligne : ouverture de l’impression PDF native...';
+    setTimeout(openDnbPrintWindow, 400);
+    return;
+  }
+  const { body, opts } = buildDnbPdfBody();
+  const suffix = (opts.abMode ? '_AB' : '') + (opts.dysAdapted ? '_Adapte' : '');
+  const filename = `Epreuve_DNB_Automatismes_${getActiveClass().name.replace(/\s+/g, '')}${suffix}_Paul_Hermann.pdf`;
+  statusBar.classList.add('show');
+  statusText.textContent = '⏳ Génération du sujet DNB PDF...';
+  btn.disabled = true;
+
+  const container = document.createElement('div');
+  container.style.cssText = 'position:fixed; left:-99999px; top:0; width:182mm; background:#fff; z-index:-1;';
+  container.innerHTML = `<style>${getFullPdfCss(true, opts.dysAdapted)}</style><div class="pdf-root">${body}</div>`;
+  convertMathMLForCanvas(container);
+  document.body.appendChild(container);
+  try {
+    await html2pdf().set({
+      margin: [10, 12, 12, 12],
+      filename,
+      image: { type: 'jpeg', quality: 0.96 },
+      html2canvas: { scale: 2, useCORS: true, logging: false },
+      jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' },
+      pagebreak: { mode: ['css', 'legacy'] }
+    }).from(container.querySelector('.pdf-root')).save();
+    statusText.textContent = '✅ Sujet DNB PDF téléchargé !';
+  } catch (err) {
+    statusText.textContent = '⚠️ Ouverture de l’impression PDF native...';
+    openDnbPrintWindow();
+  } finally {
+    document.body.removeChild(container);
+    btn.disabled = false;
+  }
+}
+
+/* ---------- PROJECTION PLEIN ÉCRAN TBI ÉPREUVE DNB (20 MIN) ---------- */
+function stopDnbProjTimer() {
+  if (dnbProjState.timerHandle) {
+    clearInterval(dnbProjState.timerHandle);
+    dnbProjState.timerHandle = null;
+  }
+  dnbProjState.running = false;
+}
+
+function formatDnbClock(sec) {
+  const m = Math.floor(sec / 60);
+  const s = sec % 60;
+  return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+}
+
+function openDnbProjection() {
+  if (dnbQuestionsA.length !== 12) regenerateAllDnbQuestions();
+  stopDnbProjTimer();
+  dnbProjState.remainingSec = 1200;
+  dnbProjState.showAnswers = false;
+  dnbProjState.qIdx = 0;
+  dnbProjState.viewMode = 'grid';
+  document.getElementById('dnbProjectOverlay').classList.add('open');
+  renderDnbProjection();
+}
+
+function closeDnbProjection() {
+  stopDnbProjTimer();
+  document.getElementById('dnbProjectOverlay').classList.remove('open');
+}
+
+function toggleDnbProjTimer() {
+  if (dnbProjState.running) {
+    stopDnbProjTimer();
+    renderDnbProjectionControls();
+    return;
+  }
+  if (dnbProjState.remainingSec <= 0) dnbProjState.remainingSec = 1200;
+  dnbProjState.running = true;
+  dnbProjState.timerHandle = setInterval(() => {
+    dnbProjState.remainingSec = Math.max(0, dnbProjState.remainingSec - 1);
+    const el = document.getElementById('dnbProjClock');
+    if (el) {
+      el.textContent = `⏱️ ${formatDnbClock(dnbProjState.remainingSec)}`;
+      el.style.background = dnbProjState.remainingSec <= 180 ? '#dc2626' : '#0f172a';
+    }
+    if (dnbProjState.remainingSec === 300 && typeof playPickerTone === 'function') {
+      playPickerTone(660, 0.14, 0.45);
+    }
+    if (dnbProjState.remainingSec === 0) {
+      stopDnbProjTimer();
+      if (typeof playPickerWinner === 'function') playPickerWinner();
+      renderDnbProjectionControls();
+    }
+  }, 1000);
+  renderDnbProjectionControls();
+}
+
+function resetDnbProjTimer() {
+  stopDnbProjTimer();
+  dnbProjState.remainingSec = 1200;
+  renderDnbProjectionControls();
+}
+
+function toggleDnbProjAnswers() {
+  dnbProjState.showAnswers = !dnbProjState.showAnswers;
+  renderDnbProjection();
+}
+
+function setDnbProjView(mode) {
+  dnbProjState.viewMode = mode;
+  renderDnbProjection();
+}
+
+function stepDnbProjQuestion(delta) {
+  dnbProjState.qIdx = (dnbProjState.qIdx + delta + dnbQuestionsA.length) % dnbQuestionsA.length;
+  renderDnbProjection();
+}
+
+function renderDnbProjectionControls() {
+  const clk = document.getElementById('dnbProjClock');
+  const btnPlay = document.getElementById('btnDnbProjPlay');
+  const btnAns = document.getElementById('btnDnbProjAns');
+  if (clk) {
+    clk.textContent = `⏱️ ${formatDnbClock(dnbProjState.remainingSec)}`;
+    clk.style.background = dnbProjState.remainingSec <= 180 ? '#dc2626' : '#0f172a';
+  }
+  if (btnPlay) btnPlay.textContent = dnbProjState.running ? '⏸ Pause' : '▶ Démarrer 20 min';
+  if (btnAns) btnAns.textContent = dnbProjState.showAnswers ? '🙈 Masquer corrigé' : '✅ Afficher corrigé';
+}
+
+function renderDnbProjection() {
+  renderDnbProjectionControls();
+  const body = document.getElementById('dnbProjBody');
+  if (!body) return;
+
+  if (dnbProjState.viewMode === 'single') {
+    const q = dnbQuestionsA[dnbProjState.qIdx];
+    body.innerHTML = `
+      <div style="max-width:980px; width:100%; margin:auto; background:#ffffff; color:#0f172a; border-radius:18px; padding:30px 34px; box-shadow:0 16px 40px rgba(0,0,0,0.35); display:flex; flex-direction:column; gap:18px; text-align:center;">
+        <div style="display:flex; justify-content:space-between; align-items:center; font-size:0.95rem; font-weight:800; color:#4f46e5;">
+          <span>Question ${dnbProjState.qIdx + 1} / ${dnbQuestionsA.length} (0,5 pt)</span>
+          <span>Item #${q.n} — ${escapeHtml(q.title)}</span>
+        </div>
+        <div style="font-size:2rem; font-weight:800; line-height:1.45; padding:16px 0;">${q.question}</div>
+        ${dnbProjState.showAnswers ? `
+          <div style="background:#f0fdf4; border:2.5px solid #22c55e; color:#14532d; border-radius:14px; padding:16px 20px;">
+            <div style="font-size:1.75rem; font-weight:900;">✅ ${q.answer}</div>
+            ${q.detail ? `<div style="font-size:1.1rem; font-weight:600; margin-top:6px; color:#166534;">💡 ${q.detail}</div>` : ''}
+          </div>` : ''}
+        <div style="display:flex; justify-content:center; gap:12px; margin-top:6px;">
+          <button type="button" class="btn btn-secondary" style="padding:10px 20px; font-size:1rem;" onclick="stepDnbProjQuestion(-1)">← Précédente</button>
+          <button type="button" class="btn btn-primary" style="padding:10px 20px; font-size:1rem;" onclick="stepDnbProjQuestion(1)">Suivante →</button>
+        </div>
+      </div>`;
+    return;
+  }
+
+  body.innerHTML = `
+    <div class="dnb-proj-grid">
+      ${dnbQuestionsA.map((q, i) => `
+        <div class="dnb-proj-card">
+          <div class="dnb-proj-card-head">
+            <span>Q${i + 1}</span>
+            <span style="font-size:0.75rem; color:#64748b;">0,5 pt</span>
+          </div>
+          <div class="dnb-proj-q">${q.question}</div>
+          ${dnbProjState.showAnswers ? `<div class="dnb-proj-ans">✅ ${q.answer}</div>` : ''}
+        </div>`).join('')}
+    </div>`;
 }

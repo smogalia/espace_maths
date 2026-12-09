@@ -65,6 +65,7 @@ function loadAppState() {
     if (!Array.isArray(c.sessionLog)) c.sessionLog = [];
     if (c.lastSession === undefined) c.lastSession = null;
     if (c.lastExitTicket === undefined) c.lastExitTicket = null;
+    if (!c.exRecords || typeof c.exRecords !== 'object') c.exRecords = {};
   });
   if (!Array.isArray(appState.schedule)) appState.schedule = [];
   // Nettoyer d'éventuels créneaux pointant vers une classe supprimée et normaliser la semaine
@@ -359,7 +360,7 @@ function confirmNewClass() {
   const name = document.getElementById('newClassNameInput').value.trim();
   if (!name) return;
   const id = 'cls_' + Date.now();
-  appState.classes[id] = { name, students: [], absent: [], passed: [], progress: buildEmptyProgress(), automatismes: {} };
+  appState.classes[id] = { name, students: [], absent: [], passed: [], progress: buildEmptyProgress(), automatismes: {}, exRecords: {} };
   appState.activeClassId = id;
   saveAppState();
   closeNewClassForm();
@@ -1458,9 +1459,12 @@ function openClassBilanModal() {
       </div>
     </div>
 
+    ${buildClassExMatrixHtml(cls)}
+
     <div class="bilan-no-print" style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px;">
       ${fragileItems.length > 0 ? `<button type="button" class="btn btn-flash" onclick="closeClassBilanModal(); launchRemediationFlash(true);">⚡ Lancer une Flash remédiation</button>` : '<span></span>'}
       <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button type="button" class="btn btn-success" onclick="exportClassMatrixCsv()">⬇️ Exporter bilan (.csv)</button>
         <button type="button" class="btn btn-secondary" onclick="printClassBilan()">🖨️ Imprimer / PDF</button>
         <button type="button" class="btn btn-primary" onclick="closeClassBilanModal()">✓ Fermer</button>
       </div>
@@ -1471,6 +1475,147 @@ function openClassBilanModal() {
 
 function closeClassBilanModal() {
   document.getElementById('classBilanModal').classList.remove('open');
+}
+
+function getClassExRecordCodes(cls) {
+  const recs = (cls && cls.exRecords && typeof cls.exRecords === 'object') ? cls.exRecords : {};
+  const used = new Set();
+  Object.values(recs).forEach(stuMap => {
+    if (stuMap && typeof stuMap === 'object') {
+      Object.keys(stuMap).forEach(code => used.add(code));
+    }
+  });
+  const ordered = ['FRA', 'REL', 'PYT', 'LIT', 'PUI', 'PRO', 'THA', 'STA', 'ESP', 'ARI', 'GEO', 'FSB', 'AUT', 'DNB'];
+  const list = ordered.filter(c => used.has(c));
+  used.forEach(c => { if (!list.includes(c)) list.push(c); });
+  return list;
+}
+
+function buildClassExMatrixHtml(cls) {
+  const recs = (cls && cls.exRecords && typeof cls.exRecords === 'object') ? cls.exRecords : {};
+  const codes = getClassExRecordCodes(cls);
+  const students = Array.isArray(cls.students) ? cls.students : [];
+  const extraStudents = Object.keys(recs).filter(s => !students.includes(s));
+  const allStudents = [...students, ...extraStudents];
+  const labels = (typeof EX_CODE_LABELS !== 'undefined') ? EX_CODE_LABELS : {};
+
+  if (codes.length === 0) {
+    return `
+      <div class="rgpd-card" style="border-left-color:#16a34a;">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+          <h3 style="margin:0;">🎮 Suivi des exerciceurs &amp; DNB (Matrice Élèves × Modules)</h3>
+          <button type="button" class="btn btn-secondary bilan-no-print" style="padding:4px 10px; font-size:0.78rem;" onclick="closeClassBilanModal(); openCodeVerifierModal('batch');">🔍 Importer un lot Pronote</button>
+        </div>
+        <p style="margin-top:6px;">Aucun code validé n'est encore enregistré pour <strong>${escapeHtml(cls.name)}</strong>. Ouvre le <strong>Vérificateur en lot Pronote</strong> puis clique sur <strong>« 💾 Enregistrer dans le suivi de la classe »</strong> pour alimenter automatiquement cette matrice.</p>
+      </div>`;
+  }
+
+  const colStats = codes.map(code => {
+    let sum = 0, cnt = 0;
+    allStudents.forEach(stu => {
+      const entry = recs[stu] && recs[stu][code];
+      if (entry && typeof entry.pct === 'number') { sum += entry.pct; cnt++; }
+    });
+    return { code, avg: cnt ? Math.round(sum / cnt) : null, cnt };
+  });
+
+  return `
+    <div class="rgpd-card" style="border-left-color:#16a34a;">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
+        <h3 style="margin:0;">🎮 Suivi des exerciceurs &amp; DNB (${codes.length} module${codes.length > 1 ? 's' : ''} • ${allStudents.length} élèves)</h3>
+        <div class="bilan-no-print" style="display:flex; gap:6px; flex-wrap:wrap;">
+          <button type="button" class="btn btn-secondary" style="padding:4px 10px; font-size:0.76rem;" onclick="closeClassBilanModal(); openCodeVerifierModal('batch');">+ Ajouter un lot Pronote</button>
+          <button type="button" class="btn btn-danger-soft" style="padding:4px 10px; font-size:0.76rem;" onclick="resetClassExRecords()">🗑️ Vider le suivi</button>
+        </div>
+      </div>
+      <div style="overflow-x:auto; max-height:300px;">
+        <table class="cguide-table" style="font-size:0.8rem;">
+          <thead>
+            <tr>
+              <th style="min-width:130px;">Élève</th>
+              ${codes.map(c => `<th style="text-align:center;" title="${escapeHtml(labels[c] || c)}">${escapeHtml(c)}</th>`).join('')}
+              <th style="text-align:center;">Moy.</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${allStudents.map(stu => {
+              const stuMap = recs[stu] || {};
+              let sSum = 0, sCnt = 0;
+              const cells = codes.map(c => {
+                const e = stuMap[c];
+                if (!e || typeof e.pct !== 'number') {
+                  return `<td style="text-align:center; color:#94a3b8;">—</td>`;
+                }
+                sSum += e.pct; sCnt++;
+                const good = e.pct >= 75;
+                const bg = good ? '#dcfce7' : '#fef3c7';
+                const fg = good ? '#166534' : '#92400e';
+                const title = `${labels[c] || c} : ${e.okCount || 0} réussites (${e.pct} %) le ${e.dateFmt || ''}`;
+                return `<td style="text-align:center; background:${bg}; color:${fg}; font-weight:800;" title="${escapeHtml(title)}">${e.pct}%</td>`;
+              }).join('');
+              const sAvg = sCnt ? Math.round(sSum / sCnt) : null;
+              return `<tr>
+                <td style="font-weight:700; white-space:nowrap;">${escapeHtml(stu)}</td>
+                ${cells}
+                <td style="text-align:center; font-weight:900; background:#f8fafc;">${sAvg !== null ? sAvg + '%' : '—'}</td>
+              </tr>`;
+            }).join('')}
+            <tr style="background:#eef2ff; font-weight:900;">
+              <td>Moyenne classe</td>
+              ${colStats.map(cs => `<td style="text-align:center; color:#312e81;">${cs.avg !== null ? `${cs.avg}%<div style="font-size:0.68rem; font-weight:700; color:#475569;">(${cs.cnt}/${allStudents.length})</div>` : '—'}</td>`).join('')}
+              <td style="text-align:center;">—</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div style="font-size:0.74rem; color:#475569; margin-top:6px;">
+        Légende : <strong style="color:#166534;">Vert ≥ 75 %</strong> • <strong style="color:#92400e;">Orange &lt; 75 %</strong> • <strong>—</strong> Non fait. Survole une case pour voir la date et le nombre de réussites.
+      </div>
+    </div>`;
+}
+
+function resetClassExRecords() {
+  const cls = getActiveClass();
+  if (!confirm(`Effacer le suivi enregistré des exerciceurs pour ${cls.name} ?`)) return;
+  cls.exRecords = {};
+  saveAppState();
+  openClassBilanModal();
+}
+
+function exportClassMatrixCsv() {
+  const cls = getActiveClass();
+  const recs = (cls && cls.exRecords && typeof cls.exRecords === 'object') ? cls.exRecords : {};
+  const codes = getClassExRecordCodes(cls);
+  const students = Array.isArray(cls.students) ? cls.students : [];
+  const extraStudents = Object.keys(recs).filter(s => !students.includes(s));
+  const allStudents = [...students, ...extraStudents];
+  const labels = (typeof EX_CODE_LABELS !== 'undefined') ? EX_CODE_LABELS : {};
+  const esc = (v) => `"${String(v === null || v === undefined ? '' : v).replace(/"/g, '""')}"`;
+
+  const header = ['Classe', 'Eleve', ...codes.map(c => `${c} (${labels[c] || c})`), 'Moyenne (%)', 'Modules valides'];
+  const lines = [header.map(esc).join(';')];
+  allStudents.forEach(stu => {
+    const stuMap = recs[stu] || {};
+    let sSum = 0, sCnt = 0;
+    const vals = codes.map(c => {
+      const e = stuMap[c];
+      if (!e || typeof e.pct !== 'number') return '';
+      sSum += e.pct; sCnt++;
+      return `${e.pct}%`;
+    });
+    const avg = sCnt ? `${Math.round(sSum / sCnt)}%` : '';
+    lines.push([cls.name, stu, ...vals, avg, `${sCnt}/${codes.length}`].map(esc).join(';'));
+  });
+  const blob = new Blob(['\uFEFF' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8;' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  const slug = normSearch(cls.name).replace(/[^a-z0-9]+/g, '_');
+  a.href = url;
+  a.download = `suivi_exerciceurs_${slug || '4e'}_${new Date().toISOString().slice(0, 10)}.csv`;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
 }
 
 function toggleHubMoreMenu(ev) {

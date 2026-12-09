@@ -2460,7 +2460,8 @@ const EX_CODE_LABELS = {
   LIT: 'Calcul littéral & Équations', PUI: 'Puissances & Notation scientifique',
   PRO: 'Proportionnalité & Pourcentages', THA: 'Thalès & Cosinus', STA: 'Statistiques & Probabilités',
   ESP: 'Espace & Volumes', ARI: 'Arithmétique', GEO: 'Géométrie plane', FSB: 'Fonctions, Scratch & Barres',
-  AUT: 'Automatismes 4e (Portail Élèves)'
+  AUT: 'Automatismes 4e (Portail Élèves)',
+  DNB: 'Épreuve DNB — Automatismes (/6)'
 };
 
 function computeStudentChecksum(exCode, okCount, pct, dateKey) {
@@ -2566,8 +2567,12 @@ function clearBatchVerifier() {
   if (cr) cr.innerHTML = '';
   const bCsv = document.getElementById('btnExportBatchCsv');
   const bCopy = document.getElementById('btnCopyBatchSummary');
+  const bSave = document.getElementById('btnSaveBatchToClass');
+  const saveFeedback = document.getElementById('codeBatchSaveFeedback');
   if (bCsv) bCsv.style.display = 'none';
   if (bCopy) bCopy.style.display = 'none';
+  if (bSave) bSave.style.display = 'none';
+  if (saveFeedback) saveFeedback.textContent = '';
 }
 
 function matchRowToClassStudent(studentLabel, classStudents) {
@@ -2757,8 +2762,12 @@ function verifyStudentCodeBatch() {
   });
 
   lastBatchVerificationRows = rows;
+  const bSave = document.getElementById('btnSaveBatchToClass');
+  const saveFeedback = document.getElementById('codeBatchSaveFeedback');
   if (bCsv) bCsv.style.display = 'inline-flex';
   if (bCopy) bCopy.style.display = 'inline-flex';
+  if (bSave) bSave.style.display = validCount > 0 ? 'inline-flex' : 'none';
+  if (saveFeedback) saveFeedback.textContent = '';
 
   summaryEl.innerHTML = `
     <div style="display:flex; flex-wrap:wrap; gap:8px; font-size:0.84rem; font-weight:800;">
@@ -2811,6 +2820,40 @@ function copyBatchSummary() {
     const prev = btn.textContent;
     btn.textContent = '✓ Résumé copié !';
     setTimeout(() => { btn.textContent = prev; }, 1600);
+  }
+}
+
+function saveBatchResultsToActiveClass() {
+  if (!lastBatchVerificationRows.length || typeof getActiveClass !== 'function') return;
+  const cls = getActiveClass();
+  if (!cls.exRecords || typeof cls.exRecords !== 'object') cls.exRecords = {};
+  const classStudents = Array.isArray(cls.students) ? cls.students : [];
+  let savedCount = 0;
+
+  lastBatchVerificationRows.forEach(row => {
+    if (row.statusKey !== 'valid' || !row.exCode) return;
+    const matched = row.matchedStudent || matchRowToClassStudent(row.student, classStudents) || row.student;
+    if (!matched || /^Ligne\s+\d+$/i.test(matched)) return;
+    if (!cls.exRecords[matched]) cls.exRecords[matched] = {};
+    const prev = cls.exRecords[matched][row.exCode];
+    const bestPct = prev ? Math.max(Number(prev.pct) || 0, Number(row.pct) || 0) : Number(row.pct) || 0;
+    cls.exRecords[matched][row.exCode] = {
+      pct: bestPct,
+      lastPct: Number(row.pct) || 0,
+      okCount: Number(row.okCount) || 0,
+      dateFmt: row.dateFmt || '',
+      code: row.code || '',
+      savedAt: new Date().toISOString()
+    };
+    savedCount++;
+  });
+
+  saveAppState();
+  const fb = document.getElementById('codeBatchSaveFeedback');
+  if (fb) {
+    fb.innerHTML = savedCount > 0
+      ? `<span style="color:#166534; font-weight:800;">✅ ${savedCount} résultat${savedCount > 1 ? 's' : ''} archivé${savedCount > 1 ? 's' : ''} dans le suivi de ${escapeHtml(cls.name)} (visible dans 📊 Bilan Classe).</span>`
+      : `<span style="color:#b45309; font-weight:800;">⚠️ Aucun nom d'élève reconnu sur les lignes valides (ajoute le prénom/nom avant le code).</span>`;
   }
 }
 

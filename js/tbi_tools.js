@@ -1035,6 +1035,8 @@ function closeTopOpenModal() {
     ['visualLabModal', closeVisualLab],
     ['methodModal', closeMethodModal],
     ['evalModal', closeEvalModal],
+    ['dnbProjectOverlay', closeDnbProjection],
+    ['dnbModal', closeDnbModal],
     ['pdtModal', closePdtModal],
     ['pdfModal', closePdfModal],
     ['flashcardsModal', closeFlashcardsModal],
