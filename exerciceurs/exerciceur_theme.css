@@ -1,7 +1,7 @@
 /* ==========================================================================
  * CHARTE GRAPHIQUE UNIFIÉE — COLLÈGE PAUL HERMANN (4e) — 100 % HORS-LIGNE
  * Harmonise les exerciceurs avec index.html (Hub, Séances, Méthode, Flash)
- * Inclut : Thème clair haute lisibilité, Mode Confort/Dys, Mode Projection TBI
+ * Inclut : Thème clair haute lisibilité, Pleine largeur TBI native, Mode Confort/Dys
  * ========================================================================== */
 
 :root {
@@ -113,8 +113,8 @@ h1, h2, h3, p { margin: 0; }
 /* ==================== SHELL & EN-TÊTE UNIFIÉ PAUL HERMANN ==================== */
 #app-shell {
   width: 100%;
-  max-width: 1080px;
-  margin: 0 auto;
+  max-width: 100% !important;
+  margin: 0;
   background-color: var(--bg-app);
   min-height: 100vh;
   display: flex;
@@ -147,8 +147,7 @@ h1, h2, h3, p { margin: 0; }
   background-color: rgba(255, 255, 255, 0.25) !important;
 }
 #app-shell > header button.ph-active-pill,
-body.dys-mode #app-shell > header #btn-dys-toggle,
-body.projector-mode #app-shell > header #btn-projector-toggle {
+body.dys-mode #app-shell > header #btn-dys-toggle {
   background-color: #f59e0b !important;
   border-color: #fbbf24 !important;
   color: #0f172a !important;
@@ -163,7 +162,26 @@ body.projector-mode #app-shell > header #btn-projector-toggle {
   box-shadow: var(--shadow-sm);
 }
 
-/* ==================== FRACTIONS & MODE PROJECTION TBI ==================== */
+/* ==================== FRACTIONS & LISIBILITÉ GRAND ÉCRAN TBI ==================== */
+#main-content {
+  width: 100%;
+  max-width: 100%;
+}
+@media (min-width: 1200px) {
+  #main-content {
+    font-size: 1.08rem;
+    padding-left: 1.75rem;
+    padding-right: 1.75rem;
+  }
+}
+@media (min-width: 1536px) {
+  #main-content {
+    font-size: 1.14rem;
+    padding-left: 2.25rem;
+    padding-right: 2.25rem;
+  }
+}
+
 .frac {
   display: inline-flex;
   flex-direction: column;
@@ -183,12 +201,11 @@ body.projector-mode #app-shell > header #btn-projector-toggle {
   min-width: 28px;
   text-align: center;
 }
-
-body.projector-mode #app-shell { max-width: 100% !important; }
-body.projector-mode #main-content { font-size: 1.18rem; }
-body.projector-mode .frac { font-size: 1.32em; margin: 0 6px; }
-body.projector-mode .frac-num,
-body.projector-mode .frac-den { padding-left: 10px; padding-right: 10px; min-width: 44px; }
+@media (min-width: 1200px) {
+  .frac { font-size: 1.16em; margin: 0 5px; }
+  .frac-num,
+  .frac-den { padding-left: 9px; padding-right: 9px; min-width: 36px; }
+}
 
 /* ==================== LAYOUT UTILITIES (100% OFFLINE) ==================== */
 .hidden { display: none !important; }

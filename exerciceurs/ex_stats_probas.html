@@ -22,7 +22,7 @@
     <script src="exerciceur_core.js" defer></script>
 </head>
 <body class="bg-slate-950 text-slate-100 min-h-screen w-full m-0 p-0 overflow-x-hidden">
-    <div id="app-shell" class="w-full max-w-5xl mx-auto bg-slate-950 flex flex-col min-h-screen relative">
+    <div id="app-shell" class="w-full bg-slate-950 flex flex-col min-h-screen relative">
         <header class="bg-slate-900/95 backdrop-blur-md border-b border-slate-800 px-3 sm:px-6 py-2.5 flex items-center justify-between gap-2 sticky top-0 z-20">
             <div class="flex items-center gap-2.5 min-w-0">
                 <div class="w-8 h-8 rounded-xl bg-gradient-to-br from-indigo-500 to-violet-600 flex items-center justify-center font-extrabold text-xs text-white shrink-0 shadow">4e</div>
@@ -34,9 +34,6 @@
                 </div>
                 <button type="button" onclick="window.ExerciceurCore && window.ExerciceurCore.toggleDysMode()" id="btn-dys-toggle" class="bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-100 px-2.5 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1 transition" title="Mode Confort / Dys">
                     <span>👁️</span><span class="hidden sm:inline">Confort / Dys</span>
-                </button>
-                <button type="button" onclick="toggleProjectorMode()" id="btn-projector-toggle" class="bg-violet-600/25 hover:bg-violet-600/40 border border-violet-400/50 text-violet-100 px-2.5 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1 transition" title="Mode grand écran TBI">
-                    <span>📺</span><span id="projector-btn-label" class="hidden sm:inline">Projection</span>
                 </button>
                 <button type="button" onclick="openWorksheetModal()" class="bg-emerald-600/20 hover:bg-emerald-600/30 border border-emerald-500/40 text-emerald-300 px-2.5 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1 transition" title="Générer une fiche papier">
                     <span>🖨️</span><span class="hidden sm:inline">Fiche</span>
@@ -306,7 +303,7 @@
     <script>
         const STAT_ID = 'ex_stats_probas';
         const ALL_TABS = ['moy', 'med', 'proba', 'erreur', 'chrono', 'duel'];
-        let xp = 0, activeKeypadTarget = null, currentKeypadBuffer = '', projectorEnabled = false;
+        let xp = 0, activeKeypadTarget = null, currentKeypadBuffer = '';
         const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
         const fmtFr = (n) => String(Math.round(n * 100) / 100).replace('.', ',');
         const mFrac = (n, d) => (window.ExerciceurCore && window.ExerciceurCore.math) ? window.ExerciceurCore.math.frac(n, d) : `<math class="math-native math-frac" display="inline"><mfrac><mn>${n}</mn><mn>${d}</mn></mfrac></math>`;
@@ -319,11 +316,6 @@
             el.parentElement.classList.add('scale-110');
             setTimeout(() => el.parentElement.classList.remove('scale-110'), 200);
             if (window.ExerciceurCore) window.ExerciceurCore.saveStats(STAT_ID, { xp });
-        }
-        function toggleProjectorMode() {
-            projectorEnabled = !projectorEnabled;
-            document.body.classList.toggle('projector-mode', projectorEnabled);
-            document.getElementById('projector-btn-label').textContent = projectorEnabled ? 'Projection : ON' : 'Projection';
         }
         function toggleMemo() { document.getElementById('memo-modal').classList.toggle('hidden'); }
         function showFeedback(id, html, type) {
