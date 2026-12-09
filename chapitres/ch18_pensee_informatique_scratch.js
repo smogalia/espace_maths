@@ -3,7 +3,7 @@
  * Fichier autonome : s'enregistre automatiquement via window.registerChapter()
  * ========================================================================== */
 (function () {
-  const { frac, calcLine, fmtFr, randInt, pick } = window.MathTools;
+  const { frac, xVar, calcLine, fmtFr, randInt, pick } = window.MathTools;
 
   // Rendu visuel fidèle de blocs Scratch 3.0 (compatible vidéoprojection ET export PDF)
   const SCRATCH_COLORS = {
@@ -45,7 +45,7 @@
     tag: 'Chapitre 18',
     title: 'Pensée informatique (Scratch)',
     fullTitle: 'Chapitre 18 : Pensée informatique & Algorithmique (Scratch)',
-    description: '2 feuilles • 12 exercices avec blocs Scratch visuels (BO 2026) : Conditions (<, >, =), si…alors…sinon, Variable compteur & Polygones.',
+    description: '3 feuilles • 18 exercices avec blocs Scratch visuels (BO 2026) : Conditions (et/ou), Boucles, Variables, Géométrie, Calcul littéral & Brevet.',
     pronoteChapter: 'Algorithmique et programmation — Pensée informatique (Scratch)',
     hasBarModels: false,
     buildMethodSummary(notionsArr) {
@@ -594,6 +594,239 @@
                 ]
               };
             }
+          }
+        ]
+      },
+      {
+        id: 3, shortName: 'F3', fullName: 'Feuille 3 : Conditions (et / ou), Répéter jusqu’à, Littéral & Brevet',
+        exercises: [
+          {
+            num: 13, title: 'Conditions composées : opérateurs « et » / « ou »', level: 'Mise en route', levelClass: 'badge-route', dotClass: 'dot-route',
+            displayType: 'grid',
+            notions: ['Opérateurs logiques et / ou', 'Conditions Scratch'],
+            hint: `• Avec <strong>ET</strong>, les <strong>deux</strong> conditions doivent être vraies en même temps.<br>• Avec <strong>OU</strong>, il suffit qu'<strong>au moins une</strong> soit vraie !`,
+            statement: `<p>On considère la variable <strong>score = 14</strong>. Indique si chaque condition Scratch renvoie <strong>Vrai</strong> ou <strong>Faux</strong> :</p>
+              <ol>
+                <li>${sOp(`${sOp(`${sVar('score')} &gt; ${sPill('10')}`)} et ${sOp(`${sVar('score')} &lt; ${sPill('20')}`)}`)}</li>
+                <li>${sOp(`${sOp(`${sVar('score')} &gt; ${sPill('15')}`)} et ${sOp(`${sVar('score')} &lt; ${sPill('20')}`)}`)}</li>
+                <li>${sOp(`${sOp(`${sVar('score')} &gt; ${sPill('15')}`)} ou ${sOp(`${sVar('score')} = ${sPill('14')}`)}`)}</li>
+                <li>${sOp(`${sOp(`${sVar('score')} &lt; ${sPill('10')}`)} ou ${sOp(`${sVar('score')} &gt; ${sPill('18')}`)}`)}</li>
+              </ol>`,
+            items: [
+              { badge: '1', html: `14 &gt; 10 (Vrai) ET 14 &lt; 20 (Vrai) → <span class="ans-value">VRAI</span>` },
+              { badge: '2', html: `14 &gt; 15 (Faux) ET 14 &lt; 20 (Vrai) → <span class="ans-value">FAUX</span>` },
+              { badge: '3', html: `14 &gt; 15 (Faux) OU 14 = 14 (Vrai) → <span class="ans-value">VRAI</span>` },
+              { badge: '4', html: `14 &lt; 10 (Faux) OU 14 &gt; 18 (Faux) → <span class="ans-value">FAUX</span>` }
+            ],
+            generate() {
+              const sc = pick([11, 12, 13, 14, 16]);
+              const c1 = sc > 10 && sc < 20;
+              const c2 = sc > 15 && sc < 20;
+              const c3 = sc > 15 || sc === sc;
+              const c4 = sc < 10 || sc > 18;
+              return {
+                statement: `<p>On considère la variable <strong>score = ${sc}</strong>. Indique si chaque condition Scratch renvoie <strong>Vrai</strong> ou <strong>Faux</strong> :</p>
+                  <ol>
+                    <li>${sOp(`${sOp(`${sVar('score')} &gt; ${sPill('10')}`)} et ${sOp(`${sVar('score')} &lt; ${sPill('20')}`)}`)}</li>
+                    <li>${sOp(`${sOp(`${sVar('score')} &gt; ${sPill('15')}`)} et ${sOp(`${sVar('score')} &lt; ${sPill('20')}`)}`)}</li>
+                    <li>${sOp(`${sOp(`${sVar('score')} &gt; ${sPill('15')}`)} ou ${sOp(`${sVar('score')} = ${sPill(String(sc))}`)}`)}</li>
+                    <li>${sOp(`${sOp(`${sVar('score')} &lt; ${sPill('10')}`)} ou ${sOp(`${sVar('score')} &gt; ${sPill('18')}`)}`)}</li>
+                  </ol>`,
+                items: [
+                  { badge: '1', html: `<span class="ans-value">${c1 ? 'VRAI' : 'FAUX'}</span>` },
+                  { badge: '2', html: `<span class="ans-value">${c2 ? 'VRAI' : 'FAUX'}</span>` },
+                  { badge: '3', html: `<span class="ans-value">${c3 ? 'VRAI' : 'FAUX'}</span>` },
+                  { badge: '4', html: `<span class="ans-value">${c4 ? 'VRAI' : 'FAUX'}</span>` }
+                ]
+              };
+            }
+          },
+          {
+            num: 14, title: 'Boucle « répéter jusqu’à » : atteindre un objectif', level: 'Mise en route', levelClass: 'badge-route', dotClass: 'dot-route',
+            displayType: 'steps',
+            notions: ['Boucle conditionnelle répéter jusqu’à', 'Suivi de variables'],
+            hint: `Fais un petit tableau avec les valeurs successives de <strong>somme</strong> et <strong>jours</strong> à chaque tour de boucle jusqu'à dépasser ou atteindre 50 !`,
+            statement: `<p>Inès économise dans sa tirelire. On simule ses économies avec ce script :</p>
+              <div class="svg-row">${scratchScript([
+                { type: 'var',     text: `mettre ${sVar('somme')} à ${sPill('15')}` },
+                { type: 'var',     text: `mettre ${sVar('semaines')} à ${sPill('0')}` },
+                { type: 'control', text: `répéter jusqu'à ${sOp(`${sVar('somme')} &gt; ${sPill('45')}`)}` },
+                { type: 'var',     text: `ajouter ${sPill('8')} à ${sVar('somme')}`, indent: 1 },
+                { type: 'var',     text: `ajouter ${sPill('1')} à ${sVar('semaines')}`, indent: 1 },
+                { type: 'looks',   text: `dire ${sVar('semaines')}` }
+              ])}</div>
+              <ol>
+                <li>Note les valeurs successives de <strong>somme</strong> après 1, 2, 3 puis 4 semaines.</li>
+                <li>Quelle valeur le lutin affiche-t-il à la fin du script ? Quelle est alors la valeur de <strong>somme</strong> ?</li>
+              </ol>`,
+            steps: [
+              { title: 'Question 1 — Suivi tour par tour', response: `Départ : 15 € → Sem. 1 : <strong>23 €</strong> → Sem. 2 : <strong>31 €</strong> → Sem. 3 : <strong>39 €</strong> → Sem. 4 : <strong>47 €</strong> (&gt; 45 : la boucle s'arrête !).` },
+              { title: 'Question 2 — Valeurs finales', calc: calcLine('semaines', '', '4 (somme = 47 €)'), response: `Le lutin affiche <strong>4</strong> (et la tirelire contient <strong>47 €</strong>).` }
+            ],
+            generate() {
+              const s0 = pick([10, 12, 15, 20]), add = pick([6, 7, 8, 9]);
+              const tours = pick([3, 4, 5]);
+              const sEnd = s0 + tours * add;
+              const seuil = sEnd - randInt(1, add - 1);
+              return {
+                statement: `<p>Inès économise dans sa tirelire. On simule ses économies avec ce script :</p>
+                  <div class="svg-row">${scratchScript([
+                    { type: 'var',     text: `mettre ${sVar('somme')} à ${sPill(String(s0))}` },
+                    { type: 'var',     text: `mettre ${sVar('semaines')} à ${sPill('0')}` },
+                    { type: 'control', text: `répéter jusqu'à ${sOp(`${sVar('somme')} &gt; ${sPill(String(seuil))}`)}` },
+                    { type: 'var',     text: `ajouter ${sPill(String(add))} à ${sVar('somme')}`, indent: 1 },
+                    { type: 'var',     text: `ajouter ${sPill('1')} à ${sVar('semaines')}`, indent: 1 },
+                    { type: 'looks',   text: `dire ${sVar('semaines')}` }
+                  ])}</div>
+                  <ol>
+                    <li>Note les valeurs successives de <strong>somme</strong> semaine après semaine.</li>
+                    <li>Quelle valeur le lutin affiche-t-il à la fin ? Combien contient alors la tirelire ?</li>
+                  </ol>`,
+                steps: [
+                  { title: 'Question 1 — Évolution', response: Array.from({ length: tours + 1 }, (_, i) => `Sem. ${i} : <strong>${s0 + i * add} €</strong>`).join(' → ') + ` (&gt; ${seuil} € : arrêt).` },
+                  { title: 'Question 2 — Valeurs finales', calc: calcLine('semaines', '', `${tours} (somme = ${sEnd} €)`), response: `Le lutin affiche <strong>${tours}</strong> et la tirelire contient <strong>${sEnd} €</strong>.` }
+                ]
+              };
+            }
+          },
+          {
+            num: 15, title: "Cherche l'erreur ! (Initialisation dans la boucle)", level: 'Mise en route', levelClass: 'badge-route', dotClass: 'dot-route',
+            displayType: 'steps',
+            notions: ['Débogage Scratch', 'Initialisation de compteur'],
+            hint: `Regarde où se trouve le bloc <strong>« mettre total à 0 »</strong> : que se passe-t-il au début de chaque tour ?`,
+            statement: `<p>Un élève veut calculer <strong>5 × 4</strong> en ajoutant 4 cinq fois de suite, mais son script affiche toujours <strong>4</strong> au lieu de <strong>20</strong> :</p>
+              <div class="svg-row">${scratchScript([
+                { type: 'control', text: `répéter ${sPill('5')} fois` },
+                { type: 'var',     text: `mettre ${sVar('total')} à ${sPill('0')}`, indent: 1 },
+                { type: 'var',     text: `ajouter ${sPill('4')} à ${sVar('total')}`, indent: 1 },
+                { type: 'looks',   text: `dire ${sVar('total')}` }
+              ])}</div>
+              <ol>
+                <li>Explique pourquoi le lutin affiche 4 au lieu de 20.</li>
+                <li>Comment corriger ce script en déplaçant un seul bloc ?</li>
+              </ol>`,
+            steps: [
+              { title: 'Question 1 — Explication du bug', response: `Le bloc <strong>« mettre total à 0 »</strong> est placé <strong>à l'intérieur de la boucle</strong> : à chaque tour, la variable repart de 0 puis ajoute 4, donc elle reste bloquée à 4 !` },
+              { title: 'Question 2 — Correction', response: `Il faut déplacer le bloc <strong>« mettre total à 0 » juste AVANT la boucle « répéter 5 fois »</strong>.` }
+            ]
+          },
+          {
+            num: 16, title: 'Tracer un rectangle variable avec Scratch', level: 'En action', levelClass: 'badge-action', dotClass: 'dot-action',
+            displayType: 'steps',
+            notions: ['Géométrie en Scratch', 'Boucle & Variable'],
+            hint: `Dans un rectangle, on répète <strong>2 fois</strong> : avancer de la longueur, tourner de 90°, avancer de la largeur, tourner de 90° !`,
+            statement: `<p>On exécute ce script Scratch :</p>
+              <div class="svg-row">${scratchScript([
+                { type: 'var',     text: `mettre ${sVar('L')} à ${sPill('80')}` },
+                { type: 'pen',     text: `stylo en position d'écriture` },
+                { type: 'control', text: `répéter ${sPill('2')} fois` },
+                { type: 'motion',  text: `avancer de ${sVar('L')} pas ; tourner ↻ de ${sPill('90')}°`, indent: 1 },
+                { type: 'motion',  text: `avancer de ${sOp(`${sVar('L')} ÷ ${sPill('2')}`)} pas ; tourner ↻ de ${sPill('90')}°`, indent: 1 }
+              ])}</div>
+              <ol>
+                <li>Quelle figure géométrique précise est tracée ? Quelles sont ses dimensions (en pas) ?</li>
+                <li>Quel est le <strong>périmètre</strong> total tracé par le lutin (en pas) ?</li>
+                <li>Quelle serait la longueur totale tracée si on changeait la 1<sup>re</sup> ligne en <strong>« mettre L à 120 »</strong> ?</li>
+              </ol>`,
+            steps: [
+              { title: 'Question 1 — Nature et dimensions', response: `Le lutin trace un <strong>rectangle</strong> de longueur <strong>80 pas</strong> et de largeur 80 ÷ 2 = <strong>40 pas</strong>.` },
+              { title: 'Question 2 — Périmètre', calc: calcLine('Périmètre', '2 × (80 + 40)', '240 pas'), response: `Le périmètre tracé vaut <strong>240 pas</strong> (soit 3 × L).` },
+              { title: 'Question 3 — Si L = 120', calc: calcLine('Périmètre', '2 × (120 + 60) = 3 × 120', '360 pas'), response: `Pour L = 120 pas, le périmètre vaut <strong>360 pas</strong>.` }
+            ],
+            generate() {
+              const L1 = pick([60, 80, 100]), L2 = pick([120, 140, 160]);
+              return {
+                statement: `<p>On exécute ce script Scratch :</p>
+                  <div class="svg-row">${scratchScript([
+                    { type: 'var',     text: `mettre ${sVar('L')} à ${sPill(String(L1))}` },
+                    { type: 'pen',     text: `stylo en position d'écriture` },
+                    { type: 'control', text: `répéter ${sPill('2')} fois` },
+                    { type: 'motion',  text: `avancer de ${sVar('L')} pas ; tourner ↻ de ${sPill('90')}°`, indent: 1 },
+                    { type: 'motion',  text: `avancer de ${sOp(`${sVar('L')} ÷ ${sPill('2')}`)} pas ; tourner ↻ de ${sPill('90')}°`, indent: 1 }
+                  ])}</div>
+                  <ol>
+                    <li>Quelle figure géométrique précise est tracée ? Quelles sont ses dimensions (en pas) ?</li>
+                    <li>Quel est le <strong>périmètre</strong> total tracé par le lutin ?</li>
+                    <li>Quel serait le périmètre si on remplaçait ${L1} par <strong>${L2}</strong> ?</li>
+                  </ol>`,
+                steps: [
+                  { title: 'Question 1 — Nature et dimensions', response: `Un <strong>rectangle</strong> de longueur <strong>${L1} pas</strong> et de largeur <strong>${L1 / 2} pas</strong>.` },
+                  { title: 'Question 2 — Périmètre', calc: calcLine('Périmètre', `2 × (${L1} + ${L1 / 2})`, `${3 * L1} pas`), response: `Périmètre = <strong>${3 * L1} pas</strong>.` },
+                  { title: `Question 3 — Si L = ${L2}`, calc: calcLine('Périmètre', `3 × ${L2}`, `${3 * L2} pas`), response: `Pour L = ${L2}, le périmètre vaut <strong>${3 * L2} pas</strong>.` }
+                ]
+              };
+            }
+          },
+          {
+            num: 17, title: 'Traduire un script Scratch en expression littérale', level: 'En action', levelClass: 'badge-action', dotClass: 'dot-action',
+            displayType: 'steps',
+            notions: ['Calcul littéral & Scratch', 'Simple distributivité'],
+            hint: `Note <strong>${xVar()}</strong> le nombre saisi dans « réponse », puis écris le contenu de la variable <strong>R</strong> ligne par ligne !`,
+            statement: `<p>On considère le script Scratch suivant :</p>
+              <div class="svg-row">${scratchScript([
+                { type: 'sensing', text: `demander ${sPill('Choisis un nombre')} et attendre` },
+                { type: 'var',     text: `mettre ${sVar('R')} à ${sOp(`${sSens('réponse')} + ${sPill('3')}`)}` },
+                { type: 'var',     text: `mettre ${sVar('R')} à ${sOp(`${sVar('R')} × ${sPill('4')}`)}` },
+                { type: 'var',     text: `ajouter ${sPill('-12')} à ${sVar('R')}` },
+                { type: 'looks',   text: `dire ${sVar('R')}` }
+              ])}</div>
+              <ol>
+                <li>Qu'affiche le lutin si on choisit <strong>5</strong> ?</li>
+                <li>En notant <strong>${xVar()}</strong> le nombre choisi, écris puis développe et réduis l'expression de <strong>R</strong>.</li>
+                <li>Que fait finalement ce script en une seule opération ?</li>
+              </ol>`,
+            steps: [
+              { title: 'Question 1 — Essai avec 5', calc: calcLine('R', '(5 + 3) × 4 − 12 = 32 − 12', '20'), response: `Avec 5, le lutin affiche <strong>20</strong>.` },
+              { title: 'Question 2 — Expression littérale', calc: calcLine('R', `4(${xVar()} + 3) − 12 = 4${xVar()} + 12 − 12`, `4${xVar()}`), response: `Pour tout nombre ${xVar()}, <strong>R = 4${xVar()}</strong>.` },
+              { title: 'Question 3 — Interprétation', response: `Ce script renvoie toujours le <strong>quadruple</strong> (× 4) du nombre choisi au départ !` }
+            ],
+            generate() {
+              const a = pick([2, 3, 4, 5]), k = pick([3, 4, 5]);
+              const sub = a * k, test = randInt(2, 7);
+              return {
+                statement: `<p>On considère le script Scratch suivant :</p>
+                  <div class="svg-row">${scratchScript([
+                    { type: 'sensing', text: `demander ${sPill('Choisis un nombre')} et attendre` },
+                    { type: 'var',     text: `mettre ${sVar('R')} à ${sOp(`${sSens('réponse')} + ${sPill(String(a))}`)}` },
+                    { type: 'var',     text: `mettre ${sVar('R')} à ${sOp(`${sVar('R')} × ${sPill(String(k))}`)}` },
+                    { type: 'var',     text: `ajouter ${sPill(String(-sub))} à ${sVar('R')}` },
+                    { type: 'looks',   text: `dire ${sVar('R')}` }
+                  ])}</div>
+                  <ol>
+                    <li>Qu'affiche le lutin si on choisit <strong>${test}</strong> ?</li>
+                    <li>En notant <strong>${xVar()}</strong> le nombre choisi, développe et réduis l'expression de <strong>R</strong>.</li>
+                    <li>Que fait finalement ce script en une seule opération ?</li>
+                  </ol>`,
+                steps: [
+                  { title: `Question 1 — Essai avec ${test}`, calc: calcLine('R', `(${test} + ${a}) × ${k} − ${sub}`, String(k * test)), response: `Avec ${test}, le lutin affiche <strong>${k * test}</strong>.` },
+                  { title: 'Question 2 — Expression littérale', calc: calcLine('R', `${k}(${xVar()} + ${a}) − ${sub} = ${k}${xVar()} + ${sub} − ${sub}`, `${k}${xVar()}`), response: `<strong>R = ${k}${xVar()}</strong>.` },
+                  { title: 'Question 3 — Interprétation', response: `Ce script multiplie simplement le nombre de départ par <strong>${k}</strong> !` }
+                ]
+              };
+            }
+          },
+          {
+            num: 18, title: 'Tâche complexe (Brevet) : Simulation de somme de 2 dés', level: 'Défi bonus', levelClass: 'badge-defi', dotClass: 'dot-defi',
+            displayType: 'steps',
+            notions: ['Simulation de probabilités en Scratch', 'Fréquence & Loi des grands nombres'],
+            hint: `1) Avec 2 dés à 6 faces, il y a <strong>36 issues</strong> et <strong>6 façons</strong> d'obtenir une somme égale à 7.<br>2) Fréquence = gagnés ÷ 600.`,
+            statement: `<p>Pour estimer la probabilité d'obtenir une <strong>somme égale à 7</strong> en lançant deux dés équilibrés, on écrit le script suivant :</p>
+              <div class="svg-row">${scratchScript([
+                { type: 'var',     text: `mettre ${sVar('gagnés')} à ${sPill('0')}` },
+                { type: 'control', text: `répéter ${sPill('600')} fois` },
+                { type: 'var',     text: `mettre ${sVar('somme')} à ${sOp(`${sOp(`aléatoire ${sPill('1')} à ${sPill('6')}`)} + ${sOp(`aléatoire ${sPill('1')} à ${sPill('6')}`)}`)}`, indent: 1 },
+                { type: 'control', text: `si ${sOp(`${sVar('somme')} = ${sPill('7')}`)} alors`, indent: 1 },
+                { type: 'var',     text: `ajouter ${sPill('1')} à ${sVar('gagnés')}`, indent: 2 },
+                { type: 'looks',   text: `dire ${sVar('gagnés')}` }
+              ])}</div>
+              <ol>
+                <li>Quelle est la probabilité théorique d'obtenir une somme égale à 7 avec 2 dés ?</li>
+                <li>À la fin des 600 lancers, le lutin affiche <strong>105</strong>. Calcule la <strong>fréquence observée</strong> (en décimal et en %) et compare-la à la probabilité théorique.</li>
+              </ol>`,
+            steps: [
+              { title: 'Question 1 — Probabilité théorique', calc: calcLine('P(somme = 7)', `${frac('6', '36')} ((1;6),(2;5),(3;4),(4;3),(5;2),(6;1))`, `${frac('1', '6')} ≈ 16,7 %`), response: `La probabilité théorique est <strong>${frac('1', '6')}</strong> (environ 16,7 %, soit environ 100 succès attendus sur 600).` },
+              { title: 'Question 2 — Fréquence observée', calc: calcLine('Fréquence', frac('105', '600'), '0,175 = 17,5 %'), response: `La fréquence observée (<strong>17,5 %</strong>) est très proche de la probabilité théorique (16,7 %) : c'est la stabilisation des fréquences !` }
+            ]
           }
         ]
       }

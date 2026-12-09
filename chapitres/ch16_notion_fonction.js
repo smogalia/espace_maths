@@ -47,7 +47,7 @@
     tag: 'Chapitre 16',
     title: 'Notion de fonction',
     fullTitle: 'Chapitre 16 : Notion de fonction (Dépendance de 2 grandeurs)',
-    description: '2 feuilles • 12 exercices avec graphiques SVG : Tableaux de valeurs, Formules, Lecture graphique (abscisses & ordonnées) & Situations concrètes.',
+    description: '3 feuilles • 18 exercices avec graphiques SVG : Tableaux, Formules, Images & antécédents, Géométrie variable & Tâches complexes (Brevet).',
     pronoteChapter: 'Organisation et gestion de données — Notion de fonction (dépendance de deux grandeurs)',
     hasBarModels: false,
     buildMethodSummary(notionsArr) {
@@ -542,6 +542,190 @@
               { title: 'Question 2 — Consommation à 130 km/h', response: `À 130 km/h, la voiture consomme <strong>8 L/100 km</strong>.` },
               { title: 'Question 3 — Économie sur 300 km', calc: calcLine('Économie', '(8 − 5) × 3', '9 litres'), response: `On économise 3 L tous les 100 km, soit <strong>9 litres d'essence</strong> sur 300 km !` }
             ]
+          }
+        ]
+      },
+      {
+        id: 3, shortName: 'F3', fullName: 'Feuille 3 : Notation f(x), Images, Antécédents & Modélisation (Brevet)',
+        exercises: [
+          {
+            num: 13, title: 'Notation f(x) : calculer une image et un antécédent', level: 'Mise en route', levelClass: 'badge-route', dotClass: 'dot-route',
+            displayType: 'steps',
+            notions: ['Notation f(x)', 'Image et antécédent par le calcul'],
+            hint: `• Pour l'<strong>image</strong> de 4, remplace ${xVar()} par 4.<br>• Pour l'<strong>antécédent</strong> de 17, résous l'équation <strong>3${xVar()} − 1 = 17</strong> !`,
+            statement: `<p>On définit la fonction <em>f</em> par la formule : <strong>f(${xVar()}) = 3${xVar()} − 1</strong>.</p>
+              <ol>
+                <li>Calcule l'<strong>image</strong> de <strong>4</strong> par la fonction <em>f</em>, puis l'image de <strong>−2</strong>.</li>
+                <li>Trouve l'<strong>antécédent</strong> de <strong>17</strong> par la fonction <em>f</em>.</li>
+              </ol>`,
+            steps: [
+              { title: 'Question 1 — Images de 4 et de −2', calc: `${calcLine('f(4)', '3 × 4 − 1', '11')}<div style="margin-top:6px;">${calcLine('f(−2)', '3 × (−2) − 1 = −6 − 1', '−7')}</div>`, response: `L'image de 4 est <strong>11</strong> et l'image de −2 est <strong>−7</strong>.` },
+              { title: 'Question 2 — Antécédent de 17', calc: `<div class="pyth-redac"><div class="pyth-eq">3${xVar()} − 1 = 17 ⇒ 3${xVar()} = 18</div><div class="pyth-eq">${xVar()} = ${frac('18', '3')} = <span class="ans-value">6</span></div></div>`, response: `L'antécédent de 17 par la fonction <em>f</em> est <strong>6</strong> (vérif : f(6) = 3×6 − 1 = 17 ✓).` }
+            ],
+            generate() {
+              const a = pick([2, 3, 4, 5]), b = pick([-3, -1, 2, 4]);
+              const x1 = randInt(2, 6), x2 = -randInt(1, 4), xAnt = randInt(3, 8);
+              const y1 = a * x1 + b, y2 = a * x2 + b, yAnt = a * xAnt + b;
+              const bStr = b >= 0 ? `+ ${b}` : `− ${Math.abs(b)}`;
+              return {
+                statement: `<p>On définit la fonction <em>f</em> par la formule : <strong>f(${xVar()}) = ${a}${xVar()} ${bStr}</strong>.</p>
+                  <ol>
+                    <li>Calcule l'<strong>image</strong> de <strong>${x1}</strong>, puis l'image de <strong>−${Math.abs(x2)}</strong>.</li>
+                    <li>Trouve l'<strong>antécédent</strong> de <strong>${yAnt}</strong> par la fonction <em>f</em>.</li>
+                  </ol>`,
+                steps: [
+                  { title: `Question 1 — Images de ${x1} et −${Math.abs(x2)}`, calc: `${calcLine(`f(${x1})`, `${a} × ${x1} ${bStr}`, String(y1))}<div style="margin-top:6px;">${calcLine(`f(−${Math.abs(x2)})`, `${a} × (−${Math.abs(x2)}) ${bStr}`, y2 < 0 ? `−${Math.abs(y2)}` : String(y2))}</div>`, response: `f(${x1}) = <strong>${y1}</strong> et f(−${Math.abs(x2)}) = <strong>${y2 < 0 ? `−${Math.abs(y2)}` : y2}</strong>.` },
+                  { title: `Question 2 — Antécédent de ${yAnt}`, calc: `<div class="pyth-redac"><div class="pyth-eq">${a}${xVar()} ${bStr} = ${yAnt} ⇒ ${a}${xVar()} = ${yAnt - b}</div><div class="pyth-eq">${xVar()} = ${frac(String(yAnt - b), String(a))} = <span class="ans-value">${xAnt}</span></div></div>`, response: `L'antécédent de ${yAnt} est <strong>${xAnt}</strong>.` }
+                ]
+              };
+            }
+          },
+          {
+            num: 14, title: 'Antécédents multiples sur un graphique', level: 'Mise en route', levelClass: 'badge-route', dotClass: 'dot-route',
+            displayType: 'steps',
+            notions: ['Lecture graphique', 'Plusieurs antécédents possibles'],
+            hint: `Pour lire les <strong>antécédents</strong> d'une hauteur <em>y</em>, trace mentalement une ligne horizontale à cette hauteur et repère tous les points de la courbe qu'elle coupe !`,
+            statement: `<p>On lance une balle verticalement et on trace sa hauteur <em>h(t)</em> (en m) en fonction du temps <em>t</em> (en s) :</p>
+              <div class="svg-row">${svgFuncGraph({
+                xLabels: ['0', '1', '2', '3', '4'],
+                yTicks: [0, 5, 10, 15, 20],
+                yMax: 20,
+                pts: [[0, 0], [1, 15], [2, 20], [3, 15], [4, 0]],
+                xTitle: 'Temps t (s)',
+                yTitle: 'Hauteur h (m)',
+                caption: 'Trajectoire d’une balle lancée en l’air'
+              })}</div>
+              <ol>
+                <li>Quelle est l'image de <strong>2</strong> ? Que signifie-t-elle concrètement ?</li>
+                <li>Quels sont les <strong>antécédents de 15</strong> ? Pourquoi y en a-t-il deux ?</li>
+                <li>Quels sont les <strong>antécédents de 0</strong> ?</li>
+              </ol>`,
+            steps: [
+              { title: 'Question 1 — Image de 2', response: `h(2) = <strong>20 m</strong> : à 2 secondes, la balle atteint son <strong>sommet (altitude maximale de 20 m)</strong>.` },
+              { title: 'Question 2 — Antécédents de 15', response: `Les antécédents de 15 sont <strong>t = 1 s</strong> et <strong>t = 3 s</strong> (elle passe par 15 m une fois en montant, puis une seconde fois en redescendant !).` },
+              { title: 'Question 3 — Antécédents de 0', response: `Les antécédents de 0 sont <strong>t = 0 s</strong> (lancer) et <strong>t = 4 s</strong> (retour au sol).` }
+            ]
+          },
+          {
+            num: 15, title: "Cherche l'erreur ! (f(2) vs f(x) = 2)", level: 'Mise en route', levelClass: 'badge-route', dotClass: 'dot-route',
+            displayType: 'steps',
+            notions: ['Esprit critique', 'Confusion image / antécédent'],
+            hint: `Chercher l'<strong>antécédent de 2</strong>, ce n'est pas calculer f(2) : c'est trouver le nombre ${xVar()} tel que <strong>f(${xVar()}) = 2</strong> !`,
+            statement: `<p>Soit la fonction <strong>f(${xVar()}) = 4${xVar()} − 6</strong>. On demande de trouver <strong>l'antécédent de 2</strong>.</p>
+              <p>Kylian écrit : <em>« f(2) = 4 × 2 − 6 = 8 − 6 = 2, donc la réponse est 2. »</em></p>
+              <ol>
+                <li>Même si Kylian tombe par hasard sur 2, quelle confusion de méthode a-t-il commise ?</li>
+                <li>Montre la bonne méthode (par équation) et vérifie que pour l'antécédent de <strong>10</strong>, la méthode de Kylian donnerait faux !</li>
+              </ol>`,
+            steps: [
+              { title: 'Question 1 — Erreur de méthode', response: `Kylian a calculé l'<strong>image de 2</strong> (f(2)) au lieu de résoudre l'équation <strong>f(${xVar()}) = 2</strong> !` },
+              { title: 'Question 2 — Bonne méthode & contre-exemple avec 10', calc: `${calcLine('Antécédent de 2', '4x − 6 = 2 ⇒ 4x = 8', 'x = 2')}<div style="margin-top:6px;">${calcLine('Antécédent de 10', '4x − 6 = 10 ⇒ 4x = 16', 'x = 4 (et non f(10) = 34 !)')}</div>`, response: `L'antécédent de 10 est <strong>4</strong> (alors que f(10) = 34).` }
+            ]
+          },
+          {
+            num: 16, title: 'Géométrie & Fonction : Rectangle de longueur variable', level: 'En action', levelClass: 'badge-action', dotClass: 'dot-action',
+            displayType: 'steps',
+            notions: ['Modélisation géométrique', 'Périmètre et aire en fonction de x'],
+            hint: `Un rectangle de largeur 4 cm et de longueur ${xVar()} cm a pour aire <strong>4 × ${xVar()}</strong> et pour périmètre <strong>2 × (${xVar()} + 4) = 2${xVar()} + 8</strong>.`,
+            statement: `<p>On considère un rectangle de largeur fixe <strong>4 cm</strong> et de longueur variable <strong>${xVar()} cm</strong> (${xVar()} &gt; 0).</p>
+              <ol>
+                <li>Exprime son aire <strong>A(${xVar()})</strong> et son périmètre <strong>P(${xVar()})</strong> en fonction de ${xVar()}.</li>
+                <li>Calcule <strong>A(7)</strong> et <strong>P(7)</strong>.</li>
+                <li>Laquelle des deux fonctions (A ou P) représente une situation de <strong>proportionnalité</strong> ? Justifie.</li>
+              </ol>`,
+            steps: [
+              { title: 'Question 1 — Expressions de A(x) et P(x)', calc: `${calcLine(`A(${xVar()})`, '', `4${xVar()}`)} &nbsp; ${calcLine(`P(${xVar()})`, `2(${xVar()} + 4)`, `2${xVar()} + 8`)}`, response: `A(${xVar()}) = <strong>4${xVar()}</strong> et P(${xVar()}) = <strong>2${xVar()} + 8</strong>.` },
+              { title: 'Question 2 — Valeurs pour x = 7', calc: `${calcLine('A(7)', '4 × 7', '28 cm²')} &nbsp; ${calcLine('P(7)', '2 × 7 + 8', '22 cm')}`, response: `Pour ${xVar()} = 7 cm : Aire = <strong>28 cm²</strong> et Périmètre = <strong>22 cm</strong>.` },
+              { title: 'Question 3 — Proportionnalité', response: `Seule <strong>A(${xVar()}) = 4${xVar()}</strong> est proportionnelle (A(0) = 0, coefficient 4). P(${xVar()}) = 2${xVar()} + 8 a une constante +8, donc P(0) = 8 ≠ 0 : non proportionnelle.` }
+            ],
+            generate() {
+              const larg = pick([3, 4, 5, 6]), xVal = randInt(5, 11);
+              return {
+                statement: `<p>On considère un rectangle de largeur fixe <strong>${larg} cm</strong> et de longueur variable <strong>${xVar()} cm</strong> (${xVar()} &gt; 0).</p>
+                  <ol>
+                    <li>Exprime son aire <strong>A(${xVar()})</strong> et son périmètre <strong>P(${xVar()})</strong> en fonction de ${xVar()}.</li>
+                    <li>Calcule <strong>A(${xVal})</strong> et <strong>P(${xVal})</strong>.</li>
+                    <li>Laquelle des deux fonctions (A ou P) est une situation de <strong>proportionnalité</strong> ?</li>
+                  </ol>`,
+                steps: [
+                  { title: 'Question 1 — Expressions', calc: `${calcLine(`A(${xVar()})`, '', `${larg}${xVar()}`)} &nbsp; ${calcLine(`P(${xVar()})`, `2(${xVar()} + ${larg})`, `2${xVar()} + ${2 * larg}`)}`, response: `A(${xVar()}) = <strong>${larg}${xVar()}</strong> et P(${xVar()}) = <strong>2${xVar()} + ${2 * larg}</strong>.` },
+                  { title: `Question 2 — Pour x = ${xVal}`, calc: `${calcLine(`A(${xVal})`, `${larg} × ${xVal}`, `${larg * xVal} cm²`)} &nbsp; ${calcLine(`P(${xVal})`, `2 × ${xVal} + ${2 * larg}`, `${2 * xVal + 2 * larg} cm`)}`, response: `Aire = <strong>${larg * xVal} cm²</strong> ; Périmètre = <strong>${2 * xVal + 2 * larg} cm</strong>.` },
+                  { title: 'Question 3 — Proportionnalité', response: `Seule <strong>A(${xVar()}) = ${larg}${xVar()}</strong> est proportionnelle (coefficient ${larg}).` }
+                ]
+              };
+            }
+          },
+          {
+            num: 17, title: 'Météo à Cilaos : Lecture graphique en hiver austral', level: 'En action', levelClass: 'badge-action', dotClass: 'dot-action',
+            displayType: 'steps',
+            notions: ['Lecture graphique', 'Températures réalistes à La Réunion'],
+            hint: `Lis les heures sur l'axe horizontal (abscisses) et les températures sur l'axe vertical (ordonnées).`,
+            statement: `<p>Le graphique ci-dessous montre l'évolution de la température <em>T</em> (en °C) à <strong>Cilaos</strong> au cours d'une journée de juillet :</p>
+              <div class="svg-row">${svgFuncGraph({
+                xLabels: ['6 h', '10 h', '14 h', '18 h', '22 h'],
+                yTicks: [0, 5, 10, 15, 20],
+                yMax: 20,
+                pts: [[0, 6], [1, 14], [2, 19], [3, 13], [4, 8]],
+                xTitle: 'Heure',
+                yTitle: 'Temp. (°C)',
+                caption: 'Températures relevées à Cilaos en juillet'
+              })}</div>
+              <ol>
+                <li>Quelle est la température relevée à <strong>6 h</strong> ? Et à <strong>14 h</strong> ?</li>
+                <li>Quelle est l'<strong>amplitude thermique</strong> (étendue) de cette journée ?</li>
+                <li>Entre quelles heures la température augmente-t-elle le plus vite ?</li>
+              </ol>`,
+            steps: [
+              { title: 'Question 1 — Lectures directes', response: `À 6 h il fait <strong>6 °C</strong> ; à 14 h il fait <strong>19 °C</strong> (température maximale).` },
+              { title: 'Question 2 — Amplitude thermique', calc: calcLine('Amplitude', '19 − 6', '13 °C'), response: `L'amplitude thermique de la journée est de <strong>13 °C</strong>.` },
+              { title: 'Question 3 — Hausse la plus rapide', response: `Entre <strong>6 h et 10 h</strong>, la température grimpe de +8 °C en 4 h (contre +5 °C entre 10 h et 14 h).` }
+            ]
+          },
+          {
+            num: 18, title: 'Tâche complexe (Brevet) : Récupérateur d’eau de pluie', level: 'Défi bonus', levelClass: 'badge-defi', dotClass: 'dot-defi',
+            displayType: 'steps',
+            notions: ['Tâche complexe', 'Modélisation par une fonction affine'],
+            hint: `Au départ (t = 0), la cuve contient déjà <strong>120 L</strong>, puis on ajoute <strong>30 L chaque minute</strong> → V(t) = 30t + 120.`,
+            statement: `<p>Une cuve de récupération d'eau de pluie de capacité <strong>420 L</strong> contient déjà <strong>120 L</strong> au début d'une averse. Pendant l'averse, la gouttière remplit la cuve au débit constant de <strong>30 L par minute</strong>.</p>
+              <div class="svg-row">${svgFuncGraph({
+                xLabels: ['0', '2', '4', '6', '8', '10'],
+                yTicks: [0, 100, 200, 300, 400],
+                yMax: 450,
+                pts: [[0, 120], [1, 180], [2, 240], [3, 300], [4, 360], [5, 420]],
+                xTitle: 'Temps t (min)',
+                yTitle: 'Volume V (L)',
+                caption: 'Volume d’eau dans la cuve en fonction du temps'
+              })}</div>
+              <ol>
+                <li>Exprime le volume d'eau <strong>V(t)</strong> (en L) dans la cuve en fonction du temps <em>t</em> (en min).</li>
+                <li>Quel volume contient la cuve au bout de <strong>6 minutes</strong> ?</li>
+                <li>Au bout de combien de minutes la cuve de 420 L déborde-t-elle ?</li>
+              </ol>`,
+            steps: [
+              { title: 'Question 1 — Formule V(t)', calc: calcLine('V(t)', '', '30t + 120'), response: `Le volume en fonction du temps est <strong>V(t) = 30t + 120</strong>.` },
+              { title: 'Question 2 — Volume au bout de 6 min', calc: calcLine('V(6)', '30 × 6 + 120 = 180 + 120', '300 L'), response: `Au bout de 6 minutes, la cuve contient <strong>300 L</strong>.` },
+              { title: 'Question 3 — Temps avant débordement (420 L)', calc: `<div class="pyth-redac"><div class="pyth-eq">30t + 120 = 420 ⇒ 30t = 300</div><div class="pyth-eq">t = ${frac('300', '30')} = <span class="ans-value">10 minutes</span></div></div>`, response: `La cuve est pleine et commence à déborder au bout de <strong>10 minutes</strong>.` }
+            ],
+            generate() {
+              const v0 = pick([80, 100, 120, 150]), q = pick([20, 25, 30]);
+              const tFull = pick([8, 10, 12]), vMax = v0 + q * tFull;
+              const tTest = Math.floor(tFull / 2);
+              const vTest = v0 + q * tTest;
+              return {
+                hint: `Au départ la cuve contient ${v0} L, puis on ajoute ${q} L par minute → V(t) = ${q}t + ${v0}.`,
+                statement: `<p>Une cuve d'eau de pluie de capacité <strong>${vMax} L</strong> contient déjà <strong>${v0} L</strong> au début d'une averse. La gouttière la remplit au débit constant de <strong>${q} L par minute</strong>.</p>
+                  <ol>
+                    <li>Exprime le volume d'eau <strong>V(t)</strong> en fonction du temps <em>t</em> (en min).</li>
+                    <li>Quel volume contient la cuve au bout de <strong>${tTest} minutes</strong> ?</li>
+                    <li>Au bout de combien de minutes la cuve de ${vMax} L est-elle pleine ?</li>
+                  </ol>`,
+                steps: [
+                  { title: 'Question 1 — Formule V(t)', calc: calcLine('V(t)', '', `${q}t + ${v0}`), response: `<strong>V(t) = ${q}t + ${v0}</strong>.` },
+                  { title: `Question 2 — Volume au bout de ${tTest} min`, calc: calcLine(`V(${tTest})`, `${q} × ${tTest} + ${v0}`, `${vTest} L`), response: `Au bout de ${tTest} minutes, elle contient <strong>${vTest} L</strong>.` },
+                  { title: `Question 3 — Temps de remplissage (${vMax} L)`, calc: `<div class="pyth-redac"><div class="pyth-eq">${q}t + ${v0} = ${vMax} ⇒ ${q}t = ${vMax - v0}</div><div class="pyth-eq">t = ${frac(String(vMax - v0), String(q))} = <span class="ans-value">${tFull} minutes</span></div></div>`, response: `La cuve est pleine au bout de <strong>${tFull} minutes</strong>.` }
+                ]
+              };
+            }
           }
         ]
       }

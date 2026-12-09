@@ -27,7 +27,7 @@
     tag: 'Chapitre 14',
     title: 'Arithmétique & Nombres premiers',
     fullTitle: 'Chapitre 14 : Arithmétique & Nombres premiers',
-    description: '2 feuilles • 12 exercices : Divisibilité, Multiples & diviseurs, Nombres premiers < 100, Décomposition en facteurs premiers & Fractions irréductibles.',
+    description: '3 feuilles • 18 exercices : Divisibilité, Nombres premiers, Décomposition, Fractions irréductibles, Carrelage (PGCD), PPCM & Preuves littérales.',
     pronoteChapter: 'Nombres et calculs — Arithmétique, divisibilité et nombres premiers',
     hasBarModels: false,
     buildMethodSummary(notionsArr) {
@@ -525,6 +525,203 @@
                 ]
               };
             }
+          }
+        ]
+      },
+      {
+        id: 3, shortName: 'F3', fullName: 'Feuille 3 : Problèmes de PGCD / PPCM, Carrelage & Preuves (Brevet)',
+        exercises: [
+          {
+            num: 13, title: 'Critères de divisibilité combinés (4, 6, 12 et 15)', level: 'Mise en route', levelClass: 'badge-route', dotClass: 'dot-route',
+            displayType: 'grid',
+            notions: ['Critères de divisibilité combinés'],
+            hint: `• Divisible par <strong>6</strong> ⇔ divisible par <strong>2 ET par 3</strong>.<br>• Divisible par <strong>15</strong> ⇔ divisible par <strong>3 ET par 5</strong>.`,
+            statement: `<p>En utilisant les critères de divisibilité (sans calculatrice), réponds par <strong>OUI</strong> ou <strong>NON</strong> en justifiant :</p>
+              <ol>
+                <li><strong>432</strong> est-il divisible par <strong>6</strong> ?</li>
+                <li><strong>514</strong> est-il divisible par <strong>6</strong> ?</li>
+                <li><strong>735</strong> est-il divisible par <strong>15</strong> ?</li>
+                <li><strong>824</strong> est-il divisible par <strong>4</strong> ?</li>
+              </ol>`,
+            items: [
+              { badge: '1. 432 ÷ 6', html: `<span class="ans-value">OUI</span> : pair (÷2) et 4+3+2 = 9 (÷3)` },
+              { badge: '2. 514 ÷ 6', html: `<span class="ans-value">NON</span> : pair (÷2) mais 5+1+4 = 10 (pas ÷3)` },
+              { badge: '3. 735 ÷ 15', html: `<span class="ans-value">OUI</span> : finit par 5 (÷5) et 7+3+5 = 15 (÷3)` },
+              { badge: '4. 824 ÷ 4', html: `<span class="ans-value">OUI</span> : les 2 derniers chiffres forment 24 = 4 × 6` }
+            ],
+            generate() {
+              const n1 = pick([234, 342, 432, 516, 624]);
+              const n2 = pick([314, 412, 514, 622, 718]);
+              const n3 = pick([435, 525, 645, 735, 825]);
+              const n4 = pick([516, 628, 732, 824, 936]);
+              const sDig = (n) => String(n).split('').reduce((a, b) => a + Number(b), 0);
+              return {
+                statement: `<p>En utilisant les critères de divisibilité (sans calculatrice), réponds par <strong>OUI</strong> ou <strong>NON</strong> en justifiant :</p>
+                  <ol>
+                    <li><strong>${n1}</strong> est-il divisible par <strong>6</strong> ?</li>
+                    <li><strong>${n2}</strong> est-il divisible par <strong>6</strong> ?</li>
+                    <li><strong>${n3}</strong> est-il divisible par <strong>15</strong> ?</li>
+                    <li><strong>${n4}</strong> est-il divisible par <strong>4</strong> ?</li>
+                  </ol>`,
+                items: [
+                  { badge: `1. ${n1} ÷ 6`, html: `<span class="ans-value">OUI</span> : pair (÷2) et somme = ${sDig(n1)} (÷3)` },
+                  { badge: `2. ${n2} ÷ 6`, html: `<span class="ans-value">NON</span> : pair (÷2) mais somme = ${sDig(n2)} (pas ÷3)` },
+                  { badge: `3. ${n3} ÷ 15`, html: `<span class="ans-value">OUI</span> : finit par 5 (÷5) et somme = ${sDig(n3)} (÷3)` },
+                  { badge: `4. ${n4} ÷ 4`, html: `<span class="ans-value">OUI</span> : les 2 derniers chiffres forment ${n4 % 100} (multiple de 4)` }
+                ]
+              };
+            }
+          },
+          {
+            num: 14, title: 'Simplifier de grandes fractions par décomposition', level: 'Mise en route', levelClass: 'badge-route', dotClass: 'dot-route',
+            displayType: 'steps',
+            notions: ['Décomposition en facteurs premiers', 'Fractions irréductibles'],
+            hint: `Décompose le numérateur et le dénominateur en produit de facteurs premiers, puis barre tous les facteurs communs !`,
+            statement: `<p>Rends irréductibles les deux fractions suivantes à l'aide de la décomposition en produit de facteurs premiers :</p>
+              <ol>
+                <li><strong>A = ${frac('126', '210')}</strong></li>
+                <li><strong>B = ${frac('180', '252')}</strong></li>
+              </ol>`,
+            steps: [
+              { title: 'Fraction A = 126 / 210', calc: calcLine('A', `${frac('2 × 3 × 3 × 7', '2 × 3 × 5 × 7')}`, frac('3', '5')), response: `On barre 2, 3 et 7 : <strong>A = ${frac('3', '5')}</strong>.` },
+              { title: 'Fraction B = 180 / 252', calc: calcLine('B', `${frac('2 × 2 × 3 × 3 × 5', '2 × 2 × 3 × 3 × 7')}`, frac('5', '7')), response: `On barre 2², 3² : <strong>B = ${frac('5', '7')}</strong>.` }
+            ],
+            generate() {
+              const p1 = pick([
+                { n: 126, dn: '2 × 3 × 3 × 7', d: 210, dd: '2 × 3 × 5 × 7', rn: 3, rd: 5 },
+                { n: 84,  dn: '2 × 2 × 3 × 7', d: 140, dd: '2 × 2 × 5 × 7', rn: 3, rd: 5 },
+                { n: 90,  dn: '2 × 3 × 3 × 5', d: 126, dd: '2 × 3 × 3 × 7', rn: 5, rd: 7 }
+              ]);
+              const p2 = pick([
+                { n: 180, dn: '2 × 2 × 3 × 3 × 5', d: 252, dd: '2 × 2 × 3 × 3 × 7', rn: 5, rd: 7 },
+                { n: 120, dn: '2 × 2 × 2 × 3 × 5', d: 168, dd: '2 × 2 × 2 × 3 × 7', rn: 5, rd: 7 },
+                { n: 108, dn: '2 × 2 × 3 × 3 × 3', d: 180, dd: '2 × 2 × 3 × 3 × 5', rn: 3, rd: 5 }
+              ]);
+              return {
+                statement: `<p>Rends irréductibles les deux fractions suivantes à l'aide de la décomposition en produit de facteurs premiers :</p>
+                  <ol>
+                    <li><strong>A = ${frac(String(p1.n), String(p1.d))}</strong></li>
+                    <li><strong>B = ${frac(String(p2.n), String(p2.d))}</strong></li>
+                  </ol>`,
+                steps: [
+                  { title: `Fraction A = ${p1.n} / ${p1.d}`, calc: calcLine('A', frac(p1.dn, p1.dd), frac(String(p1.rn), String(p1.rd))), response: `<strong>A = ${frac(String(p1.rn), String(p1.rd))}</strong>.` },
+                  { title: `Fraction B = ${p2.n} / ${p2.d}`, calc: calcLine('B', frac(p2.dn, p2.dd), frac(String(p2.rn), String(p2.rd))), response: `<strong>B = ${frac(String(p2.rn), String(p2.rd))}</strong>.` }
+                ]
+              };
+            }
+          },
+          {
+            num: 15, title: 'Nombres premiers entre eux', level: 'En action', levelClass: 'badge-action', dotClass: 'dot-action',
+            displayType: 'grid',
+            notions: ['Diviseurs communs', 'Fractions irréductibles'],
+            hint: `Deux entiers sont <strong>premiers entre eux</strong> s'ils n'ont aucun diviseur commun autre que <strong>1</strong> (la fraction formée est déjà irréductible).`,
+            statement: `<p>Pour chaque paire de nombres, indique s'ils n'ont <strong>que 1 comme diviseur commun</strong> (premiers entre eux) :</p>
+              <ol>
+                <li><strong>14</strong> et <strong>25</strong></li>
+                <li><strong>21</strong> et <strong>35</strong></li>
+                <li><strong>15</strong> et <strong>28</strong></li>
+                <li><strong>27</strong> et <strong>45</strong></li>
+              </ol>`,
+            items: [
+              { badge: '1. (14 ; 25)', html: `<span class="ans-value">OUI</span> : 14 = 2×7 et 25 = 5² (aucun facteur commun)` },
+              { badge: '2. (21 ; 35)', html: `<span class="ans-value">NON</span> : tous deux divisibles par <strong>7</strong>` },
+              { badge: '3. (15 ; 28)', html: `<span class="ans-value">OUI</span> : 15 = 3×5 et 28 = 2²×7 (aucun facteur commun)` },
+              { badge: '4. (27 ; 45)', html: `<span class="ans-value">NON</span> : tous deux divisibles par <strong>9</strong> (et 3)` }
+            ]
+          },
+          {
+            num: 16, title: 'Carrelage d’une pièce : dalles carrées maximales (Brevet)', level: 'En action', levelClass: 'badge-action', dotClass: 'dot-action',
+            displayType: 'steps',
+            notions: ['Partage maximal (PGCD)', 'Problème géométrique d’arithmétique'],
+            hint: `Le côté d'une dalle carrée doit diviser à la fois la longueur (<strong>420 cm</strong>) et la largeur (<strong>300 cm</strong>) pour éviter toute découpe !`,
+            statement: `<p>Un artisan veut carreler une terrasse rectangulaire de <strong>4,20 m de long</strong> (420 cm) sur <strong>3 m de large</strong> (300 cm) avec des dalles <strong>carrées identiques</strong> les plus grandes possibles, sans aucune découpe.</p>
+              <ol>
+                <li>Décompose <strong>420</strong> et <strong>300</strong> en produit de facteurs premiers.</li>
+                <li>Quelle est la longueur maximale (en cm) du côté d'une dalle carrée ?</li>
+                <li>Combien de dalles carrées faudra-t-il au total pour recouvrir toute la terrasse ?</li>
+              </ol>`,
+            steps: [
+              { title: 'Question 1 — Décompositions', calc: `${calcLine('420', '', '2² × 3 × 5 × 7')}<div style="margin-top:6px;">${calcLine('300', '', '2² × 3 × 5²')}</div>`, response: `420 = 2² × 3 × 5 × 7 et 300 = 2² × 3 × 5².` },
+              { title: 'Question 2 — Côté maximal d’une dalle', calc: calcLine('Côté (PGCD)', '2² × 3 × 5 = 4 × 15', '60 cm'), response: `Chaque dalle carrée mesurera <strong>60 cm de côté</strong>.` },
+              { title: 'Question 3 — Nombre total de dalles', calc: calcLine('Dalles', `${frac('420', '60')} × ${frac('300', '60')} = 7 × 5`, '35 dalles'), response: `Il faudra <strong>35 dalles carrées</strong> au total.` }
+            ],
+            generate() {
+              const cfg = pick([
+                { L: 420, dL: '2² × 3 × 5 × 7', l: 300, dl: '2² × 3 × 5²', g: 60, dg: '2² × 3 × 5' },
+                { L: 360, dL: '2³ × 3² × 5',    l: 270, dl: '2 × 3³ × 5',  g: 90, dg: '2 × 3² × 5' },
+                { L: 480, dL: '2⁵ × 3 × 5',     l: 360, dl: '2³ × 3² × 5', g: 120, dg: '2³ × 3 × 5' },
+                { L: 350, dL: '2 × 5² × 7',     l: 250, dl: '2 × 5³',      g: 50, dg: '2 × 5²' }
+              ]);
+              const nL = cfg.L / cfg.g, nl = cfg.l / cfg.g;
+              return {
+                hint: `Le côté d'une dalle doit diviser à la fois <strong>${cfg.L} cm</strong> et <strong>${cfg.l} cm</strong>.`,
+                statement: `<p>Un artisan veut carreler une terrasse rectangulaire de <strong>${fmtFr(cfg.L / 100)} m de long</strong> (${cfg.L} cm) sur <strong>${fmtFr(cfg.l / 100)} m de large</strong> (${cfg.l} cm) avec des dalles <strong>carrées identiques</strong> les plus grandes possibles, sans découpe.</p>
+                  <ol>
+                    <li>Décompose <strong>${cfg.L}</strong> et <strong>${cfg.l}</strong> en produit de facteurs premiers.</li>
+                    <li>Quelle est la longueur maximale (en cm) du côté d'une dalle carrée ?</li>
+                    <li>Combien de dalles carrées faudra-t-il au total ?</li>
+                  </ol>`,
+                steps: [
+                  { title: 'Question 1 — Décompositions', calc: `${calcLine(String(cfg.L), '', cfg.dL)}<div style="margin-top:6px;">${calcLine(String(cfg.l), '', cfg.dl)}</div>`, response: `${cfg.L} = ${cfg.dL} et ${cfg.l} = ${cfg.dl}.` },
+                  { title: 'Question 2 — Côté maximal', calc: calcLine('Côté (PGCD)', cfg.dg, `${cfg.g} cm`), response: `Chaque dalle mesurera <strong>${cfg.g} cm de côté</strong>.` },
+                  { title: 'Question 3 — Nombre de dalles', calc: calcLine('Dalles', `${nL} × ${nl}`, `${nL * nl} dalles`), response: `Il faudra <strong>${nL * nl} dalles</strong> au total.` }
+                ]
+              };
+            }
+          },
+          {
+            num: 17, title: 'Les deux phares côtiers (Multiples communs)', level: 'En action', levelClass: 'badge-action', dotClass: 'dot-action',
+            displayType: 'steps',
+            notions: ['Plus petit multiple commun (PPCM)', 'Problème concret'],
+            hint: `Cherche le plus petit <strong>multiple commun</strong> à 18 et 24 (en listant leurs multiples ou par décomposition en facteurs premiers).`,
+            statement: `<p>Sur la côte réunionnaise, le phare de Sainte-Suzanne émet un flash toutes les <strong>18 secondes</strong> et une balise portuaire clignote toutes les <strong>24 secondes</strong>. À <strong>20 h 00 min 00 s</strong>, ils clignotent exactement ensemble.</p>
+              <ol>
+                <li>Au bout de combien de secondes clignoteront-ils de nouveau ensemble pour la première fois ?</li>
+                <li>À quelle heure précise aura lieu ce prochain flash simultané ?</li>
+              </ol>`,
+            steps: [
+              { title: 'Question 1 — Plus petit multiple commun', calc: `Multiples de 18 : 18 ; 36 ; 54 ; <strong>72</strong>… &nbsp;•&nbsp; Multiples de 24 : 24 ; 48 ; <strong>72</strong>…`, response: `Ils clignoteront de nouveau ensemble au bout de <strong>72 secondes</strong>.` },
+              { title: 'Question 2 — Heure précise', calc: calcLine('72 s', '60 s + 12 s', '1 min 12 s'), response: `Prochain flash simultané à <strong>20 h 01 min 12 s</strong>.` }
+            ],
+            generate() {
+              const cfg = pick([
+                { a: 18, b: 24, ppcm: 72 },
+                { a: 15, b: 20, ppcm: 60 },
+                { a: 12, b: 18, ppcm: 36 },
+                { a: 16, b: 24, ppcm: 48 }
+              ]);
+              const mn = Math.floor(cfg.ppcm / 60), rem = cfg.ppcm % 60;
+              const hStr = `20 h ${String(mn).padStart(2, '0')} min ${String(rem).padStart(2, '0')} s`;
+              return {
+                hint: `Cherche le plus petit <strong>multiple commun</strong> à ${cfg.a} et ${cfg.b} !`,
+                statement: `<p>Un phare émet un flash toutes les <strong>${cfg.a} secondes</strong> et une balise clignote toutes les <strong>${cfg.b} secondes</strong>. À <strong>20 h 00 min 00 s</strong>, ils clignotent ensemble.</p>
+                  <ol>
+                    <li>Au bout de combien de secondes clignoteront-ils de nouveau ensemble ?</li>
+                    <li>À quelle heure précise aura lieu ce prochain flash simultané ?</li>
+                  </ol>`,
+                steps: [
+                  { title: 'Question 1 — Plus petit multiple commun', calc: calcLine('PPCM', `PPCM(${cfg.a} ; ${cfg.b})`, `${cfg.ppcm} secondes`), response: `Ils clignoteront ensemble au bout de <strong>${cfg.ppcm} secondes</strong>.` },
+                  { title: 'Question 2 — Heure précise', response: `Prochain flash simultané à <strong>${hStr}</strong>.` }
+                ]
+              };
+            }
+          },
+          {
+            num: 18, title: 'Défi (BO 2026) : Preuves de divisibilité par le calcul littéral', level: 'Défi bonus', levelClass: 'badge-defi', dotClass: 'dot-defi',
+            displayType: 'steps',
+            notions: ['Démonstration algébrique (BO 2026)', 'Multiples et factorisation'],
+            hint: `Pour prouver qu'une expression est un multiple de <strong>k</strong>, factorise-la sous la forme <strong>k × (un entier)</strong> !`,
+            statement: `<p>Soit <strong><em>n</em></strong> un nombre entier quelconque. Démontre chacune des propriétés suivantes :</p>
+              <ol>
+                <li>Le nombre <strong>6<em>n</em> + 9</strong> est toujours un multiple de <strong>3</strong>.</li>
+                <li>La somme de <strong>deux multiples de 5</strong> (écrits 5<em>a</em> et 5<em>b</em>) est toujours un multiple de <strong>5</strong>.</li>
+                <li>Le produit de <strong>deux nombres pairs consécutifs</strong> 2<em>n</em> × (2<em>n</em> + 2) est toujours divisible par <strong>4</strong>.</li>
+              </ol>`,
+            steps: [
+              { title: 'Question 1 — 6n + 9 multiple de 3', calc: calcLine('6n + 9', '3 × 2n + 3 × 3', '3(2n + 3)'), response: `Comme 2<em>n</em> + 3 est un entier, <strong>6n + 9 = 3(2n + 3)</strong> est toujours un multiple de 3.` },
+              { title: 'Question 2 — Somme de deux multiples de 5', calc: calcLine('5a + 5b', '', '5(a + b)'), response: `Comme <em>a + b</em> est un entier, <strong>5(a + b)</strong> est toujours un multiple de 5.` },
+              { title: 'Question 3 — Produit de 2 pairs consécutifs', calc: calcLine('Produit', '2n × 2(n + 1)', '4 × n(n + 1)'), response: `Comme <em>n(n + 1)</em> est un entier, le produit vaut <strong>4 × n(n + 1)</strong> : il est toujours divisible par 4 !` }
+            ]
           }
         ]
       }

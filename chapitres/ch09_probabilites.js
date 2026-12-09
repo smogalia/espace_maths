@@ -438,7 +438,30 @@
               { badge: '1. Lettre N', html: calcLine('P(N)', frac('2', '7'), frac('2', '7')) },
               { badge: '2. Voyelle', html: calcLine('P(voyelle)', `${frac('4', '7')} (E, U, I, O)`, frac('4', '7')) },
               { badge: '3. Consonne', html: calcLine('P(consonne)', `${frac('3', '7')} (R, N, N)`, frac('3', '7')) }
-            ]
+            ],
+            generate() {
+              const cfg = pick([
+                { word: 'REUNION', target: 'N', cntT: 2, voy: 4, cons: 3 },
+                { word: 'CILAOS',  target: 'C', cntT: 1, voy: 3, cons: 3 },
+                { word: 'HERMANN', target: 'N', cntT: 2, voy: 2, cons: 5 },
+                { word: 'VOLCAN',  target: 'O', cntT: 1, voy: 2, cons: 4 }
+              ]);
+              const L = cfg.word.length;
+              return {
+                hint: `Compte bien le nombre total de lettres dans le mot <strong>${cfg.word}</strong> (${L} lettres) et repère les voyelles (A, E, I, O, U, Y).`,
+                statement: `<p>On écrit chacune des lettres du mot <strong>${cfg.word.split('').join(' ')}</strong> sur un carton identique, puis on en tire un au hasard.</p>
+                  <ol>
+                    <li>Quelle est la probabilité de tirer la lettre <strong>${cfg.target}</strong> ?</li>
+                    <li>Quelle est la probabilité de tirer une <strong>voyelle</strong> ?</li>
+                    <li>Quelle est la probabilité de tirer une <strong>consonne</strong> ?</li>
+                  </ol>`,
+                items: [
+                  { badge: `1. Lettre ${cfg.target}`, html: calcLine(`P(${cfg.target})`, frac(String(cfg.cntT), String(L)), simpFrac(cfg.cntT, L)) },
+                  { badge: '2. Voyelle', html: calcLine('P(voyelle)', frac(String(cfg.voy), String(L)), simpFrac(cfg.voy, L)) },
+                  { badge: '3. Consonne', html: calcLine('P(consonne)', frac(String(cfg.cons), String(L)), simpFrac(cfg.cons, L)) }
+                ]
+              };
+            }
           }
         ]
       },
@@ -617,7 +640,24 @@
             steps: [
               { title: 'Question 1 — Probabilité du 6', calc: calcLine('P(6)', '1 − (5 × 0,14) = 1 − 0,70', '0,30'), response: `La probabilité d'obtenir 6 est de <strong>0,30</strong> (30 %).` },
               { title: 'Question 2 — Probabilité d’un nombre pair', calc: calcLine('P(pair)', '0,14 + 0,14 + 0,30', '0,58 (58 %)'), response: `La probabilité d'obtenir un nombre pair est de <strong>0,58</strong> (58 %).` }
-            ]
+            ],
+            generate() {
+              const p = pick([0.12, 0.14, 0.15, 0.16]);
+              const p6 = Math.round((1 - 5 * p) * 100) / 100;
+              const pPair = Math.round((2 * p + p6) * 100) / 100;
+              return {
+                hint: `Si les faces 1 à 5 ont chacune une probabilité de <strong>${fmtFr(p)}</strong>, calcule d'abord 5 × ${fmtFr(p)}.`,
+                statement: `<p>Un dé à 6 faces est truqué : les faces 1, 2, 3, 4 et 5 ont toutes la même probabilité <strong>${fmtFr(p)}</strong> d'apparaître.</p>
+                  <ol>
+                    <li>Quelle est la probabilité d'obtenir la face <strong>6</strong> ?</li>
+                    <li>Quelle est la probabilité d'obtenir un <strong>nombre pair</strong> (2, 4 ou 6) avec ce dé truqué ?</li>
+                  </ol>`,
+                steps: [
+                  { title: 'Question 1 — Probabilité du 6', calc: calcLine('P(6)', `1 − (5 × ${fmtFr(p)}) = 1 − ${fmtFr(5 * p)}`, fmtFr(p6)), response: `La probabilité d'obtenir 6 est de <strong>${fmtFr(p6)}</strong> (${Math.round(p6 * 100)} %).` },
+                  { title: 'Question 2 — Probabilité d’un nombre pair', calc: calcLine('P(pair)', `${fmtFr(p)} + ${fmtFr(p)} + ${fmtFr(p6)}`, `${fmtFr(pPair)} (${Math.round(pPair * 100)} %)`), response: `La probabilité d'obtenir un nombre pair est de <strong>${fmtFr(pPair)}</strong>.` }
+                ]
+              };
+            }
           }
         ]
       },
@@ -643,7 +683,25 @@
               { title: 'Question 1 — Fréquence observée', calc: calcLine('f(Pile)', frac('13', '20'), '0,65 (65 %)'), response: `La fréquence observée est de <strong>0,65</strong>.` },
               { title: 'Question 2 — Probabilité théorique', calc: calcLine('P(Pile)', frac('1', '2'), '0,5 (50 %)'), response: `La probabilité théorique est de <strong>0,5</strong>.` },
               { title: 'Question 3 — Pièce truquée ?', response: `<strong>Non</strong> : 20 lancers est un échantillon beaucoup trop petit. L'écart entre 0,65 et 0,5 est dû au hasard (fluctuation d'échantillonnage).` }
-            ]
+            ],
+            generate() {
+              const n = pick([20, 25, 40]);
+              const k = n === 20 ? pick([12, 13, 14]) : (n === 25 ? pick([15, 16, 17]) : pick([24, 26, 27]));
+              const f = Math.round((k / n) * 1000) / 1000;
+              return {
+                statement: `<p>Inès lance une pièce de monnaie équilibrée <strong>${n} fois</strong> et obtient <strong>${k} fois Pile</strong>.</p>
+                  <ol>
+                    <li>Quelle est la <strong>fréquence observée</strong> de Pile sur cette expérience ?</li>
+                    <li>Quelle est la <strong>probabilité théorique</strong> d'obtenir Pile ?</li>
+                    <li>Peut-on affirmer que la pièce est truquée ? Explique.</li>
+                  </ol>`,
+                steps: [
+                  { title: 'Question 1 — Fréquence observée', calc: calcLine('f(Pile)', frac(String(k), String(n)), `${fmtFr(f)} (${fmtFr(f * 100)} %)`), response: `La fréquence observée est de <strong>${fmtFr(f)}</strong>.` },
+                  { title: 'Question 2 — Probabilité théorique', calc: calcLine('P(Pile)', frac('1', '2'), '0,5 (50 %)'), response: `La probabilité théorique est de <strong>0,5</strong>.` },
+                  { title: 'Question 3 — Pièce truquée ?', response: `<strong>Non</strong> : ${n} lancers est un échantillon trop petit ; l'écart est dû à la fluctuation d'échantillonnage.` }
+                ]
+              };
+            }
           },
           {
             num: 14, title: 'Loi des grands nombres (Simulation informatique)', level: 'Mise en route', levelClass: 'badge-route', dotClass: 'dot-route',
@@ -885,7 +943,22 @@
             steps: [
               { title: 'Question 1 — Les 6 issues sans remise', response: `Les 6 issues sont : <strong>(1;2)</strong>, <strong>(1;3)</strong>, <strong>(2;1)</strong>, <strong>(2;3)</strong>, <strong>(3;1)</strong> et <strong>(3;2)</strong>.` },
               { title: 'Question 2 — Somme égale à 4', calc: calcLine('P(somme = 4)', `${frac('2', '6')} ((1;3) et (3;1))`, frac('1', '3')), response: `La probabilité que la somme vaille 4 est <strong>${frac('1', '3')}</strong>.` }
-            ]
+            ],
+            generate() {
+              const target = pick([3, 4, 5]);
+              const pairsTxt = target === 3 ? '(1;2) et (2;1)' : (target === 4 ? '(1;3) et (3;1)' : '(2;3) et (3;2)');
+              return {
+                statement: `<p>On reprend le même sac avec les 3 jetons <strong>1</strong>, <strong>2</strong> et <strong>3</strong>, mais cette fois on tire un jeton, on le garde de côté (<strong>sans remise</strong>), puis on en tire un second.</p>
+                  <ol>
+                    <li>Liste les 6 issues possibles.</li>
+                    <li>Quelle est la probabilité que la <strong>somme des deux jetons soit égale à ${target}</strong> ?</li>
+                  </ol>`,
+                steps: [
+                  { title: 'Question 1 — Les 6 issues sans remise', response: `Les 6 issues sont : <strong>(1;2)</strong>, <strong>(1;3)</strong>, <strong>(2;1)</strong>, <strong>(2;3)</strong>, <strong>(3;1)</strong> et <strong>(3;2)</strong>.` },
+                  { title: `Question 2 — Somme égale à ${target}`, calc: calcLine(`P(somme = ${target})`, `${frac('2', '6')} (${pairsTxt})`, frac('1', '3')), response: `La probabilité que la somme vaille ${target} est <strong>${frac('1', '3')}</strong>.` }
+                ]
+              };
+            }
           },
           {
             num: 23, title: 'Dénombrement par arbre : Tenues de sport', level: 'Défi bonus', levelClass: 'badge-defi', dotClass: 'dot-defi',
@@ -985,7 +1058,30 @@
               { badge: '1. Ensemble A', html: `<span class="ans-value">A = {3 ; 6}</span>` },
               { badge: '2. Complém.', html: `<span class="ans-value">{1 ; 2 ; 4 ; 5}</span>` },
               { badge: '3. Probas', html: `P(A) = <span class="ans-value">${frac('2', '6')} = ${frac('1', '3')}</span> &nbsp;•&nbsp; P(non A) = <span class="ans-value">${frac('2', '3')}</span>` }
-            ]
+            ],
+            generate() {
+              const cfg = pick([
+                { desc: 'Obtenir un multiple de 3', A: [3, 6] },
+                { desc: 'Obtenir un nombre pair', A: [2, 4, 6] },
+                { desc: 'Obtenir un nombre supérieur ou égal à 5', A: [5, 6] },
+                { desc: 'Obtenir un diviseur de 6', A: [1, 2, 3, 6] }
+              ]);
+              const comp = [1, 2, 3, 4, 5, 6].filter(x => !cfg.A.includes(x));
+              return {
+                statement: `<p>On lance un dé équilibré à 6 faces. L'univers est <strong>Ω = {1 ; 2 ; 3 ; 4 ; 5 ; 6}</strong>.</p>
+                  <p>On considère l'événement <strong>A : « ${cfg.desc} »</strong>.</p>
+                  <ol>
+                    <li>Écris l'événement <strong>A</strong> sous forme d'ensemble d'issues.</li>
+                    <li>Écris son <strong>complémentaire</strong> (événement contraire) sous forme d'ensemble.</li>
+                    <li>Calcule <strong>P(A)</strong> et <strong>P(complémentaire de A)</strong>.</li>
+                  </ol>`,
+                items: [
+                  { badge: '1. Ensemble A', html: `<span class="ans-value">A = {${cfg.A.join(' ; ')}}</span>` },
+                  { badge: '2. Complém.', html: `<span class="ans-value">{${comp.join(' ; ')}}</span>` },
+                  { badge: '3. Probas', html: `P(A) = <span class="ans-value">${simpFrac(cfg.A.length, 6)}</span> &nbsp;•&nbsp; P(non A) = <span class="ans-value">${simpFrac(comp.length, 6)}</span>` }
+                ]
+              };
+            }
           },
           {
             num: 26, title: 'Intersection (A ∩ B) et Réunion (A ∪ B) — Exemple BO 2026', level: 'Mise en route', levelClass: 'badge-route', dotClass: 'dot-route',

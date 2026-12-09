@@ -377,7 +377,22 @@
             steps: [
               { title: 'Étape 1 — Aire de la base', calc: calcLine('A base', '6 × 6', '36 cm²'), response: `L'aire de la base vaut <strong>36 cm²</strong>.` },
               { title: 'Étape 2 — Calcul de la hauteur h', calc: calcLine('h', `${frac('3 × 96', '36')} = ${frac('288', '36')}`, '8 cm'), response: `La hauteur de cette pyramide est de <strong>8 cm</strong>.` }
-            ]
+            ],
+            generate() {
+              const c = pick([4, 5, 6, 9]);
+              const h = pick([6, 8, 9, 12]);
+              const area = c * c;
+              const vol = (area * h) / 3;
+              if (!Number.isInteger(vol)) return this.generate();
+              return {
+                statement: `<p>Une pyramide à base carrée de côté <strong>${c} cm</strong> a un volume de <strong>${vol} cm³</strong>.</p>
+                  <p>Quelle est la <strong>hauteur h</strong> de cette pyramide ?</p>`,
+                steps: [
+                  { title: 'Étape 1 — Aire de la base', calc: calcLine('A base', `${c} × ${c}`, `${area} cm²`), response: `L'aire de la base vaut <strong>${area} cm²</strong>.` },
+                  { title: 'Étape 2 — Calcul de la hauteur h', calc: calcLine('h', `${frac(`3 × ${vol}`, String(area))} = ${frac(String(3 * vol), String(area))}`, `${h} cm`), response: `La hauteur de cette pyramide est de <strong>${h} cm</strong>.` }
+                ]
+              };
+            }
           }
         ]
       },
@@ -458,7 +473,18 @@
                 calc: `<div class="pyth-redac"><div class="pyth-eq">Le triangle SOA est rectangle en O : SA² = SO² + OA²</div><div class="pyth-eq">SA² = 8² + 6² = 64 + 36 = 100</div><div class="pyth-eq">SA = ${sqrt('100')} = <span class="ans-value">10 cm</span></div></div>`,
                 response: `La génératrice SA mesure <strong>10 cm</strong>.`
               }
-            ]
+            ],
+            generate() {
+              const [r, h, g] = pick([[6, 8, 10], [3, 4, 5], [5, 12, 13], [8, 15, 17], [9, 12, 15]]);
+              return {
+                statement: `<p>Un cône de révolution a un rayon <strong>OA = ${r} cm</strong> et une hauteur <strong>SO = ${h} cm</strong>.</p>
+                  <div class="svg-row">${svgCone({ rLbl: `${r} cm`, hLbl: `${h} cm`, gLbl: 'SA = ?', caption: 'Triangle rectangle SOA' })}</div>
+                  <p>Calcule la longueur de la génératrice <strong>SA</strong>.</p>`,
+                steps: [
+                  { title: 'Application du théorème de Pythagore dans SOA', calc: `<div class="pyth-redac"><div class="pyth-eq">Le triangle SOA est rectangle en O : SA² = SO² + OA²</div><div class="pyth-eq">SA² = ${h}² + ${r}² = ${h * h} + ${r * r} = ${g * g}</div><div class="pyth-eq">SA = ${sqrt(String(g * g))} = <span class="ans-value">${g} cm</span></div></div>`, response: `La génératrice SA mesure <strong>${g} cm</strong>.` }
+                ]
+              };
+            }
           },
           {
             num: 10, title: "Cherche l'erreur ! (Rayon vs Diamètre dans un cône)", level: 'En action', levelClass: 'badge-action', dotClass: 'dot-action',
@@ -722,7 +748,21 @@
               { title: 'Étape 1 — Volume du cylindre', calc: calcLine('V cyl.', 'π × 2² × 5', '20π m³'), response: `Le cylindre a un volume de <strong>20π m³</strong>.` },
               { title: 'Étape 2 — Volume du cône', calc: calcLine('V cône', frac('π × 2² × 3', '3'), '4π m³'), response: `Le cône a un volume de <strong>4π m³</strong>.` },
               { title: 'Étape 3 — Volume total', calc: calcLine('V total', '20π + 4π = 24π', '75 m³', '≈'), response: `Le silo a un volume total de <strong>24π m³</strong>, soit environ <strong>75 m³</strong>.` }
-            ]
+            ],
+            generate() {
+              const r = pick([2, 3]), hCyl = pick([4, 5, 6]), hCone = pick([3, 6]);
+              const vCyl = r * r * hCyl, vCone = (r * r * hCone) / 3, vTot = vCyl + vCone;
+              const approx = Math.round(vTot * Math.PI);
+              return {
+                statement: `<p>Un silo agricole est composé d'un <strong>cylindre</strong> de rayon <strong>${r} m</strong> et de hauteur <strong>${hCyl} m</strong>, surmonté d'un <strong>cône</strong> de même rayon <strong>${r} m</strong> et de hauteur <strong>${hCone} m</strong>.</p>
+                  <p>Calcule le volume total du silo (en valeur exacte en fonction de π, puis arrondi au m³ près).</p>`,
+                steps: [
+                  { title: 'Étape 1 — Volume du cylindre', calc: calcLine('V cyl.', `π × ${r}² × ${hCyl}`, `${vCyl}π m³`), response: `Le cylindre a un volume de <strong>${vCyl}π m³</strong>.` },
+                  { title: 'Étape 2 — Volume du cône', calc: calcLine('V cône', frac(`π × ${r}² × ${hCone}`, '3'), `${vCone}π m³`), response: `Le cône a un volume de <strong>${vCone}π m³</strong>.` },
+                  { title: 'Étape 3 — Volume total', calc: calcLine('V total', `${vCyl}π + ${vCone}π = ${vTot}π`, `${approx} m³`, '≈'), response: `Le silo a un volume total de <strong>${vTot}π m³</strong>, soit environ <strong>${approx} m³</strong>.` }
+                ]
+              };
+            }
           },
           {
             num: 18, title: 'Masse d’un presse-papier en verre (Volume & Masse volumique)', level: 'Défi bonus', levelClass: 'badge-defi', dotClass: 'dot-defi',
@@ -737,7 +777,28 @@
             steps: [
               { title: 'Question 1 — Volume', calc: calcLine('V', frac('6 × 6 × 8', '3'), '96 cm³'), response: `Le volume est de <strong>96 cm³</strong>.` },
               { title: 'Question 2 — Masse', calc: calcLine('Masse', '96 × 2,5', '240 g'), response: `Ce presse-papier pèse <strong>240 g</strong>.` }
-            ]
+            ],
+            generate() {
+              const cfg = pick([
+                { c: 6, h: 8,  rho: 2.5 },
+                { c: 6, h: 10, rho: 2.5 },
+                { c: 5, h: 12, rho: 2.7 },
+                { c: 6, h: 9,  rho: 2.5 }
+              ]);
+              const v = (cfg.c * cfg.c * cfg.h) / 3;
+              const m = Math.round(v * cfg.rho * 10) / 10;
+              return {
+                statement: `<p>Un presse-papier en verre plein a la forme d'une pyramide à base carrée de côté <strong>${cfg.c} cm</strong> et de hauteur <strong>${cfg.h} cm</strong>. Sa masse volumique est de <strong>${fmtFr(cfg.rho)} g/cm³</strong>.</p>
+                  <ol>
+                    <li>Calcule le volume de ce presse-papier (en cm³).</li>
+                    <li>Calcule sa masse en grammes.</li>
+                  </ol>`,
+                steps: [
+                  { title: 'Question 1 — Volume', calc: calcLine('V', frac(`${cfg.c} × ${cfg.c} × ${cfg.h}`, '3'), `${v} cm³`), response: `Le volume est de <strong>${v} cm³</strong>.` },
+                  { title: 'Question 2 — Masse', calc: calcLine('Masse', `${v} × ${fmtFr(cfg.rho)}`, `${fmtFr(m)} g`), response: `Ce presse-papier pèse <strong>${fmtFr(m)} g</strong>.` }
+                ]
+              };
+            }
           }
         ]
       },
@@ -822,7 +883,29 @@
             steps: [
               { title: 'Question 1 — Petite pyramide', calc: calcLine('V1', frac('4 × 4 × 6', '3'), '32 cm³'), response: `La petite pyramide nécessite <strong>32 cm³</strong> de plastique.` },
               { title: 'Question 2 — Grande pyramide (k = 1,5)', calc: calcLine('V2', '32 × 1,5³ = 32 × 3,375', '108 cm³'), response: `La grande pyramide nécessite <strong>108 cm³</strong> de plastique.` }
-            ]
+            ],
+            generate() {
+              const cfg = pick([
+                { c: 4, h: 6, k: 1.5 }, // V1=32, V2=108
+                { c: 3, h: 6, k: 2 },   // V1=18, V2=144
+                { c: 6, h: 5, k: 2 },   // V1=60, V2=480
+                { c: 4, h: 9, k: 1.5 }  // V1=48, V2=162
+              ]);
+              const v1 = (cfg.c * cfg.c * cfg.h) / 3;
+              const k3 = Math.round(cfg.k * cfg.k * cfg.k * 1000) / 1000;
+              const v2 = Math.round(v1 * k3 * 100) / 100;
+              return {
+                statement: `<p>Avec une imprimante 3D, on imprime une petite pyramide pleine à base carrée de côté <strong>${cfg.c} cm</strong> et de hauteur <strong>${cfg.h} cm</strong>.</p>
+                  <ol>
+                    <li>Calcule le volume de plastique utilisé (en cm³).</li>
+                    <li>On imprime ensuite la même pyramide en agrandissant toutes ses dimensions d'un facteur <strong>k = ${fmtFr(cfg.k)}</strong>. Quel volume de plastique faut-il ?</li>
+                  </ol>`,
+                steps: [
+                  { title: 'Question 1 — Petite pyramide', calc: calcLine('V1', frac(`${cfg.c} × ${cfg.c} × ${cfg.h}`, '3'), `${v1} cm³`), response: `La petite pyramide nécessite <strong>${v1} cm³</strong> de plastique.` },
+                  { title: `Question 2 — Grande pyramide (k = ${fmtFr(cfg.k)})`, calc: calcLine('V2', `${v1} × ${fmtFr(cfg.k)}³ = ${v1} × ${fmtFr(k3)}`, `${fmtFr(v2)} cm³`), response: `La grande pyramide nécessite <strong>${fmtFr(v2)} cm³</strong> de plastique.` }
+                ]
+              };
+            }
           },
           {
             num: 23, title: 'Repérage dans un pavé droit (Coordonnées 3D)', level: 'Défi bonus', levelClass: 'badge-defi', dotClass: 'dot-defi',

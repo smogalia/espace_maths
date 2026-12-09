@@ -411,7 +411,15 @@
               <div class="svg-row">
                 ${svgRightTri({ pA:[35,120], pB:[35,35], pC:[175,120], lblA:'E', lblB:'D', lblC:'F', sideAB:'5 cm', sideAC:'12 cm', sideBC:'?', raCorner:'A', caption:'DEF rectangle en E' })}
               </div>`,
-            steps: pythSteps({ tri: 'DEF', ra: 'E', hyp: 'DF', s1: 'DE', s2: 'EF', vHyp: null, v1: 5, v2: 12, unit: 'cm', conclusion: `L'hypoténuse DF mesure <strong>13 cm</strong>.` })
+            steps: pythSteps({ tri: 'DEF', ra: 'E', hyp: 'DF', s1: 'DE', s2: 'EF', vHyp: null, v1: 5, v2: 12, unit: 'cm', conclusion: `L'hypoténuse DF mesure <strong>13 cm</strong>.` }),
+            generate() {
+              const [a, b, c] = pick([[5, 12, 13], [6, 8, 10], [8, 15, 17], [9, 12, 15], [7, 24, 25]]);
+              return {
+                statement: `<p>Calcule la longueur <strong>DF</strong> dans le triangle DEF rectangle en E.</p>
+                  <div class="svg-row">${svgRightTri({ pA:[35,120], pB:[35,35], pC:[175,120], lblA:'E', lblB:'D', lblC:'F', sideAB:`${a} cm`, sideAC:`${b} cm`, sideBC:'?', raCorner:'A', caption:'DEF rectangle en E' })}</div>`,
+                steps: pythSteps({ tri: 'DEF', ra: 'E', hyp: 'DF', s1: 'DE', s2: 'EF', vHyp: null, v1: a, v2: b, unit: 'cm', conclusion: `L'hypoténuse DF mesure <strong>${c} cm</strong>.` })
+              };
+            }
           },
           {
             num: 9, title: 'Hypoténuse et valeur approchée', level: 'En action', levelClass: 'badge-action', dotClass: 'dot-action',
@@ -446,7 +454,15 @@
             notions: ["Diagonale d'un rectangle", "Calculer l'hypoténuse"],
             hint: `Modélise le demi-terrain par un triangle ABC rectangle en A avec AB = 30 m et AC = 40 m.`,
             statement: `<p>Sur un demi-terrain de football rectangulaire ABCD de <strong>40 m de long</strong> (AC) sur <strong>30 m de large</strong> (AB), un joueur fait une passe en diagonale de B vers C. Quelle est la longueur de cette passe ?</p>`,
-            steps: pythSteps({ tri: 'ABC', ra: 'A', hyp: 'BC', s1: 'AB', s2: 'AC', vHyp: null, v1: 30, v2: 40, unit: 'm', conclusion: `La passe en diagonale mesure exactement <strong>50 m</strong>.` })
+            steps: pythSteps({ tri: 'ABC', ra: 'A', hyp: 'BC', s1: 'AB', s2: 'AC', vHyp: null, v1: 30, v2: 40, unit: 'm', conclusion: `La passe en diagonale mesure exactement <strong>50 m</strong>.` }),
+            generate() {
+              const [w, l, d] = pick([[30, 40, 50], [24, 32, 40], [18, 24, 30], [20, 48, 52]]);
+              return {
+                hint: `Modélise le demi-terrain par un triangle ABC rectangle en A avec AB = ${w} m et AC = ${l} m.`,
+                statement: `<p>Sur un demi-terrain de football rectangulaire ABCD de <strong>${l} m de long</strong> (AC) sur <strong>${w} m de large</strong> (AB), un joueur fait une passe en diagonale de B vers C. Quelle est la longueur de cette passe ?</p>`,
+                steps: pythSteps({ tri: 'ABC', ra: 'A', hyp: 'BC', s1: 'AB', s2: 'AC', vHyp: null, v1: w, v2: l, unit: 'm', conclusion: `La passe en diagonale mesure exactement <strong>${d} m</strong>.` })
+              };
+            }
           },
           {
             num: 11, title: "Taille d'un écran Gaming", level: 'En action', levelClass: 'badge-action', dotClass: 'dot-action',
@@ -462,7 +478,30 @@
                 calc: calcLine('Taille', frac('69', '2,54'), '27,2 pouces', '≈'),
                 response: `Oui, il s'agit bien d'un écran <strong>27 pouces</strong>.`
               }]
-            })
+            }),
+            generate() {
+              const cfg = pick([
+                { w: 60, h: 34, target: 27 },
+                { w: 53, h: 30, target: 24 },
+                { w: 71, h: 40, target: 32 },
+                { w: 48, h: 27, target: 22 }
+              ]);
+              const diag = Math.round(Math.hypot(cfg.w, cfg.h) * 10) / 10;
+              const inches = Math.round((diag / 2.54) * 10) / 10;
+              return {
+                hint: `Calcule la diagonale BC du triangle ABC rectangle en A (AB = ${cfg.h} cm, AC = ${cfg.w} cm), puis divise par 2,54.`,
+                statement: `<p>Un écran PC rectangulaire mesure <strong>${cfg.w} cm de large</strong> et <strong>${cfg.h} cm de haut</strong>. Sachant que <strong>1 pouce = 2,54 cm</strong>, cet écran est-il bien un écran <strong>${cfg.target} pouces</strong> ?</p>`,
+                steps: pythSteps({
+                  tri: 'ABC', ra: 'A', hyp: 'BC', s1: 'AB', s2: 'AC', vHyp: null, v1: cfg.h, v2: cfg.w, unit: 'cm', approx: true, decimals: 1,
+                  conclusion: `La diagonale mesure environ <strong>${fmtFr(diag)} cm</strong>.`,
+                  extraAfter: [{
+                    title: 'Étape 6 — Conversion en pouces',
+                    calc: calcLine('Taille', frac(fmtFr(diag), '2,54'), `${fmtFr(inches)} pouces`, '≈'),
+                    response: `Oui, il s'agit bien d'un écran <strong>${cfg.target} pouces</strong>.`
+                  }]
+                })
+              };
+            }
           },
           {
             num: 12, title: 'Tyrolienne au parc aventure', level: 'Défi bonus', levelClass: 'badge-defi', dotClass: 'dot-defi',
@@ -525,7 +564,16 @@
               <div class="svg-row">
                 ${svgRightTri({ pA:[35,120], pB:[35,35], pC:[175,120], lblA:'K', lblB:'I', lblC:'J', sideAB:'5 cm', sideAC:'?', sideBC:'13 cm', raCorner:'A', caption:'IJK rectangle en K' })}
               </div>`,
-            steps: pythSteps({ tri: 'IJK', ra: 'K', hyp: 'IJ', s1: 'IK', s2: 'KJ', vHyp: 13, v1: 5, v2: null, unit: 'cm', conclusion: `Le côté KJ mesure <strong>12 cm</strong>.` })
+            steps: pythSteps({ tri: 'IJK', ra: 'K', hyp: 'IJ', s1: 'IK', s2: 'KJ', vHyp: 13, v1: 5, v2: null, unit: 'cm', conclusion: `Le côté KJ mesure <strong>12 cm</strong>.` }),
+            generate() {
+              const [a, b, c] = pick([[5, 12, 13], [6, 8, 10], [8, 15, 17], [9, 12, 15]]);
+              return {
+                hint: `L'hypoténuse est [IJ] = ${c} cm. Écris d'abord IJ² = IK² + KJ², puis remplace sans changer l'ordre.`,
+                statement: `<p>Calcule la longueur <strong>KJ</strong> dans le triangle IJK rectangle en K.</p>
+                  <div class="svg-row">${svgRightTri({ pA:[35,120], pB:[35,35], pC:[175,120], lblA:'K', lblB:'I', lblC:'J', sideAB:`${a} cm`, sideAC:'?', sideBC:`${c} cm`, raCorner:'A', caption:'IJK rectangle en K' })}</div>`,
+                steps: pythSteps({ tri: 'IJK', ra: 'K', hyp: 'IJ', s1: 'IK', s2: 'KJ', vHyp: c, v1: a, v2: null, unit: 'cm', conclusion: `Le côté KJ mesure <strong>${b} cm</strong>.` })
+              };
+            }
           },
           {
             num: 15, title: 'Côté de l’angle droit et arrondi', level: 'En action', levelClass: 'badge-action', dotClass: 'dot-action',
@@ -565,7 +613,16 @@
               <div class="svg-row">
                 ${svgRightTri({ pA:[45,130], pB:[45,25], pC:[145,130], lblA:'M', lblB:'S', lblC:'P', sideAB:'MS = ?', sideAC:'1,4 m', sideBC:'5 m', raCorner:'A', caption:'Mur vertical & échelle' })}
               </div>`,
-            steps: pythSteps({ tri: 'MSP', ra: 'M', hyp: 'SP', s1: 'MS', s2: 'MP', vHyp: 5, v1: null, v2: 1.4, unit: 'm', conclusion: `Le sommet de l'échelle touche le mur à <strong>4,8 m</strong> de hauteur.` })
+            steps: pythSteps({ tri: 'MSP', ra: 'M', hyp: 'SP', s1: 'MS', s2: 'MP', vHyp: 5, v1: null, v2: 1.4, unit: 'm', conclusion: `Le sommet de l'échelle touche le mur à <strong>4,8 m</strong> de hauteur.` }),
+            generate() {
+              const [hyp, base, haut] = pick([[5, 1.4, 4.8], [5, 3, 4], [4, 2.4, 3.2], [6.5, 2.5, 6]]);
+              return {
+                hint: `L'échelle [SP] = ${fmtFr(hyp)} m est l'hypoténuse du triangle MSP rectangle en M.`,
+                statement: `<p>Une échelle de <strong>${fmtFr(hyp)} m</strong> est posée contre un mur vertical. Son pied P est à <strong>${fmtFr(base)} m</strong> du mur M. À quelle hauteur MS le sommet de l'échelle touche-t-il le mur ?</p>
+                  <div class="svg-row">${svgRightTri({ pA:[45,130], pB:[45,25], pC:[145,130], lblA:'M', lblB:'S', lblC:'P', sideAB:'MS = ?', sideAC:`${fmtFr(base)} m`, sideBC:`${fmtFr(hyp)} m`, raCorner:'A', caption:'Mur vertical & échelle' })}</div>`,
+                steps: pythSteps({ tri: 'MSP', ra: 'M', hyp: 'SP', s1: 'MS', s2: 'MP', vHyp: hyp, v1: null, v2: base, unit: 'm', conclusion: `Le sommet de l'échelle touche le mur à <strong>${fmtFr(haut)} m</strong> de hauteur.` })
+              };
+            }
           },
           {
             num: 17, title: "Altitude d'un drone", level: 'En action', levelClass: 'badge-action', dotClass: 'dot-action',
@@ -577,7 +634,16 @@
               <div class="svg-row">
                 ${svgRightTri({ pA:[175,120], pB:[175,30], pC:[35,120], lblA:'H', lblB:'D', lblC:'P', sideAB:'HD = ?', sideAC:'40 m', sideBC:'50 m', raCorner:'A', caption:'Pilote (P) et Drone (D)' })}
               </div>`,
-            steps: pythSteps({ tri: 'HDP', ra: 'H', hyp: 'PD', s1: 'HD', s2: 'HP', vHyp: 50, v1: null, v2: 40, unit: 'm', conclusion: `Le drone vole à <strong>30 m</strong> d'altitude.` })
+            steps: pythSteps({ tri: 'HDP', ra: 'H', hyp: 'PD', s1: 'HD', s2: 'HP', vHyp: 50, v1: null, v2: 40, unit: 'm', conclusion: `Le drone vole à <strong>30 m</strong> d'altitude.` }),
+            generate() {
+              const [hyp, sol, alt] = pick([[50, 40, 30], [65, 60, 25], [85, 75, 40], [100, 80, 60]]);
+              return {
+                hint: `La distance directe pilote-drone PD = ${hyp} m est l'hypoténuse du triangle HDP rectangle en H.`,
+                statement: `<p>Un drone D se trouve à une distance directe de <strong>${hyp} m</strong> de son pilote P et à une distance horizontale au sol HP de <strong>${sol} m</strong>. À quelle altitude HD vole le drone ?</p>
+                  <div class="svg-row">${svgRightTri({ pA:[175,120], pB:[175,30], pC:[35,120], lblA:'H', lblB:'D', lblC:'P', sideAB:'HD = ?', sideAC:`${sol} m`, sideBC:`${hyp} m`, raCorner:'A', caption:'Pilote (P) et Drone (D)' })}</div>`,
+                steps: pythSteps({ tri: 'HDP', ra: 'H', hyp: 'PD', s1: 'HD', s2: 'HP', vHyp: hyp, v1: null, v2: sol, unit: 'm', conclusion: `Le drone vole à <strong>${alt} m</strong> d'altitude.` })
+              };
+            }
           },
           {
             num: 18, title: "L'arbre cassé par le cyclone", level: 'Défi bonus', levelClass: 'badge-defi', dotClass: 'dot-defi',

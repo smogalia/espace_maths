@@ -381,7 +381,21 @@
             steps: [
               { title: 'Question 1 — Nature de ABM’M', response: `Par définition de la translation qui transforme A en B, les droites (AB) et (MM') sont parallèles et AB = MM', donc <strong>ABM'M est un parallélogramme</strong>.` },
               { title: 'Question 2 — Longueur MM’', calc: calcLine("MM'", 'AB', '6 cm'), response: `Le segment [MM'] mesure <strong>6 cm</strong>.` }
-            ]
+            ],
+            generate() {
+              const ab = pick([4.5, 5, 6, 7.5, 8, 9]);
+              return {
+                statement: `<p>On considère deux points A et B distants de <strong>${fmtFr(ab)} cm</strong>, et un point M n'appartenant pas à la droite (AB). On construit le point <strong>M'</strong>, image de M par la translation qui transforme A en B.</p>
+                  <ol>
+                    <li>Quelle est la nature du quadrilatère <strong>ABM'M</strong> ? Justifie.</li>
+                    <li>Quelle est la longueur du segment <strong>[MM']</strong> ?</li>
+                  </ol>`,
+                steps: [
+                  { title: 'Question 1 — Nature de ABM’M', response: `Par définition de la translation qui transforme A en B, les droites (AB) et (MM') sont parallèles et AB = MM', donc <strong>ABM'M est un parallélogramme</strong>.` },
+                  { title: 'Question 2 — Longueur MM’', calc: calcLine("MM'", 'AB', `${fmtFr(ab)} cm`), response: `Le segment [MM'] mesure <strong>${fmtFr(ab)} cm</strong>.` }
+                ]
+              };
+            }
           },
           {
             num: 5, title: 'Enchaîner deux translations successives', level: 'En action', levelClass: 'badge-action', dotClass: 'dot-action',
@@ -579,8 +593,23 @@
               </ol>`,
             steps: [
               { title: 'Question 1 — Image de D', response: `Comme AD = AB et l'angle DAB = 90° dans le sens antihoraire, l'image de D est le point <strong>B</strong>.` },
-              { title: 'Question 2 — Image du triangle ACD', response: `A reste fixe, D va en B et C va en un point C' tel que ABC'B soit un carré : l'image de ACD est le triangle <strong>AC'B</strong> (de même aire 12,5 cm²).` }
-            ]
+              { title: 'Question 2 — Image du triangle ACD', response: `A reste fixe, D va en B et C va en un point C' (au-dessus de B, avec BC' = 5 cm et angle ABC' = 90°) : l'image de ACD est le triangle rectangle isocèle <strong>AC'B</strong> (de même aire 12,5 cm²).` }
+            ],
+            generate() {
+              const c = pick([4, 5, 6, 8]);
+              const aire = (c * c) / 2;
+              return {
+                statement: `<p>ABCD est un carré de côté <strong>${c} cm</strong> (les sommets A, B, C, D se suivent dans le sens horaire).</p>
+                  <ol>
+                    <li>Quelle est l'image du point <strong>D</strong> par la rotation de <strong>centre A</strong> et d'angle <strong>90° dans le sens antihoraire</strong> ?</li>
+                    <li>Quelle est l'aire du triangle image de <strong>ACD</strong> par cette même rotation ?</li>
+                  </ol>`,
+                steps: [
+                  { title: 'Question 1 — Image de D', response: `Comme AD = AB et l'angle DAB = 90° dans le sens antihoraire, l'image de D est le point <strong>B</strong>.` },
+                  { title: 'Question 2 — Aire du triangle image', calc: calcLine('Aire', frac(`${c} × ${c}`, '2'), `${fmtFr(aire)} cm²`), response: `La rotation conserve les aires : le triangle image a la même aire que ACD, soit <strong>${fmtFr(aire)} cm²</strong>.` }
+                ]
+              };
+            }
           },
           {
             num: 12, title: 'Défi : Retrouver le centre et l’angle d’une rotation', level: 'Défi bonus', levelClass: 'badge-defi', dotClass: 'dot-defi',
@@ -742,7 +771,17 @@
               <p>Quelle est l'<strong>aire exacte</strong> de la nouvelle figure ainsi obtenue ? Justifie sans aucun calcul compliqué.</p>`,
             steps: [
               { title: 'Raisonnement par conservation des aires', calc: calcLine('Aire', '6 × 6', '36 cm²'), response: `La rotation <strong>conserve les aires</strong> : le morceau déplacé a exactement la même aire que le trou laissé en haut. L'aire totale reste donc égale à celle du carré de départ : <strong>36 cm²</strong> !` }
-            ]
+            ],
+            generate() {
+              const c = pick([5, 6, 7, 8, 9, 10]);
+              return {
+                statement: `<p>On part d'un <strong>carré ABCD de côté ${c} cm</strong>. On découpe un triangle rectangle sur le côté supérieur et on le déplace par une <strong>rotation de 90° autour du sommet B</strong> pour le coller sur le côté droit.</p>
+                  <p>Quelle est l'<strong>aire exacte</strong> de la nouvelle figure ainsi obtenue ? Justifie sans calcul compliqué.</p>`,
+                steps: [
+                  { title: 'Raisonnement par conservation des aires', calc: calcLine('Aire', `${c} × ${c}`, `${c * c} cm²`), response: `La rotation <strong>conserve les aires</strong> : l'aire totale reste exactement celle du carré de départ, soit <strong>${c * c} cm²</strong> !` }
+                ]
+              };
+            }
           }
         ]
       },
@@ -887,7 +926,23 @@
                 calc: `${calcLine('Hypoténuse AB', 'AB² = 3² + 4² = 25 ⇒ AB', '5 cm')}<div style="margin-top:6px;">${calcLine('Périmètre', '4 × 5', '20 cm')}</div>`,
                 response: `La rotation conserve les longueurs : les 4 bords extérieurs mesurent 5 cm chacun, soit un périmètre de <strong>20 cm</strong>.`
               }
-            ]
+            ],
+            generate() {
+              const [a, b, c] = pick([[3, 4, 5], [6, 8, 10], [5, 12, 13], [8, 15, 17]]);
+              const aire1 = (a * b) / 2, aireTot = 4 * aire1, perim = 4 * c;
+              return {
+                statement: `<p>Pour créer le logo du club sportif du Collège Paul Hermann, on part d'un triangle rectangle <strong>OAB</strong> rectangle en O avec <strong>OA = ${a} cm</strong> et <strong>OB = ${b} cm</strong>.</p>
+                  <p>On construit ensuite trois autres triangles en faisant tourner OAB autour de <strong>O</strong> par des rotations successives de <strong>90° dans le sens horaire</strong>.</p>
+                  <ol>
+                    <li>Calcule l'aire du triangle de départ <strong>OAB</strong>, puis déduis-en l'aire totale du logo formé par les 4 triangles.</li>
+                    <li>Calcule le périmètre extérieur du logo (formé par les 4 hypoténuses).</li>
+                  </ol>`,
+                steps: [
+                  { title: 'Question 1 — Aire du logo', calc: `${calcLine('Aire OAB', frac(`${a} × ${b}`, '2'), `${aire1} cm²`)}<div style="margin-top:6px;">${calcLine('Aire logo', `4 × ${aire1}`, `${aireTot} cm²`)}</div>`, response: `L'aire totale du logo vaut <strong>${aireTot} cm²</strong>.` },
+                  { title: 'Question 2 — Périmètre extérieur', calc: `${calcLine('Hypoténuse AB', `AB² = ${a}² + ${b}² = ${c * c} ⇒ AB`, `${c} cm`)}<div style="margin-top:6px;">${calcLine('Périmètre', `4 × ${c}`, `${perim} cm`)}</div>`, response: `Le périmètre extérieur du logo vaut <strong>${perim} cm</strong>.` }
+                ]
+              };
+            }
           }
         ]
       }

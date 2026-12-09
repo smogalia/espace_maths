@@ -200,7 +200,7 @@
       num: '14',
       title: 'Arithmétique & Nombres premiers',
       domain: 'Nombres et calculs',
-      periods: [1, 3],
+      periods: [1, 3, 5],
       items: [
         { id: 'obj_14_1', text: "Effectuer une division euclidienne et écrire l'égalité correspondante (a = b × q + r avec 0 ≤ r < b)." },
         { id: 'obj_14_2', text: "Utiliser les critères de divisibilité par 2, 3, 5, 9 et 10 pour déterminer les multiples et diviseurs d'un entier." },

@@ -1,6 +1,6 @@
 /* ==========================================================================
  * PROGRESSION SPIRALÉE 4e — ACADÉMIE DE LA RÉUNION (AOÛT → JUILLET)
- * 70 micro-séquences calibrées à 6 exercices (2h à 3h) — 100 % conforme BO 2026
+ * 73 micro-séquences calibrées à 6 exercices (2h à 3h) — 100 % conforme BO 2026
  * Modifiable librement : réorganise l'ordre ou ajuste les numéros (exNums).
  * ========================================================================== */
 (function () {
@@ -639,6 +639,33 @@
       chapterId: 'calcul-litteral-equations',
       exNums: [25, 26, 27, 28, 29, 30],
       attendus: "Produire des formules (2n, 2n+1, allumettes, carré bordé), invalider par contre-exemple et conjecturer au tableur (BO 2026)."
+    },
+    {
+      id: 'p5_arith_3',
+      period: 5, periodLabel: 'Période 5 — Mai → Juillet (Hiver austral)',
+      code: 'S71', duration: '2h',
+      title: "Arithmétique (3) : Carrelage (PGCD), PPCM & Preuves de divisibilité",
+      chapterId: 'arithmetique',
+      exNums: [13, 14, 15, 16, 17, 18],
+      attendus: "Résoudre des problèmes Brevet (carrelage, phares, fractions irréductibles) et prouver une divisibilité par le calcul littéral."
+    },
+    {
+      id: 'p5_fonc_3',
+      period: 5, periodLabel: 'Période 5 — Mai → Juillet (Hiver austral)',
+      code: 'S72', duration: '2h',
+      title: "Fonctions (3) : Notation f(x), Antécédents & Modélisation Brevet",
+      chapterId: 'notion-fonction',
+      exNums: [13, 14, 15, 16, 17, 18],
+      attendus: "Calculer images et antécédents, lire plusieurs antécédents sur un graphique et modéliser une situation concrète."
+    },
+    {
+      id: 'p5_scratch_3',
+      period: 5, periodLabel: 'Période 5 — Mai → Juillet (Hiver austral)',
+      code: 'S73', duration: '2h',
+      title: "Scratch (3) : Conditions (et/ou), Boucle « répéter jusqu’à » & Brevet",
+      chapterId: 'pensee-informatique-scratch',
+      exNums: [13, 14, 15, 16, 17, 18],
+      attendus: "Maîtriser les conditions composées, les boucles conditionnelles, le lien Scratch ↔ calcul littéral et les simulations."
     }
   ]);
 })();
