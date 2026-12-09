@@ -1321,6 +1321,7 @@ function renderEvalPicker() {
   if (!filtered.length) {
     picker.innerHTML = `<div style="padding:18px; text-align:center; color:#64748b; font-weight:700; font-size:0.86rem;">Aucun exercice disponible pour ce filtre. Coche au moins un chapitre ou élargis le filtre de niveau.</div>`;
     updateEvalTotalBadge();
+    if (typeof syncAndRenderEvalObjectivesPicker === 'function') syncAndRenderEvalObjectivesPicker();
     return;
   }
 
@@ -1357,6 +1358,7 @@ function renderEvalPicker() {
   });
   picker.innerHTML = html;
   updateEvalTotalBadge();
+  if (typeof syncAndRenderEvalObjectivesPicker === 'function') syncAndRenderEvalObjectivesPicker();
 }
 
 function buildMultiChapterQrStrip(chapterIds, includeMethodForSingle = false) {
@@ -1405,20 +1407,146 @@ function getOrderedSelectedEvalItems() {
   return evalCatalog.filter(it => evalSelection[it.key] !== undefined);
 }
 
+let evalSelectedObjectives = new Set();
+let evalObjectivesKnownChapterIds = new Set();
+
+function getActiveEvalChapterIdsForObjectives() {
+  const selItems = getOrderedSelectedEvalItems();
+  const ids = Array.from(new Set(selItems.map(it => it.chId)));
+  if (ids.length) return ids;
+  return Array.from(new Set(evalCatalog.map(it => it.chId)));
+}
+
+function syncEvalObjectivesWithChapters(chapterIds) {
+  const curSet = new Set(chapterIds);
+  // Retirer les chapitres qui ne sont plus dans l'évaluation
+  evalObjectivesKnownChapterIds.forEach(oldId => {
+    if (!curSet.has(oldId)) {
+      const b = (typeof getObjectifsChapter === 'function') ? getObjectifsChapter(oldId) : null;
+      if (b && Array.isArray(b.items)) {
+        b.items.forEach(it => evalSelectedObjectives.delete(it.id));
+      }
+      evalObjectivesKnownChapterIds.delete(oldId);
+    }
+  });
+  // Cocher par défaut les objectifs de tout nouveau chapitre ajouté
+  chapterIds.forEach(cid => {
+    if (!evalObjectivesKnownChapterIds.has(cid)) {
+      evalObjectivesKnownChapterIds.add(cid);
+      const b = (typeof getObjectifsChapter === 'function') ? getObjectifsChapter(cid) : null;
+      if (b && Array.isArray(b.items)) {
+        b.items.forEach(it => evalSelectedObjectives.add(it.id));
+      }
+    }
+  });
+}
+
+function onEvalObjectivesToggle(checked) {
+  markEvalPreviewStale();
+  const wrap = document.getElementById('evalObjectivesPickerWrap');
+  if (wrap) wrap.style.display = checked ? 'block' : 'none';
+  if (checked) syncAndRenderEvalObjectivesPicker();
+}
+
+function toggleEvalObjective(objId, checked) {
+  if (checked) evalSelectedObjectives.add(objId);
+  else evalSelectedObjectives.delete(objId);
+  markEvalPreviewStale();
+  syncAndRenderEvalObjectivesPicker();
+}
+
+function applyEvalObjectivesPreset(preset) {
+  const chIds = getActiveEvalChapterIdsForObjectives();
+  syncEvalObjectivesWithChapters(chIds);
+  const cls = getActiveClass();
+  const blocks = chIds.map(id => (typeof getObjectifsChapter === 'function') ? getObjectifsChapter(id) : null).filter(Boolean);
+
+  blocks.forEach(b => {
+    const doneArr = (cls && cls.objectifsDone && Array.isArray(cls.objectifsDone[b.chapterId])) ? cls.objectifsDone[b.chapterId] : [];
+    const todayArr = (cls && cls.objectifsToday && Array.isArray(cls.objectifsToday[b.chapterId])) ? cls.objectifsToday[b.chapterId] : [];
+    (b.items || []).forEach(it => {
+      if (preset === 'all') evalSelectedObjectives.add(it.id);
+      else if (preset === 'none') evalSelectedObjectives.delete(it.id);
+      else if (preset === 'done') {
+        if (doneArr.includes(it.id)) evalSelectedObjectives.add(it.id);
+        else evalSelectedObjectives.delete(it.id);
+      } else if (preset === 'today') {
+        if (todayArr.includes(it.id)) evalSelectedObjectives.add(it.id);
+        else evalSelectedObjectives.delete(it.id);
+      }
+    });
+  });
+  markEvalPreviewStale();
+  syncAndRenderEvalObjectivesPicker();
+}
+
+function syncAndRenderEvalObjectivesPicker() {
+  const cb = document.getElementById('evalOptObjectives');
+  const wrap = document.getElementById('evalObjectivesPickerWrap');
+  const listEl = document.getElementById('evalObjectivesPickerList');
+  const badgeEl = document.getElementById('evalObjectivesCountBadge');
+  const chIds = getActiveEvalChapterIdsForObjectives();
+  syncEvalObjectivesWithChapters(chIds);
+
+  if (wrap) wrap.style.display = (cb && cb.checked) ? 'block' : 'none';
+  if (!listEl || !cb || !cb.checked) return;
+
+  const cls = getActiveClass();
+  const blocks = chIds.map(id => (typeof getObjectifsChapter === 'function') ? getObjectifsChapter(id) : null).filter(Boolean);
+  if (!blocks.length) {
+    listEl.innerHTML = `<div style="font-size:0.8rem; color:#64748b; padding:6px; text-align:center;">Sélectionne au moins un exercice pour afficher les objectifs associés.</div>`;
+    if (badgeEl) badgeEl.textContent = '🎯 0 objectif sélectionné';
+    return;
+  }
+
+  let totalCnt = 0, selCnt = 0;
+  const multi = blocks.length > 1;
+  const html = blocks.map(b => {
+    const doneArr = (cls && cls.objectifsDone && Array.isArray(cls.objectifsDone[b.chapterId])) ? cls.objectifsDone[b.chapterId] : [];
+    const todayArr = (cls && cls.objectifsToday && Array.isArray(cls.objectifsToday[b.chapterId])) ? cls.objectifsToday[b.chapterId] : [];
+    const head = multi
+      ? `<div style="font-size:0.74rem; font-weight:900; color:#4338ca; background:#eef2ff; padding:3px 7px; border-radius:5px; margin-top:2px;">Ch. ${escapeHtml(b.num)} — ${escapeHtml(b.title)}</div>`
+      : '';
+    const rows = (b.items || []).map((it, idx) => {
+      totalCnt++;
+      const isChecked = evalSelectedObjectives.has(it.id);
+      if (isChecked) selCnt++;
+      const tags = [
+        doneArr.includes(it.id) ? '<span style="color:#15803d; font-weight:800;">✓</span>' : '',
+        todayArr.includes(it.id) ? '<span style="color:#d97706; font-weight:800;">⭐</span>' : ''
+      ].filter(Boolean).join(' ');
+      return `
+        <label style="display:flex; align-items:flex-start; gap:7px; padding:4px 6px; border-radius:6px; cursor:pointer; font-size:0.8rem; line-height:1.3; background:${isChecked ? '#f0fdf4' : '#ffffff'}; border:1px solid ${isChecked ? '#bbf7d0' : '#f1f5f9'};">
+          <input type="checkbox" ${isChecked ? 'checked' : ''} onchange="toggleEvalObjective('${it.id}', this.checked)" style="margin-top:2px; accent-color:#059669; flex-shrink:0;">
+          <span style="flex:1; color:#0f172a;"><strong>${idx + 1}.</strong> ${escapeHtml(it.text)} ${tags}</span>
+        </label>`;
+    }).join('');
+    return head + rows;
+  }).join('');
+
+  listEl.innerHTML = html;
+  if (badgeEl) {
+    badgeEl.textContent = `🎯 ${selCnt} / ${totalCnt} objectif${selCnt > 1 ? 's' : ''} inclus dans la grille du sujet`;
+  }
+}
+
 function buildEvalObjectivesGridHtml(chapterIds) {
   if (!Array.isArray(chapterIds) || !chapterIds.length) return '';
+  syncEvalObjectivesWithChapters(chapterIds);
   const blocks = chapterIds.map(id => (typeof getObjectifsChapter === 'function') ? getObjectifsChapter(id) : null).filter(Boolean);
   if (!blocks.length) return '';
   const multi = blocks.length > 1;
   const rows = [];
   blocks.forEach(b => {
     (b.items || []).forEach(it => {
+      if (!evalSelectedObjectives.has(it.id)) return;
       rows.push({
         prefix: multi ? `<strong style="color:#4338ca;">[${escapeHtml(b.num)}]</strong> ` : '',
         text: it.text
       });
     });
   });
+  if (!rows.length) return '';
   return `
     <div style="border:1.5px solid #cbd5e1; border-left:4px solid #059669; border-radius:7px; padding:7px 10px; margin-bottom:10px; background:#f8fafc; page-break-inside:avoid;">
       <div style="font-size:8.6pt; font-weight:900; color:#065f46; margin-bottom:4px; display:flex; justify-content:space-between; align-items:center;">
@@ -1428,7 +1556,7 @@ function buildEvalObjectivesGridHtml(chapterIds) {
       <table style="width:100%; border-collapse:collapse; font-size:8pt;">
         <thead>
           <tr style="background:#ecfdf5; color:#064e3b;">
-            <th style="border:1px solid #cbd5e1; padding:3px 6px; text-align:left;">À la fin du chapitre, je suis capable de :</th>
+            <th style="border:1px solid #cbd5e1; padding:3px 6px; text-align:left;">Je suis capable de :</th>
             <th style="border:1px solid #cbd5e1; padding:3px 4px; width:28px; text-align:center;">MI</th>
             <th style="border:1px solid #cbd5e1; padding:3px 4px; width:28px; text-align:center;">MF</th>
             <th style="border:1px solid #cbd5e1; padding:3px 4px; width:28px; text-align:center;">MS</th>
@@ -2930,6 +3058,7 @@ function renderObjectifsModalBody() {
   if (badgeEl) {
     badgeEl.textContent = `${cls.name} : ${doneCount} / ${items.length} traités${todayCount ? ` • ⭐ ${todayCount} du jour` : ''}`;
   }
+  updateObjContractScopeLabels();
 
   listEl.innerHTML = items.map((it, idx) => {
     const isDone = doneArr.includes(it.id);
@@ -2992,8 +3121,41 @@ function closeObjectifsTbiOverlay() {
   document.getElementById('objectifsTbiOverlay').classList.remove('open');
 }
 
-/* ---------- CONTRAT DE CHAPITRE PAPIER A5 (2 FICHES IDENTIQUES PAR PAGE A4) ---------- */
-function buildSingleA5ContractHtml(objCh, opts) {
+/* ---------- CONTRAT DE CHAPITRE PAPIER A5 (2 FICHES IDENTIQUES PAR PAGE A4 — FILTRABLE v105) ---------- */
+function updateObjContractScopeLabels() {
+  const sel = document.getElementById('objContractScopeSelect');
+  const objCh = getObjectifsChapter(activeObjModalChapterId);
+  if (!sel || !objCh) return;
+  const cls = getActiveClass();
+  const allItems = objCh.items || [];
+  const todayArr = (cls && cls.objectifsToday && Array.isArray(cls.objectifsToday[activeObjModalChapterId])) ? cls.objectifsToday[activeObjModalChapterId] : [];
+  const doneArr = (cls && cls.objectifsDone && Array.isArray(cls.objectifsDone[activeObjModalChapterId])) ? cls.objectifsDone[activeObjModalChapterId] : [];
+  const todayCnt = allItems.filter(it => todayArr.includes(it.id)).length;
+  const doneCnt = allItems.filter(it => doneArr.includes(it.id)).length;
+
+  const optAll = sel.querySelector('option[value="all"]');
+  const optToday = sel.querySelector('option[value="today"]');
+  const optDone = sel.querySelector('option[value="done"]');
+  if (optAll) optAll.textContent = `📚 Tout le chapitre (${allItems.length} objectif${allItems.length > 1 ? 's' : ''})`;
+  if (optToday) optToday.textContent = `⭐ Uniquement ceux marqués « Du jour » (${todayCnt} objectif${todayCnt > 1 ? 's' : ''})`;
+  if (optDone) optDone.textContent = `✅ Uniquement ceux cochés « traités » (${doneCnt} objectif${doneCnt > 1 ? 's' : ''})`;
+}
+
+function getFilteredObjContractItems(objCh, scope) {
+  const allItems = (objCh && Array.isArray(objCh.items)) ? objCh.items : [];
+  const cls = getActiveClass();
+  if (scope === 'today') {
+    const todayArr = (cls && cls.objectifsToday && Array.isArray(cls.objectifsToday[objCh.chapterId])) ? cls.objectifsToday[objCh.chapterId] : [];
+    return allItems.filter(it => todayArr.includes(it.id));
+  }
+  if (scope === 'done') {
+    const doneArr = (cls && cls.objectifsDone && Array.isArray(cls.objectifsDone[objCh.chapterId])) ? cls.objectifsDone[objCh.chapterId] : [];
+    return allItems.filter(it => doneArr.includes(it.id));
+  }
+  return allItems;
+}
+
+function buildSingleA5ContractHtml(objCh, items, opts) {
   const cls = getActiveClass();
   let qrBox = '';
   if (opts.includeQr && typeof window.generateQrSvg === 'function') {
@@ -3006,26 +3168,33 @@ function buildSingleA5ContractHtml(objCh, opts) {
     }
   }
   const dysStyle = opts.dysAdapted ? "font-family:Verdana,'Trebuchet MS',sans-serif; letter-spacing:0.03em; line-height:1.55;" : "";
+  const subLabel = opts.scope === 'today'
+    ? 'Objectifs ciblés (séquence en cours)'
+    : (opts.scope === 'done' ? 'Bilan des objectifs travaillés en classe' : 'À coller en début de chapitre');
+  const colHeading = opts.scope === 'today'
+    ? 'Objectifs à maîtriser sur cette séquence :'
+    : (opts.scope === 'done' ? 'Objectifs déjà travaillés que je dois savoir faire seul :' : 'À la fin du chapitre, je dois être capable de :');
+
   return `
     <div class="a5-contract-card" style="${dysStyle}">
       <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; border:1.5px solid #065f46; border-left:5px solid #059669; border-radius:7px; padding:6px 10px; background:#f0fdf4; margin-bottom:7px;">
         <div style="flex:1; min-width:0;">
           <div style="font-size:7.6pt; font-weight:800; color:#047857; text-transform:uppercase;">Collège Paul Hermann • Mathématiques 4<sup>e</sup> (${escapeHtml(cls.name)})</div>
           <div style="font-size:11pt; font-weight:900; color:#0f172a; margin-top:1px;">🎯 Contrat d'objectifs — Ch. ${escapeHtml(objCh.num)} : ${escapeHtml(objCh.title)}</div>
-          <div style="font-size:7.8pt; color:#334155; margin-top:2px;">Nom &amp; Prénom : ..................................................... &nbsp;•&nbsp; À coller en début de chapitre</div>
+          <div style="font-size:7.8pt; color:#334155; margin-top:2px;">Nom &amp; Prénom : ..................................................... &nbsp;•&nbsp; ${subLabel}</div>
         </div>
         ${qrBox}
       </div>
       <table style="width:100%; border-collapse:collapse; font-size:${opts.dysAdapted ? '8.4pt' : '8.2pt'};">
         <thead>
           <tr style="background:#0f172a; color:#ffffff;">
-            <th style="border:1px solid #475569; padding:4px 6px; text-align:left;">À la fin du chapitre, je dois être capable de :</th>
+            <th style="border:1px solid #475569; padding:4px 6px; text-align:left;">${colHeading}</th>
             <th style="border:1px solid #475569; padding:4px 4px; width:56px; text-align:center; font-size:7pt;">Avant<br>révision</th>
             <th style="border:1px solid #475569; padding:4px 4px; width:56px; text-align:center; font-size:7pt;">Prêt<br>pour DS</th>
           </tr>
         </thead>
         <tbody>
-          ${(objCh.items || []).map((it, idx) => `
+          ${items.map((it, idx) => `
             <tr>
               <td style="border:1px solid #94a3b8; padding:${opts.dysAdapted ? '5px 7px' : '4px 6px'}; background:#ffffff;"><strong>${idx + 1}.</strong> ${escapeHtml(it.text)}</td>
               <td style="border:1px solid #94a3b8; text-align:center; background:#ffffff; color:#94a3b8; font-size:9pt;">☐</td>
@@ -3067,29 +3236,46 @@ function getObjContractPrintCss(twoUp) {
 
 function buildObjContractBody() {
   const objCh = getObjectifsChapter(activeObjModalChapterId);
-  if (!objCh) return { html: '', opts: {}, objCh: null };
+  if (!objCh) return { html: '', opts: {}, objCh: null, count: 0 };
+  updateObjContractScopeLabels();
+  const scope = document.getElementById('objContractScopeSelect') ? document.getElementById('objContractScopeSelect').value : 'all';
   const opts = {
+    scope,
     twoUp: document.getElementById('objOptTwoUp') ? document.getElementById('objOptTwoUp').checked : true,
     includeQr: document.getElementById('objOptQr') ? document.getElementById('objOptQr').checked : true,
     dysAdapted: document.getElementById('objOptDys') ? document.getElementById('objOptDys').checked : false
   };
-  const card = buildSingleA5ContractHtml(objCh, opts);
+  const items = getFilteredObjContractItems(objCh, scope);
+  if (!items.length) {
+    return { html: '', opts, objCh, count: 0 };
+  }
+  const card = buildSingleA5ContractHtml(objCh, items, opts);
   const html = opts.twoUp
     ? `<div class="a5-sheet-wrap">${card}<div class="a5-cut-line"><span>✂️ Découper ici (2 fiches A5 par feuille A4)</span></div>${card}</div>`
     : `<div class="a5-sheet-wrap">${card}</div>`;
-  return { html, opts, objCh };
+  return { html, opts, objCh, count: items.length };
 }
 
 function renderObjContractPreview() {
   const box = document.getElementById('objContractPreview');
   if (!box) return;
-  const { html } = buildObjContractBody();
+  const { html, opts, count } = buildObjContractBody();
+  if (!count) {
+    const msg = opts.scope === 'today'
+      ? "Aucun objectif n'est marqué « ⭐ Du jour » sur ce chapitre. Étoile-en un dans l'onglet 1 ou choisis « 📚 Tout le chapitre »."
+      : "Aucun objectif n'est coché « traité » pour cette classe sur ce chapitre. Coche-en dans l'onglet 1 ou choisis « 📚 Tout le chapitre ».";
+    box.innerHTML = `<div style="padding:20px; text-align:center; color:#b45309; background:#fffbeb; border:1.5px solid #fcd34d; border-radius:10px; font-weight:700; font-size:0.88rem;">⚠️ ${msg}</div>`;
+    return;
+  }
   box.innerHTML = `<style>${getObjContractPrintCss(true)}</style>${html}`;
 }
 
 function openObjContractPrintWindow() {
-  const { html, opts, objCh } = buildObjContractBody();
-  if (!objCh) return;
+  const { html, opts, objCh, count } = buildObjContractBody();
+  if (!objCh || !count) {
+    alert("Aucun objectif dans ce filtre : sélectionne « Tout le chapitre » ou marque au moins un objectif dans l'onglet 1.");
+    return;
+  }
   const css = getObjContractPrintCss(opts.twoUp);
   const win = window.open('', '_blank', 'width=940,height=780');
   if (!win) {
@@ -3106,8 +3292,12 @@ function openObjContractPrintWindow() {
 async function downloadObjContractPdf() {
   const statusBar = document.getElementById('objPdfStatusBar');
   const statusText = document.getElementById('objPdfStatusText');
-  const { html, opts, objCh } = buildObjContractBody();
-  if (!objCh) return;
+  const { html, opts, objCh, count } = buildObjContractBody();
+  if (!objCh || !count) {
+    if (statusBar) statusBar.classList.add('show');
+    if (statusText) statusText.textContent = "⚠️ Aucun objectif dans ce filtre : choisis « Tout le chapitre » ou sélectionne des objectifs dans l'onglet 1.";
+    return;
+  }
   if (typeof html2pdf === 'undefined') {
     if (statusBar) statusBar.classList.add('show');
     if (statusText) statusText.textContent = '⚠️ Mode hors ligne : ouverture de l’impression PDF native...';
