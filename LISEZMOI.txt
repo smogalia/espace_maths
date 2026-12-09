@@ -1,31 +1,22 @@
-ESPACE VIDÉOPROJECTION MATHS 4e — COLLÈGE PAUL HERMANN (v100)
-Architecture modulaire + Calculatrice Collège Plus Solaire (100 % hors-ligne)
-=============================================================================
+ESPACE VIDÉOPROJECTION MATHS 4e — COLLÈGE PAUL HERMANN (v101)
+Architecture modulaire + Calculatrice Collège Plus Solaire redimensionnable
+===========================================================================
 
-1. NOUVEAUTÉS DE LA VERSION v100
--------------------------------
-- Calculatrice « Collège Plus Solaire » (visuel et ergonomie fidèles au modèle collège) :
-  * Coque blanche arrondie, façade bleu marine/sarcelle, panneau solaire, écran LCD vert pâle
-    avec curseur clignotant (DEG / MATH / 2nde / SCI) et mode agrandi « 🔍 TBI ».
-  * Fil pédagogique des touches pressées (« ⌨️ Touches ») en direct pour que les élèves au
-    fond de la salle reproduisent exactement les mêmes manipulations.
-  * Touche « 2nde » avec surbrillance des fonctions secondaires blanches au-dessus de chaque
-    touche et séquences authentiques :
-      - Racine carrée : 2nde + x² (√)
-      - Arccos / Arcsin / Arctan : 2nde + cos / sin / tan
-      - Fraction exacte : n/d  |  Exact ↔ Décimal : ◄► ou 2nde + n/d (f◄►d)
-      - Division euclidienne : 2nde + ÷ (⊢)
-      - Décomposition en facteurs premiers : 2nde + ►simp (►décomp)
-      - Notation scientifique : 2nde + ( (►a·10ⁿ) et 2nde + ) (►norm)
-      - Rappel résultat précédent : 2nde + (−) (rép)
-      - Variable x : sto► / x / 2nde+sto► (rap var) / f(x) (tableau de valeurs)
-      - Statistiques (moyenne, médiane, étendue) : valeurs séparées par ; (2nde + ,) puis stats
-  * Croix directionnelle ovale 4 directions : ◀ ▶ déplacent le curseur dans le calcul,
-    ▲ ▼ rappellent l'historique des calculs précédents.
-- Cache PWA v100 (maths4e-paul-hermann-v100) avec mise à jour automatique en 1 clic.
+1. NOUVEAUTÉS DE LA VERSION v101
+--------------------------------
+- Redimensionnement complet et fluide de la calculatrice « Collège Plus Solaire » :
+  * Taille par défaut plus compacte (80 % — ou 70 % automatiquement sur petit écran)
+    pour laisser un maximum de place aux exercices projetés.
+  * Contrôles directs « − | 80% | + » dans la barre supérieure (de 60 % à 135 %,
+    avec clic rapide sur le pourcentage pour alterner 65 % / 80 % / 105 %).
+  * Poignée de redimensionnement dans le coin inférieur droit (glisser-déposer à la
+    souris ou au stylet TBI pour ajuster la taille librement en temps réel).
+  * Mise à l'échelle 100 % proportionnelle (coque, écran LCD, touches, croix) et
+    mémorisation automatique de ta taille préférée dans le navigateur.
+- Cache PWA v101 (maths4e-paul-hermann-v101) avec mise à jour automatique en 1 clic.
 
-2. FICHIERS MODIFIÉS DEPUIS LA v99 (6 fichiers)
------------------------------------------------
+2. FICHIERS MODIFIÉS DEPUIS LA v100 (6 fichiers)
+------------------------------------------------
 - Racine : index.html, eleves.html, sw.js, LISEZMOI.txt
 - css/   : app.css
 - js/    : tbi_tools.js

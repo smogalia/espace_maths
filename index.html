@@ -221,7 +221,7 @@
 
       <!-- PIED DE PAGE VERSION -->
       <footer style="text-align:center; font-size:0.78rem; color:var(--text-muted); padding:8px 0 4px 0; border-top:1px solid var(--border-color);">
-        Espace Vidéoprojection Maths 4<sup>e</sup> — Collège Paul Hermann • <span style="font-family:monospace; font-weight:800; color:var(--text-secondary);">v100</span>
+        Espace Vidéoprojection Maths 4<sup>e</sup> — Collège Paul Hermann • <span style="font-family:monospace; font-weight:800; color:var(--text-secondary);">v101</span>
       </footer>
     </div>
   </div>
@@ -458,14 +458,18 @@
   </div>
 </div>
 
-<!-- ==================== CALCULATRICE COLLÈGE PLUS SOLAIRE (100 % HORS-LIGNE — v100) ==================== -->
-<div class="calc-widget" id="calcWidget" role="region" aria-label="Calculatrice Collège Plus Solaire">
+<!-- ==================== CALCULATRICE COLLÈGE PLUS SOLAIRE (100 % HORS-LIGNE — v101) ==================== -->
+<div class="calc-widget" id="calcWidget" role="region" aria-label="Calculatrice Collège Plus Solaire" style="--cs:0.8;">
   <div class="calc-header" id="calcDragHandle">
-    <span>🧮 Collège Plus Solaire</span>
-    <div style="display:flex; align-items:center; gap:5px;">
-      <button type="button" class="calc-guide-btn" id="btnCalcKeys" onclick="toggleCalcKeyTrail()" title="Afficher / Masquer le fil des touches pressées (utile au TBI)">⌨️ Touches</button>
-      <button type="button" class="calc-guide-btn" id="btnCalcSize" onclick="toggleCalcLargeMode()" title="Agrandir / réduire la calculatrice pour le TBI">🔍 TBI</button>
-      <button type="button" class="calc-guide-btn" onclick="openCalcGuideModal()" title="Ouvrir le mémo des touches Casio fx-92 et TI-Collège">📱 Mémo</button>
+    <span class="calc-header-title">🧮 Collège+</span>
+    <div class="calc-header-actions">
+      <div class="calc-zoom-group" title="Ajuster la taille de la calculatrice (ou tirer le coin bas-droit)">
+        <button type="button" class="calc-zoom-btn" onclick="adjustCalcScale(-0.1)" aria-label="Réduire la calculatrice" title="Réduire (−10 %)">−</button>
+        <button type="button" class="calc-zoom-val" id="calcScaleLabel" onclick="cycleCalcScalePreset()" title="Cliquer pour alterner : Compact (65 %) / Normal (80 %) / TBI (105 %)">80%</button>
+        <button type="button" class="calc-zoom-btn" onclick="adjustCalcScale(0.1)" aria-label="Agrandir la calculatrice" title="Agrandir (+10 %)">+</button>
+      </div>
+      <button type="button" class="calc-guide-btn" id="btnCalcKeys" onclick="toggleCalcKeyTrail()" title="Afficher / Masquer le fil des touches pressées au TBI">⌨️</button>
+      <button type="button" class="calc-guide-btn" onclick="openCalcGuideModal()" title="Ouvrir le mémo des touches Casio fx-92 et TI-Collège">📱</button>
       <button type="button" class="calc-close" onclick="toggleCalc(false)" aria-label="Fermer">✕</button>
     </div>
   </div>
@@ -709,6 +713,7 @@
       </div>
     </div>
   </div>
+  <div class="calc-resize-handle" id="calcResizeHandle" title="Glisser pour redimensionner la calculatrice librement" aria-hidden="true"></div>
 </div>
 
 <!-- ==================== COMPTEUR DE POINTS PAR ÎLOTS (FLOTTANT TBI) ==================== -->
@@ -2006,7 +2011,7 @@
 <script src="chapitres/trouve_erreur_4e.js"></script>
 <script src="exerciceurs/registre_exerciceurs.js"></script>
 
-<!-- ==================== MODULES APPLICATIFS (v100) ==================== -->
+<!-- ==================== MODULES APPLICATIFS (v101) ==================== -->
 <script src="js/core.js"></script>
 <script src="js/tbi_tools.js"></script>
 <script src="js/exports.js"></script>
