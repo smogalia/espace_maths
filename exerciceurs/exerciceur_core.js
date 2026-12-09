@@ -1714,7 +1714,7 @@ function toMathMLNodes(input) {
   };
 
   // Tokenize placeholders, numbers, operators, words
-  const parts = s.split(/(§(?:XVAR|AMBER|SUP)\([^)]+\)§|<m[a-z]+[^>]*>[\s\S]*?<\/m[a-z]+>|[+−×÷=≈<>≤≥(),?…]|\s+)/g).filter(p => p && p.trim() !== '');
+  const parts = s.split(/(§(?:XVAR|AMBER|SUP)\([^)]+\)§|<m[a-z]+[^>]*>[\s\S]*?<\/m[a-z]+>|[+−×÷=≈<>≤≥(),?…])/g).map(p => p.trim()).filter(Boolean);
   if (parts.length === 0) return '<mtext></mtext>';
 
   const nodes = parts.map(p => {
@@ -1728,7 +1728,7 @@ function toMathMLNodes(input) {
     if ((m = p.match(/^§SUP\(([^|]+)\|([^)]+)\)§$/))) {
       const base = m[1].trim(), exp = m[2].trim();
       const baseNode = base.startsWith('(') ? `<mrow>${toMathMLNodes(base)}</mrow>` : makeAtom(base);
-      const expNode = /^-|−/.test(exp)
+      const expNode = /^[-−]/.test(exp)
         ? `<mrow><mo>−</mo><mn>${exp.replace(/^[-−]/, '')}</mn></mrow>`
         : makeAtom(exp);
       return `<msup>${baseNode}${expNode}</msup>`;

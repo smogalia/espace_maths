@@ -5,8 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>Exerciceur 4e - Proportionnalité, Pourcentages &amp; Vitesses</title>
     <link rel="icon" type="image/svg+xml" href="../assets/icon.svg">
-    <link rel="stylesheet" href="exerciceur_theme.css?v=103">
-    <link rel="stylesheet" href="../css/calc_college.css?v=103">
+    <link rel="stylesheet" href="exerciceur_theme.css?v=114">
+    <link rel="stylesheet" href="../css/calc_college.css?v=114">
     <style>
         .prop-table {
             width: 100%;
@@ -66,8 +66,8 @@
         }
         .vdt-bot div:first-child { border-right: 2px solid #4f46e5; }
     </style>
-    <script src="exerciceur_core.js?v=103" defer></script>
-    <script src="../js/calc_college.js?v=103" defer></script>
+    <script src="exerciceur_core.js?v=114" defer></script>
+    <script src="../js/calc_college.js?v=114" defer></script>
 </head>
 <body class="bg-slate-950 text-slate-100 min-h-screen w-full m-0 p-0 overflow-x-hidden">
 
@@ -164,6 +164,7 @@
                         <button type="button" onclick="setPctMode(1)" id="pct-m-1" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">⭐ Appliquer p %</button>
                         <button type="button" onclick="setPctMode(2)" id="pct-m-2" class="px-3 py-1.5 rounded-lg text-xs font-bold text-slate-400 hover:bg-slate-800">⭐⭐ Soldes (−p % / +p %)</button>
                         <button type="button" onclick="setPctMode(3)" id="pct-m-3" class="px-3 py-1.5 rounded-lg text-xs font-bold text-slate-400 hover:bg-slate-800">⭐⭐⭐ Trouver le %</button>
+                        <button type="button" onclick="setPctMode(4)" id="pct-m-4" class="px-3 py-1.5 rounded-lg text-xs font-bold text-slate-400 hover:bg-slate-800">⚡ Coeff. multiplicateur</button>
                     </div>
                     <button type="button" onclick="generatePct()" class="bg-indigo-600 hover:bg-indigo-500 active:scale-95 text-white text-xs font-bold px-3.5 py-2 rounded-xl flex items-center gap-1.5 shadow">
                         <span>🎲</span> <span>Nouveau problème</span>
@@ -450,6 +451,7 @@
                         <p>• Prendre <b>p %</b> de N : <b>(p ÷ 100) × N</b>.</p>
                         <p>• Retrouver un % : <b>(partie ÷ total) × 100</b>.</p>
                         <p>• Soldes (−p %) : calculer la réduction puis la soustraire.</p>
+                        <p>• <b>Coeff. multiplicateur (BO 2026) :</b> +t % → <b>× (1 + t/100)</b> &nbsp;|&nbsp; −t % → <b>× (1 − t/100)</b>.</p>
                     </div>
                     <div class="bg-slate-950 border border-slate-800 rounded-xl p-3 space-y-1 sm:col-span-2">
                         <p class="font-bold text-amber-300">3. Vitesse, Distance, Temps</p>
@@ -665,7 +667,7 @@
         let pctMode = 1, pctState = null;
         function setPctMode(m) {
             pctMode = m;
-            [1, 2, 3].forEach(i => document.getElementById(`pct-m-${i}`).className = i === m
+            [1, 2, 3, 4].forEach(i => document.getElementById(`pct-m-${i}`).className = i === m
                 ? 'px-3 py-1.5 rounded-lg text-xs font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40'
                 : 'px-3 py-1.5 rounded-lg text-xs font-bold text-slate-400 hover:bg-slate-800');
             generatePct();
@@ -684,10 +686,17 @@
                 const delta = (p * price) / 100;
                 const finalP = isRed ? price - delta : price + delta;
                 pctState = { mode: 2, isRed, p, price, delta, finalP, s1Done: false, s2Done: false };
-            } else {
+            } else if (pctMode === 3) {
                 const pairs = [[6, 20, 30], [12, 30, 40], [15, 25, 60], [7, 28, 25], [14, 20, 70], [18, 24, 75], [9, 30, 30], [12, 25, 48]];
                 const [part, total, pct] = pick(pairs);
                 pctState = { mode: 3, part, total, ans: pct, solved: false };
+            } else {
+                const isInc = Math.random() < 0.5;
+                const p = pick([5, 8, 10, 12, 15, 20, 25, 30, 35]);
+                const price = pick([40, 50, 60, 80, 100, 120, 200]);
+                const cm = Math.round((isInc ? 1 + p / 100 : 1 - p / 100) * 100) / 100;
+                const finalP = Math.round(price * cm * 100) / 100;
+                pctState = { mode: 4, isInc, p, price, cm, finalP, s1Done: false, s2Done: false };
             }
             renderPct();
         }
@@ -729,7 +738,7 @@
                             </div>
                         </div>
                     </div>`;
-            } else {
+            } else if (st.mode === 3) {
                 box.innerHTML = `
                     <div class="text-center space-y-2">
                         <div class="text-xs font-bold uppercase text-emerald-300">Calculer un pourcentage</div>
@@ -739,6 +748,30 @@
                         <span>(${st.part} ÷ ${st.total}) × 100 =</span>
                         <button type="button" ${st.solved ? 'disabled' : ''} onclick="openKeypadFor('pct-3')" class="min-w-[74px] h-10 px-3 rounded-lg font-extrabold ${st.solved ? 'bg-emerald-600/20 border border-emerald-500 text-emerald-300' : 'bg-indigo-600/20 border-2 border-indigo-500 text-amber-300'}">${st.solved ? fmtFr(st.ans) : '?'}</button>
                         <span>%</span>
+                    </div>`;
+            } else {
+                const action = st.isInc ? `une <b>augmentation de ${st.p} %</b>` : `une <b>diminution de ${st.p} %</b>`;
+                const formulaHint = st.isInc ? `1 + ${st.p}/100` : `1 − ${st.p}/100`;
+                box.innerHTML = `
+                    <div class="text-center space-y-2">
+                        <div class="text-xs font-bold uppercase text-amber-300">⚡ Coefficient multiplicateur (BO 2026)</div>
+                        <div class="text-base sm:text-lg font-bold bg-slate-950 border border-slate-800 rounded-xl p-4">Un article coûte <b>${st.price} €</b> et subit ${action}. Calcule le nouveau prix en une seule multiplication !</div>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div class="p-3.5 rounded-2xl border ${st.s1Done ? 'bg-emerald-950/25 border-emerald-500/40' : 'bg-slate-950 border-indigo-500/50'} space-y-2">
+                            <div class="flex justify-between text-xs font-bold"><span>1. Coefficient multiplicateur (${formulaHint}) :</span><span>${st.s1Done ? '✅' : '⏳'}</span></div>
+                            <div class="flex items-center justify-center gap-2 math-font text-base font-extrabold">
+                                <span>×</span>
+                                <button type="button" ${st.s1Done ? 'disabled' : ''} onclick="openKeypadFor('pct-4a')" class="min-w-[72px] h-9 px-3 rounded-lg font-extrabold ${st.s1Done ? 'bg-emerald-600/20 border border-emerald-500 text-emerald-300' : 'bg-indigo-600/20 border-2 border-indigo-500 text-amber-300'}">${st.s1Done ? fmtFr(st.cm) : '?'}</button>
+                            </div>
+                        </div>
+                        <div class="p-3.5 rounded-2xl border ${!st.s1Done ? 'opacity-45 bg-slate-950/40 border-slate-800' : st.s2Done ? 'bg-emerald-950/25 border-emerald-500/40' : 'bg-slate-950 border-indigo-500/50'} space-y-2">
+                            <div class="flex justify-between text-xs font-bold"><span>2. Nouveau prix (${st.price} × ${st.s1Done ? fmtFr(st.cm) : '...'}) :</span><span>${st.s2Done ? '✅' : st.s1Done ? '⏳' : '🔒'}</span></div>
+                            <div class="flex items-center justify-center gap-2 math-font text-base font-extrabold">
+                                <button type="button" ${!st.s1Done || st.s2Done ? 'disabled' : ''} onclick="openKeypadFor('pct-4b')" class="min-w-[72px] h-9 px-3 rounded-lg font-extrabold ${st.s2Done ? 'bg-emerald-600/20 border border-emerald-500 text-emerald-300' : 'bg-indigo-600/20 border-2 border-indigo-500 text-amber-300'}">${st.s2Done ? fmtFr(st.finalP) : '?'}</button>
+                                <span>€</span>
+                            </div>
+                        </div>
                     </div>`;
             }
         }
@@ -1142,6 +1175,33 @@
                         `❌ Ce n'est pas <b>${fmtFr(val)} %</b>.`,
                         `On cherche la valeur pour <b>100</b> dans un <b>tableau de proportionnalité</b> :${tbl}`,
                         `Produit en croix : <b>(${st.part} × 100) ÷ ${st.total}</b>.`
+                    ), 'error');
+                }
+            } else if (activeKeypadTarget === 'pct-4a') {
+                const st = pctState;
+                if (Math.abs(val - st.cm) < 0.001) {
+                    st.s1Done = true; addXP(10); renderPct(); openKeypadFor('pct-4b');
+                    showFeedback('pct-feedback', `✅ Coefficient multiplicateur validé (<b>× ${fmtFr(st.cm)}</b>) ! Multiplie maintenant ${st.price} € par ${fmtFr(st.cm)}.`, 'success');
+                } else {
+                    const rule = st.isInc
+                        ? `Pour une <b>augmentation de ${st.p} %</b>, on calcule <b>1 + ${st.p}/100 = 1 + ${fmtFr(st.p / 100)}</b>.`
+                        : `Pour une <b>diminution de ${st.p} %</b>, on calcule <b>1 − ${st.p}/100 = 1 − ${fmtFr(st.p / 100)}</b>.`;
+                    showFeedback('pct-feedback', buildErrorHtml(
+                        `❌ Ce n'est pas <b>${fmtFr(val)}</b>.`,
+                        rule,
+                        `Attention : on ajoute ou on enlève ${fmtFr(st.p / 100)} à <b>1</b> (100 %).`
+                    ), 'error');
+                }
+            } else if (activeKeypadTarget === 'pct-4b') {
+                const st = pctState;
+                if (Math.abs(val - st.finalP) < 0.01) {
+                    st.s2Done = true; addXP(15); closeKeypad(); renderPct();
+                    showFeedback('pct-feedback', `🏆 <b>Parfait !</b> ${st.price} × ${fmtFr(st.cm)} = <b>${fmtFr(st.finalP)} €</b> en une seule opération !`, 'success');
+                } else {
+                    showFeedback('pct-feedback', buildErrorHtml(
+                        `❌ Ce n'est pas <b>${fmtFr(val)} €</b>.`,
+                        `Il suffit de multiplier le prix initial par le coefficient multiplicateur validé.`,
+                        `Calcule <b>${st.price} × ${fmtFr(st.cm)}</b>.`
                     ), 'error');
                 }
             } else if (activeKeypadTarget === 'vit-ans') {

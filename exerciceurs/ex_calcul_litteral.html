@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>Exerciceur 4e - Calcul littéral & Équations</title>
     <link rel="icon" type="image/svg+xml" href="../assets/icon.svg">
-    <link rel="stylesheet" href="exerciceur_theme.css">
+    <link rel="stylesheet" href="exerciceur_theme.css?v=114">
     <style>
         .x-sym { font-style: italic; font-weight: 800; color: var(--indigo-700); }
         .arrow-arc { display: inline-flex; align-items: center; gap: 4px; font-size: 0.78rem; font-weight: 800; padding: 2px 8px; border-radius: 999px; background: var(--amber-100); color: var(--amber-800); border: 1px solid #fcd34d; }
@@ -66,7 +66,7 @@
         }
 
     </style>
-    <script src="exerciceur_core.js" defer></script>
+    <script src="exerciceur_core.js?v=114" defer></script>
 </head>
 <body class="bg-slate-950 text-slate-100 min-h-screen w-full m-0 p-0 overflow-x-hidden">
 
@@ -112,6 +112,10 @@
             <button type="button" onclick="switchTab('developper')" id="tab-developper" class="tab-btn flex-1 min-w-[78px] py-2 px-2 rounded-xl text-xs font-bold transition flex flex-col items-center gap-0.5 bg-slate-800/70 text-slate-400 hover:text-slate-200">
                 <span class="text-sm">🏹</span>
                 <span>Développer</span>
+            </button>
+            <button type="button" onclick="switchTab('factoriser')" id="tab-factoriser" class="tab-btn flex-1 min-w-[78px] py-2 px-2 rounded-xl text-xs font-bold transition flex flex-col items-center gap-0.5 bg-slate-800/70 text-slate-400 hover:text-slate-200">
+                <span class="text-sm">📦</span>
+                <span>Factoriser</span>
             </button>
             <button type="button" onclick="switchTab('equations')" id="tab-equations" class="tab-btn flex-1 min-w-[78px] py-2 px-2 rounded-xl text-xs font-bold transition flex flex-col items-center gap-0.5 bg-slate-800/70 text-slate-400 hover:text-slate-200">
                 <span class="text-sm">⚖️</span>
@@ -185,6 +189,29 @@
 
                 <div id="dev-stage" class="bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-6 space-y-4 shadow-md"></div>
                 <div id="dev-feedback" class="hidden rounded-xl p-3.5 text-xs sm:text-sm font-medium leading-relaxed"></div>
+            </section>
+
+
+            <!-- ================= TAB 2 BIS : FACTORISER (BO 2026 — v114) ================= -->
+            <section id="view-factoriser" class="hidden space-y-4 animate-pop">
+                <div class="bg-slate-900 border border-slate-800 rounded-2xl p-3 flex items-center justify-between flex-wrap gap-2">
+                    <div class="flex items-center gap-1.5 flex-wrap">
+                        <button type="button" onclick="setFactLevel(1)" id="fact-lvl-1" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-amber-500/20 text-amber-300 border border-amber-500/40">⭐ Facteur numérique</button>
+                        <button type="button" onclick="setFactLevel(2)" id="fact-lvl-2" class="px-3 py-1.5 rounded-lg text-xs font-bold text-slate-400 hover:bg-slate-800">⭐⭐ Piège du « + 1 / − 1 »</button>
+                        <button type="button" onclick="setFactLevel(3)" id="fact-lvl-3" class="px-3 py-1.5 rounded-lg text-xs font-bold text-slate-400 hover:bg-slate-800">⭐⭐⭐ Facteur littéral (x ou kx)</button>
+                    </div>
+                    <button type="button" onclick="generateFactoriser()" class="bg-indigo-600 hover:bg-indigo-500 active:scale-95 text-white text-xs font-bold px-3.5 py-2 rounded-xl flex items-center gap-1.5 shadow">
+                        <span>🎲</span> <span>Nouveau</span>
+                    </button>
+                </div>
+
+                <div class="bg-gradient-to-br from-amber-950/50 to-slate-900 border border-amber-500/40 rounded-2xl p-4 space-y-1.5 shadow-md">
+                    <div class="text-xs font-extrabold text-amber-300 uppercase tracking-wider">📦 Factoriser : k × a + k × b = k(a + b)</div>
+                    <p class="text-xs sm:text-sm text-slate-200">Repère le <b>plus grand facteur commun</b> aux deux termes, place-le devant la parenthèse puis complète ce qu'il reste à l'intérieur !</p>
+                </div>
+
+                <div id="fact-stage" class="bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-6 space-y-4 shadow-md"></div>
+                <div id="fact-feedback" class="hidden rounded-xl p-3.5 text-xs sm:text-sm font-medium leading-relaxed"></div>
             </section>
 
             <!-- ================= TAB 3 : ÉQUATIONS + MODÈLE EN BARRES ================= -->
@@ -617,7 +644,7 @@
         function switchTab(tabId) {
             closeKeypad();
             if (tabId !== 'chrono' && chronoTimerInterval) stopChronoTimer();
-            const tabs = ['reduire', 'developper', 'equations', 'eqdrill', 'formules', 'erreur', 'chrono', 'duel'];
+            const tabs = ['reduire', 'developper', 'factoriser', 'equations', 'eqdrill', 'formules', 'erreur', 'chrono', 'duel'];
             tabs.forEach(t => {
                 document.getElementById(`view-${t}`).classList.add('hidden');
                 document.getElementById(`tab-${t}`).className = 'tab-btn flex-1 min-w-[78px] py-2 px-2 rounded-xl text-xs font-bold transition flex flex-col items-center gap-0.5 bg-slate-800/70 text-slate-400 hover:text-slate-200';
@@ -1135,6 +1162,105 @@
             `;
 
             requestAnimationFrame(drawDistArrows);
+        }
+
+
+        /* ==================== TAB 2 BIS : FACTORISER (v114) ==================== */
+        let factLevel = 1;
+        let factState = null;
+
+        function setFactLevel(lvl) {
+            factLevel = lvl;
+            [1, 2, 3].forEach(i => {
+                document.getElementById(`fact-lvl-${i}`).className = i === lvl
+                    ? 'px-3 py-1.5 rounded-lg text-xs font-bold bg-amber-500/20 text-amber-300 border border-amber-500/40'
+                    : 'px-3 py-1.5 rounded-lg text-xs font-bold text-slate-400 hover:bg-slate-800';
+            });
+            generateFactoriser();
+        }
+
+        function generateFactoriser() {
+            closeKeypad();
+            hideFeedback('fact-feedback');
+            if (factLevel === 1) {
+                const k = pick([2, 3, 4, 5, 6, 7]);
+                const pairs = [[2, 3], [2, 5], [3, 4], [3, 5], [4, 5], [2, 7], [3, 7], [1, 3], [1, 4], [1, 5]];
+                const [a, bAbs] = pick(pairs);
+                const sign = Math.random() < 0.45 ? -1 : 1;
+                const b = sign * bAbs;
+                const expr = `${k * a}x ${b > 0 ? '+ ' + (k * b) : '− ' + Math.abs(k * b)}`;
+                const decomp = `<b>${k}</b> × ${a === 1 ? 'x' : a + 'x'} ${b > 0 ? '+' : '−'} <b>${k}</b> × ${Math.abs(b)}`;
+                const finalStr = `${k}(${a === 1 ? '' : a}x ${b > 0 ? '+ ' + b : '− ' + Math.abs(b)})`;
+                factState = { lvl: 1, k, a, b, withX: false, expr, decomp, finalStr, uK: null, uA: null, uB: null };
+            } else if (factLevel === 2) {
+                const k = pick([2, 3, 4, 5, 6, 7, 8]);
+                const a = pick([2, 3, 4, 5]);
+                const sign = Math.random() < 0.5 ? -1 : 1;
+                const b = sign;
+                const expr = `${k * a}x ${b > 0 ? '+ ' + k : '− ' + k}`;
+                const decomp = `<b>${k}</b> × ${a}x ${b > 0 ? '+' : '−'} <b>${k}</b> × <b>1</b>`;
+                const finalStr = `${k}(${a}x ${b > 0 ? '+ 1' : '− 1'})`;
+                factState = { lvl: 2, k, a, b, withX: false, expr, decomp, finalStr, uK: null, uA: null, uB: null };
+            } else {
+                const k = pick([1, 2, 3, 4, 5]);
+                const pairs = [[1, 2], [1, 3], [1, 4], [2, 3], [2, 5], [3, 4], [3, 5], [2, 1], [3, 1]];
+                const [a, bAbs] = pick(pairs);
+                const sign = Math.random() < 0.45 ? -1 : 1;
+                const b = sign * bAbs;
+                const c2 = k * a, c1 = k * b;
+                const expr = `${c2 === 1 ? '' : c2}x² ${c1 > 0 ? '+ ' + (c1 === 1 ? 'x' : c1 + 'x') : '− ' + (Math.abs(c1) === 1 ? 'x' : Math.abs(c1) + 'x')}`;
+                const kLbl = k === 1 ? 'x' : `${k}x`;
+                const decomp = `<b>${kLbl}</b> × ${a === 1 ? 'x' : a + 'x'} ${b > 0 ? '+' : '−'} <b>${kLbl}</b> × ${Math.abs(b)}`;
+                const finalStr = `${kLbl}(${a === 1 ? '' : a}x ${b > 0 ? '+ ' + b : '− ' + Math.abs(b)})`;
+                factState = { lvl: 3, k, a, b, withX: true, expr, decomp, finalStr, uK: null, uA: null, uB: null };
+            }
+            renderFactoriser();
+        }
+
+        function renderFactoriser() {
+            const st = factState;
+            if (!st) return;
+            const kDone = st.uK !== null;
+            const aDone = st.uA !== null;
+            const bDone = st.uB !== null;
+            const allDone = kDone && aDone && bDone;
+            const bSign = st.b > 0 ? '+' : '−';
+            const btnCls = (done, active) => done
+                ? 'bg-emerald-600/20 border-2 border-emerald-500 text-emerald-300'
+                : (active ? 'bg-indigo-600/25 border-2 border-amber-400 text-amber-300 animate-pulse' : 'bg-slate-800 border-2 border-slate-700 text-slate-400');
+
+            document.getElementById('fact-stage').innerHTML = `
+                <div class="text-center space-y-2">
+                    <div class="text-xs font-bold uppercase text-amber-300">Factorise au maximum l'expression suivante :</div>
+                    <div class="text-2xl sm:text-3xl font-extrabold math-font bg-slate-950 border border-slate-800 rounded-2xl p-4 text-white tracking-wide">
+                        E = ${st.expr}
+                    </div>
+                </div>
+
+                <div class="bg-slate-950 border border-slate-800 rounded-2xl p-4 sm:p-5 space-y-3">
+                    <div class="text-xs text-slate-400 text-center font-semibold">
+                        Complète le <b>plus grand facteur commun</b> devant la parenthèse, puis les deux nombres à l'intérieur :
+                    </div>
+                    <div class="flex items-center justify-center flex-wrap gap-1.5 sm:gap-2 math-font text-xl sm:text-2xl font-extrabold">
+                        <span class="text-slate-400">E =</span>
+                        <button type="button" ${kDone ? 'disabled' : ''} onclick="openKeypadFor('fact-k')" class="min-w-[54px] h-11 px-2.5 rounded-xl font-extrabold ${btnCls(kDone, !kDone)}">${kDone ? st.uK : '?'}</button>
+                        ${st.withX ? '<span class="text-amber-300">x</span>' : ''}
+                        <span class="text-white text-2xl">(</span>
+                        <button type="button" ${!kDone || aDone ? 'disabled' : ''} onclick="openKeypadFor('fact-a')" class="min-w-[54px] h-11 px-2.5 rounded-xl font-extrabold ${btnCls(aDone, kDone && !aDone)}">${aDone ? st.uA : '?'}</button>
+                        <span class="text-sky-300">x</span>
+                        <span class="text-white px-1">${bSign}</span>
+                        <button type="button" ${!aDone || bDone ? 'disabled' : ''} onclick="openKeypadFor('fact-b')" class="min-w-[54px] h-11 px-2.5 rounded-xl font-extrabold ${btnCls(bDone, aDone && !bDone)}">${bDone ? st.uB : '?'}</button>
+                        <span class="text-white text-2xl">)</span>
+                    </div>
+                    ${st.lvl === 2 && !allDone ? `<div class="text-center text-xs text-amber-300/90 font-semibold">💡 Rappel : <b>${st.k} = ${st.k} × 1</b> — n'oublie jamais le « 1 » quand on factorise un terme entier !</div>` : ''}
+                    ${st.withX && !allDone ? `<div class="text-center text-xs text-sky-300/90 font-semibold">💡 Si le facteur commun est simplement <b>x</b> (= <b>1</b>x), saisis <b>1</b> dans la première case.</div>` : ''}
+                </div>
+
+                ${allDone ? `
+                <div class="bg-emerald-950/30 border border-emerald-500/40 rounded-xl p-3.5 text-center space-y-2">
+                    <div class="text-xs sm:text-sm text-emerald-200">Décomposition : E = ${st.decomp} = <b class="math-font text-base text-white">${st.finalStr}</b></div>
+                    <button type="button" onclick="generateFactoriser()" class="bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold px-5 py-2 rounded-xl shadow">⏭ Expression suivante</button>
+                </div>` : ''}`;
         }
 
         /* ==================== TAB 3 : ÉQUATIONS + MODÈLE EN BARRES ==================== */
@@ -1804,6 +1930,53 @@
             if (!activeKeypadTarget) return;
             const val = parseInt(currentKeypadBuffer, 10);
             if (isNaN(val)) return;
+            if (activeKeypadTarget === 'fact-k') {
+                const st = factState;
+                if (val === st.k) {
+                    st.uK = val; addXP(5); renderFactoriser();
+                    openKeypadFor('fact-a');
+                    showFeedback('fact-feedback', `✅ Exact ! Le plus grand facteur commun est bien <b>${st.withX ? (st.k === 1 ? 'x' : st.k + 'x') : st.k}</b>. Complète maintenant le 1<sup>er</sup> terme dans la parenthèse.`, 'success');
+                } else {
+                    const divOk = val > 1 && (st.k * st.a) % val === 0 && (st.k * Math.abs(st.b)) % val === 0;
+                    showFeedback('fact-feedback', buildErrorHtml(
+                        divOk ? `⚠️ <b>${val}</b> divise bien les deux termes, mais ce n'est pas le <b>plus grand</b> facteur commun !` : `❌ <b>${val}</b> ne divise pas les deux termes de <b>${st.expr}</b>.`,
+                        `Cherche le plus grand nombre entier qui divise à la fois <b>${st.k * st.a}</b> et <b>${Math.abs(st.k * st.b)}</b>.`,
+                        `Indice : décompose ${st.k * st.a} et ${Math.abs(st.k * st.b)} dans les tables de multiplication.`
+                    ), 'error');
+                }
+                return;
+            }
+            if (activeKeypadTarget === 'fact-a') {
+                const st = factState;
+                if (val === st.a) {
+                    st.uA = val; addXP(5); renderFactoriser();
+                    openKeypadFor('fact-b');
+                    showFeedback('fact-feedback', `✅ Super ! Plus que le 2<sup>e</sup> terme dans la parenthèse.`, 'success');
+                } else {
+                    showFeedback('fact-feedback', buildErrorHtml(
+                        `❌ Ce n'est pas <b>${val}</b>.`,
+                        `En redéveloppant, <b>${st.withX ? (st.k === 1 ? 'x' : st.k + 'x') : st.k} × (?x)</b> doit redonner <b>${st.k * st.a}${st.withX ? 'x²' : 'x'}</b>.`,
+                        `Calcule <b>${st.k * st.a} ÷ ${st.k}</b>.`
+                    ), 'error');
+                }
+                return;
+            }
+            if (activeKeypadTarget === 'fact-b') {
+                const st = factState;
+                const expectedB = Math.abs(st.b);
+                if (val === expectedB) {
+                    st.uB = val; addXP(10); closeKeypad(); renderFactoriser();
+                    showFeedback('fact-feedback', `🏆 <b>Bravo !</b> ${st.expr} = <b>${st.finalStr}</b> (tu peux vérifier en redéveloppant !).`, 'success');
+                } else {
+                    showFeedback('fact-feedback', buildErrorHtml(
+                        `❌ Ce n'est pas <b>${val}</b>.${val === 0 && expectedB === 1 ? ` Attention : si tu mets 0, le terme disparaît !` : ''}`,
+                        `En redéveloppant, <b>${st.withX ? (st.k === 1 ? 'x' : st.k + 'x') : st.k} × (?)</b> doit redonner <b>${Math.abs(st.k * st.b)}${st.withX ? 'x' : ''}</b>.`,
+                        `Calcule <b>${Math.abs(st.k * st.b)} ÷ ${st.k}</b>.`
+                    ), 'error');
+                }
+                return;
+            }
+
             if (activeKeypadTarget === 'eqd-val') {
                 const st = eqdState;
                 const cur = st.steps[st.stepIdx];
@@ -2278,6 +2451,7 @@
             }
             generateReduire();
             generateDevelopper();
+            generateFactoriser();
             generateEquation();
             generateFormule();
             renderErrorQ();

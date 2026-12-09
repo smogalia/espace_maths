@@ -17,7 +17,7 @@ window.registerExerciceurs([
   {
     id: 'ex_fractions',
     chapterIds: ['fractions'],
-    title: 'Fractions : Additions & Soustractions',
+    title: 'Fractions : Opérations & Problèmes',
     subtitle: 'Rappels 5e, pas-à-pas 4e, barres & gabarits, pyramide, problèmes, 3 termes, égalités à trous, chrono & duel 2J.',
     icon: '🍕',
     badge: 'Ch. 4 • Fractions',
@@ -29,11 +29,11 @@ window.registerExerciceurs([
     id: 'ex_calcul_litteral',
     chapterIds: ['calcul-litteral-equations'],
     title: 'Calcul Littéral & Équations',
-    subtitle: 'Réduire, distribuer k(a+b), tester une égalité, résoudre une équation ax + b = c avec balance visuelle, chrono & duel 2J.',
+    subtitle: 'Réduire, développer k(a+b), factoriser, résoudre une équation ax + b = c / ax + b = cx + d, chasse à l’erreur, chrono & duel 2J.',
     icon: '🔤',
     badge: 'Ch. 5 • Littéral & Équations',
     file: 'exerciceurs/ex_calcul_litteral.html',
-    tags: ['Distributivité', 'Équations', 'Chasse erreur', 'Duel 2J'],
+    tags: ['Distributivité', 'Factorisation', 'Équations', 'Duel 2J'],
     status: 'ready'
   },
   {
@@ -62,7 +62,7 @@ window.registerExerciceurs([
     id: 'ex_proportionnalite',
     chapterIds: ['produit-en-croix', 'grandeurs-composees'],
     title: 'Proportionnalité, Pourcentages & Vitesse',
-    subtitle: '4e proportionnelle (produit en croix), pourcentages (soldes & évolutions), vitesse moyenne v = d / t, chrono & duel 2J.',
+    subtitle: '4e proportionnelle (produit en croix), pourcentages & coefficient multiplicateur (BO 2026), vitesses, échelles, chrono & duel 2J.',
     icon: '⚖️',
     badge: 'Ch. 1 & 13 • Prop. & Vitesse',
     file: 'exerciceurs/ex_proportionnalite.html',
