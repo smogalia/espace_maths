@@ -197,6 +197,32 @@
           detail: `${fmtRel(a)} + ${pRel(b * c)} = ${fmtRel(res)}`
         };
       }
+      ,
+      function flashSquareTrap() {
+        const a = pick([3, 4, 5, 6, 7, 8, 9]);
+        const withParen = Math.random() < 0.5;
+        return {
+          category: 'Piège des carrés',
+          question: withParen
+            ? `Calcule : <strong>(−${a})²</strong>`
+            : `Calcule : <strong>−${a}²</strong>`,
+          answer: withParen ? `+${a * a}` : `−${a * a}`,
+          detail: withParen
+            ? `(−${a}) × (−${a}) = +${a * a} (le signe − est dans la parenthèse).`
+            : `−(${a} × ${a}) = −${a * a} (le carré ne porte que sur ${a} !).`
+        };
+      },
+      function flashSubNeg() {
+        const a = randInt(-9, 9);
+        const b = randInt(2, 12);
+        const res = a + b;
+        return {
+          category: 'Soustraire un négatif',
+          question: `Calcule : <strong>${fmtRel(a)} − (−${b})</strong>`,
+          answer: fmtRel(res),
+          detail: `Soustraire (−${b}) revient à ajouter +${b} : ${fmtRel(a)} + ${b} = ${fmtRel(res)}.`
+        };
+      }
     ],
     sheets: [
       /* ====================================================================

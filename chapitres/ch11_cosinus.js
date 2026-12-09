@@ -213,6 +213,26 @@
           detail: `90° − ${a}° = ${90 - a}°`
         };
       }
+      ,
+      function flashCosAdjHyp() {
+        const sets = [['A', 'B', 'C'], ['D', 'E', 'F'], ['R', 'S', 'T']];
+        const [ra, p1, p2] = pick(sets);
+        return {
+          category: 'Côté adjacent',
+          question: `Triangle <strong>${ra}${p1}${p2}</strong> rectangle en <strong>${ra}</strong>.<br>Quel est le <strong>côté adjacent</strong> à l'angle ${ang(p1)} ?`,
+          answer: `[${ra}${p1}]`,
+          detail: `Le côté adjacent touche l'angle aigu ${ang(p1)} et l'angle droit ${ra} : c'est [${ra}${p1}] (l'hypoténuse est [${p1}${p2}]).`
+        };
+      },
+      function flashCosHyp60() {
+        const adj = pick([3, 4, 5, 6, 7, 8, 9]);
+        return {
+          category: 'Hypoténuse avec cos(60°)',
+          question: `Dans un triangle rectangle, <strong>cos(60°) = 0,5</strong> et le côté adjacent mesure <strong>${adj} cm</strong>.<br>Combien mesure l'hypoténuse ?`,
+          answer: `${adj * 2} cm`,
+          detail: `Hyp = ${frac(String(adj), '0,5')} = ${adj} × 2 = ${adj * 2} cm.`
+        };
+      }
     ],
     sheets: [
       /* ====================================================================

@@ -177,6 +177,29 @@
           detail: `Petit nombre (&lt; 1) → exposant négatif : ${d1},${d2} × ${pow10(-exp)}`
         };
       }
+      ,
+      function flashPrefix() {
+        const it = pick([
+          { name: 'kilo (k)', exp: 3 }, { name: 'Méga (M)', exp: 6 },
+          { name: 'Giga (G)', exp: 9 }, { name: 'Téra (T)', exp: 12 },
+          { name: 'milli (m)', exp: -3 }, { name: 'micro (µ)', exp: -6 }, { name: 'nano (n)', exp: -9 }
+        ]);
+        return {
+          category: 'Préfixes scientifiques',
+          question: `À quelle puissance de 10 correspond le préfixe <strong>${it.name}</strong> ?`,
+          answer: pow10(it.exp),
+          detail: `1 ${it.name.split(' ')[0]} = ${pow10(it.exp)} unité(s).`
+        };
+      },
+      function flashPowPow() {
+        const m = pick([-3, -2, 2, 3, 4, 5]), n = pick([2, 3, 4]);
+        return {
+          category: 'Puissance de puissance',
+          question: `Écris sous la forme d'une seule puissance de 10 : <strong>(${pow10(m)})<sup>${n}</sup></strong>`,
+          answer: pow10(m * n),
+          detail: `On multiplie les exposants : (${m < 0 ? `−${Math.abs(m)}` : m}) × ${n} = ${m * n < 0 ? `−${Math.abs(m * n)}` : m * n}.`
+        };
+      }
     ],
     sheets: [
       /* ====================================================================

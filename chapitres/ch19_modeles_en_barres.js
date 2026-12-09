@@ -171,6 +171,28 @@
           detail: `Jade = 1 part, Léo = 2 parts → 3 parts = ${tot} → 1 part = ${tot} ÷ 3 = ${u}.`
         };
       }
+      ,
+      function flashBarRatio() {
+        const a = pick([2, 3]), b = pick([3, 5]);
+        const u = randInt(3, 8), tot = (a + b) * u;
+        return {
+          category: 'Barres & Ratio',
+          question: `On partage <strong>${tot} €</strong> dans le ratio <strong>${a} : ${b}</strong>.<br>Combien vaut <strong>1 part</strong> ?`,
+          answer: `${u} €`,
+          detail: `${a} + ${b} = ${a + b} parts égales → 1 part = ${tot} ÷ ${a + b} = ${u} €.`
+        };
+      },
+      function flashBarPyth() {
+        const findHyp = Math.random() < 0.5;
+        return {
+          category: 'Barres & Pythagore',
+          question: findHyp
+            ? `Dans un modèle en barres de Pythagore, on connaît les deux cases du <strong>bas</strong> (9 et 16).<br>Que vaut la case du <strong>haut</strong> (Hypoténuse²) ?`
+            : `Dans un modèle en barres de Pythagore, la barre du <strong>haut</strong> vaut 100 et une case du <strong>bas</strong> vaut 36.<br>Que vaut l'autre case du bas ?`,
+          answer: findHyp ? '25' : '64',
+          detail: findHyp ? `On additionne : 9 + 16 = 25 (soit Hyp = 5).` : `On soustrait : 100 − 36 = 64 (soit Côté = 8).`
+        };
+      }
     ],
     sheets: [
       /* ====================================================================

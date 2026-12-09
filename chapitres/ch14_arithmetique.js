@@ -130,6 +130,27 @@
           detail: `Diviseurs de ${n} : ${divs.join(' ; ')}`
         };
       }
+      ,
+      function flashEuclDiv() {
+        const b = pick([6, 7, 8, 9]), q = randInt(4, 9), r = randInt(1, b - 1);
+        const a = b * q + r;
+        return {
+          category: 'Division euclidienne',
+          question: `Dans la division euclidienne de <strong>${a}</strong> par <strong>${b}</strong>, quels sont le <strong>quotient</strong> et le <strong>reste</strong> ?`,
+          answer: `Quotient = ${q} • Reste = ${r}`,
+          detail: `${a} = ${b} × ${q} + ${r} (avec ${r} < ${b}).`
+        };
+      },
+      function flashMultDivVocab() {
+        const b = pick([4, 6, 7, 8, 9]), c = pick([5, 6, 7, 8]);
+        const a = b * c;
+        return {
+          category: 'Multiple ou Diviseur ?',
+          question: `Sachant que <strong>${a} = ${b} × ${c}</strong>, complète :<br>« ${a} est un …… de ${b}, et ${b} est un …… de ${a}. »`,
+          answer: `multiple ; diviseur`,
+          detail: `Le plus grand (${a}) est le multiple ; le plus petit (${b}) est le diviseur.`
+        };
+      }
     ],
     sheets: [
       /* ====================================================================

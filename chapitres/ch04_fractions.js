@@ -191,6 +191,29 @@
           detail: `${frac(String(a), String(b))} × ${frac(String(d), String(c))} = ${fmtF(a * d, b * c)}`
         };
       }
+      ,
+      function flashFracOfQty() {
+        const d = pick([3, 4, 5, 6, 10]);
+        const n = randInt(1, d - 1);
+        const k = randInt(2, 10);
+        const qty = d * k;
+        return {
+          category: 'Fraction d’une quantité',
+          question: `Calcule les <strong>${frac(String(n), String(d))}</strong> de <strong>${qty} €</strong>.`,
+          answer: `${n * k} €`,
+          detail: `${qty} ÷ ${d} = ${k} (pour ${frac('1', String(d))}), puis ${k} × ${n} = ${n * k} €.`
+        };
+      },
+      function flashFracRest() {
+        const d = pick([4, 5, 6, 7, 8, 9, 10, 12]);
+        const n = randInt(1, d - 1);
+        return {
+          category: 'Fraction restante (1 − a/b)',
+          question: `On dépense les <strong>${frac(String(n), String(d))}</strong> d'un budget.<br>Quelle fraction reste-t-il ?`,
+          answer: fmtF(d - n, d),
+          detail: `1 − ${frac(String(n), String(d))} = ${frac(String(d), String(d))} − ${frac(String(n), String(d))} = ${fmtF(d - n, d)}.`
+        };
+      }
     ],
     sheets: [
       /* ====================================================================

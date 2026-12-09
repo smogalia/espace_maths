@@ -190,6 +190,30 @@
           detail: `AB = AM + MB = ${am} + ${mb} = ${am + mb} cm.`
         };
       }
+      ,
+      function flashThalesScale() {
+        const k = pick([0.5, 1.5, 2, 2.5, 3, 4]);
+        const len = pick([4, 6, 8, 10]);
+        const isRed = k < 1;
+        return {
+          category: 'Agrandissement / Réduction',
+          question: `On applique un rapport <strong>k = ${fmtFr(k)}</strong> à un segment de <strong>${len} cm</strong>.<br>Est-ce un agrandissement ou une réduction, et quelle est la nouvelle longueur ?`,
+          answer: `${isRed ? 'Réduction' : 'Agrandissement'} • ${fmtFr(len * k)} cm`,
+          detail: `k ${isRed ? '<' : '>'} 1 → ${isRed ? 'réduction' : 'agrandissement'} ; ${len} × ${fmtFr(k)} = ${fmtFr(len * k)} cm.`
+        };
+      },
+      function flashThalesParallel() {
+        const ok = Math.random() < 0.5;
+        const [a, b, c, d] = ok
+          ? pick([[2, 6, 3, 9], [3, 6, 4, 8], [2, 5, 4, 10], [3, 12, 2, 8]])
+          : pick([[2, 5, 3, 8], [3, 7, 4, 9], [2, 6, 4, 10], [3, 8, 2, 5]]);
+        return {
+          category: 'Test de parallélisme',
+          question: `Dans ABC (M ∈ [AB], N ∈ [AC]), on trouve ${frac('AM', 'AB')} = ${frac(String(a), String(b))} et ${frac('AN', 'AC')} = ${frac(String(c), String(d))}.<br>Les droites (MN) et (BC) sont-elles parallèles ?`,
+          answer: ok ? 'OUI (rapports égaux)' : 'NON (rapports différents)',
+          detail: `${a} × ${d} = ${a * d} ${ok ? '=' : '≠'} ${b} × ${c} = ${b * c}.`
+        };
+      }
     ],
     sheets: [
       /* ====================================================================

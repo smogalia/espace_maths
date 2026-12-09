@@ -228,6 +228,27 @@
           detail: `En 60 min → 360°, donc 1 min → 6° ; ${mins} × 6° = ${deg}°.`
         };
       }
+      ,
+      function flashTransCoord() {
+        const x = randInt(-4, 5), y = randInt(-3, 5);
+        const dx = pick([-3, -2, 2, 3, 4]), dy = pick([-3, -2, 2, 3]);
+        const fmtN = (n) => (n < 0 ? `−${Math.abs(n)}` : String(n));
+        return {
+          category: 'Translation & Coordonnées',
+          question: `Un point A(${fmtN(x)} ; ${fmtN(y)}) subit la translation de déplacement <strong>(${dx > 0 ? '+' + dx : fmtN(dx)} ; ${dy > 0 ? '+' + dy : fmtN(dy)})</strong>.<br>Quelles sont les coordonnées de son image A' ?`,
+          answer: `(${fmtN(x + dx)} ; ${fmtN(y + dy)})`,
+          detail: `x' = ${fmtN(x)} ${dx > 0 ? '+' : '−'} ${Math.abs(dx)} = ${fmtN(x + dx)} et y' = ${fmtN(y)} ${dy > 0 ? '+' : '−'} ${Math.abs(dy)} = ${fmtN(y + dy)}.`
+        };
+      },
+      function flashRotConservation() {
+        const area = pick([12, 18, 24, 30, 36]);
+        return {
+          category: 'Propriétés de conservation',
+          question: `Un triangle a une aire de <strong>${area} cm²</strong>. On construit son image par une <strong>rotation de 90°</strong>.<br>Quelle est l'aire du triangle image ?`,
+          answer: `${area} cm²`,
+          detail: `La rotation (comme la translation) conserve les longueurs, les angles et les aires.`
+        };
+      }
     ],
     sheets: [
       /* ====================================================================

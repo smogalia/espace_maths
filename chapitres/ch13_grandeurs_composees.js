@@ -221,6 +221,29 @@
           detail: `${ms} × 3,6 = ${kmh} km/h`
         };
       }
+      ,
+      function flashTimeMental() {
+        const cfg = pick([
+          { d: 180, v: 60, t: '3 h' }, { d: 150, v: 100, t: '1 h 30 min (1,5 h)' },
+          { d: 45, v: 90, t: '30 min (0,5 h)' }, { d: 120, v: 80, t: '1 h 30 min (1,5 h)' },
+          { d: 210, v: 70, t: '3 h' }
+        ]);
+        return {
+          category: 'Durée mentale (t = d ÷ v)',
+          question: `Combien de temps faut-il pour parcourir <strong>${cfg.d} km</strong> à la vitesse moyenne de <strong>${cfg.v} km/h</strong> ?`,
+          answer: cfg.t,
+          detail: `t = ${frac(String(cfg.d), String(cfg.v))} = ${cfg.t}.`
+        };
+      },
+      function flashEnergyKwh() {
+        const p = pick([2, 3, 4, 5, 7]), h = pick([2, 3, 4, 5]);
+        return {
+          category: 'Énergie électrique (kWh)',
+          question: `Un appareil d'une puissance de <strong>${p} kW</strong> fonctionne pendant <strong>${h} heures</strong>.<br>Quelle énergie (en kWh) consomme-t-il ?`,
+          answer: `${p * h} kWh`,
+          detail: `E = Puissance × Durée = ${p} × ${h} = ${p * h} kWh.`
+        };
+      }
     ],
     sheets: [
       /* ====================================================================

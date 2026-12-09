@@ -128,6 +128,37 @@
           detail: it.d
         };
       }
+      ,
+      function flashAntecedent() {
+        const a = pick([2, 3, 4, 5]), b = pick([1, 2, 3, 4]), x = randInt(2, 7);
+        const y = a * x + b;
+        return {
+          category: 'Trouver x (antécédent)',
+          question: `On donne la formule <strong>f(${xVar()}) = ${a}${xVar()} + ${b}</strong>.<br>Quelle valeur de <strong>${xVar()}</strong> donne pour image <strong>${y}</strong> ?`,
+          answer: `${xVar()} = ${x}`,
+          detail: `${a}${xVar()} + ${b} = ${y} ⇒ ${a}${xVar()} = ${y - b} ⇒ ${xVar()} = ${x}.`
+        };
+      },
+      function flashTableRead() {
+        const xs = [0, 2, 5, 8];
+        const ys = [3, 7, 13, 19];
+        const idx = pick([1, 2, 3]);
+        return {
+          category: 'Lecture de tableau',
+          question: `Tableau : x = 0 ; 2 ; 5 ; 8 → f(x) = 3 ; 7 ; 13 ; 19.<br>Quelle est l'<strong>image</strong> de <strong>${xs[idx]}</strong> ?`,
+          answer: String(ys[idx]),
+          detail: `En lisant sous x = ${xs[idx]}, on trouve f(${xs[idx]}) = ${ys[idx]}.`
+        };
+      },
+      function flashAffineZero() {
+        const a = pick([2, 3, 4, 5]), b = randInt(2, 9);
+        return {
+          category: 'Image de 0',
+          question: `Soit <strong>f(${xVar()}) = ${a}${xVar()} + ${b}</strong>.<br>Calcule <strong>f(0)</strong>. Le graphique passe-t-il par l'origine (0 ; 0) ?`,
+          answer: `f(0) = ${b} • Non`,
+          detail: `f(0) = ${a} × 0 + ${b} = ${b} ≠ 0 : la droite passe par (0 ; ${b}) et non par (0 ; 0).`
+        };
+      }
     ],
     sheets: [
       /* ====================================================================

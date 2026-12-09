@@ -167,6 +167,32 @@
           detail: `Ordre croissant : ${a} ; ${b} ; ${c} ; ${d} → (${b} + ${c}) ÷ 2 = ${fmtFr(med)}.`
         };
       }
+      ,
+      function flashWeightedMean() {
+        const cfg = pick([
+          { v1: 10, e1: 3, v2: 15, e2: 2, mean: 12 },
+          { v1: 8,  e1: 2, v2: 14, e2: 2, mean: 11 },
+          { v1: 12, e1: 4, v2: 17, e2: 1, mean: 13 },
+          { v1: 10, e1: 2, v2: 16, e2: 4, mean: 14 }
+        ]);
+        const totE = cfg.e1 + cfg.e2;
+        const totV = cfg.v1 * cfg.e1 + cfg.v2 * cfg.e2;
+        return {
+          category: 'Moyenne pondérée',
+          question: `Un élève a <strong>${cfg.e1} fois la note ${cfg.v1}</strong> et <strong>${cfg.e2} fois la note ${cfg.v2}</strong>.<br>Quelle est sa moyenne ?`,
+          answer: String(cfg.mean),
+          detail: `${frac(`${cfg.e1}×${cfg.v1} + ${cfg.e2}×${cfg.v2}`, `${cfg.e1} + ${cfg.e2}`)} = ${frac(String(totV), String(totE))} = ${cfg.mean}.`
+        };
+      },
+      function flashSpreadsheet() {
+        const it = pick([
+          { q: `Quelle formule de tableur calcule la <strong>moyenne</strong> des cellules <strong>B2 à G2</strong> ?`, a: '=MOYENNE(B2:G2)', d: 'Toute formule commence par « = ».' },
+          { q: `Quelle formule de tableur calcule la <strong>médiane</strong> des cellules <strong>B2 à G2</strong> ?`, a: '=MEDIANE(B2:G2)', d: 'Sans accent dans le tableur : =MEDIANE(B2:G2).' },
+          { q: `Quelle formule de tableur calcule l'<strong>étendue</strong> des cellules <strong>B2 à G2</strong> ?`, a: '=MAX(B2:G2)-MIN(B2:G2)', d: 'Étendue = Valeur maximale − Valeur minimale.' },
+          { q: `Quelle formule de tableur compte le <strong>nombre de valeurs</strong> (effectif) en <strong>B2 à G2</strong> ?`, a: '=NB(B2:G2)', d: 'La fonction NB compte les cellules numériques (BO 2026).' }
+        ]);
+        return { category: 'Tableur (BO 2026)', question: it.q, answer: it.a, detail: it.d };
+      }
     ],
     sheets: [
       /* ====================================================================

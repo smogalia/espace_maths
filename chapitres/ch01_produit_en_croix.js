@@ -824,7 +824,28 @@
                 calc: calcLine(xVar('y'), frac('450 × 40', '600'), '30 min'),
                 response: `Elle peut encore regarder TikTok pendant <strong>30 minutes</strong>.`
               }
-            ]
+            ],
+            generate() {
+              const cfg = pick([
+                { mo: 600, min: 40, rem: 450 },
+                { mo: 480, min: 40, rem: 360 },
+                { mo: 450, min: 30, rem: 300 },
+                { mo: 360, min: 20, rem: 540 }
+              ]);
+              const mo1h = (cfg.mo * 60) / cfg.min;
+              const minRem = (cfg.rem * cfg.min) / cfg.mo;
+              return {
+                statement: `<p>En regardant des vidéos sur TikTok en haute qualité, le téléphone de Sarah consomme <strong>${cfg.mo} Mo</strong> en <strong>${cfg.min} minutes</strong>.</p>
+                  <ol>
+                    <li>Combien de Mo consomme-t-elle si elle reste <strong>1 heure</strong> (60 minutes) sur l'application ?</li>
+                    <li>Il ne lui reste que <strong>${cfg.rem} Mo</strong> sur son forfait. Combien de minutes peut-elle encore regarder TikTok ?</li>
+                  </ol>`,
+                steps: [
+                  { title: 'Question 1 — Consommation en 1 heure (60 min)', table: propTbl('Consommation (Mo)', [String(cfg.mo), String(mo1h)], 'Durée (min)', [String(cfg.min), '60'], [[0, 1]]), calc: calcLine(xVar(), frac(`${cfg.mo} × 60`, String(cfg.min)), `${mo1h} Mo`), response: `En 1 heure, le téléphone consomme <strong>${mo1h} Mo</strong>.` },
+                  { title: `Question 2 — Durée restante avec ${cfg.rem} Mo`, calc: calcLine(xVar('y'), frac(`${cfg.rem} × ${cfg.min}`, String(cfg.mo)), `${minRem} min`), response: `Elle peut encore regarder TikTok pendant <strong>${minRem} minutes</strong>.` }
+                ]
+              };
+            }
           },
           {
             num: 18, title: 'Pancakes du dimanche', level: 'En action', levelClass: 'badge-action', dotClass: 'dot-action',
@@ -850,7 +871,29 @@
                 calc: calcLine(xVar('y'), frac('300 × 30', '12'), '750 mL'),
                 response: `Yanis doit verser <strong>750 mL de lait</strong>.`
               }
-            ]
+            ],
+            generate() {
+              const cfg = pick([
+                { n1: 12, n2: 30, far: 250, lait: 300 },
+                { n1: 12, n2: 18, far: 240, lait: 300 },
+                { n1: 8,  n2: 20, far: 200, lait: 240 },
+                { n1: 10, n2: 25, far: 220, lait: 260 }
+              ]);
+              const far2 = (cfg.far * cfg.n2) / cfg.n1;
+              const lait2 = (cfg.lait * cfg.n2) / cfg.n1;
+              return {
+                hint: `Fais deux produits en croix séparés pour passer de ${cfg.n1} pancakes à ${cfg.n2} pancakes.`,
+                statement: `<p>Pour préparer <strong>${cfg.n1} pancakes</strong>, il faut <strong>${cfg.far} g de farine</strong> et <strong>${cfg.lait} mL de lait</strong>. Yanis veut préparer <strong>${cfg.n2} pancakes</strong>.</p>
+                  <ol>
+                    <li>Quelle masse de farine doit-il utiliser ?</li>
+                    <li>Quel volume de lait doit-il verser ?</li>
+                  </ol>`,
+                steps: [
+                  { title: `Question 1 — Farine pour ${cfg.n2} pancakes`, table: propTbl('Nombre de pancakes', [String(cfg.n1), String(cfg.n2)], 'Farine (g)', [String(cfg.far), String(far2)], [[1, 1]]), calc: calcLine(xVar(), frac(`${cfg.far} × ${cfg.n2}`, String(cfg.n1)), `${far2} g`), response: `Yanis doit utiliser <strong>${far2} g de farine</strong>.` },
+                  { title: `Question 2 — Lait pour ${cfg.n2} pancakes`, table: propTbl('Nombre de pancakes', [String(cfg.n1), String(cfg.n2)], 'Lait (mL)', [String(cfg.lait), String(lait2)], [[1, 1]]), calc: calcLine(xVar('y'), frac(`${cfg.lait} × ${cfg.n2}`, String(cfg.n1)), `${lait2} mL`), response: `Yanis doit verser <strong>${lait2} mL de lait</strong>.` }
+                ]
+              };
+            }
           }
         ]
       },
@@ -881,7 +924,28 @@
                 calc: calcLine(xVar('y'), frac('84 × 15', '36'), '35 min'),
                 response: `Il lui faut <strong>35 minutes</strong> pour atteindre 84 %.`
               }
-            ]
+            ],
+            generate() {
+              const cfg = pick([
+                { p1: 36, t1: 15, t2: 25, p3: 84 },
+                { p1: 24, t1: 10, t2: 25, p3: 72 },
+                { p1: 30, t1: 12, t2: 20, p3: 75 },
+                { p1: 40, t1: 16, t2: 24, p3: 85 }
+              ]);
+              const p2 = (cfg.p1 * cfg.t2) / cfg.t1;
+              const t3 = (cfg.p3 * cfg.t1) / cfg.p1;
+              return {
+                statement: `<p>Le smartphone de Mathis récupère <strong>${cfg.p1} %</strong> de batterie en <strong>${cfg.t1} minutes</strong> (charge régulière).</p>
+                  <ol>
+                    <li>Quel pourcentage de batterie récupère-t-il en <strong>${cfg.t2} minutes</strong> ?</li>
+                    <li>Combien de temps lui faut-il pour passer de 0 % à <strong>${cfg.p3} %</strong> ?</li>
+                  </ol>`,
+                steps: [
+                  { title: `Question 1 — Batterie en ${cfg.t2} min`, table: propTbl('Batterie récupérée (%)', [String(cfg.p1), String(p2)], 'Temps (min)', [String(cfg.t1), String(cfg.t2)], [[0, 1]]), calc: calcLine(xVar(), frac(`${cfg.p1} × ${cfg.t2}`, String(cfg.t1)), `${p2} %`), response: `En ${cfg.t2} minutes, il récupère <strong>${p2} % de batterie</strong>.` },
+                  { title: `Question 2 — Temps pour atteindre ${cfg.p3} %`, table: propTbl('Batterie récupérée (%)', [String(cfg.p1), String(cfg.p3)], 'Temps (min)', [String(cfg.t1), String(t3)], [[1, 1]]), calc: calcLine(xVar('y'), frac(`${cfg.p3} × ${cfg.t1}`, String(cfg.p1)), `${t3} min`), response: `Il lui faut <strong>${t3} minutes</strong> pour atteindre ${cfg.p3} %.` }
+                ]
+              };
+            }
           },
           {
             num: 20, title: 'Snack & Street Food', level: 'Mise en route', levelClass: 'badge-route', dotClass: 'dot-route',
@@ -907,7 +971,30 @@
                 calc: calcLine(xVar('y'), frac('250 × 10', '4,50'), '555,56 g', '≈'),
                 response: `Enzo peut acheter au maximum <strong>555 g</strong> de bonbons.`
               }
-            ]
+            ],
+            generate() {
+              const cfg = pick([
+                { g1: 250, p1: 4.5, g2: 400, budget: 10 },
+                { g1: 200, p1: 3.6, g2: 350, budget: 9 },
+                { g1: 250, p1: 4.0, g2: 450, budget: 10 },
+                { g1: 300, p1: 5.4, g2: 500, budget: 12 }
+              ]);
+              const p2 = Math.round(((cfg.p1 * cfg.g2) / cfg.g1) * 100) / 100;
+              const gMaxExact = (cfg.g1 * cfg.budget) / cfg.p1;
+              const gMax = Math.floor(gMaxExact);
+              const isExact = Math.abs(gMaxExact - Math.round(gMaxExact)) < 1e-6;
+              return {
+                statement: `<p>Dans un stand de bonbons au poids, <strong>${cfg.g1} g</strong> coûtent <strong>${fmtFr(cfg.p1)} €</strong>.</p>
+                  <ol>
+                    <li>Combien va payer Chloé pour un sachet de <strong>${cfg.g2} g</strong> ?</li>
+                    <li>Enzo a <strong>${cfg.budget} €</strong> en poche. Quelle masse maximale entière de bonbons peut-il acheter ?</li>
+                  </ol>`,
+                steps: [
+                  { title: `Question 1 — Prix pour ${cfg.g2} g`, table: propTbl('Masse (g)', [String(cfg.g1), String(cfg.g2)], 'Prix (€)', [fmtFr(cfg.p1), fmtFr(p2)], [[1, 1]]), calc: calcLine(xVar(), frac(`${fmtFr(cfg.p1)} × ${cfg.g2}`, String(cfg.g1)), `${fmtFr(p2)} €`), response: `Chloé va payer <strong>${fmtFr(p2)} €</strong>.` },
+                  { title: `Question 2 — Masse maximale avec ${cfg.budget} €`, calc: calcLine(xVar('y'), frac(`${cfg.g1} × ${cfg.budget}`, fmtFr(cfg.p1)), isExact ? `${Math.round(gMaxExact)} g` : `${fmtFr(Math.round(gMaxExact * 100) / 100)} g`, isExact ? '=' : '≈'), response: `Enzo peut acheter au maximum <strong>${isExact ? Math.round(gMaxExact) : gMax} g</strong> de bonbons.` }
+                ]
+              };
+            }
           },
           {
             num: 21, title: 'Chaîne YouTube & Montage vidéo', level: 'En action', levelClass: 'badge-action', dotClass: 'dot-action',
@@ -933,7 +1020,29 @@
                 calc: calcLine(xVar('y'), frac('6 × 120', '45'), '16 min'),
                 response: `En 2 heures, il pourra monter une vidéo de <strong>16 minutes</strong>.`
               }
-            ]
+            ],
+            generate() {
+              const cfg = pick([
+                { v1: 6, m1: 45, v2: 14, m3: 120 },
+                { v1: 4, m1: 30, v2: 10, m3: 120 },
+                { v1: 5, m1: 40, v2: 15, m3: 120 },
+                { v1: 6, m1: 36, v2: 15, m3: 120 }
+              ]);
+              const m2 = (cfg.m1 * cfg.v2) / cfg.v1;
+              const h2 = Math.floor(m2 / 60), rem2 = m2 % 60;
+              const v3 = (cfg.v1 * cfg.m3) / cfg.m1;
+              return {
+                statement: `<p>Un créateur met <strong>${cfg.m1} minutes</strong> pour monter une vidéo de <strong>${cfg.v1} minutes</strong>.</p>
+                  <ol>
+                    <li>Combien de temps pour monter une vidéo de <strong>${cfg.v2} minutes</strong> ? <em>(En min, puis en h et min.)</em></li>
+                    <li>Il dispose de <strong>2 heures</strong> (120 min). Quelle durée de vidéo pourra-t-il monter ?</li>
+                  </ol>`,
+                steps: [
+                  { title: `Question 1 — Temps pour ${cfg.v2} min de vidéo`, table: propTbl('Durée de vidéo (min)', [String(cfg.v1), String(cfg.v2)], 'Temps de montage (min)', [String(cfg.m1), String(m2)], [[1, 1]]), calc: calcLine(xVar(), frac(`${cfg.m1} × ${cfg.v2}`, String(cfg.v1)), `${m2} min = ${h2} h ${String(rem2).padStart(2, '0')} min`), response: `Il lui faudra <strong>${m2} minutes</strong>, soit <strong>${h2} h ${String(rem2).padStart(2, '0')} min</strong>.` },
+                  { title: 'Question 2 — Durée montée en 2 h (120 min)', table: propTbl('Durée de vidéo (min)', [String(cfg.v1), String(v3)], 'Temps de montage (min)', [String(cfg.m1), '120'], [[0, 1]]), calc: calcLine(xVar('y'), frac(`${cfg.v1} × 120`, String(cfg.m1)), `${v3} min`), response: `En 2 heures, il pourra monter une vidéo de <strong>${v3} minutes</strong>.` }
+                ]
+              };
+            }
           },
           {
             num: 22, title: 'Entraînement sur piste (EPS)', level: 'En action', levelClass: 'badge-action', dotClass: 'dot-action',
@@ -959,7 +1068,29 @@
                 calc: calcLine(xVar('y'), frac('600 × 360', '168'), '1 286 m', '≈'),
                 response: `Au bout de 6 minutes, il aura parcouru environ <strong>1 286 m</strong>.`
               }
-            ]
+            ],
+            generate() {
+              const cfg = pick([
+                { d1: 600, s1: 168 },
+                { d1: 600, s1: 150 },
+                { d1: 600, s1: 180 },
+                { d1: 600, s1: 144 }
+              ]);
+              const s1000 = (cfg.s1 * 1000) / cfg.d1;
+              const m1000 = Math.floor(s1000 / 60), r1000 = s1000 % 60;
+              const d6min = Math.round((cfg.d1 * 360) / cfg.s1);
+              return {
+                statement: `<p>Rayan court à vitesse constante : il parcourt <strong>${cfg.d1} m</strong> en <strong>${cfg.s1} secondes</strong>.</p>
+                  <ol>
+                    <li>Combien de secondes mettra-t-il pour courir <strong>1 000 m</strong> ? Convertis en minutes et secondes.</li>
+                    <li>Quelle distance aura-t-il parcourue en <strong>6 minutes</strong> (360 s) ? <em>(Arrondir au mètre.)</em></li>
+                  </ol>`,
+                steps: [
+                  { title: 'Question 1 — Temps pour 1 000 m', table: propTbl('Distance (m)', [String(cfg.d1), '1 000'], 'Temps (s)', [String(cfg.s1), String(s1000)], [[1, 1]]), calc: calcLine(xVar(), frac(`${cfg.s1} × 1 000`, String(cfg.d1)), `${s1000} s = ${m1000} min ${String(r1000).padStart(2, '0')} s`), response: `Rayan mettra <strong>${s1000} secondes</strong>, soit <strong>${m1000} min ${String(r1000).padStart(2, '0')} s</strong>.` },
+                  { title: 'Question 2 — Distance en 6 min (360 s)', calc: calcLine(xVar('y'), frac(`${cfg.d1} × 360`, String(cfg.s1)), `${d6min} m`, '≈'), response: `Au bout de 6 minutes, il aura parcouru environ <strong>${d6min} m</strong>.` }
+                ]
+              };
+            }
           },
           {
             num: 23, title: 'Atelier Impression 3D', level: 'En action', levelClass: 'badge-action', dotClass: 'dot-action',
@@ -985,7 +1116,29 @@
                 calc: calcLine(xVar('y'), frac('4 × 1 000', '18'), '222,22', '≈'),
                 response: `On peut imprimer <strong>222 porte-clés entiers</strong>.`
               }
-            ]
+            ],
+            generate() {
+              const cfg = pick([
+                { g1: 18, n1: 4, n2: 26 },
+                { g1: 15, n1: 3, n2: 28 },
+                { g1: 24, n1: 4, n2: 25 },
+                { g1: 22, n1: 4, n2: 28 }
+              ]);
+              const g2 = (cfg.g1 * cfg.n2) / cfg.n1;
+              const nbExact = (cfg.n1 * 1000) / cfg.g1;
+              const nbInt = Math.floor(nbExact);
+              return {
+                statement: `<p>L'imprimante 3D utilise <strong>${cfg.g1} g de filament</strong> pour fabriquer <strong>${cfg.n1} porte-clés</strong>.</p>
+                  <ol>
+                    <li>Quelle masse de filament faut-il pour une classe de <strong>${cfg.n2} élèves</strong> ?</li>
+                    <li>Avec une bobine de <strong>1 kg</strong> (1 000 g), combien de porte-clés entiers peut-on imprimer ?</li>
+                  </ol>`,
+                steps: [
+                  { title: `Question 1 — Filament pour ${cfg.n2} élèves`, table: propTbl('Nombre de porte-clés', [String(cfg.n1), String(cfg.n2)], 'Filament (g)', [String(cfg.g1), fmtFr(g2)], [[1, 1]]), calc: calcLine(xVar(), frac(`${cfg.g1} × ${cfg.n2}`, String(cfg.n1)), `${fmtFr(g2)} g`), response: `Il faut <strong>${fmtFr(g2)} g de filament</strong>.` },
+                  { title: 'Question 2 — Porte-clés entiers avec 1 000 g', calc: calcLine(xVar('y'), frac(`${cfg.n1} × 1 000`, String(cfg.g1)), fmtFr(Math.round(nbExact * 100) / 100), '≈'), response: `On peut imprimer <strong>${nbInt} porte-clés entiers</strong>.` }
+                ]
+              };
+            }
           },
           {
             num: 24, title: 'Import de Sneakers', level: 'Défi bonus', levelClass: 'badge-defi', dotClass: 'dot-defi',
@@ -1011,7 +1164,28 @@
                 calc: calcLine(xVar('y'), frac('108 × 120', '100'), '129,60 $'),
                 response: `Nolan peut commander une paire jusqu'à <strong>129,60 $</strong>.`
               }
-            ]
+            ],
+            generate() {
+              const cfg = pick([
+                { usd100: 108, pUsd: 162, budEur: 120 },
+                { usd100: 110, pUsd: 165, budEur: 140 },
+                { usd100: 105, pUsd: 147, budEur: 120 },
+                { usd100: 112, pUsd: 168, budEur: 150 }
+              ]);
+              const pEur = (100 * cfg.pUsd) / cfg.usd100;
+              const maxUsd = Math.round(((cfg.usd100 * cfg.budEur) / 100) * 100) / 100;
+              return {
+                statement: `<p>Le taux de change du jour indique que <strong>100 €</strong> valent <strong>${cfg.usd100} $</strong>.</p>
+                  <ol>
+                    <li>Une paire de baskets coûte <strong>${cfg.pUsd} $</strong>. Quel est son prix en euros ?</li>
+                    <li>Nolan a un budget maximal de <strong>${cfg.budEur} €</strong>. Quel prix maximal en dollars peut-il payer ?</li>
+                  </ol>`,
+                steps: [
+                  { title: `Question 1 — Prix en euros pour ${cfg.pUsd} $`, table: propTbl('Prix en euros (€)', ['100', fmtFr(pEur)], 'Prix en dollars ($)', [String(cfg.usd100), String(cfg.pUsd)], [[0, 1]]), calc: calcLine(xVar(), frac(`100 × ${cfg.pUsd}`, String(cfg.usd100)), `${fmtFr(pEur)} €`), response: `La paire coûte <strong>${fmtFr(pEur)} €</strong>.` },
+                  { title: `Question 2 — Budget de ${cfg.budEur} € en dollars`, table: propTbl('Prix en euros (€)', ['100', String(cfg.budEur)], 'Prix en dollars ($)', [String(cfg.usd100), fmtFr(maxUsd)], [[1, 1]]), calc: calcLine(xVar('y'), frac(`${cfg.usd100} × ${cfg.budEur}`, '100'), `${fmtFr(maxUsd)} $`), response: `Nolan peut commander une paire jusqu'à <strong>${fmtFr(maxUsd)} $</strong>.` }
+                ]
+              };
+            }
           }
         ]
       },
@@ -1091,7 +1265,20 @@
                 calc: calcLine(xVar(), frac('14 × 32', '20'), '22,4 points'),
                 response: `Lucas doit obtenir au moins <strong>22,5 points sur 32</strong>.`
               }
-            ]
+            ],
+            generate() {
+              const bar = pick([25, 30, 32, 35, 40]);
+              const goal = pick([12, 14, 15, 16]);
+              const pts = (goal * bar) / 20;
+              const minHalf = Math.ceil(pts * 2) / 2;
+              return {
+                hint: `Tableau : Note obtenue (${xVar()} | ${goal}) sur Note maximale (${bar} | 20).`,
+                statement: `<p>Un contrôle est noté sur <strong>${bar} points</strong>. Lucas veut avoir au moins <strong>${goal} / 20</strong>. Combien de points sur ${bar} doit-il obtenir au minimum ?</p>`,
+                steps: [
+                  { title: `Calcul du minimum de points sur ${bar}`, table: propTbl('Note obtenue', [fmtFr(pts), String(goal)], 'Note maximale', [String(bar), '20'], [[0, 0]]), calc: calcLine(xVar(), frac(`${goal} × ${bar}`, '20'), `${fmtFr(pts)} points`), response: `Lucas doit obtenir au moins <strong>${fmtFr(minHalf)} points sur ${bar}</strong>.` }
+                ]
+              };
+            }
           },
           {
             num: 27, title: 'Stats Gaming & Sport', level: 'En action', levelClass: 'badge-action', dotClass: 'dot-action',
@@ -1169,7 +1356,26 @@
                 calc: `${calcLine('Réduction', frac('95 × 20', '100'), '19 €')}<div style="margin-top:8px;">${calcLine('Prix final', '95 − 19', '76 €')}</div>`,
                 response: `Le maillot coûte <strong>76 €</strong>.`
               }
-            ]
+            ],
+            generate() {
+              const p1 = pick([120, 140, 160, 180]), t1 = pick([20, 25, 30, 40]);
+              const r1 = (p1 * t1) / 100, fin1 = p1 - r1;
+              const p2 = pick([75, 85, 95, 110]), t2 = 20;
+              const r2 = (p2 * t2) / 100, fin2 = p2 - r2;
+              return {
+                statement: `<p>Une paire de sneakers à <strong>${p1} €</strong> bénéficie de <strong>−${t1} %</strong>.</p>
+                  <ol>
+                    <li>Calcule le montant de la réduction en euros.</li>
+                    <li>Calcule le nouveau prix.</li>
+                    <li><em>Bonus :</em> Un maillot à <strong>${p2} €</strong> est soldé à <strong>−${t2} %</strong>. Quel est son prix final ?</li>
+                  </ol>`,
+                steps: [
+                  { title: 'Question 1 — Montant de la réduction', table: propTbl('Montant (€)', [String(p1), fmtFr(r1)], 'Pourcentage (%)', ['100', String(t1)], [[0, 1]]), calc: calcLine('Réduction', frac(`${p1} × ${t1}`, '100'), `${fmtFr(r1)} €`), response: `La réduction est de <strong>${fmtFr(r1)} €</strong>.` },
+                  { title: 'Question 2 — Nouveau prix', calc: calcLine('Prix soldé', `${p1} − ${fmtFr(r1)}`, `${fmtFr(fin1)} €`), response: `La paire coûte désormais <strong>${fmtFr(fin1)} €</strong>.` },
+                  { title: `Question 3 — Bonus : Maillot ${p2} € (−${t2} %)`, calc: `${calcLine('Réduction', frac(`${p2} × ${t2}`, '100'), `${fmtFr(r2)} €`)}<div style="margin-top:8px;">${calcLine('Prix final', `${p2} − ${fmtFr(r2)}`, `${fmtFr(fin2)} €`)}</div>`, response: `Le maillot coûte <strong>${fmtFr(fin2)} €</strong>.` }
+                ]
+              };
+            }
           },
           {
             num: 29, title: 'Communauté TikTok', level: 'En action', levelClass: 'badge-action', dotClass: 'dot-action',
@@ -1195,7 +1401,24 @@
                 calc: calcLine(xVar('y'), frac('2 400 × 15', '100'), '360 personnes'),
                 response: `<strong>360 personnes</strong> ont commenté.`
               }
-            ]
+            ],
+            generate() {
+              const tot = pick([1600, 2000, 2400, 3200, 4000]);
+              const p1 = pick([55, 60, 65, 70]), p2 = pick([12, 15, 18, 25]);
+              const n1 = (tot * p1) / 100, n2 = (tot * p2) / 100;
+              return {
+                hint: `100 % correspond aux ${tot.toLocaleString('fr-FR')} abonnés.`,
+                statement: `<p>Un compte TikTok compte <strong>${tot.toLocaleString('fr-FR')} abonnés</strong>. <strong>${p1} %</strong> ont moins de 18 ans et <strong>${p2} %</strong> ont commenté la dernière vidéo.</p>
+                  <ol>
+                    <li>Combien d'abonnés ont moins de 18 ans ?</li>
+                    <li>Combien de personnes ont commenté ?</li>
+                  </ol>`,
+                steps: [
+                  { title: `Question 1 — Abonnés de moins de 18 ans (${p1} %)`, table: propTbl('Abonnés', [tot.toLocaleString('fr-FR'), n1.toLocaleString('fr-FR')], 'Pourcentage (%)', ['100', String(p1)], [[0, 1]]), calc: calcLine(xVar(), frac(`${tot} × ${p1}`, '100'), `${n1.toLocaleString('fr-FR')} abonnés`), response: `<strong>${n1.toLocaleString('fr-FR')} abonnés</strong> ont moins de 18 ans.` },
+                  { title: `Question 2 — Commentaires (${p2} %)`, table: propTbl('Abonnés', [tot.toLocaleString('fr-FR'), n2.toLocaleString('fr-FR')], 'Pourcentage (%)', ['100', String(p2)], [[0, 1]]), calc: calcLine(xVar('y'), frac(`${tot} × ${p2}`, '100'), `${n2.toLocaleString('fr-FR')} personnes`), response: `<strong>${n2.toLocaleString('fr-FR')} personnes</strong> ont commenté.` }
+                ]
+              };
+            }
           },
           {
             num: 30, title: 'Retrouver les 100 %', level: 'Défi bonus', levelClass: 'badge-defi', dotClass: 'dot-defi',
@@ -1220,7 +1443,25 @@
                 calc: calcLine(xVar('y'), frac('168 × 100', '42'), '400 élèves'),
                 response: `Il y a <strong>400 élèves</strong> au total.`
               }
-            ]
+            ],
+            generate() {
+              const p1 = pick([15, 20, 25, 30]);
+              const orig = pick([40, 60, 80, 120]);
+              const red = (orig * p1) / 100;
+              const p2 = pick([35, 40, 42, 45, 55]);
+              const totEl = pick([300, 400, 500, 600]);
+              const dp = (totEl * p2) / 100;
+              return {
+                statement: `<ol>
+                    <li>Un jeu vidéo affiche une réduction de <strong>${fmtFr(red)} €</strong>, soit <strong>${p1} %</strong> de son prix initial. Quel était son prix avant les soldes ?</li>
+                    <li>Dans un collège, <strong>${dp} demi-pensionnaires</strong> représentent <strong>${p2} %</strong> des élèves. Combien y a-t-il d'élèves au total ?</li>
+                  </ol>`,
+                steps: [
+                  { title: 'Question 1 — Prix initial du jeu', table: propTbl('Montant (€)', [fmtFr(red), String(orig)], 'Pourcentage (%)', [String(p1), '100'], [[0, 1]]), calc: calcLine(xVar(), frac(`${fmtFr(red)} × 100`, String(p1)), `${orig} €`), response: `Le jeu coûtait <strong>${orig} €</strong> avant les soldes.` },
+                  { title: 'Question 2 — Effectif total du collège', table: propTbl('Élèves', [String(dp), String(totEl)], 'Pourcentage (%)', [String(p2), '100'], [[0, 1]]), calc: calcLine(xVar('y'), frac(`${dp} × 100`, String(p2)), `${totEl} élèves`), response: `Il y a <strong>${totEl} élèves</strong> au total.` }
+                ]
+              };
+            }
           }
         ]
       },
@@ -1463,7 +1704,30 @@
               { title: 'Question 1 — Distance en 12 min', calc: calcLine(xVar(), frac('300 × 12', '60'), '60 km'), response: `Elle parcourt <strong>60 km</strong>.` },
               { title: 'Question 2 — Temps pour 45 km', calc: calcLine(xVar('y'), frac('45 × 60', '300'), '9 min'), response: `Il lui faut <strong>9 minutes</strong>.` },
               { title: 'Question 3 — Trottinette en 18 min', calc: calcLine('d', frac('25 × 18', '60'), '7,5 km'), response: `Elle parcourt <strong>7,5 km</strong>.` }
-            ]
+            ],
+            generate() {
+              const vF1 = pick([240, 300, 330, 360]);
+              const t1 = pick([10, 12, 15, 20]);
+              const d1 = (vF1 * t1) / 60;
+              const t2 = pick([6, 9, 12]);
+              const d2 = (vF1 * t2) / 60;
+              const vT = pick([20, 25, 30]), t3 = pick([12, 18, 24]);
+              const d3 = (vT * t3) / 60;
+              return {
+                hint: `${vF1} km/h signifie <strong>${vF1} km en 60 minutes</strong>.`,
+                statement: `<p>Une Formule 1 roule à <strong>${vF1} km/h</strong> (${vF1} km en 60 min).</p>
+                  <ol>
+                    <li>Quelle distance parcourt-elle en <strong>${t1} minutes</strong> ?</li>
+                    <li>Combien de minutes pour parcourir <strong>${fmtFr(d2)} km</strong> ?</li>
+                    <li><em>Défi :</em> Une trottinette roule à <strong>${vT} km/h</strong>. Quelle distance en <strong>${t3} minutes</strong> ?</li>
+                  </ol>`,
+                steps: [
+                  { title: `Question 1 — Distance en ${t1} min`, calc: calcLine(xVar(), frac(`${vF1} × ${t1}`, '60'), `${fmtFr(d1)} km`), response: `Elle parcourt <strong>${fmtFr(d1)} km</strong>.` },
+                  { title: `Question 2 — Temps pour ${fmtFr(d2)} km`, calc: calcLine(xVar('y'), frac(`${fmtFr(d2)} × 60`, String(vF1)), `${t2} min`), response: `Il lui faut <strong>${t2} minutes</strong>.` },
+                  { title: `Question 3 — Trottinette en ${t3} min`, calc: calcLine('d', frac(`${vT} × ${t3}`, '60'), `${fmtFr(d3)} km`), response: `Elle parcourt <strong>${fmtFr(d3)} km</strong>.` }
+                ]
+              };
+            }
           },
           {
             num: 38, title: 'Vrai ou faux bijou ?', level: 'En action', levelClass: 'badge-action', dotClass: 'dot-action',
@@ -1481,7 +1745,27 @@
               { title: 'Question 1 — Bague de 2,5 cm³', table: propTbl('Volume (cm³)', ['1', '2,5'], 'Masse (g)', ['19,3', '48,25'], [[1, 1]]), calc: calcLine('m', frac('19,3 × 2,5', '1'), '48,25 g'), response: `La bague pèse <strong>48,25 g</strong>.` },
               { title: 'Question 2 — Chaîne de 4 cm³', table: propTbl('Volume (cm³)', ['1', '4'], 'Masse or pur (g)', ['19,3', '77,2'], [[1, 1]]), calc: calcLine('m attendue', '19,3 × 4', '77,2 g'), response: `35 g ≠ 77,2 g : <strong>elle n'est pas en or pur</strong>.` },
               { title: 'Question 3 — Huile', table: propTbl('Volume (mL)', ['1 000', '250', '500'], 'Masse (g)', ['920', '230', '460'], [[1, 1], [0, 2]]), calc: `${calcLine('250 mL', frac('920 × 250', '1 000'), '230 g')}<div style="margin-top:8px;">${calcLine('460 g', frac('1 000 × 460', '920'), '500 mL')}</div>`, response: `250 mL pèsent <strong>230 g</strong> ; 460 g occupent <strong>500 mL</strong>.` }
-            ]
+            ],
+            generate() {
+              const vBague = pick([2, 2.5, 3, 3.5]);
+              const mBague = Math.round(19.3 * vBague * 100) / 100;
+              const vCh = pick([3, 4, 5]), mChFake = pick([28, 35, 42]);
+              const mChPur = Math.round(19.3 * vCh * 10) / 10;
+              const vH = pick([200, 250, 400]), mH = (920 * vH) / 1000;
+              return {
+                statement: `<p><strong>1 cm<sup>3</sup> d'or pur</strong> pèse <strong>19,3 g</strong>.</p>
+                  <ol>
+                    <li>Une bague en or massif a un volume de <strong>${fmtFr(vBague)} cm<sup>3</sup></strong>. Quelle est sa masse ?</li>
+                    <li>Une chaîne de <strong>${vCh} cm<sup>3</sup></strong> pèse <strong>${mChFake} g</strong>. Est-elle en or pur ?</li>
+                    <li><strong>1 L d'huile</strong> (1 000 mL) pèse <strong>920 g</strong>. Quelle est la masse de <strong>${vH} mL</strong> ? Quel volume pèse <strong>460 g</strong> ?</li>
+                  </ol>`,
+                steps: [
+                  { title: `Question 1 — Bague de ${fmtFr(vBague)} cm³`, calc: calcLine('m', `19,3 × ${fmtFr(vBague)}`, `${fmtFr(mBague)} g`), response: `La bague pèse <strong>${fmtFr(mBague)} g</strong>.` },
+                  { title: `Question 2 — Chaîne de ${vCh} cm³`, calc: calcLine('m attendue', `19,3 × ${vCh}`, `${fmtFr(mChPur)} g`), response: `${mChFake} g ≠ ${fmtFr(mChPur)} g : <strong>elle n'est pas en or pur</strong>.` },
+                  { title: 'Question 3 — Huile', calc: `${calcLine(`${vH} mL`, frac(`920 × ${vH}`, '1 000'), `${fmtFr(mH)} g`)}<div style="margin-top:8px;">${calcLine('460 g', frac('1 000 × 460', '920'), '500 mL')}</div>`, response: `${vH} mL pèsent <strong>${fmtFr(mH)} g</strong> ; 460 g occupent <strong>500 mL</strong>.` }
+                ]
+              };
+            }
           },
           {
             num: 39, title: "Loi d'Ohm", level: 'En action', levelClass: 'badge-action', dotClass: 'dot-action',
@@ -1497,7 +1781,28 @@
             steps: [
               { title: 'Question 1 — Tension pour 0,5 A', calc: calcLine('U', frac('5 × 0,5', '0,2'), '12,5 V'), response: `La tension vaut <strong>12,5 V</strong>.` },
               { title: 'Question 2 — Intensité pour 15 V', calc: calcLine('I', frac('0,2 × 15', '5'), '0,6 A'), response: `L'intensité vaut <strong>0,6 A</strong>.` }
-            ]
+            ],
+            generate() {
+              const cfg = pick([
+                { u1: 5, i1: 0.2, i2: 0.5, u3: 15 },
+                { u1: 6, i1: 0.3, i2: 0.5, u3: 12 },
+                { u1: 4, i1: 0.2, i2: 0.6, u3: 14 },
+                { u1: 8, i1: 0.4, i2: 0.7, u3: 16 }
+              ]);
+              const u2 = Math.round(((cfg.u1 * cfg.i2) / cfg.i1) * 100) / 100;
+              const i3 = Math.round(((cfg.i1 * cfg.u3) / cfg.u1) * 100) / 100;
+              return {
+                statement: `<p>Aux bornes d'une résistance, on mesure <strong>${cfg.u1} V</strong> pour <strong>${fmtFr(cfg.i1)} A</strong>.</p>
+                  <ol>
+                    <li>Quelle tension <em>U</em> pour <strong>${fmtFr(cfg.i2)} A</strong> ?</li>
+                    <li>Quelle intensité <em>I</em> pour <strong>${cfg.u3} V</strong> ?</li>
+                  </ol>`,
+                steps: [
+                  { title: `Question 1 — Tension pour ${fmtFr(cfg.i2)} A`, calc: calcLine('U', frac(`${cfg.u1} × ${fmtFr(cfg.i2)}`, fmtFr(cfg.i1)), `${fmtFr(u2)} V`), response: `La tension vaut <strong>${fmtFr(u2)} V</strong>.` },
+                  { title: `Question 2 — Intensité pour ${cfg.u3} V`, calc: calcLine('I', frac(`${fmtFr(cfg.i1)} × ${cfg.u3}`, String(cfg.u1)), `${fmtFr(i3)} A`), response: `L'intensité vaut <strong>${fmtFr(i3)} A</strong>.` }
+                ]
+              };
+            }
           },
           {
             num: 40, title: 'Les échelles', level: 'En action', levelClass: 'badge-action', dotClass: 'dot-action',
@@ -1513,7 +1818,31 @@
             steps: [
               { title: 'Question 1 — Distance réelle', table: propTbl('Carte (cm)', ['1', '8,4'], 'Réalité (m)', ['250', '2 100'], [[1, 1]]), calc: calcLine('d', frac('250 × 8,4', '1'), '2 100 m = 2,1 km'), response: `La distance réelle est de <strong>2 100 m</strong>, soit <strong>2,1 km</strong>.` },
               { title: 'Question 2 — Distance sur la carte', table: propTbl('Carte (cm)', ['1', '6'], 'Réalité (m)', ['250', '1 500'], [[0, 1]]), calc: calcLine('d carte', frac('1 × 1 500', '250'), '6 cm'), response: `Sur la carte, cela mesure <strong>6 cm</strong>.` }
-            ]
+            ],
+            generate() {
+              const cfg = pick([
+                { ech: '25 000', mPerCm: 250, dCarte: 8.4, dKm: 1.5 },
+                { ech: '25 000', mPerCm: 250, dCarte: 6.4, dKm: 2.0 },
+                { ech: '50 000', mPerCm: 500, dCarte: 5.2, dKm: 3.5 },
+                { ech: '20 000', mPerCm: 200, dCarte: 7.5, dKm: 1.8 }
+              ]);
+              const dRealM = Math.round(cfg.dCarte * cfg.mPerCm);
+              const dRealKm = fmtFr(dRealM / 1000);
+              const dM2 = Math.round(cfg.dKm * 1000);
+              const cm2 = fmtFr(dM2 / cfg.mPerCm);
+              return {
+                hint: `1 cm sur la carte = ${cfg.mPerCm} m en réalité. Convertis ${fmtFr(cfg.dKm)} km = ${dM2.toLocaleString('fr-FR')} m.`,
+                statement: `<p>Sur une carte au <strong>1 / ${cfg.ech}</strong>, <strong>1 cm</strong> représente <strong>${cfg.mPerCm} m</strong>.</p>
+                  <ol>
+                    <li>Distance sur la carte : <strong>${fmtFr(cfg.dCarte)} cm</strong>. Quelle distance réelle en m, puis en km ?</li>
+                    <li>Distance réelle : <strong>${fmtFr(cfg.dKm)} km</strong> (${dM2.toLocaleString('fr-FR')} m). Quelle distance sur la carte en cm ?</li>
+                  </ol>`,
+                steps: [
+                  { title: 'Question 1 — Distance réelle', table: propTbl('Carte (cm)', ['1', fmtFr(cfg.dCarte)], 'Réalité (m)', [String(cfg.mPerCm), dRealM.toLocaleString('fr-FR')], [[1, 1]]), calc: calcLine('d', `${cfg.mPerCm} × ${fmtFr(cfg.dCarte)}`, `${dRealM.toLocaleString('fr-FR')} m = ${dRealKm} km`), response: `La distance réelle est de <strong>${dRealM.toLocaleString('fr-FR')} m</strong>, soit <strong>${dRealKm} km</strong>.` },
+                  { title: 'Question 2 — Distance sur la carte', table: propTbl('Carte (cm)', ['1', cm2], 'Réalité (m)', [String(cfg.mPerCm), dM2.toLocaleString('fr-FR')], [[0, 1]]), calc: calcLine('d carte', frac(String(dM2), String(cfg.mPerCm)), `${cm2} cm`), response: `Sur la carte, cela mesure <strong>${cm2} cm</strong>.` }
+                ]
+              };
+            }
           },
           {
             num: 41, title: 'Téléchargement de mise à jour 24 Go', level: 'Défi bonus', levelClass: 'badge-defi', dotClass: 'dot-defi',
@@ -1529,7 +1858,33 @@
             steps: [
               { title: 'Question 1 — Débits en 1 seconde', table: propTbl('Liam : Données (Mo)', ['150', '75'], 'Temps (s)', ['2', '1'], [[0, 1]]) + propTbl('Jade : Données (Mo)', ['400', '80'], 'Temps (s)', ['5', '1'], [[0, 1]]), calc: `${calcLine('Liam', frac('150', '2'), '75 Mo/s')}<div style="margin-top:8px;">${calcLine('Jade', frac('400', '5'), '80 Mo/s')}</div>`, response: `<strong>Jade</strong> a la connexion la plus rapide (80 &gt; 75 Mo/s).` },
               { title: 'Question 2 — Temps pour Liam', table: propTbl('Données (Mo)', ['75', '24 000'], 'Temps (s)', ['1', '320'], [[1, 1]]), calc: calcLine('Temps', frac('24 000', '75'), '320 s = 5 min 20 s'), response: `Il faudra <strong>5 min 20 s</strong> à Liam.` }
-            ]
+            ],
+            generate() {
+              const cfg = pick([
+                { go: 24, lMo: 150, lS: 2, jMo: 400, jS: 5 }, // L=75, J=80, tL=320s=5m20
+                { go: 18, lMo: 120, lS: 2, jMo: 325, jS: 5 }, // L=60, J=65, tL=300s=5m00
+                { go: 30, lMo: 150, lS: 2, jMo: 320, jS: 4 }, // L=75, J=80, tL=400s=6m40
+                { go: 20, lMo: 160, lS: 2, jMo: 300, jS: 4 }  // L=80, J=75, tL=250s=4m10
+              ]);
+              const dL = cfg.lMo / cfg.lS, dJ = cfg.jMo / cfg.jS;
+              const best = dJ > dL ? 'Jade' : 'Liam';
+              const totMo = cfg.go * 1000;
+              const sec = totMo / dL;
+              const mn = Math.floor(sec / 60), rem = sec % 60;
+              const durTxt = rem === 0 ? `${mn} min` : `${mn} min ${String(rem).padStart(2, '0')} s`;
+              return {
+                hint: `Compare les débits en 1 seconde, puis convertis <strong>${cfg.go} Go = ${totMo.toLocaleString('fr-FR')} Mo</strong>.`,
+                statement: `<p>Une mise à jour pèse <strong>${cfg.go} Go</strong> (${totMo.toLocaleString('fr-FR')} Mo). <strong>Liam</strong> télécharge <strong>${cfg.lMo} Mo en ${cfg.lS} s</strong> ; <strong>Jade</strong> télécharge <strong>${cfg.jMo} Mo en ${cfg.jS} s</strong>.</p>
+                  <ol>
+                    <li>Qui a la connexion la plus rapide ?</li>
+                    <li>Combien de <strong>minutes et secondes</strong> faudra-t-il à Liam pour télécharger les ${cfg.go} Go ?</li>
+                  </ol>`,
+                steps: [
+                  { title: 'Question 1 — Débits en 1 seconde', calc: `${calcLine('Liam', frac(String(cfg.lMo), String(cfg.lS)), `${dL} Mo/s`)}<div style="margin-top:8px;">${calcLine('Jade', frac(String(cfg.jMo), String(cfg.jS)), `${dJ} Mo/s`)}</div>`, response: `<strong>${best}</strong> a la connexion la plus rapide (${Math.max(dL, dJ)} &gt; ${Math.min(dL, dJ)} Mo/s).` },
+                  { title: 'Question 2 — Temps pour Liam', calc: calcLine('Temps', frac(String(totMo), String(dL)), `${sec} s = ${durTxt}`), response: `Il faudra <strong>${durTxt}</strong> à Liam.` }
+                ]
+              };
+            }
           },
           {
             num: 42, title: "Le vrai coût d'un plein électrique", level: 'Défi bonus', levelClass: 'badge-defi', dotClass: 'dot-defi',
@@ -1547,7 +1902,32 @@
               { title: 'Question 1 — Consommation pour 350 km', calc: calcLine('Énergie', frac('16 × 350', '100'), '56 kWh'), response: `La voiture consomme <strong>56 kWh</strong>.` },
               { title: 'Question 2 — Coût du trajet', calc: calcLine('Coût', '56 × 0,25', '14 €'), response: `Le trajet coûte <strong>14 €</strong>.` },
               { title: 'Question 3 — Distance avec 10 €', calc: `${calcLine('Énergie', frac('10 × 1', '0,25'), '40 kWh')}<div style="margin-top:8px;">${calcLine('Distance', frac('100 × 40', '16'), '250 km')}</div>`, response: `Avec 10 €, on peut parcourir <strong>250 km</strong>.` }
-            ]
+            ],
+            generate() {
+              const cfg = pick([
+                { conso: 16, prix: 0.25, d1: 350, bud: 10 }, // 56 kWh, 14 €, 40 kWh -> 250 km
+                { conso: 15, prix: 0.20, d1: 300, bud: 9  }, // 45 kWh, 9 €, 45 kWh -> 300 km
+                { conso: 16, prix: 0.20, d1: 250, bud: 8  }, // 40 kWh, 8 €, 40 kWh -> 250 km
+                { conso: 20, prix: 0.25, d1: 320, bud: 15 }  // 64 kWh, 16 €, 60 kWh -> 300 km
+              ]);
+              const e1 = (cfg.conso * cfg.d1) / 100;
+              const cost1 = Math.round(e1 * cfg.prix * 100) / 100;
+              const eBud = cfg.bud / cfg.prix;
+              const dBud = (100 * eBud) / cfg.conso;
+              return {
+                statement: `<p>Une voiture électrique consomme <strong>${cfg.conso} kWh pour 100 km</strong>. L'électricité coûte <strong>${fmtFr(cfg.prix)} € / kWh</strong>.</p>
+                  <ol>
+                    <li>Consommation en kWh pour <strong>${cfg.d1} km</strong> ?</li>
+                    <li>Coût en euros pour ces ${cfg.d1} km ?</li>
+                    <li>Distance maximale avec un budget de <strong>${cfg.bud} €</strong> ?</li>
+                  </ol>`,
+                steps: [
+                  { title: `Question 1 — Consommation pour ${cfg.d1} km`, calc: calcLine('Énergie', frac(`${cfg.conso} × ${cfg.d1}`, '100'), `${fmtFr(e1)} kWh`), response: `La voiture consomme <strong>${fmtFr(e1)} kWh</strong>.` },
+                  { title: 'Question 2 — Coût du trajet', calc: calcLine('Coût', `${fmtFr(e1)} × ${fmtFr(cfg.prix)}`, `${fmtFr(cost1)} €`), response: `Le trajet coûte <strong>${fmtFr(cost1)} €</strong>.` },
+                  { title: `Question 3 — Distance avec ${cfg.bud} €`, calc: `${calcLine('Énergie', frac(String(cfg.bud), fmtFr(cfg.prix)), `${fmtFr(eBud)} kWh`)}<div style="margin-top:8px;">${calcLine('Distance', frac(`100 × ${fmtFr(eBud)}`, String(cfg.conso)), `${fmtFr(dBud)} km`)}</div>`, response: `Avec ${cfg.bud} €, on peut parcourir <strong>${fmtFr(dBud)} km</strong>.` }
+                ]
+              };
+            }
           }
         ]
       },

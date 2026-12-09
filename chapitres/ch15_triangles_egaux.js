@@ -124,6 +124,34 @@
           detail: `B correspond à N et C correspond à P, donc NP = BC = ${len} cm.`
         };
       }
+      ,
+      function flashTrapAAA() {
+        return {
+          category: 'Piège AAA',
+          question: `Deux triangles ont leurs <strong>trois angles deux à deux égaux</strong> (40°, 60° et 80°).<br>Peut-on affirmer qu'ils sont forcément <strong>égaux</strong> ?`,
+          answer: 'NON (ils peuvent être de tailles différentes)',
+          detail: `AAA ne garantit pas les mêmes longueurs : il faut au moins une longueur égale (CCC, CAC ou ACA).`
+        };
+      },
+      function flashIsoAngles() {
+        const top = pick([40, 50, 60, 70, 80, 100]);
+        const base = (180 - top) / 2;
+        return {
+          category: 'Triangle isocèle',
+          question: `ABC est isocèle en A avec <strong>Â = ${top}°</strong>.<br>Combien mesure chacun des deux angles à la base (B̂ et Ĉ) ?`,
+          answer: `${base}°`,
+          detail: `(180° − ${top}°) ÷ 2 = ${180 - top}° ÷ 2 = ${base}°.`
+        };
+      },
+      function flashPerimHomologue() {
+        const a = randInt(4, 7), b = randInt(5, 8), c = randInt(6, 9);
+        return {
+          category: 'Conservation périmètre',
+          question: `ABC et DEF sont deux triangles <strong>égaux</strong>. Les côtés de ABC mesurent <strong>${a} cm</strong>, <strong>${b} cm</strong> et <strong>${c} cm</strong>.<br>Quel est le périmètre de DEF ?`,
+          answer: `${a + b + c} cm`,
+          detail: `Deux triangles égaux sont superposables : ils ont les mêmes longueurs et le même périmètre (${a} + ${b} + ${c} = ${a + b + c} cm).`
+        };
+      }
     ],
     sheets: [
       /* ====================================================================

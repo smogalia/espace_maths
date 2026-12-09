@@ -142,6 +142,29 @@
           detail: `${c * c} − ${a * a} = ${b * b} (et ${sqrt(String(b * b))} = ${b})`
         };
       }
+      ,
+      function flashPythOp() {
+        const hyp = Math.random() < 0.5;
+        return {
+          category: 'Réflexe Pythagore (+ ou −)',
+          question: hyp
+            ? `Dans un triangle rectangle, on cherche l'<strong>hypoténuse</strong>.<br>Faut-il <strong>additionner</strong> ou <strong>soustraire</strong> les carrés ?`
+            : `Dans un triangle rectangle, on cherche un <strong>côté de l'angle droit</strong>.<br>Faut-il <strong>additionner</strong> ou <strong>soustraire</strong> les carrés ?`,
+          answer: hyp ? 'Additionner (+)' : 'Soustraire (−)',
+          detail: hyp
+            ? `L'hypoténuse est le plus grand côté : Hyp² = Côté 1² + Côté 2².`
+            : `On connaît le plus grand côté : Côté² = Hyp² − Autre côté².`
+        };
+      },
+      function flashPythTriple() {
+        const [a, b, c] = pick([[3, 4, 5], [6, 8, 10], [5, 12, 13], [8, 15, 17], [9, 12, 15]]);
+        return {
+          category: 'Triplet pythagoricien',
+          question: `Un triangle rectangle a pour côtés de l'angle droit <strong>${a} cm</strong> et <strong>${b} cm</strong>.<br>Combien mesure son hypoténuse ?`,
+          answer: `${c} cm`,
+          detail: `${a}² + ${b}² = ${a * a} + ${b * b} = ${c * c}, et ${sqrt(String(c * c))} = ${c} cm.`
+        };
+      }
     ],
     sheets: [
       {

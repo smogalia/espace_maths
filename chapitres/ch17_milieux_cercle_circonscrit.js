@@ -198,6 +198,25 @@
           detail: `Un triangle inscrit dans un demi-cercle de diamètre [EF] est rectangle au sommet M.`
         };
       }
+      ,
+      function flashMidPerim() {
+        const p = pick([18, 22, 24, 28, 30, 36]);
+        return {
+          category: 'Triangle des milieux',
+          question: `Le triangle ABC a un périmètre de <strong>${p} cm</strong>. I, J et K sont les milieux des 3 côtés.<br>Quel est le périmètre du triangle <strong>IJK</strong> ?`,
+          answer: `${p / 2} cm`,
+          detail: `Chaque côté de IJK mesure la moitié du côté opposé de ABC : P(IJK) = ${p} ÷ 2 = ${p / 2} cm.`
+        };
+      },
+      function flashMedianeHyp() {
+        const hyp = pick([8, 10, 12, 14, 16, 18]);
+        return {
+          category: 'Médiane & Angle droit',
+          question: `ABC est rectangle en C avec <strong>AB = ${hyp} cm</strong>. O est le milieu de l'hypoténuse [AB].<br>Combien mesure la médiane <strong>OC</strong> ?`,
+          answer: `${hyp / 2} cm`,
+          detail: `O est le centre du cercle circonscrit : OC = OA = OB = ${frac(String(hyp), '2')} = ${hyp / 2} cm.`
+        };
+      }
     ],
     sheets: [
       /* ====================================================================

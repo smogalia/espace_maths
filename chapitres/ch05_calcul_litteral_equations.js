@@ -202,6 +202,28 @@
           detail: `${a}${xVar()} = ${fmtRel(c - b)} donc ${xVar()} = ${frac(fmtRel(c - b), String(a))} = ${fmtRel(sol)}`
         };
       }
+      ,
+      function flashPairImpair() {
+        const bank = [
+          { q: `Comment écrit-on un <strong>nombre pair</strong> quelconque en fonction d'un entier <em>n</em> ?`, a: '2n', d: 'Un nombre pair est un multiple de 2 : 2 × n = 2n.' },
+          { q: `Comment écrit-on un <strong>nombre impair</strong> quelconque en fonction d'un entier <em>n</em> ?`, a: '2n + 1', d: 'Un nombre impair suit immédiatement un pair : 2n + 1 (ou 2n − 1).' },
+          { q: `Quel est le <strong>successeur</strong> (l'entier suivant) de l'entier <em>n</em> ?`, a: 'n + 1', d: 'On ajoute 1 à n : n + 1.' },
+          { q: `Réduis la somme de 3 entiers consécutifs : <strong>n + (n + 1) + (n + 2)</strong>`, a: '3n + 3', d: '3n + 3 = 3(n + 1) : c’est toujours un multiple de 3 !' }
+        ];
+        const it = pick(bank);
+        return { category: 'Formules (BO 2026)', question: it.q, answer: it.a, detail: it.d };
+      },
+      function flashTestEq() {
+        const a = pick([2, 3, 4, 5]), b = randInt(1, 7), x = randInt(2, 6);
+        const isTrue = Math.random() < 0.5;
+        const rhs = isTrue ? a * x + b : a * x + b + pick([-2, 2, 3]);
+        return {
+          category: 'Tester une égalité',
+          question: `L'égalité <strong>${a}${xVar()} + ${b} = ${rhs}</strong> est-elle vraie pour <strong>${xVar()} = ${x}</strong> ?`,
+          answer: isTrue ? 'VRAIE' : 'FAUSSE',
+          detail: `Membre de gauche : ${a} × ${x} + ${b} = ${a * x + b} ${isTrue ? '=' : '≠'} ${rhs}.`
+        };
+      }
     ],
     sheets: [
       /* ====================================================================

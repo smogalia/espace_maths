@@ -132,6 +132,28 @@
           detail: `Chaque entier 1, 2, 3, 4, 5, 6 a la même probabilité (1/6) d'être choisi.`
         };
       }
+      ,
+      function flashVarTrace() {
+        const a = randInt(2, 6), add = randInt(2, 5), mul = pick([2, 3]);
+        const res = (a + add) * mul;
+        return {
+          category: 'Suivi de variable',
+          question: `Scratch : « mettre x à <strong>${a}</strong> » → « ajouter <strong>${add}</strong> à x » → « mettre x à <strong>x × ${mul}</strong> ».<br>Quelle est la valeur finale de <strong>x</strong> ?`,
+          answer: String(res),
+          detail: `${a} → ${a} + ${add} = ${a + add} → ${a + add} × ${mul} = ${res}.`
+        };
+      },
+      function flashIfElse() {
+        const lim = pick([10, 12, 14, 15]);
+        const val = lim + pick([-2, -1, 0, 2]);
+        const isLt = val < lim;
+        return {
+          category: 'Si … alors … sinon',
+          question: `Script : « si <strong>note &lt; ${lim}</strong> alors dire <em>A</em> sinon dire <em>B</em> ».<br>Qu'affiche le lutin pour <strong>note = ${val}</strong> ?`,
+          answer: isLt ? 'A' : 'B',
+          detail: `${val} < ${lim} est ${isLt ? 'Vrai → branche alors (A)' : 'Faux → branche sinon (B)'}.`
+        };
+      }
     ],
     sheets: [
       /* ====================================================================
