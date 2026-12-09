@@ -815,20 +815,60 @@
             num: 22, title: 'Météo à La Réunion : Saint-Pierre vs Cilaos', level: 'En action', levelClass: 'badge-action', dotClass: 'dot-action',
             displayType: 'steps',
             notions: ['Statistiques & Géographie locale', 'Moyenne et étendue'],
-            hint: `Compare à la fois la température moyenne et l'amplitude (étendue) entre les deux villes.`,
-            statement: `<p>Voici les températures maximales (°C) relevées pendant 5 jours en juillet :</p>
+            hint: `Compare à la fois la température moyenne et l'amplitude thermique (étendue) entre le littoral et les Hauts.`,
+            statement: `<p>Voici les températures (°C) relevées à 5 moments d'une journée d'hiver austral en juillet (6 h, 10 h, 14 h, 18 h et 22 h) :</p>
               <ul>
-                <li><strong>Saint-Pierre :</strong> 24 ; 25 ; 24 ; 26 ; 26</li>
-                <li><strong>Cilaos :</strong> 16 ; 19 ; 14 ; 20 ; 16</li>
+                <li><strong>Saint-Pierre :</strong> 16 ; 21 ; 25 ; 23 ; 20</li>
+                <li><strong>Cilaos :</strong> 5 ; 14 ; 19 ; 13 ; 9</li>
               </ul>
               <ol>
                 <li>Calcule la température <strong>moyenne</strong> dans chaque ville.</li>
                 <li>Calcule l'<strong>étendue</strong> dans chaque ville et commente la différence de climat.</li>
               </ol>`,
             steps: [
-              { title: 'Question 1 — Moyennes', calc: `${calcLine('Saint-Pierre', frac('125', '5'), '25 °C')}<div style="margin-top:6px;">${calcLine('Cilaos', frac('85', '5'), '17 °C')}</div>`, response: `Il fait en moyenne <strong>8 °C de plus</strong> à Saint-Pierre (25 °C contre 17 °C à Cilaos).` },
-              { title: 'Question 2 — Étendues', calc: `${calcLine('Saint-Pierre', '26 − 24', '2 °C')}<div style="margin-top:6px;">${calcLine('Cilaos', '20 − 14', '6 °C')}</div>`, response: `Les températures sont plus stables sur le littoral à Saint-Pierre (étendue de 2 °C) qu'en altitude à Cilaos (6 °C).` }
-            ]
+              { title: 'Question 1 — Moyennes', calc: `${calcLine('Saint-Pierre', frac('105', '5'), '21 °C')}<div style="margin-top:6px;">${calcLine('Cilaos', frac('60', '5'), '12 °C')}</div>`, response: `Il fait en moyenne <strong>9 °C de plus</strong> à Saint-Pierre (21 °C contre 12 °C à Cilaos).` },
+              { title: 'Question 2 — Étendues', calc: `${calcLine('Saint-Pierre', '25 − 16', '9 °C')}<div style="margin-top:6px;">${calcLine('Cilaos', '19 − 5', '14 °C')}</div>`, response: `Les températures sont plus douces et plus stables sur le littoral à Saint-Pierre (amplitude de 9 °C) qu'en altitude dans le cirque de Cilaos (14 °C).` }
+            ],
+            generate() {
+              const spPool = [
+                [16, 21, 25, 23, 20],
+                [17, 22, 25, 22, 19],
+                [16, 20, 24, 22, 18],
+                [17, 21, 25, 23, 19],
+                [16, 22, 25, 23, 19]
+              ];
+              const ciPool = [
+                [5, 14, 19, 13, 9],
+                [6, 14, 18, 13, 9],
+                [5, 13, 18, 12, 7],
+                [6, 15, 19, 14, 11],
+                [5, 15, 19, 14, 12]
+              ];
+              const sp = pick(spPool);
+              const ci = pick(ciPool);
+              const spSum = sp.reduce((a, b) => a + b, 0);
+              const ciSum = ci.reduce((a, b) => a + b, 0);
+              const spMean = spSum / 5;
+              const ciMean = ciSum / 5;
+              const spMin = Math.min(...sp), spMax = Math.max(...sp), spEt = spMax - spMin;
+              const ciMin = Math.min(...ci), ciMax = Math.max(...ci), ciEt = ciMax - ciMin;
+              const diffMean = spMean - ciMean;
+              return {
+                statement: `<p>Voici les températures (°C) relevées à 5 moments d'une journée d'hiver austral en juillet (6 h, 10 h, 14 h, 18 h et 22 h) :</p>
+                  <ul>
+                    <li><strong>Saint-Pierre :</strong> ${sp.join(' ; ')}</li>
+                    <li><strong>Cilaos :</strong> ${ci.join(' ; ')}</li>
+                  </ul>
+                  <ol>
+                    <li>Calcule la température <strong>moyenne</strong> dans chaque ville.</li>
+                    <li>Calcule l'<strong>étendue</strong> dans chaque ville et commente la différence de climat.</li>
+                  </ol>`,
+                steps: [
+                  { title: 'Question 1 — Moyennes', calc: `${calcLine('Saint-Pierre', frac(String(spSum), '5'), `${spMean} °C`)}<div style="margin-top:6px;">${calcLine('Cilaos', frac(String(ciSum), '5'), `${ciMean} °C`)}</div>`, response: `Il fait en moyenne <strong>${diffMean} °C de plus</strong> à Saint-Pierre (${spMean} °C contre ${ciMean} °C à Cilaos).` },
+                  { title: 'Question 2 — Étendues', calc: `${calcLine('Saint-Pierre', `${spMax} − ${spMin}`, `${spEt} °C`)}<div style="margin-top:6px;">${calcLine('Cilaos', `${ciMax} − ${ciMin}`, `${ciEt} °C`)}</div>`, response: `Les températures sont plus douces et plus stables sur le littoral à Saint-Pierre (amplitude de ${spEt} °C) qu'en altitude dans le cirque de Cilaos (${ciEt} °C).` }
+                ]
+              };
+            }
           },
           {
             num: 23, title: 'Piège de la « moyenne des moyennes »', level: 'Défi bonus', levelClass: 'badge-defi', dotClass: 'dot-defi',
