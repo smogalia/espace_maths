@@ -5007,3 +5007,56 @@ math.math-native mi.math-x {
 .btn-ilots:hover {
   background: linear-gradient(135deg, #1d4ed8 0%, #4338ca 100%);
 }
+
+/* ==================== v97 : ÉPREUVE DNB AUTOMATISMES (TBI) ==================== */
+.btn-dnb {
+  background: linear-gradient(135deg, #be123c 0%, #9f1239 100%);
+  color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  font-weight: 800;
+}
+.btn-dnb:hover {
+  background: linear-gradient(135deg, #9f1239 0%, #881337 100%);
+}
+.dnb-proj-grid {
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
+  gap: 14px;
+  align-content: start;
+}
+.dnb-proj-card {
+  background: #ffffff;
+  color: #0f172a;
+  border-radius: 14px;
+  padding: 14px 16px;
+  border-top: 5px solid #be123c;
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.22);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.dnb-proj-card-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.92rem;
+  font-weight: 900;
+  color: #be123c;
+  border-bottom: 1px solid #e2e8f0;
+  padding-bottom: 4px;
+}
+.dnb-proj-q {
+  font-size: 1.08rem;
+  font-weight: 700;
+  line-height: 1.4;
+}
+.dnb-proj-ans {
+  background: #f0fdf4;
+  border: 1.5px solid #22c55e;
+  color: #14532d;
+  border-radius: 8px;
+  padding: 6px 10px;
+  font-size: 1rem;
+  font-weight: 900;
+}
