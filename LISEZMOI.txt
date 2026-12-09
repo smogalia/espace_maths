@@ -1,25 +1,37 @@
-ESPACE VIDÉOPROJECTION MATHS 4e — COLLÈGE PAUL HERMANN (v116)
-Chantier Contenu #5 : Supports visuels SVG & +14 Variantes A/B sur Nombres relatifs (Ch. 3) & Puissances (Ch. 6)
-================================================================================================================
+ESPACE VIDÉOPROJECTION MATHS 4e — COLLÈGE PAUL HERMANN (v117)
+Chantier Contenu #6 : Renforcement des Questions Flash (+34) & Variantes A/B du Chapitre 1 (+18)
+================================================================================================
 
-1. NOUVEAUTÉS DE LA VERSION v116 (100 % CONTENU PÉDAGOGIQUE — 228 GÉNÉRATEURS A/B)
-----------------------------------------------------------------------------------
-- Chapitre 3 (Nombres relatifs — ch03_relatifs.js) :
-  * Ajout de 2 générateurs SVG pédagogiques :
-    - Droite graduée / thermomètre (`svgRelLine`) dans Ex 4 (écarts de températures).
-    - Échelle verticale (`svgVerticalScale`) dans Ex 5 (Ascenseur), Ex 16 (Plongée
-      sous-marine dans le lagon) et Ex 23 (Température et altitude en montagne).
-  * +7 nouveaux générateurs de variantes A/B (Ex 5, 11, 12, 16, 22, 23, 24) → 17 / 24.
-- Chapitre 6 (Les puissances — ch06_puissances.js) :
-  * Ajout d'une échelle logarithmique visuelle SVG des puissances de 10 (`svgPow10Scale`,
-    de 10⁻⁹ nano à 10¹² Téra) intégrée dans Ex 5 (Préfixes), Ex 21 (SVT globule rouge /
-    virus) et Ex 23 (Stockage informatique Mo / Go / To).
-  * Coup de pouce de l'Ex 24 (Centrale solaire photovoltaïque à La Réunion) clarifié.
-  * +7 nouveaux générateurs de variantes A/B (Ex 16, 17, 18, 21, 22 astronomie multi-planètes,
-    Ex 23 stockage, Ex 24 centrale solaire) → 18 / 24.
-- Cache PWA v116 (`maths4e-paul-hermann-v116` + marqueurs `?v=116`).
+1. NOUVEAUTÉS DE LA VERSION v117 (100 % CONTENU PÉDAGOGIQUE)
+------------------------------------------------------------
+- Renforcement des exercices Flash / Automatismes par chapitre (+34 nouveaux générateurs,
+  passant de 95 à 129 questions flash au total — chaque chapitre dispose désormais de 6 à 9
+  types de questions flash variées, alignées BO 2026) :
+  * Ch. 2  Pythagore        (5 → 7) : Réflexe +/−, Triplets pythagoriciens
+  * Ch. 3  Relatifs         (5 → 7) : Piège (−a)² vs −a², Soustraire un négatif
+  * Ch. 4  Fractions        (5 → 7) : Fraction d'une quantité, Fraction restante (1 − a/b)
+  * Ch. 5  Calcul littéral  (5 → 7) : Formules 2n / 2n+1 (BO 2026), Tester une égalité
+  * Ch. 6  Puissances       (5 → 7) : Préfixes scientifiques (nano → Téra), (10ᵐ)ⁿ
+  * Ch. 7  Thalès           (5 → 7) : Agrandissement/Réduction k, Test de parallélisme
+  * Ch. 8  Statistiques     (5 → 7) : Moyenne pondérée mentale, Formules tableur (BO 2026)
+  * Ch. 11 Cosinus          (5 → 7) : Repérer le côté adjacent, Hypoténuse avec cos(60°)
+  * Ch. 12 Transformations  (5 → 7) : Translation de coordonnées, Conservation d'aire
+  * Ch. 13 Grandeurs        (5 → 7) : Durée mentale t = d/v, Énergie électrique (kWh)
+  * Ch. 14 Arithmétique     (4 → 6) : Division euclidienne, Vocabulaire multiple/diviseur
+  * Ch. 15 Triangles égaux  (3 → 6) : Piège AAA, Triangle isocèle, Périmètre homologue
+  * Ch. 16 Fonctions        (3 → 6) : Trouver l'antécédent, Lecture tableau, Image de 0
+  * Ch. 17 Milieux/Cercle   (4 → 6) : Périmètre triangle des milieux, Médiane & angle droit
+  * Ch. 18 Scratch          (4 → 6) : Suivi de variable en 2 étapes, Si… alors… sinon
+  * Ch. 19 Barres           (4 → 6) : Barres & Ratio, Barres & Pythagore
+- Chapitre 1 (Proportionnalité — ch01_produit_en_croix.js) :
+  * +18 nouveaux générateurs de variantes A/B sur l'ensemble des problèmes concrets,
+    pourcentages, notes sur 20, Physique-Chimie, échelles et tâches complexes
+    (Ex 17, 18, 19, 20, 21, 22, 23, 24, 26, 28, 29, 30, 37, 38, 39, 40, 41 et 42) :
+    couverture portée de 15/42 à 33/42 (246 générateurs A/B sur les 19 chapitres).
+- Cache PWA v117 (`maths4e-paul-hermann-v117` + marqueurs `?v=117`).
 
-2. FICHIERS MODIFIÉS DEPUIS LA v115 (6 fichiers)
-------------------------------------------------
+2. FICHIERS MODIFIÉS DEPUIS LA v116 (21 fichiers)
+-------------------------------------------------
 - Racine     : index.html, eleves.html, sw.js, LISEZMOI.txt
-- chapitres/ : ch03_relatifs.js, ch06_puissances.js
+- chapitres/ : ch01, ch02, ch03, ch04, ch05, ch06, ch07, ch08, ch11, ch12, ch13,
+               ch14, ch15, ch16, ch17, ch18, ch19 (17 fichiers)
