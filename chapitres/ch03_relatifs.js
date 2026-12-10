@@ -157,7 +157,7 @@
         const res = a * b;
         return {
           category: 'Multiplication de relatifs',
-          question: `Calcule : <strong>${pRel(a)} × ${pRel(b)}</strong>`,
+          question: `Calcule : <strong>${fmtRel(a)} × ${pRel(b)}</strong>`,
           answer: fmtRel(res),
           detail: `${(a < 0) === (b < 0) ? 'Même signe → +' : 'Signes contraires → −'} ; ${Math.abs(a)} × ${Math.abs(b)} = ${Math.abs(res)}`
         };
@@ -168,7 +168,7 @@
         const num = d * q;
         return {
           category: 'Division de relatifs',
-          question: `Calcule : <strong>${pRel(num)} ÷ ${pRel(d)}</strong>`,
+          question: `Calcule : <strong>${fmtRel(num)} ÷ ${pRel(d)}</strong>`,
           answer: fmtRel(q),
           detail: `${frac(fmtRel(num), fmtRel(d))} = ${fmtRel(q)}`
         };
@@ -177,7 +177,7 @@
         const factors = [pick([-4, -3, -2, 2, 3]), pick([-5, -2, -1, 4]), pick([-3, -2, 5]), pick([-2, -1, 3])];
         const negCount = factors.filter(v => v < 0).length;
         const isPos = negCount % 2 === 0;
-        const expr = factors.map(pRel).join(' × ');
+        const expr = factors.map((v, i) => (i === 0 ? fmtRel(v) : pRel(v))).join(' × ');
         return {
           category: 'Signe d’un produit',
           question: `Sans calculer, quel est le <strong>signe</strong> de :<br>${expr} ?`,

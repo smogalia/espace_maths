@@ -101,12 +101,13 @@
         const b = pick([-11, -8, -6, -4, 4, 7, 9]);
         const isSub = Math.random() < 0.5;
         const res = isSub ? a - b : a + b;
-        const bTxt = b < 0 ? `(${b})` : String(b);
+        const fR = (n) => (n < 0 ? `−${Math.abs(n)}` : String(n));
+        const bTxt = b < 0 ? `(−${Math.abs(b)})` : String(b);
         const op = isSub ? '−' : '+';
         return {
-          question: `Calcule : <strong>${a} ${op} ${bTxt}</strong>`,
-          answer: String(res),
-          detail: `${a} ${op} ${bTxt} = ${res}`
+          question: `Calcule : <strong>${fR(a)} ${op} ${bTxt}</strong>`,
+          answer: fR(res),
+          detail: `${fR(a)} ${op} ${bTxt} = ${fR(res)}`
         };
       }
     },
