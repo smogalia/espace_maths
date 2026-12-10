@@ -5049,3 +5049,5 @@ math.math-native mi.math-x {
       font-weight: 900;
       flex-shrink: 0;
     }
+
+@media (max-width: 680px) { .mission-preview-grid { grid-template-columns: 1fr !important; } }
