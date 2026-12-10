@@ -1449,10 +1449,25 @@
 
       ${diagHtml}
 
-      <div style="background:linear-gradient(135deg,#eef2ff 0%,#f0fdf4 100%); border:2px solid #6366f1; border-radius:12px; padding:14px; text-align:center;">
-        <div style="font-size:0.76rem; font-weight:800; text-transform:uppercase; color:#4338ca; margin-bottom:4px;">🔐 Code de validation à recopier / envoyer sur Pronote</div>
-        <div id="ph-bilan-code-val" style="font-family:monospace; font-size:1.35rem; font-weight:900; letter-spacing:1.2px; color:#0f172a; background:#ffffff; border:1.5px dashed #6366f1; border-radius:8px; padding:8px 12px; display:inline-block;">${code}</div>
-      </div>
+      ${(() => {
+        const isLocked = missionCfg.lock && !isMissionAchieved();
+        if (isLocked) {
+          const remOk = Math.max(0, missionCfg.goal - sessionDiag.okCount);
+          const pctNeed = missionCfg.minpct > 0 && pct < missionCfg.minpct;
+          return `<div style="background:#fffbeb; border:2px solid #f59e0b; border-radius:12px; padding:14px; text-align:center;">
+            <div style="font-size:0.84rem; font-weight:900; color:#92400e; margin-bottom:5px;">🔒 Code Pronote verrouillé jusqu'à la fin de la mission</div>
+            <div style="font-size:0.86rem; font-weight:700; color:#78350f; line-height:1.45;">
+              ${remOk > 0 ? `• Encore <strong>${remOk} réussite${remOk > 1 ? 's' : ''}</strong> à valider (${sessionDiag.okCount} / ${missionCfg.goal}).<br>` : `• ✅ Nombre de réussites atteint (${sessionDiag.okCount} / ${missionCfg.goal}).<br>`}
+              ${pctNeed ? `• Atteins au moins <strong>${missionCfg.minpct} %</strong> de réussite (actuellement ${pct} %).` : ''}
+            </div>
+            <div style="font-size:0.78rem; color:#92400e; margin-top:6px;">Continue encore un peu : ton code se débloquera automatiquement dès l'objectif atteint !</div>
+          </div>`;
+        }
+        return `<div style="background:linear-gradient(135deg,#eef2ff 0%,#f0fdf4 100%); border:2px solid #6366f1; border-radius:12px; padding:14px; text-align:center;">
+          <div style="font-size:0.76rem; font-weight:800; text-transform:uppercase; color:#4338ca; margin-bottom:4px;">${missionCfg.isMission ? '🏆 Mission réussie ! ' : ''}🔐 Code de validation à recopier / envoyer sur Pronote</div>
+          <div id="ph-bilan-code-val" style="font-family:monospace; font-size:1.35rem; font-weight:900; letter-spacing:1.2px; color:#0f172a; background:#ffffff; border:1.5px dashed #6366f1; border-radius:8px; padding:8px 12px; display:inline-block;">${code}</div>
+        </div>`;
+      })()}
 
       <div style="background:#f8fafc; border:1.5px solid #cbd5e1; border-radius:12px; padding:12px 14px; display:flex; flex-direction:column; gap:8px;">
         <div style="font-size:0.76rem; font-weight:800; text-transform:uppercase; color:#0f766e;">🔄 Code de reprise de parcours (changer d'appareil sans compte)</div>
@@ -1471,7 +1486,9 @@
       </div>
 
       <div style="display:flex; gap:8px; flex-wrap:wrap; justify-content:flex-end;">
-        <button type="button" id="ph-bilan-copy-btn" style="background:#4f46e5; color:#fff; border:none; border-radius:9px; padding:9px 14px; font-weight:800; font-size:0.86rem; cursor:pointer;">📋 Copier mon bilan (Pronote)</button>
+        ${missionCfg.lock && !isMissionAchieved()
+          ? `<button type="button" id="ph-bilan-copy-btn" disabled style="background:#cbd5e1; color:#475569; border:none; border-radius:9px; padding:9px 14px; font-weight:800; font-size:0.84rem; cursor:not-allowed;">🔒 Termine ta mission pour copier le code</button>`
+          : `<button type="button" id="ph-bilan-copy-btn" style="background:#4f46e5; color:#fff; border:none; border-radius:9px; padding:9px 14px; font-weight:800; font-size:0.86rem; cursor:pointer;">📋 Copier mon bilan (Pronote)</button>`}
         <button type="button" id="ph-bilan-ok-btn" style="background:#e2e8f0; color:#0f172a; border:none; border-radius:9px; padding:9px 14px; font-weight:800; font-size:0.86rem; cursor:pointer;">Fermer</button>
       </div>`;
 
@@ -1516,7 +1533,71 @@
     m.style.display = 'flex';
   }
 
-  /* -------------------- OBJECTIF 5 RÉUSSITES (ANTI-DÉCOURAGEMENT) -------------------- */
+  /* -------------------- MODE MISSION PRONOTE (v120 : ?tab=&lfn=&lvl=&goal=&minpct=&lock=&msg=) -------------------- */
+  const missionCfg = (() => {
+    const p = new URLSearchParams(window.location.search);
+    const tab = (p.get('tab') || '').trim();
+    const lfn = (p.get('lfn') || '').trim();
+    const lvl = (p.get('lvl') || '').trim();
+    const rawGoal = parseInt(p.get('goal') || '', 10);
+    const goal = (!isNaN(rawGoal) && rawGoal >= 1) ? Math.min(30, rawGoal) : 5;
+    const rawMinPct = parseInt(p.get('minpct') || '', 10);
+    const minpct = (!isNaN(rawMinPct) && rawMinPct > 0) ? Math.min(100, rawMinPct) : 0;
+    const lock = p.get('lock') === '1' || p.get('lock') === 'true';
+    const msg = (p.get('msg') || '').trim().slice(0, 70);
+    const isMission = Boolean(tab || !isNaN(rawGoal) || minpct > 0 || lock || msg);
+    return { isMission, tab, lfn, lvl, goal, minpct, lock, msg };
+  })();
+
+  function getSessionPct() {
+    const tot = sessionDiag.okCount + sessionDiag.errCount;
+    return tot > 0 ? Math.round((sessionDiag.okCount / tot) * 100) : 0;
+  }
+
+  function isMissionAchieved() {
+    const ok = sessionDiag.okCount >= missionCfg.goal;
+    const pctOk = missionCfg.minpct === 0 || getSessionPct() >= missionCfg.minpct;
+    return ok && pctOk;
+  }
+
+  function applyMissionFromUrl() {
+    if (!missionCfg.isMission) return;
+    const ALLOWED_LEVEL_FNS = new Set([
+      'setRedLevel', 'setDevLevel', 'setFactLevel', 'setEqLevel',
+      'setPatMode', 'setRappelMode', 'setStepDifficulty', 'setThreeTermsMode',
+      'setChronoLevel', 'setCasMode', 'setPctMode', 'setVitMode', 'setEchMode',
+      'setCalcLevel', 'setP10Mode', 'setSciMode', 'setHypMode', 'setCoteMode',
+      'setRacMode', 'setDifficulty', 'setCosMode'
+    ]);
+    const FRAC_CAT_MAP = {
+      rappels: 'rappels', visuel: 'rappels',
+      pasapas: 'calculs4e', troistermes: 'calculs4e', atrous: 'calculs4e',
+      problemes: 'problemes', erreur: 'problemes',
+      pyramide: 'defis', chrono: 'defis', duel: 'defis'
+    };
+
+    // Attend la fin de initApp() avant d'activer l'onglet et le niveau ciblés
+    setTimeout(() => {
+      try {
+        if (missionCfg.tab) {
+          if (typeof window.selectCategory === 'function' && FRAC_CAT_MAP[missionCfg.tab]) {
+            window.selectCategory(FRAC_CAT_MAP[missionCfg.tab]);
+          }
+          if (typeof window.switchTab === 'function') {
+            window.switchTab(missionCfg.tab);
+          }
+        }
+        if (missionCfg.lfn && missionCfg.lvl !== '' && ALLOWED_LEVEL_FNS.has(missionCfg.lfn) && typeof window[missionCfg.lfn] === 'function') {
+          const arg = /^-?\d+$/.test(missionCfg.lvl) ? Number(missionCfg.lvl) : missionCfg.lvl;
+          window[missionCfg.lfn](arg);
+        }
+      } catch (e) {}
+      const extra = missionCfg.minpct > 0 ? ` (≥ ${missionCfg.minpct} %)` : '';
+      showMotivationToast(`🎯 Mission activée : ${missionCfg.goal} réussites${extra} !`, 'info');
+    }, 80);
+  }
+
+  /* -------------------- OBJECTIF SÉANCE / MISSION PRONOTE -------------------- */
   let goalCelebrated = false;
   function injectGoalBar() {
     if (document.getElementById('ph-core-goal-bar')) return;
@@ -1525,38 +1606,83 @@
     const bar = document.createElement('div');
     bar.id = 'ph-core-goal-bar';
     bar.className = 'ph-goal-bar';
+    if (missionCfg.isMission) {
+      bar.style.background = 'linear-gradient(90deg, rgba(49,46,129,0.92), rgba(15,23,42,0.94))';
+      bar.style.borderBottom = '1.5px solid rgba(129,140,248,0.55)';
+    }
+    const g = missionCfg.goal;
+    const progressViz = g <= 10
+      ? `<div class="ph-goal-dots" id="ph-goal-dots">${Array.from({ length: g }, (_, idx) => `<span class="ph-goal-dot" data-gdot="${idx + 1}">✓</span>`).join('')}</div>`
+      : `<div style="width:128px; height:10px; background:rgba(30,41,59,0.9); border:1px solid #475569; border-radius:999px; overflow:hidden;"><div id="ph-goal-fill" style="height:100%; width:0%; background:linear-gradient(90deg,#6366f1,#22c55e); transition:width .25s ease;"></div></div>`;
+    const reqBadges = [
+      missionCfg.minpct > 0 ? `<span style="background:rgba(245,158,11,0.18); color:#fde68a; border:1px solid rgba(251,191,36,0.45); padding:1px 7px; border-radius:999px; font-size:10.5px;">≥ ${missionCfg.minpct} %</span>` : '',
+      missionCfg.lock ? `<span id="ph-goal-lock-pill" style="background:rgba(99,102,241,0.22); color:#c7d2fe; border:1px solid rgba(129,140,248,0.45); padding:1px 7px; border-radius:999px; font-size:10.5px;">🔒 Code verrouillé</span>` : '',
+      missionCfg.msg ? `<span style="background:rgba(14,165,233,0.18); color:#bae6fd; border:1px solid rgba(56,189,248,0.4); padding:1px 8px; border-radius:999px; font-size:10.5px;">📌 ${missionCfg.msg.replace(/</g, '&lt;')}</span>` : ''
+    ].filter(Boolean).join(' ');
+
     bar.innerHTML = `
       <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
-        <span>🎯 Objectif séance :</span>
-        <div class="ph-goal-dots" id="ph-goal-dots">
-          ${[1, 2, 3, 4, 5].map(i => `<span class="ph-goal-dot" data-gdot="${i}">✓</span>`).join('')}
-        </div>
-        <span id="ph-goal-label" style="color:#94a3b8;">0 / 5 réussites</span>
+        <span style="color:${missionCfg.isMission ? '#fde047' : '#cbd5e1'};">${missionCfg.isMission ? '🎯 Mission du prof :' : '🎯 Objectif séance :'}</span>
+        ${progressViz}
+        <span id="ph-goal-label" style="color:#94a3b8;">0 / ${g} réussites</span>
+        ${reqBadges}
       </div>
-      <span id="ph-goal-tip" style="font-size:11px; color:#94a3b8;">Valide 5 exercices pour obtenir ton badge &amp; code Pronote !</span>`;
+      <span id="ph-goal-tip" style="font-size:11px; color:#94a3b8;">Valide ${g} exercice${g > 1 ? 's' : ''} pour obtenir ton badge &amp; code Pronote !</span>`;
     nav.parentNode.insertBefore(bar, nav.nextSibling);
   }
 
   function updateGoalBarUI() {
     const n = sessionDiag.okCount;
-    const capped = Math.min(5, n);
+    const g = missionCfg.goal;
+    const pct = getSessionPct();
+    const achieved = isMissionAchieved();
+    const capped = Math.min(g, n);
     document.querySelectorAll('#ph-goal-dots .ph-goal-dot').forEach((dot, idx) => {
       dot.classList.toggle('done', idx < capped);
     });
+    const fill = document.getElementById('ph-goal-fill');
+    if (fill) fill.style.width = `${Math.min(100, Math.round((n / g) * 100))}%`;
+    const lockPill = document.getElementById('ph-goal-lock-pill');
+    if (lockPill) {
+      if (achieved) {
+        lockPill.textContent = '🔓 Code débloqué !';
+        lockPill.style.background = 'rgba(22,163,74,0.28)';
+        lockPill.style.color = '#86efac';
+        lockPill.style.borderColor = 'rgba(74,222,128,0.55)';
+      } else {
+        lockPill.textContent = '🔒 Code verrouillé';
+      }
+    }
     const lbl = document.getElementById('ph-goal-label');
     const tip = document.getElementById('ph-goal-tip');
     if (lbl) {
-      lbl.textContent = n >= 5 ? `🏆 ${n} réussites — Objectif atteint !` : `${n} / 5 réussites`;
-      lbl.style.color = n >= 5 ? '#4ade80' : '#cbd5e1';
+      lbl.textContent = achieved
+        ? `🏆 ${n}/${g} réussites (${pct} %) — ${missionCfg.isMission ? 'Mission réussie !' : 'Objectif atteint !'}`
+        : `${n} / ${g} réussites${missionCfg.minpct > 0 && n > 0 ? ` (${pct} %)` : ''}`;
+      lbl.style.color = achieved ? '#4ade80' : '#cbd5e1';
     }
     if (tip) {
-      tip.textContent = n >= 5 ? '🏅 Clique sur « Bilan & Code » en haut pour copier ton code !' : `Encore ${5 - n} réussite${5 - n > 1 ? 's' : ''} pour valider ton objectif !`;
-      tip.style.color = n >= 5 ? '#fde047' : '#94a3b8';
+      if (achieved) {
+        tip.textContent = '🏅 Clique sur « Bilan & Code » en haut pour copier ton code Pronote !';
+        tip.style.color = '#fde047';
+      } else if (n >= g && missionCfg.minpct > 0 && pct < missionCfg.minpct) {
+        tip.textContent = `Taux actuel ${pct} % : continue pour dépasser ${missionCfg.minpct} % de réussite !`;
+        tip.style.color = '#fbbf24';
+      } else {
+        const rem = Math.max(0, g - n);
+        tip.textContent = `Encore ${rem} réussite${rem > 1 ? 's' : ''} pour valider ${missionCfg.isMission ? 'ta mission' : 'ton objectif'} !`;
+        tip.style.color = '#94a3b8';
+      }
     }
-    if (n >= 5 && !goalCelebrated) {
+    if (achieved && !goalCelebrated) {
       goalCelebrated = true;
       launchMiniConfetti();
-      showMotivationToast('🏆 Objectif 5/5 atteint ! Ton code de validation est prêt !', 'ok');
+      showMotivationToast(
+        missionCfg.isMission
+          ? `🏆 Mission ${g}/${g} réussie ! Ton code Pronote est débloqué !`
+          : `🏆 Objectif ${g}/${g} atteint ! Ton code de validation est prêt !`,
+        'ok'
+      );
     }
   }
 
@@ -1684,6 +1810,7 @@
     initDraggableKeypad();
     injectBilanUI();
     injectGoalBar();
+    applyMissionFromUrl();
   }
 
   
