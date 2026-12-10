@@ -1,31 +1,34 @@
-ESPACE VIDÉOPROJECTION MATHS 4e — COLLÈGE PAUL HERMANN (v119)
-Harmonisation complète des 19 chapitres (456 exercices • 76 séquences) & Compteur Hub dynamique
+ESPACE VIDÉOPROJECTION MATHS 4e — COLLÈGE PAUL HERMANN (v120)
+Mission Pronote en 1 lien / QR Code & Vérificateur de codes en lot (Multi-lignes + Anti-triche)
 ===============================================================================================
 
-1. NOUVEAUTÉS DE LA VERSION v119
+1. NOUVEAUTÉS DE LA VERSION v120
 --------------------------------
-- Compteur de recherche du Hub mis à jour et rendu automatique (`js/core.js`, `index.html`, `manifest.json`) :
-  * La barre de recherche affiche désormais automatiquement le nombre réel d'exercices
-    chargés (« Rechercher un exercice parmi les 456… ») calculé dynamiquement au chargement
-    du Hub depuis `CHAPTERS`, plus mise à jour des métadonnées (`index.html` & `manifest.json`).
-- Harmonisation des 3 derniers chapitres courts (+18 exercices, Feuille 3 sur chacun → tous
-  les 19 chapitres comptent désormais entre 18 et 42 exercices) :
-  * Ch. 15 (Triangles égaux, 12 → 18 exos) : tableau express CCC/CAC/ACA, cerf-volant,
-    piège CCA (angle non compris), triangles rectangles + Pythagore, éléments homologues
-    (périmètre & angles) et défi Brevet (hauteur d'un triangle équilatéral).
-  * Ch. 17 (Droite des milieux & Cercle circonscrit, 12 → 18 exos) : milieux successifs,
-    périmètre du trapèze IJCB, cercle circonscrit + Pythagore, centre d'un cercle à l'équerre
-    (BO 2026), 4 points cocycliques et défi Brevet (demi-cercle + Pythagore + aire).
-  * Ch. 19 (Modèles en barres, 12 → 18 exos) : passerelles Fractions (retrouver le tout),
-    Pourcentages inverses (−20 %), problème de transfert Avant/Après, équation ax+b = cx+d
-    par comparaison de 2 barres, ratio à 3 parts (récolte de letchis) et tâche complexe Brevet.
-- Progression spiralée (`progression_spiralee.js` & `objectifs_4e.js`) :
-  * Ajout de S74, S75 et S76 en Période 5 → 76 micro-séquences couvrant 100 % des 456 exercices.
-- Cache PWA v119 (`maths4e-paul-hermann-v119` + marqueurs `?v=119`).
+- 🎯 Générateur de « Mission Pronote » (index.html, js/core.js, js/rituels_jeux.js,
+  exerciceurs/registre_exerciceurs.js & exerciceurs/exerciceur_core.js) :
+  * Accessible depuis le menu « 👥 Classe & Outils », la barre Exerciceurs et le bouton
+    « 🎯 Mission » sur chacune des 12 cartes d'exerciceurs.
+  * Permet de choisir : Exerciceur → Onglet → Niveau/Mode → Objectif de réussites (3 à 12)
+    → Taux minimal (%) → Consigne courte → Verrouillage optionnel du code Pronote.
+  * Génère en 1 clic le QR Code SVG local, le lien paramétré court, le texte prêt à coller
+    dans Pronote, un bouton « 🚀 Tester (mode élève) » et « 🔍 Vérifier cette mission ».
+  * Côté élève (automatique sur les 12 exerciceurs via `exerciceur_core.js`) : ouverture
+    directe dans le bon onglet et le bon niveau, barre « 🎯 Mission du prof : X / N » et
+    déverrouillage du code `PH-...` avec confettis dès que l'objectif est atteint.
+- 🔍 Vérificateur de codes Pronote en lot — Version améliorée (index.html, js/rituels_jeux.js) :
+  * Parseur multi-lignes intelligent : supporte le copier-coller brut des bilans Pronote
+    (« 👤 Élève : … » + « 🔐 Code : PH-... ») ou les paires 2 lignes (Nom / Code) sans
+    créer de fausses lignes « Sans code ».
+  * Contrôle de Mission intégré : filtre par Exerciceur attendu, Réussites min. et Score
+    min. (%), avec distinction ✅ Mission validée / 🟠 Objectif partiel.
+  * Alerte anti-triche dédiée listant chaque code partagé et les prénoms des élèves concernés.
+  * Statistiques enrichies (Moyenne du lot % + Cumul classe en réussites) et colonne
+    « Mission » dans l'export CSV.
+- Cache PWA v120 (`maths4e-paul-hermann-v120` + marqueurs `?v=120`).
 
-2. FICHIERS MODIFIÉS DEPUIS LA v118 (11 fichiers)
+2. FICHIERS MODIFIÉS DEPUIS LA v119 (22 fichiers)
 -------------------------------------------------
-- Racine     : index.html, eleves.html, sw.js, manifest.json, LISEZMOI.txt
-- js/        : core.js
-- chapitres/ : ch15_triangles_egaux.js, ch17_milieux_cercle_circonscrit.js,
-               ch19_modeles_en_barres.js, objectifs_4e.js, progression_spiralee.js
+- Racine       : index.html, eleves.html, sw.js, LISEZMOI.txt
+- css/         : app.css
+- js/          : core.js, rituels_jeux.js, tbi_tools.js
+- exerciceurs/ : exerciceur_core.js, registre_exerciceurs.js et les 12 fichiers ex_*.html

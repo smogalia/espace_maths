@@ -10,8 +10,8 @@
   <link rel="manifest" href="manifest.json">
   <link rel="icon" type="image/svg+xml" href="assets/icon.svg">
   <link rel="apple-touch-icon" href="assets/icon-192.png">
-  <link rel="stylesheet" href="css/app.css?v=119">
-  <link rel="stylesheet" href="css/calc_college.css?v=119">
+  <link rel="stylesheet" href="css/app.css?v=120">
+  <link rel="stylesheet" href="css/calc_college.css?v=120">
 </head>
 <body>
 
@@ -61,6 +61,7 @@
           <button type="button" class="class-popover-item" onclick="closeAllHubMenus(); openPickerModal('groups');"><span>👥 Îlots &amp; Groupes TBI (Plein écran)</span></button>
           <button type="button" class="class-popover-item" onclick="closeAllHubMenus(); openClassBilanModal();"><span>📊 Bilan Classe, DNB &amp; Matrice</span></button>
           <button type="button" class="class-popover-item" onclick="closeAllHubMenus(); openObjectifsModal(null, 'track');"><span>🎯 Suivi des objectifs par classe</span></button>
+          <button type="button" class="class-popover-item" onclick="closeAllHubMenus(); openMissionModal();"><span>🎯 Créer une Mission Pronote (Lien / QR)</span></button>
           <button type="button" class="class-popover-item" onclick="closeAllHubMenus(); openCodeVerifierModal('batch');"><span>🔍 Vérifier des codes Pronote (Lot)</span></button>
           <button type="button" class="class-popover-item" onclick="closeAllHubMenus(); window.open('eleves.html', '_blank', 'noopener');"><span>🎓 Ouvrir le Portail Élèves</span></button>
           <button type="button" class="class-popover-item" onclick="closeAllHubMenus(); openQrModal('eleves.html', 'Portail Élèves — Maths 4e');"><span>📱 QR Code du Portail Élèves</span></button>
@@ -135,7 +136,8 @@
           <div class="hub-row">
             <a href="eleves.html" target="_blank" rel="noopener" class="btn btn-primary" style="padding:6px 12px; font-size:0.82rem; font-weight:800; text-decoration:none;" title="Ouvrir le Portail Élèves autonome (sans corrigés)">🎓 Portail Élèves</a>
             <button type="button" class="btn btn-secondary" style="padding:6px 12px; font-size:0.82rem; font-weight:800;" onclick="openQrModal('eleves.html', 'Portail Élèves — Maths 4e')" title="Projeter le QR Code du Portail Élèves">📱 QR Portail</button>
-            <button type="button" class="btn btn-secondary" style="padding:6px 12px; font-size:0.82rem; font-weight:800;" onclick="openCodeVerifierModal('single')">🔍 Vérifier des codes élèves</button>
+            <button type="button" class="btn btn-primary" style="padding:6px 12px; font-size:0.82rem; font-weight:800; background:#7c3aed; border-color:#7c3aed;" onclick="openMissionModal()" title="Générer un lien + QR Code ciblant un onglet, un niveau et un objectif précis">🎯 Mission Pronote</button>
+            <button type="button" class="btn btn-secondary" style="padding:6px 12px; font-size:0.82rem; font-weight:800;" onclick="openCodeVerifierModal('batch')">🔍 Vérifier des codes (Lot)</button>
           </div>
         </div>
         <div class="exerciceurs-grid" id="hubExerciceursGrid"></div>
@@ -253,7 +255,7 @@
 
       <!-- PIED DE PAGE VERSION -->
       <footer style="text-align:center; font-size:0.78rem; color:var(--text-muted); padding:8px 0 4px 0; border-top:1px solid var(--border-color);">
-        Espace Vidéoprojection Maths 4<sup>e</sup> — Collège Paul Hermann • <span style="font-family:monospace; font-weight:800; color:var(--text-secondary);">v119</span>
+        Espace Vidéoprojection Maths 4<sup>e</sup> — Collège Paul Hermann • <span style="font-family:monospace; font-weight:800; color:var(--text-secondary);">v120</span>
       </footer>
     </div>
   </div>
@@ -1517,7 +1519,7 @@
         <p style="margin:0; font-size:0.88rem; color:var(--text-secondary);">
           Colle une liste d'élèves / rendus Pronote (codes <strong>exerciceurs</strong> ou codes <strong>Mes Objectifs</strong> <code>PH-OBJ-...</code>, 1 ligne par élève). Signatures, scores, doublons et <strong>notions qui coincent</strong> avant un DS sont analysés instantanément.
         </p>
-        <textarea id="codeBatchInput" class="hub-input" rows="5" style="width:100%; font-family:monospace; font-size:0.86rem; resize:vertical;" placeholder="Exemples acceptés (1 ligne par élève) :&#10;Aïcha ; PH-FRA-10R-90-0712-XXXX&#10;Bastien - PH-FRA-08R-80-0712-YYYY&#10;PH-PYT-12R-100-0712-ZZZZ" oninput="verifyStudentCodeBatch()"></textarea>
+        <textarea id="codeBatchInput" class="hub-input" rows="5" style="width:100%; font-family:monospace; font-size:0.86rem; resize:vertical;" placeholder="Colle directement les bilans Pronote (multi-lignes ou 1 ligne par élève) :&#10;Aïcha ; PH-FRA-10R-90-0712-XXXX&#10;👤 Élève : Inès (4e A) + 🔐 Code de validation : PH-LIT-8R-88-1012-YYYY&#10;PH-PYT-12R-100-0712-ZZZZ" oninput="verifyStudentCodeBatch()"></textarea>
         <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center; justify-content:space-between;">
           <div style="display:flex; gap:8px; flex-wrap:wrap;">
             <button type="button" class="btn btn-primary" onclick="verifyStudentCodeBatch()">✅ Vérifier le lot</button>
@@ -1541,8 +1543,40 @@
             <span>Exclure les absents cochés</span>
           </label>
         </div>
+        <div style="display:flex; flex-wrap:wrap; align-items:center; gap:8px; background:#eef2ff; border:1.5px solid #c7d2fe; border-radius:9px; padding:8px 11px; font-size:0.82rem; font-weight:800; color:#312e81;">
+          <span>🎯 Contrôle Mission (optionnel) :</span>
+          <select id="codeBatchExpEx" class="hub-input" style="padding:4px 8px; font-size:0.8rem; width:auto; min-width:155px;" onchange="verifyStudentCodeBatch()">
+            <option value="">Tous exerciceurs</option>
+            <option value="REL">REL — Relatifs &amp; Prog.</option>
+            <option value="FRA">FRA — Fractions</option>
+            <option value="LIT">LIT — Calcul littéral</option>
+            <option value="PUI">PUI — Puissances</option>
+            <option value="PYT">PYT — Pythagore</option>
+            <option value="PRO">PRO — Proportionnalité</option>
+            <option value="THA">THA — Thalès &amp; Cosinus</option>
+            <option value="STA">STA — Stats &amp; Probas</option>
+            <option value="ESP">ESP — Espace &amp; Volumes</option>
+            <option value="GEO">GEO — Géométrie plane</option>
+            <option value="ARI">ARI — Arithmétique</option>
+            <option value="FSB">FSB — Fonctions &amp; Scratch</option>
+            <option value="AUT">AUT — Automatismes 4e</option>
+            <option value="DNB">DNB — Épreuve DNB (/6)</option>
+            <option value="OBJ">OBJ — Mes Objectifs</option>
+          </select>
+          <label style="display:inline-flex; align-items:center; gap:4px;">
+            <span>Réussites ≥</span>
+            <input type="number" id="codeBatchMinOk" class="hub-input" min="0" max="50" placeholder="0" style="width:58px; padding:4px 6px; font-size:0.8rem; text-align:center;" oninput="verifyStudentCodeBatch()">
+          </label>
+          <label style="display:inline-flex; align-items:center; gap:4px;">
+            <span>Score ≥</span>
+            <input type="number" id="codeBatchMinPct" class="hub-input" min="0" max="100" step="5" placeholder="0" style="width:62px; padding:4px 6px; font-size:0.8rem; text-align:center;" oninput="verifyStudentCodeBatch()">
+            <span>%</span>
+          </label>
+          <button type="button" class="btn btn-secondary" style="padding:3px 9px; font-size:0.76rem;" onclick="resetBatchMissionFilter()" title="Réinitialiser les critères de mission">↺</button>
+        </div>
         <div id="codeBatchSaveFeedback" style="font-size:0.84rem;"></div>
         <div id="codeBatchSummary"></div>
+        <div id="codeBatchAntiCheat"></div>
         <div id="codeBatchClassReport"></div>
         <div id="codeBatchObjDiag"></div>
         <div id="codeBatchResult" style="max-height:32vh; overflow:auto;"></div>
@@ -1790,6 +1824,95 @@
   </div>
 </div>
 
+
+<!-- ==================== MODALE GÉNÉRATEUR DE MISSION PRONOTE (v120) ==================== -->
+<div class="modal-overlay" id="missionModal" role="dialog" aria-modal="true" aria-labelledby="missionModalTitle">
+  <div class="modal" style="max-width:780px;">
+    <div class="modal-header">
+      <h2 id="missionModalTitle">🎯 Créer une Mission Pronote (Lien direct + QR Code)</h2>
+      <button class="modal-close" onclick="closeMissionModal()" aria-label="Fermer">✕</button>
+    </div>
+    <div class="modal-body" style="display:flex; flex-direction:column; gap:14px;">
+      <p style="margin:0; font-size:0.88rem; color:var(--text-secondary);">
+        Paramètre une activité précise : l'élève qui clique sur le lien (ou scanne le QR Code) arrive <strong>directement dans le bon onglet et le bon niveau</strong>, avec sa barre de progression de mission.
+      </p>
+
+      <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:10px;">
+        <div style="display:flex; flex-direction:column; gap:4px;">
+          <label for="missionExSelect" style="font-size:0.8rem; font-weight:800; color:#334155;">1. Exerciceur cible</label>
+          <select id="missionExSelect" class="hub-input" onchange="onMissionExChange()"></select>
+        </div>
+        <div style="display:flex; flex-direction:column; gap:4px;">
+          <label for="missionTabSelect" style="font-size:0.8rem; font-weight:800; color:#334155;">2. Onglet / Activité</label>
+          <select id="missionTabSelect" class="hub-input" onchange="onMissionTabChange()"></select>
+        </div>
+        <div id="missionLvlWrap" style="display:none; flex-direction:column; gap:4px;">
+          <label for="missionLvlSelect" style="font-size:0.8rem; font-weight:800; color:#334155;">3. Niveau / Sous-mode</label>
+          <select id="missionLvlSelect" class="hub-input" onchange="updateMissionPreview()"></select>
+        </div>
+      </div>
+
+      <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(170px, 1fr)); gap:10px; background:#f8fafc; border:1.5px solid #cbd5e1; border-radius:12px; padding:11px 12px;">
+        <div style="display:flex; flex-direction:column; gap:4px;">
+          <label for="missionGoalSelect" style="font-size:0.8rem; font-weight:800; color:#334155;">🎯 Objectif de réussites</label>
+          <select id="missionGoalSelect" class="hub-input" onchange="updateMissionPreview()">
+            <option value="3">3 réussites (Échauffement)</option>
+            <option value="5">5 réussites (Express)</option>
+            <option value="6">6 réussites (Standard)</option>
+            <option value="8" selected>8 réussites (Devoir maison)</option>
+            <option value="10">10 réussites (Entraînement intensif)</option>
+            <option value="12">12 réussites (Défi complet)</option>
+          </select>
+        </div>
+        <div style="display:flex; flex-direction:column; gap:4px;">
+          <label for="missionMinPctSelect" style="font-size:0.8rem; font-weight:800; color:#334155;">📊 Taux de réussite min.</label>
+          <select id="missionMinPctSelect" class="hub-input" onchange="updateMissionPreview()">
+            <option value="0">Libre (aucun minimum)</option>
+            <option value="60">≥ 60 % (Découverte)</option>
+            <option value="70" selected>≥ 70 % (Attendu 4e)</option>
+            <option value="80">≥ 80 % (Maîtrise solide)</option>
+            <option value="90">≥ 90 % (Expert)</option>
+          </select>
+        </div>
+        <div style="display:flex; flex-direction:column; gap:4px;">
+          <label for="missionMsgInput" style="font-size:0.8rem; font-weight:800; color:#334155;">📌 Consigne courte (optionnel)</label>
+          <input type="text" id="missionMsgInput" class="hub-input" maxlength="45" placeholder="Ex : Prépa DS vendredi" oninput="updateMissionPreview()">
+        </div>
+        <label style="grid-column:1/-1; display:flex; align-items:center; gap:8px; cursor:pointer; font-size:0.85rem; font-weight:800; color:#312e81; padding-top:2px;">
+          <input type="checkbox" id="missionLockCheck" checked onchange="updateMissionPreview()">
+          <span>🔒 Verrouiller le code Pronote tant que l'objectif (réussites + taux min.) n'est pas atteint</span>
+        </label>
+      </div>
+
+      <div id="missionLocalWarn" style="display:none; background:#fffbeb; border:1.5px solid #fcd34d; color:#92400e; border-radius:10px; padding:8px 12px; font-size:0.81rem; font-weight:700;">
+        ⚠️ Ouverture en local (<code>file://</code>) : héberge l'application en ligne (GitHub Pages) pour que le lien et le QR Code fonctionnent sur les appareils des élèves.
+      </div>
+
+      <div style="display:grid; grid-template-columns:210px 1fr; gap:14px; align-items:start;" class="mission-preview-grid">
+        <div style="display:flex; flex-direction:column; align-items:center; gap:8px;">
+          <div id="missionQrWrap" style="background:#ffffff; border:2px solid #cbd5e1; border-radius:14px; padding:10px; display:inline-flex; align-items:center; justify-content:center; min-width:196px; min-height:196px;"></div>
+          <button type="button" class="btn btn-secondary" style="width:100%; font-size:0.8rem; padding:6px 10px;" onclick="downloadMissionQrSvg()">⬇️ Télécharger QR (.svg)</button>
+        </div>
+
+        <div style="display:flex; flex-direction:column; gap:8px; min-width:0;">
+          <div style="font-size:0.78rem; font-weight:800; color:#475569; text-transform:uppercase;">🔗 Lien direct élève (<span id="missionUrlLen">0</span> car.)</div>
+          <div id="missionUrlBox" style="background:#f8fafc; border:1.5px solid #cbd5e1; border-radius:9px; padding:7px 10px; font-family:monospace; font-size:0.78rem; word-break:break-all; color:#0f172a;"></div>
+
+          <div style="font-size:0.78rem; font-weight:800; color:#475569; text-transform:uppercase; margin-top:2px;">📋 Texte prêt à coller dans le cahier de textes Pronote</div>
+          <textarea id="missionPronoteText" class="hub-input" rows="5" readonly style="width:100%; font-size:0.82rem; line-height:1.4; background:#f8fafc; resize:vertical;"></textarea>
+
+          <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:2px;">
+            <button type="button" class="btn btn-primary" id="btnCopyMissionPronote" onclick="copyMissionPronoteText()">📋 Copier texte Pronote</button>
+            <button type="button" class="btn btn-secondary" id="btnCopyMissionLink" onclick="copyMissionLink()">🔗 Copier lien</button>
+            <button type="button" class="btn btn-secondary" onclick="testMissionStudent()">🚀 Tester (mode élève)</button>
+            <button type="button" class="btn btn-success" onclick="openVerifierForCurrentMission()" title="Ouvrir le vérificateur par lot pré-réglé sur cette mission">🔍 Vérifier cette mission</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
 <!-- ==================== INDICATEUR VISUEL CLIMAT DE CLASSE (TBI) ==================== -->
 <div class="climate-pill" id="climatePill" onclick="cycleClimateMode()" title="Cliquer pour changer le niveau sonore attendu (Silence → Chuchotement → Trop fort → Masquer)">
   <span id="climatePillIcon" style="font-size:1.25rem;">🤫</span>
@@ -1890,42 +2013,42 @@
 <div id="print-area"></div>
 
 <!-- ==================== SOCLE MATHÉMATIQUE & QR SVG LOCAL ==================== -->
-<script src="js/math_helpers.js?v=119"></script>
-<script src="js/qr_svg.js?v=119"></script>
+<script src="js/math_helpers.js?v=120"></script>
+<script src="js/qr_svg.js?v=120"></script>
 
 <!-- ==================== CHAPITRES CHARGÉS ==================== -->
 <!-- Pour ajouter un chapitre : place son fichier .js dans chapitres/ puis ajoute une ligne <script> ici -->
-<script src="chapitres/ch01_produit_en_croix.js?v=119"></script>
-<script src="chapitres/ch02_pythagore.js?v=119"></script>
-<script src="chapitres/ch03_relatifs.js?v=119"></script>
-<script src="chapitres/ch04_fractions.js?v=119"></script>
-<script src="chapitres/ch05_calcul_litteral_equations.js?v=119"></script>
-<script src="chapitres/ch06_puissances.js?v=119"></script>
-<script src="chapitres/ch07_thales.js?v=119"></script>
-<script src="chapitres/ch08_statistiques.js?v=119"></script>
-<script src="chapitres/ch09_probabilites.js?v=119"></script>
-<script src="chapitres/ch10_espace_volumes.js?v=119"></script>
-<script src="chapitres/ch11_cosinus.js?v=119"></script>
-<script src="chapitres/ch12_transformations.js?v=119"></script>
-<script src="chapitres/ch13_grandeurs_composees.js?v=119"></script>
-<script src="chapitres/ch14_arithmetique.js?v=119"></script>
-<script src="chapitres/ch15_triangles_egaux.js?v=119"></script>
-<script src="chapitres/ch16_notion_fonction.js?v=119"></script>
-<script src="chapitres/ch17_milieux_cercle_circonscrit.js?v=119"></script>
-<script src="chapitres/ch18_pensee_informatique_scratch.js?v=119"></script>
-<script src="chapitres/ch19_modeles_en_barres.js?v=119"></script>
-<script src="chapitres/progression_spiralee.js?v=119"></script>
+<script src="chapitres/ch01_produit_en_croix.js?v=120"></script>
+<script src="chapitres/ch02_pythagore.js?v=120"></script>
+<script src="chapitres/ch03_relatifs.js?v=120"></script>
+<script src="chapitres/ch04_fractions.js?v=120"></script>
+<script src="chapitres/ch05_calcul_litteral_equations.js?v=120"></script>
+<script src="chapitres/ch06_puissances.js?v=120"></script>
+<script src="chapitres/ch07_thales.js?v=120"></script>
+<script src="chapitres/ch08_statistiques.js?v=120"></script>
+<script src="chapitres/ch09_probabilites.js?v=120"></script>
+<script src="chapitres/ch10_espace_volumes.js?v=120"></script>
+<script src="chapitres/ch11_cosinus.js?v=120"></script>
+<script src="chapitres/ch12_transformations.js?v=120"></script>
+<script src="chapitres/ch13_grandeurs_composees.js?v=120"></script>
+<script src="chapitres/ch14_arithmetique.js?v=120"></script>
+<script src="chapitres/ch15_triangles_egaux.js?v=120"></script>
+<script src="chapitres/ch16_notion_fonction.js?v=120"></script>
+<script src="chapitres/ch17_milieux_cercle_circonscrit.js?v=120"></script>
+<script src="chapitres/ch18_pensee_informatique_scratch.js?v=120"></script>
+<script src="chapitres/ch19_modeles_en_barres.js?v=120"></script>
+<script src="chapitres/progression_spiralee.js?v=120"></script>
 <script src="chapitres/automatismes_4e_flash.js"></script>
-<script src="chapitres/trouve_erreur_4e.js?v=119"></script>
-<script src="chapitres/objectifs_4e.js?v=119"></script>
-<script src="exerciceurs/registre_exerciceurs.js?v=119"></script>
+<script src="chapitres/trouve_erreur_4e.js?v=120"></script>
+<script src="chapitres/objectifs_4e.js?v=120"></script>
+<script src="exerciceurs/registre_exerciceurs.js?v=120"></script>
 
-<!-- ==================== MODULES APPLICATIFS (v119) ==================== -->
-<script src="js/core.js?v=119"></script>
-<script src="js/calc_college.js?v=119"></script>
-<script src="js/tbi_tools.js?v=119"></script>
-<script src="js/exports.js?v=119"></script>
-<script src="js/rituels_jeux.js?v=119"></script>
-<script src="js/init.js?v=119"></script>
+<!-- ==================== MODULES APPLICATIFS (v120) ==================== -->
+<script src="js/core.js?v=120"></script>
+<script src="js/calc_college.js?v=120"></script>
+<script src="js/tbi_tools.js?v=120"></script>
+<script src="js/exports.js?v=120"></script>
+<script src="js/rituels_jeux.js?v=120"></script>
+<script src="js/init.js?v=120"></script>
 </body>
 </html>
