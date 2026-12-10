@@ -2462,6 +2462,7 @@ const EX_CODE_LABELS = {
   ESP: 'Espace & Volumes', ARI: 'Arithmétique', GEO: 'Géométrie plane', FSB: 'Fonctions, Scratch & Barres',
   AUT: 'Automatismes 4e (Portail Élèves)',
   DNB: 'Épreuve DNB — Automatismes (/6)',
+  BOS: '👑 Boss de chapitre (Prêt pour l’éval)',
   OBJ: 'Mes Objectifs 4e (Auto-évaluation)'
 };
 
@@ -3116,6 +3117,7 @@ function saveBatchResultsToActiveClass() {
   });
 
   saveAppState();
+  if (typeof renderHubClassGoal === 'function') renderHubClassGoal();
   const fb = document.getElementById('codeBatchSaveFeedback');
   if (fb) {
     fb.innerHTML = savedCount > 0
@@ -4374,20 +4376,40 @@ function openGamesModal(tab = 'morpion') {
 }
 
 function closeGamesModal() {
+  stopPyramidDiscussionTimer();
+  stopRelayTimer();
   document.getElementById('gamesOverlay').classList.remove('open');
 }
 
 function switchGamesTab(tab) {
   gamesActiveTab = tab;
-  const bM = document.getElementById('btnGameTabMorpion');
-  const bE = document.getElementById('btnGameTabMemory');
-  if (bM) { bM.style.background = tab === 'morpion' ? '#ffffff' : 'transparent'; bM.style.color = tab === 'morpion' ? '#0f172a' : '#e2e8f0'; }
-  if (bE) { bE.style.background = tab === 'memory' ? '#ffffff' : 'transparent'; bE.style.color = tab === 'memory' ? '#0f172a' : '#e2e8f0'; }
-  const bR = document.getElementById('btnGameTabRally');
-  if (bR) { bR.style.background = tab === 'rally' ? '#ffffff' : 'transparent'; bR.style.color = tab === 'rally' ? '#0f172a' : '#e2e8f0'; }
+  if (tab !== 'pyramid') stopPyramidDiscussionTimer();
+  if (tab !== 'relay') stopRelayTimer();
+  const map = [
+    ['btnGameTabMorpion', 'morpion'],
+    ['btnGameTabMemory', 'memory'],
+    ['btnGameTabRally', 'rally'],
+    ['btnGameTabPyramid', 'pyramid'],
+    ['btnGameTabRelay', 'relay']
+  ];
+  map.forEach(([id, key]) => {
+    const b = document.getElementById(id);
+    if (b) {
+      b.style.background = tab === key ? '#ffffff' : 'transparent';
+      b.style.color = tab === key ? '#0f172a' : '#e2e8f0';
+    }
+  });
   if (tab === 'morpion') renderMorpionUI();
   else if (tab === 'memory') renderMemoryUI();
-  else renderRallyUI();
+  else if (tab === 'pyramid') {
+    if (!pyrState.currentQ && !pyrState.finished) startPyramidGame();
+    else renderPyramidUI();
+  } else if (tab === 'relay') {
+    if (!relayState.teams.length) initRelayGame();
+    else renderRelayUI();
+  } else {
+    renderRallyUI();
+  }
 }
 
 /* ---------- JEU 1 : MORPION MATHÉMATIQUE ---------- */
@@ -4557,13 +4579,23 @@ const MEMORY_PAIRS_BANK = {
     ['√9', '3'], ['√16', '4'], ['√25', '5'], ['√36', '6'],
     ['√49', '7'], ['√64', '8'], ['√81', '9'], ['√100', '10'],
     ['√121', '11'], ['√144', '12']
+  ],
+  geometrie: [
+    ['Triangle rectangle', 'Pythagore / Cosinus'],
+    ['Droites parallèles', 'Théorème de Thalès'],
+    ['2 milieux de côtés', 'Parallèle & Moitié'],
+    ['Inscrit dans 1/2-cercle', 'Angle droit (90°)'],
+    ['cos(60°)', '0,5'],
+    ['Volume pyramide', '(Aire × h) ÷ 3'],
+    ['3 côtés égaux', 'Cas CCC'],
+    ['Agrandissement ×k', 'Volume × k³']
   ]
 };
 
 function initMemoryGame() {
   let pool = [];
   if (memState.theme === 'mix') {
-    pool = [...MEMORY_PAIRS_BANK.fractions, ...MEMORY_PAIRS_BANK.puissances, ...MEMORY_PAIRS_BANK.litteral, ...MEMORY_PAIRS_BANK.carres];
+    pool = [...MEMORY_PAIRS_BANK.fractions, ...MEMORY_PAIRS_BANK.puissances, ...MEMORY_PAIRS_BANK.litteral, ...MEMORY_PAIRS_BANK.carres, ...MEMORY_PAIRS_BANK.geometrie];
   } else {
     pool = [...(MEMORY_PAIRS_BANK[memState.theme] || MEMORY_PAIRS_BANK.fractions)];
   }
@@ -4678,6 +4710,7 @@ function renderMemoryUI() {
             <option value="puissances" ${memState.theme === 'puissances' ? 'selected' : ''}>10ⁿ Puissances</option>
             <option value="litteral" ${memState.theme === 'litteral' ? 'selected' : ''}>x Développements</option>
             <option value="carres" ${memState.theme === 'carres' ? 'selected' : ''}>√ Carrés ↔ Racines</option>
+            <option value="geometrie" ${memState.theme === 'geometrie' ? 'selected' : ''}>📐 Géométrie ↔ Théorèmes</option>
           </select>
           <select class="hub-select" onchange="memState.mode=this.value; initMemoryGame();">
             <option value="duo" ${memState.mode === 'duo' ? 'selected' : ''}>👥 Duo (2 Îlots)</option>
@@ -4694,7 +4727,10 @@ function renderMemoryUI() {
             <select class="hub-select" onchange="memState.p2Ilot=Number(this.value)">${ilotOpts(memState.p2Ilot)}</select>
           ` : `<span class="flash-cat-pill">Coups : ${memState.moves} • Paires : ${memState.p1Score}/${memState.pairCount}</span>`}
         </div>
-        <button type="button" class="btn btn-secondary" onclick="initMemoryGame()">🎲 Nouvelle grille</button>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button type="button" class="btn btn-primary" onclick="printMemoryCardsSheet()" title="Imprimer cette grille en cartes / dominos à découper pour vos ateliers en îlots">🖨️ Cartes à découper (PDF)</button>
+          <button type="button" class="btn btn-secondary" onclick="initMemoryGame()">🎲 Nouvelle grille</button>
+        </div>
       </div>
 
       <div class="games-bar" style="justify-content:center; background:${allDone ? '#f0fdf4' : 'var(--bg-card)'}; border-color:${allDone ? '#16a34a' : 'var(--border-color)'};">
@@ -4715,6 +4751,442 @@ function renderMemoryUI() {
     </div>`;
 }
 
+
+
+function printMemoryCardsSheet() {
+  const themeLblMap = {
+    mix: 'Mix Maths 4e', fractions: 'Fractions ↔ Décimaux', puissances: 'Puissances',
+    litteral: 'Calcul littéral', carres: 'Carrés ↔ Racines', geometrie: 'Géométrie ↔ Théorèmes'
+  };
+  const pairsMap = new Map();
+  (memState.cards || []).forEach(c => {
+    if (!pairsMap.has(c.pairId)) pairsMap.set(c.pairId, []);
+    pairsMap.get(c.pairId).push(c.label);
+  });
+  const pairs = Array.from(pairsMap.values()).filter(p => p.length === 2);
+  if (!pairs.length) return;
+  const flatCards = shuffle(pairs.flatMap(([a, b], idx) => [
+    { side: 'A', txt: a, pair: idx + 1 },
+    { side: 'B', txt: b, pair: idx + 1 }
+  ]));
+  const css = `
+    @page { size: A4 portrait; margin: 10mm; }
+    body { font-family: Arial, sans-serif; color: #0f172a; margin: 0; }
+    h1 { font-size: 13pt; margin: 0 0 4px 0; color: #1e3a8a; }
+    .sub { font-size: 8.5pt; color: #475569; margin-bottom: 10px; }
+    .cut-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+    .cut-card {
+      border: 1.8px dashed #475569; border-radius: 10px; height: 92px;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      text-align: center; padding: 8px; font-weight: 800; font-size: 12pt;
+      background: #f8fafc; page-break-inside: avoid;
+    }
+    .cut-card.side-B { background: #eef2ff; border-color: #4f46e5; color: #312e81; }
+    .cut-tag { font-size: 6.5pt; color: #64748b; font-weight: 700; margin-top: 6px; text-transform: uppercase; }
+    .sol-box { margin-top: 16px; border-top: 1.5px solid #cbd5e1; padding-top: 8px; font-size: 8.5pt; color: #334155; }
+  `;
+  const body = `
+    <h1>🃏 Atelier Îlots — Cartes Memory / Paires à découper (${escapeHtml(themeLblMap[memState.theme] || 'Maths 4e')})</h1>
+    <div class="sub">Collège Paul Hermann • Maths 4<sup>e</sup> • Découper le long des pointillés (1 jeu par îlot : associer chaque carte blanche à sa carte bleue équivalente).</div>
+    <div class="cut-grid">
+      ${flatCards.map(c => `<div class="cut-card side-${c.side}"><div>${c.txt}</div><div class="cut-tag">${c.side === 'A' ? 'Expression' : 'Équivalent'}</div></div>`).join('')}
+    </div>
+    <div class="sol-box"><strong>🔑 Corrigé enseignant (paires) :</strong> ${pairs.map(([a, b]) => `<strong>${a}</strong> = ${b}`).join(' &nbsp;•&nbsp; ')}</div>`;
+  const win = window.open('', '_blank', 'width=900,height=760');
+  if (!win) {
+    document.getElementById('print-area').innerHTML = `<style>${css}</style>${body}`;
+    window.print();
+    return;
+  }
+  win.document.open();
+  win.document.write(`<!DOCTYPE html><html lang="fr"><head><meta charset="UTF-8"><title>Cartes Memory 4e</title><style>${css}</style></head><body>${body}</body></html>`);
+  win.document.close(); win.focus();
+  setTimeout(() => win.print(), 300);
+}
+
+/* ---------- JEU 4 : LA PYRAMIDE DES 4e (QUI VEUT GAGNER DES MATHS ? — v122) ---------- */
+const PYRAMID_LEVELS = [
+  { step: 1,  pts: '100 pts',       name: 'Lagon de Saint-Pierre', safe: false },
+  { step: 2,  pts: '250 pts',       name: 'Plage de Terre-Sainte', safe: false },
+  { step: 3,  pts: '500 pts',       name: 'Palier Sécurisé #1',    safe: true  },
+  { step: 4,  pts: '1 000 pts',     name: 'Route des Tamarins',    safe: false },
+  { step: 5,  pts: '2 500 pts',     name: 'Plaine des Cafres',     safe: false },
+  { step: 6,  pts: '5 000 pts',     name: 'Cirque de Cilaos',      safe: false },
+  { step: 7,  pts: '10 000 pts',    name: 'Palier Sécurisé #2',    safe: true  },
+  { step: 8,  pts: '50 000 pts',    name: 'Pas de Bellecombe',     safe: false },
+  { step: 9,  pts: '250 000 pts',   name: 'Piton de la Fournaise', safe: false },
+  { step: 10, pts: '1 000 000 pts', name: '🏔️ Piton des Neiges',   safe: true  }
+];
+
+const pyrState = {
+  theme: 'mix',
+  levelIdx: 0, // 0..9
+  currentQ: null,
+  eliminated: [],
+  joker5050Used: false,
+  jokerIlotUsed: false,
+  jokerHintUsed: false,
+  hintText: '',
+  answeredIdx: null,
+  answeredRight: null,
+  finished: false,
+  won: false,
+  awarded: false,
+  teamIdx: 0,
+  ilotTimerSec: 0,
+  ilotTimerHandle: null
+};
+
+function stopPyramidDiscussionTimer() {
+  if (pyrState.ilotTimerHandle) {
+    clearInterval(pyrState.ilotTimerHandle);
+    pyrState.ilotTimerHandle = null;
+  }
+  pyrState.ilotTimerSec = 0;
+}
+
+function getPyramidThemeHint(cat) {
+  const c = String(cat || '').toLowerCase();
+  if (c.includes('pythagore') || c.includes('carré')) return '💡 Pense au carré de l’hypoténuse : Hyp² = Côté1² + Côté2² (addition pour l’hypoténuse, soustraction pour un côté droit).';
+  if (c.includes('relatif')) return '💡 Soustraire = ajouter l’opposé. En multiplication/division : mêmes signes → (+), signes contraires → (−).';
+  if (c.includes('fraction')) return '💡 Addition/soustraction : même dénominateur. Multiplication : num × num et dén × dén. Division : multiplier par l’inverse.';
+  if (c.includes('puissance')) return '💡 10ᵐ × 10ⁿ = 10ᵐ⁺ⁿ • 10ᵐ / 10ⁿ = 10ᵐ⁻ⁿ • Attention aux parenthèses dans (−a)² !';
+  if (c.includes('équation') || c.includes('littéral')) return '💡 On regroupe uniquement les termes de même famille et on applique l’opération inverse des deux côtés de l’égalité.';
+  if (c.includes('thalès')) return '💡 Écris les rapports Petit triangle / Grand triangle à partir du sommet commun, puis produit en croix.';
+  if (c.includes('cosinus')) return '💡 CAH : cos(angle) = Côté Adjacent ÷ Hypoténuse (l’hypoténuse est toujours le plus grand côté).';
+  if (c.includes('proba')) return '💡 Une probabilité est toujours comprise entre 0 et 1, et P(non A) = 1 − P(A).';
+  if (c.includes('stat')) return '💡 Médiane : toujours ranger la série dans l’ordre croissant ! Étendue = Max − Min.';
+  if (c.includes('volume')) return '💡 Pyramide et cône : n’oublie jamais de diviser par 3 ! Et 1 dm³ = 1 L, 1 m³ = 1 000 L.';
+  return '💡 Vérifie l’ordre de grandeur et élimine d’abord les réponses visiblement impossibles !';
+}
+
+function startPyramidGame() {
+  stopPyramidDiscussionTimer();
+  pyrState.levelIdx = 0;
+  pyrState.joker5050Used = false;
+  pyrState.jokerIlotUsed = false;
+  pyrState.jokerHintUsed = false;
+  pyrState.finished = false;
+  pyrState.won = false;
+  pyrState.awarded = false;
+  loadNextPyramidQuestion();
+}
+
+function loadNextPyramidQuestion() {
+  stopPyramidDiscussionTimer();
+  pyrState.currentQ = genDuelQuestion(pyrState.theme);
+  pyrState.eliminated = [];
+  pyrState.hintText = '';
+  pyrState.answeredIdx = null;
+  pyrState.answeredRight = null;
+  renderPyramidUI();
+}
+
+function usePyramid5050() {
+  if (pyrState.joker5050Used || pyrState.answeredIdx !== null || !pyrState.currentQ) return;
+  pyrState.joker5050Used = true;
+  const wrongs = [0, 1, 2, 3].filter(i => i !== pyrState.currentQ.correctIdx);
+  pyrState.eliminated = shuffle(wrongs).slice(0, 2);
+  if (typeof playPickerTone === 'function') playPickerTone(580, 0.09, 0.45);
+  renderPyramidUI();
+}
+
+function usePyramidIlot() {
+  if (pyrState.jokerIlotUsed || pyrState.answeredIdx !== null) return;
+  pyrState.jokerIlotUsed = true;
+  pyrState.ilotTimerSec = 30;
+  if (typeof playPickerTone === 'function') playPickerTone(500, 0.1, 0.45);
+  pyrState.ilotTimerHandle = setInterval(() => {
+    pyrState.ilotTimerSec--;
+    const el = document.getElementById('pyrIlotTimerSpan');
+    if (el) el.textContent = `${pyrState.ilotTimerSec} s`;
+    if (pyrState.ilotTimerSec <= 0) {
+      stopPyramidDiscussionTimer();
+      if (typeof playBeep === 'function') playBeep(false);
+      renderPyramidUI();
+    }
+  }, 1000);
+  renderPyramidUI();
+}
+
+function usePyramidHint() {
+  if (pyrState.jokerHintUsed || pyrState.answeredIdx !== null || !pyrState.currentQ) return;
+  pyrState.jokerHintUsed = true;
+  pyrState.hintText = getPyramidThemeHint(pyrState.currentQ.cat);
+  renderPyramidUI();
+}
+
+function answerPyramid(optIdx) {
+  if (!pyrState.currentQ || pyrState.answeredIdx !== null || pyrState.eliminated.includes(optIdx)) return;
+  stopPyramidDiscussionTimer();
+  pyrState.answeredIdx = optIdx;
+  const isRight = optIdx === pyrState.currentQ.correctIdx;
+  pyrState.answeredRight = isRight;
+  if (isRight) {
+    if (typeof playPickerWinner === 'function') playPickerWinner(false);
+    if (pyrState.levelIdx >= PYRAMID_LEVELS.length - 1) {
+      pyrState.finished = true;
+      pyrState.won = true;
+    }
+  } else {
+    if (typeof playPickerTone === 'function') playPickerTone(210, 0.25, 0.55);
+    pyrState.finished = true;
+    pyrState.won = false;
+  }
+  renderPyramidUI();
+}
+
+function advancePyramidStep() {
+  if (!pyrState.answeredRight || pyrState.finished) return;
+  pyrState.levelIdx++;
+  loadNextPyramidQuestion();
+}
+
+function awardPyramidToScoreboard() {
+  if (pyrState.awarded) return;
+  const pts = pyrState.won ? 5 : (pyrState.levelIdx >= 7 ? 3 : (pyrState.levelIdx >= 3 ? 2 : 1));
+  const scores = ensureClassScores();
+  while (scores.length <= pyrState.teamIdx) scores.push(0);
+  addScoreToTeam(pyrState.teamIdx, pts);
+  pyrState.awarded = true;
+  toggleScoreboard(true);
+  renderPyramidUI();
+}
+
+function renderPyramidUI() {
+  const container = document.getElementById('gamesContainer');
+  if (!container) return;
+  const q = pyrState.currentQ;
+  const curLvl = PYRAMID_LEVELS[pyrState.levelIdx] || PYRAMID_LEVELS[0];
+  const letters = ['A', 'B', 'C', 'D'];
+  const ilotOpts = Array.from({ length: 8 }, (_, i) => `<option value="${i}" ${pyrState.teamIdx === i ? 'selected' : ''}>Îlot ${i + 1}</option>`).join('');
+  const safeEarned = pyrState.won ? '1 000 000 pts (Sommet !)' : (pyrState.levelIdx >= 7 ? '10 000 pts (Palier #2)' : (pyrState.levelIdx >= 3 ? '500 pts (Palier #1)' : '0 pt'));
+
+  container.innerHTML = `
+    <div class="games-wrap">
+      <div class="games-bar">
+        <div style="display:flex; flex-wrap:wrap; align-items:center; gap:8px;">
+          <strong style="font-size:0.86rem;">Thème :</strong>
+          <select class="hub-select" onchange="pyrState.theme=this.value; startPyramidGame();">
+            ${DUEL_THEMES.map(t => `<option value="${t.id}" ${pyrState.theme === t.id ? 'selected' : ''}>${t.label}</option>`).join('')}
+          </select>
+          <span style="font-size:0.82rem; font-weight:800; color:#4338ca;">Équipe active :</span>
+          <select class="hub-select" onchange="pyrState.teamIdx=Number(this.value)">${ilotOpts}</select>
+        </div>
+        <div style="display:flex; gap:7px; flex-wrap:wrap;">
+          <button type="button" class="btn btn-secondary" ${pyrState.joker5050Used || pyrState.answeredIdx !== null ? 'disabled' : ''} onclick="usePyramid5050()" title="Éliminer 2 mauvaises réponses">✂️ 50/50</button>
+          <button type="button" class="btn btn-secondary" ${pyrState.jokerIlotUsed || pyrState.answeredIdx !== null ? 'disabled' : ''} onclick="usePyramidIlot()" title="30 secondes de concertation en îlot">👥 Avis de l'îlot</button>
+          <button type="button" class="btn btn-secondary" ${pyrState.jokerHintUsed || pyrState.answeredIdx !== null ? 'disabled' : ''} onclick="usePyramidHint()" title="Afficher un coup de pouce méthode">📖 Coup de pouce</button>
+          <button type="button" class="btn btn-primary" onclick="startPyramidGame()">↺ Nouvelle ascension</button>
+        </div>
+      </div>
+
+      <div class="pyr-layout">
+        <div style="background:var(--bg-card); border:2px solid var(--border-color); border-radius:16px; padding:18px 20px; display:flex; flex-direction:column; gap:12px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+            <span class="flash-cat-pill">🏔️ Palier ${curLvl.step}/10 — ${curLvl.name} (${curLvl.pts})</span>
+            ${q ? `<span style="font-size:0.8rem; font-weight:800; color:#64748b;">Thème : ${escapeHtml(q.cat || 'Maths 4e')}</span>` : ''}
+          </div>
+
+          ${pyrState.ilotTimerSec > 0 ? `
+            <div style="background:#fffbeb; border:2px solid #f59e0b; border-radius:10px; padding:10px 14px; font-weight:900; color:#92400e; text-align:center; font-size:0.95rem;">
+              👥 Concertation de l'îlot en cours : <span id="pyrIlotTimerSpan" style="font-family:monospace; font-size:1.15rem;">${pyrState.ilotTimerSec} s</span>
+            </div>` : ''}
+
+          ${pyrState.hintText ? `
+            <div style="background:#eef2ff; border:1.5px solid #818cf8; border-radius:10px; padding:10px 14px; font-size:0.88rem; font-weight:700; color:#312e81;">
+              ${pyrState.hintText}
+            </div>` : ''}
+
+          ${q ? `
+            <div style="background:#f8fafc; border:2px solid #e2e8f0; border-radius:14px; padding:22px 18px; text-align:center; font-size:1.55rem; font-weight:900; color:#0f172a;">
+              ${q.q}
+            </div>
+            <div class="pyr-opts-grid">
+              ${q.options.map((opt, idx) => {
+                let cls = 'pyr-opt-btn';
+                const isElim = pyrState.eliminated.includes(idx);
+                if (isElim) cls += ' eliminated';
+                if (pyrState.answeredIdx !== null) {
+                  if (idx === q.correctIdx) cls += ' correct';
+                  else if (idx === pyrState.answeredIdx) cls += ' wrong';
+                }
+                return `<button type="button" class="${cls}" ${isElim || pyrState.answeredIdx !== null ? 'disabled' : ''} onclick="answerPyramid(${idx})"><span style="background:#1e293b; color:#fff; width:28px; height:28px; border-radius:8px; display:inline-flex; align-items:center; justify-content:center; font-size:0.88rem; flex-shrink:0;">${letters[idx]}</span><span>${opt}</span></button>`;
+              }).join('')}
+            </div>` : ''}
+
+          ${pyrState.answeredIdx !== null ? `
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; padding:12px 14px; border-radius:12px; background:${pyrState.answeredRight ? '#f0fdf4' : '#fef2f2'}; border:2px solid ${pyrState.answeredRight ? '#22c55e' : '#ef4444'};">
+              <div style="font-weight:900; font-size:0.98rem; color:${pyrState.answeredRight ? '#14532d' : '#991b1b'};">
+                ${pyrState.won
+                  ? '🏆 SOMMET DU PITON DES NEIGES ATTEINT ! 1 000 000 pts pour la classe !'
+                  : (pyrState.answeredRight
+                    ? `✅ Bonne réponse ! Palier ${curLvl.step} validé (${curLvl.pts}).`
+                    : `❌ Dommage ! La bonne réponse était ${letters[q.correctIdx]} (${q.options[q.correctIdx]}). Score sécurisé : ${safeEarned}.`)}
+              </div>
+              <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                ${!pyrState.finished ? `<button type="button" class="btn btn-success" onclick="advancePyramidStep()">⬆️ Palier suivant (${PYRAMID_LEVELS[pyrState.levelIdx + 1].pts})</button>` : ''}
+                ${pyrState.finished ? `<button type="button" class="btn ${pyrState.awarded ? 'btn-success' : 'btn-flash'}" ${pyrState.awarded ? 'disabled' : ''} onclick="awardPyramidToScoreboard()">${pyrState.awarded ? '✓ Crédité !' : '🏆 Créditer au compteur'}</button>` : ''}
+                ${pyrState.finished ? `<button type="button" class="btn btn-primary" onclick="startPyramidGame()">🔄 Rejouer</button>` : ''}
+              </div>
+            </div>` : ''}
+        </div>
+
+        <div class="pyr-ladder">
+          ${PYRAMID_LEVELS.map((lv, i) => {
+            const cls = (i < pyrState.levelIdx || (pyrState.won && i === pyrState.levelIdx))
+              ? 'done'
+              : (i === pyrState.levelIdx ? 'current' : (lv.safe ? 'safe' : ''));
+            return `<div class="pyr-step ${cls}"><span>${lv.step}. ${lv.name}</span><span>${lv.pts}</span></div>`;
+          }).join('')}
+        </div>
+      </div>
+    </div>`;
+}
+
+/* ---------- JEU 5 : RELAIS D'ÎLOTS CHRONOMÉTRÉ AU TBI (COURSE COOPÉRATIVE — v122) ---------- */
+const RELAY_COLORS = ['#2563eb', '#16a34a', '#d97706', '#dc2626', '#7c3aed', '#0891b2', '#db2777', '#4f46e5'];
+const RELAY_ICONS = ['🏎️', '🚀', '🛸', '⚡', '🐉', '🦈', '🦅', '🔥'];
+
+const relayState = {
+  teamCount: 5,
+  targetSteps: 8,
+  teams: [],
+  elapsedSec: 0,
+  running: false,
+  timerHandle: null,
+  winnerIdx: null,
+  awarded: false
+};
+
+function stopRelayTimer() {
+  if (relayState.timerHandle) {
+    clearInterval(relayState.timerHandle);
+    relayState.timerHandle = null;
+  }
+  relayState.running = false;
+}
+
+function initRelayGame(customCount) {
+  stopRelayTimer();
+  if (customCount) relayState.teamCount = customCount;
+  relayState.elapsedSec = 0;
+  relayState.winnerIdx = null;
+  relayState.awarded = false;
+  relayState.teams = Array.from({ length: relayState.teamCount }, (_, i) => ({
+    name: `Îlot ${i + 1}`,
+    icon: RELAY_ICONS[i % RELAY_ICONS.length],
+    color: RELAY_COLORS[i % RELAY_COLORS.length],
+    score: 0
+  }));
+  renderRelayUI();
+}
+
+function toggleRelayTimer() {
+  if (relayState.running) {
+    stopRelayTimer();
+    renderRelayUI();
+  } else {
+    relayState.running = true;
+    relayState.timerHandle = setInterval(() => {
+      relayState.elapsedSec++;
+      const el = document.getElementById('relayClockSpan');
+      if (el) el.textContent = fmtPacerSec(relayState.elapsedSec);
+    }, 1000);
+    renderRelayUI();
+  }
+}
+
+function stepRelayTeam(idx, delta) {
+  const t = relayState.teams[idx];
+  if (!t) return;
+  t.score = Math.max(0, Math.min(relayState.targetSteps, t.score + delta));
+  if (delta > 0) {
+    if (typeof playPickerTone === 'function') playPickerTone(540 + t.score * 45, 0.08, 0.45);
+    if (t.score >= relayState.targetSteps && relayState.winnerIdx === null) {
+      relayState.winnerIdx = idx;
+      stopRelayTimer();
+      if (typeof playPickerWinner === 'function') playPickerWinner(false);
+    }
+  }
+  renderRelayUI();
+}
+
+function awardRelayPodium() {
+  if (relayState.awarded) return;
+  const ranked = relayState.teams.map((t, i) => ({ ...t, idx: i })).sort((a, b) => b.score - a.score);
+  const scores = ensureClassScores();
+  while (scores.length < relayState.teams.length) scores.push(0);
+  if (ranked[0] && ranked[0].score > 0) addScoreToTeam(ranked[0].idx, 3);
+  if (ranked[1] && ranked[1].score > 0) addScoreToTeam(ranked[1].idx, 2);
+  if (ranked[2] && ranked[2].score > 0) addScoreToTeam(ranked[2].idx, 1);
+  relayState.awarded = true;
+  toggleScoreboard(true);
+  renderRelayUI();
+}
+
+function renderRelayUI() {
+  const container = document.getElementById('gamesContainer');
+  if (!container) return;
+  const ranked = relayState.teams.map((t, i) => ({ ...t, idx: i })).sort((a, b) => b.score - a.score);
+  const winner = relayState.winnerIdx !== null ? relayState.teams[relayState.winnerIdx] : null;
+
+  container.innerHTML = `
+    <div class="games-wrap">
+      <div class="games-bar">
+        <div style="display:flex; flex-wrap:wrap; align-items:center; gap:8px;">
+          <strong style="font-size:0.86rem;">Îlots :</strong>
+          <select class="hub-select" onchange="initRelayGame(Number(this.value))">
+            ${[3, 4, 5, 6, 7, 8].map(n => `<option value="${n}" ${relayState.teamCount === n ? 'selected' : ''}>${n} îlots</option>`).join('')}
+          </select>
+          <strong style="font-size:0.86rem;">Arrivée :</strong>
+          <select class="hub-select" onchange="relayState.targetSteps=Number(this.value); renderRelayUI();">
+            ${[5, 6, 8, 10, 12].map(n => `<option value="${n}" ${relayState.targetSteps === n ? 'selected' : ''}>${n} exercices validés</option>`).join('')}
+          </select>
+          <span style="font-family:monospace; font-size:1.05rem; font-weight:900; background:#0f172a; color:#38bdf8; padding:4px 12px; border-radius:9px;">⏱️ <span id="relayClockSpan">${fmtPacerSec(relayState.elapsedSec)}</span></span>
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button type="button" class="btn ${relayState.running ? 'btn-danger' : 'btn-success'}" onclick="toggleRelayTimer()">${relayState.running ? '⏸ Pause chrono' : '▶ Démarrer le relais'}</button>
+          <button type="button" class="btn ${relayState.awarded ? 'btn-success' : 'btn-flash'}" ${relayState.awarded ? 'disabled' : ''} onclick="awardRelayPodium()">${relayState.awarded ? '✓ Podium crédité !' : '🏆 Créditer le podium (+3/+2/+1)'}</button>
+          <button type="button" class="btn btn-secondary" onclick="initRelayGame()">↺ Zéro</button>
+        </div>
+      </div>
+
+      ${winner ? `
+        <div style="background:linear-gradient(135deg,#fef3c7,#dcfce7); border:2px solid #16a34a; border-radius:14px; padding:12px 16px; text-align:center; font-size:1.15rem; font-weight:900; color:#14532d;">
+          🏁 VICTOIRE DE ${winner.icon} ${winner.name.toUpperCase()} en ${fmtPacerSec(relayState.elapsedSec)} !
+          <span style="font-size:0.88rem; font-weight:800; color:#334155; display:block; margin-top:3px;">Podium : 🥇 ${ranked[0].name} (${ranked[0].score}) ${ranked[1] ? `• 🥈 ${ranked[1].name} (${ranked[1].score})` : ''} ${ranked[2] ? `• 🥉 ${ranked[2].name} (${ranked[2].score})` : ''}</span>
+        </div>` : `
+        <div style="font-size:0.86rem; font-weight:700; color:#475569; text-align:center;">
+          💡 Chaque fois qu'un îlot fait valider un exercice au bureau, clique sur <strong>+1</strong> pour faire avancer son véhicule jusqu'à la ligne d'arrivée 🏁 !
+        </div>`}
+
+      <div style="display:flex; flex-direction:column; gap:10px;">
+        ${relayState.teams.map((t, idx) => {
+          const pct = Math.max(8, Math.round((t.score / relayState.targetSteps) * 100));
+          const isLead = ranked[0].score > 0 && t.score === ranked[0].score;
+          return `
+            <div class="relay-track-card" style="border-left:5px solid ${t.color};">
+              <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+                <div style="font-weight:900; font-size:1rem; color:#0f172a; display:flex; align-items:center; gap:8px;">
+                  <span>${t.icon} ${t.name}</span>
+                  ${isLead ? '<span style="background:#fef3c7; color:#92400e; border:1px solid #f59e0b; padding:1px 8px; border-radius:999px; font-size:0.74rem;">👑 En tête</span>' : ''}
+                  <span style="font-size:0.86rem; font-weight:800; color:${t.color};">${t.score} / ${relayState.targetSteps}</span>
+                </div>
+                <div style="display:flex; gap:6px;">
+                  <button type="button" class="btn btn-secondary" style="padding:5px 11px; font-size:0.84rem;" onclick="stepRelayTeam(${idx}, -1)" title="Reculer d'une case">−1</button>
+                  <button type="button" class="btn btn-success" style="padding:5px 16px; font-size:0.9rem; font-weight:900; background:${t.color}; border-color:${t.color};" onclick="stepRelayTeam(${idx}, 1)">+1 Exercice validé</button>
+                </div>
+              </div>
+              <div class="relay-lane">
+                <div class="relay-lane-fill" style="width:${pct}%; background:linear-gradient(90deg, ${t.color}cc, ${t.color});">${t.icon}</div>
+                <span style="position:absolute; right:8px; top:50%; transform:translateY(-50%); font-size:1rem;">🏁</span>
+              </div>
+            </div>`;
+        }).join('')}
+      </div>
+    </div>`;
+}
 
 /* ==================== TICKET DE SORTIE (EXIT TICKET) ==================== */
 const exitTicketState = {

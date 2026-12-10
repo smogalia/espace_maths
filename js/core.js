@@ -346,6 +346,7 @@ function renderHub() {
   document.getElementById('prefTimer').value = String(appState.prefs.defaultTimerMin);
   renderHubBackupBanner();
   renderHubTargetBanner();
+  renderHubClassGoal();
   renderHubResumeBanner();
   renderHubAutoTracker();
   renderHubExerciceurs();
@@ -1362,6 +1363,93 @@ function computeClassPriorityTarget(cls) {
     ctaLabel: '🎮 Ouvrir le Coin Jeux',
     ctaAction: "openGamesModal('rally')"
   };
+}
+
+
+/* ==================== JAUGE COLLECTIVE COOPÉRATIVE DE CLASSE (v122) ==================== */
+function ensureClassGoalObj(cls) {
+  if (!cls) return { target: 150, bonus: 0, reward: "Relais d'îlots vendredi !" };
+  if (!cls.collectiveGoal || typeof cls.collectiveGoal !== 'object') {
+    cls.collectiveGoal = { target: 150, bonus: 0, reward: "Relais d'îlots vendredi !" };
+  }
+  return cls.collectiveGoal;
+}
+
+function getClassCollectiveSuccessCount(cls) {
+  let fromCodes = 0;
+  if (cls && cls.exRecords && typeof cls.exRecords === 'object') {
+    Object.values(cls.exRecords).forEach(stuMap => {
+      if (!stuMap || typeof stuMap !== 'object') return;
+      Object.values(stuMap).forEach(rec => {
+        fromCodes += Math.max(0, Number(rec && rec.okCount) || 0);
+      });
+    });
+  }
+  const g = ensureClassGoalObj(cls);
+  const bonus = Math.max(0, Number(g.bonus) || 0);
+  return { fromCodes, bonus, total: fromCodes + bonus, target: Math.max(10, Number(g.target) || 150), reward: g.reward || "Défi collectif débloqué !" };
+}
+
+function addClassCollectiveBonus(delta) {
+  const cls = getActiveClass();
+  const g = ensureClassGoalObj(cls);
+  g.bonus = Math.max(0, (Number(g.bonus) || 0) + delta);
+  saveAppState();
+  renderHubClassGoal();
+  if (delta > 0 && typeof playPickerTone === 'function') playPickerTone(660, 0.08, 0.45);
+}
+
+function editClassCollectiveGoal() {
+  const cls = getActiveClass();
+  const g = ensureClassGoalObj(cls);
+  const newTarget = prompt(`Objectif collectif de réussites pour ${cls.name} :`, String(g.target || 150));
+  if (newTarget === null) return;
+  const n = parseInt(newTarget, 10);
+  if (!isNaN(n) && n >= 10) g.target = n;
+  const newReward = prompt(`Récompense / Défi collectif de ${cls.name} (optionnel) :`, g.reward || "Relais d'îlots vendredi !");
+  if (newReward !== null) g.reward = newReward.trim() || "Défi collectif débloqué !";
+  saveAppState();
+  renderHubClassGoal();
+}
+
+function resetClassCollectiveBonus() {
+  const cls = getActiveClass();
+  const g = ensureClassGoalObj(cls);
+  g.bonus = 0;
+  saveAppState();
+  renderHubClassGoal();
+}
+
+function renderHubClassGoal() {
+  const sec = document.getElementById('hubClassGoalSection');
+  if (!sec || typeof getActiveClass !== 'function') return;
+  const cls = getActiveClass();
+  const st = getClassCollectiveSuccessCount(cls);
+  const pct = Math.min(100, Math.round((st.total / st.target) * 100));
+  const reached = st.total >= st.target;
+  sec.style.display = 'block';
+  sec.innerHTML = `
+    <div class="class-goal-card">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+        <div>
+          <div style="font-size:0.78rem; font-weight:900; text-transform:uppercase; color:#15803d; letter-spacing:0.3px;">
+            🤝 Jauge collective de classe — ${escapeHtml(cls.name)} ${reached ? '• 🏆 OBJECTIF ATTEINT !' : ''}
+          </div>
+          <div style="font-size:0.95rem; font-weight:800; color:#0f172a; margin-top:2px;">
+            <strong>${st.total} / ${st.target} réussites</strong> (${pct} %)
+            <span style="font-size:0.8rem; font-weight:700; color:#475569;">— ${st.fromCodes} via codes Pronote${st.bonus ? ` + ${st.bonus} bonus classe` : ''}</span>
+            <span style="display:inline-block; margin-left:6px; background:#dcfce7; color:#166534; border:1px solid #86efac; padding:1px 8px; border-radius:999px; font-size:0.76rem; font-weight:800;">🎁 ${escapeHtml(st.reward)}</span>
+          </div>
+        </div>
+        <div style="display:flex; gap:6px; flex-wrap:wrap;">
+          <button type="button" class="btn btn-success" style="padding:5px 10px; font-size:0.78rem;" onclick="addClassCollectiveBonus(5)" title="Ajouter +5 réussites collectives en classe">+5 classe</button>
+          <button type="button" class="btn btn-secondary" style="padding:5px 10px; font-size:0.78rem;" onclick="openCodeVerifierModal('batch')" title="Créditer les codes Pronote de la classe">🔍 Créditer lot</button>
+          <button type="button" class="btn btn-secondary" style="padding:5px 9px; font-size:0.78rem;" onclick="editClassCollectiveGoal()" title="Modifier l'objectif ou la récompense">⚙️</button>
+          ${st.bonus > 0 ? `<button type="button" class="btn btn-secondary" style="padding:5px 8px; font-size:0.76rem;" onclick="resetClassCollectiveBonus()" title="Remettre le bonus classe à zéro">↺</button>` : ''}
+        </div>
+      </div>
+      <div class="class-goal-track"><div class="class-goal-fill" style="width:${pct}%;"></div></div>
+    </div>`;
 }
 
 function renderHubTargetBanner() {

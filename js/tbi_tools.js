@@ -2004,3 +2004,132 @@ function updateClockAndSchedule() {
     if (sessBtn) sessBtn.classList.remove('clock-pill-soon');
   }
 }
+
+/* ==================== SÉQUENCEUR DE SÉANCE « RYTHME 55 MIN » AU TBI (v122) ==================== */
+const pacerState = {
+  open: false,
+  running: false,
+  idx: 0,
+  remSec: 300,
+  interval: null,
+  steps: [
+    { id: 'flash', label: '⚡ Flash', min: 5, action: () => { if (typeof openFlashModal === 'function') openFlashModal(); } },
+    { id: 'lecon', label: '📖 Leçon', min: 10, action: () => { if (typeof openMethodModal === 'function') openMethodModal('single'); } },
+    { id: 'exos',  label: '✏️ Exercices', min: 25, action: null },
+    { id: 'corr',  label: '✅ Correction', min: 10, action: null },
+    { id: 'exit',  label: '🎫 Ticket', min: 5, action: () => { if (typeof openExitTicketModal === 'function') openExitTicketModal(); } }
+  ]
+};
+
+function fmtPacerSec(s) {
+  const sec = Math.max(0, Number(s) || 0);
+  const m = Math.floor(sec / 60);
+  const r = sec % 60;
+  return `${String(m).padStart(2, '0')}:${String(r).padStart(2, '0')}`;
+}
+
+function toggleSessionPacer(forceState) {
+  pacerState.open = (typeof forceState === 'boolean') ? forceState : !pacerState.open;
+  const bar = document.getElementById('sessionPacerBar');
+  const btn = document.getElementById('btnPacerToggle');
+  if (bar) bar.classList.toggle('open', pacerState.open);
+  if (btn) btn.classList.toggle('active', pacerState.open);
+  if (pacerState.open) renderSessionPacer();
+  else stopPacerTimer();
+}
+
+function stopPacerTimer() {
+  if (pacerState.interval) {
+    clearInterval(pacerState.interval);
+    pacerState.interval = null;
+  }
+  pacerState.running = false;
+}
+
+function selectPacerStep(idx, autoStart = false) {
+  if (idx < 0 || idx >= pacerState.steps.length) return;
+  stopPacerTimer();
+  pacerState.idx = idx;
+  pacerState.remSec = pacerState.steps[idx].min * 60;
+  if (autoStart) startPacerTimer();
+  renderSessionPacer();
+}
+
+function startPacerTimer() {
+  if (pacerState.running) return;
+  pacerState.running = true;
+  pacerState.interval = setInterval(() => {
+    pacerState.remSec--;
+    if (pacerState.remSec <= 0) {
+      if (typeof playBeep === 'function') playBeep(false);
+      if (pacerState.idx < pacerState.steps.length - 1) {
+        pacerState.idx++;
+        pacerState.remSec = pacerState.steps[pacerState.idx].min * 60;
+      } else {
+        pacerState.remSec = 0;
+        stopPacerTimer();
+      }
+    }
+    const clk = document.getElementById('pacerClockVal');
+    if (clk) {
+      clk.textContent = fmtPacerSec(pacerState.remSec);
+      clk.classList.toggle('warn', pacerState.remSec <= 60);
+    }
+    if (pacerState.remSec === pacerState.steps[pacerState.idx].min * 60 || pacerState.remSec === 0) {
+      renderSessionPacer();
+    }
+  }, 1000);
+  renderSessionPacer();
+}
+
+function togglePacerRun() {
+  if (pacerState.running) { stopPacerTimer(); renderSessionPacer(); }
+  else startPacerTimer();
+}
+
+function nextPacerStep() {
+  if (pacerState.idx < pacerState.steps.length - 1) {
+    selectPacerStep(pacerState.idx + 1, pacerState.running);
+  } else {
+    selectPacerStep(0, false);
+  }
+}
+
+function launchCurrentPacerTool() {
+  const cur = pacerState.steps[pacerState.idx];
+  if (cur && typeof cur.action === 'function') cur.action();
+}
+
+function customizePacerDurations() {
+  const curStr = pacerState.steps.map(s => s.min).join(',');
+  const ans = prompt("Durées en minutes des 5 étapes (Flash, Leçon, Exercices, Correction, Ticket) séparées par des virgules :", curStr);
+  if (!ans) return;
+  const vals = ans.split(',').map(x => parseInt(x.trim(), 10));
+  if (vals.length === 5 && vals.every(v => !isNaN(v) && v >= 1 && v <= 55)) {
+    vals.forEach((v, i) => { pacerState.steps[i].min = v; });
+    selectPacerStep(pacerState.idx, false);
+  }
+}
+
+function renderSessionPacer() {
+  const bar = document.getElementById('sessionPacerBar');
+  if (!bar) return;
+  const cur = pacerState.steps[pacerState.idx];
+  const totMin = pacerState.steps.reduce((s, st) => s + st.min, 0);
+  bar.innerHTML = `
+    <div class="pacer-steps">
+      <span style="font-size:0.75rem; font-weight:900; color:#7dd3fc; margin-right:4px;">🧭 ${totMin} min :</span>
+      ${pacerState.steps.map((st, i) => {
+        const cls = i < pacerState.idx ? 'done' : (i === pacerState.idx ? 'active' : '');
+        return `<button type="button" class="pacer-step ${cls}" onclick="selectPacerStep(${i})">${i < pacerState.idx ? '✓ ' : ''}${st.label} (${st.min}')</button>`;
+      }).join('<span style="color:#64748b;">›</span>')}
+    </div>
+    <div class="pacer-controls">
+      <span class="pacer-clock ${pacerState.remSec <= 60 ? 'warn' : ''}" id="pacerClockVal">${fmtPacerSec(pacerState.remSec)}</span>
+      <button type="button" class="btn ${pacerState.running ? 'btn-danger' : 'btn-success'}" style="padding:4px 10px; font-size:0.77rem;" onclick="togglePacerRun()">${pacerState.running ? '⏸ Pause' : '▶ Go'}</button>
+      <button type="button" class="btn btn-secondary" style="padding:4px 9px; font-size:0.77rem;" onclick="nextPacerStep()" title="Passer à l'étape suivante">⏭ Suiv.</button>
+      ${cur && cur.action ? `<button type="button" class="btn btn-primary" style="padding:4px 10px; font-size:0.77rem;" onclick="launchCurrentPacerTool()">🚀 Ouvrir ${cur.label}</button>` : ''}
+      <button type="button" class="btn btn-ghost" style="padding:4px 8px; font-size:0.77rem; color:#e2e8f0;" onclick="customizePacerDurations()" title="Modifier les durées">⚙️</button>
+      <button type="button" class="btn btn-ghost" style="padding:4px 8px; font-size:0.77rem; color:#94a3b8;" onclick="toggleSessionPacer(false)" title="Masquer le séquenceur">✕</button>
+    </div>`;
+}
