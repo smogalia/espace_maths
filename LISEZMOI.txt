@@ -1,38 +1,25 @@
-ESPACE VIDÉOPROJECTION MATHS 4e — COLLÈGE PAUL HERMANN (v122)
-Jeux collectifs TBI (Pyramide & Relais), Séquenceur 55 min, Jauge Classe, Boss, Memory & Badges
-===============================================================================================
+ESPACE VIDÉOPROJECTION MATHS 4e — COLLÈGE PAUL HERMANN (v123)
+Correctif affichage Morpion & écriture des nombres relatifs (suppression parenthèses inutiles)
+==============================================================================================
 
-1. NOUVEAUTÉS DE LA VERSION v122
+1. NOUVEAUTÉS DE LA VERSION v123
 --------------------------------
-- 🏔️ Jeu collectif TBI « La Pyramide des 4e » (index.html, js/rituels_jeux.js, css/app.css) :
-  * 10 paliers de difficulté croissante du Lagon de Saint-Pierre au Sommet du Piton des Neiges
-    (paliers sécurisés aux niveaux 3 et 7), sur tous les thèmes de 4e.
-  * 3 jokers pédagogiques intégrés : ✂️ 50/50, 👥 Avis de l'îlot (chrono 30 s) et
-    📖 Coup de pouce méthode, avec crédit au compteur des îlots.
-- 🏁 Mode « Relais d'îlots » chronométré au TBI (index.html, js/rituels_jeux.js, css/app.css) :
-  * Piste de course visuelle plein écran pour 3 à 8 îlots, objectif configurable (5 à 12
-    exercices), chrono global, avancement en 1 clic (+1 / −1) et podium créditable (+3/+2/+1).
-- 🖨️ Cartes Memory / Paires à découper pour ateliers en îlots (js/rituels_jeux.js) :
-  * Bouton « 🖨️ Cartes à découper (PDF) » dans le jeu Memory Équivalences + nouveau thème
-    « 📐 Géométrie ↔ Théorèmes » (avec corrigé enseignant en pied de page).
-- 🧭 Séquenceur de séance « Rythme 55 min » au TBI (index.html, js/tbi_tools.js, css/app.css) :
-  * Mini-frise discrète activable en vue séance découpant l'heure en 5 étapes configurables
-    (5' Flash → 10' Leçon → 25' Exercices → 10' Correction → 5' Ticket) avec minuteur, bip doux
-    et raccourcis directs vers l'outil associé.
-- 🤝 Jauge collective coopérative de classe (index.html, js/core.js, js/rituels_jeux.js) :
-  * Affichée sur le Hub enseignant, cumul automatique des réussites issues des codes Pronote
-    enregistrés + bonus classe (+5), objectif et récompense collective personnalisables.
-- 👑 Portail Élèves — Nouvel onglet « 👑 Défis & Jeux » (eleves.html) :
-  * Mode « Boss de fin de chapitre » (Prêt pour l'éval ?) sur les 19 chapitres : 5 questions,
-    3 cœurs ❤️❤️❤️, 1 bouclier Méthode 🛡️, diplôme + code Pronote authentique `PH-BOS-...`
-    (reconnu dans le vérificateur enseignant) et prescription ciblée en cas de défaite.
-  * Jeu « 🃏 Memory Maths » jouable sur tablette (5 thèmes + gain +25 XP).
-  * 8 Badges de persévérance non stigmatisants & Carte visuelle de l'année en 19 étapes
-    (du Lagon 0 m au Sommet du Piton des Neiges 3 070 m).
-- Cache PWA v122 (`maths4e-paul-hermann-v122` + marqueurs `?v=122`).
+- Correctif d'affichage dans le Morpion Maths (`js/rituels_jeux.js`) :
+  * L'énoncé de la case dans `.duel-q-box` est désormais enveloppé dans un bloc interne
+    `<div>` (comme en Duel TBI) pour empêcher le passage à la ligne intempestif de « = ? »
+    ou des fractions lorsque la boîte est en flexbox colonne.
+- Écriture mathématique propre des nombres relatifs (Morpion, Duel TBI, La Pyramide des 4e,
+  Quiz Îlots, Labo Animations, Flash Ch. 3 & Automatismes #3) :
+  * Suppression des parenthèses inutiles autour du 1er nombre et autour des nombres positifs :
+    seul le 2e nombre porte des parenthèses lorsqu'il est négatif (ex. `−5 + 3`, `4 + (−7)`,
+    `−6 − 4`, `3 − (−8)`, `−5 × 4`, `4 × (−6)`, `−24 ÷ 6`, `35 ÷ (−7)`).
+  * Ajout des divisions de relatifs dans le thème Relatifs des jeux TBI, garantie d'au moins
+    un nombre négatif par question et généralisation du signe moins typographique (`−`) dans
+    les énoncés et les 4 choix de réponses.
+- Cache PWA v123 (`maths4e-paul-hermann-v123` + marqueurs `?v=123`).
 
-2. FICHIERS MODIFIÉS DEPUIS LA v121 (8 fichiers)
+2. FICHIERS MODIFIÉS DEPUIS LA v122 (7 fichiers)
 ------------------------------------------------
-- Racine : index.html, eleves.html, sw.js, LISEZMOI.txt
-- css/   : app.css
-- js/    : core.js, rituels_jeux.js, tbi_tools.js
+- Racine     : index.html, eleves.html, sw.js, LISEZMOI.txt
+- js/        : rituels_jeux.js
+- chapitres/ : ch03_relatifs.js, automatismes_4e_flash.js
