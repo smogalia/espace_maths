@@ -9,7 +9,7 @@
   <link rel="manifest" href="manifest.json">
   <link rel="icon" type="image/svg+xml" href="assets/icon.svg">
   <link rel="apple-touch-icon" href="assets/icon-192.png">
-  <link rel="stylesheet" href="css/calc_college.css?v=121">
+  <link rel="stylesheet" href="css/calc_college.css?v=122">
   <style>
     :root {
       --bg: #f1f5f9;
@@ -670,6 +670,54 @@
     }
     .stu-ex-tab-chip:hover { background: #e0e7ff; border-color: #818cf8; }
 
+    .defis-panel { display: flex; flex-direction: column; gap: 16px; }
+    .defis-subtabs { display: flex; gap: 8px; flex-wrap: wrap; }
+    .defis-subbtn {
+      border: 1.5px solid #cbd5e1; background: #fff; color: #334155;
+      border-radius: 10px; padding: 8px 14px; font-size: 0.86rem; font-weight: 800; cursor: pointer;
+    }
+    .defis-subbtn.active { background: #4f46e5; border-color: #4f46e5; color: #fff; }
+    .boss-card {
+      background: #ffffff; border: 1.5px solid #cbd5e1; border-radius: 14px;
+      padding: 16px 18px; display: flex; flex-direction: column; gap: 12px;
+    }
+    .boss-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px; }
+    .boss-ch-tile {
+      border: 1.5px solid #cbd5e1; background: #f8fafc; border-radius: 12px;
+      padding: 10px 12px; display: flex; flex-direction: column; gap: 6px;
+      text-align: left; cursor: pointer; transition: all 0.16s ease;
+    }
+    .boss-ch-tile:hover { border-color: #4f46e5; background: #eef2ff; transform: translateY(-1px); }
+    .boss-ch-tile.beaten { background: #f0fdf4; border-color: #22c55e; }
+    .stu-mem-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; max-width: 640px; margin: 0 auto; width: 100%; }
+    @media (max-width: 520px) { .stu-mem-grid { grid-template-columns: repeat(3, 1fr); } }
+    .stu-mem-card {
+      min-height: 76px; border-radius: 12px; border: 2px solid #cbd5e1;
+      background: linear-gradient(135deg, #1e293b, #334155); color: #ffffff;
+      font-size: 0.94rem; font-weight: 900; cursor: pointer; padding: 6px;
+      display: flex; align-items: center; justify-content: center; text-align: center;
+      transition: all 0.16s ease;
+    }
+    .stu-mem-card.open { background: #eef2ff; border-color: #4f46e5; color: #1e1b4b; }
+    .stu-mem-card.matched { background: #dcfce7; border-color: #16a34a; color: #14532d; cursor: default; }
+    .stu-mem-card.wrong { background: #fee2e2; border-color: #dc2626; color: #991b1b; }
+    .badges-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(195px, 1fr)); gap: 10px; }
+    .badge-tile {
+      border: 1.5px solid #e2e8f0; background: #f8fafc; border-radius: 12px;
+      padding: 10px 12px; display: flex; gap: 10px; align-items: center; opacity: 0.52;
+    }
+    .badge-tile.unlocked { opacity: 1; background: linear-gradient(135deg, #fffbeb, #f0fdf4); border-color: #22c55e; }
+    .piton-map {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(145px, 1fr)); gap: 8px;
+    }
+    .piton-node {
+      border: 1.5px solid #cbd5e1; border-radius: 10px; padding: 8px 10px;
+      background: #ffffff; font-size: 0.78rem; font-weight: 800; color: #475569;
+      display: flex; flex-direction: column; gap: 3px; cursor: pointer;
+    }
+    .piton-node.lit { background: #eef2ff; border-color: #6366f1; color: #1e1b4b; }
+    .piton-node.gold { background: linear-gradient(135deg, #fef3c7, #dcfce7); border-color: #16a34a; color: #14532d; }
+
     .portal-footer {
       text-align: center; font-size: 0.8rem; color: var(--muted);
       padding: 14px 16px; border-top: 1px solid var(--border); background: #ffffff;
@@ -713,6 +761,7 @@
         <button type="button" class="tab-btn" id="tabBtnAuto" role="tab" aria-selected="false" onclick="switchStudentTab('automatismes')">⚡ Automatismes (<span id="countAuto">39</span>)</button>
         <button type="button" class="tab-btn" id="tabBtnMeth" role="tab" aria-selected="false" onclick="switchStudentTab('methodes')">📖 Fiches Méthodes (<span id="countMeth">19</span>)</button>
         <button type="button" class="tab-btn" id="tabBtnObj" role="tab" aria-selected="false" onclick="switchStudentTab('objectifs')">🎯 Mes Objectifs (<span id="countObj">0</span>)</button>
+        <button type="button" class="tab-btn" id="tabBtnDefis" role="tab" aria-selected="false" onclick="switchStudentTab('defis')">👑 Défis &amp; Jeux</button>
       </div>
       <div class="search-wrap" id="studentSearchWrap">
         <span class="search-icon">🔍</span>
@@ -723,10 +772,11 @@
     <div class="cards-grid" id="portalGrid"></div>
     <section class="auto-panel" id="autoPanel" style="display:none;"></section>
     <section class="obj-panel" id="objPanel" style="display:none;"></section>
+    <section class="defis-panel" id="defisPanel" style="display:none;"></section>
   </main>
 
   <footer class="portal-footer">
-    Portail Élèves Maths 4<sup>e</sup> — Collège Paul Hermann • <strong style="font-family:monospace;">v121</strong> • Progression enregistrée uniquement sur cet appareil (RGPD)
+    Portail Élèves Maths 4<sup>e</sup> — Collège Paul Hermann • <strong style="font-family:monospace;">v122</strong> • Progression enregistrée uniquement sur cet appareil (RGPD)
   </footer>
 
   <!-- MODALE FICHE MÉTHODE -->
@@ -787,31 +837,31 @@
     </div>
   </div>
 
-  <script src="js/math_helpers.js?v=121"></script>
-  <script src="js/qr_svg.js?v=121"></script>
-  <script src="js/calc_college.js?v=121"></script>
-  <script src="chapitres/ch01_produit_en_croix.js?v=121"></script>
-  <script src="chapitres/ch02_pythagore.js?v=121"></script>
-  <script src="chapitres/ch03_relatifs.js?v=121"></script>
-  <script src="chapitres/ch04_fractions.js?v=121"></script>
-  <script src="chapitres/ch05_calcul_litteral_equations.js?v=121"></script>
-  <script src="chapitres/ch06_puissances.js?v=121"></script>
-  <script src="chapitres/ch07_thales.js?v=121"></script>
-  <script src="chapitres/ch08_statistiques.js?v=121"></script>
-  <script src="chapitres/ch09_probabilites.js?v=121"></script>
-  <script src="chapitres/ch10_espace_volumes.js?v=121"></script>
-  <script src="chapitres/ch11_cosinus.js?v=121"></script>
-  <script src="chapitres/ch12_transformations.js?v=121"></script>
-  <script src="chapitres/ch13_grandeurs_composees.js?v=121"></script>
-  <script src="chapitres/ch14_arithmetique.js?v=121"></script>
-  <script src="chapitres/ch15_triangles_egaux.js?v=121"></script>
-  <script src="chapitres/ch16_notion_fonction.js?v=121"></script>
-  <script src="chapitres/ch17_milieux_cercle_circonscrit.js?v=121"></script>
-  <script src="chapitres/ch18_pensee_informatique_scratch.js?v=121"></script>
-  <script src="chapitres/ch19_modeles_en_barres.js?v=121"></script>
+  <script src="js/math_helpers.js?v=122"></script>
+  <script src="js/qr_svg.js?v=122"></script>
+  <script src="js/calc_college.js?v=122"></script>
+  <script src="chapitres/ch01_produit_en_croix.js?v=122"></script>
+  <script src="chapitres/ch02_pythagore.js?v=122"></script>
+  <script src="chapitres/ch03_relatifs.js?v=122"></script>
+  <script src="chapitres/ch04_fractions.js?v=122"></script>
+  <script src="chapitres/ch05_calcul_litteral_equations.js?v=122"></script>
+  <script src="chapitres/ch06_puissances.js?v=122"></script>
+  <script src="chapitres/ch07_thales.js?v=122"></script>
+  <script src="chapitres/ch08_statistiques.js?v=122"></script>
+  <script src="chapitres/ch09_probabilites.js?v=122"></script>
+  <script src="chapitres/ch10_espace_volumes.js?v=122"></script>
+  <script src="chapitres/ch11_cosinus.js?v=122"></script>
+  <script src="chapitres/ch12_transformations.js?v=122"></script>
+  <script src="chapitres/ch13_grandeurs_composees.js?v=122"></script>
+  <script src="chapitres/ch14_arithmetique.js?v=122"></script>
+  <script src="chapitres/ch15_triangles_egaux.js?v=122"></script>
+  <script src="chapitres/ch16_notion_fonction.js?v=122"></script>
+  <script src="chapitres/ch17_milieux_cercle_circonscrit.js?v=122"></script>
+  <script src="chapitres/ch18_pensee_informatique_scratch.js?v=122"></script>
+  <script src="chapitres/ch19_modeles_en_barres.js?v=122"></script>
   <script src="chapitres/automatismes_4e_flash.js"></script>
-  <script src="chapitres/objectifs_4e.js?v=121"></script>
-  <script src="exerciceurs/registre_exerciceurs.js?v=121"></script>
+  <script src="chapitres/objectifs_4e.js?v=122"></script>
+  <script src="exerciceurs/registre_exerciceurs.js?v=122"></script>
 
   <script>
     const EX_STORAGE_PREFIX = 'paul_hermann_exerciceur_v1_';
@@ -1036,6 +1086,7 @@
             <span class="passport-pill">🎮 ${activeModules} / ${list.length} exerciceurs</span>
             <span class="passport-pill" style="background:#ecfdf5; color:#047857; border-color:#a7f3d0; cursor:pointer;" onclick="switchStudentTab('objectifs')" title="Ouvrir mes objectifs d'apprentissage">🎯 Objectifs : ${objCounts.mastered} / ${objCounts.total}</span>
             <span class="passport-pill" style="background:#eef2ff; color:#312e81; border-color:#c7d2fe;">🎓 DNB /6 : ${dnbBestStr}</span>
+            <span class="passport-pill" style="background:#fef3c7; color:#92400e; border-color:#fcd34d; cursor:pointer;" onclick="switchStudentTab('defis')" title="Ouvrir les Boss de chapitre, Memory & Badges">👑 Boss : ${Object.keys(loadBossProgress().beaten || {}).length} / ${(CHAPTERS || []).length}</span>
           </div>
         </div>
         <div class="passport-progress-wrap">
@@ -1071,7 +1122,8 @@
         ['tabBtnEx', 'exerciceurs'],
         ['tabBtnAuto', 'automatismes'],
         ['tabBtnMeth', 'methodes'],
-        ['tabBtnObj', 'objectifs']
+        ['tabBtnObj', 'objectifs'],
+        ['tabBtnDefis', 'defis']
       ];
       tabsMap.forEach(([id, key]) => {
         const el = document.getElementById(id);
@@ -1085,6 +1137,7 @@
       const grid = document.getElementById('portalGrid');
       const autoPanel = document.getElementById('autoPanel');
       const objPanel = document.getElementById('objPanel');
+      const defisPanel = document.getElementById('defisPanel');
 
       if (tab !== 'automatismes' && autoQuiz.phase === 'playing') {
         stopAutoTimer();
@@ -1097,18 +1150,28 @@
         if (grid) grid.style.display = 'none';
         if (autoPanel) autoPanel.style.display = 'block';
         if (objPanel) objPanel.style.display = 'none';
+        if (defisPanel) defisPanel.style.display = 'none';
         renderAutoPanel();
       } else if (tab === 'objectifs') {
         if (searchWrap) searchWrap.style.display = 'none';
         if (grid) grid.style.display = 'none';
         if (autoPanel) autoPanel.style.display = 'none';
         if (objPanel) objPanel.style.display = 'flex';
+        if (defisPanel) defisPanel.style.display = 'none';
         renderObjectifsPanel();
+      } else if (tab === 'defis') {
+        if (searchWrap) searchWrap.style.display = 'none';
+        if (grid) grid.style.display = 'none';
+        if (autoPanel) autoPanel.style.display = 'none';
+        if (objPanel) objPanel.style.display = 'none';
+        if (defisPanel) defisPanel.style.display = 'flex';
+        renderDefisPanel();
       } else {
         if (searchWrap) searchWrap.style.display = 'block';
         if (grid) grid.style.display = 'grid';
         if (autoPanel) autoPanel.style.display = 'none';
         if (objPanel) objPanel.style.display = 'none';
+        if (defisPanel) defisPanel.style.display = 'none';
         renderStudentPortal();
       }
     }
@@ -2064,6 +2127,415 @@
       }
     }
 
+    /* ==================== ONGLET DÉFIS & JEUX : BOSS, MEMORY, BADGES & CARTE PITON (v122) ==================== */
+    const BOSS_STORAGE_KEY = 'ph_maths4e_boss_v1';
+    const BOSS_STAT_ID = 'ex_boss_chapitre';
+    const MEM_STAT_ID = 'ex_memory_tablette';
+    let defisSubTab = 'boss'; // 'boss' | 'memory' | 'badges'
+
+    function loadBossProgress() {
+      try {
+        const raw = localStorage.getItem(BOSS_STORAGE_KEY);
+        if (raw) {
+          const p = JSON.parse(raw);
+          if (p && typeof p === 'object') {
+            return {
+              beaten: (p.beaten && typeof p.beaten === 'object') ? p.beaten : {},
+              rebounds: Number(p.rebounds) || 0,
+              memWins: Number(p.memWins) || 0
+            };
+          }
+        }
+      } catch (e) {}
+      return { beaten: {}, rebounds: 0, memWins: 0 };
+    }
+
+    function saveBossProgress(data) {
+      try { localStorage.setItem(BOSS_STORAGE_KEY, JSON.stringify(data)); } catch (e) {}
+    }
+
+    /* ---------- 1. BOSS DE FIN DE CHAPITRE (PRÊT POUR L'ÉVAL ?) ---------- */
+    const bossQuiz = {
+      phase: 'pick', // 'pick' | 'playing' | 'victory' | 'defeat'
+      chId: '',
+      chTitle: '',
+      questions: [],
+      idx: 0,
+      hearts: 3,
+      shieldLeft: 1,
+      shieldShown: false,
+      revealed: false,
+      draftValue: '',
+      autoMatched: false,
+      okCount: 0,
+      errCount: 0,
+      hadErrBeforeOk: false,
+      validationCode: ''
+    };
+
+    function launchChapterBoss(chId) {
+      const ch = (CHAPTERS || []).find(c => c.id === chId);
+      if (!ch) return;
+      const gens = (Array.isArray(ch.flashGenerators) && ch.flashGenerators.length) ? ch.flashGenerators : [];
+      if (!gens.length) return;
+      const qs = [];
+      let pool = shuffle(gens);
+      while (qs.length < 5) {
+        if (!pool.length) pool = shuffle(gens);
+        const fn = pool.pop();
+        const q = fn();
+        qs.push({
+          category: q.category || ch.title,
+          question: q.question,
+          answer: q.answer,
+          detail: q.detail || ''
+        });
+      }
+      bossQuiz.phase = 'playing';
+      bossQuiz.chId = ch.id;
+      bossQuiz.chTitle = ch.title;
+      bossQuiz.questions = qs;
+      bossQuiz.idx = 0;
+      bossQuiz.hearts = 3;
+      bossQuiz.shieldLeft = 1;
+      bossQuiz.shieldShown = false;
+      bossQuiz.revealed = false;
+      bossQuiz.draftValue = '';
+      bossQuiz.autoMatched = false;
+      bossQuiz.okCount = 0;
+      bossQuiz.errCount = 0;
+      bossQuiz.hadErrBeforeOk = false;
+      bossQuiz.validationCode = '';
+      defisSubTab = 'boss';
+      if (currentTab !== 'defis') switchStudentTab('defis');
+      else renderDefisPanel();
+    }
+
+    function useBossShield() {
+      if (bossQuiz.shieldLeft <= 0 || bossQuiz.shieldShown) return;
+      bossQuiz.shieldLeft = 0;
+      bossQuiz.shieldShown = true;
+      renderDefisPanel();
+    }
+
+    function revealBossAnswer() {
+      const inp = document.getElementById('bossDraftInput');
+      bossQuiz.draftValue = inp ? inp.value.trim() : '';
+      const q = bossQuiz.questions[bossQuiz.idx];
+      const normU = normMathAnswer(bossQuiz.draftValue);
+      const normE = normMathAnswer(stripHtmlToPlain(q.answer));
+      bossQuiz.autoMatched = !!(normU && normE && (normU === normE || (normE.startsWith('x=') && normU === normE.slice(2))));
+      bossQuiz.revealed = true;
+      renderDefisPanel();
+    }
+
+    function recordBossResult(isOk) {
+      if (isOk) {
+        if (bossQuiz.errCount > 0) bossQuiz.hadErrBeforeOk = true;
+        bossQuiz.okCount++;
+      } else {
+        bossQuiz.errCount++;
+        bossQuiz.hearts = Math.max(0, bossQuiz.hearts - 1);
+      }
+      bossQuiz.revealed = false;
+      bossQuiz.draftValue = '';
+      bossQuiz.autoMatched = false;
+      bossQuiz.shieldShown = false;
+
+      if (bossQuiz.hearts <= 0) {
+        bossQuiz.phase = 'defeat';
+        renderDefisPanel();
+        return;
+      }
+      bossQuiz.idx++;
+      if (bossQuiz.idx >= bossQuiz.questions.length) {
+        bossQuiz.phase = 'victory';
+        const tot = bossQuiz.questions.length;
+        const pct = Math.round((bossQuiz.okCount / tot) * 100);
+        bossQuiz.validationCode = buildAutoValidationCode(bossQuiz.okCount, tot, 'BOS');
+        const bp = loadBossProgress();
+        bp.beaten[bossQuiz.chId] = { date: getLocalDateKey(0), pct, ok: bossQuiz.okCount };
+        if (bossQuiz.hadErrBeforeOk) bp.rebounds = (Number(bp.rebounds) || 0) + 1;
+        saveBossProgress(bp);
+        saveLocalExStats(BOSS_STAT_ID, 40, pct);
+        renderPassportBar();
+      }
+      renderDefisPanel();
+    }
+
+    function copyBossValidationCode() {
+      if (!bossQuiz.validationCode) return;
+      const pct = Math.round((bossQuiz.okCount / bossQuiz.questions.length) * 100);
+      const txt = `👑 Boss validé (${bossQuiz.chTitle}) : ${bossQuiz.okCount}/5 (${pct} %) — Code : ${bossQuiz.validationCode}`;
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).catch(() => {});
+      const b = document.getElementById('btnCopyBossCode');
+      if (b) { b.textContent = '✓ Copié pour Pronote !'; b.className = 'btn btn-success'; setTimeout(() => { b.textContent = '📋 Copier mon diplôme (Pronote)'; b.className = 'btn btn-primary'; }, 1800); }
+    }
+
+    /* ---------- 2. JEU MEMORY TABLETTE (5 THÈMES) ---------- */
+    const STU_MEMORY_BANK = {
+      fractions: [['1/2', '50 %'], ['1/4', '0,25'], ['3/4', '75 %'], ['1/5', '0,2'], ['2/5', '40 %'], ['3/5', '0,6'], ['1/10', '10 %'], ['3/2', '1,5']],
+      puissances: [['10³', 'kilo (k)'], ['10⁶', 'Méga (M)'], ['10⁹', 'Giga (G)'], ['10⁻³', 'milli (m)'], ['10⁻⁶', 'micro (µ)'], ['10⁻⁹', 'nano (n)'], ['10⁰', '1'], ['2³', '8']],
+      litteral: [['3(x + 2)', '3x + 6'], ['4(x − 3)', '4x − 12'], ['5(2x + 1)', '10x + 5'], ['x(x + 4)', 'x² + 4x'], ['6x + 6', '6(x + 1)'], ['−2(x − 5)', '−2x + 10'], ['7x − 2x', '5x'], ['2n + 1', 'Impair']],
+      carres: [['√9', '3'], ['√16', '4'], ['√25', '5'], ['√36', '6'], ['√49', '7'], ['√64', '8'], ['√81', '9'], ['√144', '12']],
+      geometrie: [['Triangle rectangle', 'Pythagore'], ['(MN) // (BC)', 'Thalès'], ['cos(60°)', '0,5'], ['Volume pyramide', '(A × h) ÷ 3'], ['1 dm³', '1 L'], ['1 m³', '1 000 L'], ['3 côtés égaux', 'Cas CCC'], ['Agrandir ×k', 'Volume ×k³']]
+    };
+    const stuMem = { theme: 'mix', pairCount: 6, cards: [], flipped: [], lock: false, moves: 0, matchedPairs: 0, won: false };
+
+    function initStudentMemory() {
+      const pool = stuMem.theme === 'mix'
+        ? [...STU_MEMORY_BANK.fractions, ...STU_MEMORY_BANK.puissances, ...STU_MEMORY_BANK.litteral, ...STU_MEMORY_BANK.carres, ...STU_MEMORY_BANK.geometrie]
+        : [...(STU_MEMORY_BANK[stuMem.theme] || STU_MEMORY_BANK.fractions)];
+      const chosen = shuffle(pool).slice(0, stuMem.pairCount);
+      stuMem.cards = shuffle(chosen.flatMap(([a, b], idx) => [
+        { pairId: idx, label: a, matched: false },
+        { pairId: idx, label: b, matched: false }
+      ]));
+      stuMem.flipped = [];
+      stuMem.lock = false;
+      stuMem.moves = 0;
+      stuMem.matchedPairs = 0;
+      stuMem.won = false;
+      renderDefisPanel();
+    }
+
+    function flipStudentMemoryCard(idx) {
+      if (stuMem.lock || stuMem.won) return;
+      const c = stuMem.cards[idx];
+      if (!c || c.matched || stuMem.flipped.includes(idx)) return;
+      stuMem.flipped.push(idx);
+      if (stuMem.flipped.length < 2) { renderDefisPanel(); return; }
+      stuMem.moves++;
+      stuMem.lock = true;
+      const [i1, i2] = stuMem.flipped;
+      const same = stuMem.cards[i1].pairId === stuMem.cards[i2].pairId;
+      renderDefisPanel();
+      if (same) {
+        setTimeout(() => {
+          stuMem.cards[i1].matched = true;
+          stuMem.cards[i2].matched = true;
+          stuMem.flipped = [];
+          stuMem.lock = false;
+          stuMem.matchedPairs++;
+          if (stuMem.matchedPairs >= stuMem.pairCount) {
+            stuMem.won = true;
+            const bp = loadBossProgress();
+            bp.memWins = (Number(bp.memWins) || 0) + 1;
+            saveBossProgress(bp);
+            saveLocalExStats(MEM_STAT_ID, 25, 100);
+            renderPassportBar();
+          }
+          renderDefisPanel();
+        }, 380);
+      } else {
+        setTimeout(() => {
+          stuMem.flipped = [];
+          stuMem.lock = false;
+          renderDefisPanel();
+        }, 850);
+      }
+    }
+
+    /* ---------- 3. BADGES DE PERSÉVÉRANCE & CARTE LAGON → PITON DES NEIGES ---------- */
+    function computeStudentBadges() {
+      const bp = loadBossProgress();
+      const lt = getLeitnerSummary();
+      const obj = getStudentObjectifsSummary();
+      const dnb = readLocalExStats(DNB_STAT_ID);
+      const bossCount = Object.keys(bp.beaten || {}).length;
+      let exPracticed = 0;
+      (EXERCICEURS || []).forEach(ex => {
+        const s = readLocalExStats(ex.id);
+        if (s.xp > 0 || s.bestScore > 0) exPracticed++;
+      });
+      return [
+        { icon: '🌱', name: 'Premier pas', desc: 'Lancer au moins 1 entraînement ou rituel', ok: exPracticed >= 1 || lt.ritualsDone >= 1 || bossCount >= 1 },
+        { icon: '🔥', name: 'Régulier (3 jours)', desc: 'Tenir 3 jours de Rituel 5 min d’affilée', ok: lt.streak >= 3 },
+        { icon: '💪', name: 'Esprit Rebond', desc: 'Vaincre un Boss après une erreur en cours de route', ok: bp.rebounds >= 1 },
+        { icon: '🧠', name: 'Mémoire longue', desc: 'Faire passer 5 automatismes en Boîte 3 ou plus', ok: (lt.counts[3] + lt.counts[4] + lt.counts[5]) >= 5 },
+        { icon: '👑', name: 'Chasseur de Boss', desc: 'Vaincre au moins 3 Boss de chapitre', ok: bossCount >= 3 },
+        { icon: '🃏', name: 'As du Memory', desc: 'Terminer une grille complète de Memory Maths', ok: bp.memWins >= 1 },
+        { icon: '🎯', name: 'Pilote de progrès', desc: 'Valider au moins 10 objectifs dans Mes Objectifs', ok: obj.mastered >= 10 },
+        { icon: '🎓', name: 'Prêt pour le DNB', desc: 'Réussir au moins 4/6 à l’épreuve DNB Automatismes', ok: dnb.bestScore >= 66 }
+      ];
+    }
+
+    function renderDefisPanel() {
+      const panel = document.getElementById('defisPanel');
+      if (!panel) return;
+      const bp = loadBossProgress();
+      const beatenMap = bp.beaten || {};
+      const beatenCount = Object.keys(beatenMap).length;
+
+      let inner = '';
+      if (defisSubTab === 'boss') {
+        if (bossQuiz.phase === 'pick') {
+          inner = `
+            <div class="boss-card">
+              <div>
+                <div style="font-size:1.05rem; font-weight:900; color:#1e1b4b;">👑 Mode Boss de chapitre — « Prêt pour le contrôle ? »</div>
+                <div style="font-size:0.86rem; color:#475569; font-weight:600; margin-top:2px;">Choisis un chapitre : relève un défi de <strong>5 questions</strong> avec <strong>3 cœurs (❤️❤️❤️)</strong> et <strong>1 bouclier Méthode (🛡️)</strong> pour décrocher ton diplôme + code Pronote <code>PH-BOS-...</code> !</div>
+              </div>
+              <div class="boss-grid">
+                ${(CHAPTERS || []).map(ch => {
+                  const done = beatenMap[ch.id];
+                  return `
+                    <button type="button" class="boss-ch-tile ${done ? 'beaten' : ''}" onclick="launchChapterBoss('${escapeHtml(ch.id)}')">
+                      <div style="display:flex; justify-content:space-between; align-items:center; width:100%;">
+                        <span style="font-size:0.72rem; font-weight:900; color:#4f46e5;">${escapeHtml(ch.tag)}</span>
+                        <span style="font-size:0.75rem; font-weight:900; color:${done ? '#15803d' : '#b45309'};">${done ? `👑 Vaincu (${done.pct}%)` : '⚔️ Défier'}</span>
+                      </div>
+                      <div style="font-size:0.88rem; font-weight:800; color:#0f172a;">${escapeHtml(ch.title)}</div>
+                    </button>`;
+                }).join('')}
+              </div>
+            </div>`;
+        } else if (bossQuiz.phase === 'playing') {
+          const q = bossQuiz.questions[bossQuiz.idx];
+          const heartsStr = '❤️'.repeat(bossQuiz.hearts) + '🖤'.repeat(Math.max(0, 3 - bossQuiz.hearts));
+          const chObj = (CHAPTERS || []).find(c => c.id === bossQuiz.chId);
+          inner = `
+            <div class="auto-stage">
+              <div class="auto-meta-bar">
+                <span>👑 <strong>Boss : ${escapeHtml(bossQuiz.chTitle)}</strong> • Question <strong>${bossQuiz.idx + 1} / 5</strong></span>
+                <span style="font-size:1rem;">${heartsStr}</span>
+                <div style="display:flex; gap:6px;">
+                  <button type="button" class="btn btn-secondary" ${bossQuiz.shieldLeft <= 0 ? 'disabled' : ''} style="padding:4px 10px; font-size:0.78rem;" onclick="useBossShield()">🛡️ Bouclier Méthode (${bossQuiz.shieldLeft})</button>
+                  <button type="button" class="btn btn-secondary" style="padding:4px 10px; font-size:0.78rem;" onclick="bossQuiz.phase='pick'; renderDefisPanel();">✕ Quitter</button>
+                </div>
+              </div>
+              <div style="font-size:0.8rem; font-weight:800; color:#4f46e5; text-transform:uppercase;">${escapeHtml(q.category)}</div>
+              ${bossQuiz.shieldShown ? `
+                <div style="width:100%; max-width:680px; background:#eef2ff; border:1.5px solid #818cf8; border-radius:12px; padding:10px 14px; font-size:0.84rem; color:#312e81; text-align:left;">
+                  <strong>🛡️ Bouclier Méthode activé :</strong> ${q.detail ? q.detail : 'Relis la propriété clé du chapitre avant de répondre !'}
+                  ${chObj ? `<div style="margin-top:6px;"><button type="button" class="btn btn-secondary" style="padding:3px 9px; font-size:0.75rem;" onclick="openStudentMethod('${escapeHtml(chObj.id)}')">📖 Ouvrir la Fiche Méthode</button></div>` : ''}
+                </div>` : ''}
+              <div class="auto-question-box">${q.question}</div>
+              ${!bossQuiz.revealed ? `
+                <div class="auto-draft-row">
+                  <input type="text" id="bossDraftInput" class="auto-draft-input" placeholder="Ta réponse au Boss" onkeydown="if(event.key==='Enter') revealBossAnswer();">
+                  <button type="button" class="btn btn-primary" onclick="revealBossAnswer()">⚔️ Vérifier</button>
+                </div>` : `
+                <div class="auto-answer-card">
+                  <div style="font-size:0.8rem; font-weight:800; text-transform:uppercase; color:#15803d;">Réponse attendue</div>
+                  <div style="font-size:1.3rem; font-weight:900;">${q.answer}</div>
+                  ${q.detail ? `<div style="font-size:0.88rem; color:#166534;">💡 ${q.detail}</div>` : ''}
+                  ${bossQuiz.draftValue ? `<div style="font-size:0.82rem; margin-top:4px;">Ta proposition : <strong>${escapeHtml(bossQuiz.draftValue)}</strong> ${bossQuiz.autoMatched ? '— ✨ Exact !' : ''}</div>` : ''}
+                </div>
+                <div style="display:flex; gap:10px; flex-wrap:wrap; justify-content:center;">
+                  <button type="button" class="btn btn-success" style="padding:10px 20px;" onclick="recordBossResult(true)">✅ J'ai réussi ce coup !</button>
+                  <button type="button" class="btn btn-danger" style="padding:10px 20px;" onclick="recordBossResult(false)">💔 Je perds 1 cœur</button>
+                </div>`}
+            </div>`;
+        } else if (bossQuiz.phase === 'victory') {
+          const pct = Math.round((bossQuiz.okCount / bossQuiz.questions.length) * 100);
+          inner = `
+            <div class="auto-stage" style="background:linear-gradient(135deg,#fffbeb,#f0fdf4); border:2px solid #22c55e;">
+              <div style="font-size:1.45rem; font-weight:900; color:#14532d;">👑 BOSS VAINCU — PRÊT POUR L'ÉVALUATION !</div>
+              <div style="font-size:0.95rem; font-weight:700; color:#334155;">Chapitre validé : <strong>${escapeHtml(bossQuiz.chTitle)}</strong> • ${bossQuiz.okCount}/5 (${pct} %) • ${'❤️'.repeat(bossQuiz.hearts)} restants • <strong>+40 XP</strong></div>
+              <div class="auto-code-box">${escapeHtml(bossQuiz.validationCode)}</div>
+              <div style="display:flex; gap:10px; flex-wrap:wrap; justify-content:center;">
+                <button type="button" class="btn btn-primary" id="btnCopyBossCode" onclick="copyBossValidationCode()">📋 Copier mon diplôme (Pronote)</button>
+                <button type="button" class="btn btn-indigo" onclick="bossQuiz.phase='pick'; renderDefisPanel();">👑 Choisir un autre Boss</button>
+              </div>
+            </div>`;
+        } else {
+          const ex = getExForChapterId(bossQuiz.chId);
+          inner = `
+            <div class="auto-stage" style="background:#fef2f2; border:2px solid #fca5a5;">
+              <div style="font-size:1.3rem; font-weight:900; color:#991b1b;">💔 Plus de cœurs — Le Boss résiste encore !</div>
+              <div style="font-size:0.92rem; font-weight:700; color:#7f1d1d;">Pas de panique : relis la fiche méthode de <strong>${escapeHtml(bossQuiz.chTitle)}</strong>, entraîne-toi 3 minutes puis reviens prendre ta revanche !</div>
+              <div style="display:flex; gap:10px; flex-wrap:wrap; justify-content:center;">
+                <button type="button" class="btn btn-primary" onclick="openStudentMethod('${escapeHtml(bossQuiz.chId)}')">📖 Relire la Fiche Méthode</button>
+                ${ex ? `<a class="btn btn-indigo" href="${escapeHtml(buildStudentExUrl(ex.file))}">🎮 S'entraîner dans l'exerciceur</a>` : ''}
+                <button type="button" class="btn btn-success" onclick="launchChapterBoss('${escapeHtml(bossQuiz.chId)}')">🔄 Retenter le Boss</button>
+                <button type="button" class="btn btn-secondary" onclick="bossQuiz.phase='pick'; renderDefisPanel();">Autres chapitres</button>
+              </div>
+            </div>`;
+        }
+      } else if (defisSubTab === 'memory') {
+        if (!stuMem.cards.length) initStudentMemory();
+        const wrongPair = stuMem.flipped.length === 2 && stuMem.cards[stuMem.flipped[0]].pairId !== stuMem.cards[stuMem.flipped[1]].pairId;
+        inner = `
+          <div class="boss-card">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+              <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+                <strong style="font-size:0.86rem;">🃏 Thème :</strong>
+                <select class="auto-select" style="padding:5px 9px;" onchange="stuMem.theme=this.value; initStudentMemory();">
+                  <option value="mix" ${stuMem.theme === 'mix' ? 'selected' : ''}>🔀 Mix 4e</option>
+                  <option value="fractions" ${stuMem.theme === 'fractions' ? 'selected' : ''}>½ Fractions ↔ %</option>
+                  <option value="puissances" ${stuMem.theme === 'puissances' ? 'selected' : ''}>10ⁿ Puissances &amp; Préfixes</option>
+                  <option value="litteral" ${stuMem.theme === 'litteral' ? 'selected' : ''}>x Développé ↔ Factorisé</option>
+                  <option value="carres" ${stuMem.theme === 'carres' ? 'selected' : ''}>√ Carrés ↔ Racines</option>
+                  <option value="geometrie" ${stuMem.theme === 'geometrie' ? 'selected' : ''}>📐 Géométrie &amp; Théorèmes</option>
+                </select>
+                <span class="passport-pill">Coups : ${stuMem.moves} • Paires : ${stuMem.matchedPairs}/${stuMem.pairCount}</span>
+              </div>
+              <button type="button" class="btn btn-secondary" onclick="initStudentMemory()">🎲 Nouvelle grille</button>
+            </div>
+            ${stuMem.won ? `<div style="background:#dcfce7; border:1.5px solid #22c55e; border-radius:10px; padding:10px 14px; text-align:center; font-weight:900; color:#14532d;">🏆 Bravo ! Toutes les paires trouvées en ${stuMem.moves} coups (+25 XP) !</div>` : ''}
+            <div class="stu-mem-grid">
+              ${stuMem.cards.map((c, idx) => {
+                const isF = stuMem.flipped.includes(idx);
+                const show = c.matched || isF;
+                const cls = c.matched ? 'matched' : (isF ? (wrongPair ? 'wrong' : 'open') : '');
+                return `<button type="button" class="stu-mem-card ${cls}" ${c.matched ? 'disabled' : ''} onclick="flipStudentMemoryCard(${idx})">${show ? c.label : '<span style="font-size:1.35rem; opacity:0.65;">?</span>'}</button>`;
+              }).join('')}
+            </div>
+          </div>`;
+      } else {
+        const badges = computeStudentBadges();
+        const unlockedN = badges.filter(b => b.ok).length;
+        const objMap = loadStudentObjectifsMap();
+        inner = `
+          <div class="boss-card">
+            <div style="font-size:1rem; font-weight:900; color:#1e1b4b;">🏅 Mes Badges de persévérance (${unlockedN} / ${badges.length})</div>
+            <div class="badges-grid">
+              ${badges.map(b => `
+                <div class="badge-tile ${b.ok ? 'unlocked' : ''}">
+                  <span style="font-size:1.6rem;">${b.icon}</span>
+                  <div>
+                    <div style="font-size:0.84rem; font-weight:900; color:#0f172a;">${b.name} ${b.ok ? '✅' : '🔒'}</div>
+                    <div style="font-size:0.74rem; color:#475569; font-weight:600;">${b.desc}</div>
+                  </div>
+                </div>`).join('')}
+            </div>
+          </div>
+          <div class="boss-card">
+            <div>
+              <div style="font-size:1rem; font-weight:900; color:#1e1b4b;">🏔️ Parcours de l'année : du Lagon au Sommet du Piton des Neiges (19 étapes)</div>
+              <div style="font-size:0.82rem; color:#475569; font-weight:600;">Chaque étape s'allume dès que tu travailles le chapitre, et passe en <strong>or (👑)</strong> dès que tu bats son Boss ! Clique sur une étape pour relever son Boss.</div>
+            </div>
+            <div class="piton-map">
+              ${(CHAPTERS || []).map((ch, i) => {
+                const isBeaten = !!beatenMap[ch.id];
+                const ex = getExForChapterId(ch.id);
+                const exS = ex ? readLocalExStats(ex.id) : { xp: 0 };
+                const chObj = (OBJECTIFS_4E || []).find(o => o.chapterId === ch.id);
+                const hasObj = chObj && (chObj.items || []).some(it => Number(objMap[it.id]) === 2);
+                const cls = isBeaten ? 'gold' : ((exS.xp > 0 || hasObj) ? 'lit' : '');
+                const alt = Math.round((i / Math.max(1, (CHAPTERS.length - 1))) * 3070);
+                return `
+                  <button type="button" class="piton-node ${cls}" onclick="launchChapterBoss('${escapeHtml(ch.id)}')">
+                    <div style="display:flex; justify-content:space-between; width:100%; font-size:0.7rem; opacity:0.85;">
+                      <span>Étape ${i + 1}</span><span>${alt} m</span>
+                    </div>
+                    <div style="text-align:left; font-size:0.8rem;">${isBeaten ? '👑 ' : (cls === 'lit' ? '⭐ ' : '⚪ ')}${escapeHtml(ch.title)}</div>
+                  </button>`;
+              }).join('')}
+            </div>
+          </div>`;
+      }
+
+      panel.innerHTML = `
+        <div class="defis-subtabs">
+          <button type="button" class="defis-subbtn ${defisSubTab === 'boss' ? 'active' : ''}" onclick="defisSubTab='boss'; renderDefisPanel();">👑 Boss de chapitre (${beatenCount}/19)</button>
+          <button type="button" class="defis-subbtn ${defisSubTab === 'memory' ? 'active' : ''}" onclick="defisSubTab='memory'; renderDefisPanel();">🃏 Memory Tablette</button>
+          <button type="button" class="defis-subbtn ${defisSubTab === 'badges' ? 'active' : ''}" onclick="defisSubTab='badges'; renderDefisPanel();">🏔️ Badges &amp; Carte Piton des Neiges</button>
+        </div>
+        ${inner}`;
+    }
+
     /* -------------------- MODALE FICHE MÉTHODE + MODE AUTO-TEST ACTIF (v121) -------------------- */
     let stuMethodMode = 'normal'; // 'normal' | 'examples' | 'keywords'
 
@@ -2166,7 +2638,10 @@
           : '';
         document.getElementById('studentMethodExLink').innerHTML = `
           <div style="display:flex; flex-direction:column; gap:4px;">
-            <div><a class="btn btn-indigo" href="${escapeHtml(buildStudentExUrl(ex.file))}">🎮 S'entraîner sur ce chapitre (${escapeHtml(ex.badge)})</a></div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <a class="btn btn-indigo" href="${escapeHtml(buildStudentExUrl(ex.file))}">🎮 S'entraîner sur ce chapitre (${escapeHtml(ex.badge)})</a>
+              <button type="button" class="btn btn-primary" style="background:#d97706;" onclick="closeStudentMethod(); launchChapterBoss('${escapeHtml(ch.id)}')">👑 Affronter le Boss du chapitre</button>
+            </div>
             ${chipsHtml}
           </div>`;
       } else {

@@ -10,8 +10,8 @@
   <link rel="manifest" href="manifest.json">
   <link rel="icon" type="image/svg+xml" href="assets/icon.svg">
   <link rel="apple-touch-icon" href="assets/icon-192.png">
-  <link rel="stylesheet" href="css/app.css?v=121">
-  <link rel="stylesheet" href="css/calc_college.css?v=121">
+  <link rel="stylesheet" href="css/app.css?v=122">
+  <link rel="stylesheet" href="css/calc_college.css?v=122">
 </head>
 <body>
 
@@ -36,6 +36,8 @@
           <button type="button" class="class-popover-item" onclick="closeAllHubMenus(); openErrorRitual('all');"><span>🕵️ Trouve l'erreur !</span></button>
           <button type="button" class="class-popover-item" onclick="closeAllHubMenus(); openVisualLab();"><span>🎬 Labo Animations (13 modules)</span></button>
           <button type="button" class="class-popover-item" onclick="closeAllHubMenus(); openDuelModal('hub');"><span>⚔️ Duel TBI (Split-Screen / Distance)</span></button>
+          <button type="button" class="class-popover-item" onclick="closeAllHubMenus(); openGamesModal('pyramid');"><span>🏔️ La Pyramide des 4e (Qui veut gagner ?)</span></button>
+          <button type="button" class="class-popover-item" onclick="closeAllHubMenus(); openGamesModal('relay');"><span>🏁 Relais d'îlots (Course TBI)</span></button>
           <button type="button" class="class-popover-item" onclick="closeAllHubMenus(); openGamesModal('morpion');"><span>🎮 Coin Jeux (Morpion / Memory / Quiz)</span></button>
         </div>
       </div>
@@ -93,6 +95,9 @@
 
       <!-- BANDEAU CIBLE DU JOUR (PRIORITÉ PÉDAGOGIQUE DE LA CLASSE) -->
       <div id="hubTargetSection" style="display:none;"></div>
+
+      <!-- JAUGE COLLECTIVE COOPÉRATIVE DE CLASSE (v122) -->
+      <div id="hubClassGoalSection" style="display:none;"></div>
 
       <!-- BANDEAU REPRISE EN 1 CLIC & JOURNAL DE BORD -->
       <div id="hubResumeSection" style="display:none;"></div>
@@ -255,7 +260,7 @@
 
       <!-- PIED DE PAGE VERSION -->
       <footer style="text-align:center; font-size:0.78rem; color:var(--text-muted); padding:8px 0 4px 0; border-top:1px solid var(--border-color);">
-        Espace Vidéoprojection Maths 4<sup>e</sup> — Collège Paul Hermann • <span style="font-family:monospace; font-weight:800; color:var(--text-secondary);">v121</span>
+        Espace Vidéoprojection Maths 4<sup>e</sup> — Collège Paul Hermann • <span style="font-family:monospace; font-weight:800; color:var(--text-secondary);">v122</span>
       </footer>
     </div>
   </div>
@@ -286,6 +291,7 @@
 
       <div class="topbar-row1-right">
         <button type="button" class="clock-pill-top" id="sessionClockBtn" onclick="openScheduleModal()" title="Heure actuelle &amp; créneau en cours (cliquer pour configurer l'emploi du temps)">🕒 <span id="sessionClockText">--:--</span></button>
+        <button class="btn btn-ghost" id="btnPacerToggle" onclick="toggleSessionPacer()" title="Séquenceur de séance 55 min au TBI (Flash → Leçon → Exercices → Correction → Ticket)">🧭 Rythme 55'</button>
         <button class="btn btn-ghost" id="btnClimate" onclick="cycleClimateMode()" title="Indicateur visuel de niveau sonore au TBI : Silence / Chuchotement / Trop fort (W)">🤫 Climat</button>
         <button class="btn btn-ghost" id="btnFocusMode" onclick="toggleFocusMode()" title="Mode Focus TBI : masque les menus pour éviter toute surcharge visuelle (Z)">🧘 Focus</button>
         <button class="btn btn-ghost" id="btnDys" onclick="toggleDysMode()" title="Mode Confort / Dys">👁️ Confort / Dys</button>
@@ -344,7 +350,9 @@
             <button type="button" class="class-popover-item" onclick="closeSessionActMenu(); openErrorRitual('chapter');"><span>🕵️ Trouve l'erreur !</span><span class="class-popover-meta">L</span></button>
             <button type="button" class="class-popover-item" onclick="closeSessionActMenu(); openVisualLab();"><span>🎬 Labo Animations</span><span class="class-popover-meta">A</span></button>
             <button type="button" class="class-popover-item" onclick="closeSessionActMenu(); openDuelModal('session');"><span>⚔️ Duel TBI (2J)</span></button>
-            <button type="button" class="class-popover-item" onclick="closeSessionActMenu(); openGamesModal('morpion');"><span>🎮 Coin Jeux (Morpion / Quiz)</span></button>
+            <button type="button" class="class-popover-item" onclick="closeSessionActMenu(); openGamesModal('pyramid');"><span>🏔️ La Pyramide des 4e</span></button>
+            <button type="button" class="class-popover-item" onclick="closeSessionActMenu(); openGamesModal('relay');"><span>🏁 Relais d'îlots (Course)</span></button>
+            <button type="button" class="class-popover-item" onclick="closeSessionActMenu(); openGamesModal('morpion');"><span>🎮 Coin Jeux (Morpion / Memory / Quiz)</span></button>
             <button type="button" class="class-popover-item" onclick="closeSessionActMenu(); openPickerModal('groups');"><span>👥 Îlots &amp; Groupes TBI</span></button>
             <button type="button" class="class-popover-item" id="btnScoreboard" onclick="closeSessionActMenu(); toggleScoreboard();"><span>🏆 Scores des îlots</span></button>
             <button type="button" class="class-popover-item" onclick="closeSessionActMenu(); openExitTicketModal();"><span>🎫 Ticket de sortie (2 min)</span></button>
@@ -391,6 +399,7 @@
   </div>
 
   <div class="session-obj-banner" id="sessionObjBanner" role="region" aria-label="Objectifs du jour"></div>
+  <div class="session-pacer-bar" id="sessionPacerBar" role="region" aria-label="Séquenceur de séance 55 min"></div>
 
   <div class="workspace">
     <div class="drawer-backdrop" id="drawerBackdrop" onclick="closeMobileDrawer()"></div>
@@ -1568,6 +1577,7 @@
             <option value="FSB">FSB — Fonctions &amp; Scratch</option>
             <option value="AUT">AUT — Automatismes 4e</option>
             <option value="DNB">DNB — Épreuve DNB (/6)</option>
+            <option value="BOS">BOS — Boss de chapitre (Prêt éval)</option>
             <option value="OBJ">OBJ — Mes Objectifs</option>
           </select>
           <label style="display:inline-flex; align-items:center; gap:4px;">
@@ -1728,6 +1738,8 @@
         <button type="button" id="btnGameTabMorpion" onclick="switchGamesTab('morpion')" style="border:none; border-radius:7px; padding:4px 11px; font-size:0.78rem; font-weight:800; cursor:pointer; background:#ffffff; color:#0f172a;">⭕ Morpion Maths</button>
         <button type="button" id="btnGameTabMemory" onclick="switchGamesTab('memory')" style="border:none; border-radius:7px; padding:4px 11px; font-size:0.78rem; font-weight:800; cursor:pointer; background:transparent; color:#e2e8f0;">🃏 Memory Équivalences</button>
         <button type="button" id="btnGameTabRally" onclick="switchGamesTab('rally')" style="border:none; border-radius:7px; padding:4px 11px; font-size:0.78rem; font-weight:800; cursor:pointer; background:transparent; color:#e2e8f0;">⚡ Quiz Îlots</button>
+        <button type="button" id="btnGameTabPyramid" onclick="switchGamesTab('pyramid')" style="border:none; border-radius:7px; padding:4px 11px; font-size:0.78rem; font-weight:800; cursor:pointer; background:transparent; color:#e2e8f0;">🏔️ Pyramide 4e</button>
+        <button type="button" id="btnGameTabRelay" onclick="switchGamesTab('relay')" style="border:none; border-radius:7px; padding:4px 11px; font-size:0.78rem; font-weight:800; cursor:pointer; background:transparent; color:#e2e8f0;">🏁 Relais Îlots</button>
       </div>
     </div>
     <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
@@ -2020,42 +2032,42 @@
 <div id="print-area"></div>
 
 <!-- ==================== SOCLE MATHÉMATIQUE & QR SVG LOCAL ==================== -->
-<script src="js/math_helpers.js?v=121"></script>
-<script src="js/qr_svg.js?v=121"></script>
+<script src="js/math_helpers.js?v=122"></script>
+<script src="js/qr_svg.js?v=122"></script>
 
 <!-- ==================== CHAPITRES CHARGÉS ==================== -->
 <!-- Pour ajouter un chapitre : place son fichier .js dans chapitres/ puis ajoute une ligne <script> ici -->
-<script src="chapitres/ch01_produit_en_croix.js?v=121"></script>
-<script src="chapitres/ch02_pythagore.js?v=121"></script>
-<script src="chapitres/ch03_relatifs.js?v=121"></script>
-<script src="chapitres/ch04_fractions.js?v=121"></script>
-<script src="chapitres/ch05_calcul_litteral_equations.js?v=121"></script>
-<script src="chapitres/ch06_puissances.js?v=121"></script>
-<script src="chapitres/ch07_thales.js?v=121"></script>
-<script src="chapitres/ch08_statistiques.js?v=121"></script>
-<script src="chapitres/ch09_probabilites.js?v=121"></script>
-<script src="chapitres/ch10_espace_volumes.js?v=121"></script>
-<script src="chapitres/ch11_cosinus.js?v=121"></script>
-<script src="chapitres/ch12_transformations.js?v=121"></script>
-<script src="chapitres/ch13_grandeurs_composees.js?v=121"></script>
-<script src="chapitres/ch14_arithmetique.js?v=121"></script>
-<script src="chapitres/ch15_triangles_egaux.js?v=121"></script>
-<script src="chapitres/ch16_notion_fonction.js?v=121"></script>
-<script src="chapitres/ch17_milieux_cercle_circonscrit.js?v=121"></script>
-<script src="chapitres/ch18_pensee_informatique_scratch.js?v=121"></script>
-<script src="chapitres/ch19_modeles_en_barres.js?v=121"></script>
-<script src="chapitres/progression_spiralee.js?v=121"></script>
+<script src="chapitres/ch01_produit_en_croix.js?v=122"></script>
+<script src="chapitres/ch02_pythagore.js?v=122"></script>
+<script src="chapitres/ch03_relatifs.js?v=122"></script>
+<script src="chapitres/ch04_fractions.js?v=122"></script>
+<script src="chapitres/ch05_calcul_litteral_equations.js?v=122"></script>
+<script src="chapitres/ch06_puissances.js?v=122"></script>
+<script src="chapitres/ch07_thales.js?v=122"></script>
+<script src="chapitres/ch08_statistiques.js?v=122"></script>
+<script src="chapitres/ch09_probabilites.js?v=122"></script>
+<script src="chapitres/ch10_espace_volumes.js?v=122"></script>
+<script src="chapitres/ch11_cosinus.js?v=122"></script>
+<script src="chapitres/ch12_transformations.js?v=122"></script>
+<script src="chapitres/ch13_grandeurs_composees.js?v=122"></script>
+<script src="chapitres/ch14_arithmetique.js?v=122"></script>
+<script src="chapitres/ch15_triangles_egaux.js?v=122"></script>
+<script src="chapitres/ch16_notion_fonction.js?v=122"></script>
+<script src="chapitres/ch17_milieux_cercle_circonscrit.js?v=122"></script>
+<script src="chapitres/ch18_pensee_informatique_scratch.js?v=122"></script>
+<script src="chapitres/ch19_modeles_en_barres.js?v=122"></script>
+<script src="chapitres/progression_spiralee.js?v=122"></script>
 <script src="chapitres/automatismes_4e_flash.js"></script>
-<script src="chapitres/trouve_erreur_4e.js?v=121"></script>
-<script src="chapitres/objectifs_4e.js?v=121"></script>
-<script src="exerciceurs/registre_exerciceurs.js?v=121"></script>
+<script src="chapitres/trouve_erreur_4e.js?v=122"></script>
+<script src="chapitres/objectifs_4e.js?v=122"></script>
+<script src="exerciceurs/registre_exerciceurs.js?v=122"></script>
 
-<!-- ==================== MODULES APPLICATIFS (v121) ==================== -->
-<script src="js/core.js?v=121"></script>
-<script src="js/calc_college.js?v=121"></script>
-<script src="js/tbi_tools.js?v=121"></script>
-<script src="js/exports.js?v=121"></script>
-<script src="js/rituels_jeux.js?v=121"></script>
-<script src="js/init.js?v=121"></script>
+<!-- ==================== MODULES APPLICATIFS (v122) ==================== -->
+<script src="js/core.js?v=122"></script>
+<script src="js/calc_college.js?v=122"></script>
+<script src="js/tbi_tools.js?v=122"></script>
+<script src="js/exports.js?v=122"></script>
+<script src="js/rituels_jeux.js?v=122"></script>
+<script src="js/init.js?v=122"></script>
 </body>
 </html>

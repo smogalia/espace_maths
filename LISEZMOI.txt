@@ -1,34 +1,38 @@
-ESPACE VIDÉOPROJECTION MATHS 4e — COLLÈGE PAUL HERMANN (v121)
-Fiches Méthodes actives (Leçon à trous TBI + 2/page A4) & Rituel « 5 min / jour » (Leitner)
-===========================================================================================
+ESPACE VIDÉOPROJECTION MATHS 4e — COLLÈGE PAUL HERMANN (v122)
+Jeux collectifs TBI (Pyramide & Relais), Séquenceur 55 min, Jauge Classe, Boss, Memory & Badges
+===============================================================================================
 
-1. NOUVEAUTÉS DE LA VERSION v121
+1. NOUVEAUTÉS DE LA VERSION v122
 --------------------------------
-- 📖 Trace écrite « Leçon à trous » sur les 19 Fiches Méthodes (index.html, js/exports.js, css/app.css) :
-  * Bouton « 📝 Leçon à trous (TBI) » : masque automatiquement les mots-clés, formules et
-    exemples chiffrés des 19 fiches pour les révéler au clic au tableau pendant la prise de
-    notes (avec compteur X / Y révélés + bouton « 👁️ Tout révéler / Tout masquer »).
-  * Bouton « 🖨️ Leçon à trous (2/page A4) » : génère une impression PDF native optimisée
-    avec 2 exemplaires identiques par feuille A4 et trait de découpe (divise par 2 les
-    photocopies de cours tout en laissant des pointillés pour les mots-clés, formules et
-    exemples à recopier).
-- 📖 Fiches Méthodes en mode « Auto-test actif » sur le Portail Élèves (eleves.html) :
-  * Boutons « 🙈 Cacher les exemples » (pour refaire les exemples au brouillon avant de
-    vérifier au clic) et « 📝 Auto-test mots-clés » (pour réviser ses définitions et formules).
-  * Accès direct en 1 clic depuis chaque fiche méthode vers les onglets précis de l'exerciceur
-    correspondant (ex. Réduire, Développer, Factoriser, Équations).
-- 🧠 Rituel « 5 min / jour » à répétition espacée — Boîte de Leitner (eleves.html) :
-  * Bannière dédiée en haut du Portail Élèves (et dans l'onglet Automatismes) avec suivi
-    local 100 % RGPD des 39 automatismes dans 5 boîtes de mémoire (B1 : 1 jour → B2 : 3 j
-    → B3 : 7 j → B4 : 15 j → B5 : 30 j).
-  * Sélection automatique de 5 questions prioritaires (erreurs récentes et notions dues
-    aujourd'hui en priorité), compteur de jours consécutifs (🔥 flamme), bilan détaillé des
-    passages de boîtes, bonus +20 XP et code de validation Pronote (`PH-AUT-...`).
-  * Synchronisé avec tous les modes Automatismes (Rituel, Entraînement libre et Épreuve DNB).
-- Cache PWA v121 (`maths4e-paul-hermann-v121` + marqueurs `?v=121`).
+- 🏔️ Jeu collectif TBI « La Pyramide des 4e » (index.html, js/rituels_jeux.js, css/app.css) :
+  * 10 paliers de difficulté croissante du Lagon de Saint-Pierre au Sommet du Piton des Neiges
+    (paliers sécurisés aux niveaux 3 et 7), sur tous les thèmes de 4e.
+  * 3 jokers pédagogiques intégrés : ✂️ 50/50, 👥 Avis de l'îlot (chrono 30 s) et
+    📖 Coup de pouce méthode, avec crédit au compteur des îlots.
+- 🏁 Mode « Relais d'îlots » chronométré au TBI (index.html, js/rituels_jeux.js, css/app.css) :
+  * Piste de course visuelle plein écran pour 3 à 8 îlots, objectif configurable (5 à 12
+    exercices), chrono global, avancement en 1 clic (+1 / −1) et podium créditable (+3/+2/+1).
+- 🖨️ Cartes Memory / Paires à découper pour ateliers en îlots (js/rituels_jeux.js) :
+  * Bouton « 🖨️ Cartes à découper (PDF) » dans le jeu Memory Équivalences + nouveau thème
+    « 📐 Géométrie ↔ Théorèmes » (avec corrigé enseignant en pied de page).
+- 🧭 Séquenceur de séance « Rythme 55 min » au TBI (index.html, js/tbi_tools.js, css/app.css) :
+  * Mini-frise discrète activable en vue séance découpant l'heure en 5 étapes configurables
+    (5' Flash → 10' Leçon → 25' Exercices → 10' Correction → 5' Ticket) avec minuteur, bip doux
+    et raccourcis directs vers l'outil associé.
+- 🤝 Jauge collective coopérative de classe (index.html, js/core.js, js/rituels_jeux.js) :
+  * Affichée sur le Hub enseignant, cumul automatique des réussites issues des codes Pronote
+    enregistrés + bonus classe (+5), objectif et récompense collective personnalisables.
+- 👑 Portail Élèves — Nouvel onglet « 👑 Défis & Jeux » (eleves.html) :
+  * Mode « Boss de fin de chapitre » (Prêt pour l'éval ?) sur les 19 chapitres : 5 questions,
+    3 cœurs ❤️❤️❤️, 1 bouclier Méthode 🛡️, diplôme + code Pronote authentique `PH-BOS-...`
+    (reconnu dans le vérificateur enseignant) et prescription ciblée en cas de défaite.
+  * Jeu « 🃏 Memory Maths » jouable sur tablette (5 thèmes + gain +25 XP).
+  * 8 Badges de persévérance non stigmatisants & Carte visuelle de l'année en 19 étapes
+    (du Lagon 0 m au Sommet du Piton des Neiges 3 070 m).
+- Cache PWA v122 (`maths4e-paul-hermann-v122` + marqueurs `?v=122`).
 
-2. FICHIERS MODIFIÉS DEPUIS LA v120 (6 fichiers)
+2. FICHIERS MODIFIÉS DEPUIS LA v121 (8 fichiers)
 ------------------------------------------------
 - Racine : index.html, eleves.html, sw.js, LISEZMOI.txt
 - css/   : app.css
-- js/    : exports.js
+- js/    : core.js, rituels_jeux.js, tbi_tools.js
