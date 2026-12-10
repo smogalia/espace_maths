@@ -10,8 +10,8 @@
   <link rel="manifest" href="manifest.json">
   <link rel="icon" type="image/svg+xml" href="assets/icon.svg">
   <link rel="apple-touch-icon" href="assets/icon-192.png">
-  <link rel="stylesheet" href="css/app.css?v=120">
-  <link rel="stylesheet" href="css/calc_college.css?v=120">
+  <link rel="stylesheet" href="css/app.css?v=121">
+  <link rel="stylesheet" href="css/calc_college.css?v=121">
 </head>
 <body>
 
@@ -255,7 +255,7 @@
 
       <!-- PIED DE PAGE VERSION -->
       <footer style="text-align:center; font-size:0.78rem; color:var(--text-muted); padding:8px 0 4px 0; border-top:1px solid var(--border-color);">
-        Espace Vidéoprojection Maths 4<sup>e</sup> — Collège Paul Hermann • <span style="font-family:monospace; font-weight:800; color:var(--text-secondary);">v120</span>
+        Espace Vidéoprojection Maths 4<sup>e</sup> — Collège Paul Hermann • <span style="font-family:monospace; font-weight:800; color:var(--text-secondary);">v121</span>
       </footer>
     </div>
   </div>
@@ -787,6 +787,8 @@
       <div id="methodTabSingle">
         <div class="modal-actions" style="justify-content:space-between;">
           <div style="display:flex; flex-wrap:wrap; gap:8px;">
+            <button type="button" class="btn btn-secondary" id="btnMethodCloze" onclick="toggleMethodClozeMode()" title="Masquer les mots-clés, formules et exemples au TBI et les révéler au clic">📝 Leçon à trous (TBI)</button>
+            <button type="button" class="btn btn-secondary" id="btnMethodRevealAll" style="display:none;" onclick="toggleAllMethodClozes()">👁️ Tout révéler</button>
             <button class="btn btn-hint" id="btnEditMethod" onclick="toggleEditableSheet('methodSheetContent', 'btnEditMethod', 'methodEditBanner')">✏️ Modifier le texte</button>
             <button class="btn btn-secondary" id="btnCopyMethod" onclick="copyRichSheetForDocs('methodSheetContent', 'btnCopyMethod')">📋 Copier pour Docs/Word</button>
             <label style="display:inline-flex; align-items:center; gap:6px; font-size:0.84rem; font-weight:700; color:#334155; cursor:pointer; padding:4px 8px; background:#f1f5f9; border-radius:8px; border:1px solid #cbd5e1;">
@@ -794,10 +796,15 @@
               <span>📱 QR Code sur le PDF</span>
             </label>
           </div>
-          <div style="display:flex; gap:8px;">
-            <button class="btn btn-primary" onclick="printMethodSheet()">🖨️ Imprimer / PDF</button>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button type="button" class="btn btn-success" onclick="printMethodCloze2Up()" title="Imprimer 2 exemplaires de la leçon à trous sur une seule feuille A4 (économie de photocopies)">🖨️ Leçon à trous (2/page A4)</button>
+            <button class="btn btn-primary" onclick="printMethodSheet()">🖨️ Fiche complète / PDF</button>
             <button class="btn btn-secondary" onclick="closeMethodModal()">Fermer</button>
           </div>
+        </div>
+        <div class="cloze-banner" id="methodClozeBanner">
+          <span>📝 Mode <strong>Leçon à trous (TBI)</strong> actif : clique sur chaque zone masquée pour la révéler au tableau pendant la prise de notes.</span>
+          <span id="methodClozeCounter" style="background:#ffffff; border:1px solid #818cf8; padding:2px 9px; border-radius:999px; font-size:0.8rem;">0 / 0 révélés</span>
         </div>
         <div class="edit-mode-banner" id="methodEditBanner">✏️ Mode édition actif : clique dans la fiche méthode ci-dessous pour ajuster le texte avant impression ou copie.</div>
         <div class="preview-sheet" id="methodSheetContent" style="border:none; padding:4px;"></div>
@@ -2013,42 +2020,42 @@
 <div id="print-area"></div>
 
 <!-- ==================== SOCLE MATHÉMATIQUE & QR SVG LOCAL ==================== -->
-<script src="js/math_helpers.js?v=120"></script>
-<script src="js/qr_svg.js?v=120"></script>
+<script src="js/math_helpers.js?v=121"></script>
+<script src="js/qr_svg.js?v=121"></script>
 
 <!-- ==================== CHAPITRES CHARGÉS ==================== -->
 <!-- Pour ajouter un chapitre : place son fichier .js dans chapitres/ puis ajoute une ligne <script> ici -->
-<script src="chapitres/ch01_produit_en_croix.js?v=120"></script>
-<script src="chapitres/ch02_pythagore.js?v=120"></script>
-<script src="chapitres/ch03_relatifs.js?v=120"></script>
-<script src="chapitres/ch04_fractions.js?v=120"></script>
-<script src="chapitres/ch05_calcul_litteral_equations.js?v=120"></script>
-<script src="chapitres/ch06_puissances.js?v=120"></script>
-<script src="chapitres/ch07_thales.js?v=120"></script>
-<script src="chapitres/ch08_statistiques.js?v=120"></script>
-<script src="chapitres/ch09_probabilites.js?v=120"></script>
-<script src="chapitres/ch10_espace_volumes.js?v=120"></script>
-<script src="chapitres/ch11_cosinus.js?v=120"></script>
-<script src="chapitres/ch12_transformations.js?v=120"></script>
-<script src="chapitres/ch13_grandeurs_composees.js?v=120"></script>
-<script src="chapitres/ch14_arithmetique.js?v=120"></script>
-<script src="chapitres/ch15_triangles_egaux.js?v=120"></script>
-<script src="chapitres/ch16_notion_fonction.js?v=120"></script>
-<script src="chapitres/ch17_milieux_cercle_circonscrit.js?v=120"></script>
-<script src="chapitres/ch18_pensee_informatique_scratch.js?v=120"></script>
-<script src="chapitres/ch19_modeles_en_barres.js?v=120"></script>
-<script src="chapitres/progression_spiralee.js?v=120"></script>
+<script src="chapitres/ch01_produit_en_croix.js?v=121"></script>
+<script src="chapitres/ch02_pythagore.js?v=121"></script>
+<script src="chapitres/ch03_relatifs.js?v=121"></script>
+<script src="chapitres/ch04_fractions.js?v=121"></script>
+<script src="chapitres/ch05_calcul_litteral_equations.js?v=121"></script>
+<script src="chapitres/ch06_puissances.js?v=121"></script>
+<script src="chapitres/ch07_thales.js?v=121"></script>
+<script src="chapitres/ch08_statistiques.js?v=121"></script>
+<script src="chapitres/ch09_probabilites.js?v=121"></script>
+<script src="chapitres/ch10_espace_volumes.js?v=121"></script>
+<script src="chapitres/ch11_cosinus.js?v=121"></script>
+<script src="chapitres/ch12_transformations.js?v=121"></script>
+<script src="chapitres/ch13_grandeurs_composees.js?v=121"></script>
+<script src="chapitres/ch14_arithmetique.js?v=121"></script>
+<script src="chapitres/ch15_triangles_egaux.js?v=121"></script>
+<script src="chapitres/ch16_notion_fonction.js?v=121"></script>
+<script src="chapitres/ch17_milieux_cercle_circonscrit.js?v=121"></script>
+<script src="chapitres/ch18_pensee_informatique_scratch.js?v=121"></script>
+<script src="chapitres/ch19_modeles_en_barres.js?v=121"></script>
+<script src="chapitres/progression_spiralee.js?v=121"></script>
 <script src="chapitres/automatismes_4e_flash.js"></script>
-<script src="chapitres/trouve_erreur_4e.js?v=120"></script>
-<script src="chapitres/objectifs_4e.js?v=120"></script>
-<script src="exerciceurs/registre_exerciceurs.js?v=120"></script>
+<script src="chapitres/trouve_erreur_4e.js?v=121"></script>
+<script src="chapitres/objectifs_4e.js?v=121"></script>
+<script src="exerciceurs/registre_exerciceurs.js?v=121"></script>
 
-<!-- ==================== MODULES APPLICATIFS (v120) ==================== -->
-<script src="js/core.js?v=120"></script>
-<script src="js/calc_college.js?v=120"></script>
-<script src="js/tbi_tools.js?v=120"></script>
-<script src="js/exports.js?v=120"></script>
-<script src="js/rituels_jeux.js?v=120"></script>
-<script src="js/init.js?v=120"></script>
+<!-- ==================== MODULES APPLICATIFS (v121) ==================== -->
+<script src="js/core.js?v=121"></script>
+<script src="js/calc_college.js?v=121"></script>
+<script src="js/tbi_tools.js?v=121"></script>
+<script src="js/exports.js?v=121"></script>
+<script src="js/rituels_jeux.js?v=121"></script>
+<script src="js/init.js?v=121"></script>
 </body>
 </html>

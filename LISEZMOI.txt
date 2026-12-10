@@ -1,34 +1,34 @@
-ESPACE VIDÉOPROJECTION MATHS 4e — COLLÈGE PAUL HERMANN (v120)
-Mission Pronote en 1 lien / QR Code & Vérificateur de codes en lot (Multi-lignes + Anti-triche)
-===============================================================================================
+ESPACE VIDÉOPROJECTION MATHS 4e — COLLÈGE PAUL HERMANN (v121)
+Fiches Méthodes actives (Leçon à trous TBI + 2/page A4) & Rituel « 5 min / jour » (Leitner)
+===========================================================================================
 
-1. NOUVEAUTÉS DE LA VERSION v120
+1. NOUVEAUTÉS DE LA VERSION v121
 --------------------------------
-- 🎯 Générateur de « Mission Pronote » (index.html, js/core.js, js/rituels_jeux.js,
-  exerciceurs/registre_exerciceurs.js & exerciceurs/exerciceur_core.js) :
-  * Accessible depuis le menu « 👥 Classe & Outils », la barre Exerciceurs et le bouton
-    « 🎯 Mission » sur chacune des 12 cartes d'exerciceurs.
-  * Permet de choisir : Exerciceur → Onglet → Niveau/Mode → Objectif de réussites (3 à 12)
-    → Taux minimal (%) → Consigne courte → Verrouillage optionnel du code Pronote.
-  * Génère en 1 clic le QR Code SVG local, le lien paramétré court, le texte prêt à coller
-    dans Pronote, un bouton « 🚀 Tester (mode élève) » et « 🔍 Vérifier cette mission ».
-  * Côté élève (automatique sur les 12 exerciceurs via `exerciceur_core.js`) : ouverture
-    directe dans le bon onglet et le bon niveau, barre « 🎯 Mission du prof : X / N » et
-    déverrouillage du code `PH-...` avec confettis dès que l'objectif est atteint.
-- 🔍 Vérificateur de codes Pronote en lot — Version améliorée (index.html, js/rituels_jeux.js) :
-  * Parseur multi-lignes intelligent : supporte le copier-coller brut des bilans Pronote
-    (« 👤 Élève : … » + « 🔐 Code : PH-... ») ou les paires 2 lignes (Nom / Code) sans
-    créer de fausses lignes « Sans code ».
-  * Contrôle de Mission intégré : filtre par Exerciceur attendu, Réussites min. et Score
-    min. (%), avec distinction ✅ Mission validée / 🟠 Objectif partiel.
-  * Alerte anti-triche dédiée listant chaque code partagé et les prénoms des élèves concernés.
-  * Statistiques enrichies (Moyenne du lot % + Cumul classe en réussites) et colonne
-    « Mission » dans l'export CSV.
-- Cache PWA v120 (`maths4e-paul-hermann-v120` + marqueurs `?v=120`).
+- 📖 Trace écrite « Leçon à trous » sur les 19 Fiches Méthodes (index.html, js/exports.js, css/app.css) :
+  * Bouton « 📝 Leçon à trous (TBI) » : masque automatiquement les mots-clés, formules et
+    exemples chiffrés des 19 fiches pour les révéler au clic au tableau pendant la prise de
+    notes (avec compteur X / Y révélés + bouton « 👁️ Tout révéler / Tout masquer »).
+  * Bouton « 🖨️ Leçon à trous (2/page A4) » : génère une impression PDF native optimisée
+    avec 2 exemplaires identiques par feuille A4 et trait de découpe (divise par 2 les
+    photocopies de cours tout en laissant des pointillés pour les mots-clés, formules et
+    exemples à recopier).
+- 📖 Fiches Méthodes en mode « Auto-test actif » sur le Portail Élèves (eleves.html) :
+  * Boutons « 🙈 Cacher les exemples » (pour refaire les exemples au brouillon avant de
+    vérifier au clic) et « 📝 Auto-test mots-clés » (pour réviser ses définitions et formules).
+  * Accès direct en 1 clic depuis chaque fiche méthode vers les onglets précis de l'exerciceur
+    correspondant (ex. Réduire, Développer, Factoriser, Équations).
+- 🧠 Rituel « 5 min / jour » à répétition espacée — Boîte de Leitner (eleves.html) :
+  * Bannière dédiée en haut du Portail Élèves (et dans l'onglet Automatismes) avec suivi
+    local 100 % RGPD des 39 automatismes dans 5 boîtes de mémoire (B1 : 1 jour → B2 : 3 j
+    → B3 : 7 j → B4 : 15 j → B5 : 30 j).
+  * Sélection automatique de 5 questions prioritaires (erreurs récentes et notions dues
+    aujourd'hui en priorité), compteur de jours consécutifs (🔥 flamme), bilan détaillé des
+    passages de boîtes, bonus +20 XP et code de validation Pronote (`PH-AUT-...`).
+  * Synchronisé avec tous les modes Automatismes (Rituel, Entraînement libre et Épreuve DNB).
+- Cache PWA v121 (`maths4e-paul-hermann-v121` + marqueurs `?v=121`).
 
-2. FICHIERS MODIFIÉS DEPUIS LA v119 (22 fichiers)
--------------------------------------------------
-- Racine       : index.html, eleves.html, sw.js, LISEZMOI.txt
-- css/         : app.css
-- js/          : core.js, rituels_jeux.js, tbi_tools.js
-- exerciceurs/ : exerciceur_core.js, registre_exerciceurs.js et les 12 fichiers ex_*.html
+2. FICHIERS MODIFIÉS DEPUIS LA v120 (6 fichiers)
+------------------------------------------------
+- Racine : index.html, eleves.html, sw.js, LISEZMOI.txt
+- css/   : app.css
+- js/    : exports.js

@@ -9,7 +9,7 @@
   <link rel="manifest" href="manifest.json">
   <link rel="icon" type="image/svg+xml" href="assets/icon.svg">
   <link rel="apple-touch-icon" href="assets/icon-192.png">
-  <link rel="stylesheet" href="css/calc_college.css?v=120">
+  <link rel="stylesheet" href="css/calc_college.css?v=121">
   <style>
     :root {
       --bg: #f1f5f9;
@@ -615,6 +615,61 @@
     .pyth-bar-s1 { background: #dcfce7; color: #14532d; border: 1.5px solid #16a34a; }
     .pyth-bar-s2 { background: #fef3c7; color: #78350f; border: 1.5px solid #d97706; }
 
+    .ritual-hero {
+      background: linear-gradient(135deg, #1e1b4b 0%, #312e81 55%, #0f766e 100%);
+      color: #ffffff;
+      border-radius: 16px;
+      padding: 14px 18px;
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 14px;
+      box-shadow: 0 8px 24px rgba(30, 27, 75, 0.22);
+    }
+    .ritual-hero-left { display: flex; flex-direction: column; gap: 6px; flex: 1; min-width: 240px; }
+    .ritual-title { font-size: 1.04rem; font-weight: 900; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .ritual-sub { font-size: 0.84rem; color: #e0e7ff; font-weight: 600; line-height: 1.38; }
+    .leitner-mini-row { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; margin-top: 2px; }
+    .leitner-box-pill {
+      display: inline-flex; align-items: center; gap: 4px;
+      padding: 2px 8px; border-radius: 999px; font-size: 0.72rem; font-weight: 800;
+      border: 1px solid rgba(255,255,255,0.22); background: rgba(255,255,255,0.12); color: #f8fafc;
+    }
+    .btn-ritual-go {
+      background: #f59e0b; color: #0f172a; border: none; border-radius: 12px;
+      padding: 12px 20px; font-size: 0.94rem; font-weight: 900; cursor: pointer;
+      box-shadow: 0 4px 14px rgba(245, 158, 11, 0.42); transition: transform 0.14s ease, background 0.14s ease;
+    }
+    .btn-ritual-go:hover { background: #fbbf24; transform: translateY(-1px); }
+    .btn-ritual-go.done { background: #22c55e; color: #052e16; box-shadow: 0 4px 14px rgba(34, 197, 94, 0.35); }
+    .stu-cloze-blank {
+      display: inline-block; position: relative; background: #e0e7ff;
+      border: 1.5px dashed #4f46e5; border-radius: 6px; padding: 0 7px; margin: 0 1px;
+      cursor: pointer; color: transparent !important; user-select: none; transition: all 0.18s ease;
+    }
+    .stu-cloze-blank * { visibility: hidden; }
+    .stu-cloze-blank::after {
+      content: '• • •'; position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+      color: #4338ca; font-size: 0.78em; font-weight: 900;
+    }
+    .stu-cloze-blank:hover { background: #c7d2fe; }
+    .stu-cloze-blank.revealed {
+      background: #dcfce7; border: 1.5px solid #22c55e; color: #14532d !important; user-select: auto;
+    }
+    .stu-cloze-blank.revealed * { visibility: visible; }
+    .stu-cloze-blank.revealed::after { display: none; }
+    .stu-cloze-ex { display: inline-block; min-width: 195px; padding: 3px 10px; margin-top: 2px; }
+    .stu-cloze-ex::after { content: '👁️ Clique pour vérifier l’exemple'; font-size: 0.76rem; }
+    .stu-ex-tab-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+    .stu-ex-tab-chip {
+      display: inline-flex; align-items: center; gap: 4px; text-decoration: none;
+      background: #eef2ff; color: #312e81; border: 1px solid #c7d2fe;
+      padding: 4px 10px; border-radius: 999px; font-size: 0.76rem; font-weight: 800;
+    }
+    .stu-ex-tab-chip:hover { background: #e0e7ff; border-color: #818cf8; }
+
     .portal-footer {
       text-align: center; font-size: 0.8rem; color: var(--muted);
       padding: 14px 16px; border-top: 1px solid var(--border); background: #ffffff;
@@ -649,6 +704,9 @@
     <!-- PASSEPORT DE PROGRESSION LOCAL (100 % RGPD) -->
     <section class="passport-bar" id="passportBar" aria-label="Passeport de progression"></section>
 
+    <!-- RITUEL QUOTIDIEN 5 MIN (RÉPÉTITION ESPACÉE LEITNER — v121) -->
+    <section class="ritual-hero" id="ritualHeroBar" aria-label="Rituel 5 minutes par jour"></section>
+
     <div class="toolbar">
       <div class="tabs" role="tablist">
         <button type="button" class="tab-btn active" id="tabBtnEx" role="tab" aria-selected="true" onclick="switchStudentTab('exerciceurs')">🎮 Exerciceurs (<span id="countEx">12</span>)</button>
@@ -668,7 +726,7 @@
   </main>
 
   <footer class="portal-footer">
-    Portail Élèves Maths 4<sup>e</sup> — Collège Paul Hermann • <strong style="font-family:monospace;">v120</strong> • Progression enregistrée uniquement sur cet appareil (RGPD)
+    Portail Élèves Maths 4<sup>e</sup> — Collège Paul Hermann • <strong style="font-family:monospace;">v121</strong> • Progression enregistrée uniquement sur cet appareil (RGPD)
   </footer>
 
   <!-- MODALE FICHE MÉTHODE -->
@@ -678,12 +736,19 @@
         <h2 id="studentMethodTitle">📖 Fiche Méthode</h2>
         <button type="button" class="modal-close" onclick="closeStudentMethod()" aria-label="Fermer">✕</button>
       </div>
-      <div class="modal-toolbar">
-        <div id="studentMethodExLink"></div>
-        <div style="display:flex; gap:8px; flex-wrap:wrap;">
-          <button type="button" class="btn btn-primary" onclick="printStudentMethod()">🖨️ Imprimer / PDF</button>
-          <button type="button" class="btn btn-secondary" onclick="closeStudentMethod()">Fermer</button>
+      <div class="modal-toolbar" style="flex-direction:column; align-items:stretch; gap:8px;">
+        <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px;">
+          <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
+            <button type="button" class="btn btn-secondary" id="btnStuHideEx" onclick="toggleStudentMethodMode('examples')" title="Cache les exemples corrigés pour t'entraîner au brouillon avant de vérifier">🙈 Cacher les exemples</button>
+            <button type="button" class="btn btn-secondary" id="btnStuHideKw" onclick="toggleStudentMethodMode('keywords')" title="Transforme la fiche en auto-test à trous sur les mots-clés">📝 Auto-test mots-clés</button>
+            <span id="stuMethodClozeStatus" style="display:none; font-size:0.78rem; font-weight:800; color:#4338ca; background:#eef2ff; border:1px solid #c7d2fe; padding:3px 9px; border-radius:999px;"></span>
+          </div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button type="button" class="btn btn-primary" onclick="printStudentMethod()">🖨️ Imprimer / PDF</button>
+            <button type="button" class="btn btn-secondary" onclick="closeStudentMethod()">Fermer</button>
+          </div>
         </div>
+        <div id="studentMethodExLink"></div>
       </div>
       <div class="modal-body" id="studentMethodBody"></div>
     </div>
@@ -722,37 +787,190 @@
     </div>
   </div>
 
-  <script src="js/math_helpers.js?v=120"></script>
-  <script src="js/qr_svg.js?v=120"></script>
-  <script src="js/calc_college.js?v=120"></script>
-  <script src="chapitres/ch01_produit_en_croix.js?v=120"></script>
-  <script src="chapitres/ch02_pythagore.js?v=120"></script>
-  <script src="chapitres/ch03_relatifs.js?v=120"></script>
-  <script src="chapitres/ch04_fractions.js?v=120"></script>
-  <script src="chapitres/ch05_calcul_litteral_equations.js?v=120"></script>
-  <script src="chapitres/ch06_puissances.js?v=120"></script>
-  <script src="chapitres/ch07_thales.js?v=120"></script>
-  <script src="chapitres/ch08_statistiques.js?v=120"></script>
-  <script src="chapitres/ch09_probabilites.js?v=120"></script>
-  <script src="chapitres/ch10_espace_volumes.js?v=120"></script>
-  <script src="chapitres/ch11_cosinus.js?v=120"></script>
-  <script src="chapitres/ch12_transformations.js?v=120"></script>
-  <script src="chapitres/ch13_grandeurs_composees.js?v=120"></script>
-  <script src="chapitres/ch14_arithmetique.js?v=120"></script>
-  <script src="chapitres/ch15_triangles_egaux.js?v=120"></script>
-  <script src="chapitres/ch16_notion_fonction.js?v=120"></script>
-  <script src="chapitres/ch17_milieux_cercle_circonscrit.js?v=120"></script>
-  <script src="chapitres/ch18_pensee_informatique_scratch.js?v=120"></script>
-  <script src="chapitres/ch19_modeles_en_barres.js?v=120"></script>
+  <script src="js/math_helpers.js?v=121"></script>
+  <script src="js/qr_svg.js?v=121"></script>
+  <script src="js/calc_college.js?v=121"></script>
+  <script src="chapitres/ch01_produit_en_croix.js?v=121"></script>
+  <script src="chapitres/ch02_pythagore.js?v=121"></script>
+  <script src="chapitres/ch03_relatifs.js?v=121"></script>
+  <script src="chapitres/ch04_fractions.js?v=121"></script>
+  <script src="chapitres/ch05_calcul_litteral_equations.js?v=121"></script>
+  <script src="chapitres/ch06_puissances.js?v=121"></script>
+  <script src="chapitres/ch07_thales.js?v=121"></script>
+  <script src="chapitres/ch08_statistiques.js?v=121"></script>
+  <script src="chapitres/ch09_probabilites.js?v=121"></script>
+  <script src="chapitres/ch10_espace_volumes.js?v=121"></script>
+  <script src="chapitres/ch11_cosinus.js?v=121"></script>
+  <script src="chapitres/ch12_transformations.js?v=121"></script>
+  <script src="chapitres/ch13_grandeurs_composees.js?v=121"></script>
+  <script src="chapitres/ch14_arithmetique.js?v=121"></script>
+  <script src="chapitres/ch15_triangles_egaux.js?v=121"></script>
+  <script src="chapitres/ch16_notion_fonction.js?v=121"></script>
+  <script src="chapitres/ch17_milieux_cercle_circonscrit.js?v=121"></script>
+  <script src="chapitres/ch18_pensee_informatique_scratch.js?v=121"></script>
+  <script src="chapitres/ch19_modeles_en_barres.js?v=121"></script>
   <script src="chapitres/automatismes_4e_flash.js"></script>
-  <script src="chapitres/objectifs_4e.js?v=120"></script>
-  <script src="exerciceurs/registre_exerciceurs.js?v=120"></script>
+  <script src="chapitres/objectifs_4e.js?v=121"></script>
+  <script src="exerciceurs/registre_exerciceurs.js?v=121"></script>
 
   <script>
     const EX_STORAGE_PREFIX = 'paul_hermann_exerciceur_v1_';
     const AUTO_STAT_ID = 'ex_automatismes';
     const DNB_STAT_ID = 'ex_dnb_automatismes';
     const STUDENT_OBJ_KEY = 'ph_maths4e_student_objectifs_v1';
+    const LEITNER_KEY = 'ph_maths4e_leitner_v1';
+    const LEITNER_INTERVALS = { 1: 1, 2: 3, 3: 7, 4: 15, 5: 30 };
+
+    function getLocalDateKey(offsetDays = 0) {
+      const d = new Date();
+      d.setHours(12, 0, 0, 0);
+      if (offsetDays) d.setDate(d.getDate() + offsetDays);
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return `${y}-${m}-${day}`;
+    }
+
+    function loadLeitnerData() {
+      try {
+        const raw = localStorage.getItem(LEITNER_KEY);
+        if (raw) {
+          const p = JSON.parse(raw);
+          if (p && typeof p === 'object') {
+            return {
+              streak: Number(p.streak) || 0,
+              lastDay: String(p.lastDay || ''),
+              ritualsDone: Number(p.ritualsDone) || 0,
+              boxes: (p.boxes && typeof p.boxes === 'object') ? p.boxes : {}
+            };
+          }
+        }
+      } catch (e) {}
+      return { streak: 0, lastDay: '', ritualsDone: 0, boxes: {} };
+    }
+
+    function saveLeitnerData(data) {
+      try { localStorage.setItem(LEITNER_KEY, JSON.stringify(data)); } catch (e) {}
+    }
+
+    function updateLeitnerItem(itemNum, isCorrect) {
+      const data = loadLeitnerData();
+      const key = String(itemNum);
+      const cur = data.boxes[key] || { box: 1, nextDue: '', ok: 0, err: 0 };
+      const prevBox = Number(cur.box) || 1;
+      const newBox = isCorrect ? Math.min(5, prevBox + 1) : 1;
+      const nextDays = LEITNER_INTERVALS[newBox] || 1;
+      data.boxes[key] = {
+        box: newBox,
+        nextDue: getLocalDateKey(nextDays),
+        ok: (Number(cur.ok) || 0) + (isCorrect ? 1 : 0),
+        err: (Number(cur.err) || 0) + (isCorrect ? 0 : 1)
+      };
+      saveLeitnerData(data);
+      return { prevBox, newBox, nextDays };
+    }
+
+    function recordDailyRitualCompletion() {
+      const data = loadLeitnerData();
+      const today = getLocalDateKey(0);
+      const yesterday = getLocalDateKey(-1);
+      if (data.lastDay === today) {
+        data.ritualsDone++;
+      } else if (data.lastDay === yesterday) {
+        data.streak = (Number(data.streak) || 0) + 1;
+        data.lastDay = today;
+        data.ritualsDone++;
+      } else {
+        data.streak = 1;
+        data.lastDay = today;
+        data.ritualsDone++;
+      }
+      saveLeitnerData(data);
+      return data;
+    }
+
+    function getLeitnerSummary() {
+      const data = loadLeitnerData();
+      const today = getLocalDateKey(0);
+      const bank = AUTOMATISMES_BANK || [];
+      const counts = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 };
+      let dueCount = 0, unseenCount = 0;
+      bank.forEach(it => {
+        const entry = data.boxes[String(it.n)];
+        if (!entry) {
+          unseenCount++;
+        } else {
+          const b = Math.min(5, Math.max(1, Number(entry.box) || 1));
+          counts[b]++;
+          if (!entry.nextDue || entry.nextDue <= today) dueCount++;
+        }
+      });
+      const doneToday = data.lastDay === today;
+      const streakActive = (data.lastDay === today || data.lastDay === getLocalDateKey(-1)) ? data.streak : 0;
+      return { counts, dueCount, unseenCount, masteredLong: counts[4] + counts[5], doneToday, streak: streakActive, ritualsDone: data.ritualsDone };
+    }
+
+    function pickLeitnerRitualItems(count = 5) {
+      const data = loadLeitnerData();
+      const today = getLocalDateKey(0);
+      const bank = AUTOMATISMES_BANK || [];
+      const due = [];
+      const unseen = [];
+      const future = [];
+
+      bank.forEach(it => {
+        const entry = data.boxes[String(it.n)];
+        if (!entry) unseen.push(it);
+        else if (!entry.nextDue || entry.nextDue <= today) due.push({ it, box: Number(entry.box) || 1, due: entry.nextDue || '' });
+        else future.push({ it, box: Number(entry.box) || 1, due: entry.nextDue || '' });
+      });
+
+      due.sort((a, b) => a.box - b.box || a.due.localeCompare(b.due));
+      future.sort((a, b) => a.box - b.box || a.due.localeCompare(b.due));
+      const shuffledUnseen = shuffle(unseen);
+
+      const ordered = [
+        ...due.map(x => ({ it: x.it, box: x.box, reason: x.box === 1 ? '🔴 À consolider' : `🔁 Révision B${x.box}` })),
+        ...shuffledUnseen.map(it => ({ it, box: 0, reason: '✨ Nouvel automatisme' })),
+        ...future.map(x => ({ it: x.it, box: x.box, reason: `📦 Boîte ${x.box}` }))
+      ];
+      return ordered.slice(0, Math.min(count, ordered.length));
+    }
+
+    function renderRitualHeroBar() {
+      const el = document.getElementById('ritualHeroBar');
+      if (!el) return;
+      const st = getLeitnerSummary();
+      const dueText = st.dueCount > 0
+        ? `<strong>${st.dueCount} notion${st.dueCount > 1 ? 's' : ''} à réviser aujourd'hui</strong> (sélection automatique selon ta mémoire)`
+        : (st.doneToday
+          ? `Bravo ! Ton rituel du jour est validé — tu peux faire une série bonus quand tu veux.`
+          : `5 questions rapides ciblées sur tes points à renforcer (Boîtes de mémoire 1 → 5).`);
+      el.innerHTML = `
+        <div class="ritual-hero-left">
+          <div class="ritual-title">
+            <span>🧠 Rituel « 5 min / jour » — Répétition espacée</span>
+            ${st.streak > 0 ? `<span style="background:rgba(245,158,11,0.22); border:1px solid #fbbf24; color:#fde68a; padding:2px 9px; border-radius:999px; font-size:0.78rem;">🔥 ${st.streak} jour${st.streak > 1 ? 's' : ''} d'affilée</span>` : ''}
+            ${st.doneToday ? `<span style="background:rgba(34,197,94,0.22); border:1px solid #4ade80; color:#bbf7d0; padding:2px 9px; border-radius:999px; font-size:0.78rem;">✅ Fait aujourd'hui</span>` : ''}
+          </div>
+          <div class="ritual-sub">${dueText}</div>
+          <div class="leitner-mini-row" title="Boîte 1 = demain • Boîte 2 = 3 j • Boîte 3 = 7 j • Boîte 4 = 15 j • Boîte 5 = 30 j">
+            <span class="leitner-box-pill" style="border-color:#f87171;">🔴 B1 (1j) : ${st.counts[1]}</span>
+            <span class="leitner-box-pill" style="border-color:#fbbf24;">🟠 B2 (3j) : ${st.counts[2]}</span>
+            <span class="leitner-box-pill" style="border-color:#38bdf8;">🔵 B3 (7j) : ${st.counts[3]}</span>
+            <span class="leitner-box-pill" style="border-color:#818cf8;">🟣 B4 (15j) : ${st.counts[4]}</span>
+            <span class="leitner-box-pill" style="border-color:#4ade80;">🟢 B5 (30j) : ${st.counts[5]}</span>
+          </div>
+        </div>
+        <button type="button" class="btn-ritual-go ${st.doneToday ? 'done' : ''}" onclick="launchDailyRitual5Min()">
+          ${st.doneToday ? '🔄 Refaire un rituel bonus (5 Q.)' : '🧠 Lancer mon Rituel 5 min'}
+        </button>`;
+    }
+
+    function launchDailyRitual5Min() {
+      switchStudentTab('automatismes');
+      startAutoSeries('ritual');
+    }
     let currentTab = 'exerciceurs';
     let activeMethodChapter = null;
 
@@ -904,6 +1122,7 @@
       const cObjEl = document.getElementById('countObj');
       if (cObjEl) cObjEl.textContent = getStudentObjectifsSummary().total;
       renderPassportBar();
+      renderRitualHeroBar();
 
       if (currentTab === 'exerciceurs') {
         const list = (EXERCICEURS || []).filter(ex => {
@@ -1074,9 +1293,14 @@
       const total = autoQuiz.questions.length;
       const pct = total > 0 ? Math.round((autoQuiz.okCount / total) * 100) : 0;
       const isDnb = autoQuiz.mode === 'dnb';
+      const isRitual = autoQuiz.mode === 'ritual';
       autoQuiz.validationCode = buildAutoValidationCode(autoQuiz.okCount, total, isDnb ? 'DNB' : 'AUT');
-      saveLocalExStats(isDnb ? DNB_STAT_ID : AUTO_STAT_ID, autoQuiz.okCount * (isDnb ? 15 : 10), pct);
+      const xpGain = isRitual ? (autoQuiz.okCount * 15 + 20) : (autoQuiz.okCount * (isDnb ? 15 : 10));
+      autoQuiz.lastXpGain = xpGain;
+      if (isRitual) recordDailyRitualCompletion();
+      saveLocalExStats(isDnb ? DNB_STAT_ID : AUTO_STAT_ID, xpGain, pct);
       renderPassportBar();
+      renderRitualHeroBar();
       renderAutoPanel();
     }
 
@@ -1086,28 +1310,47 @@
       if (pSel) autoQuiz.period = pSel.value;
       if (forcedMode) autoQuiz.mode = forcedMode;
       const isDnb = autoQuiz.mode === 'dnb';
-      autoQuiz.count = isDnb ? 12 : (cSel ? Number(cSel.value) || 10 : autoQuiz.count);
-
-      const bank = (AUTOMATISMES_BANK || []).filter(it =>
-        autoQuiz.period === 'all' || String(it.period) === String(autoQuiz.period)
-      );
-      if (!bank.length) return;
+      const isRitual = autoQuiz.mode === 'ritual';
+      autoQuiz.count = isDnb ? 12 : (isRitual ? 5 : (cSel ? Number(cSel.value) || 10 : autoQuiz.count));
 
       const picked = [];
-      let pool = shuffle(bank);
-      while (picked.length < autoQuiz.count) {
-        if (!pool.length) pool = shuffle(bank);
-        const item = pool.pop();
-        const q = item.gen();
-        picked.push({
-          n: item.n,
-          period: item.period,
-          domain: item.domain,
-          title: item.title,
-          question: q.question,
-          answer: q.answer,
-          detail: q.detail || ''
+      if (isRitual) {
+        const ritualList = pickLeitnerRitualItems(5);
+        if (!ritualList.length) return;
+        ritualList.forEach(({ it, box, reason }) => {
+          const q = it.gen();
+          picked.push({
+            n: it.n,
+            period: it.period,
+            domain: it.domain,
+            title: it.title,
+            question: q.question,
+            answer: q.answer,
+            detail: q.detail || '',
+            leitnerReason: reason,
+            prevBox: box
+          });
         });
+      } else {
+        const bank = (AUTOMATISMES_BANK || []).filter(it =>
+          autoQuiz.period === 'all' || String(it.period) === String(autoQuiz.period)
+        );
+        if (!bank.length) return;
+        let pool = shuffle(bank);
+        while (picked.length < autoQuiz.count) {
+          if (!pool.length) pool = shuffle(bank);
+          const item = pool.pop();
+          const q = item.gen();
+          picked.push({
+            n: item.n,
+            period: item.period,
+            domain: item.domain,
+            title: item.title,
+            question: q.question,
+            answer: q.answer,
+            detail: q.detail || ''
+          });
+        }
       }
 
       stopAutoTimer();
@@ -1166,7 +1409,8 @@
     function recordAutoResult(isCorrect) {
       const q = autoQuiz.questions[autoQuiz.idx];
       if (isCorrect) autoQuiz.okCount++;
-      autoQuiz.history.push({ ...q, ok: !!isCorrect, draft: autoQuiz.draftValue });
+      const lMove = updateLeitnerItem(q.n, !!isCorrect);
+      autoQuiz.history.push({ ...q, ok: !!isCorrect, draft: autoQuiz.draftValue, lMove });
       autoQuiz.idx++;
       autoQuiz.revealed = false;
       autoQuiz.draftValue = '';
@@ -1211,6 +1455,13 @@
       if (autoQuiz.phase === 'setup') {
         const filtered = bank.filter(it => autoQuiz.period === 'all' || String(it.period) === String(autoQuiz.period));
         panel.innerHTML = `
+          <div style="background:linear-gradient(135deg,#fffbeb 0%,#fef3c7 100%); border:1.5px solid #f59e0b; border-radius:12px; padding:14px 16px; margin-bottom:12px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px;">
+            <div>
+              <div style="font-size:1rem; font-weight:900; color:#78350f;">🧠 Rituel « 5 min / jour » — Boîte de mémoire intelligente (Leitner)</div>
+              <div style="font-size:0.85rem; font-weight:600; color:#92400e; margin-top:2px;">5 questions choisies automatiquement : une erreur revient <strong>demain</strong>, une réussite s'espace à <strong>3 j → 7 j → 15 j → 30 j</strong>.</div>
+            </div>
+            <button type="button" class="btn btn-primary" style="background:#d97706; padding:10px 18px; font-size:0.92rem;" onclick="startAutoSeries('ritual')">🧠 Lancer mon Rituel (5 Q.)</button>
+          </div>
           <div style="background:linear-gradient(135deg,#eef2ff 0%,#e0f2fe 100%); border:1.5px solid #93c5fd; border-radius:12px; padding:14px 16px; margin-bottom:16px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px;">
             <div>
               <div style="font-size:1rem; font-weight:900; color:#1e3a8a;">🎓 Simulation Épreuve DNB — Automatismes (Nouveau Brevet)</div>
@@ -1259,7 +1510,7 @@
         panel.innerHTML = `
           <div class="auto-stage">
             <div class="auto-meta-bar">
-              <span>${isDnb ? '🎓 <strong>Épreuve DNB (Sans calculatrice)</strong> • ' : ''}Question <strong>${autoQuiz.idx + 1} / ${autoQuiz.questions.length}</strong> • Item #${q.n} (P${q.period})</span>
+              <span>${isDnb ? '🎓 <strong>Épreuve DNB (Sans calculatrice)</strong> • ' : (autoQuiz.mode === 'ritual' ? '🧠 <strong>Rituel 5 min</strong> • ' : '')}Question <strong>${autoQuiz.idx + 1} / ${autoQuiz.questions.length}</strong> • Item #${q.n} (P${q.period})${q.leitnerReason ? ` • <em style="color:#4f46e5;">${q.leitnerReason}</em>` : ''}</span>
               <span>✅ ${scoreLabel} &nbsp;|&nbsp; ${timerLabel}</span>
               <button type="button" class="btn btn-secondary" style="padding:4px 10px; font-size:0.78rem;" onclick="stopAutoTimer(); autoQuiz.phase='setup'; renderAutoPanel();">✕ Quitter</button>
             </div>
@@ -1299,18 +1550,33 @@
       const total = autoQuiz.questions.length;
       const pct = total ? Math.round((autoQuiz.okCount / total) * 100) : 0;
       const isDnb = autoQuiz.mode === 'dnb';
+      const isRitual = autoQuiz.mode === 'ritual';
+      const lSum = getLeitnerSummary();
       const note6 = (autoQuiz.okCount * 0.5).toFixed(1).replace('.', ',');
       const missed = autoQuiz.history.filter(h => !h.ok);
+      const leitnerRecapHtml = isRitual ? `
+        <div style="width:100%; max-width:720px; text-align:left; background:#f8fafc; border:1.5px solid #cbd5e1; border-radius:12px; padding:11px 14px;">
+          <div style="font-size:0.84rem; font-weight:900; color:#312e81; margin-bottom:6px;">🧠 Progression dans tes boîtes de mémoire (Leitner) :</div>
+          ${autoQuiz.history.map(h => {
+            const mv = h.lMove || { prevBox: 1, newBox: 1, nextDays: 1 };
+            const badge = h.ok
+              ? `<span style="background:#dcfce7; color:#166534; padding:2px 8px; border-radius:999px; font-weight:800; font-size:0.75rem;">⬆️ Boîte ${mv.newBox} (prochain rappel dans ${mv.nextDays} j)</span>`
+              : `<span style="background:#fee2e2; color:#991b1b; padding:2px 8px; border-radius:999px; font-weight:800; font-size:0.75rem;">🔁 Boîte 1 (revient demain)</span>`;
+            return `<div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; padding:5px 0; border-bottom:1px solid #e2e8f0; font-size:0.82rem;"><span><strong>#${h.n}</strong> ${escapeHtml(h.title)}</span>${badge}</div>`;
+          }).join('')}
+        </div>` : '';
       panel.innerHTML = `
         <div class="auto-stage">
-          <div style="font-size:1.35rem; font-weight:900; color:#0f172a;">${isDnb ? '🎓 Épreuve DNB Automatismes terminée !' : '🏁 Série d\'automatismes terminée !'}</div>
+          <div style="font-size:1.35rem; font-weight:900; color:#0f172a;">${isDnb ? '🎓 Épreuve DNB Automatismes terminée !' : (isRitual ? '🧠 Rituel 5 min du jour validé !' : '🏁 Série d\'automatismes terminée !')}</div>
           ${autoQuiz.timedOut ? `<div style="font-size:0.86rem; font-weight:800; color:#b91c1c;">⏰ Les 20 minutes réglementaires sont écoulées.</div>` : ''}
           <div style="display:flex; gap:10px; flex-wrap:wrap; justify-content:center;">
             ${isDnb ? `<span class="passport-pill" style="background:#eef2ff; color:#312e81; border-color:#818cf8; font-size:0.95rem;">🎓 Note DNB : ${note6} / 6</span>` : ''}
+            ${isRitual && lSum.streak > 0 ? `<span class="passport-pill" style="background:#fef3c7; color:#92400e; border-color:#f59e0b;">🔥 Série : ${lSum.streak} jour${lSum.streak > 1 ? 's' : ''}</span>` : ''}
             <span class="passport-pill" style="background:#dcfce7; color:#166534; border-color:#86efac;">✅ ${autoQuiz.okCount} / ${total} (${pct} %)</span>
             <span class="passport-pill">⏱️ Durée : ${formatChrono(autoQuiz.elapsedSec)}</span>
-            <span class="passport-pill" style="background:#e0e7ff; color:#3730a3;">⭐ +${autoQuiz.okCount * (isDnb ? 15 : 10)} XP</span>
+            <span class="passport-pill" style="background:#e0e7ff; color:#3730a3;">⭐ +${autoQuiz.lastXpGain || autoQuiz.okCount * (isDnb ? 15 : 10)} XP</span>
           </div>
+          ${leitnerRecapHtml}
           <div style="font-size:0.84rem; font-weight:700; color:#334155;">Code de validation authentique à envoyer sur Pronote :</div>
           <div class="auto-code-box">${escapeHtml(autoQuiz.validationCode)}</div>
           <div style="display:flex; gap:10px; flex-wrap:wrap; justify-content:center;">
@@ -1798,21 +2064,119 @@
       }
     }
 
-    /* -------------------- MODALE FICHE MÉTHODE -------------------- */
+    /* -------------------- MODALE FICHE MÉTHODE + MODE AUTO-TEST ACTIF (v121) -------------------- */
+    let stuMethodMode = 'normal'; // 'normal' | 'examples' | 'keywords'
+
+    function updateStuMethodClozeStatus() {
+      const body = document.getElementById('studentMethodBody');
+      const stEl = document.getElementById('stuMethodClozeStatus');
+      if (!body || !stEl) return;
+      if (stuMethodMode === 'normal') {
+        stEl.style.display = 'none';
+        return;
+      }
+      const blanks = Array.from(body.querySelectorAll('.stu-cloze-blank'));
+      const rev = blanks.filter(b => b.classList.contains('revealed')).length;
+      stEl.style.display = 'inline-flex';
+      stEl.textContent = rev === blanks.length && blanks.length > 0
+        ? `🏆 ${rev}/${blanks.length} vérifiés !`
+        : `👁️ ${rev} / ${blanks.length} révélés (clique pour vérifier)`;
+    }
+
+    function renderStudentMethodBody() {
+      if (!activeMethodChapter) return;
+      const body = document.getElementById('studentMethodBody');
+      const raw = activeMethodChapter.methodSheetHtml || `<div class="method-card"><h3>📌 Rappel de cours</h3><p>Fiche méthode disponible prochainement.</p></div>`;
+
+      const bEx = document.getElementById('btnStuHideEx');
+      const bKw = document.getElementById('btnStuHideKw');
+      if (bEx) {
+        bEx.className = stuMethodMode === 'examples' ? 'btn btn-indigo' : 'btn btn-secondary';
+        bEx.textContent = stuMethodMode === 'examples' ? '👁️ Réafficher les exemples' : '🙈 Cacher les exemples';
+      }
+      if (bKw) {
+        bKw.className = stuMethodMode === 'keywords' ? 'btn btn-indigo' : 'btn btn-secondary';
+        bKw.textContent = stuMethodMode === 'keywords' ? '👁️ Réafficher le cours' : '📝 Auto-test mots-clés';
+      }
+
+      if (stuMethodMode === 'normal') {
+        body.innerHTML = raw;
+        updateStuMethodClozeStatus();
+        return;
+      }
+
+      const wrap = document.createElement('div');
+      wrap.innerHTML = raw;
+      if (stuMethodMode === 'examples') {
+        wrap.querySelectorAll('.method-example').forEach(ex => {
+          const firstStrong = ex.querySelector('strong');
+          const keepLabel = firstStrong && /exemple/i.test(firstStrong.textContent || '') ? firstStrong.outerHTML : '<strong>💡 Exemple :</strong>';
+          const clone = ex.cloneNode(true);
+          const cs = clone.querySelector('strong');
+          if (cs && /exemple/i.test(cs.textContent || '')) cs.remove();
+          const rest = clone.innerHTML.replace(/^\s*(?:<br\s*\/?>)+/i, '').trim();
+          if (!rest) return;
+          ex.innerHTML = `${keepLabel} <span class="stu-cloze-blank stu-cloze-ex" role="button" tabindex="0">${rest}</span>`;
+        });
+      } else if (stuMethodMode === 'keywords') {
+        wrap.querySelectorAll('.method-card strong').forEach(st => {
+          if (st.closest('h3') || st.closest('.method-example') || st.closest('svg')) return;
+          const txt = (st.textContent || '').trim();
+          if (!txt || txt.endsWith(':') || txt.length <= 1) return;
+          const sp = document.createElement('span');
+          sp.className = 'stu-cloze-blank';
+          sp.setAttribute('role', 'button');
+          sp.setAttribute('tabindex', '0');
+          sp.innerHTML = st.outerHTML;
+          st.replaceWith(sp);
+        });
+        wrap.querySelectorAll('.method-formula').forEach(fm => {
+          fm.innerHTML = `<span class="stu-cloze-blank stu-cloze-ex" role="button" tabindex="0">${fm.innerHTML}</span>`;
+        });
+      }
+      body.innerHTML = wrap.innerHTML;
+      body.querySelectorAll('.stu-cloze-blank').forEach(el => {
+        const flip = () => { el.classList.toggle('revealed'); updateStuMethodClozeStatus(); };
+        el.addEventListener('click', flip);
+        el.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); flip(); } });
+      });
+      updateStuMethodClozeStatus();
+    }
+
+    function toggleStudentMethodMode(mode) {
+      stuMethodMode = (stuMethodMode === mode) ? 'normal' : mode;
+      renderStudentMethodBody();
+    }
+
     function openStudentMethod(chId) {
       const ch = (CHAPTERS || []).find(c => c.id === chId);
       if (!ch) return;
       activeMethodChapter = ch;
+      stuMethodMode = 'normal';
       document.getElementById('studentMethodTitle').innerHTML = `📖 Fiche Méthode — ${escapeHtml(ch.title)}`;
-      document.getElementById('studentMethodBody').innerHTML = ch.methodSheetHtml || `<div class="method-card"><h3>📌 Rappel de cours</h3><p>Fiche méthode disponible prochainement.</p></div>`;
+      renderStudentMethodBody();
       const ex = getExForChapterId(ch.id);
-      document.getElementById('studentMethodExLink').innerHTML = ex
-        ? `<a class="btn btn-indigo" href="${escapeHtml(buildStudentExUrl(ex.file))}">🎮 S'entraîner sur ce chapitre (${escapeHtml(ex.badge)})</a>`
-        : `<span style="font-size:0.84rem; font-weight:700; color:#475569;">Collège Paul Hermann • Maths 4<sup>e</sup></span>`;
+      if (ex) {
+        const quickTabs = (ex.tabs || []).filter(t => t.id !== 'chrono').slice(0, 4);
+        const chipsHtml = quickTabs.length
+          ? `<div class="stu-ex-tab-chips">
+               <span style="font-size:0.75rem; font-weight:800; color:#475569; align-self:center;">🎯 Accès direct :</span>
+               ${quickTabs.map(t => `<a class="stu-ex-tab-chip" href="${escapeHtml(buildStudentExUrl(ex.file))}&tab=${encodeURIComponent(t.id)}">${escapeHtml(t.label)}</a>`).join('')}
+             </div>`
+          : '';
+        document.getElementById('studentMethodExLink').innerHTML = `
+          <div style="display:flex; flex-direction:column; gap:4px;">
+            <div><a class="btn btn-indigo" href="${escapeHtml(buildStudentExUrl(ex.file))}">🎮 S'entraîner sur ce chapitre (${escapeHtml(ex.badge)})</a></div>
+            ${chipsHtml}
+          </div>`;
+      } else {
+        document.getElementById('studentMethodExLink').innerHTML = `<span style="font-size:0.84rem; font-weight:700; color:#475569;">Collège Paul Hermann • Maths 4<sup>e</sup></span>`;
+      }
       document.getElementById('studentMethodModal').classList.add('open');
     }
 
     function closeStudentMethod() {
+      stuMethodMode = 'normal';
       document.getElementById('studentMethodModal').classList.remove('open');
     }
 
@@ -1839,7 +2203,7 @@
           </div>
           ${qrHtml}
         </div>
-        ${document.getElementById('studentMethodBody').innerHTML}`;
+        ${ch.methodSheetHtml || document.getElementById('studentMethodBody').innerHTML}`;
       window.print();
     }
 
@@ -1859,6 +2223,7 @@
       if (tabParam === 'automatismes') {
         if (modeParam === 'dnb') autoQuiz.mode = 'dnb';
         switchStudentTab('automatismes');
+        if (modeParam === 'ritual') startAutoSeries('ritual');
       } else if (tabParam === 'objectifs') {
         if (chParam) {
           window._objInitOpened = true;
@@ -1877,11 +2242,13 @@
       } else {
         renderStudentPortal();
       }
+      renderRitualHeroBar();
     })();
 
-    // Actualiser le Passeport si l'élève revient d'un exerciceur
+    // Actualiser le Passeport & le Rituel si l'élève revient d'un exerciceur
     window.addEventListener('focus', () => {
       renderPassportBar();
+      renderRitualHeroBar();
       if (currentTab === 'exerciceurs') renderStudentPortal();
     });
 
