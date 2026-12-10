@@ -371,8 +371,8 @@ function getFullPdfCss(compact, dysAdapted = false) {
     .mini-tables-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 6px 0; }
     .mini-table-card { border: 1px solid #475569; border-radius: 5px; overflow: hidden; }
     .mini-table-title { background: #1e293b; color: #fff; text-align: center; font-size: 8.4pt; font-weight: 700; padding: 3px; }
-    .mini-table-card table { width: 100%; border-collapse: collapse; }
-    .mini-table-card td { border: 1px solid #cbd5e1; padding: 4px; text-align: center; width: 50%; }
+    .mini-table-card table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+    .mini-table-card td { border: 1px solid #cbd5e1; padding: 4px; text-align: center; }
     .x-var { color: #4338ca; font-style: italic; font-weight: 800; }
     .frac { display: inline-flex; flex-direction: column; align-items: center; vertical-align: middle; margin: 0 3px; line-height: 1.1; }
     .frac .num { border-bottom: 1.5px solid #0f172a; padding: 0 4px 1px; white-space: nowrap; }
@@ -627,20 +627,214 @@ function switchMethodModalTab(tab) {
   }
 }
 
+let methodClozeActive = false;
+let methodOriginalHtml = '';
+
+function getActiveMethodRawHtml() {
+  const ch = getChapterById(activeChapterId);
+  if (ch && ch.methodSheetHtml) return ch.methodSheetHtml;
+  const allNotions = new Set();
+  flatExercises.forEach(it => it.exo.notions.forEach(n => allNotions.add(n)));
+  const summaryLines = buildMethodSummary(allNotions).split('\n').map(l => `<p style="margin:6px 0;">${l}</p>`).join('');
+  return `<div class="method-card"><h3>📌 L'essentiel du chapitre</h3>${summaryLines}</div>`;
+}
+
+function resetMethodClozeUI() {
+  methodClozeActive = false;
+  const btn = document.getElementById('btnMethodCloze');
+  const revBtn = document.getElementById('btnMethodRevealAll');
+  const banner = document.getElementById('methodClozeBanner');
+  if (btn) {
+    btn.className = 'btn btn-secondary';
+    btn.textContent = '📝 Leçon à trous (TBI)';
+  }
+  if (revBtn) revBtn.style.display = 'none';
+  if (banner) banner.classList.remove('show');
+}
+
+function updateMethodClozeCounter() {
+  const container = document.getElementById('methodSheetContent');
+  const counterEl = document.getElementById('methodClozeCounter');
+  const revBtn = document.getElementById('btnMethodRevealAll');
+  if (!container) return;
+  const blanks = Array.from(container.querySelectorAll('.cloze-blank'));
+  const revealed = blanks.filter(b => b.classList.contains('revealed')).length;
+  if (counterEl) counterEl.textContent = `${revealed} / ${blanks.length} révélés`;
+  if (revBtn) {
+    revBtn.textContent = (blanks.length > 0 && revealed === blanks.length) ? '🙈 Tout masquer' : '👁️ Tout révéler';
+  }
+}
+
+function buildClozeHtmlFromRaw(rawHtml, forPrint = false) {
+  const wrap = document.createElement('div');
+  wrap.innerHTML = rawHtml;
+
+  wrap.querySelectorAll('.method-card strong').forEach(st => {
+    if (st.closest('h3') || st.closest('.method-example') || st.closest('.method-formula') || st.closest('svg')) return;
+    const txt = (st.textContent || '').trim();
+    if (!txt || txt.endsWith(':') || txt.length <= 1) return;
+    if (forPrint) {
+      const len = Math.max(8, Math.min(26, Math.round(txt.length * 1.15)));
+      const line = document.createElement('span');
+      line.className = 'cloze-print-blank';
+      line.style.minWidth = `${Math.max(44, len * 5.2)}px`;
+      line.innerHTML = '&nbsp;';
+      st.replaceWith(line);
+    } else {
+      const sp = document.createElement('span');
+      sp.className = 'cloze-blank';
+      sp.setAttribute('role', 'button');
+      sp.setAttribute('tabindex', '0');
+      sp.title = 'Cliquer pour révéler';
+      sp.innerHTML = st.outerHTML;
+      st.replaceWith(sp);
+    }
+  });
+
+  wrap.querySelectorAll('.method-formula').forEach(fm => {
+    if (forPrint) {
+      fm.innerHTML = `<div class="cloze-print-formula">&nbsp;</div>`;
+    } else {
+      const inner = fm.innerHTML;
+      fm.innerHTML = `<span class="cloze-blank cloze-formula-blank" role="button" tabindex="0" title="Cliquer pour révéler la formule">${inner}</span>`;
+    }
+  });
+
+  wrap.querySelectorAll('.method-example').forEach(ex => {
+    const firstStrong = ex.querySelector('strong');
+    const keepLabel = firstStrong && /exemple/i.test(firstStrong.textContent || '') ? firstStrong.outerHTML : '<strong>💡 Exemple :</strong>';
+    const clone = ex.cloneNode(true);
+    const cloneStrong = clone.querySelector('strong');
+    if (cloneStrong && /exemple/i.test(cloneStrong.textContent || '')) cloneStrong.remove();
+    const restHtml = clone.innerHTML.replace(/^\s*(?:<br\s*\/?>)+/i, '').trim();
+    if (!restHtml) return;
+    if (forPrint) {
+      ex.innerHTML = `${keepLabel}<div class="cloze-print-ex-lines"><div></div><div></div></div>`;
+    } else {
+      ex.innerHTML = `${keepLabel} <span class="cloze-blank cloze-ex-span" role="button" tabindex="0" title="Cliquer pour révéler l'exemple">${restHtml}</span>`;
+    }
+  });
+
+  return wrap.innerHTML;
+}
+
+function bindMethodClozeClicks(container) {
+  if (!container) return;
+  container.querySelectorAll('.cloze-blank').forEach(el => {
+    const toggle = () => {
+      el.classList.toggle('revealed');
+      updateMethodClozeCounter();
+    };
+    el.addEventListener('click', toggle);
+    el.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); }
+    });
+  });
+}
+
+function toggleMethodClozeMode() {
+  const container = document.getElementById('methodSheetContent');
+  if (!container) return;
+  setSheetEditState('methodSheetContent', 'btnEditMethod', 'methodEditBanner', false);
+
+  if (!methodClozeActive) {
+    methodOriginalHtml = container.innerHTML;
+    container.innerHTML = buildClozeHtmlFromRaw(methodOriginalHtml, false);
+    bindMethodClozeClicks(container);
+    methodClozeActive = true;
+    const btn = document.getElementById('btnMethodCloze');
+    const revBtn = document.getElementById('btnMethodRevealAll');
+    const banner = document.getElementById('methodClozeBanner');
+    if (btn) {
+      btn.className = 'btn btn-primary';
+      btn.textContent = '📖 Revenir à la fiche complète';
+    }
+    if (revBtn) revBtn.style.display = 'inline-flex';
+    if (banner) banner.classList.add('show');
+    updateMethodClozeCounter();
+  } else {
+    container.innerHTML = methodOriginalHtml || getActiveMethodRawHtml();
+    resetMethodClozeUI();
+  }
+}
+
+function toggleAllMethodClozes() {
+  const container = document.getElementById('methodSheetContent');
+  if (!container || !methodClozeActive) return;
+  const blanks = Array.from(container.querySelectorAll('.cloze-blank'));
+  const allRevealed = blanks.length > 0 && blanks.every(b => b.classList.contains('revealed'));
+  blanks.forEach(b => b.classList.toggle('revealed', !allRevealed));
+  updateMethodClozeCounter();
+}
+
+function printMethodCloze2Up() {
+  const ch = getChapterById(activeChapterId);
+  if (!ch) return;
+  const rawHtml = methodClozeActive ? (methodOriginalHtml || getActiveMethodRawHtml()) : document.getElementById('methodSheetContent').innerHTML;
+  const clozeBody = buildClozeHtmlFromRaw(rawHtml, true);
+  const includeMethodQr = document.getElementById('methodOptQr') ? document.getElementById('methodOptQr').checked : true;
+  const methodQrBox = includeMethodQr ? buildPdfQrSnippetForActiveChapter('method') : '';
+
+  const oneHalf = `
+    <div class="cloze-half-page">
+      <div class="cloze-half-header">
+        <div style="flex:1;">
+          <div class="cloze-half-meta"><strong>COLLÈGE PAUL HERMANN</strong> • Maths 4<sup>e</sup> • Trace écrite à compléter</div>
+          <div class="cloze-half-title">📝 Leçon à trous — ${escapeHtml(ch.title)}</div>
+        </div>
+        ${methodQrBox}
+      </div>
+      <div class="cloze-half-content">${clozeBody}</div>
+    </div>`;
+
+  const css = getMethodSheetPrintCss(false) + `
+    @page { size: A4 portrait; margin: 7mm 8mm; }
+    body { margin: 0; padding: 0; font-size: 7.7pt; line-height: 1.28; }
+    .cloze-2up-sheet { display: flex; flex-direction: column; justify-content: space-between; min-height: 280mm; }
+    .cloze-half-page { border: 1px solid #cbd5e1; border-radius: 6px; padding: 6px 8px; background: #fff; page-break-inside: avoid; }
+    .cloze-cut-line { border-top: 1.4px dashed #64748b; text-align: center; font-size: 7.5pt; color: #64748b; font-weight: 700; margin: 4mm 0; line-height: 0.1; }
+    .cloze-cut-line span { background: #fff; padding: 0 8px; }
+    .cloze-half-header { display: flex; align-items: center; justify-content: space-between; gap: 8px; border-bottom: 1.5px solid #1e3a5f; padding-bottom: 4px; margin-bottom: 6px; }
+    .cloze-half-meta { font-size: 7.2pt; color: #475569; }
+    .cloze-half-title { font-size: 10pt; font-weight: 900; color: #1e3a5f; margin-top: 1px; }
+    .cloze-half-header .pdf-qr-box svg { width: 40px !important; height: 40px !important; }
+    .cloze-half-header .pdf-qr-cap { font-size: 5.5pt !important; }
+    .cloze-half-content .method-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; }
+    .cloze-half-content .method-card { padding: 5px 7px; border-top-width: 3px; }
+    .cloze-half-content .method-card h3 { font-size: 8.4pt; margin-bottom: 3px; }
+    .cloze-half-content .method-card ul, .cloze-half-content .method-card p { font-size: 7.3pt !important; margin: 2px 0 !important; line-height: 1.28 !important; }
+    .cloze-half-content .svg-row { display: none; }
+    .cloze-half-content .method-formula { padding: 4px 6px; margin: 3px 0; }
+    .cloze-half-content .method-example { padding: 4px 6px; margin-top: 3px; font-size: 7.2pt; }
+    .cloze-half-content .method-warn { padding: 3px 6px; margin-top: 3px; font-size: 7.1pt; }
+    .cloze-print-blank { display: inline-block; border-bottom: 1.3px dotted #1e293b; margin: 0 2px; line-height: 1; vertical-align: baseline; }
+    .cloze-print-formula { height: 15px; border-bottom: 1.3px dotted #4338ca; margin: 2px 10px; }
+    .cloze-print-ex-lines div { height: 13px; border-bottom: 1.3px dotted #15803d; margin-top: 3px; }
+  `;
+
+  const body = `<div class="cloze-2up-sheet">${oneHalf}<div class="cloze-cut-line"><span>✂ Découper ici (2 fiches par feuille A4) ✂</span></div>${oneHalf}</div>`;
+  const win = window.open('', '_blank', 'width=940,height=780');
+  if (!win) {
+    document.getElementById('print-area').innerHTML = `<style>${css}</style>${body}`;
+    window.print();
+    return;
+  }
+  win.document.open();
+  win.document.write(`<!DOCTYPE html><html lang="fr"><head><meta charset="UTF-8"><title>Leçon à trous (2/page A4) — ${escapeHtml(ch.title)}</title><style>${css}</style></head><body>${body}</body></html>`);
+  win.document.close(); win.focus();
+  setTimeout(() => win.print(), 350);
+}
+
 function openMethodModal(defaultTab = 'single') {
   const ch = getChapterById(activeChapterId);
   document.getElementById('methodModalTitle').innerHTML = defaultTab === 'carnet'
     ? '📚 Carnet de Méthodes &amp; Formulaire 4<sup>e</sup>'
     : `📖 Fiche Méthode — ${ch.title}`;
   const container = document.getElementById('methodSheetContent');
-  if (ch && ch.methodSheetHtml) {
-    container.innerHTML = ch.methodSheetHtml;
-  } else {
-    const allNotions = new Set();
-    flatExercises.forEach(it => it.exo.notions.forEach(n => allNotions.add(n)));
-    const summaryLines = buildMethodSummary(allNotions).split('\n').map(l => `<p style="margin:6px 0;">${l}</p>`).join('');
-    container.innerHTML = `<div class="method-card"><h3>📌 L'essentiel du chapitre</h3>${summaryLines}</div>`;
-  }
+  resetMethodClozeUI();
+  const rawHtml = getActiveMethodRawHtml();
+  methodOriginalHtml = rawHtml;
+  container.innerHTML = rawHtml;
   const stBar = document.getElementById('carnetStatusBar');
   if (stBar) stBar.classList.remove('show');
   document.getElementById('methodModal').classList.add('open');
@@ -648,6 +842,7 @@ function openMethodModal(defaultTab = 'single') {
 }
 
 function closeMethodModal() {
+  resetMethodClozeUI();
   setSheetEditState('methodSheetContent', 'btnEditMethod', 'methodEditBanner', false);
   setSheetEditState('carnetLivePreview', 'btnEditCarnet', 'carnetEditBanner', false);
   document.getElementById('methodModal').classList.remove('open');
@@ -655,7 +850,7 @@ function closeMethodModal() {
 
 function printMethodSheet() {
   const ch = getChapterById(activeChapterId);
-  const content = document.getElementById('methodSheetContent').innerHTML;
+  const content = methodClozeActive ? (methodOriginalHtml || getActiveMethodRawHtml()) : document.getElementById('methodSheetContent').innerHTML;
   const win = window.open('', '_blank', 'width=940,height=780');
   const css = getMethodSheetPrintCss(false);
   const includeMethodQr = document.getElementById('methodOptQr') ? document.getElementById('methodOptQr').checked : true;
