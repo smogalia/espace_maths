@@ -5051,3 +5051,75 @@ math.math-native mi.math-x {
     }
 
 @media (max-width: 680px) { .mission-preview-grid { grid-template-columns: 1fr !important; } }
+
+/* ==================== MODE LEÇON À TROUS (TBI — v121) ==================== */
+.cloze-banner {
+  display: none;
+  background: #eef2ff;
+  border: 1.5px solid #818cf8;
+  border-left: 4px solid #4f46e5;
+  color: #312e81;
+  border-radius: 10px;
+  padding: 8px 12px;
+  margin-bottom: 10px;
+  font-size: 0.85rem;
+  font-weight: 800;
+}
+.cloze-banner.show { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.cloze-blank {
+  display: inline-block;
+  position: relative;
+  background: #e0e7ff;
+  border: 1.5px dashed #4f46e5;
+  border-radius: 6px;
+  padding: 0 7px;
+  margin: 0 1px;
+  cursor: pointer;
+  color: transparent !important;
+  user-select: none;
+  transition: all 0.18s ease;
+  vertical-align: baseline;
+}
+.cloze-blank * { visibility: hidden; }
+.cloze-blank::after {
+  content: '• • •';
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #4338ca;
+  font-size: 0.78em;
+  font-weight: 900;
+  letter-spacing: 1px;
+}
+.cloze-blank:hover { background: #c7d2fe; border-color: #3730a3; }
+.cloze-blank.revealed {
+  background: #dcfce7;
+  border: 1.5px solid #22c55e;
+  color: #14532d !important;
+  user-select: auto;
+}
+.cloze-blank.revealed * { visibility: visible; }
+.cloze-blank.revealed::after { display: none; }
+.cloze-ex-span {
+  display: inline-block;
+  min-width: 175px;
+  padding: 2px 10px;
+  margin-top: 2px;
+}
+.cloze-ex-span::after {
+  content: '👁️ Cliquer pour révéler';
+  font-size: 0.76rem;
+  letter-spacing: 0;
+}
+.cloze-formula-blank {
+  display: block;
+  min-height: 28px;
+  padding: 4px 10px;
+}
+.cloze-formula-blank::after {
+  content: '👁️ Cliquer pour révéler la formule';
+  font-size: 0.8rem;
+  letter-spacing: 0;
+}
