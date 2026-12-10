@@ -1718,31 +1718,31 @@ function renderVLabRelatifs() {
     overlays += `<text x="${xr}" y="150" text-anchor="middle" font-size="14" font-weight="900" fill="${col}">Arrivée : ${res}</text>`;
   }
 
-  const exprStr = `(${a}) ${op} (${b})`;
+  const fRel = (n) => (n < 0 ? `−${Math.abs(n)}` : String(n));
+  const fOp2 = (n) => (n < 0 ? `(−${Math.abs(n)})` : String(n));
+  const exprStr = `${fRel(a)} ${op} ${fOp2(b)}`;
   let explain = '';
   if (step === 0) {
     explain = op === '−'
-      ? `Soustraire (${b}), c'est <strong>ajouter son opposé</strong> : (${a}) − (${b}) = (${a}) + (${-b}). Clique sur « Étape suivante » pour placer le départ.`
-      : `Addition de relatifs : on va partir de <strong>${a}</strong>, puis se déplacer de <strong>${effMove >= 0 ? `+${effMove} vers la droite` : `${effMove} vers la gauche`}</strong>.`;
+      ? `Soustraire ${fOp2(b)}, c'est <strong>ajouter son opposé</strong> : ${fRel(a)} − ${fOp2(b)} = ${fRel(a)} + ${fOp2(-b)}. Clique sur « Étape suivante » pour placer le départ.`
+      : `Addition de relatifs : on va partir de <strong>${fRel(a)}</strong>, puis se déplacer de <strong>${effMove >= 0 ? `+${effMove} vers la droite` : `−${Math.abs(effMove)} vers la gauche`}</strong>.`;
   } else if (step === 1) {
-    explain = `Étape 1 : On place le point de départ sur <strong>${a}</strong> sur la droite graduée.`;
+    explain = `Étape 1 : On place le point de départ sur <strong>${fRel(a)}</strong> sur la droite graduée.`;
   } else {
-    explain = `✅ Étape 2 : On se déplace de <strong>${Math.abs(effMove)}</strong> unité${Math.abs(effMove) > 1 ? 's' : ''} vers la <strong>${effMove >= 0 ? 'droite (+)' : 'gauche (−)'}</strong> → On arrive sur <strong>${res}</strong> ! Donc <strong>${exprStr} = ${res}</strong>.`;
+    explain = `✅ Étape 2 : On se déplace de <strong>${Math.abs(effMove)}</strong> unité${Math.abs(effMove) > 1 ? 's' : ''} vers la <strong>${effMove >= 0 ? 'droite (+)' : 'gauche (−)'}</strong> → On arrive sur <strong>${fRel(res)}</strong> ! Donc <strong>${exprStr} = ${fRel(res)}</strong>.`;
   }
 
   document.getElementById('visualLabBody').innerHTML = `
     <div class="vlab-controls-bar">
       <div class="vlab-inputs">
-        <span>(</span>
         <input type="number" id="vRelA" class="vlab-num-in" value="${a}" min="-10" max="10" onchange="vlabRelUpdate()">
-        <span>)</span>
         <select id="vRelOp" class="hub-select" style="font-weight:900; font-size:1.05rem;" onchange="vlabRelUpdate()">
           <option value="+" ${op === '+' ? 'selected' : ''}>+</option>
           <option value="−" ${op === '−' ? 'selected' : ''}>−</option>
         </select>
-        <span>(</span>
+        ${b < 0 ? '<span>(</span>' : ''}
         <input type="number" id="vRelB" class="vlab-num-in" value="${b}" min="-10" max="10" onchange="vlabRelUpdate()">
-        <span>)</span>
+        ${b < 0 ? '<span>)</span>' : ''}
       </div>
       <button type="button" class="btn btn-regen" onclick="vlabRelRandom()">🎲 Autre calcul</button>
     </div>
@@ -1750,7 +1750,7 @@ function renderVLabRelatifs() {
     <div class="vlab-stage">
       <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
         <span class="vlab-step-badge">Étape ${step} / 2</span>
-        <div style="font-size:1.35rem; font-weight:900;">${exprStr} ${step === 2 ? `= <span class="ans-value">${res}</span>` : '= ?'}</div>
+        <div style="font-size:1.35rem; font-weight:900;">${exprStr} ${step === 2 ? `= <span class="ans-value">${fRel(res)}</span>` : '= ?'}</div>
       </div>
       <svg viewBox="0 0 ${W} 162" style="width:100%; height:auto; display:block;" role="img" aria-label="Droite graduée">
         <line x1="16" y1="96" x2="${W - 16}" y2="96" stroke="#1e293b" stroke-width="2.5"/>
@@ -3267,27 +3267,51 @@ function genDuelQuestion(theme) {
   }
 
   if (realTheme === 'relatifs') {
-    const type = pick(['add', 'sub', 'mul']);
+    const fRel = (n) => (n < 0 ? `−${Math.abs(n)}` : String(n));
+    const fOp2 = (n) => (n < 0 ? `(−${Math.abs(n)})` : String(n));
+    const type = pick(['add', 'sub', 'mul', 'div']);
     if (type === 'mul') {
-      const a = pick([-9, -8, -7, -6, -5, -4, -3, 3, 4, 5, 6, 7]);
-      const b = pick([-7, -6, -5, -4, -3, -2, 2, 3, 4, 5]);
+      let a = pick([-9, -8, -7, -6, -5, -4, -3, 3, 4, 5, 6, 7]);
+      let b = pick([-7, -6, -5, -4, -3, -2, 2, 3, 4, 5]);
+      if (a > 0 && b > 0) b = -b;
       const ans = a * b;
-      const { options, correctIdx } = makeUniqueChoices(ans, [-ans, ans + b, ans - a, a + b]);
-      return { cat: 'Relatifs', q: `<strong>(${a}) × (${b})</strong> = ?`, options, correctIdx };
+      const { options, correctIdx } = makeUniqueChoices(
+        fRel(ans),
+        [-ans, ans + b, ans - a, a + b].map(fRel)
+      );
+      return { cat: 'Relatifs', q: `<strong>${fRel(a)} × ${fOp2(b)}</strong> = ?`, options, correctIdx };
+    }
+    if (type === 'div') {
+      let d = pick([-8, -7, -6, -5, -4, -3, 3, 4, 5, 6, 7]);
+      let qVal = pick([-9, -8, -7, -6, -5, -4, -3, 3, 4, 5, 6, 7]);
+      if (d > 0 && qVal > 0) d = -d;
+      const num = d * qVal;
+      const { options, correctIdx } = makeUniqueChoices(
+        fRel(qVal),
+        [-qVal, qVal + 2, qVal - 2, -qVal + 1].map(fRel)
+      );
+      return { cat: 'Relatifs', q: `<strong>${fRel(num)} ÷ ${fOp2(d)}</strong> = ?`, options, correctIdx };
     }
     if (type === 'sub') {
-      const a = randInt(-9, 8);
-      let b = randInt(-8, 8);
-      if (b === 0) b = -4;
+      let a = pick([-9, -8, -7, -6, -5, -4, -3, -2, 2, 3, 4, 5, 6, 7, 8]);
+      let b = pick([-8, -7, -6, -5, -4, -3, -2, 2, 3, 4, 5, 6, 7, 8]);
+      if (a > 0 && b > 0 && a >= b) a = -a;
       const ans = a - b;
-      const { options, correctIdx } = makeUniqueChoices(ans, [a + b, -ans, ans + 2, ans - 2]);
-      return { cat: 'Relatifs', q: `<strong>(${a}) − (${b})</strong> = ?`, options, correctIdx };
+      const { options, correctIdx } = makeUniqueChoices(
+        fRel(ans),
+        [a + b, -ans, ans + 2, ans - 2, b - a].map(fRel)
+      );
+      return { cat: 'Relatifs', q: `<strong>${fRel(a)} − ${fOp2(b)}</strong> = ?`, options, correctIdx };
     }
-    const a = randInt(-12, 9);
-    const b = randInt(-12, 9);
+    let a = pick([-12, -10, -9, -8, -7, -6, -5, -4, -3, 3, 4, 5, 6, 7, 8]);
+    let b = pick([-11, -9, -8, -7, -6, -5, -4, -3, 3, 4, 5, 6, 7, 8]);
+    if (a > 0 && b > 0) b = -b;
     const ans = a + b;
-    const { options, correctIdx } = makeUniqueChoices(ans, [a - b, -ans, ans + 2, ans - 2]);
-    return { cat: 'Relatifs', q: `<strong>(${a}) + (${b})</strong> = ?`, options, correctIdx };
+    const { options, correctIdx } = makeUniqueChoices(
+      fRel(ans),
+      [a - b, -ans, ans + 2, ans - 2, -(Math.abs(a) + Math.abs(b))].map(fRel)
+    );
+    return { cat: 'Relatifs', q: `<strong>${fRel(a)} + ${fOp2(b)}</strong> = ?`, options, correctIdx };
   }
 
   if (realTheme === 'carres') {
@@ -4516,7 +4540,7 @@ function renderMorpionUI() {
            <span class="flash-qnum-pill">Case ${tttState.selectedCell + 1} • ${tttState.turn === 'X' ? '🔵 Joueur 1 (X)' : '🟣 Joueur 2 (O)'}</span>
            <span class="flash-cat-pill">${tttState.currentQ.cat}</span>
          </div>
-         <div class="duel-q-box" style="min-height:110px;">${tttState.currentQ.q}</div>
+         <div class="duel-q-box" style="min-height:110px;"><div>${tttState.currentQ.q}</div></div>
          <div class="duel-opts-grid">
            ${tttState.currentQ.options.map((opt, idx) => `<button type="button" class="duel-opt" onclick="answerMorpion(${idx})">${opt}</button>`).join('')}
          </div>`
