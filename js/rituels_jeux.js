@@ -2653,8 +2653,10 @@ function clearBatchVerifier() {
   const r = document.getElementById('codeBatchResult');
   const cr = document.getElementById('codeBatchClassReport');
   const od = document.getElementById('codeBatchObjDiag');
+  const ac = document.getElementById('codeBatchAntiCheat');
   if (s) s.innerHTML = '';
   if (od) od.innerHTML = '';
+  if (ac) ac.innerHTML = '';
   if (r) r.innerHTML = '';
   if (cr) cr.innerHTML = '';
   const bCsv = document.getElementById('btnExportBatchCsv');
@@ -2782,35 +2784,118 @@ function importBatchCodesFile(event) {
   event.target.value = '';
 }
 
+function resetBatchMissionFilter() {
+  const ex = document.getElementById('codeBatchExpEx');
+  const ok = document.getElementById('codeBatchMinOk');
+  const pct = document.getElementById('codeBatchMinPct');
+  if (ex) ex.value = '';
+  if (ok) ok.value = '';
+  if (pct) pct.value = '';
+  verifyStudentCodeBatch();
+}
+
+// Parseur intelligent multi-lignes : supporte les bilans Pronote complets (👤 Élève + 🔐 Code),
+// les paires 2 lignes (Nom sur ligne N / Code sur ligne N+1) et le format classique 1 ligne par élève.
+function extractBatchEntries(rawText) {
+  const rawLines = String(rawText || '').split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+  const entries = [];
+  let pendingStudent = '';
+
+  const isCodeLine = (l) => /PH-(?:OBJ-(?:ALL|\d{2})-[0-9MRT]+-[0-9.]+-\d{4}-[A-Z0-9]{4}|[A-Z0-9]{3}-\d+R-\d{1,3}-\d{4}-[A-Z0-9]{4})/i.test(l);
+  const isMetaLine = (l) => /^(?:🏅|✅|⏱️|📊|🎯|📅|🔄|Bilan\s+Maths|Réussites\s*:|Durée\s*:|Score\s*:|Mission\s*:)/i.test(l);
+
+  for (let i = 0; i < rawLines.length; i++) {
+    const line = rawLines[i];
+
+    // 1. Ligne « 👤 Élève : Prénom (Classe) » issue d'un copier-coller de bilan Pronote
+    const mStu = line.match(/^(?:👤\s*)?(?:Élève|Eleve|Nom|Prénom|Prenom)\s*:\s*(.+)$/i);
+    if (mStu && !isCodeLine(line)) {
+      pendingStudent = mStu[1].trim();
+      continue;
+    }
+
+    // 2. Ligne décorative d'un bilan Pronote sans code
+    if (isMetaLine(line) && !isCodeLine(line)) {
+      continue;
+    }
+
+    // 3. Ligne contenant un code de validation PH-...
+    if (isCodeLine(line)) {
+      const parsed = parseSingleValidationCode(line);
+      let inlineLabel = line;
+      if (parsed.found) {
+        const codeRe = new RegExp(parsed.fullCode.replace(/[-/\\^$*+?.()|[\]{}]/g, '\\$&'), 'i');
+        inlineLabel = line
+          .replace(codeRe, '')
+          .replace(/🔐|Code\s+de\s+validation\s*:?|Code\s+Pronote\s*:?|Code\s*:?/gi, '')
+          .replace(/[;\t|,:—–\-]+/g, ' ')
+          .trim();
+      }
+      const student = inlineLabel || pendingStudent || `Élève ${entries.length + 1}`;
+      pendingStudent = '';
+      entries.push({ student, line, parsed });
+      continue;
+    }
+
+    // 4. Ligne sans code : si la ligne suivante contient un code nu (format 2 lignes Pronote), on associe le nom
+    const nextLine = rawLines[i + 1] || '';
+    if (nextLine && isCodeLine(nextLine)) {
+      const nextParsed = parseSingleValidationCode(nextLine);
+      let nextInline = nextLine;
+      if (nextParsed.found) {
+        const nRe = new RegExp(nextParsed.fullCode.replace(/[-/\\^$*+?.()|[\]{}]/g, '\\$&'), 'i');
+        nextInline = nextLine
+          .replace(nRe, '')
+          .replace(/🔐|Code\s+de\s+validation\s*:?|Code\s+Pronote\s*:?|Code\s*:?/gi, '')
+          .replace(/[;\t|,:—–\-]+/g, ' ')
+          .trim();
+      }
+      if (!nextInline && line.length <= 55) {
+        pendingStudent = line.replace(/^👤\s*/, '').trim();
+        continue;
+      }
+    }
+
+    // 5. Sinon ligne vraiment sans code
+    pendingStudent = '';
+    entries.push({ student: line, line, parsed: { found: false } });
+  }
+  return entries;
+}
+
 function verifyStudentCodeBatch() {
   const ta = document.getElementById('codeBatchInput');
   const summaryEl = document.getElementById('codeBatchSummary');
+  const antiCheatEl = document.getElementById('codeBatchAntiCheat');
   const resEl = document.getElementById('codeBatchResult');
   const bCsv = document.getElementById('btnExportBatchCsv');
   const bCopy = document.getElementById('btnCopyBatchSummary');
   if (!ta || !summaryEl || !resEl) return;
 
-  const lines = ta.value.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
-  if (!lines.length) {
+  const entries = extractBatchEntries(ta.value);
+  if (!entries.length) {
     clearBatchVerifier();
     return;
   }
 
-  const seenCodes = new Map();
-  const rows = [];
-  let validCount = 0, dupCount = 0, invalidCount = 0, missingCount = 0;
+  const expEx = (document.getElementById('codeBatchExpEx') && document.getElementById('codeBatchExpEx').value || '').trim().toUpperCase();
+  const minOk = Math.max(0, parseInt(document.getElementById('codeBatchMinOk') && document.getElementById('codeBatchMinOk').value || '0', 10) || 0);
+  const minPct = Math.max(0, parseInt(document.getElementById('codeBatchMinPct') && document.getElementById('codeBatchMinPct').value || '0', 10) || 0);
+  const hasMissionFilter = Boolean(expEx || minOk > 0 || minPct > 0);
 
-  lines.forEach((line, idx) => {
-    const parsed = parseSingleValidationCode(line);
-    let studentLabel = line;
-    if (parsed.found) {
-      const codeRe = new RegExp(parsed.fullCode.replace(/[-/\\^$*+?.()|[\]{}]/g, '\\$&'), 'i');
-      studentLabel = line.replace(codeRe, '').replace(/[;\t|,:\-]+/g, ' ').trim();
-    }
-    if (!studentLabel) studentLabel = `Ligne ${idx + 1}`;
+  const seenCodes = new Map(); // fullCode -> { lineNum, student, allStudents: [] }
+  const dupGroups = new Map(); // fullCode -> [student1, student2, ...]
+  const rows = [];
+  let validCount = 0, partialCount = 0, dupCount = 0, invalidCount = 0, missingCount = 0;
+  let validPctSum = 0, validPctN = 0, totalClassSuccesses = 0;
+
+  entries.forEach((entry, idx) => {
+    const parsed = entry.parsed;
+    const studentLabel = entry.student || `Ligne ${idx + 1}`;
 
     let statusKey = 'missing';
     let statusLabel = '⚪ Sans code';
+    let missionNote = '';
     let rowBg = '#f8fafc';
     let badgeStyle = 'background:#e2e8f0; color:#475569;';
 
@@ -2823,18 +2908,48 @@ function verifyStudentCodeBatch() {
       badgeStyle = 'background:#fee2e2; color:#991b1b;';
       invalidCount++;
     } else if (seenCodes.has(parsed.fullCode)) {
+      const first = seenCodes.get(parsed.fullCode);
+      if (!dupGroups.has(parsed.fullCode)) dupGroups.set(parsed.fullCode, [first.student]);
+      dupGroups.get(parsed.fullCode).push(studentLabel);
       statusKey = 'duplicate';
-      statusLabel = `⚠️ Doublon (ligne ${seenCodes.get(parsed.fullCode)})`;
+      statusLabel = `⚠️ Doublon (= ${first.student})`;
       rowBg = '#fffbeb';
       badgeStyle = 'background:#fef3c7; color:#92400e;';
       dupCount++;
     } else {
-      seenCodes.set(parsed.fullCode, idx + 1);
-      statusKey = 'valid';
-      statusLabel = '✅ Valide';
-      rowBg = '#f0fdf4';
-      badgeStyle = 'background:#dcfce7; color:#166534;';
-      validCount++;
+      seenCodes.set(parsed.fullCode, { lineNum: idx + 1, student: studentLabel });
+      validPctSum += Number(parsed.pct) || 0;
+      validPctN++;
+      if (parsed.kind !== 'obj') totalClassSuccesses += Number(parsed.okCount) || 0;
+
+      // Contrôle des critères de Mission si renseignés
+      const fails = [];
+      if (expEx) {
+        const matchesEx = expEx === 'OBJ' ? parsed.kind === 'obj' : (parsed.exCode === expEx);
+        if (!matchesEx) fails.push(`Attendu ${expEx}, reçu ${parsed.exCode}`);
+      }
+      if (minOk > 0 && Number(parsed.okCount) < minOk) {
+        fails.push(`${parsed.okCount}/${minOk} réuss.`);
+      }
+      if (minPct > 0 && Number(parsed.pct) < minPct) {
+        fails.push(`${parsed.pct} % < ${minPct} %`);
+      }
+
+      if (hasMissionFilter && fails.length > 0) {
+        statusKey = 'partial';
+        missionNote = fails.join(' • ');
+        statusLabel = `🟠 Partiel (${missionNote})`;
+        rowBg = '#fff7ed';
+        badgeStyle = 'background:#ffedd5; color:#9a3412;';
+        partialCount++;
+      } else {
+        statusKey = 'valid';
+        missionNote = hasMissionFilter ? 'Mission validée' : '';
+        statusLabel = hasMissionFilter ? '✅ Mission validée' : '✅ Valide';
+        rowBg = '#f0fdf4';
+        badgeStyle = 'background:#dcfce7; color:#166534;';
+        validCount++;
+      }
     }
 
     rows.push({
@@ -2850,6 +2965,7 @@ function verifyStudentCodeBatch() {
       reviewDetails: parsed.found && parsed.valid && parsed.kind === 'obj' ? (parsed.reviewDetails || []) : [],
       pct: parsed.found && parsed.valid ? parsed.pct : '',
       dateFmt: parsed.found && parsed.valid ? parsed.dateFmt : '',
+      missionNote,
       statusKey,
       statusLabel,
       rowBg,
@@ -2862,17 +2978,36 @@ function verifyStudentCodeBatch() {
   const saveFeedback = document.getElementById('codeBatchSaveFeedback');
   if (bCsv) bCsv.style.display = 'inline-flex';
   if (bCopy) bCopy.style.display = 'inline-flex';
-  if (bSave) bSave.style.display = validCount > 0 ? 'inline-flex' : 'none';
+  if (bSave) bSave.style.display = (validCount + partialCount) > 0 ? 'inline-flex' : 'none';
   if (saveFeedback) saveFeedback.textContent = '';
 
+  const avgPct = validPctN > 0 ? Math.round(validPctSum / validPctN) : null;
   summaryEl.innerHTML = `
     <div style="display:flex; flex-wrap:wrap; gap:8px; font-size:0.84rem; font-weight:800;">
       <span style="background:#f1f5f9; color:#0f172a; padding:5px 10px; border-radius:8px; border:1px solid #cbd5e1;">Total : ${rows.length}</span>
-      <span style="background:#dcfce7; color:#166534; padding:5px 10px; border-radius:8px; border:1px solid #86efac;">✅ Valides : ${validCount}</span>
+      <span style="background:#dcfce7; color:#166534; padding:5px 10px; border-radius:8px; border:1px solid #86efac;">✅ ${hasMissionFilter ? 'Mission validée' : 'Valides'} : ${validCount}</span>
+      ${partialCount ? `<span style="background:#ffedd5; color:#9a3412; padding:5px 10px; border-radius:8px; border:1px solid #fdba74;">🟠 Objectif partiel : ${partialCount}</span>` : ''}
       ${dupCount ? `<span style="background:#fef3c7; color:#92400e; padding:5px 10px; border-radius:8px; border:1px solid #fcd34d;">⚠️ Doublons : ${dupCount}</span>` : ''}
       ${invalidCount ? `<span style="background:#fee2e2; color:#991b1b; padding:5px 10px; border-radius:8px; border:1px solid #fca5a5;">❌ Invalides : ${invalidCount}</span>` : ''}
       ${missingCount ? `<span style="background:#e2e8f0; color:#475569; padding:5px 10px; border-radius:8px; border:1px solid #cbd5e1;">⚪ Sans code : ${missingCount}</span>` : ''}
+      ${avgPct !== null ? `<span style="background:#eef2ff; color:#312e81; padding:5px 10px; border-radius:8px; border:1px solid #c7d2fe;">📊 Moyenne : ${avgPct} %</span>` : ''}
+      ${totalClassSuccesses > 0 ? `<span style="background:#ecfeff; color:#155e75; padding:5px 10px; border-radius:8px; border:1px solid #a5f3fc;">🔥 Cumul classe : ${totalClassSuccesses} réussites</span>` : ''}
     </div>`;
+
+  if (antiCheatEl) {
+    if (dupGroups.size > 0) {
+      const items = Array.from(dupGroups.entries()).map(([code, stus]) =>
+        `<li><code>${escapeHtml(code)}</code> partagé par : <strong>${stus.map(s => escapeHtml(s)).join(' &amp; ')}</strong></li>`
+      ).join('');
+      antiCheatEl.innerHTML = `
+        <div style="background:#fef2f2; border:1.5px solid #f87171; border-left:4px solid #dc2626; border-radius:10px; padding:9px 12px; color:#991b1b; font-size:0.83rem;">
+          <div style="font-weight:900; margin-bottom:4px;">🚨 Alerte anti-triche : ${dupGroups.size} code${dupGroups.size > 1 ? 's' : ''} identique${dupGroups.size > 1 ? 's' : ''} détecté${dupGroups.size > 1 ? 's' : ''} !</div>
+          <ul style="margin:0; padding-left:18px; line-height:1.45; font-weight:700;">${items}</ul>
+        </div>`;
+    } else {
+      antiCheatEl.innerHTML = '';
+    }
+  }
 
   resEl.innerHTML = `
     <table style="width:100%; border-collapse:collapse; font-size:0.83rem;">
@@ -2963,7 +3098,7 @@ function saveBatchResultsToActiveClass() {
   let savedCount = 0;
 
   lastBatchVerificationRows.forEach(row => {
-    if (row.statusKey !== 'valid' || !row.exCode) return;
+    if ((row.statusKey !== 'valid' && row.statusKey !== 'partial') || !row.exCode) return;
     const matched = row.matchedStudent || matchRowToClassStudent(row.student, classStudents) || row.student;
     if (!matched || /^Ligne\s+\d+$/i.test(matched)) return;
     if (!cls.exRecords[matched]) cls.exRecords[matched] = {};
@@ -2994,18 +3129,18 @@ function exportBatchVerificationCsv() {
   const esc = (v) => `"${String(v === null || v === undefined ? '' : v).replace(/"/g, '""')}"`;
   const hasClassCheck = !!(lastBatchClassReport && lastBatchClassReport.total > 0);
   const header = hasClassCheck
-    ? ['Ligne', 'Eleve', 'Eleve classe', 'Code', 'Exerciceur', 'Reussites', 'Score (%)', 'Date', 'Statut']
-    : ['Ligne', 'Eleve', 'Code', 'Exerciceur', 'Reussites', 'Score (%)', 'Date', 'Statut'];
+    ? ['Ligne', 'Eleve', 'Eleve classe', 'Code', 'Exerciceur', 'Reussites', 'Score (%)', 'Date', 'Mission', 'Statut']
+    : ['Ligne', 'Eleve', 'Code', 'Exerciceur', 'Reussites', 'Score (%)', 'Date', 'Mission', 'Statut'];
   const csvLines = [header.map(esc).join(';')];
   lastBatchVerificationRows.forEach(r => {
     const cols = hasClassCheck
-      ? [r.lineNum, r.student, r.matchedStudent || '', r.code, r.exLabel, r.okCount, r.pct, r.dateFmt, r.statusLabel]
-      : [r.lineNum, r.student, r.code, r.exLabel, r.okCount, r.pct, r.dateFmt, r.statusLabel];
+      ? [r.lineNum, r.student, r.matchedStudent || '', r.code, r.exLabel, r.okCount, r.pct, r.dateFmt, r.missionNote || '', r.statusLabel]
+      : [r.lineNum, r.student, r.code, r.exLabel, r.okCount, r.pct, r.dateFmt, r.missionNote || '', r.statusLabel];
     csvLines.push(cols.map(esc).join(';'));
   });
   if (hasClassCheck && lastBatchClassReport.missing.length) {
     lastBatchClassReport.missing.forEach(stu => {
-      csvLines.push(['', stu, stu, '', '', '', '', '', 'Manquant'].map(esc).join(';'));
+      csvLines.push(['', stu, stu, '', '', '', '', '', 'Non rendu', 'Manquant'].map(esc).join(';'));
     });
   }
   const blob = new Blob(['\uFEFF' + csvLines.join('\r\n')], { type: 'text/csv;charset=utf-8;' });
@@ -4864,3 +4999,196 @@ function copyQrLink(url) {
 function closeQrModal() {
   document.getElementById('qrModal').classList.remove('open');
 }
+
+/* ==================== GÉNÉRATEUR DE MISSION PRONOTE EN 1 LIEN + QR CODE (v120) ==================== */
+let lastMissionState = { url: '', qrSvg: '', pronoteText: '', exCode: '', goal: 8, minpct: 70, slug: 'mission_maths4e' };
+
+function openMissionModal(preselectedExId = '') {
+  const modal = document.getElementById('missionModal');
+  const exSel = document.getElementById('missionExSelect');
+  if (!modal || !exSel || !Array.isArray(EXERCICEURS) || !EXERCICEURS.length) return;
+
+  exSel.innerHTML = EXERCICEURS.map(ex =>
+    `<option value="${ex.id}">${ex.icon} ${escapeHtml(ex.title)} (${ex.exCode || ''})</option>`
+  ).join('');
+
+  if (preselectedExId && EXERCICEURS.some(e => e.id === preselectedExId)) {
+    exSel.value = preselectedExId;
+  } else if (typeof activeChapterId !== 'undefined' && activeChapterId && typeof getExerciceurForChapter === 'function') {
+    const activeEx = getExerciceurForChapter(activeChapterId);
+    if (activeEx) exSel.value = activeEx.id;
+  }
+
+  const warn = document.getElementById('missionLocalWarn');
+  if (warn) warn.style.display = window.location.protocol === 'file:' ? 'block' : 'none';
+
+  onMissionExChange();
+  modal.classList.add('open');
+}
+
+function closeMissionModal() {
+  const m = document.getElementById('missionModal');
+  if (m) m.classList.remove('open');
+}
+
+function onMissionExChange() {
+  const exSel = document.getElementById('missionExSelect');
+  const tabSel = document.getElementById('missionTabSelect');
+  if (!exSel || !tabSel) return;
+  const ex = EXERCICEURS.find(e => e.id === exSel.value) || EXERCICEURS[0];
+  const tabs = Array.isArray(ex.tabs) ? ex.tabs : [];
+  tabSel.innerHTML = `<option value="">🏠 Accueil libre de l'exerciceur</option>` + tabs.map(t =>
+    `<option value="${t.id}">${escapeHtml(t.label)}</option>`
+  ).join('');
+  if (tabs.length) tabSel.value = tabs[0].id;
+  onMissionTabChange();
+}
+
+function onMissionTabChange() {
+  const exSel = document.getElementById('missionExSelect');
+  const tabSel = document.getElementById('missionTabSelect');
+  const lvlWrap = document.getElementById('missionLvlWrap');
+  const lvlSel = document.getElementById('missionLvlSelect');
+  if (!exSel || !tabSel || !lvlWrap || !lvlSel) return;
+
+  const ex = EXERCICEURS.find(e => e.id === exSel.value) || EXERCICEURS[0];
+  const tabObj = (ex.tabs || []).find(t => t.id === tabSel.value);
+  if (tabObj && tabObj.lvlFn && Array.isArray(tabObj.levels) && tabObj.levels.length) {
+    lvlSel.innerHTML = tabObj.levels.map(l => `<option value="${l.v}">${escapeHtml(l.label)}</option>`).join('');
+    lvlWrap.style.display = 'flex';
+  } else {
+    lvlSel.innerHTML = '';
+    lvlWrap.style.display = 'none';
+  }
+  updateMissionPreview();
+}
+
+function updateMissionPreview() {
+  const exSel = document.getElementById('missionExSelect');
+  const tabSel = document.getElementById('missionTabSelect');
+  const lvlSel = document.getElementById('missionLvlSelect');
+  const goalSel = document.getElementById('missionGoalSelect');
+  const minPctSel = document.getElementById('missionMinPctSelect');
+  const lockCb = document.getElementById('missionLockCheck');
+  const msgIn = document.getElementById('missionMsgInput');
+  if (!exSel) return;
+
+  const ex = EXERCICEURS.find(e => e.id === exSel.value) || EXERCICEURS[0];
+  const tabId = tabSel ? tabSel.value : '';
+  const tabObj = (ex.tabs || []).find(t => t.id === tabId);
+  const lvlVal = (tabObj && tabObj.lvlFn && lvlSel) ? lvlSel.value : '';
+  const lvlObj = (tabObj && Array.isArray(tabObj.levels)) ? tabObj.levels.find(l => l.v === lvlVal) : null;
+  const goal = parseInt(goalSel ? goalSel.value : '8', 10) || 8;
+  const minpct = parseInt(minPctSel ? minPctSel.value : '0', 10) || 0;
+  const lock = !!(lockCb && lockCb.checked);
+  const msg = (msgIn ? msgIn.value : '').trim();
+
+  const qs = new URLSearchParams();
+  qs.set('from', 'eleves');
+  if (tabId) qs.set('tab', tabId);
+  if (tabObj && tabObj.lvlFn && lvlVal !== '') {
+    qs.set('lfn', tabObj.lvlFn);
+    qs.set('lvl', lvlVal);
+  }
+  qs.set('goal', String(goal));
+  if (minpct > 0) qs.set('minpct', String(minpct));
+  if (lock) qs.set('lock', '1');
+  if (msg) qs.set('msg', msg);
+
+  const relUrl = `${ex.file}?${qs.toString()}`;
+  let fullUrl = relUrl;
+  try { fullUrl = new URL(relUrl, window.location.href).href; } catch (e) {}
+
+  const qrSvg = (typeof window.generateQrSvg === 'function') ? window.generateQrSvg(fullUrl, 186) : '';
+  const qrWrap = document.getElementById('missionQrWrap');
+  if (qrWrap) {
+    qrWrap.innerHTML = qrSvg || '<div style="font-size:0.78rem; color:#991b1b; font-weight:700; max-width:170px;">Lien trop long pour un QR Code (raccourcis la consigne).</div>';
+  }
+  const urlBox = document.getElementById('missionUrlBox');
+  if (urlBox) urlBox.textContent = fullUrl;
+  const lenEl = document.getElementById('missionUrlLen');
+  if (lenEl) lenEl.textContent = String(fullUrl.length);
+
+  const activityDesc = [
+    ex.title,
+    tabObj ? tabObj.label : '',
+    lvlObj ? lvlObj.label : ''
+  ].filter(Boolean).join(' → ');
+
+  const pronoteLines = [
+    `🎯 MISSION MATHS 4e — ${activityDesc}`,
+    msg ? `📌 Consigne : ${msg}` : '',
+    `✅ Objectif : valider ${goal} réussites${minpct > 0 ? ` (avec au moins ${minpct} % de réussite)` : ''}.`,
+    `🔗 Lien direct : ${fullUrl}`,
+    `🏅 Une fois la mission terminée, clique sur « Bilan & Code » et colle ton bilan + code PH-${ex.exCode || 'XXX'}-... en réponse sur Pronote.`
+  ].filter(Boolean).join('\n');
+
+  const ta = document.getElementById('missionPronoteText');
+  if (ta) ta.value = pronoteLines;
+
+  lastMissionState = {
+    relUrl,
+    url: fullUrl,
+    qrSvg,
+    pronoteText: pronoteLines,
+    exCode: ex.exCode || '',
+    goal,
+    minpct,
+    slug: `mission_${(ex.exCode || '4e').toLowerCase()}_${tabId || 'libre'}`
+  };
+}
+
+function copyMissionPronoteText() {
+  if (!lastMissionState.pronoteText) return;
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(lastMissionState.pronoteText).catch(() => {});
+  }
+  const b = document.getElementById('btnCopyMissionPronote');
+  if (b) {
+    b.textContent = '✓ Texte Pronote copié !';
+    b.className = 'btn btn-success';
+    setTimeout(() => { b.textContent = '📋 Copier texte Pronote'; b.className = 'btn btn-primary'; }, 2000);
+  }
+}
+
+function copyMissionLink() {
+  if (!lastMissionState.url) return;
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(lastMissionState.url).catch(() => {});
+  }
+  const b = document.getElementById('btnCopyMissionLink');
+  if (b) {
+    b.textContent = '✓ Lien copié !';
+    setTimeout(() => { b.textContent = '🔗 Copier lien'; }, 1800);
+  }
+}
+
+function downloadMissionQrSvg() {
+  if (!lastMissionState.qrSvg) return;
+  const blob = new Blob([lastMissionState.qrSvg], { type: 'image/svg+xml;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `${lastMissionState.slug || 'mission_maths4e'}.svg`;
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+}
+
+function testMissionStudent() {
+  if (!lastMissionState.relUrl) return;
+  window.open(lastMissionState.relUrl, '_blank', 'noopener');
+}
+
+function openVerifierForCurrentMission() {
+  const st = lastMissionState;
+  closeMissionModal();
+  openCodeVerifierModal('batch');
+  const exEl = document.getElementById('codeBatchExpEx');
+  const okEl = document.getElementById('codeBatchMinOk');
+  const pctEl = document.getElementById('codeBatchMinPct');
+  if (exEl && st.exCode) exEl.value = st.exCode;
+  if (okEl) okEl.value = String(st.goal || '');
+  if (pctEl) pctEl.value = st.minpct > 0 ? String(st.minpct) : '';
+  verifyStudentCodeBatch();
+}
+

@@ -1023,6 +1023,7 @@ function closeTopOpenModal() {
     ['classBilanModal', closeClassBilanModal],
     ['exitTicketModal', closeExitTicketModal],
     ['qrModal', closeQrModal],
+    ['missionModal', closeMissionModal],
     ['codeVerifierModal', closeCodeVerifierModal],
     ['scheduleModal', closeScheduleModal],
     ['pronoteModal', closePronoteModal]

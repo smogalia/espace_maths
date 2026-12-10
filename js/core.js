@@ -655,7 +655,10 @@ function renderHubExerciceurs() {
           <button type="button" class="btn btn-exerciceur" style="flex:1.4; padding:10px; font-size:0.94rem;" onclick="launchExerciceur('${ex.file}')">
             🎮 Lancer l'exerciceur
           </button>
-          <button type="button" class="btn btn-secondary" style="padding:10px 12px; font-size:0.88rem; font-weight:800;" data-qrfile="${ex.file}" data-qrtitle="${ex.title.replace(/"/g, '&quot;')}" onclick="openQrModal(this.dataset.qrfile, this.dataset.qrtitle)" title="Afficher le QR Code en grand au TBI pour les élèves">
+          <button type="button" class="btn btn-secondary" style="padding:10px 11px; font-size:0.86rem; font-weight:800;" onclick="openMissionModal('${ex.id}')" title="Créer une Mission Pronote ciblée (onglet, niveau, objectif + QR Code)">
+            🎯 Mission
+          </button>
+          <button type="button" class="btn btn-secondary" style="padding:10px 11px; font-size:0.86rem; font-weight:800;" data-qrfile="${ex.file}" data-qrtitle="${ex.title.replace(/"/g, '&quot;')}" onclick="openQrModal(this.dataset.qrfile, this.dataset.qrtitle)" title="Afficher le QR Code en grand au TBI pour les élèves">
             📱 QR
           </button>
         </div>
