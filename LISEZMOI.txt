@@ -1,25 +1,30 @@
-ESPACE VIDÉOPROJECTION MATHS 4e — COLLÈGE PAUL HERMANN (v123)
-Correctif affichage Morpion & écriture des nombres relatifs (suppression parenthèses inutiles)
-==============================================================================================
+ESPACE VIDÉOPROJECTION MATHS 4e — COLLÈGE PAUL HERMANN (v124)
+Morpion Maths « Édition Complète » (30 choix de thèmes, 4×4, 3 équipes, Vol, Mystères, Ardoise & Chrono)
+========================================================================================================
 
-1. NOUVEAUTÉS DE LA VERSION v123
+1. NOUVEAUTÉS DE LA VERSION v124
 --------------------------------
-- Correctif d'affichage dans le Morpion Maths (`js/rituels_jeux.js`) :
-  * L'énoncé de la case dans `.duel-q-box` est désormais enveloppé dans un bloc interne
-    `<div>` (comme en Duel TBI) pour empêcher le passage à la ligne intempestif de « = ? »
-    ou des fractions lorsque la boîte est en flexbox colonne.
-- Écriture mathématique propre des nombres relatifs (Morpion, Duel TBI, La Pyramide des 4e,
-  Quiz Îlots, Labo Animations, Flash Ch. 3 & Automatismes #3) :
-  * Suppression des parenthèses inutiles autour du 1er nombre et autour des nombres positifs :
-    seul le 2e nombre porte des parenthèses lorsqu'il est négatif (ex. `−5 + 3`, `4 + (−7)`,
-    `−6 − 4`, `3 − (−8)`, `−5 × 4`, `4 × (−6)`, `−24 ÷ 6`, `35 ÷ (−7)`).
-  * Ajout des divisions de relatifs dans le thème Relatifs des jeux TBI, garantie d'au moins
-    un nombre négatif par question et généralisation du signe moins typographique (`−`) dans
-    les énoncés et les 4 choix de réponses.
-- Cache PWA v123 (`maths4e-paul-hermann-v123` + marqueurs `?v=123`).
+- Catalogue de thèmes étendu à 100 % du programme de 4e (24 thèmes dans `DUEL_THEMES`,
+  partagés par Morpion, Duel TBI, La Pyramide des 4e & Quiz Îlots) :
+  * Déblocage dans le Morpion des 9 thèmes existants + ajout des 6 thèmes BO 2026 manquants
+    (Vitesses & Grandeurs composées, Transformations, Triangles égaux, Milieux & Cercle
+    circonscrit, Notion de fonction, Scratch) + séparation Relatifs (+/−) et Relatifs (×/÷).
+  * Filtres « spécial séance » dans le Morpion : 📌 Chapitre actif (puise dans les Flash du
+    chapitre ouvert) et 📅 Automatismes par Période (P1 à P5).
+- Nouvelles variantes & règles de jeu dans le Morpion (`js/rituels_jeux.js`, `css/app.css`) :
+  * Grilles : 3×3 (aligner 3), 4×4 (aligner 3) et 4×4 (aligner 4).
+  * 2 équipes (🔵 X / 🟣 O) ou 3 équipes (🔵 X / 🟣 O / 🟢 ▲, passage auto en 4×4).
+  * ⚡ Vol de case : cliquer sur une case adverse non protégée pour la voler sur un défi.
+  * 🎁 Cases Mystère cachées : ⚡ +1 tour gratuit, 🛡️ bouclier anti-vol ou ⭐ +1 pt bonus.
+  * ⏱️ Chrono par case : Illimité, 15 s, 20 s ou 30 s avec bip et correction automatique.
+- Nouvelles options pédagogiques TBI :
+  * Modes de réponse : 4 choix (QCM), 6 choix (anti-hasard) ou 📝 Oral / Ardoise.
+  * Correction flash en cas d'erreur (bonne réponse + explication affichées à la classe).
+  * Bouton « 🎲 Tirer élèves » : désigne 1 élève présent par équipe (hors absents).
+- Cache PWA v124 (`maths4e-paul-hermann-v124` + marqueurs `?v=124`).
 
-2. FICHIERS MODIFIÉS DEPUIS LA v122 (7 fichiers)
+2. FICHIERS MODIFIÉS DEPUIS LA v123 (6 fichiers)
 ------------------------------------------------
-- Racine     : index.html, eleves.html, sw.js, LISEZMOI.txt
-- js/        : rituels_jeux.js
-- chapitres/ : ch03_relatifs.js, automatismes_4e_flash.js
+- Racine : index.html, eleves.html, sw.js, LISEZMOI.txt
+- css/   : app.css
+- js/    : rituels_jeux.js
