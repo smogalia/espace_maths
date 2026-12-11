@@ -1223,17 +1223,39 @@ function buildSosHelpHtml(exo, lvl) {
     </div>`;
 }
 
-/* ---------- JEU 3 : QUIZ EXPRESS PAR ÎLOTS (QUESTION COLLECTIVE AU TBI) ---------- */
+/* ---------- JEU 3 : QUIZ EXPRESS PAR ÎLOTS (HARMONISÉ 30 THÈMES & 3 NIVEAUX — v126) ---------- */
 const rallyState = {
   theme: 'mix',
+  difficulty: 0,
   q: null,
   revealed: false,
   qCount: 0,
   awardedSet: new Set()
 };
 
+function buildHarmonizedQuizQ(theme, diff) {
+  if (theme === 'active_chapter') {
+    const ch = (typeof activeChapterId !== 'undefined' && activeChapterId && typeof getChapterById === 'function') ? getChapterById(activeChapterId) : CHAPTERS[0];
+    if (ch && Array.isArray(ch.flashGenerators) && ch.flashGenerators.length) {
+      const it = pick(ch.flashGenerators)();
+      return { cat: ch.title, q: it.question, ans: it.answer, explain: it.detail || '' };
+    }
+  }
+  if (/^p[1-5]$/.test(theme) && typeof AUTOMATISMES_BANK !== 'undefined') {
+    const pNum = Number(theme.slice(1));
+    const pool = AUTOMATISMES_BANK.filter(it => Number(it.period) === pNum);
+    if (pool.length) {
+      const it = pick(pool);
+      const q = it.gen();
+      return { cat: `Automatismes P${pNum} (#${it.n})`, q: q.question, ans: q.answer, explain: q.detail || '' };
+    }
+  }
+  const q = genDuelQuestion(theme, diff);
+  return { cat: q.cat, q: q.q, ans: q.options[q.correctIdx], explain: q.explain || '' };
+}
+
 function nextRallyQuestion() {
-  rallyState.q = genDuelQuestion(rallyState.theme);
+  rallyState.q = buildHarmonizedQuizQ(rallyState.theme, rallyState.difficulty);
   rallyState.revealed = false;
   rallyState.awardedSet = new Set();
   rallyState.qCount++;
@@ -1263,22 +1285,36 @@ function renderRallyUI() {
   const container = document.getElementById('gamesContainer');
   if (!container) return;
   if (!rallyState.q) {
-    rallyState.q = genDuelQuestion(rallyState.theme);
+    rallyState.q = buildHarmonizedQuizQ(rallyState.theme, rallyState.difficulty);
     rallyState.qCount = 1;
   }
   const scores = ensureClassScores();
-  const themes = [
-    ['mix', '🔀 Mix 4e'], ['relatifs', '± Relatifs'], ['puissances', '10ⁿ Puissances'],
-    ['litteral', 'x Calcul littéral'], ['fractions', '½ Fractions'], ['carres', '√ Carrés & Racines'], ['equations', '⚖️ Équations']
-  ];
+  const activeChObj = (typeof activeChapterId !== 'undefined' && activeChapterId && typeof getChapterById === 'function') ? getChapterById(activeChapterId) : null;
+  const activeChLabel = activeChObj ? `📌 Chapitre actif : ${activeChObj.title}` : '📌 Chapitre actif';
 
   container.innerHTML = `
     <div class="games-wrap">
       <div class="games-bar">
         <div style="display:flex; flex-wrap:wrap; align-items:center; gap:8px;">
           <strong style="font-size:0.86rem;">Thème :</strong>
-          <select class="hub-select" onchange="rallyState.theme=this.value; nextRallyQuestion();">
-            ${themes.map(([v, l]) => `<option value="${v}" ${rallyState.theme === v ? 'selected' : ''}>${l}</option>`).join('')}
+          <select class="hub-select" style="max-width:255px;" onchange="rallyState.theme=this.value; nextRallyQuestion();">
+            <optgroup label="🎯 Spécial séance & périodes">
+              <option value="active_chapter" ${rallyState.theme === 'active_chapter' ? 'selected' : ''}>${escapeHtml(activeChLabel)}</option>
+              <option value="p1" ${rallyState.theme === 'p1' ? 'selected' : ''}>📅 Automatismes P1</option>
+              <option value="p2" ${rallyState.theme === 'p2' ? 'selected' : ''}>📅 Automatismes P2</option>
+              <option value="p3" ${rallyState.theme === 'p3' ? 'selected' : ''}>📅 Automatismes P3</option>
+              <option value="p4" ${rallyState.theme === 'p4' ? 'selected' : ''}>📅 Automatismes P4</option>
+              <option value="p5" ${rallyState.theme === 'p5' ? 'selected' : ''}>📅 Automatismes P5</option>
+            </optgroup>
+            <optgroup label="📚 Tous les thèmes 4e (24)">
+              ${DUEL_THEMES.map(t => `<option value="${t.id}" ${rallyState.theme === t.id ? 'selected' : ''}>${t.label}</option>`).join('')}
+            </optgroup>
+          </select>
+          <select class="hub-select" onchange="rallyState.difficulty=Number(this.value); nextRallyQuestion();">
+            <option value="0" ${rallyState.difficulty === 0 ? 'selected' : ''}>🔀 Mixte</option>
+            <option value="1" ${rallyState.difficulty === 1 ? 'selected' : ''}>⭐ Découverte</option>
+            <option value="2" ${rallyState.difficulty === 2 ? 'selected' : ''}>⭐⭐ 4e</option>
+            <option value="3" ${rallyState.difficulty === 3 ? 'selected' : ''}>⭐⭐⭐ Défi</option>
           </select>
           <span class="flash-qnum-pill">Défi #${rallyState.qCount}</span>
           <span class="flash-cat-pill">${rallyState.q.cat}</span>
@@ -1290,16 +1326,17 @@ function renderRallyUI() {
         <div style="font-size:0.86rem; font-weight:700; color:var(--text-muted); text-align:center;">
           ✍️ Tous les îlots cherchent sur l'ardoise / le cahier — puis on révèle et on crédite les îlots qui ont juste !
         </div>
-        <div class="duel-q-box" style="min-height:135px; font-size:clamp(1.5rem, 3.2vw, 2.35rem);">${rallyState.q.q}</div>
+        <div class="duel-q-box" style="min-height:135px; font-size:clamp(1.5rem, 3.2vw, 2.35rem);"><div>${rallyState.q.q}</div></div>
 
         ${!rallyState.revealed
           ? `<div style="display:flex; justify-content:center; gap:10px; flex-wrap:wrap;">
                <button type="button" class="btn btn-success" style="padding:11px 22px; font-size:1rem;" onclick="revealRallyAnswer()">👁️ Révéler la réponse</button>
              </div>`
           : `<div class="rally-ans-box">
-               <div style="text-align:center; font-size:1.45rem; font-weight:900; margin-bottom:12px;">
+               <div style="text-align:center; font-size:1.45rem; font-weight:900; margin-bottom:6px;">
                  ✅ Réponse : <span class="ans-value" style="font-size:1.3rem;">${rallyState.q.ans}</span>
                </div>
+               ${rallyState.q.explain ? `<div style="text-align:center; font-size:0.9rem; font-weight:700; color:#166534; margin-bottom:10px;">💡 ${rallyState.q.explain}</div>` : ''}
                <div style="font-size:0.8rem; font-weight:800; text-transform:uppercase; color:#166534; margin-bottom:8px; text-align:center;">
                  🏆 Clique sur chaque îlot ayant trouvé la bonne réponse (${rallyState.awardedSet.size} crédité${rallyState.awardedSet.size > 1 ? 's' : ''}) :
                </div>
@@ -1314,7 +1351,6 @@ function renderRallyUI() {
       </div>
     </div>`;
 }
-
 
 /* ==================== CIBLE DU JOUR & SYNTHÈSE BILAN DE CLASSE ==================== */
 function computeClassPriorityTarget(cls) {

@@ -1024,6 +1024,9 @@ function closeTopOpenModal() {
     ['exitTicketModal', closeExitTicketModal],
     ['qrModal', closeQrModal],
     ['missionModal', closeMissionModal],
+    ['interroFlashModal', closeInterroFlashModal],
+    ['seatingModal', closeSeatingModal],
+    ['dailyChallengeTbiModal', closeDailyChallengeTbiModal],
     ['codeVerifierModal', closeCodeVerifierModal],
     ['scheduleModal', closeScheduleModal],
     ['pronoteModal', closePronoteModal]

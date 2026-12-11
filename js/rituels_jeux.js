@@ -2463,6 +2463,8 @@ const EX_CODE_LABELS = {
   AUT: 'Automatismes 4e (Portail Élèves)',
   DNB: 'Épreuve DNB — Automatismes (/6)',
   BOS: '👑 Boss de chapitre (Prêt pour l’éval)',
+  CAD: '🔐 Cadenas Escape Game',
+  DLY: '📅 Défi du jour commun',
   OBJ: 'Mes Objectifs 4e (Auto-évaluation)'
 };
 
@@ -2658,6 +2660,8 @@ function clearBatchVerifier() {
   if (s) s.innerHTML = '';
   if (od) od.innerHTML = '';
   if (ac) ac.innerHTML = '';
+  const ng = document.getElementById('codeBatchNeedGroups');
+  if (ng) ng.innerHTML = '';
   if (r) r.innerHTML = '';
   if (cr) cr.innerHTML = '';
   const bCsv = document.getElementById('btnExportBatchCsv');
@@ -3037,6 +3041,7 @@ function verifyStudentCodeBatch() {
       </tbody>
     </table>`;
   renderBatchClassReport();
+  if (typeof renderBatchNeedGroups === 'function') renderBatchNeedGroups(rows);
   renderBatchObjectivesDiagnostic(rows);
 }
 
@@ -3191,6 +3196,7 @@ const DUEL_THEMES = [
 let duelState = {
   phase: 'setup', // 'setup' | 'playing' | 'finished'
   theme: 'mix',
+  difficulty: 0,
   totalQ: 7,
   p1Name: 'Joueur 1',
   p2Name: 'Joueur 2',
@@ -4164,7 +4170,14 @@ function startDuelGame() {
   duelState.p2Correct = 0;
   duelState.p1TotalTimeMs = 0;
   duelState.p2TotalTimeMs = 0;
-  duelState.questions = Array.from({ length: duelState.totalQ }, () => genDuelQuestion(duelState.theme));
+  duelState.questions = Array.from({ length: duelState.totalQ }, () => {
+    if (duelState.theme === 'active_chapter' || /^p[1-5]$/.test(duelState.theme)) {
+      const mq = genMorpionQuestion(duelState.theme, '4', false);
+      if (!mq.oralOnly && mq.options && mq.options.length === 4) return mq;
+      return genDuelQuestion(guessDuelThemeFromChapter(), duelState.difficulty);
+    }
+    return genDuelQuestion(duelState.theme, duelState.difficulty);
+  });
   duelState.qIdx = 0;
   duelState.p1Locked = false;
   duelState.p2Locked = false;
@@ -4204,7 +4217,7 @@ function answerDuel(playerNum, optIdx) {
       duelState.p2TotalTimeMs += elapsedMs;
     }
     duelState.roundResolved = true;
-    duelState.roundMsg = `✅ +${pts} pts pour ${playerNum === 1 ? duelState.p1Name : duelState.p2Name} (${sec} s${bonus > 0 ? ` • +${bonus} ⚡` : ''}) !`;
+    duelState.roundMsg = `✅ +${pts} pts pour ${playerNum === 1 ? duelState.p1Name : duelState.p2Name} (${sec} s${bonus > 0 ? ` • +${bonus} ⚡` : ''}) !${q.explain ? ` — 💡 ${q.explain}` : ''}`;
     playPickerTone(playerNum === 1 ? 740 : 880, 0.14, 0.55);
     renderDuelUI();
     duelState.nextTimer = setTimeout(advanceDuelQuestion, 1300);
@@ -4213,7 +4226,7 @@ function answerDuel(playerNum, optIdx) {
     if (duelState.p1Locked && duelState.p2Locked) {
       stopDuelLiveClock();
       duelState.roundResolved = true;
-      duelState.roundMsg = `❌ Personne ne marque sur cette question !`;
+      duelState.roundMsg = `❌ Personne ne marque ! Bonne réponse : ${q.options[q.correctIdx]}${q.explain ? ` — 💡 ${q.explain}` : ''}`;
       renderDuelUI();
       duelState.nextTimer = setTimeout(advanceDuelQuestion, 1450);
     } else {
@@ -4312,11 +4325,27 @@ function renderDuelUI() {
           <div class="flash-option-group">
             <span class="flash-option-label">1. Thème du duel</span>
             <select class="hub-select" style="font-weight:800; background:#fff;" onchange="duelState.theme=this.value">
-              ${DUEL_THEMES.map(t => `<option value="${t.id}" ${duelState.theme === t.id ? 'selected' : ''}>${t.label}</option>`).join('')}
+              <optgroup label="🎯 Spécial séance & périodes">
+                <option value="active_chapter" ${duelState.theme === 'active_chapter' ? 'selected' : ''}>📌 Chapitre actif</option>
+                <option value="p1" ${duelState.theme === 'p1' ? 'selected' : ''}>📅 Automatismes P1</option>
+                <option value="p2" ${duelState.theme === 'p2' ? 'selected' : ''}>📅 Automatismes P2</option>
+                <option value="p3" ${duelState.theme === 'p3' ? 'selected' : ''}>📅 Automatismes P3</option>
+                <option value="p4" ${duelState.theme === 'p4' ? 'selected' : ''}>📅 Automatismes P4</option>
+                <option value="p5" ${duelState.theme === 'p5' ? 'selected' : ''}>📅 Automatismes P5</option>
+              </optgroup>
+              <optgroup label="📚 Tous les thèmes 4e (24)">
+                ${DUEL_THEMES.map(t => `<option value="${t.id}" ${duelState.theme === t.id ? 'selected' : ''}>${t.label}</option>`).join('')}
+              </optgroup>
             </select>
           </div>
           <div class="flash-option-group">
-            <span class="flash-option-label">2. Nombre de questions</span>
+            <span class="flash-option-label">2. Niveau de difficulté</span>
+            <div class="flash-pill-row">
+              ${[[0, '🔀 Mixte'], [1, '⭐ Découv.'], [2, '⭐⭐ 4e'], [3, '⭐⭐⭐ Défi']].map(([v, l]) => `<button type="button" class="flash-pill ${duelState.difficulty === v ? 'selected' : ''}" onclick="duelState.difficulty=${v}; renderDuelUI();">${l}</button>`).join('')}
+            </div>
+          </div>
+          <div class="flash-option-group">
+            <span class="flash-option-label">3. Nombre de questions</span>
             <div class="flash-pill-row">
               ${[5, 7, 10, 15].map(n => `<button type="button" class="flash-pill ${duelState.totalQ === n ? 'selected' : ''}" onclick="duelState.totalQ=${n}; renderDuelUI();">${n} Q</button>`).join('')}
             </div>
@@ -4895,6 +4924,7 @@ function closeGamesModal() {
   stopMorpionTimer();
   stopPyramidDiscussionTimer();
   stopRelayTimer();
+  if (typeof stopPadlockTimer === 'function') stopPadlockTimer();
   document.getElementById('gamesOverlay').classList.remove('open');
 }
 
@@ -4903,8 +4933,12 @@ function switchGamesTab(tab) {
   if (tab !== 'morpion') stopMorpionTimer();
   if (tab !== 'pyramid') stopPyramidDiscussionTimer();
   if (tab !== 'relay') stopRelayTimer();
+  if (tab !== 'padlock' && typeof stopPadlockTimer === 'function') stopPadlockTimer();
   const map = [
     ['btnGameTabMorpion', 'morpion'],
+    ['btnGameTabConnect4', 'connect4'],
+    ['btnGameTabBingo', 'bingo'],
+    ['btnGameTabPadlock', 'padlock'],
     ['btnGameTabMemory', 'memory'],
     ['btnGameTabRally', 'rally'],
     ['btnGameTabPyramid', 'pyramid'],
@@ -4918,6 +4952,12 @@ function switchGamesTab(tab) {
     }
   });
   if (tab === 'morpion') renderMorpionUI();
+  else if (tab === 'connect4' && typeof renderConnect4UI === 'function') renderConnect4UI();
+  else if (tab === 'bingo' && typeof renderBingoUI === 'function') renderBingoUI();
+  else if (tab === 'padlock' && typeof renderPadlockTbiUI === 'function') {
+    if (!padlockState.clues.length) initPadlockTbi();
+    else renderPadlockTbiUI();
+  }
   else if (tab === 'memory') renderMemoryUI();
   else if (tab === 'pyramid') {
     if (!pyrState.currentQ && !pyrState.finished) startPyramidGame();
