@@ -3164,20 +3164,28 @@ function exportBatchVerificationCsv() {
 const DUEL_THEMES = [
   { id: 'mix', label: '🔀 Mix 4e (Tous les thèmes)' },
   { id: 'tables', label: '✖️ Tables & Calcul mental' },
-  { id: 'relatifs', label: '± Nombres relatifs' },
+  { id: 'relatifs', label: '± Relatifs (Toutes opérations)' },
+  { id: 'relatifs_add', label: '± Relatifs (+ et − uniquement)' },
+  { id: 'relatifs_mul', label: '± Relatifs (× et ÷ uniquement)' },
+  { id: 'fractions', label: '🍰 Fractions rapides' },
+  { id: 'litteral', label: '🔤 Calcul littéral (Réduire / Développer)' },
+  { id: 'equations', label: '⚖️ Équations simples' },
+  { id: 'puissances', label: '🔟 Puissances de 10 & Préfixes' },
   { id: 'carres', label: '√ Carrés & Racines carrées' },
   { id: 'pythagore', label: '📐 Pythagore (Hypoténuse / + ou −)' },
   { id: 'thales', label: '🔺 Théorème de Thalès' },
   { id: 'cosinus', label: '📏 Cosinus & Angles' },
-  { id: 'puissances', label: '🔟 Puissances de 10' },
-  { id: 'equations', label: '⚖️ Équations simples' },
   { id: 'prop', label: '📊 Pourcentages & Proportionnalité' },
-  { id: 'litteral', label: '🔤 Calcul littéral' },
-  { id: 'fractions', label: '🍰 Fractions rapides' },
+  { id: 'vitesses', label: '🚗 Vitesses & Grandeurs composées' },
   { id: 'stats', label: '📈 Statistiques (Moyenne / Médiane)' },
   { id: 'probas', label: '🎲 Probabilités' },
   { id: 'volumes', label: '🧊 Espace & Volumes' },
-  { id: 'arithmetique', label: '🔢 Arithmétique (Diviseurs / Premiers)' }
+  { id: 'transformations', label: '🔄 Transformations (Translation / Rotation)' },
+  { id: 'arithmetique', label: '🔢 Arithmétique (Diviseurs / Premiers)' },
+  { id: 'triangles_egaux', label: '📐 Triangles égaux (CCC / CAC / ACA)' },
+  { id: 'milieux_cercle', label: '⭕ Milieux & Cercle circonscrit' },
+  { id: 'fonctions', label: '📉 Notion de fonction (Images / Antécédents)' },
+  { id: 'scratch', label: '🐱 Scratch (Variables & Boucles)' }
 ];
 
 let duelState = {
@@ -3236,16 +3244,16 @@ function stopDuelLiveClock() {
   }
 }
 
-function makeUniqueChoices(correctStr, distractors) {
+function makeUniqueChoices(correctStr, distractors, count = 4) {
+  const target = Math.max(2, Number(count) || 4);
   const pool = [String(correctStr)];
   for (const d of distractors) {
     const s = String(d);
     if (s && !pool.includes(s)) pool.push(s);
-    if (pool.length === 4) break;
+    if (pool.length === target) break;
   }
-  // Fallback if fewer than 4 unique distractors
   let fallbackN = 1;
-  while (pool.length < 4) {
+  while (pool.length < target) {
     const cand = String(fallbackN++);
     if (!pool.includes(cand)) pool.push(cand);
   }
@@ -3255,7 +3263,12 @@ function makeUniqueChoices(correctStr, distractors) {
 
 function genDuelQuestion(theme) {
   const realTheme = theme === 'mix'
-    ? pick(['tables', 'relatifs', 'carres', 'pythagore', 'thales', 'cosinus', 'puissances', 'equations', 'prop', 'litteral', 'fractions', 'stats', 'probas', 'volumes', 'arithmetique'])
+    ? pick([
+      'tables', 'relatifs', 'carres', 'pythagore', 'thales', 'cosinus',
+      'puissances', 'equations', 'prop', 'vitesses', 'litteral', 'fractions',
+      'stats', 'probas', 'volumes', 'transformations', 'arithmetique',
+      'triangles_egaux', 'milieux_cercle', 'fonctions', 'scratch'
+    ])
     : theme;
 
   if (realTheme === 'tables') {
@@ -3266,10 +3279,12 @@ function genDuelQuestion(theme) {
     return { cat: 'Calcul mental', q: `<strong>${a} × ${b}</strong> = ?`, options, correctIdx };
   }
 
-  if (realTheme === 'relatifs') {
+  if (realTheme === 'relatifs' || realTheme === 'relatifs_add' || realTheme === 'relatifs_mul') {
     const fRel = (n) => (n < 0 ? `−${Math.abs(n)}` : String(n));
     const fOp2 = (n) => (n < 0 ? `(−${Math.abs(n)})` : String(n));
-    const type = pick(['add', 'sub', 'mul', 'div']);
+    const type = realTheme === 'relatifs_add'
+      ? pick(['add', 'sub'])
+      : (realTheme === 'relatifs_mul' ? pick(['mul', 'div']) : pick(['add', 'sub', 'mul', 'div']));
     if (type === 'mul') {
       let a = pick([-9, -8, -7, -6, -5, -4, -3, 3, 4, 5, 6, 7]);
       let b = pick([-7, -6, -5, -4, -3, -2, 2, 3, 4, 5]);
@@ -3598,6 +3613,161 @@ function genDuelQuestion(theme) {
     return { cat: 'Arithmétique', q: `Décomposition en <strong>facteurs premiers</strong> de <strong>${it.n}</strong> ?`, options, correctIdx };
   }
 
+  if (realTheme === 'vitesses') {
+    const mode = pick(['speed', 'dist', 'dur', 'conv']);
+    if (mode === 'speed') {
+      const cfg = pick([
+        { d: 180, t: '2 h', v: 90 }, { d: 150, t: '3 h', v: 50 },
+        { d: 240, t: '3 h', v: 80 }, { d: 45, t: '30 min', v: 90 },
+        { d: 35, t: '30 min', v: 70 }, { d: 120, t: '1 h 30', v: 80 }
+      ]);
+      const { options, correctIdx } = makeUniqueChoices(`${cfg.v} km/h`, [`${cfg.v + 10} km/h`, `${cfg.v - 15} km/h`, `${Math.round(cfg.v / 2)} km/h`, `${cfg.v + 20} km/h`]);
+      return { cat: 'Vitesses', q: `Distance <strong>${cfg.d} km</strong> en <strong>${cfg.t}</strong> → Vitesse moyenne ?`, options, correctIdx, explain: `v = d ÷ t = ${cfg.v} km/h.` };
+    }
+    if (mode === 'dist') {
+      const v = pick([60, 80, 90, 100, 120]);
+      const tCfg = pick([{ lbl: '30 min', h: 0.5 }, { lbl: '1 h 30', h: 1.5 }, { lbl: '2 h 30', h: 2.5 }, { lbl: '15 min', h: 0.25 }]);
+      const d = Math.round(v * tCfg.h);
+      const { options, correctIdx } = makeUniqueChoices(`${d} km`, [`${d + 15} km`, `${Math.max(5, d - 15)} km`, `${Math.round(v * 2)} km`, `${d + 30} km`]);
+      return { cat: 'Vitesses', q: `À <strong>${v} km/h</strong> pendant <strong>${tCfg.lbl}</strong> → Distance parcourue ?`, options, correctIdx, explain: `d = v × t = ${v} × ${fmtFr(tCfg.h)} = ${d} km.` };
+    }
+    if (mode === 'dur') {
+      const cfg = pick([
+        { lbl: '1 h 30 min', ans: '1,5 h', bad: ['1,3 h', '1,30 h', '1,25 h'] },
+        { lbl: '1 h 15 min', ans: '1,25 h', bad: ['1,15 h', '1,5 h', '1,75 h'] },
+        { lbl: '2 h 45 min', ans: '2,75 h', bad: ['2,45 h', '2,5 h', '2,25 h'] },
+        { lbl: '45 min', ans: '0,75 h', bad: ['0,45 h', '0,5 h', '0,25 h'] }
+      ]);
+      const { options, correctIdx } = makeUniqueChoices(cfg.ans, cfg.bad);
+      return { cat: 'Durées décimales', q: `Convertis <strong>${cfg.lbl}</strong> en heures décimales :`, options, correctIdx, explain: `On divise les minutes par 60 : ${cfg.lbl} = ${cfg.ans}.` };
+    }
+    const ms = pick([5, 10, 15, 20, 25, 30]);
+    const kmh = Math.round(ms * 3.6);
+    const { options, correctIdx } = makeUniqueChoices(`${kmh} km/h`, [`${ms * 3} km/h`, `${ms * 6} km/h`, `${kmh + 18} km/h`]);
+    return { cat: 'Conversions', q: `Convertis <strong>${ms} m/s</strong> en <strong>km/h</strong> :`, options, correctIdx, explain: `On multiplie par 3,6 : ${ms} × 3,6 = ${kmh} km/h.` };
+  }
+
+  if (realTheme === 'transformations') {
+    const mode = pick(['rosace', 'coord', 'conserve']);
+    if (mode === 'rosace') {
+      const n = pick([4, 5, 6, 8, 9, 10, 12]);
+      const ang = 360 / n;
+      const { options, correctIdx } = makeUniqueChoices(`${ang}°`, [`${Math.round(180 / n)}°`, `${ang + 15}°`, `${Math.max(10, ang - 15)}°`]);
+      return { cat: 'Transformations', q: `Une rosace régulière a <strong>${n} pétales</strong>.<br>Quel est l'angle de rotation élémentaire ?`, options, correctIdx, explain: `360° ÷ ${n} = ${ang}°.` };
+    }
+    if (mode === 'coord') {
+      const x = randInt(-3, 5), dx = pick([-4, -3, 2, 3, 4, 5]);
+      const fR = (v) => (v < 0 ? `−${Math.abs(v)}` : String(v));
+      const nx = x + dx;
+      const { options, correctIdx } = makeUniqueChoices(fR(nx), [fR(x - dx), fR(nx + 2), fR(nx - 2)]);
+      return { cat: 'Translation', q: `Point A(${fR(x)} ; 2) déplacé de <strong>${dx > 0 ? `+${dx} à droite` : `${Math.abs(dx)} à gauche`}</strong>.<br>Nouvelle abscisse x de A' ?`, options, correctIdx, explain: `${fR(x)} ${dx > 0 ? '+' : '−'} ${Math.abs(dx)} = ${fR(nx)}.` };
+    }
+    const aire = pick([14, 18, 24, 30, 36]);
+    const { options, correctIdx } = makeUniqueChoices(`${aire} cm²`, [`${aire * 2} cm²`, `${aire / 2} cm²`, `${aire + 6} cm²`]);
+    return { cat: 'Transformations', q: `Un triangle d'aire <strong>${aire} cm²</strong> subit une rotation de 90°.<br>Aire du triangle image ?`, options, correctIdx, explain: `La rotation conserve les longueurs et les aires (${aire} cm²).` };
+  }
+
+  if (realTheme === 'triangles_egaux') {
+    const mode = pick(['cases', 'angle', 'perim']);
+    if (mode === 'cases') {
+      const it = pick([
+        { q: `AB = DE = 5, BC = EF = 7, AC = DF = 8.<br>Quel cas d'égalité prouve que ABC et DEF sont égaux ?`, a: 'Cas CCC', b: ['Cas CAC', 'Cas ACA', 'Insuffisant (AAA)'] },
+        { q: `AB = DE = 6, AC = DF = 4 et <strong>Â = D̂ = 50°</strong>.<br>Quel cas d'égalité s'applique ?`, a: 'Cas CAC', b: ['Cas CCC', 'Cas ACA', 'Insuffisant'] },
+        { q: `BC = EF = 8, <strong>B̂ = Ê = 45°</strong> et <strong>Ĉ = F̂ = 60°</strong>.<br>Quel cas d'égalité s'applique ?`, a: 'Cas ACA', b: ['Cas CCC', 'Cas CAC', 'Insuffisant'] },
+        { q: `Deux triangles ont les mêmes angles <strong>40°, 60°, 80°</strong> (aucune longueur connue). Sont-ils forcément égaux ?`, a: 'NON (cas AAA insuffisant)', b: ['OUI (Cas CCC)', 'OUI (Cas ACA)', 'OUI (Cas CAC)'] }
+      ]);
+      const { options, correctIdx } = makeUniqueChoices(it.a, it.b);
+      return { cat: 'Triangles égaux', q: it.q, options, correctIdx, explain: `Cas d'égalité valides : CCC, CAC (angle compris) et ACA (côté compris).` };
+    }
+    if (mode === 'angle') {
+      const a = pick([35, 40, 48, 52, 65]), b = pick([45, 55, 62, 70]);
+      const c = 180 - a - b;
+      const { options, correctIdx } = makeUniqueChoices(`${c}°`, [`${c + 10}°`, `${Math.max(10, c - 10)}°`, `${a + b}°`]);
+      return { cat: 'Triangles égaux', q: `ABC et DEF sont égaux avec Â = ${a}° et B̂ = ${b}°.<br>Mesure de l'angle homologue F̂ (= Ĉ) ?`, options, correctIdx, explain: `180° − (${a}° + ${b}°) = ${c}°.` };
+    }
+    const s1 = randInt(4, 7), s2 = randInt(5, 8), s3 = randInt(6, 9);
+    const p = s1 + s2 + s3;
+    const { options, correctIdx } = makeUniqueChoices(`${p} cm`, [`${p + 3} cm`, `${p - 2} cm`, `${s1 * s2} cm`]);
+    return { cat: 'Triangles égaux', q: `ABC et DEF sont égaux. Côtés de ABC : <strong>${s1} cm, ${s2} cm, ${s3} cm</strong>.<br>Périmètre de DEF ?`, options, correctIdx, explain: `Deux triangles égaux ont les mêmes longueurs : ${s1} + ${s2} + ${s3} = ${p} cm.` };
+  }
+
+  if (realTheme === 'milieux_cercle') {
+    const mode = pick(['mid', 'double', 'radius', 'semi']);
+    if (mode === 'mid') {
+      const bc = pick([7, 8, 9, 10, 12, 14, 15, 16]);
+      const ij = bc / 2;
+      const { options, correctIdx } = makeUniqueChoices(`${fmtFr(ij)} cm`, [`${bc * 2} cm`, `${bc} cm`, `${fmtFr(ij + 2)} cm`]);
+      return { cat: 'Droite des milieux', q: `I milieu de [AB], J milieu de [AC] et <strong>BC = ${bc} cm</strong>.<br>Longueur <strong>IJ</strong> = ?`, options, correctIdx, explain: `Théorème des milieux : IJ = BC ÷ 2 = ${fmtFr(ij)} cm.` };
+    }
+    if (mode === 'double') {
+      const ij = pick([3.5, 4, 4.5, 5, 6, 7.5]);
+      const bc = ij * 2;
+      const { options, correctIdx } = makeUniqueChoices(`${fmtFr(bc)} cm`, [`${fmtFr(ij / 2)} cm`, `${fmtFr(bc + 2)} cm`, `${fmtFr(ij)} cm`]);
+      return { cat: 'Droite des milieux', q: `I milieu de [AB], J milieu de [AC] et <strong>IJ = ${fmtFr(ij)} cm</strong>.<br>Longueur <strong>BC</strong> = ?`, options, correctIdx, explain: `BC = 2 × IJ = ${fmtFr(bc)} cm.` };
+    }
+    if (mode === 'radius') {
+      const hyp = pick([6, 8, 10, 12, 13, 14, 15, 16]);
+      const r = hyp / 2;
+      const { options, correctIdx } = makeUniqueChoices(`${fmtFr(r)} cm`, [`${hyp} cm`, `${hyp * 2} cm`, `${fmtFr(r + 1)} cm`]);
+      return { cat: 'Cercle circonscrit', q: `ABC est rectangle en A avec hypoténuse <strong>BC = ${hyp} cm</strong>.<br>Rayon du cercle circonscrit ?`, options, correctIdx, explain: `L'hypoténuse est le diamètre, donc Rayon = ${hyp} ÷ 2 = ${fmtFr(r)} cm.` };
+    }
+    const { options, correctIdx } = makeUniqueChoices('Rectangle en M', ['Équilatéral', 'Isocèle en E', 'Quelconque']);
+    return { cat: 'Demi-cercle', q: `M appartient au cercle de diamètre <strong>[EF]</strong> (M ≠ E, F).<br>Nature du triangle <strong>EMF</strong> ?`, options, correctIdx, explain: `Tout triangle inscrit dans un cercle ayant un côté pour diamètre est rectangle.` };
+  }
+
+  if (realTheme === 'fonctions') {
+    const mode = pick(['image', 'ant', 'orig']);
+    if (mode === 'image') {
+      const a = pick([2, 3, 4, 5]), b = pick([-3, -2, 1, 2, 4]), x = pick([2, 3, 4, 5]);
+      const y = a * x + b;
+      const bStr = b >= 0 ? `+ ${b}` : `− ${Math.abs(b)}`;
+      const { options, correctIdx } = makeUniqueChoices(String(y), [String(a * x - b), String(y + a), String(a + x + b)]);
+      return { cat: 'Fonctions', q: `Soit <strong>f(${xVar()}) = ${a}${xVar()} ${bStr}</strong>.<br>Quelle est l'<strong>image de ${x}</strong> ?`, options, correctIdx, explain: `f(${x}) = ${a} × ${x} ${bStr} = ${y}.` };
+    }
+    if (mode === 'ant') {
+      const a = pick([2, 3, 4]), b = pick([1, 2, 3, 5]), x = randInt(2, 7);
+      const y = a * x + b;
+      const { options, correctIdx } = makeUniqueChoices(String(x), [String(a * y + b), String(x + 1), String(Math.max(1, x - 1))]);
+      return { cat: 'Fonctions', q: `Soit <strong>f(${xVar()}) = ${a}${xVar()} + ${b}</strong>.<br>Quel est l'<strong>antécédent de ${y}</strong> ?`, options, correctIdx, explain: `${a}x + ${b} = ${y} ⇒ ${a}x = ${y - b} ⇒ x = ${x}.` };
+    }
+    const b = randInt(2, 7);
+    const isProp = Math.random() < 0.5;
+    const { options, correctIdx } = makeUniqueChoices(isProp ? 'OUI (passe par (0;0))' : `NON (f(0) = ${b})`, isProp ? ['NON', 'Impossible à savoir', 'Seulement pour x > 0'] : ['OUI', 'Seulement si x = 0', 'Impossible à savoir']);
+    return {
+      cat: 'Fonctions & Prop.',
+      q: isProp
+        ? `La fonction <strong>f(${xVar()}) = ${b}${xVar()}</strong> représente-t-elle une situation de proportionnalité ?`
+        : `La fonction <strong>f(${xVar()}) = 3${xVar()} + ${b}</strong> représente-t-elle une situation de proportionnalité ?`,
+      options, correctIdx,
+      explain: isProp ? `f(0) = 0 et f(x) = ${b}x : proportionnalité ✓.` : `f(0) = ${b} ≠ 0 : pas de proportionnalité.`
+    };
+  }
+
+  if (realTheme === 'scratch') {
+    const mode = pick(['var', 'poly', 'cond']);
+    if (mode === 'var') {
+      const x = randInt(2, 6), add = randInt(2, 5), mul = pick([2, 3]);
+      const res = (x + add) * mul;
+      const { options, correctIdx } = makeUniqueChoices(String(res), [String(x + add * mul), String(x * mul + add), String(res + mul)]);
+      return { cat: 'Scratch', q: `<strong>x = ${x}</strong> → ajouter <strong>${add}</strong> à x → multiplier x par <strong>${mul}</strong>.<br>Valeur finale de <strong>x</strong> ?`, options, correctIdx, explain: `(${x} + ${add}) × ${mul} = ${x + add} × ${mul} = ${res}.` };
+    }
+    if (mode === 'poly') {
+      const cfg = pick([
+        { name: 'triangle équilatéral (3 côtés)', n: 3, deg: 120, bad: ['60°', '90°', '45°'] },
+        { name: 'carré (4 côtés)', n: 4, deg: 90, bad: ['45°', '60°', '120°'] },
+        { name: 'pentagone régulier (5 côtés)', n: 5, deg: 72, bad: ['60°', '108°', '90°'] },
+        { name: 'hexagone régulier (6 côtés)', n: 6, deg: 60, bad: ['120°', '45°', '90°'] }
+      ]);
+      const { options, correctIdx } = makeUniqueChoices(`${cfg.deg}°`, cfg.bad);
+      return { cat: 'Scratch', q: `Pour tracer un <strong>${cfg.name}</strong> dans Scratch, de quel angle faut-il tourner à chaque sommet ?`, options, correctIdx, explain: `Angle extérieur = 360° ÷ ${cfg.n} = ${cfg.deg}°.` };
+    }
+    const lim = pick([10, 12, 14, 15]);
+    const val = lim + pick([-2, 0, 2]);
+    const isLt = val < lim;
+    const { options, correctIdx } = makeUniqueChoices(isLt ? '« Gagné »' : '« Perdu »', isLt ? ['« Perdu »', 'Les deux', 'Rien'] : ['« Gagné »', 'Les deux', 'Rien']);
+    return { cat: 'Scratch', q: `Si <strong>note &lt; ${lim}</strong> alors dire <em>Gagné</em> sinon dire <em>Perdu</em>.<br>Affichage pour <strong>note = ${val}</strong> ?`, options, correctIdx, explain: `${val} < ${lim} est ${isLt ? 'Vrai' : 'Faux'}.` };
+  }
+
   // fractions
   const d = pick([3, 4, 5, 7, 8, 9]);
   const n1 = randInt(1, d - 1), n2 = randInt(1, d - 1);
@@ -3613,20 +3783,24 @@ function genDuelQuestion(theme) {
 function guessDuelThemeFromChapter() {
   const map = {
     'produit-en-croix': 'prop',
-    'grandeurs-composees': 'prop',
+    'grandeurs-composees': 'vitesses',
     'pythagore': 'pythagore',
     'nombres-relatifs': 'relatifs',
     'fractions': 'fractions',
     'calcul-litteral-equations': 'equations',
     'modeles-en-barres': 'equations',
-    'notion-fonction': 'litteral',
+    'notion-fonction': 'fonctions',
     'puissances': 'puissances',
     'thales': 'thales',
     'cosinus': 'cosinus',
     'statistiques': 'stats',
     'probabilites': 'probas',
     'espace-volumes': 'volumes',
-    'arithmetique': 'arithmetique'
+    'transformations': 'transformations',
+    'arithmetique': 'arithmetique',
+    'triangles-egaux': 'triangles_egaux',
+    'milieux-cercle-circonscrit': 'milieux_cercle',
+    'pensee-informatique-scratch': 'scratch'
   };
   return map[activeChapterId] || 'mix';
 }
@@ -4361,14 +4535,31 @@ let gamesActiveTab = 'morpion';
 
 const tttState = {
   theme: 'mix',
-  board: Array(9).fill(null), // null | 'X' | 'O'
-  turn: 'X', // 'X' (J1) | 'O' (J2)
+  gridMode: '3x3',       // '3x3' | '4x4_3' | '4x4_4'
+  teamCount: 2,          // 2 (X/O) | 3 (X/O/▲)
+  answerMode: '4',       // '4' | '6' | 'oral'
+  timerSec: 0,           // 0 (illimité) | 15 | 20 | 30
+  allowSteal: false,     // ⚡ Vol de case adversaire sur défi
+  enableMystery: true,   // 🎁 Cases mystères cachées (tour gratuit / bouclier / bonus +1 pt)
+  board: Array(9).fill(null), // null | 'X' | 'O' | 'T'
+  shields: {},           // { cellIdx: true }
+  mysteryMap: {},        // { cellIdx: 'extra_turn' | 'shield' | 'double_pts' }
+  revealedMystery: {},   // { cellIdx: 'extra_turn' | 'shield' | 'double_pts' }
+  bonusPts: { X: 0, O: 0, T: 0 },
+  turn: 'X',             // 'X' | 'O' | 'T'
   p1Ilot: 0,
   p2Ilot: 1,
+  p3Ilot: 2,
+  drawnPlayers: { X: '', O: '', T: '' },
   selectedCell: null,
+  isStealAttempt: false,
   currentQ: null,
-  statusMsg: '🔵 Tour de Joueur 1 (X) : clique sur une case libre !',
-  winner: null, // null | 'X' | 'O' | 'draw'
+  oralRevealed: false,
+  remSec: 0,
+  timerHandle: null,
+  lastFeedback: null,    // { kind: 'err' | 'bonus', html: '' }
+  statusMsg: '🔵 Tour de Équipe X : clique sur une case libre !',
+  winner: null,          // null | 'X' | 'O' | 'T' | 'draw'
   winLine: [],
   awarded: false
 };
@@ -4400,6 +4591,7 @@ function openGamesModal(tab = 'morpion') {
 }
 
 function closeGamesModal() {
+  stopMorpionTimer();
   stopPyramidDiscussionTimer();
   stopRelayTimer();
   document.getElementById('gamesOverlay').classList.remove('open');
@@ -4407,6 +4599,7 @@ function closeGamesModal() {
 
 function switchGamesTab(tab) {
   gamesActiveTab = tab;
+  if (tab !== 'morpion') stopMorpionTimer();
   if (tab !== 'pyramid') stopPyramidDiscussionTimer();
   if (tab !== 'relay') stopRelayTimer();
   const map = [
@@ -4436,68 +4629,353 @@ function switchGamesTab(tab) {
   }
 }
 
-/* ---------- JEU 1 : MORPION MATHÉMATIQUE ---------- */
+/* ---------- JEU 1 : MORPION MATHÉMATIQUE ENRICHI (v124) ---------- */
+const TTT_TEAM_META = {
+  X: { sym: 'X', icon: '🔵', label: 'Équipe X', color: '#1d4ed8', bg: '#eff6ff', border: '#2563eb' },
+  O: { sym: 'O', icon: '🟣', label: 'Équipe O', color: '#be185d', bg: '#fdf2f8', border: '#db2777' },
+  T: { sym: '▲', icon: '🟢', label: 'Équipe ▲', color: '#047857', bg: '#ecfdf5', border: '#059669' }
+};
+
+function getMorpionGridConfig() {
+  if (tttState.gridMode === '4x4_4') return { size: 4, total: 16, winLen: 4 };
+  if (tttState.gridMode === '4x4_3') return { size: 4, total: 16, winLen: 3 };
+  return { size: 3, total: 9, winLen: 3 };
+}
+
+function getMorpionActiveTeams() {
+  return tttState.teamCount === 3 ? ['X', 'O', 'T'] : ['X', 'O'];
+}
+
+function getMorpionTeamDisplay(key) {
+  const m = TTT_TEAM_META[key] || TTT_TEAM_META.X;
+  const stu = tttState.drawnPlayers && tttState.drawnPlayers[key] ? ` — ${tttState.drawnPlayers[key]}` : '';
+  return `${m.icon} ${m.label}${stu}`;
+}
+
+function stopMorpionTimer() {
+  if (tttState.timerHandle) {
+    clearInterval(tttState.timerHandle);
+    tttState.timerHandle = null;
+  }
+  tttState.remSec = 0;
+}
+
+function seedMorpionMysteryCells(totalCells) {
+  tttState.mysteryMap = {};
+  tttState.revealedMystery = {};
+  tttState.shields = {};
+  if (!tttState.enableMystery) return;
+  const count = totalCells >= 16 ? 2 : 1;
+  const types = shuffle(['extra_turn', 'shield', 'double_pts']);
+  const indices = shuffle(Array.from({ length: totalCells }, (_, i) => i)).slice(0, count);
+  indices.forEach((cellIdx, k) => {
+    tttState.mysteryMap[cellIdx] = types[k % types.length];
+  });
+}
+
 function resetMorpionGame() {
-  tttState.board = Array(9).fill(null);
+  stopMorpionTimer();
+  const cfg = getMorpionGridConfig();
+  tttState.board = Array(cfg.total).fill(null);
   tttState.turn = 'X';
   tttState.selectedCell = null;
+  tttState.isStealAttempt = false;
   tttState.currentQ = null;
+  tttState.oralRevealed = false;
   tttState.winner = null;
   tttState.winLine = [];
   tttState.awarded = false;
-  tttState.statusMsg = '🔵 Tour de Joueur 1 (X) : clique sur une case libre !';
+  tttState.lastFeedback = null;
+  tttState.bonusPts = { X: 0, O: 0, T: 0 };
+  seedMorpionMysteryCells(cfg.total);
+  tttState.statusMsg = `${getMorpionTeamDisplay('X')} : clique sur une case libre !`;
   renderMorpionUI();
+}
+
+function setMorpionTeamCount(n) {
+  tttState.teamCount = Number(n) === 3 ? 3 : 2;
+  if (tttState.teamCount === 3 && tttState.gridMode === '3x3') {
+    tttState.gridMode = '4x4_3';
+  }
+  resetMorpionGame();
+}
+
+function drawMorpionPlayers() {
+  const cls = typeof getActiveClass === 'function' ? getActiveClass() : null;
+  const present = cls && Array.isArray(cls.students)
+    ? cls.students.filter(s => !(cls.absent || []).includes(s))
+    : [];
+  if (!present.length) {
+    tttState.drawnPlayers = { X: '', O: '', T: '' };
+    tttState.lastFeedback = { kind: 'bonus', html: `ℹ️ Ajoute des élèves dans ta classe (depuis l'Accueil) pour utiliser le tirage au sort.` };
+    renderMorpionUI();
+    return;
+  }
+  const pool = shuffle([...present]);
+  const teams = getMorpionActiveTeams();
+  tttState.drawnPlayers = { X: '', O: '', T: '' };
+  teams.forEach((tk, i) => {
+    tttState.drawnPlayers[tk] = pool[i % pool.length];
+  });
+  if (typeof playPickerTone === 'function') playPickerTone(660, 0.09, 0.45);
+  if (!tttState.winner && !tttState.currentQ) {
+    tttState.statusMsg = `${getMorpionTeamDisplay(tttState.turn)} : clique sur une case !`;
+  }
+  renderMorpionUI();
+}
+
+function expandOptionsToSix(q) {
+  if (!q || !Array.isArray(q.options) || q.options.length >= 6) return q;
+  const correctStr = String(q.options[q.correctIdx] || '');
+  const plain = correctStr.replace(/<[^>]+>/g, '').trim();
+
+  const m = plain.match(/^(x\s*=\s*)?([−-]?\d+(?:,\d+)?)(.*)$/);
+  if (!m || /<sup|<math|frac/i.test(correctStr)) return q;
+  const prefix = m[1] || '';
+  const numVal = parseFloat(m[2].replace('−', '-').replace(',', '.'));
+  const suffix = m[3] || '';
+  if (isNaN(numVal)) return q;
+  const isInt = Math.abs(numVal - Math.round(numVal)) < 1e-6;
+  const fmtN = (v) => {
+    const rounded = isInt ? Math.round(v) : Math.round(v * 100) / 100;
+    const absStr = String(Math.abs(rounded)).replace('.', ',');
+    return rounded < 0 ? `−${absStr}` : absStr;
+  };
+  const step = isInt ? (Math.abs(numVal) >= 25 ? 5 : 1) : 0.5;
+  const extras = [
+    numVal + step, numVal - step, numVal + step * 2, numVal - step * 2,
+    numVal + step * 3, -numVal, numVal + 10, Math.max(0, numVal - 3)
+  ].map(v => `${prefix ? `${xVar()} = ` : ''}${fmtN(v)}${suffix}`);
+
+  const pool = [...q.options];
+  for (const cand of extras) {
+    if (!pool.includes(cand)) pool.push(cand);
+    if (pool.length === 6) break;
+  }
+  const shuffled = shuffle(pool);
+  return { ...q, options: shuffled, correctIdx: shuffled.indexOf(correctStr) };
+}
+
+function flashItemToMorpionQ(item, catFallback, choiceCount) {
+  const ansStr = String(item.answer || '').trim();
+  const plain = ansStr.replace(/<[^>]+>/g, '').trim();
+  const baseQ = {
+    cat: item.category || catFallback || 'Maths 4e',
+    q: item.question || '',
+    explain: item.detail || '',
+    rawAnswer: ansStr
+  };
+
+  const m = plain.match(/^(x\s*=\s*)?([−-]?\d+(?:,\d+)?)(.*)$/);
+  const hasHtmlAns = /<(?:math|div|table|span class="frac")/i.test(ansStr) || plain.length > 22;
+  if (choiceCount === 'oral' || !m || hasHtmlAns) {
+    return { ...baseQ, oralOnly: true, options: [], correctIdx: 0 };
+  }
+
+  const prefix = m[1] || '';
+  const numVal = parseFloat(m[2].replace('−', '-').replace(',', '.'));
+  const suffix = m[3] || '';
+  if (isNaN(numVal)) return { ...baseQ, oralOnly: true, options: [], correctIdx: 0 };
+
+  const isInt = Math.abs(numVal - Math.round(numVal)) < 1e-6;
+  const fmtN = (v) => {
+    const rounded = isInt ? Math.round(v) : Math.round(v * 100) / 100;
+    const absStr = String(Math.abs(rounded)).replace('.', ',');
+    return rounded < 0 ? `−${absStr}` : absStr;
+  };
+  const step = isInt ? (Math.abs(numVal) >= 30 ? 5 : (Math.abs(numVal) >= 12 ? 2 : 1)) : 0.5;
+  const targetN = Number(choiceCount) === 6 ? 6 : 4;
+  const cands = [
+    numVal + step, numVal - step, numVal + step * 2,
+    -numVal, numVal - step * 2, numVal + step * 3, numVal * 2
+  ].filter(v => !(numVal >= 0 && v < 0 && suffix.includes('cm')))
+   .map(v => `${prefix ? `${xVar()} = ` : ''}${fmtN(v)}${suffix}`);
+
+  const cleanCorrect = `${prefix ? `${xVar()} = ` : ''}${fmtN(numVal)}${suffix}`;
+  const { options, correctIdx } = makeUniqueChoices(cleanCorrect, cands, targetN);
+  return { ...baseQ, options, correctIdx };
+}
+
+function genMorpionQuestion(theme, answerMode, isSteal) {
+  const effectiveCount = answerMode === 'oral' ? 'oral' : (isSteal && answerMode === '4' ? 6 : Number(answerMode) || 4);
+
+  if (theme === 'active_chapter') {
+    const ch = (typeof activeChapterId !== 'undefined' && activeChapterId && typeof getChapterById === 'function')
+      ? getChapterById(activeChapterId)
+      : (Array.isArray(CHAPTERS) && CHAPTERS.length ? CHAPTERS[0] : null);
+    if (ch && Array.isArray(ch.flashGenerators) && ch.flashGenerators.length) {
+      const genFn = pick(ch.flashGenerators);
+      const item = genFn();
+      return flashItemToMorpionQ(item, ch.title, effectiveCount);
+    }
+  }
+
+  if (/^p[1-5]$/.test(theme) && typeof AUTOMATISMES_BANK !== 'undefined' && Array.isArray(AUTOMATISMES_BANK)) {
+    const pNum = Number(theme.slice(1));
+    const pool = AUTOMATISMES_BANK.filter(it => Number(it.period) === pNum);
+    if (pool.length) {
+      const autoItem = pick(pool);
+      const q = autoItem.gen();
+      return flashItemToMorpionQ({ category: `Automatismes P${pNum} (#${autoItem.n})`, question: q.question, answer: q.answer, detail: q.detail }, `Période ${pNum}`, effectiveCount);
+    }
+  }
+
+  const stealTheme = (isSteal && theme === 'mix')
+    ? pick(['relatifs', 'equations', 'pythagore', 'thales', 'cosinus', 'vitesses', 'puissances', 'litteral', 'fonctions', 'scratch'])
+    : theme;
+  let q = genDuelQuestion(stealTheme);
+  if (effectiveCount === 6) q = expandOptionsToSix(q);
+  if (effectiveCount === 'oral') {
+    q = { ...q, oralOnly: true, rawAnswer: q.options[q.correctIdx] };
+  }
+  return q;
+}
+
+function startMorpionCellTimer() {
+  stopMorpionTimer();
+  const limit = Number(tttState.timerSec) || 0;
+  if (limit <= 0) return;
+  tttState.remSec = limit;
+  tttState.timerHandle = setInterval(() => {
+    tttState.remSec--;
+    const el = document.getElementById('tttTimerPill');
+    if (el) {
+      el.textContent = `⏱️ ${tttState.remSec} s`;
+      el.classList.toggle('urgent', tttState.remSec <= 5);
+    }
+    if (tttState.remSec <= 0) {
+      stopMorpionTimer();
+      if (typeof playBeep === 'function') playBeep(false);
+      resolveMorpionTurn(false, true);
+    }
+  }, 1000);
 }
 
 function selectMorpionCell(idx) {
-  if (tttState.winner || tttState.board[idx] !== null || tttState.currentQ) return;
+  if (tttState.winner || tttState.currentQ) return;
+  const owner = tttState.board[idx];
+  const isSteal = owner !== null && owner !== tttState.turn;
+  if (owner === tttState.turn) return;
+  if (isSteal && (!tttState.allowSteal || tttState.shields[idx])) return;
+
   tttState.selectedCell = idx;
-  tttState.currentQ = genDuelQuestion(tttState.theme);
-  tttState.statusMsg = `${tttState.turn === 'X' ? '🔵 Joueur 1 (X)' : '🟣 Joueur 2 (O)'} : réponds juste pour prendre la case ${idx + 1} !`;
-  playPickerTone(540, 0.08, 0.45);
+  tttState.isStealAttempt = isSteal;
+  tttState.oralRevealed = false;
+  tttState.lastFeedback = null;
+  tttState.currentQ = genMorpionQuestion(tttState.theme, tttState.answerMode, isSteal);
+  tttState.statusMsg = isSteal
+    ? `⚡ TENTATIVE DE VOL ! ${getMorpionTeamDisplay(tttState.turn)} tente de voler la case ${idx + 1} !`
+    : `${getMorpionTeamDisplay(tttState.turn)} : réponds juste pour prendre la case ${idx + 1} !`;
+  if (typeof playPickerTone === 'function') playPickerTone(isSteal ? 660 : 540, 0.08, 0.45);
+  startMorpionCellTimer();
   renderMorpionUI();
 }
 
-function checkMorpionWinner(b) {
-  const lines = [
-    [0, 1, 2], [3, 4, 5], [6, 7, 8],
-    [0, 3, 6], [1, 4, 7], [2, 5, 8],
-    [0, 4, 8], [2, 4, 6]
-  ];
-  for (const [a, c, d] of lines) {
-    if (b[a] && b[a] === b[c] && b[a] === b[d]) return { winner: b[a], line: [a, c, d] };
+function checkMorpionWinner(board, size, winLen) {
+  const dirs = [[0, 1], [1, 0], [1, 1], [1, -1]];
+  for (let r = 0; r < size; r++) {
+    for (let c = 0; c < size; c++) {
+      const sym = board[r * size + c];
+      if (!sym) continue;
+      for (const [dr, dc] of dirs) {
+        const line = [r * size + c];
+        let ok = true;
+        for (let k = 1; k < winLen; k++) {
+          const nr = r + dr * k, nc = c + dc * k;
+          if (nr < 0 || nr >= size || nc < 0 || nc >= size || board[nr * size + nc] !== sym) {
+            ok = false; break;
+          }
+          line.push(nr * size + nc);
+        }
+        if (ok) return { winner: sym, line };
+      }
+    }
   }
-  if (b.every(cell => cell !== null)) return { winner: 'draw', line: [] };
+  if (board.every(cell => cell !== null)) return { winner: 'draw', line: [] };
   return null;
+}
+
+function nextMorpionTeam(cur) {
+  const order = getMorpionActiveTeams();
+  const i = order.indexOf(cur);
+  return order[(i + 1) % order.length];
+}
+
+function revealMorpionOralAnswer() {
+  stopMorpionTimer();
+  tttState.oralRevealed = true;
+  renderMorpionUI();
 }
 
 function answerMorpion(optIdx) {
   if (!tttState.currentQ || tttState.winner) return;
   const isRight = optIdx === tttState.currentQ.correctIdx;
+  resolveMorpionTurn(isRight, false);
+}
+
+function resolveMorpionTurn(isRight, timedOut = false) {
+  if (!tttState.currentQ || tttState.winner) return;
+  stopMorpionTimer();
+  const q = tttState.currentQ;
+  const goodAns = q.oralOnly ? (q.rawAnswer || '') : (q.options[q.correctIdx] || '');
   const cell = tttState.selectedCell;
   const curTurn = tttState.turn;
+  const wasSteal = tttState.isStealAttempt;
+  const cfg = getMorpionGridConfig();
+
   tttState.currentQ = null;
   tttState.selectedCell = null;
+  tttState.isStealAttempt = false;
+  tttState.oralRevealed = false;
 
   if (isRight) {
     tttState.board[cell] = curTurn;
-    const res = checkMorpionWinner(tttState.board);
+    let extraTurn = false;
+
+    const myst = tttState.mysteryMap[cell];
+    if (myst) {
+      delete tttState.mysteryMap[cell];
+      tttState.revealedMystery[cell] = myst;
+      if (myst === 'extra_turn') {
+        extraTurn = true;
+        tttState.lastFeedback = { kind: 'bonus', html: `🎁 <strong>CASE MYSTÈRE ! ⚡ +1 Tour gratuit !</strong> ${getMorpionTeamDisplay(curTurn)} rejoue immédiatement !` };
+      } else if (myst === 'shield') {
+        tttState.shields[cell] = true;
+        tttState.lastFeedback = { kind: 'bonus', html: `🎁 <strong>CASE MYSTÈRE ! 🛡️ Bouclier activé</strong> sur la case ${cell + 1} (impossible à voler !).` };
+      } else if (myst === 'double_pts') {
+        tttState.bonusPts[curTurn] = (Number(tttState.bonusPts[curTurn]) || 0) + 1;
+        tttState.lastFeedback = { kind: 'bonus', html: `🎁 <strong>CASE MYSTÈRE ! ⭐ +1 point bonus</strong> ajouté pour ${getMorpionTeamDisplay(curTurn)} !` };
+      }
+    } else if (wasSteal) {
+      tttState.lastFeedback = { kind: 'bonus', html: `⚡ <strong>VOL RÉUSSI !</strong> ${getMorpionTeamDisplay(curTurn)} s'empare de la case ${cell + 1} !` };
+    } else {
+      tttState.lastFeedback = null;
+    }
+
+    const res = checkMorpionWinner(tttState.board, cfg.size, cfg.winLen);
     if (res) {
       tttState.winner = res.winner;
       tttState.winLine = res.line;
+      const winIlot = res.winner === 'X' ? tttState.p1Ilot : (res.winner === 'O' ? tttState.p2Ilot : tttState.p3Ilot);
       tttState.statusMsg = res.winner === 'draw'
         ? '🤝 Match nul ! Grille complète.'
-        : `🏆 Victoire de ${res.winner === 'X' ? `🔵 Joueur 1 (Îlot ${tttState.p1Ilot + 1})` : `🟣 Joueur 2 (Îlot ${tttState.p2Ilot + 1})`} !`;
-      playPickerWinner();
+        : `🏆 Victoire de ${getMorpionTeamDisplay(res.winner)} (Îlot ${winIlot + 1}) !`;
+      if (typeof playPickerWinner === 'function') playPickerWinner();
     } else {
-      tttState.turn = curTurn === 'X' ? 'O' : 'X';
-      tttState.statusMsg = `✅ Case prise ! Au tour de ${tttState.turn === 'X' ? '🔵 Joueur 1 (X)' : '🟣 Joueur 2 (O)'}.`;
-      playPickerTone(780, 0.12, 0.5);
+      if (!extraTurn) tttState.turn = nextMorpionTeam(curTurn);
+      tttState.statusMsg = extraTurn
+        ? `⚡ Tour bonus ! ${getMorpionTeamDisplay(tttState.turn)} rejoue !`
+        : `✅ Case ${cell + 1} prise ! Au tour de ${getMorpionTeamDisplay(tttState.turn)}.`;
+      if (typeof playPickerTone === 'function') playPickerTone(extraTurn ? 880 : 780, 0.12, 0.5);
     }
   } else {
-    tttState.turn = curTurn === 'X' ? 'O' : 'X';
-    tttState.statusMsg = `❌ Raté ! La case reste libre — au tour de ${tttState.turn === 'X' ? '🔵 Joueur 1 (X)' : '🟣 Joueur 2 (O)'}.`;
-    playPickerTone(220, 0.14, 0.45);
+    tttState.turn = nextMorpionTeam(curTurn);
+    tttState.lastFeedback = {
+      kind: 'err',
+      html: `<strong>${timedOut ? '⏰ Temps écoulé !' : '❌ Raté !'}</strong> La bonne réponse était : <strong>${goodAns}</strong>${q.explain ? `<div style="font-size:0.82rem; font-weight:600; margin-top:3px; color:#7f1d1d;">💡 ${q.explain}</div>` : ''}`
+    };
+    tttState.statusMsg = `${wasSteal ? '🛡️ Vol manqué !' : 'Case restée libre.'} Au tour de ${getMorpionTeamDisplay(tttState.turn)}.`;
+    if (typeof playPickerTone === 'function') playPickerTone(220, 0.14, 0.45);
   }
   renderMorpionUI();
 }
@@ -4505,11 +4983,16 @@ function answerMorpion(optIdx) {
 function awardMorpionToScoreboard() {
   if (tttState.awarded || !tttState.winner) return;
   const scores = ensureClassScores();
-  const maxI = Math.max(tttState.p1Ilot, tttState.p2Ilot);
+  const maxI = Math.max(tttState.p1Ilot, tttState.p2Ilot, tttState.teamCount === 3 ? tttState.p3Ilot : 0);
   while (scores.length <= maxI) scores.push(0);
-  if (tttState.winner === 'X') addScoreToTeam(tttState.p1Ilot, 2);
-  else if (tttState.winner === 'O') addScoreToTeam(tttState.p2Ilot, 2);
-  else { addScoreToTeam(tttState.p1Ilot, 1); addScoreToTeam(tttState.p2Ilot, 1); }
+  if (tttState.winner === 'draw') {
+    addScoreToTeam(tttState.p1Ilot, 1 + (tttState.bonusPts.X || 0));
+    addScoreToTeam(tttState.p2Ilot, 1 + (tttState.bonusPts.O || 0));
+    if (tttState.teamCount === 3) addScoreToTeam(tttState.p3Ilot, 1 + (tttState.bonusPts.T || 0));
+  } else {
+    const winIlot = tttState.winner === 'X' ? tttState.p1Ilot : (tttState.winner === 'O' ? tttState.p2Ilot : tttState.p3Ilot);
+    addScoreToTeam(winIlot, 2 + (tttState.bonusPts[tttState.winner] || 0));
+  }
   tttState.awarded = true;
   toggleScoreboard(true);
   renderMorpionUI();
@@ -4518,63 +5001,187 @@ function awardMorpionToScoreboard() {
 function renderMorpionUI() {
   const container = document.getElementById('gamesContainer');
   if (!container) return;
+  const cfg = getMorpionGridConfig();
+  if (tttState.board.length !== cfg.total) {
+    tttState.board = Array(cfg.total).fill(null);
+    seedMorpionMysteryCells(cfg.total);
+  }
+
   const ilotOpts = (sel) => Array.from({ length: 8 }, (_, i) => `<option value="${i}" ${sel === i ? 'selected' : ''}>Îlot ${i + 1}</option>`).join('');
-  const themes = [
-    ['mix', '🔀 Mix 4e'], ['relatifs', '± Relatifs'], ['puissances', '10ⁿ Puissances'],
-    ['litteral', 'x Calcul littéral'], ['fractions', '½ Fractions'], ['carres', '√ Carrés & Racines'], ['equations', '⚖️ Équations']
+  const activeChObj = (typeof activeChapterId !== 'undefined' && activeChapterId && typeof getChapterById === 'function') ? getChapterById(activeChapterId) : null;
+  const activeChLabel = activeChObj ? `📌 Chapitre actif : ${activeChObj.title}` : '📌 Chapitre actif (Ch. 1 par défaut)';
+  const periodThemes = [
+    ['p1', '📅 Automatismes Période 1 (Août–Oct)'],
+    ['p2', '📅 Automatismes Période 2 (Oct–Déc)'],
+    ['p3', '📅 Automatismes Période 3 (Jan–Mars)'],
+    ['p4', '📅 Automatismes Période 4 (Mars–Mai)'],
+    ['p5', '📅 Automatismes Période 5 (Mai–Juil)']
   ];
 
-  const qPanelHtml = tttState.winner
-    ? `<div style="text-align:center; display:flex; flex-direction:column; align-items:center; gap:14px;">
-         <div style="font-size:3rem;">${tttState.winner === 'draw' ? '🤝' : '🏆'}</div>
-         <div style="font-size:1.35rem; font-weight:900; color:var(--text-main);">${tttState.statusMsg}</div>
-         <div style="display:flex; flex-wrap:wrap; gap:10px; justify-content:center;">
-           <button type="button" class="btn ${tttState.awarded ? 'btn-success' : 'btn-flash'}" ${tttState.awarded ? 'disabled' : ''} onclick="awardMorpionToScoreboard()">
-             ${tttState.awarded ? '✓ Points ajoutés !' : (tttState.winner === 'draw' ? '🏆 +1 pt aux 2 îlots' : `🏆 +2 pts à Îlot ${(tttState.winner === 'X' ? tttState.p1Ilot : tttState.p2Ilot) + 1}`)}
-           </button>
-           <button type="button" class="btn btn-primary" onclick="resetMorpionGame()">🔄 Nouvelle partie</button>
-         </div>
-       </div>`
-    : (tttState.currentQ
-      ? `<div style="display:flex; justify-content:space-between; align-items:center;">
-           <span class="flash-qnum-pill">Case ${tttState.selectedCell + 1} • ${tttState.turn === 'X' ? '🔵 Joueur 1 (X)' : '🟣 Joueur 2 (O)'}</span>
-           <span class="flash-cat-pill">${tttState.currentQ.cat}</span>
-         </div>
-         <div class="duel-q-box" style="min-height:110px;"><div>${tttState.currentQ.q}</div></div>
-         <div class="duel-opts-grid">
-           ${tttState.currentQ.options.map((opt, idx) => `<button type="button" class="duel-opt" onclick="answerMorpion(${idx})">${opt}</button>`).join('')}
-         </div>`
-      : `<div style="text-align:center; padding:20px; color:var(--text-secondary);">
-           <div style="font-size:2.4rem; margin-bottom:8px;">${tttState.turn === 'X' ? '🔵' : '🟣'}</div>
-           <div style="font-size:1.15rem; font-weight:800; color:var(--text-main); margin-bottom:6px;">${tttState.statusMsg}</div>
-           <div style="font-size:0.88rem;">Clique sur une case numérotée de la grille pour afficher le défi mathématique.</div>
-         </div>`);
+  const feedbackHtml = tttState.lastFeedback
+    ? `<div class="ttt-feedback-box ${tttState.lastFeedback.kind}">${tttState.lastFeedback.html}</div>`
+    : '';
+
+  const curMeta = TTT_TEAM_META[tttState.turn] || TTT_TEAM_META.X;
+  const q = tttState.currentQ;
+  let qPanelHtml = '';
+
+  if (tttState.winner) {
+    const winBonus = tttState.winner !== 'draw' ? (tttState.bonusPts[tttState.winner] || 0) : 0;
+    const winIlot = tttState.winner === 'X' ? tttState.p1Ilot : (tttState.winner === 'O' ? tttState.p2Ilot : tttState.p3Ilot);
+    qPanelHtml = `
+      <div style="text-align:center; display:flex; flex-direction:column; align-items:center; gap:14px;">
+        <div style="font-size:3rem;">${tttState.winner === 'draw' ? '🤝' : '🏆'}</div>
+        <div style="font-size:1.3rem; font-weight:900; color:var(--text-main);">${tttState.statusMsg}</div>
+        ${feedbackHtml}
+        <div style="display:flex; flex-wrap:wrap; gap:10px; justify-content:center;">
+          <button type="button" class="btn ${tttState.awarded ? 'btn-success' : 'btn-flash'}" ${tttState.awarded ? 'disabled' : ''} onclick="awardMorpionToScoreboard()">
+            ${tttState.awarded ? '✓ Points ajoutés !' : (tttState.winner === 'draw' ? '🏆 +1 pt aux îlots' : `🏆 +${2 + winBonus} pts à Îlot ${winIlot + 1}`)}
+          </button>
+          <button type="button" class="btn btn-primary" onclick="resetMorpionGame()">🔄 Nouvelle partie</button>
+        </div>
+      </div>`;
+  } else if (q) {
+    const isOral = !!q.oralOnly;
+    const optsClass = (!isOral && q.options.length > 4) ? 'duel-opts-grid opts-6' : 'duel-opts-grid';
+    qPanelHtml = `
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">
+        <span class="flash-qnum-pill" style="${tttState.isStealAttempt ? 'background:#ffedd5; color:#9a3412; border-color:#fb923c;' : ''}">
+          ${tttState.isStealAttempt ? '⚡ VOL Case ' : 'Case '}${tttState.selectedCell + 1} • ${getMorpionTeamDisplay(tttState.turn)}
+        </span>
+        <div style="display:flex; align-items:center; gap:6px;">
+          ${tttState.timerSec > 0 ? `<span class="ttt-timer-pill ${tttState.remSec <= 5 ? 'urgent' : ''}" id="tttTimerPill">⏱️ ${tttState.remSec} s</span>` : ''}
+          <span class="flash-cat-pill">${q.cat}</span>
+        </div>
+      </div>
+      <div class="duel-q-box" style="min-height:105px;"><div>${q.q}</div></div>
+      ${isOral ? `
+        ${!tttState.oralRevealed ? `
+          <div style="display:flex; flex-direction:column; align-items:center; gap:10px;">
+            <div style="font-size:0.84rem; font-weight:700; color:var(--text-secondary);">📝 Mode Oral / Ardoise : les élèves répondent sur ardoise avant de révéler.</div>
+            <button type="button" class="btn btn-primary" style="padding:12px 24px; font-size:1rem;" onclick="revealMorpionOralAnswer()">👁️ Voir la réponse</button>
+          </div>
+        ` : `
+          <div style="background:#f0fdf4; border:2px solid #22c55e; border-radius:12px; padding:12px 16px; text-align:center;">
+            <div style="font-size:0.75rem; font-weight:800; text-transform:uppercase; color:#15803d;">Réponse attendue</div>
+            <div style="font-size:1.4rem; font-weight:900; color:#14532d; margin-top:2px;">${q.rawAnswer}</div>
+            ${q.explain ? `<div style="font-size:0.85rem; color:#166534; margin-top:4px;">💡 ${q.explain}</div>` : ''}
+          </div>
+          <div style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap;">
+            <button type="button" class="btn btn-success" style="padding:11px 22px; font-size:0.98rem;" onclick="resolveMorpionTurn(true, false)">✅ Réponse juste (Prendre la case)</button>
+            <button type="button" class="btn btn-danger" style="padding:11px 22px; font-size:0.98rem;" onclick="resolveMorpionTurn(false, false)">❌ Faux (Passer le tour)</button>
+          </div>
+        `}
+      ` : `
+        <div class="${optsClass}">
+          ${q.options.map((opt, idx) => `<button type="button" class="duel-opt" onclick="answerMorpion(${idx})">${opt}</button>`).join('')}
+        </div>
+      `}`;
+  } else {
+    qPanelHtml = `
+      <div style="text-align:center; padding:14px 10px; display:flex; flex-direction:column; gap:10px; color:var(--text-secondary);">
+        <div style="font-size:2.3rem;">${curMeta.icon}</div>
+        <div style="font-size:1.12rem; font-weight:900; color:var(--text-main);">${tttState.statusMsg}</div>
+        ${feedbackHtml}
+        <div style="font-size:0.85rem;">
+          Clique sur une case libre${tttState.allowSteal ? ' <strong>ou sur une case adverse pour tenter un vol ⚡</strong>' : ''} (aligner <strong>${cfg.winLen}</strong> pour gagner).
+        </div>
+      </div>`;
+  }
 
   container.innerHTML = `
     <div class="games-wrap">
       <div class="games-bar">
         <div style="display:flex; flex-wrap:wrap; align-items:center; gap:8px;">
-          <strong style="font-size:0.86rem;">Thème :</strong>
-          <select class="hub-select" onchange="tttState.theme=this.value; resetMorpionGame();">
-            ${themes.map(([v, l]) => `<option value="${v}" ${tttState.theme === v ? 'selected' : ''}>${l}</option>`).join('')}
+          <strong style="font-size:0.84rem;">Thème :</strong>
+          <select class="hub-select" style="max-width:265px;" onchange="tttState.theme=this.value; resetMorpionGame();">
+            <optgroup label="🎯 Spécial séance & périodes">
+              <option value="active_chapter" ${tttState.theme === 'active_chapter' ? 'selected' : ''}>${escapeHtml(activeChLabel)}</option>
+              ${periodThemes.map(([v, l]) => `<option value="${v}" ${tttState.theme === v ? 'selected' : ''}>${l}</option>`).join('')}
+            </optgroup>
+            <optgroup label="📚 Tous les thèmes 4e (24 choix)">
+              ${DUEL_THEMES.map(t => `<option value="${t.id}" ${tttState.theme === t.id ? 'selected' : ''}>${t.label}</option>`).join('')}
+            </optgroup>
           </select>
-          <span style="font-size:0.82rem; font-weight:800; color:#1d4ed8;">🔵 X :</span>
-          <select class="hub-select" onchange="tttState.p1Ilot=Number(this.value)">${ilotOpts(tttState.p1Ilot)}</select>
-          <span style="font-size:0.82rem; font-weight:800; color:#be185d;">🟣 O :</span>
-          <select class="hub-select" onchange="tttState.p2Ilot=Number(this.value)">${ilotOpts(tttState.p2Ilot)}</select>
+
+          <span class="ttt-player-chip" style="background:#eff6ff; color:#1d4ed8; border:1px solid #93c5fd;">
+            🔵 X${tttState.drawnPlayers.X ? ` (${escapeHtml(tttState.drawnPlayers.X)})` : ''} :
+            <select class="hub-select" style="padding:2px 5px; font-size:0.76rem;" onchange="tttState.p1Ilot=Number(this.value)">${ilotOpts(tttState.p1Ilot)}</select>
+          </span>
+          <span class="ttt-player-chip" style="background:#fdf2f8; color:#be185d; border:1px solid #f9a8d4;">
+            🟣 O${tttState.drawnPlayers.O ? ` (${escapeHtml(tttState.drawnPlayers.O)})` : ''} :
+            <select class="hub-select" style="padding:2px 5px; font-size:0.76rem;" onchange="tttState.p2Ilot=Number(this.value)">${ilotOpts(tttState.p2Ilot)}</select>
+          </span>
+          ${tttState.teamCount === 3 ? `
+            <span class="ttt-player-chip" style="background:#ecfdf5; color:#047857; border:1px solid #6ee7b7;">
+              🟢 ▲${tttState.drawnPlayers.T ? ` (${escapeHtml(tttState.drawnPlayers.T)})` : ''} :
+              <select class="hub-select" style="padding:2px 5px; font-size:0.76rem;" onchange="tttState.p3Ilot=Number(this.value)">${ilotOpts(tttState.p3Ilot)}</select>
+            </span>` : ''}
         </div>
-        <button type="button" class="btn btn-secondary" onclick="resetMorpionGame()">↺ Recommencer</button>
+        <div style="display:flex; gap:6px; flex-wrap:wrap;">
+          <button type="button" class="btn btn-secondary" style="padding:6px 10px; font-size:0.8rem;" onclick="drawMorpionPlayers()" title="Tirer au hasard un élève présent par équipe">🎲 Tirer élèves</button>
+          <button type="button" class="btn btn-secondary" style="padding:6px 10px; font-size:0.8rem;" onclick="resetMorpionGame()">↺ Recommencer</button>
+        </div>
+      </div>
+
+      <div class="ttt-options-bar">
+        <label style="display:inline-flex; align-items:center; gap:5px;">
+          <span>Grille :</span>
+          <select class="hub-select" style="padding:3px 7px; font-size:0.79rem;" onchange="tttState.gridMode=this.value; resetMorpionGame();">
+            <option value="3x3" ${tttState.gridMode === '3x3' ? 'selected' : ''}>3×3 (Aligner 3)</option>
+            <option value="4x4_3" ${tttState.gridMode === '4x4_3' ? 'selected' : ''}>4×4 (Aligner 3)</option>
+            <option value="4x4_4" ${tttState.gridMode === '4x4_4' ? 'selected' : ''}>4×4 (Aligner 4)</option>
+          </select>
+        </label>
+        <label style="display:inline-flex; align-items:center; gap:5px;">
+          <span>Équipes :</span>
+          <select class="hub-select" style="padding:3px 7px; font-size:0.79rem;" onchange="setMorpionTeamCount(this.value)">
+            <option value="2" ${tttState.teamCount === 2 ? 'selected' : ''}>2 équipes (X / O)</option>
+            <option value="3" ${tttState.teamCount === 3 ? 'selected' : ''}>3 équipes (X / O / ▲)</option>
+          </select>
+        </label>
+        <label style="display:inline-flex; align-items:center; gap:5px;">
+          <span>Réponses :</span>
+          <select class="hub-select" style="padding:3px 7px; font-size:0.79rem;" onchange="tttState.answerMode=this.value; if(!tttState.currentQ) renderMorpionUI();">
+            <option value="4" ${tttState.answerMode === '4' ? 'selected' : ''}>4 choix (QCM)</option>
+            <option value="6" ${tttState.answerMode === '6' ? 'selected' : ''}>6 choix (Anti-hasard)</option>
+            <option value="oral" ${tttState.answerMode === 'oral' ? 'selected' : ''}>📝 Oral / Ardoise</option>
+          </select>
+        </label>
+        <label style="display:inline-flex; align-items:center; gap:5px;">
+          <span>⏱️ Chrono :</span>
+          <select class="hub-select" style="padding:3px 7px; font-size:0.79rem;" onchange="tttState.timerSec=Number(this.value);">
+            <option value="0" ${tttState.timerSec === 0 ? 'selected' : ''}>Illimité</option>
+            <option value="15" ${tttState.timerSec === 15 ? 'selected' : ''}>15 s</option>
+            <option value="20" ${tttState.timerSec === 20 ? 'selected' : ''}>20 s</option>
+            <option value="30" ${tttState.timerSec === 30 ? 'selected' : ''}>30 s</option>
+          </select>
+        </label>
+        <label class="ttt-check-pill" title="Permet de tenter de voler une case adverse (hors bouclier) sur une question défi">
+          <input type="checkbox" ${tttState.allowSteal ? 'checked' : ''} onchange="tttState.allowSteal=this.checked; renderMorpionUI();">
+          <span>⚡ Vol de case</span>
+        </label>
+        <label class="ttt-check-pill" title="Cache des cases mystères (+1 tour, bouclier 🛡️ ou +1 pt bonus)">
+          <input type="checkbox" ${tttState.enableMystery ? 'checked' : ''} onchange="tttState.enableMystery=this.checked; resetMorpionGame();">
+          <span>🎁 Cases Mystère</span>
+        </label>
       </div>
 
       <div class="ttt-layout">
-        <div class="ttt-grid">
+        <div class="ttt-grid ${cfg.size === 4 ? 'grid-4x4' : ''}">
           ${tttState.board.map((val, idx) => {
+            const sym = val ? (TTT_TEAM_META[val] ? TTT_TEAM_META[val].sym : val) : '';
+            const canStealThis = !tttState.winner && !tttState.currentQ && tttState.allowSteal && val !== null && val !== tttState.turn && !tttState.shields[idx];
+            const isDisabled = tttState.winner || tttState.currentQ || (val !== null && !canStealThis);
             let cls = 'ttt-cell';
             if (val === 'X') cls += ' is-x';
             else if (val === 'O') cls += ' is-o';
+            else if (val === 'T') cls += ' is-t';
             if (tttState.selectedCell === idx) cls += ' is-selected';
             if (tttState.winLine.includes(idx)) cls += ' is-win';
-            return `<button type="button" class="${cls}" ${(val !== null || tttState.winner || tttState.currentQ) ? 'disabled' : ''} onclick="selectMorpionCell(${idx})">${val ? val : `<span style="font-size:1.1rem; opacity:0.45;">${idx + 1}</span>`}</button>`;
+            if (canStealThis) cls += ' is-stealable';
+            const badge = tttState.shields[idx] ? '🛡️' : (tttState.revealedMystery[idx] === 'double_pts' ? '⭐' : '');
+            return `<button type="button" class="${cls}" ${isDisabled ? 'disabled' : ''} onclick="selectMorpionCell(${idx})">${badge ? `<span class="ttt-cell-badge">${badge}</span>` : ''}${sym ? sym : `<span style="font-size:1.05rem; opacity:0.45;">${idx + 1}</span>`}${canStealThis ? '<span class="ttt-cell-steal-tag">⚡ Voler</span>' : ''}</button>`;
           }).join('')}
         </div>
         <div class="ttt-q-panel">${qPanelHtml}</div>
