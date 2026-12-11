@@ -278,6 +278,8 @@ const c4State = {
   answerMode: '4', // '4' | '6' | 'oral'
   board: Array.from({ length: C4_ROWS }, () => Array(C4_COLS).fill(null)), // null | 'R' | 'Y'
   turn: 'R', // 'R' (Rouge) | 'Y' (Jaune)
+  vsCpu: false,
+  cpuThinking: false,
   p1Ilot: 0,
   p2Ilot: 1,
   drawnPlayers: { R: '', Y: '' },
@@ -292,7 +294,8 @@ const c4State = {
 };
 
 function getC4TeamLabel(k) {
-  const base = k === 'R' ? '🔴 Rouge' : '🟡 Jaune';
+  if (c4State.vsCpu && k === 'Y') return '🤖 Ordinateur';
+  const base = k === 'R' ? (c4State.vsCpu ? '🔴 Classe' : '🔴 Rouge') : '🟡 Jaune';
   const stu = c4State.drawnPlayers && c4State.drawnPlayers[k] ? ` (${c4State.drawnPlayers[k]})` : '';
   return base + stu;
 }
@@ -328,8 +331,58 @@ function findC4DropRow(col) {
   return -1;
 }
 
+function runTbiC4CpuTurn() {
+  if (!c4State.vsCpu || c4State.winner || c4State.turn !== 'Y') return;
+  c4State.cpuThinking = true;
+  c4State.statusMsg = "🤖 L'Ordinateur choisit sa colonne et calcule...";
+  renderConnect4UI();
+  setTimeout(() => {
+    c4State.cpuThinking = false;
+    if (!c4State.vsCpu || c4State.winner || c4State.turn !== 'Y') return;
+    const validCols = [];
+    for (let c = 0; c < C4_COLS; c++) if (findC4DropRow(c) !== -1) validCols.push(c);
+    if (!validCols.length) return;
+    const simWin = (col, sym) => {
+      const r = findC4DropRow(col);
+      if (r === -1) return false;
+      c4State.board[r][col] = sym;
+      const w = checkC4Winner();
+      c4State.board[r][col] = null;
+      return w && w.winner === sym;
+    };
+    let chosenCol = validCols.find(c => simWin(c, 'Y'));
+    if (chosenCol === undefined) chosenCol = validCols.find(c => simWin(c, 'R'));
+    if (chosenCol === undefined) {
+      const pref = [2, 3, 1, 4, 0, 5].filter(c => validCols.includes(c));
+      chosenCol = Math.random() < 0.7 ? pref[0] : pick(validCols);
+    }
+    if (Math.random() < 0.80) {
+      const row = findC4DropRow(chosenCol);
+      c4State.board[row][chosenCol] = 'Y';
+      const res = checkC4Winner();
+      if (res) {
+        c4State.winner = res.winner;
+        c4State.winCells = res.cells;
+        c4State.statusMsg = res.winner === 'draw' ? '🤝 Match nul !' : '🤖 PUISSANCE 4 pour l’Ordinateur ! Revanche !';
+        if (typeof playPickerTone === 'function') playPickerTone(260, 0.2, 0.5);
+      } else {
+        c4State.turn = 'R';
+        c4State.lastFeedback = { kind: 'bonus', html: `🤖 L'Ordinateur réussit son calcul et joue en <strong>colonne ${chosenCol + 1}</strong> ! À la classe (🔴) !` };
+        c4State.statusMsg = '🔴 À la classe de jouer : clique sur une colonne !';
+        if (typeof playPickerTone === 'function') playPickerTone(560, 0.1, 0.45);
+      }
+    } else {
+      c4State.turn = 'R';
+      c4State.lastFeedback = { kind: 'bonus', html: `🤖 L'Ordinateur s'est trompé sur son calcul (colonne ${chosenCol + 1} annulée) ! À la classe !` };
+      c4State.statusMsg = '🔴 L’Ordinateur a raté ! À la classe !';
+      if (typeof playPickerTone === 'function') playPickerTone(780, 0.1, 0.45);
+    }
+    renderConnect4UI();
+  }, 950);
+}
+
 function selectC4Column(col) {
-  if (c4State.winner || c4State.currentQ) return;
+  if (c4State.winner || c4State.currentQ || c4State.cpuThinking) return;
   if (findC4DropRow(col) === -1) return;
   c4State.selectedCol = col;
   c4State.oralRevealed = false;
@@ -412,6 +465,7 @@ function resolveC4Turn(isRight) {
     if (typeof playPickerTone === 'function') playPickerTone(220, 0.14, 0.45);
   }
   renderConnect4UI();
+  if (c4State.vsCpu && !c4State.winner && c4State.turn === 'Y') runTbiC4CpuTurn();
 }
 
 function awardC4ToScoreboard() {
@@ -513,9 +567,13 @@ function renderConnect4UI() {
           <span class="ttt-player-chip" style="background:#fef2f2; color:#b91c1c; border:1px solid #fca5a5;">
             🔴 <select class="hub-select" style="padding:2px 5px; font-size:0.76rem;" onchange="c4State.p1Ilot=Number(this.value)">${ilotOpts(c4State.p1Ilot)}</select>
           </span>
-          <span class="ttt-player-chip" style="background:#fefce8; color:#a16207; border:1px solid #fde047;">
+          <label class="ttt-check-pill" title="Toute la classe joue en équipe contre l'Ordinateur !">
+            <input type="checkbox" ${c4State.vsCpu ? 'checked' : ''} onchange="c4State.vsCpu=this.checked; resetConnect4Game();">
+            <span>🤖 vs Ordi</span>
+          </label>
+          ${!c4State.vsCpu ? `<span class="ttt-player-chip" style="background:#fefce8; color:#a16207; border:1px solid #fde047;">
             🟡 <select class="hub-select" style="padding:2px 5px; font-size:0.76rem;" onchange="c4State.p2Ilot=Number(this.value)">${ilotOpts(c4State.p2Ilot)}</select>
-          </span>
+          </span>` : ''}
         </div>
         <div style="display:flex; gap:6px;">
           <button type="button" class="btn btn-secondary" style="padding:6px 10px; font-size:0.8rem;" onclick="drawC4Players()">🎲 Élèves</button>
