@@ -608,15 +608,32 @@ function buildQrSnippetForChapterId(chId) {
   return `<div class="pdf-qr-box">${svg}<div class="pdf-qr-cap">${escapeHtml(cap)}</div></div>`;
 }
 
+function renderTbiMindMapTab(chId) {
+  const sel = document.getElementById('methodMindMapChSel');
+  const wrap = document.getElementById('methodMindMapSvgWrap');
+  if (!wrap) return;
+  if (sel && sel.options.length === 0 && Array.isArray(CHAPTERS)) {
+    sel.innerHTML = CHAPTERS.map(c => `<option value="${c.id}">${c.tag} — ${escapeHtml(c.title)}</option>`).join('');
+  }
+  const targetId = chId || (sel && sel.value) || activeChapterId || (CHAPTERS[0] && CHAPTERS[0].id) || 'produit-en-croix';
+  if (sel) sel.value = targetId;
+  wrap.innerHTML = typeof buildChapterMindMapSvg === 'function' ? buildChapterMindMapSvg(targetId) : '';
+}
+
 function switchMethodModalTab(tab) {
-  methodModalCurrentTab = tab === 'carnet' ? 'carnet' : 'single';
+  methodModalCurrentTab = (tab === 'carnet' || tab === 'mindmap') ? tab : 'single';
   document.querySelectorAll('#methodModalTabs .modal-tab').forEach(b => {
     b.classList.toggle('active', b.dataset.methtab === methodModalCurrentTab);
   });
   const sEl = document.getElementById('methodTabSingle');
   const cEl = document.getElementById('methodTabCarnet');
+  const mEl = document.getElementById('methodTabMindMap');
   if (sEl) sEl.style.display = methodModalCurrentTab === 'single' ? 'block' : 'none';
   if (cEl) cEl.style.display = methodModalCurrentTab === 'carnet' ? 'block' : 'none';
+  if (mEl) mEl.style.display = methodModalCurrentTab === 'mindmap' ? 'block' : 'none';
+  if (methodModalCurrentTab === 'mindmap') {
+    renderTbiMindMapTab(activeChapterId);
+  }
   if (methodModalCurrentTab === 'carnet') {
     if (carnetSelectedChapters.size === 0) {
       if (activeChapterId) carnetSelectedChapters.add(activeChapterId);

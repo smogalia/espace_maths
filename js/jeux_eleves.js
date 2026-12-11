@@ -1560,6 +1560,503 @@ function renderStuMemAiHtml() {
     </div>`;
 }
 
+
+/* ==========================================================================
+ * JEU 7 : 🎨 PIXEL ART INTERACTIF SUR TABLETTE (5 MOTIFS × 6 THÈMES — v135)
+ * ========================================================================== */
+const STU_PA_MOTIFS = {
+  volcan: {
+    name: '🌋 Volcan (Fournaise)',
+    palette: ['#bae6fd', '#ef4444', '#78716c', '#22c55e'],
+    grid: [
+      [0,0,0,1,1,0,0,0],[0,0,1,1,1,1,0,0],[0,0,0,1,1,0,0,0],[0,0,2,1,1,2,0,0],
+      [0,2,2,2,1,2,2,0],[2,2,2,2,2,2,2,2],[3,2,2,2,2,2,2,3],[3,3,3,3,3,3,3,3]
+    ]
+  },
+  tortue: {
+    name: '🐢 Tortue marine',
+    palette: ['#7dd3fc', '#86efac', '#15803d', '#fde047'],
+    grid: [
+      [0,0,0,1,1,0,0,0],[0,1,0,1,1,0,1,0],[1,1,2,2,2,2,1,1],[0,2,2,3,3,2,2,0],
+      [0,2,2,3,3,2,2,0],[1,1,2,2,2,2,1,1],[0,1,0,2,2,0,1,0],[0,0,0,1,1,0,0,0]
+    ]
+  },
+  fusee: {
+    name: '🚀 Fusée spatiale',
+    palette: ['#1e3a8a', '#e2e8f0', '#38bdf8', '#ef4444'],
+    grid: [
+      [0,0,0,3,3,0,0,0],[0,0,1,1,1,1,0,0],[0,0,1,2,2,1,0,0],[0,0,1,2,2,1,0,0],
+      [0,3,1,1,1,1,3,0],[3,3,1,1,1,1,3,3],[0,0,3,3,3,3,0,0],[0,0,0,3,3,0,0,0]
+    ]
+  },
+  manette: {
+    name: '🎮 Manette de jeu',
+    palette: ['#fef9c3', '#334155', '#3b82f6', '#ef4444'],
+    grid: [
+      [0,0,0,0,0,0,0,0],[0,1,1,1,1,1,1,0],[1,1,2,1,1,3,1,1],[1,2,2,2,1,1,3,1],
+      [1,1,2,1,1,3,1,1],[1,1,1,0,0,1,1,1],[1,1,0,0,0,0,1,1],[0,0,0,0,0,0,0,0]
+    ]
+  },
+  trophee: {
+    name: '🏆 Trophée d’or',
+    palette: ['#dbeafe', '#facc15', '#d97706', '#78350f'],
+    grid: [
+      [0,1,1,1,1,1,1,0],[2,1,1,1,1,1,1,2],[2,0,1,1,1,1,0,2],[0,0,1,1,1,1,0,0],
+      [0,0,0,2,2,0,0,0],[0,0,0,2,2,0,0,0],[0,0,3,3,3,3,0,0],[0,3,3,3,3,3,3,0]
+    ]
+  }
+};
+
+const stuPixel = {
+  motif: 'volcan',
+  theme: 'relatifs',
+  fastMode: true, // true = 16 blocs 2×2 (rapide et fun) | false = 64 cases
+  revealed: {},   // { 'r,c': true }
+  selKey: null,
+  q: null,
+  okCount: 0,
+  totCount: 0,
+  feedback: '',
+  won: false,
+  valCode: ''
+};
+
+function resetStuPixel() {
+  stuPixel.revealed = {};
+  stuPixel.selKey = null;
+  stuPixel.q = null;
+  stuPixel.okCount = 0;
+  stuPixel.totCount = 0;
+  stuPixel.feedback = '';
+  stuPixel.won = false;
+  stuPixel.valCode = '';
+  renderStudentGamesPanel();
+}
+
+function getStuPixelUnitKeys(r, c) {
+  if (!stuPixel.fastMode) return [`${r},${c}`];
+  const br = Math.floor(r / 2) * 2, bc = Math.floor(c / 2) * 2;
+  return [`${br},${bc}`, `${br},${bc + 1}`, `${br + 1},${bc}`, `${br + 1},${bc + 1}`];
+}
+
+function clickStuPixelCell(r, c) {
+  if (stuPixel.won || stuPixel.q) return;
+  const k = `${r},${c}`;
+  if (stuPixel.revealed[k]) return;
+  stuPixel.selKey = k;
+  stuPixel.q = genDuelQuestion(stuPixel.theme, 2);
+  stuPixel.feedback = '';
+  stuGameBeep(520, 0.06);
+  renderStudentGamesPanel();
+}
+
+function answerStuPixel(optIdx) {
+  if (!stuPixel.q || !stuPixel.selKey) return;
+  const q = stuPixel.q;
+  const isRight = optIdx === q.correctIdx;
+  const goodAns = q.options[q.correctIdx];
+  const [r, c] = stuPixel.selKey.split(',').map(Number);
+  stuPixel.q = null;
+  stuPixel.selKey = null;
+  stuPixel.totCount++;
+
+  if (isRight) {
+    stuPixel.okCount++;
+    getStuPixelUnitKeys(r, c).forEach(uk => { stuPixel.revealed[uk] = true; });
+    stuGameBeep(800, 0.1);
+    const revCount = Object.keys(stuPixel.revealed).length;
+    if (revCount >= 64) {
+      stuPixel.won = true;
+      const xp = stuPixel.fastMode ? 45 : 85;
+      stuPixel.valCode = recordStuGameOutcome('pixelart', true, xp, stuPixel.okCount, stuPixel.totCount);
+      stuPixel.feedback = `<div class="sg-fb ok">🎨 DESSIN RÉVÉLÉ ! C’était : <strong>${STU_PA_MOTIFS[stuPixel.motif].name}</strong> (+${xp} XP) !</div>`;
+      stuGameBeep(960, 0.18);
+    } else {
+      stuPixel.feedback = `<div class="sg-fb ok">🎨 Bien joué ! ${stuPixel.fastMode ? 'Bloc 2×2 colorié' : 'Pixel colorié'} (${Math.round((revCount / 64) * 100)} %).</div>`;
+    }
+  } else {
+    stuGameBeep(220, 0.13);
+    logStuGameMistake(q, 'Pixel Art Maths');
+    stuPixel.feedback = `<div class="sg-fb err">❌ Raté ! La bonne réponse était <strong>${goodAns}</strong>.${q.explain ? `<br>💡 ${q.explain}` : ''}</div>`;
+  }
+  renderStudentGamesPanel();
+}
+
+function renderStuPixelHtml() {
+  const m = STU_PA_MOTIFS[stuPixel.motif] || STU_PA_MOTIFS.volcan;
+  const revN = Object.keys(stuPixel.revealed).length;
+  const pct = Math.round((revN / 64) * 100);
+  const selSet = new Set(stuPixel.selKey ? getStuPixelUnitKeys(...stuPixel.selKey.split(',').map(Number)) : []);
+
+  let right = '';
+  if (stuPixel.won) {
+    right = `
+      <div class="sg-end-card">
+        <div style="font-size:2.6rem;">🎨</div>
+        <div style="font-size:1.15rem; font-weight:900; color:#15803d;">Dessin mystère dévoilé : ${m.name} !</div>
+        <div style="font-size:0.86rem; font-weight:700; color:#475569;">Calculs réussis : ${stuPixel.okCount} / ${stuPixel.totCount}</div>
+        ${stuPixel.valCode ? `<div class="auto-code-box">${escapeHtml(stuPixel.valCode)}</div><button type="button" class="btn btn-secondary" id="btnCopyPaCode" onclick="copyStuGameCode('${escapeHtml(stuPixel.valCode)}','Pixel Art 4e','btnCopyPaCode')">📋 Copier mon code (Pronote)</button>` : ''}
+        <button type="button" class="btn btn-primary" onclick="resetStuPixel()">🔄 Nouveau dessin</button>
+      </div>`;
+  } else if (stuPixel.q) {
+    right = `
+      <div class="sg-q-card">
+        <div style="display:flex; justify-content:space-between; gap:6px; flex-wrap:wrap;">
+          <span class="passport-pill">🎨 Colorier ${stuPixel.fastMode ? 'ce bloc 2×2' : 'cette case'}</span>
+          <span class="passport-pill" style="background:#eef2ff; color:#3730a3;">${stuPixel.q.cat}</span>
+        </div>
+        <div class="sg-q-text">${stuPixel.q.q}</div>
+        <div class="sg-opts-grid">
+          ${stuPixel.q.options.map((o, i) => `<button type="button" class="sg-opt-btn" onclick="answerStuPixel(${i})">${o}</button>`).join('')}
+        </div>
+      </div>`;
+  } else {
+    right = `
+      <div class="sg-idle-card">
+        <div style="font-size:2.1rem;">🎨</div>
+        <div style="font-size:1.02rem; font-weight:900;">Clique sur une case blanche de la grille pour la colorier !</div>
+        <div style="height:10px; background:#e2e8f0; border-radius:999px; overflow:hidden; width:100%;">
+          <div style="height:100%; width:${pct}%; background:linear-gradient(90deg,#6366f1,#22c55e); transition:width .25s ease;"></div>
+        </div>
+        <div style="font-size:0.82rem; font-weight:800; color:#4338ca;">Progression du dessin caché : ${pct} % (${revN}/64 pixels)</div>
+        ${stuPixel.feedback}
+      </div>`;
+  }
+
+  return `
+    <div class="sg-bar">
+      <div class="sg-bar-group">
+        <select class="auto-select" onchange="stuPixel.motif=this.value; resetStuPixel();">
+          ${Object.entries(STU_PA_MOTIFS).map(([k, v]) => `<option value="${k}" ${stuPixel.motif === k ? 'selected' : ''}>Motif mystère #${Object.keys(STU_PA_MOTIFS).indexOf(k) + 1} ${stuPixel.won && stuPixel.motif === k ? '(' + v.name + ')' : ''}</option>`).join('')}
+        </select>
+        <select class="auto-select" style="max-width:210px;" onchange="stuPixel.theme=this.value; resetStuPixel();">${getStuThemeOptionsHtml(stuPixel.theme)}</select>
+        <select class="auto-select" onchange="stuPixel.fastMode=(this.value==='fast'); resetStuPixel();">
+          <option value="fast" ${stuPixel.fastMode ? 'selected' : ''}>⚡ Rapide (16 blocs 2×2)</option>
+          <option value="full" ${!stuPixel.fastMode ? 'selected' : ''}>🎯 Complet (64 pixels)</option>
+        </select>
+      </div>
+      <button type="button" class="btn btn-secondary" onclick="resetStuPixel()">↺ Recommencer</button>
+    </div>
+    <div class="sg-split">
+      <div class="sg-pa-grid">
+        ${m.grid.map((row, r) => row.map((cid, c) => {
+          const k = `${r},${c}`;
+          const isRev = !!stuPixel.revealed[k];
+          const isSel = selSet.has(k);
+          const bg = isRev ? m.palette[cid] : (isSel ? '#fef08a' : '#ffffff');
+          return `<button type="button" class="sg-pa-cell ${isRev ? 'rev' : ''} ${isSel ? 'sel' : ''}" style="background:${bg};" ${(isRev || stuPixel.won || stuPixel.q) ? 'disabled' : ''} onclick="clickStuPixelCell(${r},${c})">${isRev ? '' : '?'}</button>`;
+        }).join('')).join('')}
+      </div>
+      <div>${right}</div>
+    </div>`;
+}
+
+/* ==========================================================================
+ * JEU 8 : 🌀 LABYRINTHE INTERACTIF (4×4 • 6 THÈMES • 3 CŒURS — v135)
+ * ========================================================================== */
+const STU_MAZE_PATHS = [
+  [[0,0],[0,1],[1,1],[1,2],[0,2],[0,3],[1,3],[2,3],[2,2],[3,2],[3,3]],
+  [[0,0],[1,0],[1,1],[2,1],[2,0],[3,0],[3,1],[3,2],[2,2],[2,3],[3,3]],
+  [[0,0],[0,1],[1,1],[2,1],[3,1],[3,2],[2,2],[1,2],[1,3],[2,3],[3,3]],
+  [[0,0],[1,0],[2,0],[2,1],[1,1],[0,1],[0,2],[0,3],[1,3],[1,2],[2,2],[2,3],[3,3]]
+];
+
+const stuMaze = {
+  theme: 'relatifs',
+  path: [],
+  cells: {},     // { 'r,c': { q, good, explain, choices: [{ dir, label, isTrue }] } }
+  posIdx: 0,     // index dans path
+  visited: [],   // ['0,0', ...]
+  hearts: 3,
+  status: 'playing', // 'playing' | 'won' | 'lost'
+  feedback: '',
+  okCount: 0,
+  totCount: 0,
+  valCode: ''
+};
+
+function initStuMaze() {
+  const path = STU_MAZE_PATHS[Math.floor(Math.random() * STU_MAZE_PATHS.length)];
+  const cells = {};
+  for (let i = 0; i < path.length - 1; i++) {
+    const [r1, c1] = path[i], [r2, c2] = path[i + 1];
+    const trueDir = r2 > r1 ? 'D' : (r2 < r1 ? 'U' : (c2 > c1 ? 'R' : 'L'));
+    const qObj = genDuelQuestion(stuMaze.theme, 2);
+    const good = qObj.options[qObj.correctIdx];
+    const wrongs = qObj.options.filter((_, idx) => idx !== qObj.correctIdx);
+    const validDirs = [];
+    if (c1 < 3) validDirs.push('R');
+    if (r1 < 3) validDirs.push('D');
+    if (c1 > 0) validDirs.push('L');
+    if (r1 > 0) validDirs.push('U');
+    const decoys = shuffle(validDirs.filter(d => d !== trueDir)).slice(0, 2);
+    const choices = shuffle([
+      { dir: trueDir, label: good, isTrue: true },
+      ...decoys.map((d, idx) => ({ dir: d, label: wrongs[idx % wrongs.length], isTrue: false }))
+    ]);
+    cells[`${r1},${c1}`] = { q: qObj.q, cat: qObj.cat, good, explain: qObj.explain || '', choices };
+  }
+  stuMaze.path = path;
+  stuMaze.cells = cells;
+  stuMaze.posIdx = 0;
+  stuMaze.visited = ['0,0'];
+  stuMaze.hearts = 3;
+  stuMaze.status = 'playing';
+  stuMaze.feedback = '';
+  stuMaze.okCount = 0;
+  stuMaze.totCount = 0;
+  stuMaze.valCode = '';
+  renderStudentGamesPanel();
+}
+
+function chooseStuMazeArrow(choiceIdx) {
+  if (stuMaze.status !== 'playing') return;
+  const [r, c] = stuMaze.path[stuMaze.posIdx];
+  const cell = stuMaze.cells[`${r},${c}`];
+  if (!cell) return;
+  const ch = cell.choices[choiceIdx];
+  stuMaze.totCount++;
+
+  if (ch && ch.isTrue) {
+    stuMaze.okCount++;
+    stuMaze.posIdx++;
+    const [nr, nc] = stuMaze.path[stuMaze.posIdx];
+    stuMaze.visited.push(`${nr},${nc}`);
+    stuGameBeep(780, 0.09);
+    if (stuMaze.posIdx >= stuMaze.path.length - 1) {
+      stuMaze.status = 'won';
+      stuMaze.valCode = recordStuGameOutcome('maze', true, 40, stuMaze.okCount, stuMaze.totCount);
+      stuMaze.feedback = `<div class="sg-fb ok">🏁 SORTIE ATTEINTE ! Bravo, tu as traversé tout le labyrinthe (+40 XP) !</div>`;
+      stuGameBeep(960, 0.18);
+    } else {
+      stuMaze.feedback = `<div class="sg-fb ok">✅ Bonne direction !${cell.explain ? ` <em>(${cell.explain})</em>` : ''}</div>`;
+    }
+  } else {
+    stuMaze.hearts--;
+    stuGameBeep(220, 0.14);
+    logStuGameMistake({ q: cell.q, cat: cell.cat, options: [cell.good], correctIdx: 0, explain: cell.explain }, 'Labyrinthe Maths');
+    if (stuMaze.hearts <= 0) {
+      stuMaze.status = 'lost';
+      stuMaze.feedback = `<div class="sg-fb err">💔 Plus de cœurs ! La bonne réponse était <strong>${cell.good}</strong>.${cell.explain ? `<br>💡 ${cell.explain}` : ''}</div>`;
+    } else {
+      stuMaze.feedback = `<div class="sg-fb err">❌ Impasse ! Tu perds 1 cœur — recalcule bien avant de choisir la flèche !</div>`;
+    }
+  }
+  renderStudentGamesPanel();
+}
+
+function renderStuMazeHtml() {
+  if (!stuMaze.path.length) { initStuMaze(); return ''; }
+  const curPos = stuMaze.path[stuMaze.posIdx];
+  const curKey = `${curPos[0]},${curPos[1]}`;
+  const curCell = stuMaze.cells[curKey];
+  const dirIcon = { R: '➡️ Droite', D: '⬇️ Bas', L: '⬅️ Gauche', U: '⬆️ Haut' };
+
+  const gridHtml = `
+    <div class="sg-maze-board">
+      ${Array.from({ length: 16 }, (_, idx) => {
+        const r = Math.floor(idx / 4), c = idx % 4, k = `${r},${c}`;
+        const isCur = k === curKey;
+        const isVis = stuMaze.visited.includes(k);
+        const isEnd = r === 3 && c === 3;
+        return `<div class="sg-maze-tile ${isCur ? 'cur' : (isVis ? 'vis' : '')} ${isEnd ? 'end' : ''}">
+          ${isCur ? '🧭' : (isEnd ? '🏁' : (r === 0 && c === 0 ? '🚩' : (isVis ? '✓' : '·')))}
+        </div>`;
+      }).join('')}
+    </div>`;
+
+  let right = '';
+  if (stuMaze.status !== 'playing') {
+    right = `
+      <div class="sg-end-card">
+        <div style="font-size:2.5rem;">${stuMaze.status === 'won' ? '🏆' : '🌀'}</div>
+        <div style="font-size:1.15rem; font-weight:900;">${stuMaze.status === 'won' ? 'Labyrinthe réussi !' : 'Bloqué dans le labyrinthe !'}</div>
+        ${stuMaze.feedback}
+        ${stuMaze.valCode ? `<div class="auto-code-box">${escapeHtml(stuMaze.valCode)}</div><button type="button" class="btn btn-secondary" id="btnCopyMzCode" onclick="copyStuGameCode('${escapeHtml(stuMaze.valCode)}','Labyrinthe Maths','btnCopyMzCode')">📋 Copier mon code (Pronote)</button>` : ''}
+        <button type="button" class="btn btn-primary" onclick="initStuMaze()">🔄 Nouveau labyrinthe</button>
+      </div>`;
+  } else if (curCell) {
+    right = `
+      <div class="sg-q-card">
+        <div style="display:flex; justify-content:space-between; gap:6px; flex-wrap:wrap;">
+          <span class="passport-pill">Étape ${stuMaze.posIdx + 1} / ${stuMaze.path.length - 1}</span>
+          <span class="passport-pill" style="background:#fef2f2; color:#991b1b;">${'❤️'.repeat(stuMaze.hearts)}${'🖤'.repeat(Math.max(0, 3 - stuMaze.hearts))}</span>
+        </div>
+        <div class="sg-q-text">${curCell.q}</div>
+        <div style="display:flex; flex-direction:column; gap:8px;">
+          ${curCell.choices.map((ch, i) => `
+            <button type="button" class="sg-opt-btn" style="display:flex; justify-content:space-between; align-items:center;" onclick="chooseStuMazeArrow(${i})">
+              <span style="font-size:0.84rem; color:#4f46e5;">${dirIcon[ch.dir]}</span>
+              <strong>${ch.label}</strong>
+            </button>`).join('')}
+        </div>
+        ${stuMaze.feedback}
+      </div>`;
+  }
+
+  return `
+    <div class="sg-bar">
+      <div class="sg-bar-group">
+        <select class="auto-select" onchange="stuMaze.theme=this.value; initStuMaze();">
+          <option value="relatifs" ${stuMaze.theme === 'relatifs' ? 'selected' : ''}>± Nombres relatifs</option>
+          <option value="equations" ${stuMaze.theme === 'equations' ? 'selected' : ''}>⚖️ Équations</option>
+          <option value="litteral" ${stuMaze.theme === 'litteral' ? 'selected' : ''}>🔤 Calcul littéral</option>
+          <option value="fractions" ${stuMaze.theme === 'fractions' ? 'selected' : ''}>🍰 Fractions</option>
+          <option value="puissances" ${stuMaze.theme === 'puissances' ? 'selected' : ''}>🔟 Puissances de 10</option>
+          <option value="prop" ${stuMaze.theme === 'prop' ? 'selected' : ''}>🏷️ Pourcentages</option>
+        </select>
+      </div>
+      <button type="button" class="btn btn-secondary" onclick="initStuMaze()">🎲 Nouveau labyrinthe</button>
+    </div>
+    <div class="sg-split">
+      <div>${gridHtml}<div style="font-size:0.78rem; font-weight:700; color:#64748b; text-align:center; margin-top:6px;">🧭 = Ta position • 🏁 = Sortie</div></div>
+      <div>${right}</div>
+    </div>`;
+}
+
+/* ==========================================================================
+ * JEU 9 : 🧱 PYRAMIDES DE CALCUL INTERACTIVES (RELATIFS, FRACTIONS, LITTÉRAL — v135)
+ * ========================================================================== */
+const stuCalcPyr = {
+  mode: 'relatifs',
+  rows: 3,
+  holesMode: 'up',
+  data: null,
+  inputs: {},
+  statusMap: {},
+  solved: false,
+  msg: '',
+  valCode: ''
+};
+
+function initStuCalcPyr() {
+  if (typeof buildCalcPyramidData !== 'function') return;
+  stuCalcPyr.data = buildCalcPyramidData(stuCalcPyr.mode, stuCalcPyr.rows, stuCalcPyr.holesMode);
+  stuCalcPyr.inputs = {};
+  stuCalcPyr.statusMap = {};
+  stuCalcPyr.solved = false;
+  stuCalcPyr.valCode = '';
+  const opW = stuCalcPyr.data.opSign === '×' ? 'le PRODUIT (×)' : 'la SOMME (+)';
+  stuCalcPyr.msg = `Chaque brique vaut ${opW} des deux briques juste en dessous !`;
+  renderStudentGamesPanel();
+}
+
+function checkStuCalcPyr() {
+  if (!stuCalcPyr.data) return;
+  const { grid, givenSet, rows, mode } = stuCalcPyr.data;
+  let tot = 0, ok = 0;
+  for (let r = 0; r < rows; r++) {
+    for (let c = 0; c <= r; c++) {
+      const k = `${r},${c}`;
+      if (givenSet.has(k)) continue;
+      tot++;
+      const inp = document.getElementById(`stuPyrIn_${r}_${c}`);
+      const val = inp ? inp.value.trim() : (stuCalcPyr.inputs[k] || '');
+      stuCalcPyr.inputs[k] = val;
+      if (normalizeCalcPyrAnswer(val, mode) === normalizeCalcPyrAnswer(grid[r][c].text, mode) && val !== '') {
+        stuCalcPyr.statusMap[k] = 'ok'; ok++;
+      } else {
+        stuCalcPyr.statusMap[k] = 'err';
+      }
+    }
+  }
+  if (ok === tot) {
+    stuCalcPyr.solved = true;
+    const xp = stuCalcPyr.rows === 4 ? 55 : 40;
+    stuCalcPyr.valCode = recordStuGameOutcome('calcpyr', true, xp, ok, tot);
+    stuCalcPyr.msg = `🏆 PYRAMIDE COMPLÉTÉE (${ok}/${tot}) ! (+${xp} XP)`;
+    stuGameBeep(940, 0.16);
+  } else {
+    stuCalcPyr.msg = `🔍 ${ok} / ${tot} briques justes : corrige les cases rouges !`;
+    stuGameBeep(260, 0.12);
+  }
+  renderStudentGamesPanel();
+}
+
+function revealStuCalcPyrHint() {
+  if (!stuCalcPyr.data || stuCalcPyr.solved) return;
+  const { grid, givenSet, rows } = stuCalcPyr.data;
+  for (let r = rows - 1; r >= 0; r--) {
+    for (let c = 0; c <= r; c++) {
+      const k = `${r},${c}`;
+      if (!givenSet.has(k) && stuCalcPyr.statusMap[k] !== 'ok') {
+        stuCalcPyr.inputs[k] = grid[r][c].text;
+        stuCalcPyr.statusMap[k] = 'ok';
+        stuCalcPyr.msg = `💡 Indice révélé : cette brique vaut ${grid[r][c].text}.`;
+        renderStudentGamesPanel();
+        return;
+      }
+    }
+  }
+}
+
+function renderStuCalcPyrHtml() {
+  if (!stuCalcPyr.data) { initStuCalcPyr(); return ''; }
+  const { grid, givenSet, opSign } = stuCalcPyr.data;
+  return `
+    <div class="sg-bar">
+      <div class="sg-bar-group">
+        <select class="auto-select" onchange="stuCalcPyr.mode=this.value; initStuCalcPyr();">
+          <option value="relatifs" ${stuCalcPyr.mode === 'relatifs' ? 'selected' : ''}>± Relatifs (Somme +)</option>
+          <option value="relatifs_mul" ${stuCalcPyr.mode === 'relatifs_mul' ? 'selected' : ''}>± Relatifs (Produit ×)</option>
+          <option value="fractions" ${stuCalcPyr.mode === 'fractions' ? 'selected' : ''}>🍰 Fractions (Somme +)</option>
+          <option value="litteral" ${stuCalcPyr.mode === 'litteral' ? 'selected' : ''}>🔤 Calcul littéral (Somme +)</option>
+        </select>
+        <select class="auto-select" onchange="stuCalcPyr.rows=Number(this.value); initStuCalcPyr();">
+          <option value="3" ${stuCalcPyr.rows === 3 ? 'selected' : ''}>3 étages</option>
+          <option value="4" ${stuCalcPyr.rows === 4 ? 'selected' : ''}>4 étages</option>
+        </select>
+        <select class="auto-select" onchange="stuCalcPyr.holesMode=this.value; initStuCalcPyr();">
+          <option value="up" ${stuCalcPyr.holesMode === 'up' ? 'selected' : ''}>⬆️ Montante</option>
+          <option value="mixed" ${stuCalcPyr.holesMode === 'mixed' ? 'selected' : ''}>↕️ À trous (Défi)</option>
+        </select>
+      </div>
+      <div class="sg-bar-group">
+        <button type="button" class="btn btn-secondary" ${stuCalcPyr.solved ? 'disabled' : ''} onclick="revealStuCalcPyrHint()">💡 1 Indice</button>
+        <button type="button" class="btn btn-secondary" onclick="initStuCalcPyr()">🎲 Nouvelle</button>
+      </div>
+    </div>
+    <div class="sg-q-card" style="align-items:center;">
+      <div style="font-size:0.88rem; font-weight:800; color:${stuCalcPyr.solved ? '#15803d' : '#334155'};">
+        <span class="passport-pill" style="margin-right:6px;">Brique = Gauche <strong>${opSign}</strong> Droite</span> ${stuCalcPyr.msg}
+      </div>
+      <div class="sg-cp-stack">
+        ${grid.map((row, r) => `
+          <div class="sg-cp-row">
+            ${row.map((cell, c) => {
+              const k = `${r},${c}`;
+              if (givenSet.has(k)) return `<div class="sg-cp-brick given">${escapeHtml(cell.text)}</div>`;
+              const st = stuCalcPyr.statusMap[k] || '';
+              return `<div class="sg-cp-brick edit ${st}">
+                <input type="text" id="stuPyrIn_${r}_${c}" class="sg-cp-in" value="${escapeHtml(stuCalcPyr.inputs[k] || '')}" placeholder="?" oninput="stuCalcPyr.inputs['${k}']=this.value" onkeydown="if(event.key==='Enter') checkStuCalcPyr();">
+              </div>`;
+            }).join('')}
+          </div>`).join('')}
+      </div>
+      <div style="display:flex; gap:8px; flex-wrap:wrap; justify-content:center; align-items:center;">
+        ${!stuCalcPyr.solved
+          ? `<button type="button" class="btn btn-success" onclick="checkStuCalcPyr()">✅ Vérifier ma pyramide</button>`
+          : `${stuCalcPyr.valCode ? `<span class="auto-code-box" style="margin:0; padding:6px 12px; font-size:0.86rem;">${escapeHtml(stuCalcPyr.valCode)}</span><button type="button" class="btn btn-secondary" id="btnCopyCpCode" onclick="copyStuGameCode('${escapeHtml(stuCalcPyr.valCode)}','Pyramide Calcul','btnCopyCpCode')">📋 Copier code</button>` : ''}
+             <button type="button" class="btn btn-primary" onclick="initStuCalcPyr()">🎲 Autre pyramide</button>`}
+      </div>
+    </div>`;
+}
+
+function applyStuGameUrlParams(game, theme, ai) {
+  const validGames = ['morpion', 'connect4', 'battleship', 'duel', 'pyramid', 'memory', 'pixelart', 'maze', 'calcpyr'];
+  if (game && validGames.includes(game)) stuGameRoom.activeGame = game;
+  const aiOk = ai && AI_LEVELS[ai] ? ai : null;
+  if (theme) {
+    stuMorp.theme = theme; stuC4.theme = theme; stuBn.theme = theme;
+    stuDuelAi.theme = theme; stuPyr.theme = theme; stuPixel.theme = theme;
+    if (['relatifs', 'equations', 'litteral', 'fractions', 'puissances', 'prop'].includes(theme)) stuMaze.theme = theme;
+  }
+  if (aiOk) {
+    stuMorp.aiLevel = aiOk; stuC4.aiLevel = aiOk; stuBn.aiLevel = aiOk;
+    stuDuelAi.aiLevel = aiOk; stuMemAi.aiLevel = aiOk;
+  }
+}
+
 /* ==========================================================================
  * RENDU PRINCIPAL DE LA SALLE DE JEUX ÉLÈVES (#jeuxPanel)
  * ========================================================================== */
@@ -1575,6 +2072,9 @@ function renderStudentGamesPanel() {
   else if (g === 'battleship') bodyHtml = renderStuBnHtml();
   else if (g === 'duel') bodyHtml = renderStuDuelAiHtml();
   else if (g === 'pyramid') bodyHtml = renderStuPyramidHtml();
+  else if (g === 'pixelart') bodyHtml = renderStuPixelHtml();
+  else if (g === 'maze') bodyHtml = renderStuMazeHtml();
+  else if (g === 'calcpyr') bodyHtml = renderStuCalcPyrHtml();
   else bodyHtml = renderStuMemAiHtml();
 
   panel.innerHTML = `
@@ -1597,6 +2097,9 @@ function renderStudentGamesPanel() {
         <button type="button" class="defis-subbtn ${g === 'duel' ? 'active' : ''}" onclick="switchStuGame('duel')">⚔️ Duel Chrono vs IA</button>
         <button type="button" class="defis-subbtn ${g === 'pyramid' ? 'active' : ''}" onclick="switchStuGame('pyramid')">🏔️ Pyramide 4e</button>
         <button type="button" class="defis-subbtn ${g === 'memory' ? 'active' : ''}" onclick="switchStuGame('memory')">🃏 Memory vs IA</button>
+        <button type="button" class="defis-subbtn ${g === 'pixelart' ? 'active' : ''}" onclick="switchStuGame('pixelart')">🎨 Pixel Art</button>
+        <button type="button" class="defis-subbtn ${g === 'maze' ? 'active' : ''}" onclick="switchStuGame('maze')">🌀 Labyrinthe</button>
+        <button type="button" class="defis-subbtn ${g === 'calcpyr' ? 'active' : ''}" onclick="switchStuGame('calcpyr')">🧱 Pyramides</button>
         <button type="button" class="defis-subbtn" style="background:#f8fafc;" onclick="defisSubTab='ceb'; switchStudentTab('defis');">🔢 Compte est Bon ↗</button>
         <button type="button" class="defis-subbtn" style="background:#f8fafc;" onclick="defisSubTab='padlock'; switchStudentTab('defis');">🔐 Cadenas Escape ↗</button>
       </div>

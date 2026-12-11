@@ -3717,6 +3717,9 @@ let duelState = {
   theme: 'mix',
   difficulty: 0,
   totalQ: 7,
+  vsCpu: false,
+  cpuLevel: 'medium', // 'easy' | 'medium' | 'hard'
+  cpuTimer: null,
   p1Name: 'Joueur 1',
   p2Name: 'Joueur 2',
   p1Ilot: 0, // index 0 -> Îlot 1
@@ -3767,6 +3770,34 @@ function stopDuelLiveClock() {
     clearInterval(duelState.liveClockInterval);
     duelState.liveClockInterval = null;
   }
+  if (duelState.cpuTimer) {
+    clearTimeout(duelState.cpuTimer);
+    duelState.cpuTimer = null;
+  }
+}
+
+function scheduleTbiDuelCpuAnswer() {
+  if (!duelState.vsCpu || duelState.phase !== 'playing' || duelState.roundResolved) return;
+  if (duelState.cpuTimer) { clearTimeout(duelState.cpuTimer); duelState.cpuTimer = null; }
+  const cfg = duelState.cpuLevel === 'easy'
+    ? { min: 6500, max: 10200, acc: 0.65 }
+    : (duelState.cpuLevel === 'hard'
+      ? { min: 2400, max: 4300, acc: 0.94 }
+      : { min: 4300, max: 7200, acc: 0.80 });
+  const delay = cfg.min + Math.floor(Math.random() * (cfg.max - cfg.min));
+  duelState.cpuTimer = setTimeout(() => {
+    duelState.cpuTimer = null;
+    if (!duelState.vsCpu || duelState.phase !== 'playing' || duelState.roundResolved || duelState.p2Locked) return;
+    const q = duelState.questions[duelState.qIdx];
+    if (!q) return;
+    const isRight = Math.random() < cfg.acc;
+    let choice = q.correctIdx;
+    if (!isRight) {
+      const wrongs = [0, 1, 2, 3].filter(i => i !== q.correctIdx);
+      choice = pick(wrongs);
+    }
+    answerDuel(2, choice);
+  }, delay);
 }
 
 /* makeUniqueChoices & genDuelQuestion mutualisés dans js/questions_jeux.js (v134) */
@@ -3810,6 +3841,7 @@ function openDuelModal(origin = 'session') {
 }
 
 function closeDuelModal() {
+  stopDuelLiveClock();
   if (duelState.nextTimer) { clearTimeout(duelState.nextTimer); duelState.nextTimer = null; }
   if (typeof cleanupRemoteDuel === 'function') cleanupRemoteDuel();
   document.getElementById('duelOverlay').classList.remove('open');
@@ -3847,7 +3879,12 @@ function startDuelGame() {
   const n1El = document.getElementById('duelP1Input');
   const n2El = document.getElementById('duelP2Input');
   if (n1El && n1El.value.trim()) duelState.p1Name = n1El.value.trim();
-  if (n2El && n2El.value.trim()) duelState.p2Name = n2El.value.trim();
+  if (duelState.vsCpu) {
+    const lbl = duelState.cpuLevel === 'easy' ? 'Facile' : (duelState.cpuLevel === 'hard' ? 'Expert' : 'Moyen');
+    duelState.p2Name = `🤖 Ordinateur (${lbl})`;
+  } else if (n2El && n2El.value.trim()) {
+    duelState.p2Name = n2El.value.trim();
+  }
 
   duelState.p1Score = 0;
   duelState.p2Score = 0;
@@ -3875,6 +3912,7 @@ function startDuelGame() {
   playPickerTone(660, 0.1, 0.5);
   renderDuelUI();
   startDuelLiveClock();
+  scheduleTbiDuelCpuAnswer();
 }
 
 function answerDuel(playerNum, optIdx) {
@@ -3933,6 +3971,7 @@ function advanceDuelQuestion() {
     duelState.roundMsg = '⚡ 100 pts + jusqu’à +100 pts de bonus rapidité !';
     renderDuelUI();
     startDuelLiveClock();
+    scheduleTbiDuelCpuAnswer();
   } else {
     stopDuelLiveClock();
     duelState.phase = 'finished';
@@ -3994,15 +4033,33 @@ function renderDuelUI() {
           <div class="duel-vs-badge">VS</div>
 
           <div class="duel-player-card duel-p2-card">
-            <div style="font-size:0.8rem; font-weight:900; text-transform:uppercase; color:#be185d;">🟣 Joueur Droite (Touches U-I-O-P)</div>
-            <div style="display:flex; gap:6px;">
-              <input type="text" id="duelP2Input" class="hub-input" style="flex:1; background:#fff; font-weight:800;" value="${duelState.p2Name.replace(/"/g, '&quot;')}" oninput="duelState.p2Name=this.value">
-              <button type="button" class="btn btn-duel" onclick="pickRandomDuelStudent(2)" title="Tirer un élève présent">🎲</button>
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; flex-wrap:wrap;">
+              <span style="font-size:0.8rem; font-weight:900; text-transform:uppercase; color:#be185d;">${duelState.vsCpu ? '🤖 Ordinateur (IA)' : '🟣 Joueur Droite (O-P-L-M)'}</span>
+              <label style="display:inline-flex; align-items:center; gap:5px; font-size:0.78rem; font-weight:900; color:#6b21a8; cursor:pointer; background:#f3e8ff; padding:2px 8px; border-radius:999px; border:1px solid #d8b4fe;">
+                <input type="checkbox" ${duelState.vsCpu ? 'checked' : ''} onchange="duelState.vsCpu=this.checked; renderDuelUI();">
+                <span>🤖 Contre l'Ordi</span>
+              </label>
             </div>
-            <div style="display:flex; align-items:center; gap:8px; font-size:0.84rem; font-weight:700; color:#831843;">
-              <span>Représente :</span>
-              <select class="hub-select" style="flex:1; background:#fff;" onchange="duelState.p2Ilot=Number(this.value)">${ilotOptions(duelState.p2Ilot)}</select>
-            </div>
+            ${duelState.vsCpu ? `
+              <div style="display:flex; align-items:center; gap:8px; font-size:0.84rem; font-weight:700; color:#581c87; margin-top:4px;">
+                <span>Niveau de l'IA :</span>
+                <select class="hub-select" style="flex:1; background:#fff;" onchange="duelState.cpuLevel=this.value;">
+                  <option value="easy" ${duelState.cpuLevel === 'easy' ? 'selected' : ''}>🟢 Facile (7–10 s • 65 %)</option>
+                  <option value="medium" ${duelState.cpuLevel === 'medium' ? 'selected' : ''}>🟠 Moyen (4–7 s • 80 %)</option>
+                  <option value="hard" ${duelState.cpuLevel === 'hard' ? 'selected' : ''}>🔴 Expert (2–4 s • 94 %)</option>
+                </select>
+              </div>
+              <div style="font-size:0.78rem; color:#6b21a8; font-weight:600;">Un élève seul (ou toute la classe) affronte le robot en vitesse au TBI !</div>
+            ` : `
+              <div style="display:flex; gap:6px;">
+                <input type="text" id="duelP2Input" class="hub-input" style="flex:1; background:#fff; font-weight:800;" value="${duelState.p2Name.replace(/"/g, '&quot;')}" oninput="duelState.p2Name=this.value">
+                <button type="button" class="btn btn-duel" onclick="pickRandomDuelStudent(2)" title="Tirer un élève présent">🎲</button>
+              </div>
+              <div style="display:flex; align-items:center; gap:8px; font-size:0.84rem; font-weight:700; color:#831843;">
+                <span>Représente :</span>
+                <select class="hub-select" style="flex:1; background:#fff;" onchange="duelState.p2Ilot=Number(this.value)">${ilotOptions(duelState.p2Ilot)}</select>
+              </div>
+            `}
           </div>
         </div>
 
@@ -4074,7 +4131,7 @@ function renderDuelUI() {
               if (duelState.roundResolved && idx === q.correctIdx) cls += ' is-correct';
               else if (choice === idx && idx !== q.correctIdx) cls += ' is-wrong';
               return `
-                <button type="button" class="${cls}" ${(locked || duelState.roundResolved) ? 'disabled' : ''} onpointerdown="event.preventDefault(); answerDuel(${pNum}, ${idx})">
+                <button type="button" class="${cls}" ${(locked || duelState.roundResolved || (!isP1 && duelState.vsCpu)) ? 'disabled' : ''} onpointerdown="event.preventDefault(); if(!(${!isP1 && duelState.vsCpu})) answerDuel(${pNum}, ${idx})">
                   <span class="duel-key-hint">${keys[idx]}</span>
                   <span>${opt}</span>
                 </button>`;
@@ -4638,7 +4695,8 @@ function switchGamesTab(tab) {
     ['btnGameTabRelay', 'relay'],
     ['btnGameTabCeb', 'ceb'],
     ['btnGameTabTourney', 'tournament'],
-    ['btnGameTabBattleship', 'battleship']
+    ['btnGameTabBattleship', 'battleship'],
+    ['btnGameTabCalcPyr', 'calcpyr']
   ];
   map.forEach(([id, key]) => {
     const b = document.getElementById(id);
@@ -4670,6 +4728,9 @@ function switchGamesTab(tab) {
   } else if (tab === 'battleship' && typeof renderBattleshipUI === 'function') {
     if (!bnState.ships.length) resetBattleshipGame();
     else renderBattleshipUI();
+  } else if (tab === 'calcpyr' && typeof renderCalcPyrTbiUI === 'function') {
+    if (!calcPyrTbi.data) initCalcPyrTbi();
+    else renderCalcPyrTbiUI();
   } else {
     renderRallyUI();
   }
@@ -6384,7 +6445,10 @@ let lastMissionState = { url: '', qrSvg: '', pronoteText: '', exCode: '', goal: 
 function openMissionModal(preselectedExId = '') {
   const modal = document.getElementById('missionModal');
   const exSel = document.getElementById('missionExSelect');
+  const typeSel = document.getElementById('missionTypeSelect');
   if (!modal || !exSel || !Array.isArray(EXERCICEURS) || !EXERCICEURS.length) return;
+
+  if (typeSel) typeSel.value = 'exerciceur';
 
   exSel.innerHTML = EXERCICEURS.map(ex =>
     `<option value="${ex.id}">${ex.icon} ${escapeHtml(ex.title)} (${ex.exCode || ''})</option>`
@@ -6400,13 +6464,36 @@ function openMissionModal(preselectedExId = '') {
   const warn = document.getElementById('missionLocalWarn');
   if (warn) warn.style.display = window.location.protocol === 'file:' ? 'block' : 'none';
 
-  onMissionExChange();
+  onMissionTypeChange();
   modal.classList.add('open');
 }
 
 function closeMissionModal() {
   const m = document.getElementById('missionModal');
   if (m) m.classList.remove('open');
+}
+
+function onMissionTypeChange() {
+  const typeSel = document.getElementById('missionTypeSelect');
+  const mType = typeSel ? typeSel.value : 'exerciceur';
+  const exWrap = document.getElementById('missionExFieldsWrap');
+  const goalBar = document.getElementById('missionExGoalBar');
+  const portalWrap = document.getElementById('missionPortalFieldsWrap');
+  const beltWrap = document.getElementById('missionBeltWrap');
+  const gameWrap = document.getElementById('missionGameWrap');
+  const gameThemeSel = document.getElementById('missionGameThemeSelect');
+
+  if (exWrap) exWrap.style.display = mType === 'exerciceur' ? 'grid' : 'none';
+  if (goalBar) goalBar.style.display = mType === 'exerciceur' ? 'grid' : 'none';
+  if (portalWrap) portalWrap.style.display = mType !== 'exerciceur' ? 'flex' : 'none';
+  if (beltWrap) beltWrap.style.display = mType === 'belt' ? 'flex' : 'none';
+  if (gameWrap) gameWrap.style.display = mType === 'game' ? 'grid' : 'none';
+
+  if (mType === 'game' && gameThemeSel && gameThemeSel.options.length === 0 && typeof DUEL_THEMES !== 'undefined') {
+    gameThemeSel.innerHTML = DUEL_THEMES.map(t => `<option value="${t.id}">${t.label}</option>`).join('');
+  }
+  if (mType === 'exerciceur') onMissionExChange();
+  else updateMissionPreview();
 }
 
 function onMissionExChange() {
@@ -6442,13 +6529,83 @@ function onMissionTabChange() {
 }
 
 function updateMissionPreview() {
+  const typeSel = document.getElementById('missionTypeSelect');
+  const mType = typeSel ? typeSel.value : 'exerciceur';
+  const msgIn = document.getElementById('missionMsgInput');
+  const msg = (msgIn ? msgIn.value : '').trim();
+
+  let relUrl = 'eleves.html';
+  let pronoteLines = '';
+  let titleDesc = '';
+
+  if (mType === 'belt') {
+    const bSel = document.getElementById('missionBeltSelect');
+    const bId = bSel ? bSel.value : 'jaune';
+    const bLbl = (bSel && bSel.selectedOptions[0]) ? bSel.selectedOptions[0].textContent : bId;
+    relUrl = `eleves.html?tab=defis&sub=belts&belt=${encodeURIComponent(bId)}`;
+    titleDesc = `Ceinture de Calcul — ${bLbl}`;
+    let fullUrl = relUrl;
+    try { fullUrl = new URL(relUrl, window.location.href).href; } catch (e) {}
+    pronoteLines = [
+      `🥋 MISSION CEINTURE 4e — ${bLbl}`,
+      msg ? `📌 Consigne : ${msg}` : '',
+      `✅ Objectif : obtenir au moins 8 / 10 en 3 minutes (sans calculatrice).`,
+      `🔗 Lien direct : ${fullUrl}`,
+      `🏅 À la fin, copie ton code PH-CEI-... et colle-le en réponse sur Pronote !`
+    ].filter(Boolean).join('\n');
+    renderMissionOutputs(relUrl, fullUrl, titleDesc, pronoteLines);
+    return;
+  }
+
+  if (mType === 'can') {
+    relUrl = `eleves.html?tab=defis&sub=can`;
+    titleDesc = 'Course aux Nombres (30 questions • 9 min)';
+    let fullUrl = relUrl;
+    try { fullUrl = new URL(relUrl, window.location.href).href; } catch (e) {}
+    pronoteLines = [
+      `🏃‍♂️ MISSION COURSE AUX NOMBRES 4e (30 questions • 9 min)`,
+      msg ? `📌 Consigne : ${msg}` : '',
+      `✅ Objectif : fais le meilleur score possible sur 30 sans calculatrice.`,
+      `🔗 Lien direct : ${fullUrl}`,
+      `🏅 À la fin, copie ton bilan + code PH-CAN-... et colle-le sur Pronote !`
+    ].filter(Boolean).join('\n');
+    renderMissionOutputs(relUrl, fullUrl, titleDesc, pronoteLines);
+    return;
+  }
+
+  if (mType === 'game') {
+    const gSel = document.getElementById('missionGameSelect');
+    const thSel = document.getElementById('missionGameThemeSelect');
+    const aiSel = document.getElementById('missionGameAiSelect');
+    const gId = gSel ? gSel.value : 'morpion';
+    const gLbl = (gSel && gSel.selectedOptions[0]) ? gSel.selectedOptions[0].textContent : gId;
+    const thId = thSel ? thSel.value : 'mix';
+    const thLbl = (thSel && thSel.selectedOptions[0]) ? thSel.selectedOptions[0].textContent : 'Mix 4e';
+    const aiId = aiSel ? aiSel.value : 'medium';
+    const aiLbl = (aiSel && aiSel.selectedOptions[0]) ? aiSel.selectedOptions[0].textContent : 'Moyen';
+    const qs = new URLSearchParams({ tab: 'jeux', game: gId, theme: thId, ai: aiId });
+    relUrl = `eleves.html?${qs.toString()}`;
+    titleDesc = `Défi Jeu vs IA — ${gLbl} (${thLbl})`;
+    let fullUrl = relUrl;
+    try { fullUrl = new URL(relUrl, window.location.href).href; } catch (e) {}
+    pronoteLines = [
+      `🕹️ MISSION JEU MATHS 4e — ${gLbl}`,
+      `📚 Thème : ${thLbl} • Niveau IA : ${aiLbl}`,
+      msg ? `📌 Consigne : ${msg}` : '',
+      `🔗 Lien direct : ${fullUrl}`,
+      `🏅 Remporte la partie puis copie ton code PH-JEU-... sur Pronote !`
+    ].filter(Boolean).join('\n');
+    renderMissionOutputs(relUrl, fullUrl, titleDesc, pronoteLines);
+    return;
+  }
+
+  // Mode classique : Exerciseur
   const exSel = document.getElementById('missionExSelect');
   const tabSel = document.getElementById('missionTabSelect');
   const lvlSel = document.getElementById('missionLvlSelect');
   const goalSel = document.getElementById('missionGoalSelect');
   const minPctSel = document.getElementById('missionMinPctSelect');
   const lockCb = document.getElementById('missionLockCheck');
-  const msgIn = document.getElementById('missionMsgInput');
   if (!exSel) return;
 
   const ex = EXERCICEURS.find(e => e.id === exSel.value) || EXERCICEURS[0];
@@ -6459,7 +6616,6 @@ function updateMissionPreview() {
   const goal = parseInt(goalSel ? goalSel.value : '8', 10) || 8;
   const minpct = parseInt(minPctSel ? minPctSel.value : '0', 10) || 0;
   const lock = !!(lockCb && lockCb.checked);
-  const msg = (msgIn ? msgIn.value : '').trim();
 
   const qs = new URLSearchParams();
   qs.set('from', 'eleves');
@@ -6473,10 +6629,23 @@ function updateMissionPreview() {
   if (lock) qs.set('lock', '1');
   if (msg) qs.set('msg', msg);
 
-  const relUrl = `${ex.file}?${qs.toString()}`;
+  relUrl = `${ex.file}?${qs.toString()}`;
   let fullUrl = relUrl;
   try { fullUrl = new URL(relUrl, window.location.href).href; } catch (e) {}
 
+  const activityDesc = [ex.title, tabObj ? tabObj.label : '', lvlObj ? lvlObj.label : ''].filter(Boolean).join(' → ');
+  pronoteLines = [
+    `🎯 MISSION MATHS 4e — ${activityDesc}`,
+    msg ? `📌 Consigne : ${msg}` : '',
+    `✅ Objectif : valider ${goal} réussites${minpct > 0 ? ` (avec au moins ${minpct} % de réussite)` : ''}.`,
+    `🔗 Lien direct : ${fullUrl}`,
+    `🏅 Une fois la mission terminée, clique sur « Bilan & Code » et colle ton bilan + code PH-${ex.exCode || 'XXX'}-... en réponse sur Pronote.`
+  ].filter(Boolean).join('\n');
+
+  renderMissionOutputs(relUrl, fullUrl, activityDesc, pronoteLines);
+}
+
+function renderMissionOutputs(relUrl, fullUrl, titleDesc, pronoteLines) {
   const qrSvg = (typeof window.generateQrSvg === 'function') ? window.generateQrSvg(fullUrl, 186) : '';
   const qrWrap = document.getElementById('missionQrWrap');
   if (qrWrap) {
@@ -6486,34 +6655,10 @@ function updateMissionPreview() {
   if (urlBox) urlBox.textContent = fullUrl;
   const lenEl = document.getElementById('missionUrlLen');
   if (lenEl) lenEl.textContent = String(fullUrl.length);
-
-  const activityDesc = [
-    ex.title,
-    tabObj ? tabObj.label : '',
-    lvlObj ? lvlObj.label : ''
-  ].filter(Boolean).join(' → ');
-
-  const pronoteLines = [
-    `🎯 MISSION MATHS 4e — ${activityDesc}`,
-    msg ? `📌 Consigne : ${msg}` : '',
-    `✅ Objectif : valider ${goal} réussites${minpct > 0 ? ` (avec au moins ${minpct} % de réussite)` : ''}.`,
-    `🔗 Lien direct : ${fullUrl}`,
-    `🏅 Une fois la mission terminée, clique sur « Bilan & Code » et colle ton bilan + code PH-${ex.exCode || 'XXX'}-... en réponse sur Pronote.`
-  ].filter(Boolean).join('\n');
-
   const ta = document.getElementById('missionPronoteText');
   if (ta) ta.value = pronoteLines;
 
-  lastMissionState = {
-    relUrl,
-    url: fullUrl,
-    qrSvg,
-    pronoteText: pronoteLines,
-    exCode: ex.exCode || '',
-    goal,
-    minpct,
-    slug: `mission_${(ex.exCode || '4e').toLowerCase()}_${tabId || 'libre'}`
-  };
+  lastMissionState = { relUrl, fullUrl, qrSvg, pronoteText: pronoteLines, titleDesc };
 }
 
 function copyMissionPronoteText() {

@@ -582,6 +582,8 @@ const bnState = {
   ships: [],       // [{ name, cells: ['x,y',...], sunk: false }]
   hits: {},        // { 'x,y': 'hit' | 'miss' }
   turn: 1,         // 1 (🔵 Îlot 1) | 2 (🟣 Îlot 2)
+  vsCpu: false,
+  cpuThinking: false,
   p1Ilot: 0,
   p2Ilot: 1,
   p1Score: 0,
@@ -655,8 +657,74 @@ function fmtCoordFr(x, y) {
   return `(${fx} ; ${fy})`;
 }
 
+function runTbiBattleshipCpuTurn() {
+  if (!bnState.vsCpu || bnState.finished || bnState.turn !== 2) return;
+  bnState.cpuThinking = true;
+  bnState.statusMsg = "🤖 L'Ordinateur choisit une coordonnée (x ; y) et calcule...";
+  renderBattleshipUI();
+  setTimeout(() => {
+    bnState.cpuThinking = false;
+    if (!bnState.vsCpu || bnState.finished || bnState.turn !== 2) return;
+    // Chasse autour d'une case déjà touchée d'un navire non coulé
+    const hunt = [];
+    for (const s of bnState.ships) {
+      if (s.sunk) continue;
+      for (const ck of s.cells) {
+        if (bnState.hits[ck] === 'hit') {
+          const [hx, hy] = ck.split(',').map(Number);
+          [[1,0],[-1,0],[0,1],[0,-1]].forEach(([dx, dy]) => {
+            const nx = hx + dx, ny = hy + dy, nk = `${nx},${ny}`;
+            if (nx >= -3 && nx <= 3 && ny >= -3 && ny <= 3 && !bnState.hits[nk]) hunt.push([nx, ny]);
+          });
+        }
+      }
+    }
+    let tx, ty;
+    if (hunt.length && Math.random() < 0.85) [tx, ty] = pick(hunt);
+    else {
+      const avail = [];
+      for (let x = -3; x <= 3; x++) for (let y = -3; y <= 3; y++) if (!bnState.hits[`${x},${y}`]) avail.push([x, y]);
+      if (!avail.length) return;
+      [tx, ty] = pick(avail);
+    }
+    const key = `${tx},${ty}`;
+    const cTxt = fmtCoordFr(tx, ty);
+    if (Math.random() >= 0.78) {
+      bnState.turn = 1;
+      bnState.lastFeedback = { kind: 'bonus', html: `🤖 L’Ordinateur visait ${cTxt} mais s’est trompé sur son calcul ! À la classe !` };
+      bnState.statusMsg = `🔵 À la classe (Îlot ${bnState.p1Ilot + 1}) de viser une coordonnée !`;
+      renderBattleshipUI();
+      return;
+    }
+    const hitShip = bnState.ships.find(s => s.cells.includes(key));
+    if (hitShip) {
+      bnState.hits[key] = 'hit';
+      const isNowSunk = hitShip.cells.every(c => bnState.hits[c] === 'hit');
+      if (isNowSunk) hitShip.sunk = true;
+      bnState.p2Score += isNowSunk ? 2 : 1;
+      if (bnState.ships.every(s => s.sunk)) {
+        bnState.finished = true; bnState.revealAll = true;
+        bnState.statusMsg = bnState.p1Score >= bnState.p2Score
+          ? `🏆 VICTOIRE DE LA CLASSE (${bnState.p1Score} – ${bnState.p2Score}) contre l'Ordinateur !`
+          : `🤖 L'Ordinateur remporte la bataille (${bnState.p2Score} – ${bnState.p1Score}) !`;
+        if (typeof playPickerWinner === 'function') playPickerWinner();
+      } else {
+        bnState.lastFeedback = { kind: 'err', html: `🤖 L’Ordinateur réussit son tir en <strong>${cTxt}</strong> : ${isNowSunk ? `🔥 ${hitShip.name} coulé (+2)` : '💥 Touché (+1)'} !` };
+        bnState.turn = 1; // Rend la main à la classe pour garder du rythme au TBI !
+        bnState.statusMsg = `🔵 À la classe de riposter dans le repère !`;
+      }
+    } else {
+      bnState.hits[key] = 'miss';
+      bnState.turn = 1;
+      bnState.lastFeedback = { kind: 'bonus', html: `🤖 L’Ordinateur tire en <strong>${cTxt}</strong> : 🌊 À l’eau ! À la classe !` };
+      bnState.statusMsg = `🔵 À la classe de viser une coordonnée (x ; y) !`;
+    }
+    renderBattleshipUI();
+  }, 950);
+}
+
 function selectBattleshipCoord(x, y) {
-  if (bnState.finished || bnState.currentQ) return;
+  if (bnState.finished || bnState.currentQ || bnState.cpuThinking) return;
   const key = `${x},${y}`;
   if (bnState.hits[key]) return;
   bnState.targetX = x;
@@ -701,6 +769,7 @@ function resolveBattleshipTurn(isRight) {
     bnState.statusMsg = `Au tour de ${bnState.turn === 1 ? `🔵 Îlot ${bnState.p1Ilot + 1}` : `🟣 Îlot ${bnState.p2Ilot + 1}`} !`;
     if (typeof playPickerTone === 'function') playPickerTone(220, 0.14, 0.45);
     renderBattleshipUI();
+    if (bnState.vsCpu && bnState.turn === 2) runTbiBattleshipCpuTurn();
     return;
   }
 
@@ -740,6 +809,7 @@ function resolveBattleshipTurn(isRight) {
     if (typeof playPickerTone === 'function') playPickerTone(380, 0.1, 0.4);
   }
   renderBattleshipUI();
+  if (bnState.vsCpu && !bnState.finished && bnState.turn === 2) runTbiBattleshipCpuTurn();
 }
 
 function awardBattleshipToScoreboard() {
@@ -882,9 +952,13 @@ function renderBattleshipUI() {
           <span class="ttt-player-chip" style="background:#eff6ff; color:#1d4ed8; border:1px solid #93c5fd;">
             🔵 <strong>${bnState.p1Score}</strong> : <select class="hub-select" style="padding:2px 5px; font-size:0.75rem;" onchange="bnState.p1Ilot=Number(this.value)">${ilotOpts(bnState.p1Ilot)}</select>
           </span>
-          <span class="ttt-player-chip" style="background:#fdf2f8; color:#be185d; border:1px solid #f9a8d4;">
-            🟣 <strong>${bnState.p2Score}</strong> : <select class="hub-select" style="padding:2px 5px; font-size:0.75rem;" onchange="bnState.p2Ilot=Number(this.value)">${ilotOpts(bnState.p2Ilot)}</select>
-          </span>
+          <label class="ttt-check-pill" title="La classe joue en coopération contre l'Ordinateur !">
+            <input type="checkbox" ${bnState.vsCpu ? 'checked' : ''} onchange="bnState.vsCpu=this.checked; resetBattleshipGame();">
+            <span>🤖 vs Ordi</span>
+          </label>
+          ${bnState.vsCpu
+            ? `<span class="ttt-player-chip" style="background:#f3e8ff; color:#6b21a8; border:1px solid #d8b4fe;">🤖 Ordi : <strong>${bnState.p2Score}</strong></span>`
+            : `<span class="ttt-player-chip" style="background:#fdf2f8; color:#be185d; border:1px solid #f9a8d4;">🟣 <strong>${bnState.p2Score}</strong> : <select class="hub-select" style="padding:2px 5px; font-size:0.75rem;" onchange="bnState.p2Ilot=Number(this.value)">${ilotOpts(bnState.p2Ilot)}</select></span>`}
         </div>
         <div style="display:flex; gap:6px;">
           <button type="button" class="btn btn-secondary" style="padding:6px 10px; font-size:0.8rem;" onclick="bnState.revealAll=!bnState.revealAll; renderBattleshipUI();">${bnState.revealAll ? '🙈 Cacher' : '👁️ Flotte'}</button>
@@ -895,6 +969,159 @@ function renderBattleshipUI() {
       <div class="bn-layout">
         ${gridHtml}
         <div class="ttt-q-panel">${rightPanel}</div>
+      </div>
+    </div>`;
+}
+
+/* ==========================================================================
+ * 5. 🧱 JEU 12 : « PYRAMIDES DE CALCUL » (RELATIFS, FRACTIONS, LITTÉRAL — TBI v135)
+ * ========================================================================== */
+const calcPyrTbi = {
+  mode: 'relatifs',   // 'relatifs' | 'relatifs_mul' | 'fractions' | 'litteral'
+  rows: 3,            // 3 | 4
+  holesMode: 'up',    // 'up' | 'mixed'
+  data: null,
+  inputs: {},         // { 'r,c': string }
+  statusMap: {},      // { 'r,c': 'ok' | 'err' }
+  solved: false,
+  teamIdx: 0,
+  awarded: false,
+  msg: ''
+};
+
+function initCalcPyrTbi() {
+  calcPyrTbi.data = buildCalcPyramidData(calcPyrTbi.mode, calcPyrTbi.rows, calcPyrTbi.holesMode);
+  calcPyrTbi.inputs = {};
+  calcPyrTbi.statusMap = {};
+  calcPyrTbi.solved = false;
+  calcPyrTbi.awarded = false;
+  const opWord = calcPyrTbi.data.opSign === '×' ? 'le PRODUIT (×)' : 'la SOMME (+)';
+  calcPyrTbi.msg = `Chaque brique vaut ${opWord} des deux briques juste en dessous !`;
+  if (gamesActiveTab === 'calcpyr') renderCalcPyrTbiUI();
+}
+
+function checkCalcPyrTbi() {
+  if (!calcPyrTbi.data) return;
+  const { grid, givenSet, rows, mode } = calcPyrTbi.data;
+  let totalMissing = 0, okCnt = 0;
+  for (let r = 0; r < rows; r++) {
+    for (let c = 0; c <= r; c++) {
+      const k = `${r},${c}`;
+      if (givenSet.has(k)) continue;
+      totalMissing++;
+      const inp = document.getElementById(`tbiPyrIn_${r}_${c}`);
+      const val = inp ? inp.value.trim() : (calcPyrTbi.inputs[k] || '');
+      calcPyrTbi.inputs[k] = val;
+      const uNorm = normalizeCalcPyrAnswer(val, mode);
+      const eNorm = normalizeCalcPyrAnswer(grid[r][c].text, mode);
+      if (uNorm && uNorm === eNorm) {
+        calcPyrTbi.statusMap[k] = 'ok';
+        okCnt++;
+      } else {
+        calcPyrTbi.statusMap[k] = 'err';
+      }
+    }
+  }
+  if (okCnt === totalMissing) {
+    calcPyrTbi.solved = true;
+    calcPyrTbi.msg = `🏆 PYRAMIDE COMPLÉTÉE À 100 % (${okCnt}/${totalMissing}) ! Bravo !`;
+    if (typeof playPickerWinner === 'function') playPickerWinner();
+  } else {
+    calcPyrTbi.msg = `🔍 ${okCnt} / ${totalMissing} briques justes : corrige les briques encadrées en rouge !`;
+    if (typeof playPickerTone === 'function') playPickerTone(320, 0.1, 0.45);
+  }
+  renderCalcPyrTbiUI();
+}
+
+function revealOneCalcPyrHint() {
+  if (!calcPyrTbi.data || calcPyrTbi.solved) return;
+  const { grid, givenSet, rows } = calcPyrTbi.data;
+  for (let r = rows - 1; r >= 0; r--) {
+    for (let c = 0; c <= r; c++) {
+      const k = `${r},${c}`;
+      if (!givenSet.has(k) && calcPyrTbi.statusMap[k] !== 'ok') {
+        calcPyrTbi.inputs[k] = grid[r][c].text;
+        calcPyrTbi.statusMap[k] = 'ok';
+        calcPyrTbi.msg = `💡 Indice révélé : la brique vaut ${grid[r][c].text}.`;
+        if (typeof playPickerTone === 'function') playPickerTone(660, 0.08, 0.4);
+        renderCalcPyrTbiUI();
+        return;
+      }
+    }
+  }
+}
+
+function awardCalcPyrToScoreboard() {
+  if (calcPyrTbi.awarded || !calcPyrTbi.solved) return;
+  const scores = ensureClassScores();
+  while (scores.length <= calcPyrTbi.teamIdx) scores.push(0);
+  addScoreToTeam(calcPyrTbi.teamIdx, calcPyrTbi.rows === 4 ? 3 : 2);
+  calcPyrTbi.awarded = true;
+  toggleScoreboard(true);
+  renderCalcPyrTbiUI();
+}
+
+function renderCalcPyrTbiUI() {
+  const container = document.getElementById('gamesContainer');
+  if (!container) return;
+  if (!calcPyrTbi.data) initCalcPyrTbi();
+  const { grid, givenSet, rows, opSign } = calcPyrTbi.data;
+  const ilotOpts = Array.from({ length: 8 }, (_, i) => `<option value="${i}" ${calcPyrTbi.teamIdx === i ? 'selected' : ''}>Îlot ${i + 1}</option>`).join('');
+
+  container.innerHTML = `
+    <div class="games-wrap">
+      <div class="games-bar">
+        <div style="display:flex; flex-wrap:wrap; align-items:center; gap:8px;">
+          <select class="hub-select" onchange="calcPyrTbi.mode=this.value; initCalcPyrTbi();">
+            <option value="relatifs" ${calcPyrTbi.mode === 'relatifs' ? 'selected' : ''}>± Relatifs (Somme +)</option>
+            <option value="relatifs_mul" ${calcPyrTbi.mode === 'relatifs_mul' ? 'selected' : ''}>± Relatifs (Produit ×)</option>
+            <option value="fractions" ${calcPyrTbi.mode === 'fractions' ? 'selected' : ''}>🍰 Fractions (Somme +)</option>
+            <option value="litteral" ${calcPyrTbi.mode === 'litteral' ? 'selected' : ''}>🔤 Calcul littéral (Somme +)</option>
+          </select>
+          <select class="hub-select" onchange="calcPyrTbi.rows=Number(this.value); initCalcPyrTbi();">
+            <option value="3" ${calcPyrTbi.rows === 3 ? 'selected' : ''}>3 étages (6 briques)</option>
+            <option value="4" ${calcPyrTbi.rows === 4 ? 'selected' : ''}>4 étages (10 briques)</option>
+          </select>
+          <select class="hub-select" onchange="calcPyrTbi.holesMode=this.value; initCalcPyrTbi();">
+            <option value="up" ${calcPyrTbi.holesMode === 'up' ? 'selected' : ''}>⬆️ Montante (base donnée)</option>
+            <option value="mixed" ${calcPyrTbi.holesMode === 'mixed' ? 'selected' : ''}>↕️ À trous (monter &amp; redescendre)</option>
+          </select>
+          <select class="hub-select" onchange="calcPyrTbi.teamIdx=Number(this.value)">${ilotOpts}</select>
+        </div>
+        <div style="display:flex; gap:7px; flex-wrap:wrap;">
+          <button type="button" class="btn btn-secondary" ${calcPyrTbi.solved ? 'disabled' : ''} onclick="revealOneCalcPyrHint()">💡 1 Indice</button>
+          <button type="button" class="btn btn-primary" onclick="initCalcPyrTbi()">🎲 Nouvelle pyramide</button>
+        </div>
+      </div>
+
+      <div style="background:var(--bg-card); border:2px solid var(--border-color); border-radius:18px; padding:22px 16px; display:flex; flex-direction:column; align-items:center; gap:14px;">
+        <div style="font-size:0.94rem; font-weight:800; color:${calcPyrTbi.solved ? '#15803d' : '#334155'}; text-align:center;">
+          <span class="flash-cat-pill" style="margin-right:8px;">Règle : brique = Gauche <strong>${opSign}</strong> Droite</span> ${calcPyrTbi.msg}
+        </div>
+
+        <div class="calcpyr-stack">
+          ${grid.map((row, r) => `
+            <div class="calcpyr-row">
+              ${row.map((cell, c) => {
+                const k = `${r},${c}`;
+                if (givenSet.has(k)) {
+                  return `<div class="calcpyr-brick given">${escapeHtml(cell.text)}</div>`;
+                }
+                const st = calcPyrTbi.statusMap[k] || '';
+                const val = calcPyrTbi.inputs[k] || '';
+                return `<div class="calcpyr-brick edit ${st}">
+                  <input type="text" id="tbiPyrIn_${r}_${c}" class="calcpyr-input" value="${escapeHtml(val)}" placeholder="?" oninput="calcPyrTbi.inputs['${k}']=this.value" onkeydown="if(event.key==='Enter') checkCalcPyrTbi();">
+                </div>`;
+              }).join('')}
+            </div>`).join('')}
+        </div>
+
+        <div style="display:flex; gap:10px; flex-wrap:wrap; justify-content:center;">
+          ${!calcPyrTbi.solved
+            ? `<button type="button" class="btn btn-success" style="padding:11px 24px; font-size:1rem;" onclick="checkCalcPyrTbi()">✅ Vérifier la pyramide</button>`
+            : `<button type="button" class="btn ${calcPyrTbi.awarded ? 'btn-success' : 'btn-flash'}" ${calcPyrTbi.awarded ? 'disabled' : ''} onclick="awardCalcPyrToScoreboard()">${calcPyrTbi.awarded ? '✓ Crédité !' : `🏆 +${calcPyrTbi.rows === 4 ? 3 : 2} pts à Îlot ${calcPyrTbi.teamIdx + 1}`}</button>
+               <button type="button" class="btn btn-primary" onclick="initCalcPyrTbi()">🎲 Rejouer</button>`}
+        </div>
       </div>
     </div>`;
 }
