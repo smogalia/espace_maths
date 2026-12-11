@@ -2553,7 +2553,7 @@ const vlabEratState = { mode: 'sieve', step: 0, treeNum: 60 }; // step: 0=init, 
 
 function buildFactorTreeHtml(n) {
   const primes = [];
-  let cur = Math.max(2, Math.min(999, Math.floor(Number(n) || 60)));
+  let cur = Math.max(2, Math.min(9999, Math.floor(Number(n) || 60)));
   const rows = [];
   for (let p = 2; p * p <= cur; p++) {
     while (cur % p === 0) {
@@ -2562,12 +2562,16 @@ function buildFactorTreeHtml(n) {
       cur = cur / p;
     }
   }
-  if (cur > 1) primes.push(cur);
+  if (cur > 1) {
+    rows.push({ left: cur, div: cur, next: 1 });
+    primes.push(cur);
+  }
   const counts = {};
   primes.forEach(p => { counts[p] = (counts[p] || 0) + 1; });
+  const hasPowers = Object.values(counts).some(e => e > 1);
   const powExpr = Object.entries(counts).map(([p, e]) => e > 1 ? `${p}<sup>${e}</sup>` : p).join(' × ');
   const isPrime = primes.length === 1;
-  return { rows, powExpr, isPrime, primes };
+  return { rows, powExpr, hasPowers, isPrime, primes };
 }
 
 function renderVLabEratosthene() {
@@ -2606,22 +2610,25 @@ function renderVLabEratosthene() {
       </div>
       <div class="vlab-explain" style="width:100%;">${labels[st.step]}</div>`;
   } else {
-    const t = buildFactorTreeHtml(st.treeNum);
+    const numVal = Math.max(2, Math.min(9999, Math.floor(Number(st.treeNum) || 60)));
+    st.treeNum = numVal;
+    const t = buildFactorTreeHtml(numVal);
     bodyHtml = `
       <div style="display:flex; flex-direction:column; align-items:center; gap:12px; width:100%;">
-        <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+        <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap; justify-content:center;">
           <strong>Nombre à décomposer :</strong>
-          <input type="number" min="2" max="999" value="${st.treeNum}" class="vlab-num-in" style="width:84px;" onchange="vlabEratState.treeNum=Math.max(2,Math.min(999,Number(this.value)||60)); renderVLabEratosthene();">
-          ${[36, 48, 60, 84, 120, 180, 97].map(v => `<button type="button" class="btn btn-secondary" style="padding:3px 8px; font-size:0.78rem;" onclick="vlabEratState.treeNum=${v}; renderVLabEratosthene();">${v}</button>`).join('')}
+          <input type="number" id="vlabTreeNumInput" min="2" max="9999" value="${numVal}" class="vlab-num-in" style="width:92px;" onchange="vlabEratState.treeNum=Math.max(2,Math.min(9999,Math.floor(Number(this.value)||60))); renderVLabEratosthene();" onkeydown="if(event.key==='Enter'){vlabEratState.treeNum=Math.max(2,Math.min(9999,Math.floor(Number(this.value)||60))); renderVLabEratosthene();}">
+          <button type="button" class="btn btn-primary" style="padding:5px 10px; font-size:0.8rem;" onclick="const inp=document.getElementById('vlabTreeNumInput'); vlabEratState.treeNum=Math.max(2,Math.min(9999,Math.floor(Number(inp?inp.value:60)||60))); renderVLabEratosthene();">✓ OK</button>
+          ${[36, 48, 60, 84, 85, 120, 180, 97].map(v => `<button type="button" class="btn btn-secondary" style="padding:3px 8px; font-size:0.78rem;" onclick="vlabEratState.treeNum=${v}; renderVLabEratosthene();">${v}</button>`).join('')}
         </div>
         ${t.isPrime
-          ? `<div style="background:#dcfce7; border:2px solid #16a34a; border-radius:12px; padding:14px 20px; font-size:1.15rem; font-weight:900; color:#14532d;">🌟 ${st.treeNum} est un NOMBRE PREMIER !</div>`
-          : `<table style="border-collapse:collapse; font-family:monospace; font-size:1.15rem; font-weight:900; min-width:190px;">
-               ${t.rows.map(r => `<tr><td style="text-align:right; padding:4px 12px; border-right:3px solid #1e293b;">${r.left}</td><td style="padding:4px 12px; color:#4f46e5;">${r.div}</td></tr>`).join('')}
-               <tr><td style="text-align:right; padding:4px 12px; border-right:3px solid #1e293b; color:#16a34a;">1</td><td></td></tr>
+          ? `<div style="background:#dcfce7; border:2px solid #16a34a; border-radius:12px; padding:14px 20px; font-size:1.15rem; font-weight:900; color:#14532d;">🌟 ${numVal} est un NOMBRE PREMIER ! (divisible uniquement par 1 et ${numVal})</div>`
+          : `<table style="border-collapse:collapse; font-family:monospace; font-size:1.18rem; font-weight:900; min-width:210px; table-layout:fixed;">
+               ${t.rows.map(r => `<tr><td style="width:50%; text-align:right; padding:4px 14px; border-right:3px solid #1e293b;">${r.left}</td><td style="width:50%; text-align:left; padding:4px 14px; color:#4f46e5;">${r.div}</td></tr>`).join('')}
+               <tr><td style="width:50%; text-align:right; padding:4px 14px; border-right:3px solid #1e293b; color:#16a34a;">1</td><td style="width:50%;"></td></tr>
              </table>
              <div style="background:#eef2ff; border:2px solid #4f46e5; border-radius:12px; padding:10px 18px; font-size:1.2rem; font-weight:900; color:#1e1b4b;">
-               ${st.treeNum} = ${t.primes.join(' × ')} = <span class="ans-value">${t.powExpr}</span>
+               ${numVal} = ${t.hasPowers ? `${t.primes.join(' × ')} = ` : ''}<span class="ans-value">${t.powExpr}</span>
              </div>`}
       </div>`;
   }
