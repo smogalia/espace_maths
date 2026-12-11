@@ -1,33 +1,41 @@
-ESPACE VIDÉOPROJECTION MATHS 4e — COLLÈGE PAUL HERMANN (v127)
-Calculatrice Collège : Fractions en Écriture Naturelle (MathPrint) & Relais d'îlots Plein Écran
-===============================================================================================
+ESPACE VIDÉOPROJECTION MATHS 4e — COLLÈGE PAUL HERMANN (v128)
+MathPrint Complet (√ & Exposants), Course aux Nombres, Compte est Bon, Nombres Croisés & Plan Pro
+=================================================================================================
 
-1. NOUVEAUTÉS DE LA VERSION v127
---------------------------------
-- 🧮 Calculatrice Collège Plus Solaire (`js/calc_college.js`, `css/calc_college.css`) :
-  * Affichage des fractions en véritable **Écriture Naturelle (MathPrint)** directement dans
-    la zone de saisie LCD (numérateur au-dessus, barre horizontale nette, dénominateur en
-    dessous, encadré subtil) ainsi que dans la zone de résultat.
-  * Saisie intelligente via la touche `n/d` :
-    - Si un nombre est déjà tapé (ex. `7` puis `n/d`), il passe automatiquement au numérateur
-      et le curseur se place au dénominateur prêt à saisir `9`.
-    - Si la zone est vide ou après un opérateur (`+`, `×`…), deux cases vides superposées
-      apparaissent avec le curseur au numérateur.
-  * Navigation fluide entre numérateur et dénominateur avec les flèches `▲` / `▼` / `◄` / `►`
-    (ou au clic direct au TBI sur le numérateur ou le dénominateur), et suppression propre.
-  * Prise en charge complète des calculs enchaînés (`7/9 + 2/3`), carrés `(7/9)²`, racines
-    `√(4/9)` et fractions imbriquées.
-- 🏁 Relais d'îlots adaptatif plein écran (`js/rituels_jeux.js`, `css/app.css`) :
-  * L'affichage s'adapte automatiquement au nombre d'îlots sélectionnés (de 3 à 8 îlots)
-    pour occuper 100 % de la largeur et de la hauteur de l'écran TBI sans espace vide ni
-    barre de défilement :
-    - 3 à 4 îlots : grandes pistes larges et hautes avec gros véhicules et grands boutons.
-    - 5 à 8 îlots : lignes horizontales de course plein écran graduées selon l'objectif
-      (5 à 12 exercices) avec accès instantané aux boutons `−1` et `+1`.
-- Cache PWA v127 (`maths4e-paul-hermann-v127` + marqueurs `?v=127`).
+1. NOUVEAUTÉS DE LA VERSION v128 (5 CHANTIERS COMPLETS)
+-------------------------------------------------------
+1) 🧮 Calculatrice Collège — Écriture Naturelle (MathPrint) complète (`js/calc_college.js`, `css/calc_college.css`) :
+   * Vrai radical √ avec barre supérieure (vinculum) s'allongeant automatiquement sur le contenu
+     saisi (ex. √(7² + 9²), √(4/9)), et rendu vinculum dans les résultats exacts.
+   * Vrais exposants surélevés (xⁿ et ×10ⁿ) avec flèches ▲ / ▼ / ◄ / ► (ou clic direct au TBI)
+     pour entrer ou redescendre de l'exposant, et suppression intelligente avec `suppr`.
+2) 🏃‍♂️ Module « Course aux Nombres » (30 questions • 9 min — Enseignant & Élèves) :
+   * Hub Enseignant (`index.html`, `js/jeux_pro.js`) : chronomètre géant officiel 09:00 au TBI +
+     générateur de sujets papier A et B (30 questions chacun, 1 page A4 en 2 colonnes + corrigés).
+   * Portail Élèves (`eleves.html`) : mode concours 30 questions / 9 min sans calculatrice
+     (verrouillage auto de la calculatrice), saisie rapide + Entrée, score /30 et code Pronote
+     authentique `PH-CAN-...` (reconnu dans le Vérificateur en lot).
+3) 🔐 Cadenas Escape Game — 19 chapitres sur-mesure + Fiche Escape Îlots PDF :
+   * 19 chapitres dotés de leurs propres énigmes à 4 chiffres côté TBI et côté Portail Élèves.
+   * Suivi persistant des cadenas ouverts (`🔓 X / 19`) dans le passeport élève et inclus dans le
+     code global de transfert `PH-PORTAIL-...`.
+   * Bouton « 🖨️ Fiche Escape (PDF) » au TBI imprimant 2 fiches mission identiques par A4 pour
+     la recherche en îlots avant test sur le cadenas géant.
+4) 🔢 « Le Compte est Bon » (TBI & Portail) + 🧩 « Nombres Croisés » (PDF) :
+   * Le Compte est Bon (Classique 101–899 & Spécial 4e Relatifs −95 à +95) : 6 plaques, chrono
+     2 min, construction pas-à-pas, solveur automatique 100 % local (« 💡 Voir une solution »),
+     crédit îlots au TBI et +30 XP sur le Portail Élèves.
+   * Générateur de « Nombres Croisés » (`🖨️ Documents & PDF` / `🖨️ Exports PDF`) : grille 5×5
+     à intersections 100 % vérifiées sur 6 thèmes, impression 2 grilles/page A4 + corrigé prof.
+5) 🪑 Plan de classe interactif — Finitions terrain (`js/jeux_pro.js`) :
+   * Bascule « 🔄 Vue Bureau / Vue TBI 180° » (sauvegardée par classe), export « 🖨️ PDF »
+     A4 paysage et bouton « 🏁 Relais îlots » ouvrant le Relais calibré sur le nombre d'îlots actifs.
+- Cache PWA v128 (`maths4e-paul-hermann-v128` + marqueurs `?v=128`).
 
-2. FICHIERS MODIFIÉS DEPUIS LA v126 (13 fichiers)
-------------------------------------------------
-- Racine : index.html, eleves.html, sw.js, LISEZMOI.txt
-- css/   : app.css, calc_college.css
-- js/    : calc_college.js, rituels_jeux.js
+2. FICHIERS MODIFIÉS DEPUIS LA v127 (15 fichiers)
+-------------------------------------------------
+- Racine       : index.html, eleves.html, sw.js, LISEZMOI.txt
+- css/         : app.css, calc_college.css
+- js/          : calc_college.js, jeux_pro.js, rituels_jeux.js, tbi_tools.js
+- exerciceurs/ : ex_espace_volumes.html, ex_proportionnalite.html, ex_pythagore.html,
+                 ex_stats_probas.html, ex_thales_cosinus.html

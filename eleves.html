@@ -9,7 +9,7 @@
   <link rel="manifest" href="manifest.json">
   <link rel="icon" type="image/svg+xml" href="assets/icon.svg">
   <link rel="apple-touch-icon" href="assets/icon-192.png">
-  <link rel="stylesheet" href="css/calc_college.css?v=127">
+  <link rel="stylesheet" href="css/calc_college.css?v=128">
   <style>
     :root {
       --bg: #f1f5f9;
@@ -725,6 +725,12 @@
     .stu-dial-num { width: 42px; height: 48px; background: #fff; color: #0f172a; border: 2px solid #4f46e5; border-radius: 9px; display: flex; align-items: center; justify-content: center; font-family: monospace; font-size: 1.55rem; font-weight: 900; }
     .calc-key-pill { display: inline-block; background: #1e293b; color: #f8fafc; border: 1px solid #475569; border-radius: 5px; padding: 1px 6px; font-family: monospace; font-size: 0.78rem; font-weight: 800; margin: 0 1px; }
 
+    .stu-ceb-plates { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+    .stu-ceb-plate { min-width: 60px; height: 48px; padding: 0 11px; border-radius: 11px; border: 2px solid #4f46e5; background: #eef2ff; color: #1e1b4b; font-size: 1.15rem; font-weight: 900; cursor: pointer; }
+    .stu-ceb-plate.derived { border-color: #0d9488; background: #f0fdfa; color: #115e59; }
+    .stu-ceb-plate.sel { background: #4f46e5; color: #fff; transform: scale(1.06); }
+    .stu-ceb-plate.used { opacity: 0.28; text-decoration: line-through; cursor: not-allowed; }
+
     .portal-footer {
       text-align: center; font-size: 0.8rem; color: var(--muted);
       padding: 14px 16px; border-top: 1px solid var(--border); background: #ffffff;
@@ -784,7 +790,7 @@
   </main>
 
   <footer class="portal-footer">
-    Portail Élèves Maths 4<sup>e</sup> — Collège Paul Hermann • <strong style="font-family:monospace;">v127</strong> • Progression enregistrée uniquement sur cet appareil (RGPD)
+    Portail Élèves Maths 4<sup>e</sup> — Collège Paul Hermann • <strong style="font-family:monospace;">v128</strong> • Progression enregistrée uniquement sur cet appareil (RGPD)
   </footer>
 
   <!-- MODALE FICHE MÉTHODE -->
@@ -857,31 +863,31 @@
     </div>
   </div>
 
-  <script src="js/math_helpers.js?v=127"></script>
-  <script src="js/qr_svg.js?v=127"></script>
-  <script src="js/calc_college.js?v=127"></script>
-  <script src="chapitres/ch01_produit_en_croix.js?v=127"></script>
-  <script src="chapitres/ch02_pythagore.js?v=127"></script>
-  <script src="chapitres/ch03_relatifs.js?v=127"></script>
-  <script src="chapitres/ch04_fractions.js?v=127"></script>
-  <script src="chapitres/ch05_calcul_litteral_equations.js?v=127"></script>
-  <script src="chapitres/ch06_puissances.js?v=127"></script>
-  <script src="chapitres/ch07_thales.js?v=127"></script>
-  <script src="chapitres/ch08_statistiques.js?v=127"></script>
-  <script src="chapitres/ch09_probabilites.js?v=127"></script>
-  <script src="chapitres/ch10_espace_volumes.js?v=127"></script>
-  <script src="chapitres/ch11_cosinus.js?v=127"></script>
-  <script src="chapitres/ch12_transformations.js?v=127"></script>
-  <script src="chapitres/ch13_grandeurs_composees.js?v=127"></script>
-  <script src="chapitres/ch14_arithmetique.js?v=127"></script>
-  <script src="chapitres/ch15_triangles_egaux.js?v=127"></script>
-  <script src="chapitres/ch16_notion_fonction.js?v=127"></script>
-  <script src="chapitres/ch17_milieux_cercle_circonscrit.js?v=127"></script>
-  <script src="chapitres/ch18_pensee_informatique_scratch.js?v=127"></script>
-  <script src="chapitres/ch19_modeles_en_barres.js?v=127"></script>
-  <script src="chapitres/automatismes_4e_flash.js?v=127"></script>
-  <script src="chapitres/objectifs_4e.js?v=127"></script>
-  <script src="exerciceurs/registre_exerciceurs.js?v=127"></script>
+  <script src="js/math_helpers.js?v=128"></script>
+  <script src="js/qr_svg.js?v=128"></script>
+  <script src="js/calc_college.js?v=128"></script>
+  <script src="chapitres/ch01_produit_en_croix.js?v=128"></script>
+  <script src="chapitres/ch02_pythagore.js?v=128"></script>
+  <script src="chapitres/ch03_relatifs.js?v=128"></script>
+  <script src="chapitres/ch04_fractions.js?v=128"></script>
+  <script src="chapitres/ch05_calcul_litteral_equations.js?v=128"></script>
+  <script src="chapitres/ch06_puissances.js?v=128"></script>
+  <script src="chapitres/ch07_thales.js?v=128"></script>
+  <script src="chapitres/ch08_statistiques.js?v=128"></script>
+  <script src="chapitres/ch09_probabilites.js?v=128"></script>
+  <script src="chapitres/ch10_espace_volumes.js?v=128"></script>
+  <script src="chapitres/ch11_cosinus.js?v=128"></script>
+  <script src="chapitres/ch12_transformations.js?v=128"></script>
+  <script src="chapitres/ch13_grandeurs_composees.js?v=128"></script>
+  <script src="chapitres/ch14_arithmetique.js?v=128"></script>
+  <script src="chapitres/ch15_triangles_egaux.js?v=128"></script>
+  <script src="chapitres/ch16_notion_fonction.js?v=128"></script>
+  <script src="chapitres/ch17_milieux_cercle_circonscrit.js?v=128"></script>
+  <script src="chapitres/ch18_pensee_informatique_scratch.js?v=128"></script>
+  <script src="chapitres/ch19_modeles_en_barres.js?v=128"></script>
+  <script src="chapitres/automatismes_4e_flash.js?v=128"></script>
+  <script src="chapitres/objectifs_4e.js?v=128"></script>
+  <script src="exerciceurs/registre_exerciceurs.js?v=128"></script>
 
   <script>
     const EX_STORAGE_PREFIX = 'paul_hermann_exerciceur_v1_';
@@ -1112,6 +1118,7 @@
             <span class="passport-pill" style="background:#ecfdf5; color:#047857; border-color:#a7f3d0; cursor:pointer;" onclick="switchStudentTab('objectifs')" title="Ouvrir mes objectifs d'apprentissage">🎯 Objectifs : ${objCounts.mastered} / ${objCounts.total}</span>
             <span class="passport-pill" style="background:#eef2ff; color:#312e81; border-color:#c7d2fe;">🎓 DNB /6 : ${dnbBestStr}</span>
             <span class="passport-pill" style="background:#fef3c7; color:#92400e; border-color:#fcd34d; cursor:pointer;" onclick="defisSubTab='boss'; switchStudentTab('defis')" title="Ouvrir les Boss de chapitre">👑 Boss : ${Object.keys(loadBossProgress().beaten || {}).length} / ${(CHAPTERS || []).length}</span>
+            <span class="passport-pill" style="background:#ecfdf5; color:#065f46; border-color:#6ee7b7; cursor:pointer;" onclick="defisSubTab='padlock'; switchStudentTab('defis')" title="Cadenas Escape Game ouverts">🔓 Cadenas : ${Object.keys(loadPadlockProgress()).length} / ${(CHAPTERS || []).length}</span>
             <span class="passport-pill" style="background:#fef2f2; color:#991b1b; border-color:#fca5a5; cursor:pointer;" onclick="defisSubTab='errors'; switchStudentTab('defis')" title="Nettoyer les erreurs enregistrées (2 réussites de suite par notion)">🧹 Carnet erreurs : ${loadErrorNotebook().length}</span>
           </div>
         </div>
@@ -1168,6 +1175,10 @@
       if (tab !== 'automatismes' && autoQuiz.phase === 'playing') {
         stopAutoTimer();
         autoQuiz.phase = 'setup';
+      }
+      if (tab !== 'defis' && typeof stuCan !== 'undefined' && stuCan.phase === 'playing') {
+        stopStuCanTimer();
+        stuCan.phase = 'setup';
       }
       syncStudentCalcLock();
 
@@ -1340,7 +1351,9 @@
     }
 
     window.isCalcBlocked = function () {
-      return !!(autoQuiz && autoQuiz.phase === 'playing' && autoQuiz.mode === 'dnb');
+      const inDnb = !!(autoQuiz && autoQuiz.phase === 'playing' && autoQuiz.mode === 'dnb');
+      const inCan = !!(typeof stuCan !== 'undefined' && stuCan && stuCan.phase === 'playing');
+      return inDnb || inCan;
     };
 
     function syncStudentCalcLock() {
@@ -1353,8 +1366,8 @@
         btn.disabled = blocked;
         btn.classList.toggle('calc-locked', blocked);
         if (blocked) {
-          btn.innerHTML = '🚫 Calculatrice (DNB)';
-          btn.title = 'Calculatrice interdite pendant la simulation Épreuve DNB';
+          btn.innerHTML = '🚫 Sans calculatrice';
+          btn.title = 'Calculatrice interdite pendant l’épreuve DNB ou la Course aux Nombres';
         } else {
           btn.innerHTML = '🧮 Calculatrice';
           btn.title = 'Ouvrir la calculatrice Collège Plus Solaire';
@@ -1551,6 +1564,13 @@
               <div style="font-size:0.85rem; font-weight:600; color:#92400e; margin-top:2px;">5 questions choisies automatiquement : une erreur revient <strong>demain</strong>, une réussite s'espace à <strong>3 j → 7 j → 15 j → 30 j</strong>.</div>
             </div>
             <button type="button" class="btn btn-primary" style="background:#d97706; padding:10px 18px; font-size:0.92rem;" onclick="startAutoSeries('ritual')">🧠 Lancer mon Rituel (5 Q.)</button>
+          </div>
+          <div style="background:linear-gradient(135deg,#ecfdf5 0%,#d1fae5 100%); border:1.5px solid #10b981; border-radius:12px; padding:14px 16px; margin-bottom:12px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px;">
+            <div>
+              <div style="font-size:1rem; font-weight:900; color:#065f46;">🏃‍♂️ Course aux Nombres 4<sup>e</sup> — Concours officiel (30 questions • 9 min)</div>
+              <div style="font-size:0.85rem; font-weight:600; color:#047857; margin-top:2px;">30 questions rapides • Compte à rebours <strong>9 min</strong> • <strong>Sans calculatrice</strong> • Score <strong>/30</strong> • Code Pronote <code>PH-CAN-...</code></div>
+            </div>
+            <button type="button" class="btn btn-success" style="padding:10px 18px; font-size:0.92rem;" onclick="openStudentCourseNombres()">🏃‍♂️ Lancer la Course (/30)</button>
           </div>
           <div style="background:linear-gradient(135deg,#eef2ff 0%,#e0f2fe 100%); border:1.5px solid #93c5fd; border-radius:12px; padding:14px 16px; margin-bottom:16px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px;">
             <div>
@@ -2346,50 +2366,144 @@
       if (b) { b.textContent = '✓ Copié !'; setTimeout(() => { b.textContent = '📋 Copier mon code (Pronote)'; }, 1800); }
     }
 
-    /* ---------- C. CADENAS À 4 CHIFFRES (ESCAPE GAME PORTAIL ÉLÈVES — 19 CHAPITRES) ---------- */
+    /* ---------- C. CADENAS À 4 CHIFFRES (19 CHAPITRES SUR-MESURE + SUIVI LOCAL — v128) ---------- */
+    const PADLOCK_STORAGE_KEY = 'ph_maths4e_padlock_v1';
+    const CAN_STAT_ID = 'ex_course_nombres';
+    const CEB_STAT_ID = 'ex_compte_est_bon';
+
+    function loadPadlockProgress() {
+      try {
+        const raw = localStorage.getItem(PADLOCK_STORAGE_KEY);
+        if (raw) {
+          const p = JSON.parse(raw);
+          if (p && typeof p === 'object') return p;
+        }
+      } catch (e) {}
+      return {};
+    }
+    function savePadlockProgress(map) {
+      try { localStorage.setItem(PADLOCK_STORAGE_KEY, JSON.stringify(map || {})); } catch (e) {}
+    }
+
     const stuPadlock = { chId: '', chTitle: '', clues: [], code: '', digits: [0, 0, 0, 0], triesLeft: 3, status: 'pick', msg: '', valCode: '' };
 
     function buildStudentPadlockClues(chId) {
       const mk = (digit, q, hint) => ({ digit: ((Number(digit) % 10) + 10) % 10, q, hint });
       const r = (a, b) => Math.floor(Math.random() * (b - a + 1)) + a;
       const d1 = r(2, 8), d2 = r(2, 8), d3 = r(2, 8), d4 = r(2, 8);
-      if (chId === 'nombres-relatifs') {
-        return [
-          mk(d1, `Calcule : <strong>−5 + ${d1 + 5}</strong>`, 'Signes contraires : on soustrait.'),
-          mk(d2, `Calcule : <strong>${d2 - 4} − (−4)</strong>`, 'Soustraire (−4) = ajouter +4.'),
-          mk(d3, `Calcule : <strong>−${d3 * 2} ÷ (−2)</strong>`, 'Mêmes signes → positif.'),
-          mk(9, `Calcule : <strong>(−3)²</strong>`, '(−3) × (−3) = +9.')
-        ];
-      }
-      if (chId === 'pythagore') {
-        return [
-          mk(5, `Hypoténuse d'un triangle rectangle de côtés <strong>3 cm</strong> et <strong>4 cm</strong>`, '3² + 4² = 25.'),
-          mk(8, `Hypoténuse <strong>10 cm</strong>, un côté <strong>6 cm</strong> → Autre côté ?`, '10² − 6² = 64.'),
-          mk(7, `Calcule <strong>√49</strong>`, '7 × 7 = 49.'),
-          mk(3, `Entier juste avant <strong>√14</strong>`, '3² = 9 < 14 < 16 = 4².')
-        ];
-      }
-      if (chId === 'calcul-litteral-equations') {
-        return [
-          mk(d1, `Résous : <strong>4x = ${4 * d1}</strong>`, 'Divise par 4.'),
-          mk(d2, `Résous : <strong>x + 6 = ${d2 + 6}</strong>`, 'Soustrais 6.'),
-          mk(d3, `Résous : <strong>2x + 3 = ${2 * d3 + 3}</strong>`, 'Enlève 3 puis divise par 2.'),
-          mk(d4, `Coefficient de x dans <strong>${d4 - 2}x + 2x</strong>`, 'Additionne les coefficients.')
-        ];
-      }
-      if (chId === 'puissances') {
-        return [
-          mk(d1, `Exposant de 10 dans <strong>10² × 10<sup>${d1 - 2}</sup></strong>`, 'Additionne les exposants.'),
-          mk(d2, `Exposant de 10 dans <strong>10<sup>${d2 + 2}</sup> ÷ 10²</strong>`, 'Soustrais les exposants.'),
-          mk(6, `Exposant de 10 du préfixe <strong>Méga (M)</strong>`, '1 Mo = 10⁶ octets.'),
-          mk(d4, `Chiffre avant la virgule en écriture scientifique de <strong>${d4} 200</strong>`, 'Un chiffre non nul avant la virgule.')
-        ];
-      }
-      return [
+      if (chId === 'produit-en-croix') return [
         mk(d1, `<strong>10 %</strong> de <strong>${d1 * 10}</strong> = ?`, 'Divise par 10.'),
-        mk(d2, `Moyenne de <strong>${d2 - 2} ; ${d2} ; ${d2 + 2}</strong>`, 'Somme ÷ 3.'),
-        mk(d3, `Résous : <strong>3x = ${3 * d3}</strong>`, 'Divise par 3.'),
-        mk(d4, `I et J milieux de [AB] et [AC], <strong>BC = ${d4 * 2} cm</strong> → <strong>IJ</strong> = ?`, 'Moitié de BC.')
+        mk(d2, `<strong>25 %</strong> de <strong>${d2 * 4}</strong> = ?`, 'Divise par 4.'),
+        mk(d3, `<strong>3 cahiers</strong> coûtent <strong>${d3 * 3} €</strong>. Prix d'1 cahier ?`, 'Divise par 3.'),
+        mk(d4, `Partage de <strong>${d4 * 5} €</strong> dans le ratio <strong>1 : 4</strong> → petite part ?`, '5 parts égales.')
+      ];
+      if (chId === 'pythagore') return [
+        mk(5, `Hypoténuse d'un triangle rectangle de côtés <strong>3 cm</strong> et <strong>4 cm</strong>`, '3² + 4² = 25.'),
+        mk(8, `Hypoténuse <strong>10 cm</strong>, un côté <strong>6 cm</strong> → Autre côté ?`, '10² − 6² = 64.'),
+        mk(7, `Calcule <strong>√49</strong>`, '7 × 7 = 49.'),
+        mk(3, `Entier juste avant <strong>√14</strong>`, '3² = 9 < 14 < 16 = 4².')
+      ];
+      if (chId === 'nombres-relatifs') return [
+        mk(d1, `Calcule : <strong>−5 + ${d1 + 5}</strong>`, 'Signes contraires : on soustrait.'),
+        mk(d2, `Calcule : <strong>${d2 - 4} − (−4)</strong>`, 'Soustraire (−4) = ajouter +4.'),
+        mk(d3, `Calcule : <strong>−${d3 * 2} ÷ (−2)</strong>`, 'Mêmes signes → positif.'),
+        mk(9, `Calcule : <strong>(−3)²</strong>`, '(−3) × (−3) = +9.')
+      ];
+      if (chId === 'fractions') return [
+        mk(d1, `Numérateur de <strong>1/9 + ${d1 - 1}/9</strong>`, 'Même dénominateur : additionne les numérateurs.'),
+        mk(d2, `Les <strong>1/3</strong> de <strong>${d2 * 3}</strong> = ?`, 'Divise par 3.'),
+        mk(d3, `Forme entière de <strong>${d3 * 4}/4</strong>`, 'Simplifie par 4.'),
+        mk(d4, `Calcule <strong>(${d4}/5) × 5</strong>`, 'Simplifie par 5.')
+      ];
+      if (chId === 'calcul-litteral-equations') return [
+        mk(d1, `Résous : <strong>4x = ${4 * d1}</strong>`, 'Divise par 4.'),
+        mk(d2, `Résous : <strong>x + 6 = ${d2 + 6}</strong>`, 'Soustrais 6.'),
+        mk(d3, `Résous : <strong>2x + 3 = ${2 * d3 + 3}</strong>`, 'Enlève 3 puis divise par 2.'),
+        mk(d4, `Coefficient de x dans <strong>${d4 - 2}x + 2x</strong>`, 'Additionne les coefficients.')
+      ];
+      if (chId === 'puissances') return [
+        mk(d1, `Exposant de 10 dans <strong>10² × 10<sup>${d1 - 2}</sup></strong>`, 'Additionne les exposants.'),
+        mk(d2, `Exposant de 10 dans <strong>10<sup>${d2 + 2}</sup> ÷ 10²</strong>`, 'Soustrais les exposants.'),
+        mk(6, `Exposant de 10 du préfixe <strong>Méga (M)</strong>`, '1 Mo = 10⁶ octets.'),
+        mk(d4, `Chiffre avant la virgule en écriture scientifique de <strong>${d4} 200</strong>`, '1 chiffre non nul avant la virgule.')
+      ];
+      if (chId === 'thales') return [
+        mk(d1, `(MN) // (BC) : AM = 2, AB = 6, BC = ${d1 * 3} → <strong>MN = ?</strong>`, 'Divise BC par 3.'),
+        mk(d2, `(MN) // (BC) : AM = 4, AB = 8, BC = ${d2 * 2} → <strong>MN = ?</strong>`, 'Moitié de BC.'),
+        mk(3, `AM = 3, AB = 9 : grand triangle = <strong>? fois</strong> le petit`, '9 ÷ 3.'),
+        mk(d4, `AM/AB = 1/2 et BC = ${d4 * 2} cm → <strong>MN = ?</strong>`, 'MN = BC ÷ 2.')
+      ];
+      if (chId === 'statistiques') return [
+        mk(d1, `Moyenne de <strong>${d1 - 2} ; ${d1} ; ${d1 + 2}</strong>`, 'Somme ÷ 3.'),
+        mk(d2, `Étendue de <strong>4 ; 9 ; ${d2 + 4}</strong>`, 'Max − Min.'),
+        mk(d3, `Médiane de <strong>${d3 + 5} ; 1 ; ${d3}</strong>`, 'Trie d’abord la série !'),
+        mk(5, `Effectif de la série : <strong>7 ; 9 ; 11 ; 13 ; 16</strong>`, 'Compte les valeurs.')
+      ];
+      if (chId === 'probabilites') return [
+        mk(d1, `Urne de 10 billes dont <strong>${10 - d1}</strong> bleues → combien de rouges ?`, '10 − bleues.'),
+        mk(6, `Nombre d'issues d'un <strong>dé équilibré à 6 faces</strong>`, 'Faces 1 à 6.'),
+        mk(3, `Nombre de faces <strong>paires</strong> sur un dé à 6 faces`, '2, 4, 6.'),
+        mk(4, `Nombre de <strong>voyelles</strong> dans le mot <strong>REUNION</strong>`, 'E, U, I, O.')
+      ];
+      if (chId === 'espace-volumes') return [
+        mk(d1, `Pyramide : Aire = <strong>${d1} cm²</strong>, h = <strong>3 cm</strong> → Volume ?`, '(Aire × 3) ÷ 3.'),
+        mk(d2, `Combien de <strong>litres</strong> dans <strong>${d2} dm³</strong> ?`, '1 dm³ = 1 L.'),
+        mk(8, `Solide agrandi par <strong>k = 2</strong> → volume multiplié par ?`, '2³ = 8.'),
+        mk(5, `Nombre de faces d'une pyramide à <strong>base carrée</strong>`, '1 base + 4 faces.')
+      ];
+      if (chId === 'cosinus') return [
+        mk(d1, `Hyp = <strong>${d1 * 2} cm</strong> et cos(60°) = 0,5 → <strong>Adjacent = ?</strong>`, 'Moitié de l’hypoténuse.'),
+        mk(6, `Chiffre des dizaines de l'angle vérifiant <strong>cos(angle) = 0,5</strong>`, '60° → 6.'),
+        mk(d3, `Triangle rectangle en A, B̂ = <strong>${90 - d3 * 10}°</strong> → dizaines de <strong>Ĉ</strong> ?`, '90° − B̂.'),
+        mk(1, `Un cosinus d'angle aigu est toujours inférieur à <strong>?</strong>`, '0 < cos < 1.')
+      ];
+      if (chId === 'transformations') return [
+        mk(d1, `Point A(${d1 - 2} ; 3) translaté de <strong>+2 à droite</strong> → abscisse ?`, 'Ajoute 2.'),
+        mk(6, `Chiffre des dizaines de l'angle d'une rosace à <strong>6 pétales</strong>`, '360 ÷ 6 = 60° → 6.'),
+        mk(9, `Chiffre des dizaines d'un <strong>quart de tour</strong>`, '90° → 9.'),
+        mk(d4, `Segment de <strong>${d4} cm</strong> après rotation → nouvelle longueur ?`, 'Conservation des longueurs.')
+      ];
+      if (chId === 'grandeurs-composees') return [
+        mk(d1, `À <strong>60 km/h</strong>, combien d'heures pour <strong>${d1 * 60} km</strong> ?`, 't = d ÷ v.'),
+        mk(5, `Chiffre des dixièmes de <strong>30 min</strong> en heures décimales`, '0,5 h → 5.'),
+        mk(3, `10 m/s = 36 km/h → chiffre des dizaines ?`, '36 → 3.'),
+        mk(d4, `À <strong>${d4} km/h</strong> pendant 1 h → distance ?`, 'd = v × t.')
+      ];
+      if (chId === 'arithmetique') return [
+        mk(2, `Seul <strong>nombre premier pair</strong> ?`, 'Il est unique !'),
+        mk(3, `Reste de la division euclidienne de <strong>38</strong> par <strong>5</strong>`, '38 = 5 × 7 + 3.'),
+        mk(6, `PGCD de <strong>12</strong> et <strong>18</strong>`, 'Plus grand diviseur commun.'),
+        mk(4, `Nombre de diviseurs de <strong>10</strong>`, '1, 2, 5, 10.')
+      ];
+      if (chId === 'triangles-egaux') return [
+        mk(3, `Nombre de <strong>cas d'égalité</strong> de triangles (CCC, CAC, ACA)`, '3 cas.'),
+        mk(d2, `ABC et DEF sont égaux, AB = <strong>${d2} cm</strong> → côté homologue DE ?`, 'Mêmes longueurs.'),
+        mk(6, `Chiffre des dizaines d'un angle d'un <strong>triangle équilatéral</strong>`, '60° → 6.'),
+        mk(d4, `Périmètre de ABC = <strong>${d4} cm</strong> → périmètre de DEF ?`, 'Même périmètre.')
+      ];
+      if (chId === 'notion-fonction') return [
+        mk(5, `Soit f(x) = x + 3 → <strong>f(2)</strong> = ?`, '2 + 3.'),
+        mk(d2, `Soit f(x) = 2x → antécédent de <strong>${d2 * 2}</strong> ?`, 'Divise par 2.'),
+        mk(d3, `Soit f(x) = 4x + ${d3} → <strong>f(0)</strong> = ?`, '4×0 + b.'),
+        mk(9, `Soit f(x) = x² → <strong>f(3)</strong> = ?`, '3².')
+      ];
+      if (chId === 'milieux-cercle-circonscrit') return [
+        mk(d1, `I et J milieux de [AB] et [AC], <strong>BC = ${d1 * 2} cm</strong> → <strong>IJ</strong> ?`, 'BC ÷ 2.'),
+        mk(d2, `Triangle rectangle, hypoténuse <strong>${d2 * 2} cm</strong> → Rayon circonscrit ?`, 'Hyp ÷ 2.'),
+        mk(9, `Dizaines de l'angle droit inscrit dans un demi-cercle`, '90° → 9.'),
+        mk(d4, `Périmètre de ABC = <strong>${d4 * 2} cm</strong> → périmètre triangle des milieux ?`, 'Divise par 2.')
+      ];
+      if (chId === 'pensee-informatique-scratch') return [
+        mk(d1, `Scratch : x = 2, ajouter <strong>${d1 - 2}</strong> à x → x = ?`, 'Addition simple.'),
+        mk(9, `Dizaines de l'angle pour tracer un <strong>carré</strong> dans Scratch`, '90° → 9.'),
+        mk(6, `Dizaines de l'angle pour tracer un <strong>hexagone</strong>`, '60° → 6.'),
+        mk(d4, `Répéter <strong>${d4}</strong> fois « ajouter 1 au score » (départ 0)`, `${d4} × 1.`)
+      ];
+      return [
+        mk(d1, `Barre totale = <strong>${d1 * 3} €</strong> en 3 parts égales → <strong>1 part</strong> ?`, 'Divise par 3.'),
+        mk(d2, `Total = <strong>${2 * d2 + 4} €</strong>, écart = 4 € → Petite part ?`, '(Total − 4) ÷ 2.'),
+        mk(d3, `Les <strong>2/5</strong> valent <strong>${d3 * 2} €</strong> → <strong>1 part</strong> ?`, 'Divise par 2.'),
+        mk(d4, `Deux barres égales : <strong>3x + 2 = 2x + ${d4 + 2}</strong> → x = ?`, 'Retire 2x et 2.')
       ];
     }
 
@@ -2422,6 +2536,9 @@
         stuPadlock.status = 'won';
         stuPadlock.valCode = buildAutoValidationCode(4, 4, 'CAD');
         stuPadlock.msg = `🔓 CADENAS OUVERT ! Code exact : ${stuPadlock.code} (+35 XP) !`;
+        const pm = loadPadlockProgress();
+        pm[stuPadlock.chId] = { date: getLocalDateKey(0), tries: 4 - stuPadlock.triesLeft };
+        savePadlockProgress(pm);
         saveLocalExStats(CADENAS_STAT_ID, 35, 100);
         renderPassportBar();
       } else {
@@ -2435,6 +2552,227 @@
           stuPadlock.msg = `❌ Code faux (${good} chiffre${good > 1 ? 's' : ''} bien placé${good > 1 ? 's' : ''}). Encore ${stuPadlock.triesLeft} essai${stuPadlock.triesLeft > 1 ? 's' : ''} !`;
         }
       }
+      renderDefisPanel();
+    }
+
+    /* ---------- C2. 🏃‍♂️ COURSE AUX NOMBRES (30 QUESTIONS • 9 MIN • SANS CALCULATRICE — v128) ---------- */
+    const stuCan = {
+      phase: 'setup', // 'setup' | 'playing' | 'summary'
+      questions: [],
+      idx: 0,
+      okCount: 0,
+      remSec: 540,
+      startTime: 0,
+      elapsedSec: 0,
+      timerHandle: null,
+      history: [],
+      valCode: '',
+      timedOut: false
+    };
+
+    function stopStuCanTimer() {
+      if (stuCan.timerHandle) { clearInterval(stuCan.timerHandle); stuCan.timerHandle = null; }
+    }
+
+    function openStudentCourseNombres() {
+      defisSubTab = 'can';
+      if (currentTab !== 'defis') switchStudentTab('defis');
+      else renderDefisPanel();
+    }
+
+    function startStudentCourseNombres() {
+      stopStuCanTimer();
+      const bank = (typeof AUTOMATISMES_BANK !== 'undefined' && Array.isArray(AUTOMATISMES_BANK)) ? AUTOMATISMES_BANK : [];
+      if (!bank.length) return;
+      let pool = shuffle([...bank]);
+      const qs = [];
+      while (qs.length < 30) {
+        if (!pool.length) pool = shuffle([...bank]);
+        const it = pool.pop();
+        const g = it.gen();
+        qs.push({ n: it.n, title: it.title, question: g.question, answer: g.answer, detail: g.detail || '' });
+      }
+      stuCan.phase = 'playing';
+      stuCan.questions = qs;
+      stuCan.idx = 0;
+      stuCan.okCount = 0;
+      stuCan.remSec = 540;
+      stuCan.startTime = Date.now();
+      stuCan.elapsedSec = 0;
+      stuCan.history = [];
+      stuCan.valCode = '';
+      stuCan.timedOut = false;
+      syncStudentCalcLock();
+      stuCan.timerHandle = setInterval(() => {
+        stuCan.elapsedSec = Math.floor((Date.now() - stuCan.startTime) / 1000);
+        stuCan.remSec = Math.max(0, 540 - stuCan.elapsedSec);
+        const el = document.getElementById('stuCanClock');
+        if (el) {
+          el.textContent = formatChrono(stuCan.remSec);
+          el.style.color = stuCan.remSec <= 60 ? '#dc2626' : '';
+        }
+        if (stuCan.remSec <= 0) finishStudentCourseNombres(true);
+      }, 500);
+      renderDefisPanel();
+    }
+
+    function submitStuCanAnswer(skip = false) {
+      if (stuCan.phase !== 'playing') return;
+      const inp = document.getElementById('stuCanInput');
+      const userVal = skip ? '' : (inp ? inp.value.trim() : '');
+      const q = stuCan.questions[stuCan.idx];
+      const nu = normMathAnswer(userVal);
+      const ne = normMathAnswer(stripHtmlToPlain(q.answer));
+      const isOk = !!(nu && ne && (nu === ne || (ne.startsWith('x=') && nu === ne.slice(2))));
+      if (isOk) stuCan.okCount++;
+      else addErrorNotebookItem({ key: `auto_${q.n}`, source: 'Course aux Nombres', title: q.title, autoNum: q.n, question: q.question, answer: q.answer, detail: q.detail || '' });
+      stuCan.history.push({ ...q, userVal: userVal || 'Passée', ok: isOk });
+      stuCan.idx++;
+      if (stuCan.idx >= stuCan.questions.length) {
+        finishStudentCourseNombres(false);
+        return;
+      }
+      renderDefisPanel();
+    }
+
+    function finishStudentCourseNombres(timedOut = false) {
+      stopStuCanTimer();
+      stuCan.timedOut = timedOut;
+      stuCan.elapsedSec = Math.max(1, Math.floor((Date.now() - stuCan.startTime) / 1000));
+      while (stuCan.history.length < stuCan.questions.length) {
+        const q = stuCan.questions[stuCan.history.length];
+        stuCan.history.push({ ...q, userVal: 'Temps écoulé', ok: false });
+      }
+      stuCan.phase = 'summary';
+      const pct = Math.round((stuCan.okCount / 30) * 100);
+      stuCan.valCode = buildAutoValidationCode(stuCan.okCount, 30, 'CAN');
+      saveLocalExStats(CAN_STAT_ID, stuCan.okCount * 5 + 20, pct);
+      syncStudentCalcLock();
+      renderPassportBar();
+      renderDefisPanel();
+    }
+
+    function copyStuCanCode() {
+      if (!stuCan.valCode) return;
+      const pct = Math.round((stuCan.okCount / 30) * 100);
+      const txt = `🏃‍♂️ Course aux Nombres 4e : ${stuCan.okCount}/30 (${pct} %) en ${formatChrono(stuCan.elapsedSec)} — Code : ${stuCan.valCode}`;
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).catch(() => {});
+      const b = document.getElementById('btnCopyCanCode');
+      if (b) { b.textContent = '✓ Copié pour Pronote !'; b.className = 'btn btn-success'; setTimeout(() => { b.textContent = '📋 Copier mon bilan (Pronote)'; b.className = 'btn btn-primary'; }, 1800); }
+    }
+
+    /* ---------- C3. 🔢 LE COMPTE EST BON SUR TABLETTE (CLASSIQUE & RELATIFS — v128) ---------- */
+    const stuCeb = { mode: 'classic', target: 0, init: [], plates: [], steps: [], selA: null, selOp: null, msg: '', sol: '', showSol: false, won: false };
+
+    function solveStuCeb(platesArr, target, allowNeg) {
+      let bestDiff = Infinity, bestSteps = [], bestVal = null, nodes = 0;
+      const fN = (x) => (x < 0 ? `−${Math.abs(x)}` : String(x));
+      const f2 = (x) => (x < 0 ? `(−${Math.abs(x)})` : String(x));
+      function dfs(items, steps) {
+        if (nodes > 12000 || bestDiff === 0) return;
+        nodes++;
+        for (const it of items) {
+          const d = Math.abs(it - target);
+          if (d < bestDiff) { bestDiff = d; bestVal = it; bestSteps = steps.slice(); if (d === 0) return; }
+        }
+        if (items.length <= 1) return;
+        for (let i = 0; i < items.length; i++) {
+          for (let j = i + 1; j < items.length; j++) {
+            const a = items[i], b = items[j];
+            const rest = items.filter((_, k) => k !== i && k !== j);
+            const cands = [{ v: a + b, t: `${fN(a)} + ${f2(b)} = ${fN(a + b)}` }];
+            if (a !== 1 && b !== 1 && a !== 0 && b !== 0 && Math.abs(a * b) <= 9999) cands.push({ v: a * b, t: `${fN(a)} × ${f2(b)} = ${fN(a * b)}` });
+            if (allowNeg || a >= b) cands.push({ v: a - b, t: `${fN(a)} − ${f2(b)} = ${fN(a - b)}` });
+            if (allowNeg || b > a)  cands.push({ v: b - a, t: `${fN(b)} − ${f2(a)} = ${fN(b - a)}` });
+            if (b !== 0 && b !== 1 && b !== -1 && a % b === 0) cands.push({ v: a / b, t: `${fN(a)} ÷ ${f2(b)} = ${fN(a / b)}` });
+            if (a !== 0 && a !== 1 && a !== -1 && b % a === 0) cands.push({ v: b / a, t: `${fN(b)} ÷ ${f2(a)} = ${fN(b / a)}` });
+            for (const c of cands) {
+              if (!allowNeg && c.v <= 0) continue;
+              if (Math.abs(c.v) > 9999) continue;
+              dfs([...rest, c.v], [...steps, c.t]);
+              if (bestDiff === 0 || nodes > 12000) return;
+            }
+          }
+        }
+      }
+      dfs(platesArr, []);
+      return { exact: bestDiff === 0, val: bestVal, diff: bestDiff, steps: bestSteps };
+    }
+
+    function initStuCeb(mode) {
+      if (mode) stuCeb.mode = mode;
+      if (stuCeb.mode === 'relatifs') {
+        const pool = [-10, -8, -7, -6, -5, -4, -3, -2, 2, 3, 4, 5, 6, 7, 8, 9, 10];
+        stuCeb.init = shuffle(pool).slice(0, 6);
+        if (!stuCeb.init.some(x => x < 0)) stuCeb.init[0] = -stuCeb.init[0];
+        let t = Math.floor(Math.random() * 191) - 95;
+        if (Math.abs(t) < 12) t = -38;
+        stuCeb.target = t;
+      } else {
+        const small = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 2, 4, 6, 8];
+        const big = [25, 50, 75, 100];
+        stuCeb.init = [...shuffle(big).slice(0, 2), ...shuffle(small).slice(0, 4)];
+        stuCeb.target = Math.floor(Math.random() * 750) + 120;
+      }
+      stuCeb.plates = stuCeb.init.map(v => ({ val: v, used: false }));
+      stuCeb.steps = [];
+      stuCeb.selA = null;
+      stuCeb.selOp = null;
+      stuCeb.sol = '';
+      stuCeb.showSol = false;
+      stuCeb.won = false;
+      stuCeb.msg = 'Clique sur une plaque, choisis une opération (+, −, ×, ÷), puis clique sur une 2e plaque !';
+      renderDefisPanel();
+    }
+
+    function clickStuCebPlate(idx) {
+      const p = stuCeb.plates[idx];
+      if (!p || p.used) return;
+      if (stuCeb.selA === null || stuCeb.selOp === null) { stuCeb.selA = idx; renderDefisPanel(); return; }
+      if (stuCeb.selA === idx) { stuCeb.selA = null; stuCeb.selOp = null; renderDefisPanel(); return; }
+      const a = stuCeb.plates[stuCeb.selA].val, b = p.val, op = stuCeb.selOp;
+      let res = null;
+      if (op === '+') res = a + b;
+      else if (op === '−') {
+        if (stuCeb.mode === 'classic' && a - b < 0) { stuCeb.msg = '⚠️ Résultat positif requis en mode classique !'; renderDefisPanel(); return; }
+        res = a - b;
+      } else if (op === '×') res = a * b;
+      else if (op === '÷') {
+        if (b === 0 || a % b !== 0) { stuCeb.msg = '⚠️ Division non exacte !'; renderDefisPanel(); return; }
+        res = a / b;
+      }
+      stuCeb.plates[stuCeb.selA].used = true;
+      stuCeb.plates[idx].used = true;
+      stuCeb.plates.push({ val: res, used: false });
+      stuCeb.steps.push({ a, op, b, res, idxA: stuCeb.selA, idxB: idx });
+      stuCeb.selA = null; stuCeb.selOp = null;
+      if (res === stuCeb.target && !stuCeb.won) {
+        stuCeb.won = true;
+        stuCeb.msg = `🏆 LE COMPTE EST BON ! Cible atteinte exactement (+30 XP) !`;
+        saveLocalExStats(CEB_STAT_ID, 30, 100);
+        renderPassportBar();
+      } else {
+        stuCeb.msg = `Écart actuel : ${Math.abs(res - stuCeb.target)}.`;
+      }
+      renderDefisPanel();
+    }
+
+    function undoStuCeb() {
+      if (!stuCeb.steps.length) return;
+      const last = stuCeb.steps.pop();
+      stuCeb.plates.pop();
+      stuCeb.plates[last.idxA].used = false;
+      stuCeb.plates[last.idxB].used = false;
+      stuCeb.selA = null; stuCeb.selOp = null;
+      renderDefisPanel();
+    }
+
+    function showStuCebSolution() {
+      if (!stuCeb.sol) {
+        const s = solveStuCeb(stuCeb.init, stuCeb.target, stuCeb.mode === 'relatifs');
+        stuCeb.sol = s.steps.length ? `${s.exact ? '✅ Compte exact' : `🎯 Approche (${s.val})`} : ` + s.steps.join(' • ') : 'Déjà sur une plaque !';
+      }
+      stuCeb.showSol = true;
       renderDefisPanel();
     }
 
@@ -2483,6 +2821,7 @@
         bs: loadBossProgress(),
         ob: loadStudentObjectifsMap(),
         er: loadErrorNotebook().slice(0, 8),
+        pd: loadPadlockProgress(),
         au: readLocalExStats(AUTO_STAT_ID),
         dn: readLocalExStats(DNB_STAT_ID)
       };
@@ -2504,6 +2843,7 @@
         const data = JSON.parse(jsonStr);
         if (data.lt) saveLeitnerData(data.lt);
         if (data.bs) saveBossProgress(data.bs);
+        if (data.pd) savePadlockProgress(data.pd);
         if (data.ob) saveStudentObjectifsMap(data.ob);
         if (Array.isArray(data.er)) saveErrorNotebook(data.er);
         if (data.au) saveLocalExStats(AUTO_STAT_ID, 0, data.au.bestScore || 0);
@@ -3048,11 +3388,20 @@
                 <div style="font-size:0.86rem; color:#475569; font-weight:600;">Choisis un chapitre : résous 4 énigmes pour trouver le code secret à 4 chiffres en 3 essais max (+35 XP &amp; code Pronote <code>PH-CAD-...</code>).</div>
               </div>
               <div class="boss-grid">
-                ${(CHAPTERS || []).map(ch => `
-                  <button type="button" class="boss-ch-tile" onclick="launchStudentPadlock('${escapeHtml(ch.id)}')">
-                    <span style="font-size:0.72rem; font-weight:900; color:#4f46e5;">${escapeHtml(ch.tag)}</span>
-                    <div style="font-size:0.88rem; font-weight:800; color:#0f172a;">🔐 ${escapeHtml(ch.title)}</div>
-                  </button>`).join('')}
+                ${(() => {
+                  const pMap = loadPadlockProgress();
+                  return (CHAPTERS || []).map(ch => {
+                    const op = pMap[ch.id];
+                    return `
+                      <button type="button" class="boss-ch-tile ${op ? 'beaten' : ''}" onclick="launchStudentPadlock('${escapeHtml(ch.id)}')">
+                        <div style="display:flex; justify-content:space-between; width:100%;">
+                          <span style="font-size:0.72rem; font-weight:900; color:#4f46e5;">${escapeHtml(ch.tag)}</span>
+                          <span style="font-size:0.74rem; font-weight:900; color:${op ? '#15803d' : '#b45309'};">${op ? '🔓 Ouvert' : '🔐 À ouvrir'}</span>
+                        </div>
+                        <div style="font-size:0.88rem; font-weight:800; color:#0f172a;">${escapeHtml(ch.title)}</div>
+                      </button>`;
+                  }).join('');
+                })()}
               </div>
             </div>`;
         } else {
@@ -3092,6 +3441,99 @@
               </div>
             </div>`;
         }
+      } else if (defisSubTab === 'can') {
+        if (stuCan.phase === 'setup') {
+          const canBest = readLocalExStats(CAN_STAT_ID);
+          inner = `
+            <div class="boss-card" style="text-align:center; padding:22px; gap:14px;">
+              <div style="font-size:2.4rem;">🏃‍♂️</div>
+              <div style="font-size:1.25rem; font-weight:900; color:#065f46;">Course aux Nombres 4<sup>e</sup> — 30 questions en 9 minutes</div>
+              <div style="font-size:0.9rem; color:#334155; max-width:580px; margin:0 auto; font-weight:600; line-height:1.45;">
+                Réponds à un maximum de questions <strong>sans calculatrice</strong> avant la fin du chrono officiel de <strong>09:00</strong>. Appuie sur <strong>Entrée</strong> pour enchaîner ultra vite !
+              </div>
+              ${canBest.bestScore > 0 ? `<div><span class="passport-pill" style="background:#dcfce7; color:#166534;">🏆 Meilleur record : ${Math.round((canBest.bestScore / 100) * 30)} / 30 (${canBest.bestScore} %)</span></div>` : ''}
+              <div><button type="button" class="btn btn-success" style="padding:13px 28px; font-size:1.05rem;" onclick="startStudentCourseNombres()">🏁 Top départ (9 min • 30 Q.)</button></div>
+            </div>`;
+        } else if (stuCan.phase === 'playing') {
+          const cq = stuCan.questions[stuCan.idx];
+          const pctP = Math.round((stuCan.idx / 30) * 100);
+          inner = `
+            <div class="auto-stage">
+              <div class="auto-meta-bar">
+                <span>🏃‍♂️ <strong>Course aux Nombres</strong> • Question <strong>${stuCan.idx + 1} / 30</strong></span>
+                <span>⏳ <strong id="stuCanClock" style="font-family:monospace; font-size:1.05rem;">${formatChrono(stuCan.remSec)}</strong></span>
+                <button type="button" class="btn btn-secondary" style="padding:4px 10px; font-size:0.78rem;" onclick="stopStuCanTimer(); stuCan.phase='setup'; syncStudentCalcLock(); renderDefisPanel();">✕ Abandonner</button>
+              </div>
+              <div class="auto-progress-bar"><div class="auto-progress-fill" style="width:${pctP}%;"></div></div>
+              <div style="font-size:0.78rem; font-weight:800; color:#059669; text-transform:uppercase;">Sans calculatrice • ${escapeHtml(cq.title)}</div>
+              <div class="auto-question-box">${cq.question}</div>
+              <div class="auto-draft-row">
+                <input type="text" id="stuCanInput" class="auto-draft-input" placeholder="Réponse rapide + Entrée" onkeydown="if(event.key==='Enter') submitStuCanAnswer(false);">
+                <button type="button" class="btn btn-success" onclick="submitStuCanAnswer(false)">Valider →</button>
+                <button type="button" class="btn btn-secondary" onclick="submitStuCanAnswer(true)">Passer</button>
+              </div>
+            </div>`;
+          setTimeout(() => { const inp = document.getElementById('stuCanInput'); if (inp) inp.focus(); }, 25);
+        } else {
+          const pct = Math.round((stuCan.okCount / 30) * 100);
+          const missed = stuCan.history.filter(h => !h.ok);
+          inner = `
+            <div class="auto-stage" style="background:linear-gradient(135deg,#ecfdf5,#eef2ff); border:2px solid #10b981;">
+              <div style="font-size:1.4rem; font-weight:900; color:#065f46;">🏁 Course aux Nombres terminée !</div>
+              ${stuCan.timedOut ? `<div style="font-weight:800; color:#b91c1c;">⏰ Les 9 minutes réglementaires sont écoulées.</div>` : ''}
+              <div style="display:flex; gap:10px; flex-wrap:wrap; justify-content:center;">
+                <span class="passport-pill" style="background:#dcfce7; color:#166534; font-size:1rem;">🏆 Score : ${stuCan.okCount} / 30 (${pct} %)</span>
+                <span class="passport-pill">⏱️ Temps : ${formatChrono(stuCan.elapsedSec)}</span>
+                <span class="passport-pill" style="background:#e0e7ff; color:#3730a3;">⭐ +${stuCan.okCount * 5 + 20} XP</span>
+              </div>
+              <div class="auto-code-box">${escapeHtml(stuCan.valCode)}</div>
+              <div style="display:flex; gap:8px; flex-wrap:wrap; justify-content:center;">
+                <button type="button" class="btn btn-primary" id="btnCopyCanCode" onclick="copyStuCanCode()">📋 Copier mon bilan (Pronote)</button>
+                <button type="button" class="btn btn-success" onclick="startStudentCourseNombres()">🔄 Rejouer (30 nouvelles Q.)</button>
+              </div>
+              ${missed.length ? `
+                <div style="width:100%; max-width:720px; text-align:left; background:#fff; border:1.5px solid #fca5a5; border-radius:12px; padding:10px 14px;">
+                  <div style="font-weight:900; color:#991b1b; font-size:0.84rem; margin-bottom:6px;">📌 Erreurs / passées (${missed.length}) :</div>
+                  ${missed.slice(0, 12).map(m => `<div style="font-size:0.8rem; padding:4px 0; border-bottom:1px solid #fee2e2;"><strong>${escapeHtml(m.title)}</strong> → Réponse : <strong>${m.answer}</strong> <span style="color:#64748b;">(toi : ${escapeHtml(m.userVal)})</span></div>`).join('')}
+                </div>` : ''}
+            </div>`;
+        }
+      } else if (defisSubTab === 'ceb') {
+        if (!stuCeb.plates.length) initStuCeb();
+        const fN = (x) => (x < 0 ? `−${Math.abs(x)}` : String(x));
+        const f2 = (x) => (x < 0 ? `(−${Math.abs(x)})` : String(x));
+        inner = `
+          <div class="boss-card" style="gap:12px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+              <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+                <strong style="font-size:0.9rem;">🔢 Le Compte est Bon :</strong>
+                <select class="auto-select" style="padding:5px 9px;" onchange="initStuCeb(this.value)">
+                  <option value="classic" ${stuCeb.mode === 'classic' ? 'selected' : ''}>Classique (120–869)</option>
+                  <option value="relatifs" ${stuCeb.mode === 'relatifs' ? 'selected' : ''}>± Spécial 4e Relatifs</option>
+                </select>
+              </div>
+              <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                <button type="button" class="btn btn-secondary" onclick="showStuCebSolution()">💡 Voir une solution</button>
+                <button type="button" class="btn btn-primary" onclick="initStuCeb()">🎲 Nouveau tirage</button>
+              </div>
+            </div>
+            <div style="text-align:center;">
+              <span style="display:inline-block; background:${stuCeb.won ? '#14532d' : '#0f172a'}; color:${stuCeb.won ? '#86efac' : '#38bdf8'}; border:2.5px solid ${stuCeb.won ? '#22c55e' : '#38bdf8'}; border-radius:12px; padding:6px 22px; font-family:monospace; font-size:2rem; font-weight:900;">🎯 ${fN(stuCeb.target)}</span>
+            </div>
+            <div class="stu-ceb-plates">
+              ${stuCeb.plates.map((p, i) => `<button type="button" class="stu-ceb-plate ${p.used ? 'used' : ''} ${stuCeb.selA === i ? 'sel' : ''} ${i >= 6 ? 'derived' : ''}" ${p.used ? 'disabled' : ''} onclick="clickStuCebPlate(${i})">${fN(p.val)}</button>`).join('')}
+            </div>
+            <div style="display:flex; justify-content:center; gap:8px;">
+              ${['+', '−', '×', '÷'].map(op => `<button type="button" class="btn ${stuCeb.selOp === op ? 'btn-primary' : 'btn-secondary'}" style="min-width:48px; font-size:1.15rem; font-weight:900;" ${stuCeb.selA === null ? 'disabled' : ''} onclick="stuCeb.selOp='${op}'; renderDefisPanel();">${op}</button>`).join('')}
+            </div>
+            <div style="text-align:center; font-size:0.86rem; font-weight:800; color:${stuCeb.won ? '#15803d' : '#334155'};">${stuCeb.msg}</div>
+            ${stuCeb.steps.length ? `<div style="background:#f8fafc; border:1px solid #cbd5e1; border-radius:10px; padding:8px 12px; font-size:0.82rem; font-weight:700;">${stuCeb.steps.map((s, i) => `<div><strong>${i + 1}.</strong> ${fN(s.a)} ${s.op} ${f2(s.b)} = <strong>${fN(s.res)}</strong></div>`).join('')}</div>` : ''}
+            <div style="display:flex; justify-content:center; gap:8px;">
+              <button type="button" class="btn btn-secondary" ${!stuCeb.steps.length ? 'disabled' : ''} onclick="undoStuCeb()">↩️ Annuler</button>
+              <button type="button" class="btn btn-secondary" ${!stuCeb.steps.length ? 'disabled' : ''} onclick="stuCeb.plates=stuCeb.init.map(v=>({val:v,used:false})); stuCeb.steps=[]; stuCeb.selA=null; stuCeb.selOp=null; renderDefisPanel();">↺ Effacer</button>
+            </div>
+            ${stuCeb.showSol ? `<div style="background:#eef2ff; border:1.5px solid #818cf8; border-radius:10px; padding:9px 12px; font-size:0.83rem; font-weight:700; color:#312e81;">${stuCeb.sol}</div>` : ''}
+          </div>`;
       } else if (defisSubTab === 'calc') {
         const cc = CALC_CHALLENGES[calcDefiState.idx % CALC_CHALLENGES.length];
         inner = `
@@ -3162,9 +3604,11 @@
         <div class="defis-subtabs">
           <button type="button" class="defis-subbtn ${defisSubTab === 'daily' ? 'active' : ''}" onclick="openStudentDailyChallenge()">📅 Défi du jour (3 Q.)</button>
           <button type="button" class="defis-subbtn ${defisSubTab === 'boss' ? 'active' : ''}" onclick="defisSubTab='boss'; renderDefisPanel();">👑 Boss (${beatenCount}/19)</button>
-          <button type="button" class="defis-subbtn ${defisSubTab === 'padlock' ? 'active' : ''}" onclick="defisSubTab='padlock'; renderDefisPanel();">🔐 Cadenas Escape</button>
+          <button type="button" class="defis-subbtn ${defisSubTab === 'can' ? 'active' : ''}" onclick="openStudentCourseNombres()">🏃‍♂️ Course aux Nombres (/30)</button>
+          <button type="button" class="defis-subbtn ${defisSubTab === 'padlock' ? 'active' : ''}" onclick="defisSubTab='padlock'; renderDefisPanel();">🔐 Cadenas (${Object.keys(loadPadlockProgress()).length}/19)</button>
+          <button type="button" class="defis-subbtn ${defisSubTab === 'ceb' ? 'active' : ''}" onclick="defisSubTab='ceb'; renderDefisPanel();">🔢 Compte est Bon</button>
           <button type="button" class="defis-subbtn ${defisSubTab === 'errors' ? 'active' : ''}" onclick="defisSubTab='errors'; prepareErrCleanItem(); renderDefisPanel();">🧹 Carnet erreurs (${loadErrorNotebook().length})</button>
-          <button type="button" class="defis-subbtn ${defisSubTab === 'calc' ? 'active' : ''}" onclick="defisSubTab='calc'; renderDefisPanel();">🧮 Défi Calculatrice</button>
+          <button type="button" class="defis-subbtn ${defisSubTab === 'calc' ? 'active' : ''}" onclick="defisSubTab='calc'; renderDefisPanel();">🧮 Calculatrice</button>
           <button type="button" class="defis-subbtn ${defisSubTab === 'memory' ? 'active' : ''}" onclick="defisSubTab='memory'; renderDefisPanel();">🃏 Memory</button>
           <button type="button" class="defis-subbtn ${defisSubTab === 'badges' ? 'active' : ''}" onclick="defisSubTab='badges'; renderDefisPanel();">🏔️ Badges &amp; Piton</button>
         </div>
