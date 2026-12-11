@@ -4925,6 +4925,8 @@ function closeGamesModal() {
   stopPyramidDiscussionTimer();
   stopRelayTimer();
   if (typeof stopPadlockTimer === 'function') stopPadlockTimer();
+  const gc = document.getElementById('gamesContainer');
+  if (gc) gc.classList.remove('is-relay-fs');
   document.getElementById('gamesOverlay').classList.remove('open');
 }
 
@@ -4933,6 +4935,8 @@ function switchGamesTab(tab) {
   if (tab !== 'morpion') stopMorpionTimer();
   if (tab !== 'pyramid') stopPyramidDiscussionTimer();
   if (tab !== 'relay') stopRelayTimer();
+  const gcEl = document.getElementById('gamesContainer');
+  if (gcEl) gcEl.classList.toggle('is-relay-fs', tab === 'relay');
   if (tab !== 'padlock' && typeof stopPadlockTimer === 'function') stopPadlockTimer();
   const map = [
     ['btnGameTabMorpion', 'morpion'],
@@ -6242,20 +6246,25 @@ function awardRelayPodium() {
 function renderRelayUI() {
   const container = document.getElementById('gamesContainer');
   if (!container) return;
+  container.classList.add('is-relay-fs');
   const ranked = relayState.teams.map((t, i) => ({ ...t, idx: i })).sort((a, b) => b.score - a.score);
   const winner = relayState.winnerIdx !== null ? relayState.teams[relayState.winnerIdx] : null;
+  const n = relayState.teams.length || 5;
+  const densityCls = n <= 4 ? 'relay-density-lg' : (n <= 6 ? 'relay-density-md' : 'relay-density-sm');
+  const useRowMode = n >= 5;
+  const ticksHtml = `<div class="relay-ticks">${Array.from({ length: relayState.targetSteps }, () => '<span></span>').join('')}</div>`;
 
   container.innerHTML = `
-    <div class="games-wrap">
+    <div class="games-wrap relay-fs-wrap ${densityCls}">
       <div class="games-bar">
         <div style="display:flex; flex-wrap:wrap; align-items:center; gap:8px;">
           <strong style="font-size:0.86rem;">Îlots :</strong>
           <select class="hub-select" onchange="initRelayGame(Number(this.value))">
-            ${[3, 4, 5, 6, 7, 8].map(n => `<option value="${n}" ${relayState.teamCount === n ? 'selected' : ''}>${n} îlots</option>`).join('')}
+            ${[3, 4, 5, 6, 7, 8].map(cnt => `<option value="${cnt}" ${relayState.teamCount === cnt ? 'selected' : ''}>${cnt} îlots</option>`).join('')}
           </select>
           <strong style="font-size:0.86rem;">Arrivée :</strong>
           <select class="hub-select" onchange="relayState.targetSteps=Number(this.value); renderRelayUI();">
-            ${[5, 6, 8, 10, 12].map(n => `<option value="${n}" ${relayState.targetSteps === n ? 'selected' : ''}>${n} exercices validés</option>`).join('')}
+            ${[5, 6, 8, 10, 12].map(st => `<option value="${st}" ${relayState.targetSteps === st ? 'selected' : ''}>${st} exercices validés</option>`).join('')}
           </select>
           <span style="font-family:monospace; font-size:1.05rem; font-weight:900; background:#0f172a; color:#38bdf8; padding:4px 12px; border-radius:9px;">⏱️ <span id="relayClockSpan">${fmtPacerSec(relayState.elapsedSec)}</span></span>
         </div>
@@ -6267,35 +6276,54 @@ function renderRelayUI() {
       </div>
 
       ${winner ? `
-        <div style="background:linear-gradient(135deg,#fef3c7,#dcfce7); border:2px solid #16a34a; border-radius:14px; padding:12px 16px; text-align:center; font-size:1.15rem; font-weight:900; color:#14532d;">
+        <div style="flex-shrink:0; background:linear-gradient(135deg,#fef3c7,#dcfce7); border:2px solid #16a34a; border-radius:12px; padding:8px 14px; text-align:center; font-size:1.08rem; font-weight:900; color:#14532d;">
           🏁 VICTOIRE DE ${winner.icon} ${winner.name.toUpperCase()} en ${fmtPacerSec(relayState.elapsedSec)} !
-          <span style="font-size:0.88rem; font-weight:800; color:#334155; display:block; margin-top:3px;">Podium : 🥇 ${ranked[0].name} (${ranked[0].score}) ${ranked[1] ? `• 🥈 ${ranked[1].name} (${ranked[1].score})` : ''} ${ranked[2] ? `• 🥉 ${ranked[2].name} (${ranked[2].score})` : ''}</span>
+          <span style="font-size:0.85rem; font-weight:800; color:#334155; margin-left:10px;">🥇 ${ranked[0].name} (${ranked[0].score}) ${ranked[1] ? `• 🥈 ${ranked[1].name} (${ranked[1].score})` : ''} ${ranked[2] ? `• 🥉 ${ranked[2].name} (${ranked[2].score})` : ''}</span>
         </div>` : `
-        <div style="font-size:0.86rem; font-weight:700; color:#475569; text-align:center;">
+        <div style="flex-shrink:0; font-size:0.82rem; font-weight:700; color:#475569; text-align:center;">
           💡 Chaque fois qu'un îlot fait valider un exercice au bureau, clique sur <strong>+1</strong> pour faire avancer son véhicule jusqu'à la ligne d'arrivée 🏁 !
         </div>`}
 
-      <div style="display:flex; flex-direction:column; gap:10px;">
+      <div class="relay-tracks-grid" style="--relay-n:${n}; --relay-steps:${relayState.targetSteps};">
         ${relayState.teams.map((t, idx) => {
-          const pct = Math.max(8, Math.round((t.score / relayState.targetSteps) * 100));
+          const pct = Math.max(7, Math.round((t.score / relayState.targetSteps) * 100));
           const isLead = ranked[0].score > 0 && t.score === ranked[0].score;
-          return `
-            <div class="relay-track-card" style="border-left:5px solid ${t.color};">
-              <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
-                <div style="font-weight:900; font-size:1rem; color:#0f172a; display:flex; align-items:center; gap:8px;">
+          const leadPill = isLead ? '<span style="background:#fef3c7; color:#92400e; border:1px solid #f59e0b; padding:1px 7px; border-radius:999px; font-size:0.72rem; font-weight:900;">👑 1er</span>' : '';
+          const btnsHtml = `
+            <div style="display:flex; gap:6px; flex-shrink:0;">
+              <button type="button" class="btn btn-secondary" style="padding:${n >= 7 ? '4px 9px' : '6px 12px'}; font-size:${n >= 7 ? '0.8rem' : '0.88rem'};" onclick="stepRelayTeam(${idx}, -1)" title="Reculer d'une case">−1</button>
+              <button type="button" class="btn btn-success" style="padding:${n >= 7 ? '4px 13px' : '6px 18px'}; font-size:${n >= 7 ? '0.84rem' : '0.94rem'}; font-weight:900; background:${t.color}; border-color:${t.color};" onclick="stepRelayTeam(${idx}, 1)">${useRowMode ? '+1' : '+1 Exercice validé'}</button>
+            </div>`;
+          const laneHtml = `
+            <div class="relay-lane">
+              ${ticksHtml}
+              <div class="relay-lane-fill" style="width:${pct}%; background:linear-gradient(90deg, ${t.color}cc, ${t.color});">${t.icon}</div>
+              <span class="relay-flag">🏁</span>
+            </div>`;
+
+          if (useRowMode) {
+            return `
+              <div class="relay-track-card relay-row-mode" style="border-left:6px solid ${t.color};">
+                <div class="relay-team-title">
                   <span>${t.icon} ${t.name}</span>
-                  ${isLead ? '<span style="background:#fef3c7; color:#92400e; border:1px solid #f59e0b; padding:1px 8px; border-radius:999px; font-size:0.74rem;">👑 En tête</span>' : ''}
-                  <span style="font-size:0.86rem; font-weight:800; color:${t.color};">${t.score} / ${relayState.targetSteps}</span>
+                  <span style="color:${t.color};">${t.score}/${relayState.targetSteps}</span>
+                  ${leadPill}
                 </div>
-                <div style="display:flex; gap:6px;">
-                  <button type="button" class="btn btn-secondary" style="padding:5px 11px; font-size:0.84rem;" onclick="stepRelayTeam(${idx}, -1)" title="Reculer d'une case">−1</button>
-                  <button type="button" class="btn btn-success" style="padding:5px 16px; font-size:0.9rem; font-weight:900; background:${t.color}; border-color:${t.color};" onclick="stepRelayTeam(${idx}, 1)">+1 Exercice validé</button>
+                ${laneHtml}
+                ${btnsHtml}
+              </div>`;
+          }
+          return `
+            <div class="relay-track-card" style="border-left:6px solid ${t.color};">
+              <div class="relay-team-head">
+                <div class="relay-team-title">
+                  <span>${t.icon} ${t.name}</span>
+                  ${leadPill}
+                  <span style="color:${t.color};">${t.score} / ${relayState.targetSteps}</span>
                 </div>
+                ${btnsHtml}
               </div>
-              <div class="relay-lane">
-                <div class="relay-lane-fill" style="width:${pct}%; background:linear-gradient(90deg, ${t.color}cc, ${t.color});">${t.icon}</div>
-                <span style="position:absolute; right:8px; top:50%; transform:translateY(-50%); font-size:1rem;">🏁</span>
-              </div>
+              ${laneHtml}
             </div>`;
         }).join('')}
       </div>

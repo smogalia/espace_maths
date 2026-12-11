@@ -474,8 +474,29 @@
   }
 
   /* ---------- TOKENIZER & PARSER RÉCURSIF DESCENDANT ---------- */
+  const FRAC_OPEN = '\uE001';
+  const FRAC_SEP  = '\uE002';
+  const FRAC_END  = '\uE003';
+
+  function calcExpandMathPrintFracs(raw) {
+    let s = String(raw || '');
+    const re = /\uE001([^\uE001\uE002\uE003]*)\uE002([^\uE001\uE002\uE003]*)\uE003/g;
+    let guard = 0;
+    while (s.includes(FRAC_OPEN) && guard < 20) {
+      guard++;
+      const next = s.replace(re, (_, num, den) => {
+        if (!num.trim() || !den.trim()) throw new Error('Fraction incomplète');
+        return `((${num})⁄(${den}))`;
+      });
+      if (next === s) throw new Error('Syntaxe fraction');
+      s = next;
+    }
+    return s;
+  }
+
   function calcTokenize(raw) {
-    const s = String(raw || '').replace(/\s+/g, '');
+    const expanded = calcExpandMathPrintFracs(raw);
+    const s = String(expanded || '').replace(/\s+/g, '');
     const tokens = [];
     let i = 0;
     while (i < s.length) {
@@ -810,6 +831,143 @@
     };
   }
 
+  function findMatchingFrac(str, openIdx) {
+    let depth = 0;
+    let sepIdx = -1;
+    for (let i = openIdx; i < str.length; i++) {
+      const ch = str[i];
+      if (ch === FRAC_OPEN) depth++;
+      else if (ch === FRAC_SEP && depth === 1 && sepIdx === -1) sepIdx = i;
+      else if (ch === FRAC_END) {
+        depth--;
+        if (depth === 0) return { openIdx, sepIdx, endIdx: i };
+      }
+    }
+    return null;
+  }
+
+  function findEnclosingFrac(str, cursor) {
+    const stack = [];
+    let best = null;
+    for (let i = 0; i < str.length; i++) {
+      const ch = str[i];
+      if (ch === FRAC_OPEN) stack.push({ openIdx: i, sepIdx: -1 });
+      else if (ch === FRAC_SEP && stack.length) stack[stack.length - 1].sepIdx = i;
+      else if (ch === FRAC_END && stack.length) {
+        const top = stack.pop();
+        if (top.sepIdx !== -1 && cursor > top.openIdx && cursor <= i) {
+          if (!best || (i - top.openIdx) < (best.endIdx - best.openIdx)) {
+            best = { openIdx: top.openIdx, sepIdx: top.sepIdx, endIdx: i };
+          }
+        }
+      }
+    }
+    return best;
+  }
+
+  function renderCalcExprMathPrint(str, cursor) {
+    function renderSlice(start, end) {
+      let html = '';
+      let i = start;
+      while (i < end) {
+        if (i === cursor) html += '<span class="ti-cursor">|</span>';
+        const ch = str[i];
+        if (ch === FRAC_OPEN) {
+          const f = findMatchingFrac(str, i);
+          if (f && f.sepIdx !== -1 && f.endIdx < end) {
+            const isActive = cursor > f.openIdx && cursor <= f.endIdx;
+            const numEmpty = (f.sepIdx === f.openIdx + 1);
+            const denEmpty = (f.endIdx === f.sepIdx + 1);
+            const curInNum = cursor >= f.openIdx + 1 && cursor <= f.sepIdx;
+            const curInDen = cursor >= f.sepIdx + 1 && cursor <= f.endIdx;
+
+            const numInner = numEmpty
+              ? `<span class="ti-frac-empty${curInNum ? ' has-cursor' : ''}">${curInNum ? '<span class="ti-cursor">|</span>' : ''}</span>`
+              : renderSlice(f.openIdx + 1, f.sepIdx);
+            const denInner = denEmpty
+              ? `<span class="ti-frac-empty${curInDen ? ' has-cursor' : ''}">${curInDen ? '<span class="ti-cursor">|</span>' : ''}</span>`
+              : renderSlice(f.sepIdx + 1, f.endIdx);
+
+            html += `<span class="ti-frac${isActive ? ' is-active' : ''}">`
+              + `<span class="ti-frac-num" onclick="calcSetCursor(${f.sepIdx})">${numInner}</span>`
+              + `<span class="ti-frac-bar"></span>`
+              + `<span class="ti-frac-den" onclick="calcSetCursor(${f.endIdx})">${denInner}</span>`
+              + `</span>`;
+            i = f.endIdx + 1;
+            continue;
+          }
+        }
+        if (ch !== FRAC_OPEN && ch !== FRAC_SEP && ch !== FRAC_END) {
+          html += safeEsc(ch);
+        }
+        i++;
+      }
+      if (cursor === end) html += '<span class="ti-cursor">|</span>';
+      return html;
+    }
+    return renderSlice(0, str.length);
+  }
+
+  function calcSetCursor(pos) {
+    calcJustEvaluated = false;
+    calcCursor = Math.max(0, Math.min(calcInput.length, Number(pos) || 0));
+    calcUpdateScreenDisplay();
+  }
+
+  function calcInsertMathPrintFrac() {
+    if (calcJustEvaluated) {
+      calcInput = `${FRAC_OPEN}${FRAC_SEP}${FRAC_END}`;
+      calcCursor = 1;
+      calcJustEvaluated = false;
+      calcHistIdx = -1;
+      calcUpdateScreenDisplay();
+      return;
+    }
+    const before = calcInput.slice(0, calcCursor);
+    const after = calcInput.slice(calcCursor);
+    let atomLen = 0;
+    if (before.endsWith(')')) {
+      let depth = 0;
+      for (let i = before.length - 1; i >= 0; i--) {
+        if (before[i] === ')') depth++;
+        else if (before[i] === '(') {
+          depth--;
+          if (depth === 0) {
+            let start = i;
+            const fnMatch = before.slice(0, i).match(/(?:arccos|arcsin|arctan|cos|sin|tan|√)$/);
+            if (fnMatch) start -= fnMatch[0].length;
+            atomLen = before.length - start;
+            break;
+          }
+        }
+      }
+    } else if (before.endsWith(FRAC_END)) {
+      let depth = 0;
+      for (let i = before.length - 1; i >= 0; i--) {
+        if (before[i] === FRAC_END) depth++;
+        else if (before[i] === FRAC_OPEN) {
+          depth--;
+          if (depth === 0) { atomLen = before.length - i; break; }
+        }
+      }
+    } else {
+      const m = before.match(/(?:rép|[0-9,]+|[πx])(?:²)?$/);
+      if (m) atomLen = m[0].length;
+    }
+
+    if (atomLen > 0) {
+      const atom = before.slice(before.length - atomLen);
+      const prefix = before.slice(0, before.length - atomLen);
+      calcInput = `${prefix}${FRAC_OPEN}${atom}${FRAC_SEP}${FRAC_END}${after}`;
+      calcCursor = prefix.length + 1 + atom.length + 1;
+    } else {
+      calcInput = `${before}${FRAC_OPEN}${FRAC_SEP}${FRAC_END}${after}`;
+      calcCursor = before.length + 1;
+    }
+    calcHistIdx = -1;
+    calcUpdateScreenDisplay();
+  }
+
   function calcUpdateScreenDisplay() {
     const exprEl = document.getElementById('calcExpr');
     const resEl = document.getElementById('calcRes');
@@ -820,9 +978,7 @@
 
     calcCursor = Math.max(0, Math.min(calcInput.length, calcCursor));
     if (exprEl) {
-      const left = safeEsc(calcInput.slice(0, calcCursor));
-      const right = safeEsc(calcInput.slice(calcCursor));
-      exprEl.innerHTML = `${left}<span class="ti-cursor">|</span>${right}`;
+      exprEl.innerHTML = renderCalcExprMathPrint(calcInput, calcCursor);
     }
     if (modeEl) modeEl.textContent = calcPreferDecimal ? 'DÉC' : 'MATH';
     if (sciEl) sciEl.classList.toggle('on', calcSciMode);
@@ -871,6 +1027,44 @@
   function calcDeleteAtCursor() {
     calcJustEvaluated = false;
     if (calcCursor <= 0) return;
+    const prevCh = calcInput[calcCursor - 1];
+    if (prevCh === FRAC_END) {
+      const enc = findEnclosingFrac(calcInput, calcCursor - 1);
+      if (enc && enc.sepIdx === enc.openIdx + 1 && enc.endIdx === enc.sepIdx + 1) {
+        calcInput = calcInput.slice(0, enc.openIdx) + calcInput.slice(enc.endIdx + 1);
+        calcCursor = enc.openIdx;
+      } else {
+        calcCursor -= 1;
+      }
+      calcUpdateScreenDisplay();
+      return;
+    }
+    if (prevCh === FRAC_SEP) {
+      const enc = findEnclosingFrac(calcInput, calcCursor);
+      if (enc) {
+        const num = calcInput.slice(enc.openIdx + 1, enc.sepIdx);
+        const den = calcInput.slice(enc.sepIdx + 1, enc.endIdx);
+        if (!den) {
+          calcInput = calcInput.slice(0, enc.openIdx) + num + calcInput.slice(enc.endIdx + 1);
+          calcCursor = enc.openIdx + num.length;
+        } else {
+          calcCursor = enc.sepIdx;
+        }
+        calcUpdateScreenDisplay();
+        return;
+      }
+    }
+    if (prevCh === FRAC_OPEN) {
+      const f = findMatchingFrac(calcInput, calcCursor - 1);
+      if (f) {
+        const num = calcInput.slice(f.openIdx + 1, f.sepIdx);
+        const den = calcInput.slice(f.sepIdx + 1, f.endIdx);
+        calcInput = calcInput.slice(0, f.openIdx) + num + den + calcInput.slice(f.endIdx + 1);
+        calcCursor = f.openIdx;
+        calcUpdateScreenDisplay();
+        return;
+      }
+    }
     const before = calcInput.slice(0, calcCursor);
     const after = calcInput.slice(calcCursor);
     const multiTokens = ['arccos(', 'arcsin(', 'arctan(', ' ⊢ ', '×10^', 'cos(', 'sin(', 'tan(', 'rép', 'ˣ√(', '√('];
@@ -897,6 +1091,13 @@
       calcCursor = Math.min(calcInput.length, calcCursor + 1);
       calcUpdateScreenDisplay();
     } else if (dir === 'up') {
+      const encUp = findEnclosingFrac(calcInput, calcCursor);
+      if (encUp && calcCursor > encUp.sepIdx) {
+        calcJustEvaluated = false;
+        calcCursor = encUp.sepIdx;
+        calcUpdateScreenDisplay();
+        return;
+      }
       if (!calcHist.length) return;
       calcHistIdx = Math.min(calcHist.length - 1, calcHistIdx + 1);
       calcInput = calcHist[calcHistIdx].expr;
@@ -904,6 +1105,13 @@
       calcJustEvaluated = false;
       calcUpdateScreenDisplay();
     } else if (dir === 'down') {
+      const encDown = findEnclosingFrac(calcInput, calcCursor);
+      if (encDown && calcCursor <= encDown.sepIdx) {
+        calcJustEvaluated = false;
+        calcCursor = encDown.endIdx;
+        calcUpdateScreenDisplay();
+        return;
+      }
       if (calcHistIdx <= 0) {
         calcHistIdx = -1;
         calcInput = '';
@@ -1154,7 +1362,7 @@
           calcUpdateScreenDisplay();
         } else {
           pushCalcKeyTrail('n/d', 'teal');
-          calcInsertAtCursor('⁄', true);
+          calcInsertMathPrintFrac();
         }
         return;
       case 'sq':
@@ -1470,5 +1678,6 @@
   window.calcToggle2nd = calcToggle2nd;
   window.calcKey = calcKey;
   window.calcArrow = calcArrow;
+  window.calcSetCursor = calcSetCursor;
   window.ensureCalcWidgetMounted = ensureCalcWidgetMounted;
 })();
