@@ -9,7 +9,7 @@
   <link rel="manifest" href="manifest.json">
   <link rel="icon" type="image/svg+xml" href="assets/icon.svg">
   <link rel="apple-touch-icon" href="assets/icon-192.png">
-  <link rel="stylesheet" href="css/calc_college.css?v=124">
+  <link rel="stylesheet" href="css/calc_college.css?v=125">
   <style>
     :root {
       --bg: #f1f5f9;
@@ -776,7 +776,7 @@
   </main>
 
   <footer class="portal-footer">
-    Portail Élèves Maths 4<sup>e</sup> — Collège Paul Hermann • <strong style="font-family:monospace;">v124</strong> • Progression enregistrée uniquement sur cet appareil (RGPD)
+    Portail Élèves Maths 4<sup>e</sup> — Collège Paul Hermann • <strong style="font-family:monospace;">v125</strong> • Progression enregistrée uniquement sur cet appareil (RGPD)
   </footer>
 
   <!-- MODALE FICHE MÉTHODE -->
@@ -837,31 +837,31 @@
     </div>
   </div>
 
-  <script src="js/math_helpers.js?v=124"></script>
-  <script src="js/qr_svg.js?v=124"></script>
-  <script src="js/calc_college.js?v=124"></script>
-  <script src="chapitres/ch01_produit_en_croix.js?v=124"></script>
-  <script src="chapitres/ch02_pythagore.js?v=124"></script>
-  <script src="chapitres/ch03_relatifs.js?v=124"></script>
-  <script src="chapitres/ch04_fractions.js?v=124"></script>
-  <script src="chapitres/ch05_calcul_litteral_equations.js?v=124"></script>
-  <script src="chapitres/ch06_puissances.js?v=124"></script>
-  <script src="chapitres/ch07_thales.js?v=124"></script>
-  <script src="chapitres/ch08_statistiques.js?v=124"></script>
-  <script src="chapitres/ch09_probabilites.js?v=124"></script>
-  <script src="chapitres/ch10_espace_volumes.js?v=124"></script>
-  <script src="chapitres/ch11_cosinus.js?v=124"></script>
-  <script src="chapitres/ch12_transformations.js?v=124"></script>
-  <script src="chapitres/ch13_grandeurs_composees.js?v=124"></script>
-  <script src="chapitres/ch14_arithmetique.js?v=124"></script>
-  <script src="chapitres/ch15_triangles_egaux.js?v=124"></script>
-  <script src="chapitres/ch16_notion_fonction.js?v=124"></script>
-  <script src="chapitres/ch17_milieux_cercle_circonscrit.js?v=124"></script>
-  <script src="chapitres/ch18_pensee_informatique_scratch.js?v=124"></script>
-  <script src="chapitres/ch19_modeles_en_barres.js?v=124"></script>
-  <script src="chapitres/automatismes_4e_flash.js?v=124"></script>
-  <script src="chapitres/objectifs_4e.js?v=124"></script>
-  <script src="exerciceurs/registre_exerciceurs.js?v=124"></script>
+  <script src="js/math_helpers.js?v=125"></script>
+  <script src="js/qr_svg.js?v=125"></script>
+  <script src="js/calc_college.js?v=125"></script>
+  <script src="chapitres/ch01_produit_en_croix.js?v=125"></script>
+  <script src="chapitres/ch02_pythagore.js?v=125"></script>
+  <script src="chapitres/ch03_relatifs.js?v=125"></script>
+  <script src="chapitres/ch04_fractions.js?v=125"></script>
+  <script src="chapitres/ch05_calcul_litteral_equations.js?v=125"></script>
+  <script src="chapitres/ch06_puissances.js?v=125"></script>
+  <script src="chapitres/ch07_thales.js?v=125"></script>
+  <script src="chapitres/ch08_statistiques.js?v=125"></script>
+  <script src="chapitres/ch09_probabilites.js?v=125"></script>
+  <script src="chapitres/ch10_espace_volumes.js?v=125"></script>
+  <script src="chapitres/ch11_cosinus.js?v=125"></script>
+  <script src="chapitres/ch12_transformations.js?v=125"></script>
+  <script src="chapitres/ch13_grandeurs_composees.js?v=125"></script>
+  <script src="chapitres/ch14_arithmetique.js?v=125"></script>
+  <script src="chapitres/ch15_triangles_egaux.js?v=125"></script>
+  <script src="chapitres/ch16_notion_fonction.js?v=125"></script>
+  <script src="chapitres/ch17_milieux_cercle_circonscrit.js?v=125"></script>
+  <script src="chapitres/ch18_pensee_informatique_scratch.js?v=125"></script>
+  <script src="chapitres/ch19_modeles_en_barres.js?v=125"></script>
+  <script src="chapitres/automatismes_4e_flash.js?v=125"></script>
+  <script src="chapitres/objectifs_4e.js?v=125"></script>
+  <script src="exerciceurs/registre_exerciceurs.js?v=125"></script>
 
   <script>
     const EX_STORAGE_PREFIX = 'paul_hermann_exerciceur_v1_';
@@ -2274,19 +2274,30 @@
 
     /* ---------- 2. JEU MEMORY TABLETTE (5 THÈMES) ---------- */
     const STU_MEMORY_BANK = {
-      fractions: [['1/2', '50 %'], ['1/4', '0,25'], ['3/4', '75 %'], ['1/5', '0,2'], ['2/5', '40 %'], ['3/5', '0,6'], ['1/10', '10 %'], ['3/2', '1,5']],
-      puissances: [['10³', 'kilo (k)'], ['10⁶', 'Méga (M)'], ['10⁹', 'Giga (G)'], ['10⁻³', 'milli (m)'], ['10⁻⁶', 'micro (µ)'], ['10⁻⁹', 'nano (n)'], ['10⁰', '1'], ['2³', '8']],
-      litteral: [['3(x + 2)', '3x + 6'], ['4(x − 3)', '4x − 12'], ['5(2x + 1)', '10x + 5'], ['x(x + 4)', 'x² + 4x'], ['6x + 6', '6(x + 1)'], ['−2(x − 5)', '−2x + 10'], ['7x − 2x', '5x'], ['2n + 1', 'Impair']],
-      carres: [['√9', '3'], ['√16', '4'], ['√25', '5'], ['√36', '6'], ['√49', '7'], ['√64', '8'], ['√81', '9'], ['√144', '12']],
-      geometrie: [['Triangle rectangle', 'Pythagore'], ['(MN) // (BC)', 'Thalès'], ['cos(60°)', '0,5'], ['Volume pyramide', '(A × h) ÷ 3'], ['1 dm³', '1 L'], ['1 m³', '1 000 L'], ['3 côtés égaux', 'Cas CCC'], ['Agrandir ×k', 'Volume ×k³']]
+      fractions: [['1/2', '50 %'], ['1/4', '0,25'], ['3/4', '75 %'], ['1/5', '0,2'], ['2/5', '40 %'], ['3/5', '0,6'], ['4/5', '80 %'], ['1/10', '10 %'], ['3/2', '1,5'], ['5/4', '1,25'], ['1/8', '0,125'], ['12/18', '2/3']],
+      puissances: [['10²', '100'], ['10³', 'kilo (k)'], ['10⁶', 'Méga (M)'], ['10⁹', 'Giga (G)'], ['10¹²', 'Téra (T)'], ['10⁻³', 'milli (m)'], ['10⁻⁶', 'micro (µ)'], ['10⁻⁹', 'nano (n)'], ['10⁰', '1'], ['2³', '8'], ['2⁴', '16'], ['3³', '27']],
+      litteral: [['3(x + 2)', '3x + 6'], ['4(x − 3)', '4x − 12'], ['5(2x + 1)', '10x + 5'], ['x(x + 4)', 'x² + 4x'], ['6x + 6', '6(x + 1)'], ['−2(x − 5)', '−2x + 10'], ['7x − 2x', '5x'], ['4x × 2x', '8x²'], ['5x − 5', '5(x − 1)'], ['−3(x + 4)', '−3x − 12'], ['2n', 'Pair'], ['2n + 1', 'Impair']],
+      carres: [['√4', '2'], ['√9', '3'], ['√16', '4'], ['√25', '5'], ['√36', '6'], ['√49', '7'], ['√64', '8'], ['√81', '9'], ['√100', '10'], ['√121', '11'], ['√144', '12'], ['√169', '13']],
+      geometrie: [['Triangle rectangle', 'Pythagore'], ['(MN) // (BC)', 'Thalès'], ['cos(60°)', '0,5'], ['Volume pyramide', '(A × h) ÷ 3'], ['2 milieux', 'Parallèle & Moitié'], ['1/2-cercle', 'Angle droit (90°)'], ['3 côtés égaux', 'Cas CCC'], ['Agrandir ×k', 'Volume ×k³'], ['2 côtés + angle entre', 'Cas CAC'], ['Rayon circonscrit', 'Hypoténuse ÷ 2']],
+      pourcentages: [['+10 %', '× 1,1'], ['+20 %', '× 1,2'], ['+25 %', '× 1,25'], ['+50 %', '× 1,5'], ['+5 %', '× 1,05'], ['+100 %', '× 2'], ['−10 %', '× 0,9'], ['−20 %', '× 0,8'], ['−25 %', '× 0,75'], ['−50 %', '× 0,5'], ['−15 %', '× 0,85'], ['−5 %', '× 0,95']],
+      relatifs: [['(−5)²', '25'], ['−5²', '−25'], ['4 − (−6)', '10'], ['−7 − 5', '−12'], ['−8 + 3', '−5'], ['(−3) × (−4)', '12'], ['−6 × 3', '−18'], ['−24 ÷ (−6)', '4'], ['35 ÷ (−7)', '−5'], ['(−2)³', '−8'], ['−10 + 17', '7'], ['−3 − (−9)', '6']],
+      equations: [['3x = 21', 'x = 7'], ['5x = −30', 'x = −6'], ['x + 9 = 14', 'x = 5'], ['x − 4 = 11', 'x = 15'], ['2x + 3 = 11', 'x = 4'], ['3x − 1 = 8', 'x = 3'], ['4x + 5 = 13', 'x = 2'], ['5x − 2 = 3x + 8', 'x = 5'], ['4x = 2x + 18', 'x = 9'], ['2x + 7 = 1', 'x = −3'], ['6x = 48', 'x = 8'], ['7x − 6 = 1', 'x = 1']],
+      conversions: [['1 h 30 min', '1,5 h'], ['1 h 15 min', '1,25 h'], ['45 min', '0,75 h'], ['2 h 30 min', '2,5 h'], ['10 m/s', '36 km/h'], ['20 m/s', '72 km/h'], ['25 m/s', '90 km/h'], ['30 m/s', '108 km/h'], ['1 m³', '1 000 L'], ['1 dm³', '1 L'], ['500 cm³', '0,5 L'], ['2,5 m³', '2 500 L']]
     };
     const stuMem = { theme: 'mix', pairCount: 6, cards: [], flipped: [], lock: false, moves: 0, matchedPairs: 0, won: false };
 
     function initStudentMemory() {
       const pool = stuMem.theme === 'mix'
-        ? [...STU_MEMORY_BANK.fractions, ...STU_MEMORY_BANK.puissances, ...STU_MEMORY_BANK.litteral, ...STU_MEMORY_BANK.carres, ...STU_MEMORY_BANK.geometrie]
+        ? Object.values(STU_MEMORY_BANK).flat()
         : [...(STU_MEMORY_BANK[stuMem.theme] || STU_MEMORY_BANK.fractions)];
-      const chosen = shuffle(pool).slice(0, stuMem.pairCount);
+      const chosen = [];
+      const seenL = new Set();
+      for (const p of shuffle(pool)) {
+        if (!seenL.has(p[0]) && !seenL.has(p[1])) {
+          chosen.push(p); seenL.add(p[0]); seenL.add(p[1]);
+        }
+        if (chosen.length >= stuMem.pairCount) break;
+      }
       stuMem.cards = shuffle(chosen.flatMap(([a, b], idx) => [
         { pairId: idx, label: a, matched: false },
         { pairId: idx, label: b, matched: false }
@@ -2468,6 +2479,10 @@
                   <option value="litteral" ${stuMem.theme === 'litteral' ? 'selected' : ''}>x Développé ↔ Factorisé</option>
                   <option value="carres" ${stuMem.theme === 'carres' ? 'selected' : ''}>√ Carrés ↔ Racines</option>
                   <option value="geometrie" ${stuMem.theme === 'geometrie' ? 'selected' : ''}>📐 Géométrie &amp; Théorèmes</option>
+                  <option value="pourcentages" ${stuMem.theme === 'pourcentages' ? 'selected' : ''}>🏷️ Pourcentages ↔ Coeff. mult.</option>
+                  <option value="relatifs" ${stuMem.theme === 'relatifs' ? 'selected' : ''}>± Relatifs &amp; Pièges</option>
+                  <option value="equations" ${stuMem.theme === 'equations' ? 'selected' : ''}>⚖️ Équations ↔ Solutions</option>
+                  <option value="conversions" ${stuMem.theme === 'conversions' ? 'selected' : ''}>⏱️ Durées, Vitesses &amp; Volumes</option>
                 </select>
                 <span class="passport-pill">Coups : ${stuMem.moves} • Paires : ${stuMem.matchedPairs}/${stuMem.pairCount}</span>
               </div>
