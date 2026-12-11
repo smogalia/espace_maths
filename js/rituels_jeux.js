@@ -2770,53 +2770,230 @@ function renderVLabScratch() {
     </div>`;
 }
 
-/* ---------- 18. ATELIER MODÈLES EN BARRES DYNAMIQUE (ax + b = cx + d — v129) ---------- */
-const vlabBarState = { a: 5, b: 4, c: 2, sol: 6, step: 0 };
+/* ---------- 18. ATELIER MODÈLES EN BARRES DYNAMIQUE — ÉCHELLE FIXE & DÉROULÉ (v131) ---------- */
+let vlabBarState = { a: 5, b: 4, c: 2, sol: 6, step: 0 };
+
+function vlabBarUpdateInputs() {
+  const aEl = document.getElementById('vBarA');
+  const bEl = document.getElementById('vBarB');
+  const cEl = document.getElementById('vBarC');
+  const sEl = document.getElementById('vBarSol');
+  let a = Math.max(2, Math.min(7, parseInt(aEl ? aEl.value : vlabBarState.a, 10) || 5));
+  let c = Math.max(1, Math.min(a - 1, parseInt(cEl ? cEl.value : vlabBarState.c, 10) || 2));
+  let b = Math.max(2, Math.min(18, parseInt(bEl ? bEl.value : vlabBarState.b, 10) || 4));
+  let sol = Math.max(2, Math.min(12, parseInt(sEl ? sEl.value : vlabBarState.sol, 10) || 6));
+  vlabBarState = { a, b, c, sol, step: 0 };
+  renderVLabBarres();
+}
+
+function vlabBarRandom() {
+  const c = pick([1, 2, 3]);
+  const diff = pick([2, 3, 4]);
+  const a = Math.min(7, c + diff);
+  const sol = randInt(3, 9);
+  const b = randInt(3, 9);
+  vlabBarState = { a, b, c, sol, step: 0 };
+  renderVLabBarres();
+}
+
+function buildVLabBarStepSvg(st, stepIdx) {
+  const { a, b, c, sol } = st;
+  const diff = a - c;
+  const d = diff * sol + b;
+  const rem = d - b; // = diff * sol
+  const totalVal = a * sol + b; // = c * sol + d
+
+  // Échelle STRICTEMENT FIXE sur toute la résolution : 1 unité mathématique = u pixels
+  const W = 500;
+  const X0 = 10;
+  const USABLE = 480;
+  const u = USABLE / totalVal;
+  const wX = sol * u;
+  const wB = b * u;
+  const wD = d * u;
+  const wRem = rem * u;
+  const yTop = 8;
+  const yBot = 48;
+  const H = 34;
+  const pad = 1.4;
+
+  const drawBlock = (x, y, w, label, kind) => {
+    const rx = x + pad;
+    const rw = Math.max(6, w - pad * 2);
+    const cx = rx + rw / 2;
+    const cy = y + H / 2 + 5;
+    let fill = '#dbeafe', stroke = '#2563eb', textCol = '#1e3a8a', dash = '', op = '1';
+    if (kind === 'b') { fill = '#fef3c7'; stroke = '#d97706'; textCol = '#92400e'; }
+    else if (kind === 'd' || kind === 'rem' || kind === 'sol') { fill = '#dcfce7'; stroke = '#16a34a'; textCol = '#14532d'; }
+    else if (kind === 'removed') { fill = '#f1f5f9'; stroke = '#ef4444'; textCol = '#94a3b8'; dash = ' stroke-dasharray="4,3"'; op = '0.55'; }
+    else if (kind === 'ghost') { fill = '#f8fafc'; stroke = '#cbd5e1'; textCol = '#cbd5e1'; dash = ' stroke-dasharray="3,3"'; op = '0.35'; }
+
+    const fs = rw < 28 ? 10 : (rw < 42 ? 12 : 14);
+    const cross = kind === 'removed'
+      ? `<line x1="${(rx + 3).toFixed(1)}" y1="${(y + H - 4).toFixed(1)}" x2="${(rx + rw - 3).toFixed(1)}" y2="${(y + 4).toFixed(1)}" stroke="#dc2626" stroke-width="2.2" stroke-linecap="round"/>`
+      : '';
+    return `<g opacity="${op}">
+      <rect x="${rx.toFixed(1)}" y="${y}" width="${rw.toFixed(1)}" height="${H}" rx="6" fill="${fill}" stroke="${stroke}" stroke-width="2"${dash}/>
+      <text x="${cx.toFixed(1)}" y="${cy}" text-anchor="middle" font-size="${fs}" font-weight="900" font-family="system-ui, sans-serif" fill="${textCol}">${label}</text>
+      ${cross}
+    </g>`;
+  };
+
+  let svgParts = '';
+
+  // Lignes de repère verticales subtiles pour matérialiser l'alignement fixe des colonnes
+  const xCutLeft = X0 + c * wX;
+  const xCutRight = X0 + a * wX;
+  if (stepIdx >= 1) {
+    svgParts += `<line x1="${xCutLeft.toFixed(1)}" y1="2" x2="${xCutLeft.toFixed(1)}" y2="88" stroke="#94a3b8" stroke-width="1.2" stroke-dasharray="3,3"/>`;
+  }
+  if (stepIdx >= 2) {
+    svgParts += `<line x1="${xCutRight.toFixed(1)}" y1="2" x2="${xCutRight.toFixed(1)}" y2="88" stroke="#94a3b8" stroke-width="1.2" stroke-dasharray="3,3"/>`;
+  }
+
+  // Barre du HAUT : c premiers x + diff x restants + constante b
+  for (let i = 0; i < a; i++) {
+    const xPos = X0 + i * wX;
+    let kind = 'x';
+    if (i < c) {
+      if (stepIdx === 1) kind = 'removed';
+      else if (stepIdx >= 2) kind = 'ghost';
+    }
+    const lbl = (kind === 'ghost') ? '' : 'x';
+    svgParts += drawBlock(xPos, yTop, wX, lbl, kind);
+  }
+  const bKindTop = stepIdx <= 1 ? 'b' : (stepIdx === 2 ? 'removed' : 'ghost');
+  svgParts += drawBlock(xCutRight, yTop, wB, bKindTop === 'ghost' ? '' : `+${b}`, bKindTop);
+
+  // Barre du BAS : c premiers x + constante d (puis rem + b barré, puis diff parts égales sol)
+  for (let i = 0; i < c; i++) {
+    const xPos = X0 + i * wX;
+    const kind = stepIdx === 0 ? 'x' : (stepIdx === 1 ? 'removed' : 'ghost');
+    svgParts += drawBlock(xPos, yBot, wX, kind === 'ghost' ? '' : 'x', kind);
+  }
+  if (stepIdx <= 1) {
+    svgParts += drawBlock(xCutLeft, yBot, wD, String(d), 'd');
+  } else if (stepIdx === 2) {
+    svgParts += drawBlock(xCutLeft, yBot, wRem, String(rem), 'rem');
+    svgParts += drawBlock(xCutRight, yBot, wB, `+${b}`, 'removed');
+  } else {
+    for (let i = 0; i < diff; i++) {
+      svgParts += drawBlock(xCutLeft + i * wX, yBot, wX, String(sol), 'sol');
+    }
+    svgParts += drawBlock(xCutRight, yBot, wB, '', 'ghost');
+  }
+
+  return `<svg viewBox="0 0 ${W} 90" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Modèle en barres étape ${stepIdx}">${svgParts}</svg>`;
+}
 
 function renderVLabBarres() {
   const st = vlabBarState;
   const diff = st.a - st.c;
   const d = diff * st.sol + st.b;
-  const topCnt = st.step === 0 ? st.a : diff;
-  const botCnt = st.step === 0 ? st.c : 0;
-  const showB = st.step < 2;
-  const botVal = st.step < 2 ? d : (d - st.b);
+  const rem = d - st.b;
+  const totalVal = st.a * st.sol + st.b;
+  const xSym = xVar();
+  const cTerm = st.c === 1 ? xSym : `${st.c}${xSym}`;
+  const diffTerm = diff === 1 ? xSym : `${diff}${xSym}`;
+  const maxStep = diff === 1 ? 2 : 3;
+  if (st.step > maxStep) st.step = maxStep;
 
-  const mkX = (n) => Array.from({ length: n }, () => `<div style="flex:1; background:#dbeafe; border:2px solid #2563eb; border-radius:7px; padding:10px 4px; text-align:center; font-weight:900; color:#1e3a8a; font-size:1.05rem;">${st.step >= 3 ? st.sol : xVar()}</div>`).join('');
-
-  const explainArr = [
-    `Équation initiale : <strong>${st.a}${xVar()} + ${st.b} = ${st.c}${xVar()} + ${d}</strong>. Les deux barres ont la même longueur totale !`,
-    `Étape 1 — On retire <strong>${st.c}${xVar()}</strong> sur chaque barre : il reste <strong>${diff}${xVar()} + ${st.b} = ${d}</strong>.`,
-    `Étape 2 — On retire la constante <strong>${st.b}</strong> sur chaque barre : il reste <strong>${diff}${xVar()} = ${d - st.b}</strong>.`,
-    `✅ Étape 3 — On partage ${d - st.b} en ${diff} parts égales : <strong>${xVar()} = ${d - st.b} ÷ ${diff} = ${st.sol}</strong> !`
+  const stepsData = [
+    {
+      idx: 0,
+      title: 'Départ — Équation initiale (les deux barres ont la même longueur totale)',
+      opPill: '',
+      calcHtml: `Chaque bloc <strong style="color:#1e3a8a;">${xSym}</strong> a strictement la même largeur en haut et en bas.`,
+      eqHtml: `${st.a}${xSym} + ${st.b} = ${cTerm} + ${d}`,
+      isSol: false
+    },
+    {
+      idx: 1,
+      title: `Étape 1 — On retire ${cTerm} de chaque côté (blocs barrés à gauche)`,
+      opPill: `− ${cTerm} des deux côtés`,
+      calcHtml: `${st.a}${xSym} + ${st.b} <span style="color:#dc2626;">− ${cTerm}</span> = ${cTerm} + ${d} <span style="color:#dc2626;">− ${cTerm}</span>`,
+      eqHtml: `${diffTerm} + ${st.b} = ${d}`,
+      isSol: false
+    },
+    {
+      idx: 2,
+      title: `Étape 2 — On retire ${st.b} de chaque côté (bloc +${st.b} barré à droite)`,
+      opPill: `− ${st.b} des deux côtés`,
+      calcHtml: `${diffTerm} + ${st.b} <span style="color:#dc2626;">− ${st.b}</span> = ${d} <span style="color:#dc2626;">− ${st.b}</span>`,
+      eqHtml: `${diffTerm} = ${rem}`,
+      isSol: diff === 1
+    }
   ];
+
+  if (diff > 1) {
+    stepsData.push({
+      idx: 3,
+      title: `Étape 3 — On partage ${rem} en ${diff} parts égales`,
+      opPill: `÷ ${diff} des deux côtés`,
+      opDiv: true,
+      calcHtml: `${xSym} = ${frac(String(rem), String(diff))} = ${rem} ÷ ${diff}`,
+      eqHtml: `${xSym} = ${st.sol}`,
+      isSol: true
+    });
+  }
+
+  const visibleSteps = stepsData.slice(0, st.step + 1);
 
   document.getElementById('visualLabBody').innerHTML = `
     <div class="vlab-controls-bar">
-      <div class="vlab-inputs">
-        <button type="button" class="btn btn-secondary" onclick="vlabBarState={a:pick([4,5,6]),b:pick([3,4,5,6]),c:pick([1,2]),sol:randInt(3,9),step:0}; if(vlabBarState.a<=vlabBarState.c)vlabBarState.a=vlabBarState.c+3; renderVLabBarres();">🎲 Autre équation</button>
+      <div class="vlab-inputs" style="gap:6px; font-size:0.86rem;">
+        <input type="number" id="vBarA" class="vlab-num-in" style="width:50px;" min="2" max="7" value="${st.a}" onchange="vlabBarUpdateInputs()">
+        <span>${xSym} +</span>
+        <input type="number" id="vBarB" class="vlab-num-in" style="width:50px;" min="2" max="18" value="${st.b}" onchange="vlabBarUpdateInputs()">
+        <span>=</span>
+        <input type="number" id="vBarC" class="vlab-num-in" style="width:50px;" min="1" max="${st.a - 1}" value="${st.c}" onchange="vlabBarUpdateInputs()">
+        <span>${xSym} + <strong>${d}</strong></span>
+        <span style="font-size:0.78rem; color:#64748b; margin-left:4px;">(${xSym} cible :</span>
+        <input type="number" id="vBarSol" class="vlab-num-in" style="width:50px;" min="2" max="12" value="${st.sol}" onchange="vlabBarUpdateInputs()">
+        <span style="font-size:0.78rem; color:#64748b;">)</span>
+        <button type="button" class="btn btn-secondary" style="padding:5px 10px; font-size:0.8rem;" onclick="vlabBarRandom()">🎲 Autre</button>
       </div>
-      <div class="vlab-inputs">
-        <button type="button" class="btn btn-secondary" ${st.step <= 0 ? 'disabled' : ''} onclick="vlabBarState.step=0; renderVLabBarres();">↺ Début</button>
-        <button type="button" class="btn btn-secondary" ${st.step <= 0 ? 'disabled' : ''} onclick="vlabBarState.step=Math.max(0,vlabBarState.step-1); renderVLabBarres();">◀ Préc.</button>
-        <button type="button" class="btn btn-primary" ${st.step >= 3 ? 'disabled' : ''} onclick="vlabBarState.step=Math.min(3,vlabBarState.step+1); renderVLabBarres();">▶ Étape suivante (${st.step}/3)</button>
+      <div class="vlab-inputs" style="gap:6px;">
+        <button type="button" class="btn btn-secondary" style="padding:5px 9px; font-size:0.8rem;" ${st.step <= 0 ? 'disabled' : ''} onclick="vlabBarState.step=0; renderVLabBarres();">↺ Début</button>
+        <button type="button" class="btn btn-secondary" style="padding:5px 9px; font-size:0.8rem;" ${st.step <= 0 ? 'disabled' : ''} onclick="vlabBarState.step=Math.max(0,vlabBarState.step-1); renderVLabBarres();">◀ Préc.</button>
+        <button type="button" class="btn btn-primary" style="padding:5px 11px; font-size:0.82rem;" ${st.step >= maxStep ? 'disabled' : ''} onclick="vlabBarState.step=Math.min(${maxStep},vlabBarState.step+1); renderVLabBarres();">▶ Étape suiv. (${st.step}/${maxStep})</button>
+        <button type="button" class="btn btn-success" style="padding:5px 10px; font-size:0.8rem;" ${st.step >= maxStep ? 'disabled' : ''} onclick="vlabBarState.step=${maxStep}; renderVLabBarres();">⏩ Tout</button>
       </div>
     </div>
-    <div class="vlab-stage" style="align-items:center;">
-      <div style="width:100%; max-width:580px; display:flex; flex-direction:column; gap:10px;">
-        <div style="display:flex; gap:5px; align-items:stretch;">
-          ${mkX(topCnt)}
-          ${showB ? `<div style="width:72px; background:#fef3c7; border:2px solid #d97706; border-radius:7px; padding:10px 4px; text-align:center; font-weight:900; color:#92400e;">+${st.b}</div>` : ''}
-        </div>
-        <div style="display:flex; gap:5px; align-items:stretch;">
-          ${mkX(botCnt)}
-          <div style="flex:${Math.max(1, diff)}; background:#dcfce7; border:2px solid #16a34a; border-radius:7px; padding:10px 4px; text-align:center; font-weight:900; color:#14532d; font-size:1.1rem;">${botVal}</div>
-        </div>
+
+    <div class="vlab-stage" style="padding:14px; gap:10px;">
+      <div class="vlab-bar-timeline">
+        ${visibleSteps.map(s => {
+          const isCur = s.idx === st.step;
+          const isFin = s.isSol;
+          return `
+            <div class="vlab-bar-step-card ${isFin ? 'is-final' : (isCur ? 'is-current' : '')}">
+              <div class="vlab-bar-step-head">
+                <span class="vlab-bar-step-title">${s.title}</span>
+                ${s.opPill ? `<span class="vlab-bar-op-pill ${s.opDiv ? 'is-div' : ''}">${s.opPill}</span>` : ''}
+              </div>
+              <div class="vlab-bar-step-grid">
+                <div class="vlab-bar-svg-box">${buildVLabBarStepSvg(st, s.idx)}</div>
+                <div class="vlab-bar-eq-box">
+                  <div class="vlab-bar-calc-line">${s.calcHtml}</div>
+                  <div class="vlab-bar-eq-line ${isFin ? 'is-sol' : ''}">${isFin ? '✅ ' : '⇒ '}${s.eqHtml}</div>
+                </div>
+              </div>
+            </div>`;
+        }).join('')}
       </div>
-      <div class="vlab-explain" style="width:100%;">${explainArr[st.step]}</div>
+
+      ${st.step >= maxStep ? `
+        <div class="vlab-explain" style="width:100%;">
+          ✅ <strong>Vérification pour ${xSym} = ${st.sol} :</strong>
+          Membre de gauche = ${st.a} × ${st.sol} + ${st.b} = <strong>${totalVal}</strong> &nbsp;•&nbsp;
+          Membre de droite = ${st.c} × ${st.sol} + ${d} = <strong>${totalVal}</strong>. Les deux barres font bien ${totalVal} ✓ !
+        </div>` : `
+        <div style="font-size:0.82rem; font-weight:700; color:#475569; text-align:center;">
+          💡 Clique sur <strong>▶ Étape suiv.</strong> pour conserver chaque schéma à l'écran et observer comment la taille des blocs <strong>${xSym}</strong> reste strictement identique jusqu'à la solution.
+        </div>`}
     </div>`;
 }
-
 /* ==================== VÉRIFICATEUR DE CODE ÉLÈVE (EXERCICEURS) ==================== */
 const EX_CODE_LABELS = {
   FRA: 'Fractions', REL: 'Relatifs & Programmes de calcul', PYT: 'Théorème de Pythagore',
