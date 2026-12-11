@@ -473,7 +473,7 @@ function buildPdfQrSnippetForActiveChapter(contextMode = 'exercises') {
   let caption = 'Portail Élèves 4e';
   if (ex && ex.file) {
     relTarget = ex.file + (ex.file.includes('?') ? '&' : '?') + 'from=eleves';
-    caption = 'Exerciceur en ligne';
+    caption = 'Exerciseur en ligne';
   } else if (contextMode === 'method' && activeChapterId) {
     relTarget = `eleves.html?tab=methodes&ch=${encodeURIComponent(activeChapterId)}`;
     caption = 'Fiche en ligne';
@@ -600,7 +600,7 @@ function buildQrSnippetForChapterId(chId) {
   const rel = ex && ex.file
     ? ex.file + (ex.file.includes('?') ? '&' : '?') + 'from=eleves'
     : `eleves.html?tab=methodes&ch=${encodeURIComponent(chId)}`;
-  const cap = ex && ex.file ? 'Exerciceur' : 'Fiche en ligne';
+  const cap = ex && ex.file ? 'Exerciseur' : 'Fiche en ligne';
   let fullUrl = rel;
   try { fullUrl = new URL(rel, window.location.href).href; } catch (e) {}
   const svg = window.generateQrSvg(fullUrl, 58);
@@ -1590,7 +1590,7 @@ function buildMultiChapterQrStrip(chapterIds, includeMethodForSingle = false) {
 
   let finalTargets = targets;
   if (targets.length === 0 || targets.length > 4) {
-    finalTargets = [{ rel: 'eleves.html', cap: 'Portail Élèves 4e (12 exerciceurs)' }];
+    finalTargets = [{ rel: 'eleves.html', cap: 'Portail Élèves 4e (12 exerciseurs)' }];
   }
 
   const boxes = finalTargets.map(t => {
@@ -1604,7 +1604,7 @@ function buildMultiChapterQrStrip(chapterIds, includeMethodForSingle = false) {
   if (!boxes) return '';
   return `
     <div class="pdf-qr-strip">
-      <div class="pdf-qr-strip-title">📱 <strong>S'entraîner &amp; réviser en ligne :</strong><br><span style="font-weight:600; color:#475569; font-size:7.8pt;">Scanne un QR Code avec ta tablette ou ton téléphone pour accéder aux exerciceurs interactifs et fiches méthodes.</span></div>
+      <div class="pdf-qr-strip-title">📱 <strong>S'entraîner &amp; réviser en ligne :</strong><br><span style="font-weight:600; color:#475569; font-size:7.8pt;">Scanne un QR Code avec ta tablette ou ton téléphone pour accéder aux exerciseurs interactifs et fiches méthodes.</span></div>
       ${boxes}
     </div>`;
 }
@@ -2290,7 +2290,7 @@ function buildPdtPdfBodyRaw() {
       <div class="pdt-bilan-box">
         <div class="pdt-bilan-title">🎯 Mon bilan &amp; Entraînement numérique (Portail Élèves)</div>
         <div style="display:flex; flex-wrap:wrap; gap:14px; font-size:8.8pt; margin-bottom:6px;">
-          <span><strong>Code de validation Exerciceur :</strong> ............................................</span>
+          <span><strong>Code de validation Exerciseur :</strong> ............................................</span>
           <span><strong>Score obtenu :</strong> ........ %</span>
         </div>
         <div style="font-size:8.6pt; color:#334155;">

@@ -2994,7 +2994,7 @@ function renderVLabBarres() {
         </div>`}
     </div>`;
 }
-/* ==================== VÉRIFICATEUR DE CODE ÉLÈVE (EXERCICEURS) ==================== */
+/* ==================== VÉRIFICATEUR DE CODE ÉLÈVE (EXERCISEURS) ==================== */
 const EX_CODE_LABELS = {
   FRA: 'Fractions', REL: 'Relatifs & Programmes de calcul', PYT: 'Théorème de Pythagore',
   LIT: 'Calcul littéral & Équations', PUI: 'Puissances & Notation scientifique',
@@ -3129,7 +3129,7 @@ function parseSingleValidationCode(rawStr) {
     };
   }
 
-  // 2. Format Exerciceur / Automatismes / DNB : PH-<EX>-<ok>R-<pct>-<DDMM>-<CHK4>
+  // 2. Format Exerciseur / Automatismes / DNB : PH-<EX>-<ok>R-<pct>-<DDMM>-<CHK4>
   const m = upper.match(/PH-([A-Z0-9]{3})-(\d+)R-(\d{1,3})-(\d{4})-([A-Z0-9]{4})/);
   if (!m) return { found: false };
   const [fullCode, exCode, okStr, pctStr, dKey, chk] = m;
@@ -3183,7 +3183,7 @@ function verifyStudentCode() {
   out.innerHTML = `
     <div style="background:#f0fdf4; border:2px solid #22c55e; color:#14532d; border-radius:12px; padding:14px 16px; display:flex; flex-direction:column; gap:6px;">
       <div style="font-size:1rem; font-weight:900;">✅ Code authentique vérifié !</div>
-      <div style="font-size:0.9rem;"><strong>Exerciceur :</strong> ${escapeHtml(parsed.exLabel)} (${escapeHtml(parsed.exCode)})</div>
+      <div style="font-size:0.9rem;"><strong>Exerciseur :</strong> ${escapeHtml(parsed.exLabel)} (${escapeHtml(parsed.exCode)})</div>
       <div style="font-size:0.9rem;"><strong>Performance :</strong> ${parsed.okCount} réussite${parsed.okCount > 1 ? 's' : ''} • <strong>${parsed.pct} %</strong> de réussite</div>
       <div style="font-size:0.86rem; color:#15803d;"><strong>Date :</strong> ${escapeHtml(parsed.dateFmt)}</div>
     </div>`;
@@ -3304,7 +3304,7 @@ function renderBatchClassReport() {
 
 function copyMissingBatchStudents() {
   if (!lastBatchClassReport || !lastBatchClassReport.missing.length) return;
-  const txt = `Travail exerciceur non rendu (${lastBatchClassReport.className} — ${lastBatchClassReport.missing.length} élève${lastBatchClassReport.missing.length > 1 ? 's' : ''}) :\n` + lastBatchClassReport.missing.join(', ');
+  const txt = `Travail exerciseur non rendu (${lastBatchClassReport.className} — ${lastBatchClassReport.missing.length} élève${lastBatchClassReport.missing.length > 1 ? 's' : ''}) :\n` + lastBatchClassReport.missing.join(', ');
   if (navigator.clipboard && navigator.clipboard.writeText) {
     navigator.clipboard.writeText(txt).catch(() => {});
   }
@@ -3562,7 +3562,7 @@ function verifyStudentCodeBatch() {
         <tr style="background:#1e293b; color:#fff; text-align:left;">
           <th style="padding:7px 8px;">#</th>
           <th style="padding:7px 8px;">Élève / Libellé</th>
-          <th style="padding:7px 8px;">Exerciceur</th>
+          <th style="padding:7px 8px;">Exerciseur</th>
           <th style="padding:7px 8px;">Réussites</th>
           <th style="padding:7px 8px;">Score</th>
           <th style="padding:7px 8px;">Date</th>
@@ -3678,8 +3678,8 @@ function exportBatchVerificationCsv() {
   const esc = (v) => `"${String(v === null || v === undefined ? '' : v).replace(/"/g, '""')}"`;
   const hasClassCheck = !!(lastBatchClassReport && lastBatchClassReport.total > 0);
   const header = hasClassCheck
-    ? ['Ligne', 'Eleve', 'Eleve classe', 'Code', 'Exerciceur', 'Reussites', 'Score (%)', 'Date', 'Mission', 'Statut']
-    : ['Ligne', 'Eleve', 'Code', 'Exerciceur', 'Reussites', 'Score (%)', 'Date', 'Mission', 'Statut'];
+    ? ['Ligne', 'Eleve', 'Eleve classe', 'Code', 'Exerciseur', 'Reussites', 'Score (%)', 'Date', 'Mission', 'Statut']
+    : ['Ligne', 'Eleve', 'Code', 'Exerciseur', 'Reussites', 'Score (%)', 'Date', 'Mission', 'Statut'];
   const csvLines = [header.map(esc).join(';')];
   lastBatchVerificationRows.forEach(r => {
     const cols = hasClassCheck
@@ -3699,7 +3699,7 @@ function exportBatchVerificationCsv() {
   const slug = normSearch(activeClass).replace(/[^a-z0-9]+/g, '_');
   const today = new Date().toISOString().slice(0, 10);
   a.href = url;
-  a.download = `bilan_codes_exerciceurs_${slug || '4e'}_${today}.csv`;
+  a.download = `bilan_codes_exerciseurs_${slug || '4e'}_${today}.csv`;
   document.body.appendChild(a);
   a.click();
   document.body.removeChild(a);
@@ -7203,7 +7203,7 @@ function onMissionExChange() {
   if (!exSel || !tabSel) return;
   const ex = EXERCICEURS.find(e => e.id === exSel.value) || EXERCICEURS[0];
   const tabs = Array.isArray(ex.tabs) ? ex.tabs : [];
-  tabSel.innerHTML = `<option value="">🏠 Accueil libre de l'exerciceur</option>` + tabs.map(t =>
+  tabSel.innerHTML = `<option value="">🏠 Accueil libre de l'exerciseur</option>` + tabs.map(t =>
     `<option value="${t.id}">${escapeHtml(t.label)}</option>`
   ).join('');
   if (tabs.length) tabSel.value = tabs[0].id;

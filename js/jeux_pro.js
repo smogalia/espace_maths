@@ -2462,7 +2462,7 @@ function updateRevisionPackPreview() {
     `📦 PACK RÉVISION — ${dsTitle}${dsDate ? ` (${dsDate})` : ''}`,
     `Chapitres au programme :`,
     chListTxt,
-    `🔗 Ouvre ton parcours guidé (Fiches Méthodes + Cadenas + Boss + Exerciceurs) :`,
+    `🔗 Ouvre ton parcours guidé (Fiches Méthodes + Cadenas + Boss + Exerciseurs) :`,
     fullUrl,
     `🎯 Objectif : valide au moins le Boss (👑) et le Cadenas (🔐) de chaque chapitre avant le contrôle !`
   ].join('\n');

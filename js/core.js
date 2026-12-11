@@ -603,7 +603,7 @@ function updateSessionExerciceurBtn() {
   const ex = getExerciceurForChapter(activeChapterId);
   if (ex) {
     btn.style.display = 'inline-flex';
-    btn.title = `Ouvrir l'exerciceur : ${ex.title}`;
+    btn.title = `Ouvrir l'exerciseur : ${ex.title}`;
   } else {
     btn.style.display = 'none';
   }
@@ -654,7 +654,7 @@ function renderHubExerciceurs() {
         </div>
         <div style="display:flex; gap:8px; flex-wrap:wrap;">
           <button type="button" class="btn btn-exerciceur" style="flex:1.4; padding:10px; font-size:0.94rem;" onclick="launchExerciceur('${ex.file}')">
-            🎮 Lancer l'exerciceur
+            🎮 Lancer l'exerciseur
           </button>
           <button type="button" class="btn btn-secondary" style="padding:10px 11px; font-size:0.86rem; font-weight:800;" onclick="openMissionModal('${ex.id}')" title="Créer une Mission Pronote ciblée (onglet, niveau, objectif + QR Code)">
             🎯 Mission
@@ -1680,7 +1680,7 @@ function buildClassDnbAndRemediationHtml(cls) {
     }
   });
 
-  // 2. Détection des modules d'exerciceurs en difficulté (< 65 % de moyenne)
+  // 2. Détection des modules d'exerciseurs en difficulté (< 65 % de moyenne)
   const codes = getClassExRecordCodes(cls).filter(c => c !== 'DNB');
   const weakModules = [];
   codes.forEach(code => {
@@ -1798,7 +1798,7 @@ function buildClassExMatrixHtml(cls) {
     return `
       <div class="rgpd-card" style="border-left-color:#16a34a;">
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
-          <h3 style="margin:0;">🎮 Suivi des exerciceurs &amp; DNB (Matrice Élèves × Modules)</h3>
+          <h3 style="margin:0;">🎮 Suivi des exerciseurs &amp; DNB (Matrice Élèves × Modules)</h3>
           <button type="button" class="btn btn-secondary bilan-no-print" style="padding:4px 10px; font-size:0.78rem;" onclick="closeClassBilanModal(); openCodeVerifierModal('batch');">🔍 Importer un lot Pronote</button>
         </div>
         <p style="margin-top:6px;">Aucun code validé n'est encore enregistré pour <strong>${escapeHtml(cls.name)}</strong>. Ouvre le <strong>Vérificateur en lot Pronote</strong> puis clique sur <strong>« 💾 Enregistrer dans le suivi de la classe »</strong> pour alimenter automatiquement cette matrice.</p>
@@ -1817,7 +1817,7 @@ function buildClassExMatrixHtml(cls) {
   return `
     <div class="rgpd-card" style="border-left-color:#16a34a;">
       <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
-        <h3 style="margin:0;">🎮 Suivi des exerciceurs &amp; DNB (${codes.length} module${codes.length > 1 ? 's' : ''} • ${allStudents.length} élèves)</h3>
+        <h3 style="margin:0;">🎮 Suivi des exerciseurs &amp; DNB (${codes.length} module${codes.length > 1 ? 's' : ''} • ${allStudents.length} élèves)</h3>
         <div class="bilan-no-print" style="display:flex; gap:6px; flex-wrap:wrap;">
           <button type="button" class="btn btn-secondary" style="padding:4px 10px; font-size:0.76rem;" onclick="closeClassBilanModal(); openCodeVerifierModal('batch');">+ Ajouter un lot Pronote</button>
           <button type="button" class="btn btn-danger-soft" style="padding:4px 10px; font-size:0.76rem;" onclick="resetClassExRecords()">🗑️ Vider le suivi</button>
@@ -1871,7 +1871,7 @@ function buildClassExMatrixHtml(cls) {
 
 function resetClassExRecords() {
   const cls = getActiveClass();
-  if (!confirm(`Effacer le suivi enregistré des exerciceurs pour ${cls.name} ?`)) return;
+  if (!confirm(`Effacer le suivi enregistré des exerciseurs pour ${cls.name} ?`)) return;
   cls.exRecords = {};
   saveAppState();
   openClassBilanModal();
@@ -1906,7 +1906,7 @@ function exportClassMatrixCsv() {
   const a = document.createElement('a');
   const slug = normSearch(cls.name).replace(/[^a-z0-9]+/g, '_');
   a.href = url;
-  a.download = `suivi_exerciceurs_${slug || '4e'}_${new Date().toISOString().slice(0, 10)}.csv`;
+  a.download = `suivi_exerciseurs_${slug || '4e'}_${new Date().toISOString().slice(0, 10)}.csv`;
   document.body.appendChild(a);
   a.click();
   document.body.removeChild(a);
