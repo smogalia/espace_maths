@@ -360,6 +360,73 @@ body.dys-mode .ti-lcd {
   text-align: center;
 }
 
+
+/* Racines carrées (√ avec barre supérieure) & Exposants MathPrint (v128) */
+.ti-sqrt {
+  display: inline-flex;
+  align-items: stretch;
+  vertical-align: middle;
+  margin: 0 calc(2px * var(--cs));
+  line-height: 1.15;
+}
+.ti-sqrt-sym {
+  font-weight: 900;
+  font-size: 1.18em;
+  line-height: 1;
+  padding-top: calc(1px * var(--cs));
+  margin-right: -1px;
+  color: #0f172a;
+}
+.ti-sqrt-body {
+  display: inline-flex;
+  align-items: center;
+  border-top: max(1.8px, calc(2.1px * var(--cs))) solid #0f172a;
+  padding: calc(1.5px * var(--cs)) calc(4px * var(--cs)) calc(1px * var(--cs)) calc(3px * var(--cs));
+  margin-top: calc(1px * var(--cs));
+  background: rgba(15, 23, 42, 0.055);
+  border-radius: 0 calc(3px * var(--cs)) calc(3px * var(--cs)) 0;
+  cursor: pointer;
+  min-width: calc(15px * var(--cs));
+}
+.ti-sqrt.is-active .ti-sqrt-body {
+  background: rgba(15, 23, 42, 0.12);
+}
+.ti-pow {
+  display: inline-flex;
+  align-items: center;
+  font-size: 0.72em;
+  line-height: 1;
+  vertical-align: top;
+  position: relative;
+  top: -0.48em;
+  margin: 0 calc(1.5px * var(--cs));
+  padding: calc(1px * var(--cs)) calc(3px * var(--cs));
+  background: rgba(15, 23, 42, 0.08);
+  border-radius: calc(3px * var(--cs));
+  cursor: pointer;
+  min-width: calc(12px * var(--cs));
+}
+.ti-pow.is-active {
+  background: rgba(15, 23, 42, 0.15);
+  box-shadow: inset 0 0 0 1px rgba(15, 23, 42, 0.22);
+}
+.csqrt {
+  display: inline-flex;
+  align-items: stretch;
+  vertical-align: middle;
+}
+.csqrt-sym {
+  font-weight: 900;
+  font-size: 1.08em;
+  line-height: 1;
+  margin-right: -1px;
+}
+.csqrt-rad {
+  border-top: max(1.8px, calc(2.1px * var(--cs))) solid currentColor;
+  padding: 0 calc(3px * var(--cs));
+  line-height: 1.05;
+}
+
 /* Clavier authentique TI-Collège Plus */
 .ti-top-pad {
   display: grid;
