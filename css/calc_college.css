@@ -206,16 +206,16 @@
 
 /* Écran LCD vert pâle */
 .ti-lcd {
-  background: linear-gradient(180deg, #cfd8c6 0%, #c3ceb8 100%);
+  background: linear-gradient(180deg, #d5ddd0 0%, #c8d2c0 100%);
   color: #111827;
   border: max(2px, calc(3px * var(--cs))) solid #0b1c48;
   border-radius: calc(8px * var(--cs));
-  padding: calc(5px * var(--cs)) calc(8px * var(--cs)) calc(6px * var(--cs)) calc(8px * var(--cs));
-  min-height: calc(86px * var(--cs));
+  padding: calc(5px * var(--cs)) calc(9px * var(--cs)) calc(6px * var(--cs)) calc(9px * var(--cs));
+  min-height: calc(108px * var(--cs));
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  box-shadow: inset 0 2px 7px rgba(0, 0, 0, 0.28);
+  box-shadow: inset 0 2px 7px rgba(0, 0, 0, 0.26);
   font-family: ui-monospace, 'Cascadia Mono', 'Consolas', monospace;
   margin-bottom: calc(7px * var(--cs));
 }
@@ -245,22 +245,80 @@ body.dys-mode .ti-lcd {
 .ti-shell.is-2nd .ti-2nd-ind { display: inline-block; }
 .ti-sci-ind.on { display: inline-block; }
 .ti-lcd-expr {
-  font-size: calc(0.95rem * var(--cs));
+  font-size: calc(1.06rem * var(--cs));
   font-weight: 800;
   color: #111827;
-  min-height: calc(22px * var(--cs));
+  min-height: calc(34px * var(--cs));
   text-align: left;
-  word-break: break-all;
-  line-height: 1.24;
+  word-break: break-word;
+  line-height: 1.3;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  row-gap: calc(4px * var(--cs));
+  padding: calc(3px * var(--cs)) 0;
 }
 .ti-cursor {
   display: inline-block;
-  font-weight: 900;
-  color: #111827;
+  width: max(1.5px, calc(2px * var(--cs)));
+  height: 1.05em;
+  background: #111827;
+  color: transparent;
+  vertical-align: middle;
   animation: tiBlink 1s steps(1, end) infinite;
-  margin: 0 -1px;
+  margin: 0 0.5px;
+  border-radius: 1px;
 }
 @keyframes tiBlink { 0%, 49% { opacity: 1; } 50%, 100% { opacity: 0; } }
+/* Fraction MathPrint (Écriture naturelle) dans la zone de saisie */
+.ti-frac {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  vertical-align: middle;
+  margin: 0 calc(3px * var(--cs));
+  padding: calc(2.5px * var(--cs)) calc(6px * var(--cs));
+  background: rgba(15, 23, 42, 0.085);
+  border-radius: calc(5px * var(--cs));
+  line-height: 1.08;
+  font-size: 0.94em;
+}
+.ti-frac.is-active {
+  background: rgba(15, 23, 42, 0.135);
+  box-shadow: inset 0 0 0 1px rgba(15, 23, 42, 0.18);
+}
+.ti-frac-num, .ti-frac-den {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: calc(16px * var(--cs));
+  min-height: calc(16px * var(--cs));
+  padding: 0 calc(2px * var(--cs));
+  cursor: pointer;
+}
+.ti-frac-bar {
+  width: 100%;
+  min-width: calc(20px * var(--cs));
+  height: max(1.8px, calc(2.2px * var(--cs)));
+  background: #0f172a;
+  margin: calc(2.5px * var(--cs)) 0;
+  border-radius: 1px;
+}
+.ti-frac-empty {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: calc(13px * var(--cs));
+  height: calc(14px * var(--cs));
+  border: 1.5px dashed rgba(15, 23, 42, 0.55);
+  border-radius: 2px;
+  background: rgba(255, 255, 255, 0.25);
+}
+.ti-frac-empty.has-cursor {
+  border-color: #0f172a;
+  background: rgba(255, 255, 255, 0.45);
+}
 .ti-lcd-res {
   font-size: calc(1.46rem * var(--cs));
   font-weight: 900;
@@ -283,12 +341,24 @@ body.dys-mode .ti-lcd {
   flex-direction: column;
   align-items: center;
   vertical-align: middle;
-  margin: 0 3px;
-  line-height: 1.05;
-  font-size: 0.84em;
+  margin: 0 calc(3px * var(--cs));
+  padding: calc(1.5px * var(--cs)) calc(5px * var(--cs));
+  background: rgba(15, 23, 42, 0.065);
+  border-radius: calc(4px * var(--cs));
+  line-height: 1.08;
+  font-size: 0.78em;
 }
-.cfrac .cn { border-bottom: 2px solid currentColor; padding: 0 4px 1px; }
-.cfrac .cd { padding: 1px 4px 0; }
+.cfrac .cn {
+  border-bottom: max(1.8px, calc(2.2px * var(--cs))) solid currentColor;
+  padding: 0 calc(4px * var(--cs)) calc(2px * var(--cs));
+  width: 100%;
+  text-align: center;
+}
+.cfrac .cd {
+  padding: calc(2px * var(--cs)) calc(4px * var(--cs)) 0;
+  width: 100%;
+  text-align: center;
+}
 
 /* Clavier authentique TI-Collège Plus */
 .ti-top-pad {

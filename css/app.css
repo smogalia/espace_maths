@@ -5203,19 +5203,129 @@ math.math-native mi.math-x {
 .pyr-opt-btn.correct { background: #dcfce7; border-color: #16a34a; color: #14532d; }
 .pyr-opt-btn.wrong { background: #fee2e2; border-color: #dc2626; color: #991b1b; }
 
+.duel-body.is-relay-fs {
+  padding: 10px 16px 12px 16px;
+  overflow: hidden;
+}
+@media (max-width: 640px) {
+  .duel-body.is-relay-fs { overflow-y: auto; }
+}
+.games-wrap.relay-fs-wrap {
+  max-width: 100%;
+  width: 100%;
+  flex: 1;
+  min-height: 0;
+  height: 100%;
+  gap: clamp(6px, 1vh, 12px);
+}
+.relay-fs-wrap .games-bar {
+  flex-shrink: 0;
+  padding: 8px 14px;
+}
+.relay-tracks-grid {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-rows: repeat(var(--relay-n, 5), minmax(0, 1fr));
+  gap: clamp(5px, 1vh, 12px);
+}
 .relay-track-card {
-  background: #ffffff; border: 1.5px solid #cbd5e1; border-radius: 14px;
-  padding: 10px 14px; display: flex; flex-direction: column; gap: 7px;
+  background: #ffffff;
+  border: 1.5px solid #cbd5e1;
+  border-radius: 14px;
+  padding: clamp(6px, 1.1vh, 16px) clamp(12px, 1.6vw, 20px);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: clamp(5px, 0.9vh, 12px);
+  min-height: 0;
+  height: 100%;
+  box-shadow: var(--shadow-sm);
 }
+.relay-track-card.relay-row-mode {
+  display: grid;
+  grid-template-columns: minmax(150px, 210px) 1fr auto;
+  align-items: center;
+  gap: clamp(8px, 1.4vw, 18px);
+  padding: clamp(4px, 0.8vh, 12px) clamp(10px, 1.4vw, 18px);
+}
+@media (max-width: 720px) {
+  .relay-track-card.relay-row-mode {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+  }
+}
+.relay-team-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.relay-team-title {
+  font-weight: 900;
+  color: #0f172a;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.relay-density-lg .relay-team-title { font-size: clamp(1.1rem, 2.2vh, 1.45rem); }
+.relay-density-md .relay-team-title { font-size: clamp(0.96rem, 1.85vh, 1.2rem); }
+.relay-density-sm .relay-team-title { font-size: clamp(0.88rem, 1.55vh, 1.04rem); }
 .relay-lane {
-  position: relative; height: 34px; border-radius: 999px;
-  background: repeating-linear-gradient(90deg, #f1f5f9 0, #f1f5f9 18px, #e2e8f0 18px, #e2e8f0 20px);
-  border: 1.5px solid #cbd5e1; overflow: hidden;
+  position: relative;
+  width: 100%;
+  flex: 1;
+  min-height: 26px;
+  border-radius: 999px;
+  background: #f1f5f9;
+  border: 2px solid #cbd5e1;
+  overflow: hidden;
+  display: flex;
+  align-items: stretch;
 }
+.relay-density-lg .relay-lane { min-height: 44px; max-height: 92px; }
+.relay-density-md .relay-lane { height: clamp(32px, 5.2vh, 62px); }
+.relay-density-sm .relay-lane { height: clamp(26px, 4.2vh, 46px); }
+.relay-ticks {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-columns: repeat(var(--relay-steps, 8), 1fr);
+  pointer-events: none;
+  z-index: 1;
+}
+.relay-ticks span {
+  border-right: 1.5px dashed rgba(100, 116, 139, 0.32);
+}
+.relay-ticks span:last-child { border-right: none; }
 .relay-lane-fill {
-  height: 100%; border-radius: 999px; transition: width 0.3s ease;
-  display: flex; align-items: center; justify-content: flex-end; padding-right: 8px; font-size: 1.15rem;
+  position: relative;
+  z-index: 2;
+  height: 100%;
+  border-radius: 999px;
+  transition: width 0.3s ease;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  padding-right: 10px;
 }
+.relay-density-lg .relay-lane-fill { font-size: clamp(1.6rem, 4vh, 2.5rem); }
+.relay-density-md .relay-lane-fill { font-size: clamp(1.25rem, 3vh, 1.9rem); }
+.relay-density-sm .relay-lane-fill { font-size: clamp(1.05rem, 2.3vh, 1.45rem); }
+.relay-flag {
+  position: absolute;
+  right: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 3;
+  pointer-events: none;
+}
+.relay-density-lg .relay-flag { font-size: clamp(1.3rem, 3vh, 2rem); }
+.relay-density-md .relay-flag { font-size: clamp(1.05rem, 2.4vh, 1.5rem); }
+.relay-density-sm .relay-flag { font-size: clamp(0.95rem, 2vh, 1.25rem); }
 
 /* ==================== MORPION MATHS ENRICHI (v124) ==================== */
 .ttt-grid.grid-4x4 {
