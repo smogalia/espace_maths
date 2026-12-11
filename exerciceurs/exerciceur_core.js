@@ -1,5 +1,5 @@
 /* ==========================================================================
- * SOCLE COMMUN DES EXERCICEURS AUTONOMES 4e — Collège Paul Hermann
+ * SOCLE COMMUN DES EXERCISEURS AUTONOMES 4e — Collège Paul Hermann
  * Apporte :
  *   1. Persistance localStorage (XP + Record Chrono)
  *   2. Synchronisation Mode Confort/Dys avec l'Espace 4e
@@ -461,7 +461,7 @@
   function injectPickerDOM() {
     if (document.getElementById('ph-picker-modal')) return;
 
-    // 1. Bouton "🎲 Élèves" dans le header de l'exerciceur
+    // 1. Bouton "🎲 Élèves" dans le header de l'exerciseur
     const header = document.querySelector('#app-shell > header');
     if (header && !document.getElementById('btn-ph-picker')) {
       const actionsWrap = header.lastElementChild;
@@ -998,7 +998,7 @@
     sessionDiag.exStorageId = rawFile || 'ex_maths';
     sessionDiag.exCode = map[file] || (file.slice(0, 3).toUpperCase() || 'MAT');
     const h1 = document.querySelector('header h1');
-    sessionDiag.exTitle = (h1 ? h1.textContent.trim() : document.title.replace(/^Exerciceur 4e\s*-\s*/i, '')).trim();
+    sessionDiag.exTitle = (h1 ? h1.textContent.trim() : document.title.replace(/^Exerci[cs]eur 4e\s*-\s*/i, '')).trim();
   }
 
   function getActiveTopicLabel() {
@@ -1236,7 +1236,7 @@
     if (!m) return { ok: false, msg: 'Format invalide. Exemple attendu : REP-PYT-45-120-5-1-XXXX' };
     const [, codeEx, xpStr, bestStr, okStr, errStr, chk] = m;
     if (codeEx !== sessionDiag.exCode) {
-      return { ok: false, msg: `Ce code appartient à un autre exerciceur (${codeEx}) et non à celui-ci (${sessionDiag.exCode}).` };
+      return { ok: false, msg: `Ce code appartient à un autre exerciseur (${codeEx}) et non à celui-ci (${sessionDiag.exCode}).` };
     }
     const xpVal = parseInt(xpStr, 10);
     const bestVal = parseInt(bestStr, 10);
@@ -1383,7 +1383,7 @@
     const topics = Object.entries(sessionDiag.byTopic);
     let diagHtml = '';
     if (topics.length === 0) {
-      diagHtml = `<div style="font-size:0.86rem; color:#475569; background:#f8fafc; border:1px solid #cbd5e1; border-radius:10px; padding:10px 12px;">Fais quelques questions dans l'exerciceur pour obtenir ton diagnostic détaillé !</div>`;
+      diagHtml = `<div style="font-size:0.86rem; color:#475569; background:#f8fafc; border:1px solid #cbd5e1; border-radius:10px; padding:10px 12px;">Fais quelques questions dans l'exerciseur pour obtenir ton diagnostic détaillé !</div>`;
     } else {
       const sorted = [...topics].sort((a, b) => {
         const ra = a[1].ok / Math.max(1, a[1].ok + a[1].err);
