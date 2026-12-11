@@ -10,8 +10,8 @@
   <link rel="manifest" href="manifest.json">
   <link rel="icon" type="image/svg+xml" href="assets/icon.svg">
   <link rel="apple-touch-icon" href="assets/icon-192.png">
-  <link rel="stylesheet" href="css/app.css?v=128">
-  <link rel="stylesheet" href="css/calc_college.css?v=128">
+  <link rel="stylesheet" href="css/app.css?v=129">
+  <link rel="stylesheet" href="css/calc_college.css?v=129">
 </head>
 <body>
 
@@ -35,7 +35,7 @@
           <button type="button" class="class-popover-item" onclick="closeAllHubMenus(); openCourseNombresModal();"><span>🏃‍♂️ Course aux Nombres (30 Q • 9 min)</span></button>
           <button type="button" class="class-popover-item" onclick="closeAllHubMenus(); openDnbModal();"><span>🎓 Épreuve DNB (/6 • 20 min)</span></button>
           <button type="button" class="class-popover-item" onclick="closeAllHubMenus(); openErrorRitual('all');"><span>🕵️ Trouve l'erreur !</span></button>
-          <button type="button" class="class-popover-item" onclick="closeAllHubMenus(); openVisualLab();"><span>🎬 Labo Animations (13 modules)</span></button>
+          <button type="button" class="class-popover-item" onclick="closeAllHubMenus(); openVisualLab();"><span>🎬 Labo Animations (18 modules — 100%)</span></button>
           <button type="button" class="class-popover-item" onclick="closeAllHubMenus(); openDuelModal('hub');"><span>⚔️ Duel TBI (Split-Screen / Distance)</span></button>
           <button type="button" class="class-popover-item" onclick="closeAllHubMenus(); openGamesModal('pyramid');"><span>🏔️ La Pyramide des 4e (Qui veut gagner ?)</span></button>
           <button type="button" class="class-popover-item" onclick="closeAllHubMenus(); openGamesModal('relay');"><span>🏁 Relais d'îlots (Course TBI)</span></button>
@@ -44,7 +44,8 @@
           <button type="button" class="class-popover-item" onclick="closeAllHubMenus(); openGamesModal('connect4');"><span>🔴 Puissance 4 Mathématique</span></button>
           <button type="button" class="class-popover-item" onclick="closeAllHubMenus(); openGamesModal('padlock');"><span>🔐 Cadenas 4 chiffres (Escape Game)</span></button>
           <button type="button" class="class-popover-item" onclick="closeAllHubMenus(); openGamesModal('ceb');"><span>🔢 Le Compte est Bon (Classique / Relatifs)</span></button>
-          <button type="button" class="class-popover-item" onclick="closeAllHubMenus(); openGamesModal('morpion');"><span>🎮 Coin Jeux (9 jeux TBI complets)</span></button>
+          <button type="button" class="class-popover-item" onclick="closeAllHubMenus(); openGamesModal('tournament');"><span>🏆 Tournoi d'îlots (Arbre Quarts/Finale)</span></button>
+          <button type="button" class="class-popover-item" onclick="closeAllHubMenus(); openGamesModal('morpion');"><span>🎮 Coin Jeux (10 jeux TBI complets)</span></button>
         </div>
       </div>
 
@@ -73,6 +74,7 @@
           <button type="button" class="class-popover-item" onclick="closeAllHubMenus(); openPickerModal('groups');"><span>👥 Îlots &amp; Groupes TBI (Plein écran)</span></button>
           <button type="button" class="class-popover-item" onclick="closeAllHubMenus(); openClassBilanModal();"><span>📊 Bilan Classe, DNB &amp; Matrice</span></button>
           <button type="button" class="class-popover-item" onclick="closeAllHubMenus(); openObjectifsModal(null, 'track');"><span>🎯 Suivi des objectifs par classe</span></button>
+          <button type="button" class="class-popover-item" onclick="closeAllHubMenus(); openRevisionPackModal();"><span>📦 Pack Révision Contrôle (1 lien / QR)</span></button>
           <button type="button" class="class-popover-item" onclick="closeAllHubMenus(); openMissionModal();"><span>🎯 Créer une Mission Pronote (Lien / QR)</span></button>
           <button type="button" class="class-popover-item" onclick="closeAllHubMenus(); openCodeVerifierModal('batch');"><span>🔍 Vérifier des codes Pronote (Lot)</span></button>
           <button type="button" class="class-popover-item" onclick="closeAllHubMenus(); window.open('eleves.html', '_blank', 'noopener');"><span>🎓 Ouvrir le Portail Élèves</span></button>
@@ -270,7 +272,7 @@
 
       <!-- PIED DE PAGE VERSION -->
       <footer style="text-align:center; font-size:0.78rem; color:var(--text-muted); padding:8px 0 4px 0; border-top:1px solid var(--border-color);">
-        Espace Vidéoprojection Maths 4<sup>e</sup> — Collège Paul Hermann • <span style="font-family:monospace; font-weight:800; color:var(--text-secondary);">v128</span>
+        Espace Vidéoprojection Maths 4<sup>e</sup> — Collège Paul Hermann • <span style="font-family:monospace; font-weight:800; color:var(--text-secondary);">v129</span>
       </footer>
     </div>
   </div>
@@ -368,7 +370,9 @@
             <button type="button" class="class-popover-item" onclick="closeSessionActMenu(); openGamesModal('padlock');"><span>🔐 Cadenas 4 chiffres</span></button>
             <button type="button" class="class-popover-item" onclick="closeSessionActMenu(); openCourseNombresModal();"><span>🏃‍♂️ Course aux Nombres (9 min)</span></button>
             <button type="button" class="class-popover-item" onclick="closeSessionActMenu(); openGamesModal('ceb');"><span>🔢 Le Compte est Bon</span></button>
-            <button type="button" class="class-popover-item" onclick="closeSessionActMenu(); openGamesModal('morpion');"><span>🎮 Coin Jeux (9 jeux)</span></button>
+            <button type="button" class="class-popover-item" onclick="closeSessionActMenu(); openGamesModal('tournament');"><span>🏆 Tournoi d'îlots (Arbre)</span></button>
+            <button type="button" class="class-popover-item" onclick="closeSessionActMenu(); openGamesModal('morpion');"><span>🎮 Coin Jeux (10 jeux)</span></button>
+            <button type="button" class="class-popover-item" onclick="closeSessionActMenu(); openRevisionPackModal();"><span>📦 Pack Révision Contrôle (QR)</span></button>
             <button type="button" class="class-popover-item" onclick="closeSessionActMenu(); openSeatingModal();"><span>🪑 Plan de classe interactif</span></button>
             <button type="button" class="class-popover-item" onclick="closeSessionActMenu(); openPickerModal('groups');"><span>👥 Îlots &amp; Groupes TBI</span></button>
             <button type="button" class="class-popover-item" id="btnScoreboard" onclick="closeSessionActMenu(); toggleScoreboard();"><span>🏆 Scores des îlots</span></button>
@@ -378,6 +382,7 @@
         </div>
         <button class="btn btn-ghost" onclick="openPickerModal()" title="Tirer un élève au hasard (T)">🎲 Élève</button>
         <button class="btn btn-ghost" id="btnAnnotate" onclick="toggleDrawing()" title="Annoter l'écran (D)">✏️ Annoter</button>
+        <button class="btn btn-ghost" onclick="openQuickWhiteboard('seyes')" title="Ouvrir directement un Tableau blanc Seyès / Carreaux / Repère avec Règle, Équerre et Rapporteur">⬜ Tableau</button>
         <button class="btn btn-ghost" id="btnCalc" onclick="toggleCalc()" title="Calculatrice flottante (C)">🧮 Calculatrice</button>
       </div>
 
@@ -484,12 +489,14 @@
   <button class="color-btn" style="background:#0F172A;" onclick="setDrawTool('pen','#0F172A',this)" title="Stylo noir"></button>
   <button class="tool-chip" id="btnHighlighter" onclick="setDrawTool('highlighter','rgba(250, 204, 21, 0.35)',this)">🖍️ Surligneur</button>
   <button class="tool-chip" id="btnStraightLine" onclick="toggleStraightLine()" title="Tracer des segments parfaitement droits">📏 Trait droit</button>
-  <button class="tool-chip" id="btnGeoRuler" onclick="toggleGeoTool('ruler')" title="Afficher la règle graduée déplaçable et orientable">📐 Règle grad.</button>
+  <button class="tool-chip" id="btnGeoRuler" onclick="toggleGeoTool('ruler')" title="Afficher la règle graduée déplaçable et orientable">📏 Règle</button>
+  <button class="tool-chip" id="btnGeoSetSquare" onclick="toggleGeoTool('setsquare')" title="Afficher l'équerre 90° graduée, déplaçable, pivotable et retournable">📐 Équerre</button>
   <button class="tool-chip" id="btnGeoProtractor" onclick="toggleGeoTool('protractor')" title="Afficher le rapporteur 180° déplaçable et orientable">🧭 Rapporteur</button>
   <span style="width:1px; height:20px; background:rgba(255,255,255,0.25);"></span>
   <button class="tool-chip selected" id="bgBtn-transparent" onclick="setBoardBg('transparent')" title="Annoter par-dessus l'exercice">📄 Écran</button>
   <button class="tool-chip" id="bgBtn-white" onclick="setBoardBg('white')" title="Tableau blanc vierge">⬜ Blanc</button>
   <button class="tool-chip" id="bgBtn-grid" onclick="setBoardBg('grid')" title="Quadrillage petits carreaux">📏 Grille</button>
+  <button class="tool-chip" id="bgBtn-seyes" onclick="setBoardBg('seyes')" title="Feuille cahier grands carreaux Seyès + marge">📓 Seyès</button>
   <button class="tool-chip" id="bgBtn-axes" onclick="setBoardBg('axes')" title="Repère orthonormé (O ; I ; J)">📈 Repère</button>
   <span style="width:1px; height:20px; background:rgba(255,255,255,0.25);"></span>
   <button class="tool-chip" id="btnBoardPrevPage" onclick="switchBoardPage(-1)" title="Page précédente du tableau">◀</button>
@@ -522,6 +529,19 @@
     <button type="button" class="geo-mini-btn" onclick="resetGeoToolAngle('protractor')" title="Remettre à 0°">↺</button>
     <span class="geo-rot-handle" id="geoProtractorRotHandle" title="Glisser pour pivoter le rapporteur">🔄</span>
     <button type="button" class="geo-mini-btn" onclick="toggleGeoTool('protractor', false)" title="Masquer">✕</button>
+  </div>
+</div>
+
+
+<!-- Équerre virtuelle 90° semi-transparente (déplaçable, pivotable & miroir — v129) -->
+<div class="geo-tool" id="geoSetSquare" style="left:280px; top:160px; width:320px; height:260px;">
+  <div id="geoSetSquareSvgWrap" style="width:100%; height:100%;"></div>
+  <div class="geo-tool-controls" style="left:28px; bottom:10px;">
+    <span id="geoSetSquareAngle">0°</span>
+    <button type="button" class="geo-mini-btn" onclick="flipGeoTool('setsquare')" title="Retourner l'équerre (miroir)">⇄</button>
+    <button type="button" class="geo-mini-btn" onclick="resetGeoToolAngle('setsquare')" title="Remettre à 0°">↺</button>
+    <span class="geo-rot-handle" id="geoSetSquareRotHandle" title="Glisser pour pivoter l'équerre">🔄</span>
+    <button type="button" class="geo-mini-btn" onclick="toggleGeoTool('setsquare', false)" title="Masquer">✕</button>
   </div>
 </div>
 
@@ -1522,6 +1542,11 @@
       <button class="modal-tab" data-vlab="transfo" onclick="switchVisualLabTab('transfo')">🔄 Transformations</button>
       <button class="modal-tab" data-vlab="stats" onclick="switchVisualLabTab('stats')">📊 Moyenne &amp; Médiane</button>
       <button class="modal-tab" data-vlab="probas" onclick="switchVisualLabTab('probas')">🎲 Probabilités</button>
+      <button class="modal-tab" data-vlab="volumes" onclick="switchVisualLabTab('volumes')">🔺 Volumes 3D</button>
+      <button class="modal-tab" data-vlab="eratosthene" onclick="switchVisualLabTab('eratosthene')">🔎 Ératosthène</button>
+      <button class="modal-tab" data-vlab="cercle" onclick="switchVisualLabTab('cercle')">⭕ Cercle 90°</button>
+      <button class="modal-tab" data-vlab="scratch" onclick="switchVisualLabTab('scratch')">🐱 Scratch</button>
+      <button class="modal-tab" data-vlab="barres" onclick="switchVisualLabTab('barres')">📊 Barres Éq.</button>
     </div>
 
     <div class="modal-body" id="visualLabBody"></div>
@@ -1601,6 +1626,7 @@
             <option value="CAD">CAD — Cadenas Escape Game</option>
             <option value="DLY">DLY — Défi du jour commun</option>
             <option value="CAN">CAN — Course aux Nombres (/30)</option>
+            <option value="ERR">ERR — Trouve l'erreur !</option>
             <option value="OBJ">OBJ — Mes Objectifs</option>
           </select>
           <label style="display:inline-flex; align-items:center; gap:4px;">
@@ -1768,6 +1794,7 @@
         <button type="button" id="btnGameTabPyramid" onclick="switchGamesTab('pyramid')" style="border:none; border-radius:7px; padding:4px 9px; font-size:0.76rem; font-weight:800; cursor:pointer; background:transparent; color:#e2e8f0;">🏔️ Pyramide</button>
         <button type="button" id="btnGameTabRelay" onclick="switchGamesTab('relay')" style="border:none; border-radius:7px; padding:4px 9px; font-size:0.76rem; font-weight:800; cursor:pointer; background:transparent; color:#e2e8f0;">🏁 Relais</button>
         <button type="button" id="btnGameTabCeb" onclick="switchGamesTab('ceb')" style="border:none; border-radius:7px; padding:4px 9px; font-size:0.76rem; font-weight:800; cursor:pointer; background:transparent; color:#e2e8f0;">🔢 Compte est Bon</button>
+        <button type="button" id="btnGameTabTourney" onclick="switchGamesTab('tournament')" style="border:none; border-radius:7px; padding:4px 9px; font-size:0.76rem; font-weight:800; cursor:pointer; background:transparent; color:#e2e8f0;">🏆 Tournoi</button>
       </div>
     </div>
     <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
@@ -2049,6 +2076,43 @@
   </div>
 </div>
 
+
+<!-- ==================== MODALE GÉNÉRATEUR PACK RÉVISION CONTRÔLE (v129) ==================== -->
+<div class="modal-overlay" id="revisionPackModal" role="dialog" aria-modal="true" aria-labelledby="revisionPackTitle">
+  <div class="modal" style="max-width:820px;">
+    <div class="modal-header">
+      <h2 id="revisionPackTitle">📦 Créer un « Pack Révision Contrôle » (1 lien + QR Code Pronote)</h2>
+      <button class="modal-close" onclick="closeRevisionPackModal()" aria-label="Fermer">✕</button>
+    </div>
+    <div class="modal-body" style="display:flex; flex-direction:column; gap:12px;">
+      <p style="margin:0; font-size:0.86rem; color:var(--text-secondary);">
+        Sélectionne <strong>1 à 3 chapitres</strong> au programme du prochain DS : le lien ouvre sur le Portail Élèves une <strong>checklist de révision dédiée</strong> (Fiches Méthodes, Cadenas Escape, Boss &amp; Exerciceurs) qui reste épinglée toute la semaine.
+      </p>
+      <div style="display:grid; grid-template-columns:1fr 190px; gap:10px;">
+        <input type="text" id="revPackTitleInput" class="hub-input" value="DS n°3 — Révisions 4e" maxlength="42" placeholder="Titre du contrôle (ex : DS Pythagore & Relatifs)" oninput="updateRevisionPackPreview()">
+        <input type="text" id="revPackDateInput" class="hub-input" maxlength="22" placeholder="Date (ex : Vendredi 18)" oninput="updateRevisionPackPreview()">
+      </div>
+      <div class="eval-chapter-chips" id="revPackChaptersGrid" style="max-height:145px;"></div>
+      <div style="display:grid; grid-template-columns:205px 1fr; gap:14px; align-items:start;" class="mission-preview-grid">
+        <div style="display:flex; flex-direction:column; align-items:center; gap:8px;">
+          <div id="revPackQrWrap" style="background:#ffffff; border:2px solid #cbd5e1; border-radius:14px; padding:10px; display:inline-flex; align-items:center; justify-content:center; min-width:196px; min-height:196px;"></div>
+        </div>
+        <div style="display:flex; flex-direction:column; gap:8px; min-width:0;">
+          <div style="font-size:0.78rem; font-weight:800; color:#475569; text-transform:uppercase;">🔗 Lien direct du Pack Révision</div>
+          <div id="revPackUrlBox" style="background:#f8fafc; border:1.5px solid #cbd5e1; border-radius:9px; padding:7px 10px; font-family:monospace; font-size:0.77rem; word-break:break-all; color:#0f172a;"></div>
+          <div style="font-size:0.78rem; font-weight:800; color:#475569; text-transform:uppercase;">📋 Message prêt à coller sur Pronote</div>
+          <textarea id="revPackPronoteText" class="hub-input" rows="5" readonly style="width:100%; font-size:0.81rem; background:#f8fafc;"></textarea>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button type="button" class="btn btn-primary" id="btnCopyRevPack" onclick="copyRevPackPronote()">📋 Copier texte Pronote</button>
+            <button type="button" class="btn btn-secondary" id="btnCopyRevPackLink" onclick="copyRevPackLink()">🔗 Copier lien</button>
+            <button type="button" class="btn btn-success" onclick="testRevPackStudent()">🚀 Tester (mode élève)</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
 <!-- ==================== INDICATEUR VISUEL CLIMAT DE CLASSE (TBI) ==================== -->
 <div class="climate-pill" id="climatePill" onclick="cycleClimateMode()" title="Cliquer pour changer le niveau sonore attendu (Silence → Chuchotement → Trop fort → Masquer)">
   <span id="climatePillIcon" style="font-size:1.25rem;">🤫</span>
@@ -2149,43 +2213,43 @@
 <div id="print-area"></div>
 
 <!-- ==================== SOCLE MATHÉMATIQUE & QR SVG LOCAL ==================== -->
-<script src="js/math_helpers.js?v=128"></script>
-<script src="js/qr_svg.js?v=128"></script>
+<script src="js/math_helpers.js?v=129"></script>
+<script src="js/qr_svg.js?v=129"></script>
 
 <!-- ==================== CHAPITRES CHARGÉS ==================== -->
 <!-- Pour ajouter un chapitre : place son fichier .js dans chapitres/ puis ajoute une ligne <script> ici -->
-<script src="chapitres/ch01_produit_en_croix.js?v=128"></script>
-<script src="chapitres/ch02_pythagore.js?v=128"></script>
-<script src="chapitres/ch03_relatifs.js?v=128"></script>
-<script src="chapitres/ch04_fractions.js?v=128"></script>
-<script src="chapitres/ch05_calcul_litteral_equations.js?v=128"></script>
-<script src="chapitres/ch06_puissances.js?v=128"></script>
-<script src="chapitres/ch07_thales.js?v=128"></script>
-<script src="chapitres/ch08_statistiques.js?v=128"></script>
-<script src="chapitres/ch09_probabilites.js?v=128"></script>
-<script src="chapitres/ch10_espace_volumes.js?v=128"></script>
-<script src="chapitres/ch11_cosinus.js?v=128"></script>
-<script src="chapitres/ch12_transformations.js?v=128"></script>
-<script src="chapitres/ch13_grandeurs_composees.js?v=128"></script>
-<script src="chapitres/ch14_arithmetique.js?v=128"></script>
-<script src="chapitres/ch15_triangles_egaux.js?v=128"></script>
-<script src="chapitres/ch16_notion_fonction.js?v=128"></script>
-<script src="chapitres/ch17_milieux_cercle_circonscrit.js?v=128"></script>
-<script src="chapitres/ch18_pensee_informatique_scratch.js?v=128"></script>
-<script src="chapitres/ch19_modeles_en_barres.js?v=128"></script>
-<script src="chapitres/progression_spiralee.js?v=128"></script>
-<script src="chapitres/automatismes_4e_flash.js?v=128"></script>
-<script src="chapitres/trouve_erreur_4e.js?v=128"></script>
-<script src="chapitres/objectifs_4e.js?v=128"></script>
-<script src="exerciceurs/registre_exerciceurs.js?v=128"></script>
+<script src="chapitres/ch01_produit_en_croix.js?v=129"></script>
+<script src="chapitres/ch02_pythagore.js?v=129"></script>
+<script src="chapitres/ch03_relatifs.js?v=129"></script>
+<script src="chapitres/ch04_fractions.js?v=129"></script>
+<script src="chapitres/ch05_calcul_litteral_equations.js?v=129"></script>
+<script src="chapitres/ch06_puissances.js?v=129"></script>
+<script src="chapitres/ch07_thales.js?v=129"></script>
+<script src="chapitres/ch08_statistiques.js?v=129"></script>
+<script src="chapitres/ch09_probabilites.js?v=129"></script>
+<script src="chapitres/ch10_espace_volumes.js?v=129"></script>
+<script src="chapitres/ch11_cosinus.js?v=129"></script>
+<script src="chapitres/ch12_transformations.js?v=129"></script>
+<script src="chapitres/ch13_grandeurs_composees.js?v=129"></script>
+<script src="chapitres/ch14_arithmetique.js?v=129"></script>
+<script src="chapitres/ch15_triangles_egaux.js?v=129"></script>
+<script src="chapitres/ch16_notion_fonction.js?v=129"></script>
+<script src="chapitres/ch17_milieux_cercle_circonscrit.js?v=129"></script>
+<script src="chapitres/ch18_pensee_informatique_scratch.js?v=129"></script>
+<script src="chapitres/ch19_modeles_en_barres.js?v=129"></script>
+<script src="chapitres/progression_spiralee.js?v=129"></script>
+<script src="chapitres/automatismes_4e_flash.js?v=129"></script>
+<script src="chapitres/trouve_erreur_4e.js?v=129"></script>
+<script src="chapitres/objectifs_4e.js?v=129"></script>
+<script src="exerciceurs/registre_exerciceurs.js?v=129"></script>
 
-<!-- ==================== MODULES APPLICATIFS (v128) ==================== -->
-<script src="js/core.js?v=128"></script>
-<script src="js/calc_college.js?v=128"></script>
-<script src="js/tbi_tools.js?v=128"></script>
-<script src="js/exports.js?v=128"></script>
-<script src="js/rituels_jeux.js?v=128"></script>
-<script src="js/jeux_pro.js?v=128"></script>
-<script src="js/init.js?v=128"></script>
+<!-- ==================== MODULES APPLICATIFS (v129) ==================== -->
+<script src="js/core.js?v=129"></script>
+<script src="js/calc_college.js?v=129"></script>
+<script src="js/tbi_tools.js?v=129"></script>
+<script src="js/exports.js?v=129"></script>
+<script src="js/rituels_jeux.js?v=129"></script>
+<script src="js/jeux_pro.js?v=129"></script>
+<script src="js/init.js?v=129"></script>
 </body>
 </html>

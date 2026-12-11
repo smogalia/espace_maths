@@ -9,7 +9,7 @@
   <link rel="manifest" href="manifest.json">
   <link rel="icon" type="image/svg+xml" href="assets/icon.svg">
   <link rel="apple-touch-icon" href="assets/icon-192.png">
-  <link rel="stylesheet" href="css/calc_college.css?v=128">
+  <link rel="stylesheet" href="css/calc_college.css?v=129">
   <style>
     :root {
       --bg: #f1f5f9;
@@ -731,6 +731,44 @@
     .stu-ceb-plate.sel { background: #4f46e5; color: #fff; transform: scale(1.06); }
     .stu-ceb-plate.used { opacity: 0.28; text-decoration: line-through; cursor: not-allowed; }
 
+    .rev-pack-banner {
+      display: none;
+      background: linear-gradient(135deg, #fffbeb 0%, #eef2ff 100%);
+      border: 2px solid #6366f1;
+      border-left: 6px solid #4f46e5;
+      border-radius: 16px;
+      padding: 14px 16px;
+      margin-bottom: 14px;
+      flex-direction: column;
+      gap: 10px;
+      box-shadow: 0 6px 20px rgba(79, 70, 229, 0.14);
+    }
+    .rev-pack-banner.open { display: flex; }
+    .rev-pack-row {
+      background: #ffffff;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 12px;
+      padding: 9px 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .err-copy-sheet {
+      background: #fffbeb;
+      border: 2px dashed #d97706;
+      border-radius: 14px;
+      padding: 14px 16px;
+      font-size: 0.96rem;
+      line-height: 1.55;
+      text-align: left;
+      width: 100%;
+      max-width: 700px;
+    }
+    .err-line { background: #fee2e2; border-left: 4px solid #dc2626; padding: 6px 10px; border-radius: 6px; margin-top: 6px; }
+    .err-ok-line { background: #dcfce7; border-left: 4px solid #16a34a; padding: 6px 10px; border-radius: 6px; margin-top: 6px; }
+
     .portal-footer {
       text-align: center; font-size: 0.8rem; color: var(--muted);
       padding: 14px 16px; border-top: 1px solid var(--border); background: #ffffff;
@@ -766,6 +804,9 @@
     <!-- PASSEPORT DE PROGRESSION LOCAL (100 % RGPD) -->
     <section class="passport-bar" id="passportBar" aria-label="Passeport de progression"></section>
 
+    <!-- PACK RÉVISION CONTRÔLE ÉPINGLÉ (v129) -->
+    <section class="rev-pack-banner" id="revisionPackBanner" aria-label="Pack révision contrôle"></section>
+
     <!-- RITUEL QUOTIDIEN 5 MIN (RÉPÉTITION ESPACÉE LEITNER — v121) -->
     <section class="ritual-hero" id="ritualHeroBar" aria-label="Rituel 5 minutes par jour"></section>
 
@@ -790,7 +831,7 @@
   </main>
 
   <footer class="portal-footer">
-    Portail Élèves Maths 4<sup>e</sup> — Collège Paul Hermann • <strong style="font-family:monospace;">v128</strong> • Progression enregistrée uniquement sur cet appareil (RGPD)
+    Portail Élèves Maths 4<sup>e</sup> — Collège Paul Hermann • <strong style="font-family:monospace;">v129</strong> • Progression enregistrée uniquement sur cet appareil (RGPD)
   </footer>
 
   <!-- MODALE FICHE MÉTHODE -->
@@ -863,31 +904,32 @@
     </div>
   </div>
 
-  <script src="js/math_helpers.js?v=128"></script>
-  <script src="js/qr_svg.js?v=128"></script>
-  <script src="js/calc_college.js?v=128"></script>
-  <script src="chapitres/ch01_produit_en_croix.js?v=128"></script>
-  <script src="chapitres/ch02_pythagore.js?v=128"></script>
-  <script src="chapitres/ch03_relatifs.js?v=128"></script>
-  <script src="chapitres/ch04_fractions.js?v=128"></script>
-  <script src="chapitres/ch05_calcul_litteral_equations.js?v=128"></script>
-  <script src="chapitres/ch06_puissances.js?v=128"></script>
-  <script src="chapitres/ch07_thales.js?v=128"></script>
-  <script src="chapitres/ch08_statistiques.js?v=128"></script>
-  <script src="chapitres/ch09_probabilites.js?v=128"></script>
-  <script src="chapitres/ch10_espace_volumes.js?v=128"></script>
-  <script src="chapitres/ch11_cosinus.js?v=128"></script>
-  <script src="chapitres/ch12_transformations.js?v=128"></script>
-  <script src="chapitres/ch13_grandeurs_composees.js?v=128"></script>
-  <script src="chapitres/ch14_arithmetique.js?v=128"></script>
-  <script src="chapitres/ch15_triangles_egaux.js?v=128"></script>
-  <script src="chapitres/ch16_notion_fonction.js?v=128"></script>
-  <script src="chapitres/ch17_milieux_cercle_circonscrit.js?v=128"></script>
-  <script src="chapitres/ch18_pensee_informatique_scratch.js?v=128"></script>
-  <script src="chapitres/ch19_modeles_en_barres.js?v=128"></script>
-  <script src="chapitres/automatismes_4e_flash.js?v=128"></script>
-  <script src="chapitres/objectifs_4e.js?v=128"></script>
-  <script src="exerciceurs/registre_exerciceurs.js?v=128"></script>
+  <script src="js/math_helpers.js?v=129"></script>
+  <script src="js/qr_svg.js?v=129"></script>
+  <script src="js/calc_college.js?v=129"></script>
+  <script src="chapitres/ch01_produit_en_croix.js?v=129"></script>
+  <script src="chapitres/ch02_pythagore.js?v=129"></script>
+  <script src="chapitres/ch03_relatifs.js?v=129"></script>
+  <script src="chapitres/ch04_fractions.js?v=129"></script>
+  <script src="chapitres/ch05_calcul_litteral_equations.js?v=129"></script>
+  <script src="chapitres/ch06_puissances.js?v=129"></script>
+  <script src="chapitres/ch07_thales.js?v=129"></script>
+  <script src="chapitres/ch08_statistiques.js?v=129"></script>
+  <script src="chapitres/ch09_probabilites.js?v=129"></script>
+  <script src="chapitres/ch10_espace_volumes.js?v=129"></script>
+  <script src="chapitres/ch11_cosinus.js?v=129"></script>
+  <script src="chapitres/ch12_transformations.js?v=129"></script>
+  <script src="chapitres/ch13_grandeurs_composees.js?v=129"></script>
+  <script src="chapitres/ch14_arithmetique.js?v=129"></script>
+  <script src="chapitres/ch15_triangles_egaux.js?v=129"></script>
+  <script src="chapitres/ch16_notion_fonction.js?v=129"></script>
+  <script src="chapitres/ch17_milieux_cercle_circonscrit.js?v=129"></script>
+  <script src="chapitres/ch18_pensee_informatique_scratch.js?v=129"></script>
+  <script src="chapitres/ch19_modeles_en_barres.js?v=129"></script>
+  <script src="chapitres/automatismes_4e_flash.js?v=129"></script>
+  <script src="chapitres/trouve_erreur_4e.js?v=129"></script>
+  <script src="chapitres/objectifs_4e.js?v=129"></script>
+  <script src="exerciceurs/registre_exerciceurs.js?v=129"></script>
 
   <script>
     const EX_STORAGE_PREFIX = 'paul_hermann_exerciceur_v1_';
@@ -1222,6 +1264,7 @@
       const cObjEl = document.getElementById('countObj');
       if (cObjEl) cObjEl.textContent = getStudentObjectifsSummary().total;
       renderPassportBar();
+      renderRevisionPackBanner();
       renderRitualHeroBar();
 
       if (currentTab === 'exerciceurs') {
@@ -2175,6 +2218,115 @@
     }
 
 
+
+    /* ==================== PACK RÉVISION CONTRÔLE & TROUVE L'ERREUR (v129) ==================== */
+    const REV_PACK_KEY = 'ph_maths4e_rev_pack_v1';
+    const ERR_GAME_STAT_ID = 'ex_trouve_erreur';
+
+    function loadActiveRevisionPack() {
+      try {
+        const raw = localStorage.getItem(REV_PACK_KEY);
+        if (raw) {
+          const p = JSON.parse(raw);
+          if (p && Array.isArray(p.ids) && p.ids.length) return p;
+        }
+      } catch (e) {}
+      return null;
+    }
+
+    function dismissRevisionPack() {
+      try { localStorage.removeItem(REV_PACK_KEY); } catch (e) {}
+      renderRevisionPackBanner();
+    }
+
+    function renderRevisionPackBanner() {
+      const box = document.getElementById('revisionPackBanner');
+      if (!box) return;
+      const pack = loadActiveRevisionPack();
+      if (!pack || !pack.ids.length) {
+        box.classList.remove('open');
+        box.innerHTML = '';
+        return;
+      }
+      const chs = pack.ids.map(id => (CHAPTERS || []).find(c => c.id === id)).filter(Boolean);
+      if (!chs.length) { box.classList.remove('open'); return; }
+      const bossMap = (loadBossProgress().beaten || {});
+      const padMap = loadPadlockProgress();
+      let doneSteps = 0, totSteps = chs.length * 2;
+      chs.forEach(ch => {
+        if (bossMap[ch.id]) doneSteps++;
+        if (padMap[ch.id]) doneSteps++;
+      });
+      const pct = totSteps ? Math.round((doneSteps / totSteps) * 100) : 0;
+
+      box.classList.add('open');
+      box.innerHTML = `
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+          <div>
+            <div style="font-size:0.78rem; font-weight:900; text-transform:uppercase; color:#4338ca;">📦 Objectif Contrôle — Pack Révision guidé ${pack.date ? `• 📅 ${escapeHtml(pack.date)}` : ''}</div>
+            <div style="font-size:1.05rem; font-weight:900; color:#1e1b4b;">${escapeHtml(pack.title || 'Révisions du prochain contrôle')} — Préparation : ${pct} % (${doneSteps}/${totSteps} défis validés)</div>
+          </div>
+          <button type="button" class="btn btn-secondary" style="padding:4px 10px; font-size:0.76rem;" onclick="dismissRevisionPack()" title="Retirer ce pack une fois le contrôle passé">✕ Masquer le pack</button>
+        </div>
+        <div style="height:8px; background:#e2e8f0; border-radius:999px; overflow:hidden;">
+          <div style="height:100%; width:${pct}%; background:linear-gradient(90deg,#4f46e5,#16a34a); transition:width .3s ease;"></div>
+        </div>
+        <div style="display:flex; flex-direction:column; gap:7px;">
+          ${chs.map(ch => {
+            const ex = getExForChapterId(ch.id);
+            const hasBoss = !!bossMap[ch.id];
+            const hasPad = !!padMap[ch.id];
+            return `
+              <div class="rev-pack-row">
+                <div style="font-weight:900; font-size:0.9rem; color:#0f172a;">
+                  <span style="color:#4f46e5;">${escapeHtml(ch.tag)}</span> — ${escapeHtml(ch.title)}
+                </div>
+                <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                  <button type="button" class="btn btn-secondary" style="padding:5px 10px; font-size:0.78rem;" onclick="openStudentMethod('${escapeHtml(ch.id)}')">📖 Fiche Méthode</button>
+                  <button type="button" class="btn ${hasPad ? 'btn-success' : 'btn-secondary'}" style="padding:5px 10px; font-size:0.78rem;" onclick="defisSubTab='padlock'; switchStudentTab('defis'); launchStudentPadlock('${escapeHtml(ch.id)}');">${hasPad ? '✅ 🔓 Cadenas' : '🔐 Cadenas'}</button>
+                  <button type="button" class="btn ${hasBoss ? 'btn-success' : 'btn-primary'}" style="padding:5px 10px; font-size:0.78rem; ${hasBoss ? '' : 'background:#d97706;'}" onclick="launchChapterBoss('${escapeHtml(ch.id)}')">${hasBoss ? '✅ 👑 Boss' : '👑 Boss'}</button>
+                  ${ex ? `<a class="btn btn-indigo" style="padding:5px 10px; font-size:0.78rem; text-decoration:none;" href="${escapeHtml(buildStudentExUrl(ex.file))}">🎮 Exerciceur</a>` : ''}
+                </div>
+              </div>`;
+          }).join('')}
+        </div>`;
+    }
+
+    /* ---------- 🕵️ TROUVE L'ERREUR SUR LE PORTAIL ÉLÈVES (44 COPIES — v129) ---------- */
+    const stuErrGame = { chFilter: 'all', cur: null, revealed: false, solved: 0, tries: 0, code: '' };
+
+    function nextStuErrCopy(chId) {
+      if (chId !== undefined) stuErrGame.chFilter = chId;
+      const bank = (typeof ERROR_BANK !== 'undefined' && Array.isArray(ERROR_BANK)) ? ERROR_BANK : [];
+      const pool = stuErrGame.chFilter === 'all' ? bank : bank.filter(e => e.chapterId === stuErrGame.chFilter);
+      if (!pool.length) { stuErrGame.cur = null; return; }
+      const tpl = pool[Math.floor(Math.random() * pool.length)];
+      const inst = tpl.generate();
+      stuErrGame.cur = { ...inst, chapterLabel: tpl.chapterLabel, title: tpl.title };
+      stuErrGame.revealed = false;
+      renderDefisPanel();
+    }
+
+    function recordStuErrChoice(found) {
+      stuErrGame.tries++;
+      if (found) {
+        stuErrGame.solved++;
+        saveLocalExStats(ERR_GAME_STAT_ID, 15, Math.round((stuErrGame.solved / stuErrGame.tries) * 100));
+        stuErrGame.code = buildAutoValidationCode(stuErrGame.solved, stuErrGame.tries, 'ERR');
+        renderPassportBar();
+      }
+      nextStuErrCopy();
+    }
+
+    function copyStuErrCode() {
+      if (!stuErrGame.code) return;
+      const pct = stuErrGame.tries ? Math.round((stuErrGame.solved / stuErrGame.tries) * 100) : 0;
+      const txt = `🕵️ Trouve l'erreur 4e : ${stuErrGame.solved}/${stuErrGame.tries} (${pct} %) — Code : ${stuErrGame.code}`;
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).catch(() => {});
+      const b = document.getElementById('btnCopyErrCode');
+      if (b) { b.textContent = '✓ Copié !'; setTimeout(() => { b.textContent = '📋 Copier mon code (Pronote)'; }, 1800); }
+    }
+
     /* ==================== NOUVEAUX ATELIERS PORTAIL ÉLÈVES (v126) ==================== */
     const ERROR_NB_KEY = 'ph_maths4e_error_notebook_v1';
     const DAILY_CH_KEY = 'ph_maths4e_daily_done_v1';
@@ -2541,6 +2693,7 @@
         savePadlockProgress(pm);
         saveLocalExStats(CADENAS_STAT_ID, 35, 100);
         renderPassportBar();
+        renderRevisionPackBanner();
       } else {
         stuPadlock.triesLeft--;
         let good = 0;
@@ -3067,6 +3220,7 @@
         saveBossProgress(bp);
         saveLocalExStats(BOSS_STAT_ID, 40, pct);
         renderPassportBar();
+        renderRevisionPackBanner();
       }
       renderDefisPanel();
     }
@@ -3534,6 +3688,56 @@
             </div>
             ${stuCeb.showSol ? `<div style="background:#eef2ff; border:1.5px solid #818cf8; border-radius:10px; padding:9px 12px; font-size:0.83rem; font-weight:700; color:#312e81;">${stuCeb.sol}</div>` : ''}
           </div>`;
+      } else if (defisSubTab === 'trouve_erreur') {
+        if (!stuErrGame.cur) nextStuErrCopy();
+        const cur = stuErrGame.cur;
+        inner = `
+          <div class="boss-card" style="align-items:center; gap:12px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; width:100%;">
+              <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+                <strong style="font-size:0.9rem;">🕵️ Trouve l'erreur !</strong>
+                <select class="auto-select" style="padding:5px 9px;" onchange="nextStuErrCopy(this.value)">
+                  <option value="all" ${stuErrGame.chFilter === 'all' ? 'selected' : ''}>🔀 Tous les chapitres (44 copies)</option>
+                  ${(CHAPTERS || []).map(ch => `<option value="${ch.id}" ${stuErrGame.chFilter === ch.id ? 'selected' : ''}>${ch.tag} — ${escapeHtml(ch.title)}</option>`).join('')}
+                </select>
+                <span class="passport-pill">✅ ${stuErrGame.solved} / ${stuErrGame.tries} trouvées</span>
+              </div>
+              <button type="button" class="btn btn-secondary" onclick="nextStuErrCopy()">🎲 Autre copie</button>
+            </div>
+            ${cur ? `
+              <div style="width:100%; max-width:700px; text-align:left; background:#f8fafc; border:1.5px solid #cbd5e1; border-radius:12px; padding:12px 14px;">
+                <div style="font-size:0.76rem; font-weight:900; color:#4f46e5; text-transform:uppercase;">${escapeHtml(cur.chapterLabel)} • ${escapeHtml(cur.title)}</div>
+                <div style="font-size:0.95rem; font-weight:700; margin-top:4px;">${cur.enonce}</div>
+              </div>
+              <div class="err-copy-sheet">
+                <div style="font-size:0.8rem; font-weight:900; color:#92400e; margin-bottom:6px;">📝 Copie de ${escapeHtml(cur.studentName)} (repère son erreur !) :</div>
+                ${cur.copieHtml}
+              </div>
+              ${!stuErrGame.revealed ? `
+                <button type="button" class="btn btn-primary" style="padding:11px 24px; font-size:0.98rem;" onclick="stuErrGame.revealed=true; renderDefisPanel();">👁️ Révéler l'erreur &amp; la correction</button>
+              ` : `
+                <div style="width:100%; max-width:700px; text-align:left; display:flex; flex-direction:column; gap:8px;">
+                  <div style="background:#fef2f2; border:1.5px solid #fca5a5; border-radius:12px; padding:10px 14px; font-size:0.88rem; color:#991b1b;">
+                    <strong>❌ L'erreur :</strong> ${cur.erreurHtml}
+                  </div>
+                  <div style="background:#f0fdf4; border:1.5px solid #86efac; border-radius:12px; padding:10px 14px; font-size:0.88rem; color:#14532d;">
+                    <strong>✅ Correction juste :</strong> ${cur.correctionHtml}
+                  </div>
+                  <div style="background:#eef2ff; border:1.5px solid #818cf8; border-radius:10px; padding:8px 12px; font-size:0.84rem; font-weight:700; color:#312e81;">
+                    🧠 <strong>Réflexe anti-erreur :</strong> ${cur.reflexe}
+                  </div>
+                </div>
+                <div style="display:flex; gap:10px; flex-wrap:wrap; justify-content:center;">
+                  <button type="button" class="btn btn-success" onclick="recordStuErrChoice(true)">✅ J'avais trouvé l'erreur ! (+15 XP)</button>
+                  <button type="button" class="btn btn-danger" onclick="recordStuErrChoice(false)">❌ Je n'avais pas vu → Copie suivante</button>
+                </div>`}
+              ${stuErrGame.code ? `
+                <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap; justify-content:center; margin-top:4px;">
+                  <span style="font-family:monospace; font-weight:900; background:#f8fafc; border:1px dashed #4f46e5; padding:4px 10px; border-radius:8px; font-size:0.82rem;">${escapeHtml(stuErrGame.code)}</span>
+                  <button type="button" class="btn btn-secondary" id="btnCopyErrCode" style="padding:4px 10px; font-size:0.78rem;" onclick="copyStuErrCode()">📋 Copier mon code (Pronote)</button>
+                </div>` : ''}
+            ` : '<p>Aucune copie disponible.</p>'}
+          </div>`;
       } else if (defisSubTab === 'calc') {
         const cc = CALC_CHALLENGES[calcDefiState.idx % CALC_CHALLENGES.length];
         inner = `
@@ -3607,6 +3811,7 @@
           <button type="button" class="defis-subbtn ${defisSubTab === 'can' ? 'active' : ''}" onclick="openStudentCourseNombres()">🏃‍♂️ Course aux Nombres (/30)</button>
           <button type="button" class="defis-subbtn ${defisSubTab === 'padlock' ? 'active' : ''}" onclick="defisSubTab='padlock'; renderDefisPanel();">🔐 Cadenas (${Object.keys(loadPadlockProgress()).length}/19)</button>
           <button type="button" class="defis-subbtn ${defisSubTab === 'ceb' ? 'active' : ''}" onclick="defisSubTab='ceb'; renderDefisPanel();">🔢 Compte est Bon</button>
+          <button type="button" class="defis-subbtn ${defisSubTab === 'trouve_erreur' ? 'active' : ''}" onclick="defisSubTab='trouve_erreur'; if(!stuErrGame.cur) nextStuErrCopy(); else renderDefisPanel();">🕵️ Trouve l'erreur (44)</button>
           <button type="button" class="defis-subbtn ${defisSubTab === 'errors' ? 'active' : ''}" onclick="defisSubTab='errors'; prepareErrCleanItem(); renderDefisPanel();">🧹 Carnet erreurs (${loadErrorNotebook().length})</button>
           <button type="button" class="defis-subbtn ${defisSubTab === 'calc' ? 'active' : ''}" onclick="defisSubTab='calc'; renderDefisPanel();">🧮 Calculatrice</button>
           <button type="button" class="defis-subbtn ${defisSubTab === 'memory' ? 'active' : ''}" onclick="defisSubTab='memory'; renderDefisPanel();">🃏 Memory</button>
@@ -3771,6 +3976,20 @@
       } catch (e) {}
 
       const params = new URLSearchParams(window.location.search);
+      const packParam = (params.get('pack') || '').trim();
+      if (packParam) {
+        const ids = packParam.split(',').map(s => s.trim()).filter(Boolean).slice(0, 3);
+        if (ids.length) {
+          try {
+            localStorage.setItem(REV_PACK_KEY, JSON.stringify({
+              ids,
+              title: (params.get('ds') || 'Révisions du prochain contrôle').trim(),
+              date: (params.get('date') || '').trim()
+            }));
+          } catch (e) {}
+        }
+      }
+      renderRevisionPackBanner();
       const tabParam = params.get('tab');
       const chParam = params.get('ch');
       const modeParam = params.get('mode');

@@ -1,41 +1,36 @@
-ESPACE VIDÉOPROJECTION MATHS 4e — COLLÈGE PAUL HERMANN (v128)
-MathPrint Complet (√ & Exposants), Course aux Nombres, Compte est Bon, Nombres Croisés & Plan Pro
-=================================================================================================
+ESPACE VIDÉOPROJECTION MATHS 4e — COLLÈGE PAUL HERMANN (v129)
+Labo 18 Animations (100 % 4e), Trouve l'erreur (44 copies + Portail), Équerre/Seyès, Tournoi & Pack DS
+========================================================================================================
 
-1. NOUVEAUTÉS DE LA VERSION v128 (5 CHANTIERS COMPLETS)
+1. NOUVEAUTÉS DE LA VERSION v129 (5 CHANTIERS COMPLETS)
 -------------------------------------------------------
-1) 🧮 Calculatrice Collège — Écriture Naturelle (MathPrint) complète (`js/calc_college.js`, `css/calc_college.css`) :
-   * Vrai radical √ avec barre supérieure (vinculum) s'allongeant automatiquement sur le contenu
-     saisi (ex. √(7² + 9²), √(4/9)), et rendu vinculum dans les résultats exacts.
-   * Vrais exposants surélevés (xⁿ et ×10ⁿ) avec flèches ▲ / ▼ / ◄ / ► (ou clic direct au TBI)
-     pour entrer ou redescendre de l'exposant, et suppression intelligente avec `suppr`.
-2) 🏃‍♂️ Module « Course aux Nombres » (30 questions • 9 min — Enseignant & Élèves) :
-   * Hub Enseignant (`index.html`, `js/jeux_pro.js`) : chronomètre géant officiel 09:00 au TBI +
-     générateur de sujets papier A et B (30 questions chacun, 1 page A4 en 2 colonnes + corrigés).
-   * Portail Élèves (`eleves.html`) : mode concours 30 questions / 9 min sans calculatrice
-     (verrouillage auto de la calculatrice), saisie rapide + Entrée, score /30 et code Pronote
-     authentique `PH-CAN-...` (reconnu dans le Vérificateur en lot).
-3) 🔐 Cadenas Escape Game — 19 chapitres sur-mesure + Fiche Escape Îlots PDF :
-   * 19 chapitres dotés de leurs propres énigmes à 4 chiffres côté TBI et côté Portail Élèves.
-   * Suivi persistant des cadenas ouverts (`🔓 X / 19`) dans le passeport élève et inclus dans le
-     code global de transfert `PH-PORTAIL-...`.
-   * Bouton « 🖨️ Fiche Escape (PDF) » au TBI imprimant 2 fiches mission identiques par A4 pour
-     la recherche en îlots avant test sur le cadenas géant.
-4) 🔢 « Le Compte est Bon » (TBI & Portail) + 🧩 « Nombres Croisés » (PDF) :
-   * Le Compte est Bon (Classique 101–899 & Spécial 4e Relatifs −95 à +95) : 6 plaques, chrono
-     2 min, construction pas-à-pas, solveur automatique 100 % local (« 💡 Voir une solution »),
-     crédit îlots au TBI et +30 XP sur le Portail Élèves.
-   * Générateur de « Nombres Croisés » (`🖨️ Documents & PDF` / `🖨️ Exports PDF`) : grille 5×5
-     à intersections 100 % vérifiées sur 6 thèmes, impression 2 grilles/page A4 + corrigé prof.
-5) 🪑 Plan de classe interactif — Finitions terrain (`js/jeux_pro.js`) :
-   * Bascule « 🔄 Vue Bureau / Vue TBI 180° » (sauvegardée par classe), export « 🖨️ PDF »
-     A4 paysage et bouton « 🏁 Relais îlots » ouvrant le Relais calibré sur le nombre d'îlots actifs.
-- Cache PWA v128 (`maths4e-paul-hermann-v128` + marqueurs `?v=128`).
+1) 🎬 Labo Animations complet : 13 → 18 modules (100 % des 19 chapitres couverts, `js/rituels_jeux.js`, `index.html`) :
+   * 🔺 Volumes 3D (Pyramide & Cône) : base/hauteur + solide englobant pointillé (÷3) + facteur k³.
+   * 🔎 Crible d'Ératosthène (1 → 100 pas-à-pas) + Arbre / table de décomposition en facteurs premiers.
+   * ⭕ Cercle circonscrit & Demi-cercle dynamique : curseur déplaçant C avec angle 90° constant + médiane OC = R.
+   * 🐱 Simulateur Tortue Scratch : polygones réguliers n=3..12, angle extérieur 360°÷n, exécution pas-à-pas.
+   * 📊 Atelier Modèles en barres dynamique : résolution visuelle pas-à-pas de ax + b = cx + d.
+2) 🕵️ « Trouve l'erreur ! » enrichi (30 → 44 copies, ≥ 2 par chapitre) + Portail Élèves (`chapitres/trouve_erreur_4e.js`, `eleves.html`) :
+   * +14 copies d'élèves réalistes couvrant les 12 chapitres courts + pièges classiques (−a², +1 en factorisation).
+   * Nouveau sous-onglet « 🕵️ Trouve l'erreur (44) » dans `👑 Défis & Jeux` sur `eleves.html` (+15 XP + code
+     Pronote authentique `PH-ERR-...` reconnu dans le Vérificateur enseignant).
+3) 📐 Boîte à outils Géométrie & Tableau blanc TBI (`js/tbi_tools.js`, `index.html`) :
+   * 📐 Équerre virtuelle 90° graduée semi-transparente : déplaçable, pivotable et retournable en miroir (`⇄`).
+   * 📓 Nouveau fond cahier « Seyès » (grands carreaux + interlignes + marge rouge) dans la barre d'annotation.
+   * Bouton « ⬜ Tableau » 1 clic directement dans la barre principale de séance.
+4) 🏆 Mode « Tournoi d'îlots » (10e jeu du Coin Jeux TBI, `js/jeux_pro.js`, `css/app.css`) :
+   * Arbre de compétition à élimination directe (4 îlots Demis→Finale ou 8 îlots Quarts→Demis→Finale).
+   * Lancement en 1 clic de chaque match dans Morpion, Puissance 4 ou Duel TBI (îlots pré-réglés),
+     avancement automatique du vainqueur et crédit podium (+4 / +2 / +1).
+5) 📦 Générateur de « Pack Révision Contrôle » (1 lien + QR Code Pronote → Portail ciblé, `js/jeux_pro.js`, `eleves.html`) :
+   * Sélection de 1 à 3 chapitres du DS + titre/date → génère 1 lien + QR Code + message Pronote.
+   * Côté Portail Élèves : affiche et épingle un bandeau « 📦 Objectif Contrôle » avec checklist en direct
+     par chapitre (Fiche Méthode, Cadenas ✅, Boss ✅, Exerciceur) et barre de préparation globale.
+- Cache PWA v129 (`maths4e-paul-hermann-v129` + marqueurs `?v=129`).
 
-2. FICHIERS MODIFIÉS DEPUIS LA v127 (15 fichiers)
--------------------------------------------------
-- Racine       : index.html, eleves.html, sw.js, LISEZMOI.txt
-- css/         : app.css, calc_college.css
-- js/          : calc_college.js, jeux_pro.js, rituels_jeux.js, tbi_tools.js
-- exerciceurs/ : ex_espace_volumes.html, ex_proportionnalite.html, ex_pythagore.html,
-                 ex_stats_probas.html, ex_thales_cosinus.html
+2. FICHIERS MODIFIÉS DEPUIS LA v128 (9 fichiers)
+------------------------------------------------
+- Racine     : index.html, eleves.html, sw.js, LISEZMOI.txt
+- css/       : app.css
+- js/        : jeux_pro.js, rituels_jeux.js, tbi_tools.js
+- chapitres/ : trouve_erreur_4e.js
