@@ -5821,3 +5821,19 @@ math.math-native mi.math-x {
   width: 100%; height: 100%; border: none; background: transparent; text-align: center;
   font-size: 1.05rem; font-weight: 900; color: #0f172a; font-family: inherit; outline: none;
 }
+
+/* ==================== CALCUL DICTÉ, ROUE & MOTS MÊLÉS (v136) ==================== */
+.dict-stage {
+  background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%);
+  border-radius: 18px; padding: 28px 20px; display: flex; flex-direction: column;
+  align-items: center; gap: 14px; text-align: center;
+}
+.ws-grid {
+  display: grid; grid-template-columns: repeat(12, 1fr); gap: 2px;
+  background: #334155; border: 2px solid #0f172a; border-radius: 10px; padding: 3px;
+}
+.ws-cell {
+  aspect-ratio: 1 / 1; display: flex; align-items: center; justify-content: center;
+  font-family: monospace; font-weight: 900; font-size: 0.86rem; color: #0f172a;
+  border-radius: 3px; border: none; padding: 0;
+}
