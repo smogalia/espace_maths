@@ -1,43 +1,53 @@
-ESPACE VIDÉOPROJECTION MATHS 4e — COLLÈGE PAUL HERMANN (v125)
-Grand Chantier Contenu des Jeux : 90+ types de questions, 3 niveaux, 9 Memory & Dominos PDF
-============================================================================================
+ESPACE VIDÉOPROJECTION MATHS 4e — COLLÈGE PAUL HERMANN (v126)
+Pack Complet Jeux & Différenciation : Bingo, Puissance 4, Cadenas, Interro A/B, Plan de classe & Portail+
+=========================================================================================================
 
-1. NOUVEAUTÉS DE LA VERSION v125
---------------------------------
-- Moteur de questions commun enrichi (`genDuelQuestion(theme, diff)` dans `js/rituels_jeux.js`) :
-  profite simultanément au Morpion Maths, au Duel TBI, à La Pyramide des 4e et au Quiz Îlots.
-  * Variété doublée (90+ modèles sur les 24 thèmes du BO 2026) :
-    - Fractions (1 → 7 modèles) : +, −, simplification, dénominateurs multiples, fraction d'une
-      quantité, multiplication et division/inverse.
-    - Proportionnalité (1 → 7 modèles) : %, produit en croix, coefficient multiplicateur,
-      soldes, retrouver un %, ratios a:b et échelles.
-    - Calcul mental (1 → 6 modèles) : tables, double/moitié/quart, divisions, ×10/÷100,
-      compléments à 100, ×0,5 / ×0,25 / ÷0,5.
-    - Relatifs (4 → 8 modèles) : +, −, soustraire un négatif, ×, ÷, priorités opératoires,
-      piège (−a)² vs −a² et signe d'un produit de 4 facteurs (sans parenthèses inutiles).
-    - Calcul littéral (3 → 8 modèles) : réduire, produit en x², développer k>0 et k<0,
-      factoriser (dont piège du +1), substitution (positif/négatif) et formules 2n / 2n+1.
-    - Équations (3 → 6 modèles) : ax=c, x+b=c, ax+b=c, tester une solution, solutions
-      négatives et ax+b = cx+d.
-    - Puissances (3 → 7 modèles) : ×, ÷, (10ᵃ)ᵇ, préfixes nano→Téra, notation scientifique,
-      écritures décimales.
-    - Probabilités (2 → 6 modèles) : urne, impossible/certain, dé, mot, contraire et A ∩ B / A ∪ B.
-    - Pythagore (+côté droit & réciproque), Arithmétique (+division euclidienne), Volumes (+k³),
-      Cosinus (+hypoténuse avec cos 60°).
-  * 100 % des questions disposent désormais d'une explication pédagogique (`explain`) affichée
-    en correction flash au Morpion et à la Pyramide des 4e.
-- Progression de difficulté sur 3 niveaux (⭐ Découverte / ⭐⭐ 4e / ⭐⭐⭐ Défi) :
-  * La Pyramide des 4e : paliers 1–3 en ⭐, paliers 4–7 en ⭐⭐, paliers 8–10 en ⭐⭐⭐.
-  * Morpion Maths : sélecteur de niveau intégré + bascule automatique en ⭐⭐⭐ Défi lors
-    d'une tentative de ⚡ Vol de case.
-- Memory TBI & Portail Élèves enrichis (5 → 9 thèmes, 114 paires sans doublon) + Dominos PDF :
-  * 4 nouveaux thèmes synchronisés sur TBI et `eleves.html` : 🏷️ Pourcentages ↔ Coeff. mult.,
-    ± Relatifs & Pièges, ⚖️ Équations ↔ Solutions, ⏱️ Durées, Vitesses & Volumes.
-  * Nouveau bouton « 🁣 Dominos en boucle (PDF) » dans le Memory TBI : génère une boucle
-    fermée de 12 dominos à découper pour ateliers en îlots + corrigé complet enseignant.
-- Cache PWA v125 (`maths4e-paul-hermann-v125` + marqueurs `?v=125`).
+1. NOUVEAUTÉS DE LA VERSION v126 (11 NOUVELLES FONCTIONNALITÉS)
+---------------------------------------------------------------
+[A. NOUVEAUX JEUX TBI & HARMONISATION — js/jeux_pro.js, js/rituels_jeux.js, js/core.js]
+- 🎱 Loto / Bingo Mathématique (TBI + 30 cartons uniques PDF) :
+  * 8 thèmes dédiés à réponses toutes distinctes, tirage TBI avec historique de vérification
+    Quine/Bingo et génération PDF de 30 cartons 3×3 uniques (6 par feuille A4).
+- 🔴🟡 Puissance 4 Mathématique (TBI) :
+  * Grille 6×5 avec gravité réelle, 30 choix de thèmes, 3 niveaux (⭐/⭐⭐/⭐⭐⭐), modes
+    4 choix / 6 choix / Oral Ardoise, tirage élèves, correction flash et crédit scores îlots.
+- 🔐 Défi « Cadenas à 4 chiffres » (Mini Escape Game TBI & Portail Élèves) :
+  * 4 énigmes par chapitre donnant chacune un chiffre (0–9), 3 essais, chrono, crédit îlots
+    au TBI et code Pronote authentique `PH-CAD-...` sur le Portail Élèves.
+- ⚔️ Harmonisation Duel TBI & Quiz Îlots :
+  * Ajout des 30 thèmes (📌 Chapitre actif, 📅 P1–P5, 24 thèmes), des 3 niveaux ⭐/⭐⭐/⭐⭐⭐
+    et de la correction flash (`explain`), + correctif d'affichage réponse dans Quiz Îlots.
 
-2. FICHIERS MODIFIÉS DEPUIS LA v124 (5 fichiers)
-------------------------------------------------
+[B. GAIN DE TEMPS ENSEIGNANT & DIFFÉRENCIATION — js/jeux_pro.js, index.html]
+- ⚡ Générateur d'« Interro Flash 5 min » (Sujet A / Sujet B — 4 coupons par page A4) :
+  * 2 sujets différents (anti-triche voisin), 4 ou 5 questions, aperçu direct et impression
+    4 coupons par feuille A4 + fiche corrigé enseignant compacte.
+- 🪑 Plan de classe interactif (sauvegardé par classe dans les réglages .json) :
+  * Modes Rangées (6×5) ou 6 Îlots, glisser-déposer + échange tactile au TBI, gestion des
+    absents en 1 clic (synchronisée), points de participation (+1) et tirage au sort visuel
+    illuminant directement la table au tableau.
+- 🎯 Groupes de besoin automatiques (Vérificateur de codes Pronote en lot) :
+  * Répartition instantanée en 3 groupes (🔴 Consolidation <60 %, 🟠 Entraînement 60–84 %,
+    🟢 Défi ≥85 %) avec copie de liste et génération en 1 clic de la Mission Pronote adaptée.
+
+[C. PORTAIL ÉLÈVES — AUTONOMIE, MÉMOIRE & CONTINUITÉ — eleves.html]
+- 📅 « Défi du jour » commun à tout le collège (sans serveur) :
+  * PRNG déterministe basé sur la date locale (`YYYY-MM-DD`) : mêmes 3 questions pour tous
+    les élèves + module enseignant « 📅 Corriger le Défi du jour (TBI) » (hier / aujourd'hui)
+    et code Pronote `PH-DLY-...`.
+- 🧹 « Mon Carnet d'erreurs » :
+  * Enregistre automatiquement les erreurs d'Automatismes, Rituel 5 min, Défi du jour et Boss ;
+    chaque notion n'est nettoyée du carnet qu'après 2 réussites consécutives.
+- 🧮 Atelier « Défi Calculatrice Collège (Casio / TI) » :
+  * 8 manipulations clés de 4e (arrondis, √, (−7)², cos/arccos, π, ×10ⁿ) avec rappel exact
+    des séquences de touches Casio fx-92 et TI-Collège Plus en cas d'erreur.
+- 🔄 Code / QR de transfert global du Portail (`PH-PORTAIL-...`) :
+  * Sauvegarde et restaure en 1 clic tout le parcours (Leitner, Boss, Badges, Objectifs,
+    Carnet d'erreurs, stats) entre tablette collège et maison (100 % RGPD, sans compte).
+- Cache PWA v126 (`maths4e-paul-hermann-v126` + ajout `./js/jeux_pro.js`).
+
+2. FICHIERS MODIFIÉS / AJOUTÉS DEPUIS LA v125 (9 fichiers)
+----------------------------------------------------------
 - Racine : index.html, eleves.html, sw.js, LISEZMOI.txt
-- js/    : rituels_jeux.js
+- css/   : app.css
+- js/    : jeux_pro.js (NOUVEAU), core.js, rituels_jeux.js, tbi_tools.js

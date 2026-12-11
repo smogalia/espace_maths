@@ -9,7 +9,7 @@
   <link rel="manifest" href="manifest.json">
   <link rel="icon" type="image/svg+xml" href="assets/icon.svg">
   <link rel="apple-touch-icon" href="assets/icon-192.png">
-  <link rel="stylesheet" href="css/calc_college.css?v=125">
+  <link rel="stylesheet" href="css/calc_college.css?v=126">
   <style>
     :root {
       --bg: #f1f5f9;
@@ -718,6 +718,13 @@
     .piton-node.lit { background: #eef2ff; border-color: #6366f1; color: #1e1b4b; }
     .piton-node.gold { background: linear-gradient(135deg, #fef3c7, #dcfce7); border-color: #16a34a; color: #14532d; }
 
+    .stu-padlock-dials { display: flex; gap: 10px; justify-content: center; margin: 6px 0; }
+    .stu-padlock-dial { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+    .stu-dial-btn { background: #334155; color: #fff; border: 1px solid #64748b; border-radius: 7px; width: 42px; height: 24px; font-weight: 900; cursor: pointer; }
+    .stu-dial-btn:hover:not(:disabled) { background: #4f46e5; }
+    .stu-dial-num { width: 42px; height: 48px; background: #fff; color: #0f172a; border: 2px solid #4f46e5; border-radius: 9px; display: flex; align-items: center; justify-content: center; font-family: monospace; font-size: 1.55rem; font-weight: 900; }
+    .calc-key-pill { display: inline-block; background: #1e293b; color: #f8fafc; border: 1px solid #475569; border-radius: 5px; padding: 1px 6px; font-family: monospace; font-size: 0.78rem; font-weight: 800; margin: 0 1px; }
+
     .portal-footer {
       text-align: center; font-size: 0.8rem; color: var(--muted);
       padding: 14px 16px; border-top: 1px solid var(--border); background: #ffffff;
@@ -743,6 +750,7 @@
       </div>
       <div class="portal-controls">
         <button type="button" class="btn btn-ghost-dark" id="btnStudentCalc" onclick="toggleCalc()" title="Ouvrir la calculatrice Collège Plus Solaire">🧮 Calculatrice</button>
+        <button type="button" class="btn btn-ghost-dark" onclick="openPortalTransferModal()" title="Sauvegarder ou transférer tout ton parcours (Leitner, Boss, Badges, Objectifs) vers un autre appareil">🔄 Transférer</button>
         <button type="button" class="btn btn-ghost-dark" id="btnDysToggle" onclick="toggleStudentDys()">👁️ Confort / Dys</button>
       </div>
     </div>
@@ -776,7 +784,7 @@
   </main>
 
   <footer class="portal-footer">
-    Portail Élèves Maths 4<sup>e</sup> — Collège Paul Hermann • <strong style="font-family:monospace;">v125</strong> • Progression enregistrée uniquement sur cet appareil (RGPD)
+    Portail Élèves Maths 4<sup>e</sup> — Collège Paul Hermann • <strong style="font-family:monospace;">v126</strong> • Progression enregistrée uniquement sur cet appareil (RGPD)
   </footer>
 
   <!-- MODALE FICHE MÉTHODE -->
@@ -837,31 +845,43 @@
     </div>
   </div>
 
-  <script src="js/math_helpers.js?v=125"></script>
-  <script src="js/qr_svg.js?v=125"></script>
-  <script src="js/calc_college.js?v=125"></script>
-  <script src="chapitres/ch01_produit_en_croix.js?v=125"></script>
-  <script src="chapitres/ch02_pythagore.js?v=125"></script>
-  <script src="chapitres/ch03_relatifs.js?v=125"></script>
-  <script src="chapitres/ch04_fractions.js?v=125"></script>
-  <script src="chapitres/ch05_calcul_litteral_equations.js?v=125"></script>
-  <script src="chapitres/ch06_puissances.js?v=125"></script>
-  <script src="chapitres/ch07_thales.js?v=125"></script>
-  <script src="chapitres/ch08_statistiques.js?v=125"></script>
-  <script src="chapitres/ch09_probabilites.js?v=125"></script>
-  <script src="chapitres/ch10_espace_volumes.js?v=125"></script>
-  <script src="chapitres/ch11_cosinus.js?v=125"></script>
-  <script src="chapitres/ch12_transformations.js?v=125"></script>
-  <script src="chapitres/ch13_grandeurs_composees.js?v=125"></script>
-  <script src="chapitres/ch14_arithmetique.js?v=125"></script>
-  <script src="chapitres/ch15_triangles_egaux.js?v=125"></script>
-  <script src="chapitres/ch16_notion_fonction.js?v=125"></script>
-  <script src="chapitres/ch17_milieux_cercle_circonscrit.js?v=125"></script>
-  <script src="chapitres/ch18_pensee_informatique_scratch.js?v=125"></script>
-  <script src="chapitres/ch19_modeles_en_barres.js?v=125"></script>
-  <script src="chapitres/automatismes_4e_flash.js?v=125"></script>
-  <script src="chapitres/objectifs_4e.js?v=125"></script>
-  <script src="exerciceurs/registre_exerciceurs.js?v=125"></script>
+
+  <!-- MODALE TRANSFERT GLOBAL DU PORTAIL (PH-PORTAIL-... — v126) -->
+  <div class="modal-overlay" id="studentPortalTransferModal" role="dialog" aria-modal="true" aria-labelledby="studentPortalTransferTitle" onclick="if(event.target===this) closePortalTransferModal()">
+    <div class="modal-box" style="max-width:680px;">
+      <div class="modal-head" style="background:linear-gradient(135deg, #0f766e, #0284c7);">
+        <h2 id="studentPortalTransferTitle">🔄 Transférer mon parcours (Collège ↔ Maison)</h2>
+        <button type="button" class="modal-close" onclick="closePortalTransferModal()" aria-label="Fermer">✕</button>
+      </div>
+      <div class="modal-body" id="studentPortalTransferBody" style="display:flex; flex-direction:column; gap:12px;"></div>
+    </div>
+  </div>
+
+  <script src="js/math_helpers.js?v=126"></script>
+  <script src="js/qr_svg.js?v=126"></script>
+  <script src="js/calc_college.js?v=126"></script>
+  <script src="chapitres/ch01_produit_en_croix.js?v=126"></script>
+  <script src="chapitres/ch02_pythagore.js?v=126"></script>
+  <script src="chapitres/ch03_relatifs.js?v=126"></script>
+  <script src="chapitres/ch04_fractions.js?v=126"></script>
+  <script src="chapitres/ch05_calcul_litteral_equations.js?v=126"></script>
+  <script src="chapitres/ch06_puissances.js?v=126"></script>
+  <script src="chapitres/ch07_thales.js?v=126"></script>
+  <script src="chapitres/ch08_statistiques.js?v=126"></script>
+  <script src="chapitres/ch09_probabilites.js?v=126"></script>
+  <script src="chapitres/ch10_espace_volumes.js?v=126"></script>
+  <script src="chapitres/ch11_cosinus.js?v=126"></script>
+  <script src="chapitres/ch12_transformations.js?v=126"></script>
+  <script src="chapitres/ch13_grandeurs_composees.js?v=126"></script>
+  <script src="chapitres/ch14_arithmetique.js?v=126"></script>
+  <script src="chapitres/ch15_triangles_egaux.js?v=126"></script>
+  <script src="chapitres/ch16_notion_fonction.js?v=126"></script>
+  <script src="chapitres/ch17_milieux_cercle_circonscrit.js?v=126"></script>
+  <script src="chapitres/ch18_pensee_informatique_scratch.js?v=126"></script>
+  <script src="chapitres/ch19_modeles_en_barres.js?v=126"></script>
+  <script src="chapitres/automatismes_4e_flash.js?v=126"></script>
+  <script src="chapitres/objectifs_4e.js?v=126"></script>
+  <script src="exerciceurs/registre_exerciceurs.js?v=126"></script>
 
   <script>
     const EX_STORAGE_PREFIX = 'paul_hermann_exerciceur_v1_';
@@ -1012,9 +1032,14 @@
             <span class="leitner-box-pill" style="border-color:#4ade80;">🟢 B5 (30j) : ${st.counts[5]}</span>
           </div>
         </div>
-        <button type="button" class="btn-ritual-go ${st.doneToday ? 'done' : ''}" onclick="launchDailyRitual5Min()">
-          ${st.doneToday ? '🔄 Refaire un rituel bonus (5 Q.)' : '🧠 Lancer mon Rituel 5 min'}
-        </button>`;
+        <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+          <button type="button" class="btn-ritual-go ${st.doneToday ? 'done' : ''}" onclick="launchDailyRitual5Min()">
+            ${st.doneToday ? '🔄 Rituel bonus (5 Q.)' : '🧠 Lancer mon Rituel 5 min'}
+          </button>
+          <button type="button" class="btn-ritual-go" style="background:#38bdf8; color:#0f172a; box-shadow:0 4px 14px rgba(56,189,248,0.35);" onclick="openStudentDailyChallenge()">
+            📅 Défi du jour (3 Q.)
+          </button>
+        </div>`;
     }
 
     function launchDailyRitual5Min() {
@@ -1086,7 +1111,8 @@
             <span class="passport-pill">🎮 ${activeModules} / ${list.length} exerciceurs</span>
             <span class="passport-pill" style="background:#ecfdf5; color:#047857; border-color:#a7f3d0; cursor:pointer;" onclick="switchStudentTab('objectifs')" title="Ouvrir mes objectifs d'apprentissage">🎯 Objectifs : ${objCounts.mastered} / ${objCounts.total}</span>
             <span class="passport-pill" style="background:#eef2ff; color:#312e81; border-color:#c7d2fe;">🎓 DNB /6 : ${dnbBestStr}</span>
-            <span class="passport-pill" style="background:#fef3c7; color:#92400e; border-color:#fcd34d; cursor:pointer;" onclick="switchStudentTab('defis')" title="Ouvrir les Boss de chapitre, Memory & Badges">👑 Boss : ${Object.keys(loadBossProgress().beaten || {}).length} / ${(CHAPTERS || []).length}</span>
+            <span class="passport-pill" style="background:#fef3c7; color:#92400e; border-color:#fcd34d; cursor:pointer;" onclick="defisSubTab='boss'; switchStudentTab('defis')" title="Ouvrir les Boss de chapitre">👑 Boss : ${Object.keys(loadBossProgress().beaten || {}).length} / ${(CHAPTERS || []).length}</span>
+            <span class="passport-pill" style="background:#fef2f2; color:#991b1b; border-color:#fca5a5; cursor:pointer;" onclick="defisSubTab='errors'; switchStudentTab('defis')" title="Nettoyer les erreurs enregistrées (2 réussites de suite par notion)">🧹 Carnet erreurs : ${loadErrorNotebook().length}</span>
           </div>
         </div>
         <div class="passport-progress-wrap">
@@ -1473,6 +1499,7 @@
       const q = autoQuiz.questions[autoQuiz.idx];
       if (isCorrect) autoQuiz.okCount++;
       const lMove = updateLeitnerItem(q.n, !!isCorrect);
+      if (!isCorrect) addErrorNotebookItem({ key: `auto_${q.n}`, source: `Automatisme #${q.n}`, title: q.title, autoNum: q.n, question: q.question, answer: q.answer, detail: q.detail || '' });
       autoQuiz.history.push({ ...q, ok: !!isCorrect, draft: autoQuiz.draftValue, lMove });
       autoQuiz.idx++;
       autoQuiz.revealed = false;
@@ -2127,6 +2154,445 @@
       }
     }
 
+
+    /* ==================== NOUVEAUX ATELIERS PORTAIL ÉLÈVES (v126) ==================== */
+    const ERROR_NB_KEY = 'ph_maths4e_error_notebook_v1';
+    const DAILY_CH_KEY = 'ph_maths4e_daily_done_v1';
+    const DAILY_STAT_ID = 'ex_defi_jour';
+    const CADENAS_STAT_ID = 'ex_cadenas_escape';
+    const CALC_STAT_ID = 'ex_defi_calculatrice';
+
+    /* ---------- A. CARNET D'ERREURS (2 RÉUSSITES DE SUITE POUR NETTOYER) ---------- */
+    function loadErrorNotebook() {
+      try {
+        const raw = localStorage.getItem(ERROR_NB_KEY);
+        if (raw) {
+          const arr = JSON.parse(raw);
+          if (Array.isArray(arr)) return arr;
+        }
+      } catch (e) {}
+      return [];
+    }
+
+    function saveErrorNotebook(arr) {
+      try { localStorage.setItem(ERROR_NB_KEY, JSON.stringify((arr || []).slice(0, 12))); } catch (e) {}
+    }
+
+    function addErrorNotebookItem(entry) {
+      if (!entry || !entry.question) return;
+      const list = loadErrorNotebook();
+      const idx = list.findIndex(x => x.key === entry.key);
+      const item = {
+        key: entry.key || `err_${Date.now()}`,
+        source: entry.source || 'Entraînement',
+        title: entry.title || 'Notion à revoir',
+        autoNum: entry.autoNum || null,
+        question: entry.question,
+        answer: entry.answer,
+        detail: entry.detail || '',
+        streakOk: 0,
+        savedAt: getLocalDateKey(0)
+      };
+      if (idx !== -1) list[idx] = item;
+      else list.unshift(item);
+      saveErrorNotebook(list);
+    }
+
+    const errCleanState = { activeIdx: 0, revealed: false, draft: '', freshQ: null };
+
+    function prepareErrCleanItem() {
+      const list = loadErrorNotebook();
+      if (!list.length) { errCleanState.freshQ = null; return; }
+      if (errCleanState.activeIdx >= list.length) errCleanState.activeIdx = 0;
+      const cur = list[errCleanState.activeIdx];
+      // Si c'est un automatisme officiel, on régénère un exemple neuf du même type !
+      if (cur.autoNum && typeof AUTOMATISMES_BANK !== 'undefined') {
+        const it = AUTOMATISMES_BANK.find(x => Number(x.n) === Number(cur.autoNum));
+        if (it && typeof it.gen === 'function') {
+          const g = it.gen();
+          errCleanState.freshQ = { question: g.question, answer: g.answer, detail: g.detail || '' };
+          errCleanState.revealed = false;
+          errCleanState.draft = '';
+          return;
+        }
+      }
+      errCleanState.freshQ = { question: cur.question, answer: cur.answer, detail: cur.detail || '' };
+      errCleanState.revealed = false;
+      errCleanState.draft = '';
+    }
+
+    function answerErrorNotebook(isOk) {
+      const list = loadErrorNotebook();
+      if (!list.length) return;
+      const idx = Math.min(errCleanState.activeIdx, list.length - 1);
+      const item = list[idx];
+      if (isOk) {
+        item.streakOk = (Number(item.streakOk) || 0) + 1;
+        if (item.streakOk >= 2) {
+          list.splice(idx, 1);
+          saveLocalExStats(AUTO_STAT_ID, 15, 100);
+        } else {
+          errCleanState.activeIdx = (idx + 1) % list.length;
+        }
+      } else {
+        item.streakOk = 0;
+        errCleanState.activeIdx = (idx + 1) % list.length;
+      }
+      saveErrorNotebook(list);
+      prepareErrCleanItem();
+      renderPassportBar();
+      renderDefisPanel();
+    }
+
+    /* ---------- B. DÉFI DU JOUR COMMUN (MÊME PRNG PAR DATE QUE LE TBI ENSEIGNANT) ---------- */
+    function generateStudentDailyChallenge(dateStr) {
+      let h = 2166136261;
+      for (let i = 0; i < dateStr.length; i++) {
+        h ^= dateStr.charCodeAt(i);
+        h = Math.imul(h, 16777619);
+      }
+      let s = h >>> 0;
+      const seededRand = () => {
+        s += 0x6D2B79F5;
+        let t = Math.imul(s ^ (s >>> 15), 1 | s);
+        t ^= t + Math.imul(t ^ (t >>> 7), 61 | t);
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+      };
+      const bank = (typeof AUTOMATISMES_BANK !== 'undefined' && Array.isArray(AUTOMATISMES_BANK)) ? AUTOMATISMES_BANK : [];
+      if (!bank.length) return [];
+      const origRand = Math.random;
+      Math.random = seededRand;
+      const res = [];
+      try {
+        const used = new Set();
+        let tries = 0;
+        while (res.length < 3 && tries < 60) {
+          tries++;
+          const idx = Math.floor(Math.random() * bank.length);
+          if (used.has(idx)) continue;
+          used.add(idx);
+          const it = bank[idx];
+          const q = it.gen();
+          res.push({ n: it.n, period: it.period, title: it.title, question: q.question, answer: q.answer, detail: q.detail || '' });
+        }
+      } finally {
+        Math.random = origRand;
+      }
+      return res;
+    }
+
+    const dailyState = { dateStr: '', items: [], idx: 0, revealed: false, draft: '', autoMatched: false, okCount: 0, done: false, code: '' };
+
+    function openStudentDailyChallenge() {
+      const today = getLocalDateKey(0);
+      if (dailyState.dateStr !== today || !dailyState.items.length) {
+        dailyState.dateStr = today;
+        dailyState.items = generateStudentDailyChallenge(today);
+        dailyState.idx = 0;
+        dailyState.revealed = false;
+        dailyState.draft = '';
+        dailyState.okCount = 0;
+        dailyState.done = false;
+        dailyState.code = '';
+        try {
+          const saved = JSON.parse(localStorage.getItem(DAILY_CH_KEY) || '{}');
+          if (saved && saved.date === today) {
+            dailyState.done = true;
+            dailyState.okCount = Number(saved.ok) || 0;
+            dailyState.code = String(saved.code || '');
+          }
+        } catch (e) {}
+      }
+      defisSubTab = 'daily';
+      if (currentTab !== 'defis') switchStudentTab('defis');
+      else renderDefisPanel();
+    }
+
+    function revealDailyAnswer() {
+      const inp = document.getElementById('dailyDraftInput');
+      dailyState.draft = inp ? inp.value.trim() : '';
+      const q = dailyState.items[dailyState.idx];
+      const nu = normMathAnswer(dailyState.draft), ne = normMathAnswer(stripHtmlToPlain(q.answer));
+      dailyState.autoMatched = !!(nu && ne && (nu === ne || (ne.startsWith('x=') && nu === ne.slice(2))));
+      dailyState.revealed = true;
+      renderDefisPanel();
+    }
+
+    function recordDailyAnswer(isOk) {
+      const q = dailyState.items[dailyState.idx];
+      if (isOk) dailyState.okCount++;
+      else if (q) addErrorNotebookItem({ key: `auto_${q.n}`, source: 'Défi du jour', title: q.title, autoNum: q.n, question: q.question, answer: q.answer, detail: q.detail || '' });
+      if (q) updateLeitnerItem(q.n, !!isOk);
+      dailyState.revealed = false;
+      dailyState.draft = '';
+      dailyState.idx++;
+      if (dailyState.idx >= dailyState.items.length) {
+        dailyState.done = true;
+        const pct = Math.round((dailyState.okCount / dailyState.items.length) * 100);
+        dailyState.code = buildAutoValidationCode(dailyState.okCount, dailyState.items.length, 'DLY');
+        try { localStorage.setItem(DAILY_CH_KEY, JSON.stringify({ date: dailyState.dateStr, ok: dailyState.okCount, code: dailyState.code })); } catch (e) {}
+        saveLocalExStats(DAILY_STAT_ID, 30, pct);
+        renderPassportBar();
+        renderRitualHeroBar();
+      }
+      renderDefisPanel();
+    }
+
+    function copyDailyCode() {
+      if (!dailyState.code) return;
+      const txt = `📅 Défi du jour (${dailyState.dateStr}) : ${dailyState.okCount}/3 — Code : ${dailyState.code}`;
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).catch(() => {});
+      const b = document.getElementById('btnCopyDailyCode');
+      if (b) { b.textContent = '✓ Copié !'; setTimeout(() => { b.textContent = '📋 Copier mon code (Pronote)'; }, 1800); }
+    }
+
+    /* ---------- C. CADENAS À 4 CHIFFRES (ESCAPE GAME PORTAIL ÉLÈVES — 19 CHAPITRES) ---------- */
+    const stuPadlock = { chId: '', chTitle: '', clues: [], code: '', digits: [0, 0, 0, 0], triesLeft: 3, status: 'pick', msg: '', valCode: '' };
+
+    function buildStudentPadlockClues(chId) {
+      const mk = (digit, q, hint) => ({ digit: ((Number(digit) % 10) + 10) % 10, q, hint });
+      const r = (a, b) => Math.floor(Math.random() * (b - a + 1)) + a;
+      const d1 = r(2, 8), d2 = r(2, 8), d3 = r(2, 8), d4 = r(2, 8);
+      if (chId === 'nombres-relatifs') {
+        return [
+          mk(d1, `Calcule : <strong>−5 + ${d1 + 5}</strong>`, 'Signes contraires : on soustrait.'),
+          mk(d2, `Calcule : <strong>${d2 - 4} − (−4)</strong>`, 'Soustraire (−4) = ajouter +4.'),
+          mk(d3, `Calcule : <strong>−${d3 * 2} ÷ (−2)</strong>`, 'Mêmes signes → positif.'),
+          mk(9, `Calcule : <strong>(−3)²</strong>`, '(−3) × (−3) = +9.')
+        ];
+      }
+      if (chId === 'pythagore') {
+        return [
+          mk(5, `Hypoténuse d'un triangle rectangle de côtés <strong>3 cm</strong> et <strong>4 cm</strong>`, '3² + 4² = 25.'),
+          mk(8, `Hypoténuse <strong>10 cm</strong>, un côté <strong>6 cm</strong> → Autre côté ?`, '10² − 6² = 64.'),
+          mk(7, `Calcule <strong>√49</strong>`, '7 × 7 = 49.'),
+          mk(3, `Entier juste avant <strong>√14</strong>`, '3² = 9 < 14 < 16 = 4².')
+        ];
+      }
+      if (chId === 'calcul-litteral-equations') {
+        return [
+          mk(d1, `Résous : <strong>4x = ${4 * d1}</strong>`, 'Divise par 4.'),
+          mk(d2, `Résous : <strong>x + 6 = ${d2 + 6}</strong>`, 'Soustrais 6.'),
+          mk(d3, `Résous : <strong>2x + 3 = ${2 * d3 + 3}</strong>`, 'Enlève 3 puis divise par 2.'),
+          mk(d4, `Coefficient de x dans <strong>${d4 - 2}x + 2x</strong>`, 'Additionne les coefficients.')
+        ];
+      }
+      if (chId === 'puissances') {
+        return [
+          mk(d1, `Exposant de 10 dans <strong>10² × 10<sup>${d1 - 2}</sup></strong>`, 'Additionne les exposants.'),
+          mk(d2, `Exposant de 10 dans <strong>10<sup>${d2 + 2}</sup> ÷ 10²</strong>`, 'Soustrais les exposants.'),
+          mk(6, `Exposant de 10 du préfixe <strong>Méga (M)</strong>`, '1 Mo = 10⁶ octets.'),
+          mk(d4, `Chiffre avant la virgule en écriture scientifique de <strong>${d4} 200</strong>`, 'Un chiffre non nul avant la virgule.')
+        ];
+      }
+      return [
+        mk(d1, `<strong>10 %</strong> de <strong>${d1 * 10}</strong> = ?`, 'Divise par 10.'),
+        mk(d2, `Moyenne de <strong>${d2 - 2} ; ${d2} ; ${d2 + 2}</strong>`, 'Somme ÷ 3.'),
+        mk(d3, `Résous : <strong>3x = ${3 * d3}</strong>`, 'Divise par 3.'),
+        mk(d4, `I et J milieux de [AB] et [AC], <strong>BC = ${d4 * 2} cm</strong> → <strong>IJ</strong> = ?`, 'Moitié de BC.')
+      ];
+    }
+
+    function launchStudentPadlock(chId) {
+      const ch = (CHAPTERS || []).find(c => c.id === chId);
+      if (!ch) return;
+      stuPadlock.chId = ch.id;
+      stuPadlock.chTitle = ch.title;
+      stuPadlock.clues = buildStudentPadlockClues(ch.id);
+      stuPadlock.code = stuPadlock.clues.map(c => String(c.digit)).join('');
+      stuPadlock.digits = [0, 0, 0, 0];
+      stuPadlock.triesLeft = 3;
+      stuPadlock.status = 'playing';
+      stuPadlock.msg = 'Trouve les 4 chiffres et ouvre le cadenas en 3 essais maximum !';
+      stuPadlock.valCode = '';
+      defisSubTab = 'padlock';
+      renderDefisPanel();
+    }
+
+    function spinStuPadlock(idx, delta) {
+      if (stuPadlock.status !== 'playing') return;
+      stuPadlock.digits[idx] = (stuPadlock.digits[idx] + delta + 10) % 10;
+      renderDefisPanel();
+    }
+
+    function testStudentPadlock() {
+      if (stuPadlock.status !== 'playing') return;
+      const entered = stuPadlock.digits.join('');
+      if (entered === stuPadlock.code) {
+        stuPadlock.status = 'won';
+        stuPadlock.valCode = buildAutoValidationCode(4, 4, 'CAD');
+        stuPadlock.msg = `🔓 CADENAS OUVERT ! Code exact : ${stuPadlock.code} (+35 XP) !`;
+        saveLocalExStats(CADENAS_STAT_ID, 35, 100);
+        renderPassportBar();
+      } else {
+        stuPadlock.triesLeft--;
+        let good = 0;
+        for (let i = 0; i < 4; i++) if (entered[i] === stuPadlock.code[i]) good++;
+        if (stuPadlock.triesLeft <= 0) {
+          stuPadlock.status = 'lost';
+          stuPadlock.msg = `🔒 Cadenas bloqué ! Le code secret était ${stuPadlock.code}.`;
+        } else {
+          stuPadlock.msg = `❌ Code faux (${good} chiffre${good > 1 ? 's' : ''} bien placé${good > 1 ? 's' : ''}). Encore ${stuPadlock.triesLeft} essai${stuPadlock.triesLeft > 1 ? 's' : ''} !`;
+        }
+      }
+      renderDefisPanel();
+    }
+
+    /* ---------- D. ATELIER DÉFI CALCULATRICE COLLÈGE (CASIO / TI) ---------- */
+    const CALC_CHALLENGES = [
+      { title: 'Racine carrée (arrondi au dixième)', q: 'Calcule <strong>√52</strong> arrondi au <strong>dixième</strong> (0,1 près).', ans: 7.2, tol: 0.06, casio: 'SHIFT + x² → 52 → EXE → S⇔D', ti: '2nde + x² → 52 → entrer → <>' },
+      { title: 'Piège des parenthèses : (−7)²', q: 'Calcule <strong>(−7)²</strong> avec ta calculatrice (attention aux parenthèses !).', ans: 49, tol: 0.01, casio: '( → (-) → 7 → ) → x² → EXE', ti: '( → (-) → 7 → ) → x² → entrer' },
+      { title: 'Cosinus en mode DEGRÉS', q: 'Calcule <strong>10 × cos(35°)</strong> arrondi au <strong>dixième</strong> (vérifie le mode DEG/D !).', ans: 8.2, tol: 0.08, casio: '10 → × → cos → 35 → ) → EXE', ti: '10 → × → cos → 35 → ) → entrer' },
+      { title: 'Trouver un angle avec arccos', q: 'Calcule l’angle <strong>arccos(4 ÷ 5)</strong> arrondi au <strong>degré près</strong>.', ans: 37, tol: 1.0, casio: 'SHIFT → cos → 4 → ÷ → 5 → ) → EXE', ti: '2nde → cos → 4 → ÷ → 5 → ) → entrer' },
+      { title: 'Volume d’un cône avec π', q: 'Calcule <strong>(π × 3² × 5) ÷ 3</strong> arrondi au <strong>dixième</strong>.', ans: 47.1, tol: 0.12, casio: '( → SHIFT+×10ˣ → × → 3 → x² → × → 5 → ) → ÷ → 3 → EXE', ti: '( → π → × → 3 → x² → × → 5 → ) → ÷ → 3 → entrer' },
+      { title: 'Notation scientifique (×10ˣ)', q: 'Calcule <strong>(3 × 10⁴) × (2,5 × 10²)</strong> ÷ <strong>10⁵</strong>.', ans: 75, tol: 0.05, casio: 'Utilise la touche ×10ˣ (en bas)', ti: 'Utilise la touche ×10ⁿ' },
+      { title: 'Hypoténuse de Pythagore', q: 'Calcule <strong>√(7² + 9²)</strong> arrondi au <strong>dixième</strong>.', ans: 11.4, tol: 0.08, casio: 'SHIFT+x² → 7 → x² → + → 9 → x² → EXE → S⇔D', ti: '2nde+x² → 7 → x² → + → 9 → x² → entrer → <>' },
+      { title: 'Puissance d’un négatif impair', q: 'Calcule <strong>(−4)³</strong>.', ans: -64, tol: 0.01, casio: '( → (-) → 4 → ) → x■ → 3 → EXE', ti: '( → (-) → 4 → ) → ^ → 3 → entrer' }
+    ];
+    const calcDefiState = { idx: 0, feedback: '', solvedCount: 0 };
+
+    function checkCalcChallenge() {
+      const inp = document.getElementById('calcDefiInput');
+      if (!inp) return;
+      const raw = inp.value.trim().replace(',', '.').replace('−', '-');
+      const val = parseFloat(raw);
+      const cur = CALC_CHALLENGES[calcDefiState.idx % CALC_CHALLENGES.length];
+      if (isNaN(val)) return;
+      if (Math.abs(val - cur.ans) <= cur.tol) {
+        calcDefiState.solvedCount++;
+        saveLocalExStats(CALC_STAT_ID, 15, 100);
+        renderPassportBar();
+        calcDefiState.feedback = `<div style="background:#dcfce7; border:1.5px solid #22c55e; color:#14532d; border-radius:10px; padding:10px 12px; font-weight:800;">✅ Bravo ! Réponse exacte : <strong>${String(cur.ans).replace('.', ',')}</strong> (+15 XP) !</div>`;
+      } else {
+        calcDefiState.feedback = `<div style="background:#fef2f2; border:1.5px solid #fca5a5; color:#991b1b; border-radius:10px; padding:10px 12px; font-weight:700;">❌ Ce n'est pas ${escapeHtml(inp.value)} — vérifie ta saisie :<br>• <strong>Casio fx-92 :</strong> <span class="calc-key-pill">${cur.casio}</span><br>• <strong>TI-Collège Plus :</strong> <span class="calc-key-pill">${cur.ti}</span></div>`;
+      }
+      renderDefisPanel();
+    }
+
+    /* ---------- E. TRANSFERT GLOBAL DU PORTAIL (PH-PORTAIL-... — 100 % RGPD) ---------- */
+    function computePortalTransferChk(str) {
+      let h = 5381;
+      for (let i = 0; i < str.length; i++) h = ((h << 5) + h + str.charCodeAt(i)) >>> 0;
+      return (h % 1679616).toString(36).toUpperCase().padStart(4, '0');
+    }
+
+    function buildPortalTransferCode() {
+      const payload = {
+        v: 1,
+        lt: loadLeitnerData(),
+        bs: loadBossProgress(),
+        ob: loadStudentObjectifsMap(),
+        er: loadErrorNotebook().slice(0, 8),
+        au: readLocalExStats(AUTO_STAT_ID),
+        dn: readLocalExStats(DNB_STAT_ID)
+      };
+      const jsonStr = JSON.stringify(payload);
+      const b64 = btoa(unescape(encodeURIComponent(jsonStr))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+      const chk = computePortalTransferChk(b64);
+      return `PH-PORTAIL-${b64}-${chk}`;
+    }
+
+    function restorePortalTransferCode(rawCode) {
+      const clean = String(rawCode || '').trim();
+      const m = clean.match(/^PH-PORTAIL-([A-Za-z0-9_-]+)-([A-Z0-9]{4})$/i);
+      if (!m) return { ok: false, msg: '❌ Format invalide (doit commencer par PH-PORTAIL-...).' };
+      const [, b64, chk] = m;
+      if (computePortalTransferChk(b64) !== chk.toUpperCase()) return { ok: false, msg: '❌ Code incomplet ou modifié : vérifie que tu as tout copié.' };
+      try {
+        const pad = b64.replace(/-/g, '+').replace(/_/g, '/') + '==='.slice((b64.length + 3) % 4);
+        const jsonStr = decodeURIComponent(escape(atob(pad)));
+        const data = JSON.parse(jsonStr);
+        if (data.lt) saveLeitnerData(data.lt);
+        if (data.bs) saveBossProgress(data.bs);
+        if (data.ob) saveStudentObjectifsMap(data.ob);
+        if (Array.isArray(data.er)) saveErrorNotebook(data.er);
+        if (data.au) saveLocalExStats(AUTO_STAT_ID, 0, data.au.bestScore || 0);
+        if (data.dn) saveLocalExStats(DNB_STAT_ID, 0, data.dn.bestScore || 0);
+        renderPassportBar();
+        renderRitualHeroBar();
+        if (currentTab === 'defis') renderDefisPanel();
+        if (currentTab === 'objectifs') renderObjectifsPanel();
+        return { ok: true, msg: '✅ Tout ton parcours Portail 4e (Leitner, Boss, Badges, Objectifs & Carnet) a été restauré !' };
+      } catch (e) {
+        return { ok: false, msg: '❌ Impossible de décoder ce code de transfert.' };
+      }
+    }
+
+    function openPortalTransferModal() {
+      const m = document.getElementById('studentPortalTransferModal');
+      const body = document.getElementById('studentPortalTransferBody');
+      if (!m || !body) return;
+      const code = buildPortalTransferCode();
+      const qrSvg = (code.length <= 210 && typeof window.generateQrSvg === 'function') ? window.generateQrSvg(code, 168) : '';
+      body.innerHTML = `
+        <div style="font-size:0.86rem; color:#334155; font-weight:600; line-height:1.45;">
+          🔒 <strong>100 % RGPD (sans compte) :</strong> ce code rassemble tes boîtes Leitner, tes Boss vaincus, tes Badges, tes Objectifs et ton Carnet d'erreurs pour les retrouver sur une autre tablette ou à la maison.
+        </div>
+        <div style="background:#f8fafc; border:1.5px solid #cbd5e1; border-radius:12px; padding:12px;">
+          <div style="font-size:0.8rem; font-weight:900; color:#0f766e; margin-bottom:6px;">📤 1. Ton code de transfert actuel :</div>
+          <textarea id="portalTransferOut" rows="3" readonly style="width:100%; font-family:monospace; font-size:0.76rem; padding:8px; border:1.5px dashed #0d9488; border-radius:8px; background:#fff; word-break:break-all;">${escapeHtml(code)}</textarea>
+          <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:8px;">
+            <button type="button" class="btn btn-primary" id="btnCopyPortalCode" onclick="copyPortalTransferCode()">📋 Copier mon code</button>
+            <button type="button" class="btn btn-secondary" onclick="downloadPortalTransferFile()">⬇️ Enregistrer (.txt)</button>
+          </div>
+          ${qrSvg ? `<div style="margin-top:10px; text-align:center;"><div style="display:inline-block; background:#fff; padding:8px; border:1px solid #cbd5e1; border-radius:10px;">${qrSvg}</div></div>` : ''}
+        </div>
+        <div style="background:#f0f9ff; border:1.5px solid #bae6fd; border-radius:12px; padding:12px;">
+          <div style="font-size:0.8rem; font-weight:900; color:#0369a1; margin-bottom:6px;">📥 2. Restaurer un parcours existant sur cet appareil :</div>
+          <textarea id="portalTransferIn" rows="2" placeholder="Colle ici ton code PH-PORTAIL-..." style="width:100%; font-family:monospace; font-size:0.78rem; padding:8px; border:1.5px solid #7dd3fc; border-radius:8px;"></textarea>
+          <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin-top:8px;">
+            <button type="button" class="btn btn-success" onclick="applyPortalTransferInput()">↺ Restaurer mon parcours</button>
+            <button type="button" class="btn btn-secondary" onclick="document.getElementById('portalTransferFileIn').click()">📂 Importer (.txt)</button>
+            <input type="file" id="portalTransferFileIn" accept=".txt" style="display:none;" onchange="importPortalTransferFile(event)">
+          </div>
+          <div id="portalTransferMsg" style="font-size:0.82rem; font-weight:800; margin-top:6px;"></div>
+        </div>`;
+      m.classList.add('open');
+    }
+
+    function closePortalTransferModal() {
+      const m = document.getElementById('studentPortalTransferModal');
+      if (m) m.classList.remove('open');
+    }
+
+    function copyPortalTransferCode() {
+      const ta = document.getElementById('portalTransferOut');
+      if (!ta) return;
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(ta.value).catch(() => {});
+      const b = document.getElementById('btnCopyPortalCode');
+      if (b) { b.textContent = '✓ Code copié !'; setTimeout(() => { b.textContent = '📋 Copier mon code'; }, 1800); }
+    }
+
+    function downloadPortalTransferFile() {
+      const ta = document.getElementById('portalTransferOut');
+      if (!ta) return;
+      const blob = new Blob([ta.value], { type: 'text/plain;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = `mon_parcours_maths4e_${getLocalDateKey(0)}.txt`;
+      document.body.appendChild(a); a.click(); document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    function applyPortalTransferInput() {
+      const inp = document.getElementById('portalTransferIn');
+      const msgEl = document.getElementById('portalTransferMsg');
+      const res = restorePortalTransferCode(inp ? inp.value : '');
+      if (msgEl) { msgEl.style.color = res.ok ? '#15803d' : '#b91c1c'; msgEl.textContent = res.msg; }
+    }
+
+    function importPortalTransferFile(event) {
+      const f = event && event.target && event.target.files ? event.target.files[0] : null;
+      if (!f) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const inp = document.getElementById('portalTransferIn');
+        if (inp) { inp.value = String(e.target.result || '').trim(); applyPortalTransferInput(); }
+      };
+      reader.readAsText(f, 'utf-8');
+      event.target.value = '';
+    }
+
     /* ==================== ONGLET DÉFIS & JEUX : BOSS, MEMORY, BADGES & CARTE PITON (v122) ==================== */
     const BOSS_STORAGE_KEY = 'ph_maths4e_boss_v1';
     const BOSS_STAT_ID = 'ex_boss_chapitre';
@@ -2230,12 +2696,14 @@
     }
 
     function recordBossResult(isOk) {
+      const curBossQ = bossQuiz.questions[bossQuiz.idx];
       if (isOk) {
         if (bossQuiz.errCount > 0) bossQuiz.hadErrBeforeOk = true;
         bossQuiz.okCount++;
       } else {
         bossQuiz.errCount++;
         bossQuiz.hearts = Math.max(0, bossQuiz.hearts - 1);
+        if (curBossQ) addErrorNotebookItem({ key: `boss_${bossQuiz.chId}_${curBossQ.category}`, source: `Boss ${bossQuiz.chTitle}`, title: curBossQ.category, question: curBossQ.question, answer: curBossQ.answer, detail: curBossQ.detail || '' });
       }
       bossQuiz.revealed = false;
       bossQuiz.draftValue = '';
@@ -2498,6 +2966,154 @@
               }).join('')}
             </div>
           </div>`;
+      } else if (defisSubTab === 'daily') {
+        const today = getLocalDateKey(0);
+        if (dailyState.dateStr !== today || !dailyState.items.length) openStudentDailyChallenge();
+        if (dailyState.done) {
+          inner = `
+            <div class="auto-stage" style="background:linear-gradient(135deg,#eef2ff,#f0fdf4); border:2px solid #22c55e;">
+              <div style="font-size:1.35rem; font-weight:900; color:#14532d;">📅 Défi du jour (${dailyState.dateStr}) terminé !</div>
+              <div style="font-size:0.95rem; font-weight:800; color:#334155;">Score : <strong>${dailyState.okCount} / 3</strong> • Ce sont exactement les 3 mêmes questions que le prof corrigera au TBI !</div>
+              ${dailyState.code ? `<div class="auto-code-box">${escapeHtml(dailyState.code)}</div>` : ''}
+              <div style="display:flex; gap:10px; flex-wrap:wrap; justify-content:center;">
+                ${dailyState.code ? `<button type="button" class="btn btn-primary" id="btnCopyDailyCode" onclick="copyDailyCode()">📋 Copier mon code (Pronote)</button>` : ''}
+                <button type="button" class="btn btn-secondary" onclick="dailyState.done=false; dailyState.idx=0; dailyState.okCount=0; dailyState.revealed=false; renderDefisPanel();">🔄 Refaire le défi d'aujourd'hui</button>
+              </div>
+            </div>`;
+        } else {
+          const dq = dailyState.items[dailyState.idx];
+          inner = dq ? `
+            <div class="auto-stage">
+              <div class="auto-meta-bar">
+                <span>📅 <strong>Défi du jour commun (${dailyState.dateStr})</strong> • Question <strong>${dailyState.idx + 1} / 3</strong></span>
+                <span>✅ ${dailyState.okCount} / ${dailyState.idx}</span>
+              </div>
+              <div style="font-size:0.8rem; font-weight:800; color:#4f46e5; text-transform:uppercase;">Item #${dq.n} — ${escapeHtml(dq.title)}</div>
+              <div class="auto-question-box">${dq.question}</div>
+              ${!dailyState.revealed ? `
+                <div class="auto-draft-row">
+                  <input type="text" id="dailyDraftInput" class="auto-draft-input" placeholder="Ta réponse" onkeydown="if(event.key==='Enter') revealDailyAnswer();">
+                  <button type="button" class="btn btn-primary" onclick="revealDailyAnswer()">👁️ Voir la réponse</button>
+                </div>` : `
+                <div class="auto-answer-card">
+                  <div style="font-size:1.3rem; font-weight:900;">${dq.answer}</div>
+                  ${dq.detail ? `<div style="font-size:0.88rem; color:#166534;">💡 ${dq.detail}</div>` : ''}
+                  ${dailyState.draft ? `<div style="font-size:0.82rem; margin-top:4px;">Ta proposition : <strong>${escapeHtml(dailyState.draft)}</strong> ${dailyState.autoMatched ? '— ✨ Exact !' : ''}</div>` : ''}
+                </div>
+                <div style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap;">
+                  <button type="button" class="btn btn-success" onclick="recordDailyAnswer(true)">✅ J'avais juste</button>
+                  <button type="button" class="btn btn-danger" onclick="recordDailyAnswer(false)">❌ Je me suis trompé(e)</button>
+                </div>`}
+            </div>` : '';
+        }
+      } else if (defisSubTab === 'errors') {
+        const nbList = loadErrorNotebook();
+        if (!nbList.length) {
+          inner = `
+            <div class="boss-card" style="text-align:center; padding:26px;">
+              <div style="font-size:2.4rem;">✨</div>
+              <div style="font-size:1.1rem; font-weight:900; color:#15803d;">Ton Carnet d'erreurs est tout propre !</div>
+              <div style="font-size:0.86rem; color:#475569; font-weight:600;">Dès que tu fais une erreur en Automatismes, Rituel 5 min, Défi du jour ou Boss, elle s'enregistre ici pour t'aider à la corriger définitivement.</div>
+            </div>`;
+        } else {
+          if (!errCleanState.freshQ) prepareErrCleanItem();
+          const curItem = nbList[Math.min(errCleanState.activeIdx, nbList.length - 1)];
+          const fq = errCleanState.freshQ || curItem;
+          inner = `
+            <div class="auto-stage">
+              <div class="auto-meta-bar">
+                <span>🧹 <strong>Carnet d'erreurs</strong> (${nbList.length} notion${nbList.length > 1 ? 's' : ''} à nettoyer)</span>
+                <span style="background:#fef3c7; color:#92400e; padding:2px 9px; border-radius:999px; font-weight:900;">Validation : ${curItem.streakOk || 0} / 2 réussites de suite</span>
+              </div>
+              <div style="font-size:0.8rem; font-weight:800; color:#b91c1c;">Origine : ${escapeHtml(curItem.source)} — ${escapeHtml(curItem.title)}</div>
+              <div class="auto-question-box">${fq.question}</div>
+              ${!errCleanState.revealed ? `
+                <button type="button" class="btn btn-primary" onclick="errCleanState.revealed=true; renderDefisPanel();">👁️ Voir la correction</button>` : `
+                <div class="auto-answer-card">
+                  <div style="font-size:1.3rem; font-weight:900;">${fq.answer}</div>
+                  ${fq.detail ? `<div style="font-size:0.88rem; color:#166534;">💡 ${fq.detail}</div>` : ''}
+                </div>
+                <div style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap;">
+                  <button type="button" class="btn btn-success" onclick="answerErrorNotebook(true)">✅ Réussi (${(curItem.streakOk || 0) + 1}/2)</button>
+                  <button type="button" class="btn btn-danger" onclick="answerErrorNotebook(false)">❌ Encore raté (0/2)</button>
+                </div>`}
+            </div>`;
+        }
+      } else if (defisSubTab === 'padlock') {
+        if (stuPadlock.status === 'pick') {
+          inner = `
+            <div class="boss-card">
+              <div>
+                <div style="font-size:1.05rem; font-weight:900; color:#1e1b4b;">🔐 Cadenas à 4 chiffres — Mini Escape Game par chapitre</div>
+                <div style="font-size:0.86rem; color:#475569; font-weight:600;">Choisis un chapitre : résous 4 énigmes pour trouver le code secret à 4 chiffres en 3 essais max (+35 XP &amp; code Pronote <code>PH-CAD-...</code>).</div>
+              </div>
+              <div class="boss-grid">
+                ${(CHAPTERS || []).map(ch => `
+                  <button type="button" class="boss-ch-tile" onclick="launchStudentPadlock('${escapeHtml(ch.id)}')">
+                    <span style="font-size:0.72rem; font-weight:900; color:#4f46e5;">${escapeHtml(ch.tag)}</span>
+                    <div style="font-size:0.88rem; font-weight:800; color:#0f172a;">🔐 ${escapeHtml(ch.title)}</div>
+                  </button>`).join('')}
+              </div>
+            </div>`;
+        } else {
+          inner = `
+            <div class="boss-card">
+              <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+                <strong style="font-size:1rem; color:#1e1b4b;">🔐 Cadenas : ${escapeHtml(stuPadlock.chTitle)}</strong>
+                <div style="display:flex; gap:6px; align-items:center;">
+                  <span class="passport-pill">Essais : ${'🔑'.repeat(stuPadlock.triesLeft)}${'⚫'.repeat(Math.max(0, 3 - stuPadlock.triesLeft))}</span>
+                  <button type="button" class="btn btn-secondary" style="padding:4px 10px; font-size:0.78rem;" onclick="stuPadlock.status='pick'; renderDefisPanel();">Autres chapitres</button>
+                </div>
+              </div>
+              <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:8px;">
+                ${stuPadlock.clues.map((c, i) => `
+                  <div style="background:#f8fafc; border:1.5px solid #cbd5e1; border-left:4px solid #4f46e5; border-radius:10px; padding:9px 11px;">
+                    <div style="font-size:0.72rem; font-weight:900; color:#4f46e5;">CHIFFRE #${i + 1}</div>
+                    <div style="font-size:0.94rem; font-weight:800; margin:4px 0;">${c.q}</div>
+                    <div style="font-size:0.75rem; color:#64748b;">💡 ${c.hint}</div>
+                  </div>`).join('')}
+              </div>
+              <div style="background:#0f172a; color:#f8fafc; border-radius:14px; padding:14px; text-align:center; display:flex; flex-direction:column; gap:10px; align-items:center;">
+                <div style="font-weight:800; font-size:0.92rem;">${stuPadlock.msg}</div>
+                <div class="stu-padlock-dials">
+                  ${stuPadlock.digits.map((d, i) => `
+                    <div class="stu-padlock-dial">
+                      <button type="button" class="stu-dial-btn" ${stuPadlock.status !== 'playing' ? 'disabled' : ''} onclick="spinStuPadlock(${i}, 1)">▲</button>
+                      <div class="stu-dial-num">${d}</div>
+                      <button type="button" class="stu-dial-btn" ${stuPadlock.status !== 'playing' ? 'disabled' : ''} onclick="spinStuPadlock(${i}, -1)">▼</button>
+                    </div>`).join('')}
+                </div>
+                ${stuPadlock.status === 'playing'
+                  ? `<button type="button" class="btn btn-success" onclick="testStudentPadlock()">🔓 Tester ce code</button>`
+                  : `<div style="display:flex; flex-direction:column; gap:8px; align-items:center;">
+                       ${stuPadlock.valCode ? `<div class="auto-code-box" style="color:#0f172a;">${escapeHtml(stuPadlock.valCode)}</div>` : ''}
+                       <button type="button" class="btn btn-primary" onclick="launchStudentPadlock('${escapeHtml(stuPadlock.chId)}')">🔄 Nouveau cadenas</button>
+                     </div>`}
+              </div>
+            </div>`;
+        }
+      } else if (defisSubTab === 'calc') {
+        const cc = CALC_CHALLENGES[calcDefiState.idx % CALC_CHALLENGES.length];
+        inner = `
+          <div class="boss-card">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+              <div>
+                <div style="font-size:1rem; font-weight:900; color:#1e1b4b;">🧮 Atelier « Défi Calculatrice Collège » (Casio fx-92 / TI-Collège Plus)</div>
+                <div style="font-size:0.83rem; color:#475569; font-weight:600;">Entraîne-toi sur les 8 manipulations qui font perdre des points en DS (ouvre la calculatrice en haut si besoin !).</div>
+              </div>
+              <span class="passport-pill">Défi ${(calcDefiState.idx % CALC_CHALLENGES.length) + 1} / ${CALC_CHALLENGES.length} • ✅ ${calcDefiState.solvedCount}</span>
+            </div>
+            <div style="background:#f8fafc; border:1.5px solid #cbd5e1; border-radius:12px; padding:16px; text-align:center;">
+              <div style="font-size:0.78rem; font-weight:900; color:#4f46e5; text-transform:uppercase; margin-bottom:6px;">${cc.title}</div>
+              <div style="font-size:1.15rem; font-weight:800; color:#0f172a;">${cc.q}</div>
+            </div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap; justify-content:center;">
+              <input type="text" id="calcDefiInput" class="auto-draft-input" placeholder="Tape le résultat affiché" onkeydown="if(event.key==='Enter') checkCalcChallenge();">
+              <button type="button" class="btn btn-primary" onclick="checkCalcChallenge()">✅ Vérifier</button>
+              <button type="button" class="btn btn-secondary" onclick="calcDefiState.idx++; calcDefiState.feedback=''; renderDefisPanel();">Défi suivant →</button>
+            </div>
+            ${calcDefiState.feedback}
+          </div>`;
       } else {
         const badges = computeStudentBadges();
         const unlockedN = badges.filter(b => b.ok).length;
@@ -2544,9 +3160,13 @@
 
       panel.innerHTML = `
         <div class="defis-subtabs">
-          <button type="button" class="defis-subbtn ${defisSubTab === 'boss' ? 'active' : ''}" onclick="defisSubTab='boss'; renderDefisPanel();">👑 Boss de chapitre (${beatenCount}/19)</button>
-          <button type="button" class="defis-subbtn ${defisSubTab === 'memory' ? 'active' : ''}" onclick="defisSubTab='memory'; renderDefisPanel();">🃏 Memory Tablette</button>
-          <button type="button" class="defis-subbtn ${defisSubTab === 'badges' ? 'active' : ''}" onclick="defisSubTab='badges'; renderDefisPanel();">🏔️ Badges &amp; Carte Piton des Neiges</button>
+          <button type="button" class="defis-subbtn ${defisSubTab === 'daily' ? 'active' : ''}" onclick="openStudentDailyChallenge()">📅 Défi du jour (3 Q.)</button>
+          <button type="button" class="defis-subbtn ${defisSubTab === 'boss' ? 'active' : ''}" onclick="defisSubTab='boss'; renderDefisPanel();">👑 Boss (${beatenCount}/19)</button>
+          <button type="button" class="defis-subbtn ${defisSubTab === 'padlock' ? 'active' : ''}" onclick="defisSubTab='padlock'; renderDefisPanel();">🔐 Cadenas Escape</button>
+          <button type="button" class="defis-subbtn ${defisSubTab === 'errors' ? 'active' : ''}" onclick="defisSubTab='errors'; prepareErrCleanItem(); renderDefisPanel();">🧹 Carnet erreurs (${loadErrorNotebook().length})</button>
+          <button type="button" class="defis-subbtn ${defisSubTab === 'calc' ? 'active' : ''}" onclick="defisSubTab='calc'; renderDefisPanel();">🧮 Défi Calculatrice</button>
+          <button type="button" class="defis-subbtn ${defisSubTab === 'memory' ? 'active' : ''}" onclick="defisSubTab='memory'; renderDefisPanel();">🃏 Memory</button>
+          <button type="button" class="defis-subbtn ${defisSubTab === 'badges' ? 'active' : ''}" onclick="defisSubTab='badges'; renderDefisPanel();">🏔️ Badges &amp; Piton</button>
         </div>
         ${inner}`;
     }
@@ -2747,6 +3367,7 @@
         closeStudentMethod();
         closeStudentRevisionSheet();
         closeStudentObjCodeModal();
+        closePortalTransferModal();
         if (typeof toggleCalc === 'function') toggleCalc(false);
       }
     });
