@@ -1,53 +1,33 @@
-ESPACE VIDÉOPROJECTION MATHS 4e — COLLÈGE PAUL HERMANN (v126)
-Pack Complet Jeux & Différenciation : Bingo, Puissance 4, Cadenas, Interro A/B, Plan de classe & Portail+
-=========================================================================================================
+ESPACE VIDÉOPROJECTION MATHS 4e — COLLÈGE PAUL HERMANN (v127)
+Calculatrice Collège : Fractions en Écriture Naturelle (MathPrint) & Relais d'îlots Plein Écran
+===============================================================================================
 
-1. NOUVEAUTÉS DE LA VERSION v126 (11 NOUVELLES FONCTIONNALITÉS)
----------------------------------------------------------------
-[A. NOUVEAUX JEUX TBI & HARMONISATION — js/jeux_pro.js, js/rituels_jeux.js, js/core.js]
-- 🎱 Loto / Bingo Mathématique (TBI + 30 cartons uniques PDF) :
-  * 8 thèmes dédiés à réponses toutes distinctes, tirage TBI avec historique de vérification
-    Quine/Bingo et génération PDF de 30 cartons 3×3 uniques (6 par feuille A4).
-- 🔴🟡 Puissance 4 Mathématique (TBI) :
-  * Grille 6×5 avec gravité réelle, 30 choix de thèmes, 3 niveaux (⭐/⭐⭐/⭐⭐⭐), modes
-    4 choix / 6 choix / Oral Ardoise, tirage élèves, correction flash et crédit scores îlots.
-- 🔐 Défi « Cadenas à 4 chiffres » (Mini Escape Game TBI & Portail Élèves) :
-  * 4 énigmes par chapitre donnant chacune un chiffre (0–9), 3 essais, chrono, crédit îlots
-    au TBI et code Pronote authentique `PH-CAD-...` sur le Portail Élèves.
-- ⚔️ Harmonisation Duel TBI & Quiz Îlots :
-  * Ajout des 30 thèmes (📌 Chapitre actif, 📅 P1–P5, 24 thèmes), des 3 niveaux ⭐/⭐⭐/⭐⭐⭐
-    et de la correction flash (`explain`), + correctif d'affichage réponse dans Quiz Îlots.
+1. NOUVEAUTÉS DE LA VERSION v127
+--------------------------------
+- 🧮 Calculatrice Collège Plus Solaire (`js/calc_college.js`, `css/calc_college.css`) :
+  * Affichage des fractions en véritable **Écriture Naturelle (MathPrint)** directement dans
+    la zone de saisie LCD (numérateur au-dessus, barre horizontale nette, dénominateur en
+    dessous, encadré subtil) ainsi que dans la zone de résultat.
+  * Saisie intelligente via la touche `n/d` :
+    - Si un nombre est déjà tapé (ex. `7` puis `n/d`), il passe automatiquement au numérateur
+      et le curseur se place au dénominateur prêt à saisir `9`.
+    - Si la zone est vide ou après un opérateur (`+`, `×`…), deux cases vides superposées
+      apparaissent avec le curseur au numérateur.
+  * Navigation fluide entre numérateur et dénominateur avec les flèches `▲` / `▼` / `◄` / `►`
+    (ou au clic direct au TBI sur le numérateur ou le dénominateur), et suppression propre.
+  * Prise en charge complète des calculs enchaînés (`7/9 + 2/3`), carrés `(7/9)²`, racines
+    `√(4/9)` et fractions imbriquées.
+- 🏁 Relais d'îlots adaptatif plein écran (`js/rituels_jeux.js`, `css/app.css`) :
+  * L'affichage s'adapte automatiquement au nombre d'îlots sélectionnés (de 3 à 8 îlots)
+    pour occuper 100 % de la largeur et de la hauteur de l'écran TBI sans espace vide ni
+    barre de défilement :
+    - 3 à 4 îlots : grandes pistes larges et hautes avec gros véhicules et grands boutons.
+    - 5 à 8 îlots : lignes horizontales de course plein écran graduées selon l'objectif
+      (5 à 12 exercices) avec accès instantané aux boutons `−1` et `+1`.
+- Cache PWA v127 (`maths4e-paul-hermann-v127` + marqueurs `?v=127`).
 
-[B. GAIN DE TEMPS ENSEIGNANT & DIFFÉRENCIATION — js/jeux_pro.js, index.html]
-- ⚡ Générateur d'« Interro Flash 5 min » (Sujet A / Sujet B — 4 coupons par page A4) :
-  * 2 sujets différents (anti-triche voisin), 4 ou 5 questions, aperçu direct et impression
-    4 coupons par feuille A4 + fiche corrigé enseignant compacte.
-- 🪑 Plan de classe interactif (sauvegardé par classe dans les réglages .json) :
-  * Modes Rangées (6×5) ou 6 Îlots, glisser-déposer + échange tactile au TBI, gestion des
-    absents en 1 clic (synchronisée), points de participation (+1) et tirage au sort visuel
-    illuminant directement la table au tableau.
-- 🎯 Groupes de besoin automatiques (Vérificateur de codes Pronote en lot) :
-  * Répartition instantanée en 3 groupes (🔴 Consolidation <60 %, 🟠 Entraînement 60–84 %,
-    🟢 Défi ≥85 %) avec copie de liste et génération en 1 clic de la Mission Pronote adaptée.
-
-[C. PORTAIL ÉLÈVES — AUTONOMIE, MÉMOIRE & CONTINUITÉ — eleves.html]
-- 📅 « Défi du jour » commun à tout le collège (sans serveur) :
-  * PRNG déterministe basé sur la date locale (`YYYY-MM-DD`) : mêmes 3 questions pour tous
-    les élèves + module enseignant « 📅 Corriger le Défi du jour (TBI) » (hier / aujourd'hui)
-    et code Pronote `PH-DLY-...`.
-- 🧹 « Mon Carnet d'erreurs » :
-  * Enregistre automatiquement les erreurs d'Automatismes, Rituel 5 min, Défi du jour et Boss ;
-    chaque notion n'est nettoyée du carnet qu'après 2 réussites consécutives.
-- 🧮 Atelier « Défi Calculatrice Collège (Casio / TI) » :
-  * 8 manipulations clés de 4e (arrondis, √, (−7)², cos/arccos, π, ×10ⁿ) avec rappel exact
-    des séquences de touches Casio fx-92 et TI-Collège Plus en cas d'erreur.
-- 🔄 Code / QR de transfert global du Portail (`PH-PORTAIL-...`) :
-  * Sauvegarde et restaure en 1 clic tout le parcours (Leitner, Boss, Badges, Objectifs,
-    Carnet d'erreurs, stats) entre tablette collège et maison (100 % RGPD, sans compte).
-- Cache PWA v126 (`maths4e-paul-hermann-v126` + ajout `./js/jeux_pro.js`).
-
-2. FICHIERS MODIFIÉS / AJOUTÉS DEPUIS LA v125 (9 fichiers)
-----------------------------------------------------------
+2. FICHIERS MODIFIÉS DEPUIS LA v126 (13 fichiers)
+------------------------------------------------
 - Racine : index.html, eleves.html, sw.js, LISEZMOI.txt
-- css/   : app.css
-- js/    : jeux_pro.js (NOUVEAU), core.js, rituels_jeux.js, tbi_tools.js
+- css/   : app.css, calc_college.css
+- js/    : calc_college.js, rituels_jeux.js
