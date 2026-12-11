@@ -9,7 +9,7 @@
   <link rel="manifest" href="manifest.json">
   <link rel="icon" type="image/svg+xml" href="assets/icon.svg">
   <link rel="apple-touch-icon" href="assets/icon-192.png">
-  <link rel="stylesheet" href="css/calc_college.css?v=132">
+  <link rel="stylesheet" href="css/calc_college.css?v=133">
   <style>
     :root {
       --bg: #f1f5f9;
@@ -831,7 +831,7 @@
   </main>
 
   <footer class="portal-footer">
-    Portail Élèves Maths 4<sup>e</sup> — Collège Paul Hermann • <strong style="font-family:monospace;">v132</strong> • Progression enregistrée uniquement sur cet appareil (RGPD)
+    Portail Élèves Maths 4<sup>e</sup> — Collège Paul Hermann • <strong style="font-family:monospace;">v133</strong> • Progression enregistrée uniquement sur cet appareil (RGPD)
   </footer>
 
   <!-- MODALE FICHE MÉTHODE -->
@@ -904,32 +904,32 @@
     </div>
   </div>
 
-  <script src="js/math_helpers.js?v=132"></script>
-  <script src="js/qr_svg.js?v=132"></script>
-  <script src="js/calc_college.js?v=132"></script>
-  <script src="chapitres/ch01_produit_en_croix.js?v=132"></script>
-  <script src="chapitres/ch02_pythagore.js?v=132"></script>
-  <script src="chapitres/ch03_relatifs.js?v=132"></script>
-  <script src="chapitres/ch04_fractions.js?v=132"></script>
-  <script src="chapitres/ch05_calcul_litteral_equations.js?v=132"></script>
-  <script src="chapitres/ch06_puissances.js?v=132"></script>
-  <script src="chapitres/ch07_thales.js?v=132"></script>
-  <script src="chapitres/ch08_statistiques.js?v=132"></script>
-  <script src="chapitres/ch09_probabilites.js?v=132"></script>
-  <script src="chapitres/ch10_espace_volumes.js?v=132"></script>
-  <script src="chapitres/ch11_cosinus.js?v=132"></script>
-  <script src="chapitres/ch12_transformations.js?v=132"></script>
-  <script src="chapitres/ch13_grandeurs_composees.js?v=132"></script>
-  <script src="chapitres/ch14_arithmetique.js?v=132"></script>
-  <script src="chapitres/ch15_triangles_egaux.js?v=132"></script>
-  <script src="chapitres/ch16_notion_fonction.js?v=132"></script>
-  <script src="chapitres/ch17_milieux_cercle_circonscrit.js?v=132"></script>
-  <script src="chapitres/ch18_pensee_informatique_scratch.js?v=132"></script>
-  <script src="chapitres/ch19_modeles_en_barres.js?v=132"></script>
-  <script src="chapitres/automatismes_4e_flash.js?v=132"></script>
-  <script src="chapitres/trouve_erreur_4e.js?v=132"></script>
-  <script src="chapitres/objectifs_4e.js?v=132"></script>
-  <script src="exerciceurs/registre_exerciceurs.js?v=132"></script>
+  <script src="js/math_helpers.js?v=133"></script>
+  <script src="js/qr_svg.js?v=133"></script>
+  <script src="js/calc_college.js?v=133"></script>
+  <script src="chapitres/ch01_produit_en_croix.js?v=133"></script>
+  <script src="chapitres/ch02_pythagore.js?v=133"></script>
+  <script src="chapitres/ch03_relatifs.js?v=133"></script>
+  <script src="chapitres/ch04_fractions.js?v=133"></script>
+  <script src="chapitres/ch05_calcul_litteral_equations.js?v=133"></script>
+  <script src="chapitres/ch06_puissances.js?v=133"></script>
+  <script src="chapitres/ch07_thales.js?v=133"></script>
+  <script src="chapitres/ch08_statistiques.js?v=133"></script>
+  <script src="chapitres/ch09_probabilites.js?v=133"></script>
+  <script src="chapitres/ch10_espace_volumes.js?v=133"></script>
+  <script src="chapitres/ch11_cosinus.js?v=133"></script>
+  <script src="chapitres/ch12_transformations.js?v=133"></script>
+  <script src="chapitres/ch13_grandeurs_composees.js?v=133"></script>
+  <script src="chapitres/ch14_arithmetique.js?v=133"></script>
+  <script src="chapitres/ch15_triangles_egaux.js?v=133"></script>
+  <script src="chapitres/ch16_notion_fonction.js?v=133"></script>
+  <script src="chapitres/ch17_milieux_cercle_circonscrit.js?v=133"></script>
+  <script src="chapitres/ch18_pensee_informatique_scratch.js?v=133"></script>
+  <script src="chapitres/ch19_modeles_en_barres.js?v=133"></script>
+  <script src="chapitres/automatismes_4e_flash.js?v=133"></script>
+  <script src="chapitres/trouve_erreur_4e.js?v=133"></script>
+  <script src="chapitres/objectifs_4e.js?v=133"></script>
+  <script src="exerciceurs/registre_exerciceurs.js?v=133"></script>
 
   <script>
     const EX_STORAGE_PREFIX = 'paul_hermann_exerciceur_v1_';
@@ -1160,6 +1160,7 @@
             <span class="passport-pill" style="background:#ecfdf5; color:#047857; border-color:#a7f3d0; cursor:pointer;" onclick="switchStudentTab('objectifs')" title="Ouvrir mes objectifs d'apprentissage">🎯 Objectifs : ${objCounts.mastered} / ${objCounts.total}</span>
             <span class="passport-pill" style="background:#eef2ff; color:#312e81; border-color:#c7d2fe;">🎓 DNB /6 : ${dnbBestStr}</span>
             <span class="passport-pill" style="background:#fef3c7; color:#92400e; border-color:#fcd34d; cursor:pointer;" onclick="defisSubTab='boss'; switchStudentTab('defis')" title="Ouvrir les Boss de chapitre">👑 Boss : ${Object.keys(loadBossProgress().beaten || {}).length} / ${(CHAPTERS || []).length}</span>
+            <span class="passport-pill" style="background:#fef9c3; color:#713f12; border-color:#facc15; cursor:pointer;" onclick="defisSubTab='belts'; switchStudentTab('defis')" title="Parcours Ceintures de Calcul (Blanche → Noire)">🥋 ${getStudentHighestBeltLabel()}</span>
             <span class="passport-pill" style="background:#ecfdf5; color:#065f46; border-color:#6ee7b7; cursor:pointer;" onclick="defisSubTab='padlock'; switchStudentTab('defis')" title="Cadenas Escape Game ouverts">🔓 Cadenas : ${Object.keys(loadPadlockProgress()).length} / ${(CHAPTERS || []).length}</span>
             <span class="passport-pill" style="background:#fef2f2; color:#991b1b; border-color:#fca5a5; cursor:pointer;" onclick="defisSubTab='errors'; switchStudentTab('defis')" title="Nettoyer les erreurs enregistrées (2 réussites de suite par notion)">🧹 Carnet erreurs : ${loadErrorNotebook().length}</span>
           </div>
@@ -1221,6 +1222,10 @@
       if (tab !== 'defis' && typeof stuCan !== 'undefined' && stuCan.phase === 'playing') {
         stopStuCanTimer();
         stuCan.phase = 'setup';
+      }
+      if (tab !== 'defis' && typeof stuBelt !== 'undefined' && stuBelt.phase === 'playing') {
+        stopStuBeltTimer();
+        stuBelt.phase = 'list';
       }
       syncStudentCalcLock();
 
@@ -1396,7 +1401,8 @@
     window.isCalcBlocked = function () {
       const inDnb = !!(autoQuiz && autoQuiz.phase === 'playing' && autoQuiz.mode === 'dnb');
       const inCan = !!(typeof stuCan !== 'undefined' && stuCan && stuCan.phase === 'playing');
-      return inDnb || inCan;
+      const inBelt = !!(typeof stuBelt !== 'undefined' && stuBelt && stuBelt.phase === 'playing');
+      return inDnb || inCan || inBelt;
     };
 
     function syncStudentCalcLock() {
@@ -2219,6 +2225,161 @@
 
 
 
+
+    /* ==================== 🥋 PARCOURS CEINTURES DE CALCUL 4e (v133) ==================== */
+    const BELTS_STORAGE_KEY = 'ph_maths4e_belts_v1';
+    const BELTS_STAT_ID = 'ex_ceintures_calcul';
+    const STU_BELTS = [
+      { id: 'blanche', name: 'Blanche', emoji: '⬜', color: '#475569', bg: '#f8fafc', border: '#94a3b8', desc: 'Tables, doubles, divisions & calcul mental' },
+      { id: 'jaune',   name: 'Jaune',   emoji: '🟨', color: '#a16207', bg: '#fefce8', border: '#eab308', desc: 'Relatifs : additions & soustractions' },
+      { id: 'orange',  name: 'Orange',  emoji: '🟧', color: '#c2410c', bg: '#fff7ed', border: '#f97316', desc: 'Relatifs : ×, ÷, priorités & (−a)²' },
+      { id: 'verte',   name: 'Verte',   emoji: '🟩', color: '#15803d', bg: '#f0fdf4', border: '#22c55e', desc: 'Fractions : +, −, ×, ÷ & simplifications' },
+      { id: 'bleue',   name: 'Bleue',   emoji: '🟦', color: '#1d4ed8', bg: '#eff6ff', border: '#3b82f6', desc: 'Puissances de 10 & carrés / racines' },
+      { id: 'marron',  name: 'Marron',  emoji: '🟫', color: '#78350f', bg: '#fef3c7', border: '#92400e', desc: 'Calcul littéral (réduire, développer) & équations' },
+      { id: 'noire',   name: 'Noire',   emoji: '⬛', color: '#0f172a', bg: '#e2e8f0', border: '#0f172a', desc: 'Grand Mix Défi 4e (tous chapitres)' }
+    ];
+
+    function loadStudentBelts() {
+      try {
+        const raw = localStorage.getItem(BELTS_STORAGE_KEY);
+        if (raw) { const p = JSON.parse(raw); if (p && typeof p === 'object') return p; }
+      } catch (e) {}
+      return {};
+    }
+    function saveStudentBelts(map) {
+      try { localStorage.setItem(BELTS_STORAGE_KEY, JSON.stringify(map || {})); } catch (e) {}
+    }
+    function getStudentHighestBeltLabel() {
+      const m = loadStudentBelts();
+      let best = null;
+      STU_BELTS.forEach(b => { if (m[b.id]) best = b; });
+      return best ? `${best.emoji} Ceinture ${best.name}` : 'Ceinture : 0/7';
+    }
+
+    function genStudentBeltQuestion(beltId) {
+      const r = (a, b) => Math.floor(Math.random() * (b - a + 1)) + a;
+      const pk = (arr) => arr[Math.floor(Math.random() * arr.length)];
+      const fR = (n) => (n < 0 ? `−${Math.abs(n)}` : String(n));
+      const f2 = (n) => (n < 0 ? `(−${Math.abs(n)})` : String(n));
+
+      if (beltId === 'noire') return genStudentBeltQuestion(pk(['jaune', 'orange', 'verte', 'bleue', 'marron']));
+      if (beltId === 'blanche') {
+        const mode = pk(['mul', 'div', 'comp', 'half']);
+        if (mode === 'mul') { const a = pk([6,7,8,9,12]), b = pk([4,5,6,7,8,9]); return { q: `${a} × ${b} = ?`, a: String(a * b) }; }
+        if (mode === 'div') { const b = pk([4,6,7,8,9]), q = pk([4,5,6,7,8,9]); return { q: `${b * q} ÷ ${b} = ?`, a: String(q) }; }
+        if (mode === 'comp') { const a = pk([27,34,38,46,53,67,72,84]); return { q: `100 − ${a} = ?`, a: String(100 - a) }; }
+        const n = pk([24,36,48,60,72,84,96]); return { q: `Quart de ${n} (÷ 4) = ?`, a: String(n / 4) };
+      }
+      if (beltId === 'jaune') {
+        const mode = pk(['add', 'sub', 'subNeg']);
+        if (mode === 'subNeg') { const a = pk([-7,-4,-2,3,5,8]), b = -pk([3,4,5,6,7]); return { q: `${fR(a)} − ${f2(b)} = ?`, a: fR(a - b) }; }
+        if (mode === 'sub') { const a = pk([-8,-5,-3,2,4]), b = pk([5,6,7,8,9]); return { q: `${fR(a)} − ${b} = ?`, a: fR(a - b) }; }
+        const a = pk([-11,-8,-6,-4,5,7]), b = pk([-9,-7,-5,4,6]); return { q: `${fR(a)} + ${f2(b)} = ?`, a: fR(a + b) };
+      }
+      if (beltId === 'orange') {
+        const mode = pk(['mul', 'div', 'sq', 'prio']);
+        if (mode === 'mul') { const a = pk([-8,-6,-5,-4,3,7]), b = -pk([2,3,4,5,6]); return { q: `${fR(a)} × ${f2(b)} = ?`, a: fR(a * b) }; }
+        if (mode === 'div') { const d = -pk([3,4,5,6,7]), q = pk([-7,-5,-3,4,6]); return { q: `${fR(d * q)} ÷ ${f2(d)} = ?`, a: fR(q) }; }
+        if (mode === 'sq') { const a = pk([3,4,5,6,7,8]); const par = Math.random() < 0.5; return { q: par ? `(−${a})² = ?` : `−${a}² = ?`, a: fR(par ? a * a : -(a * a)) }; }
+        const a = pk([-5,-3,2,4]), b = pk([-3,-2,3]), c = pk([-4,-2,3]); return { q: `${fR(a)} + ${f2(b)} × ${f2(c)} = ?`, a: fR(a + b * c) };
+      }
+      if (beltId === 'verte') {
+        const mode = pk(['add', 'ofQty', 'mul', 'dec']);
+        if (mode === 'ofQty') { const d = pk([3,4,5]), n = r(1, d - 1), k = pk([4,5,6,8]); return { q: `Les ${n}/${d} de ${d * k} = ?`, a: String(n * k) }; }
+        if (mode === 'dec') { const it = pk([['1/2','0,5'],['1/4','0,25'],['3/4','0,75'],['3/2','1,5'],['2/5','0,4'],['4/5','0,8']]); return { q: `Écriture décimale de ${it[0]} = ?`, a: it[1] }; }
+        if (mode === 'mul') { const a = pk([2,3,4]), b = pk([3,5]), c = pk([2,3]); return { q: `${a}/${b} × ${b * c} = ?`, a: String(a * c) }; }
+        const d = pk([5,7,9]), a = r(1, d - 2), b = r(1, d - a); return { q: `${a}/${d} + ${b}/${d} = ? (ex: 4/7)`, a: a + b === d ? '1' : `${a + b}/${d}` };
+      }
+      if (beltId === 'bleue') {
+        const mode = pk(['sq', 'sqrt', 'p10']);
+        if (mode === 'sq') { const n = pk([6,7,8,9,11,12,13,15]); return { q: `${n}² = ?`, a: String(n * n) }; }
+        if (mode === 'sqrt') { const n = pk([4,5,6,7,8,9,10,11,12,13]); return { q: `√${n * n} = ?`, a: String(n) }; }
+        const it = pk([['10³', '1000'], ['10⁴', '10000'], ['10⁻¹', '0,1'], ['10⁻²', '0,01'], ['10⁰', '1'], ['2³', '8'], ['2⁴', '16'], ['3³', '27']]);
+        return { q: `Valeur décimale de ${it[0]} = ?`, a: it[1] };
+      }
+      // marron : équations & calcul littéral
+      const mode = pk(['eq1', 'eq2', 'eq3', 'subst']);
+      if (mode === 'eq1') { const a = pk([3,4,5,6,7]), x = r(2, 9); return { q: `Résous : ${a}x = ${a * x} (valeur de x)`, a: String(x) }; }
+      if (mode === 'eq2') { const a = pk([2,3,4]), x = r(2, 7), b = r(2, 8); return { q: `Résous : ${a}x + ${b} = ${a * x + b} (valeur de x)`, a: String(x) }; }
+      if (mode === 'eq3') { const c = pk([2,3]), dA = pk([2,3]), x = r(2, 6), b = r(1, 5); return { q: `Résous : ${c + dA}x + ${b} = ${c}x + ${dA * x + b} (valeur de x)`, a: String(x) }; }
+      const a = pk([2,3,4]), b = r(1, 6), x = r(2, 5); return { q: `Calcule ${a}x + ${b} pour x = ${x}`, a: String(a * x + b) };
+    }
+
+    const stuBelt = { phase: 'list', beltId: 'blanche', questions: [], idx: 0, ok: 0, remSec: 180, startTs: 0, timer: null, history: [], code: '', passed: false };
+
+    function stopStuBeltTimer() {
+      if (stuBelt.timer) { clearInterval(stuBelt.timer); stuBelt.timer = null; }
+    }
+
+    function startStudentBelt(beltId) {
+      stopStuBeltTimer();
+      stuBelt.beltId = beltId;
+      stuBelt.questions = Array.from({ length: 10 }, () => genStudentBeltQuestion(beltId));
+      stuBelt.idx = 0;
+      stuBelt.ok = 0;
+      stuBelt.remSec = 180;
+      stuBelt.startTs = Date.now();
+      stuBelt.history = [];
+      stuBelt.code = '';
+      stuBelt.passed = false;
+      stuBelt.phase = 'playing';
+      syncStudentCalcLock();
+      stuBelt.timer = setInterval(() => {
+        const elap = Math.floor((Date.now() - stuBelt.startTs) / 1000);
+        stuBelt.remSec = Math.max(0, 180 - elap);
+        const clk = document.getElementById('stuBeltClock');
+        if (clk) clk.textContent = formatChrono(stuBelt.remSec);
+        if (stuBelt.remSec <= 0) finishStudentBelt();
+      }, 500);
+      renderDefisPanel();
+    }
+
+    function submitStuBeltAnswer(skip = false) {
+      if (stuBelt.phase !== 'playing') return;
+      const inp = document.getElementById('stuBeltInput');
+      const uVal = skip ? '' : (inp ? inp.value.trim() : '');
+      const cur = stuBelt.questions[stuBelt.idx];
+      const nu = normMathAnswer(uVal), ne = normMathAnswer(cur.a);
+      const isOk = !!(nu && ne && (nu === ne || (ne.startsWith('x=') && nu === ne.slice(2))));
+      if (isOk) stuBelt.ok++;
+      stuBelt.history.push({ ...cur, userVal: uVal || 'Passée', ok: isOk });
+      stuBelt.idx++;
+      if (stuBelt.idx >= stuBelt.questions.length) { finishStudentBelt(); return; }
+      renderDefisPanel();
+    }
+
+    function finishStudentBelt() {
+      stopStuBeltTimer();
+      while (stuBelt.history.length < stuBelt.questions.length) {
+        const q = stuBelt.questions[stuBelt.history.length];
+        stuBelt.history.push({ ...q, userVal: 'Temps écoulé', ok: false });
+      }
+      stuBelt.phase = 'summary';
+      stuBelt.passed = stuBelt.ok >= 8;
+      const pct = Math.round((stuBelt.ok / 10) * 100);
+      stuBelt.code = buildAutoValidationCode(stuBelt.ok, 10, 'CEI');
+      if (stuBelt.passed) {
+        const m = loadStudentBelts();
+        m[stuBelt.beltId] = { score: stuBelt.ok, date: getLocalDateKey(0) };
+        saveStudentBelts(m);
+        saveLocalExStats(BELTS_STAT_ID, 40, pct);
+      } else {
+        saveLocalExStats(BELTS_STAT_ID, stuBelt.ok * 2, pct);
+      }
+      syncStudentCalcLock();
+      renderPassportBar();
+      renderDefisPanel();
+    }
+
+    function copyStuBeltCode() {
+      if (!stuBelt.code) return;
+      const bObj = STU_BELTS.find(b => b.id === stuBelt.beltId) || STU_BELTS[0];
+      const txt = `🥋 Ceinture ${bObj.name} (${stuBelt.passed ? 'VALIDÉE' : 'Essai'}) : ${stuBelt.ok}/10 — Code : ${stuBelt.code}`;
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).catch(() => {});
+      const b = document.getElementById('btnCopyBeltCode');
+      if (b) { b.textContent = '✓ Copié !'; setTimeout(() => { b.textContent = '📋 Copier mon code (Pronote)'; }, 1800); }
+    }
+
     /* ==================== PACK RÉVISION CONTRÔLE & TROUVE L'ERREUR (v129) ==================== */
     const REV_PACK_KEY = 'ph_maths4e_rev_pack_v1';
     const ERR_GAME_STAT_ID = 'ex_trouve_erreur';
@@ -2975,6 +3136,7 @@
         ob: loadStudentObjectifsMap(),
         er: loadErrorNotebook().slice(0, 8),
         pd: loadPadlockProgress(),
+        bl: loadStudentBelts(),
         au: readLocalExStats(AUTO_STAT_ID),
         dn: readLocalExStats(DNB_STAT_ID)
       };
@@ -2997,6 +3159,7 @@
         if (data.lt) saveLeitnerData(data.lt);
         if (data.bs) saveBossProgress(data.bs);
         if (data.pd) savePadlockProgress(data.pd);
+        if (data.bl) saveStudentBelts(data.bl);
         if (data.ob) saveStudentObjectifsMap(data.ob);
         if (Array.isArray(data.er)) saveErrorNotebook(data.er);
         if (data.au) saveLocalExStats(AUTO_STAT_ID, 0, data.au.bestScore || 0);
@@ -3738,6 +3901,69 @@
                 </div>` : ''}
             ` : '<p>Aucune copie disponible.</p>'}
           </div>`;
+      } else if (defisSubTab === 'belts') {
+        const bMap = loadStudentBelts();
+        const bObj = STU_BELTS.find(b => b.id === stuBelt.beltId) || STU_BELTS[0];
+        if (stuBelt.phase === 'playing') {
+          const cq = stuBelt.questions[stuBelt.idx];
+          inner = `
+            <div class="auto-stage" style="border-top:5px solid ${bObj.border};">
+              <div class="auto-meta-bar">
+                <span>${bObj.emoji} <strong>Ceinture ${bObj.name}</strong> • Question <strong>${stuBelt.idx + 1} / 10</strong></span>
+                <span>⏳ <strong id="stuBeltClock" style="font-family:monospace; font-size:1.05rem;">${formatChrono(stuBelt.remSec)}</strong></span>
+                <button type="button" class="btn btn-secondary" style="padding:4px 9px; font-size:0.78rem;" onclick="stopStuBeltTimer(); stuBelt.phase='list'; syncStudentCalcLock(); renderDefisPanel();">✕ Quitter</button>
+              </div>
+              <div class="auto-progress-bar"><div class="auto-progress-fill" style="width:${stuBelt.idx * 10}%;"></div></div>
+              <div style="font-size:0.8rem; font-weight:800; color:${bObj.color};">Sans calculatrice • Seuil de validation : 8 / 10</div>
+              <div class="auto-question-box">${cq.q}</div>
+              <div class="auto-draft-row">
+                <input type="text" id="stuBeltInput" class="auto-draft-input" placeholder="Réponse + Entrée" onkeydown="if(event.key==='Enter') submitStuBeltAnswer(false);">
+                <button type="button" class="btn btn-primary" onclick="submitStuBeltAnswer(false)">Valider →</button>
+                <button type="button" class="btn btn-secondary" onclick="submitStuBeltAnswer(true)">Passer</button>
+              </div>
+            </div>`;
+          setTimeout(() => { const inp = document.getElementById('stuBeltInput'); if (inp) inp.focus(); }, 25);
+        } else if (stuBelt.phase === 'summary') {
+          inner = `
+            <div class="auto-stage" style="background:${stuBelt.passed ? 'linear-gradient(135deg,#f0fdf4,#fef9c3)' : '#fef2f2'}; border:2px solid ${stuBelt.passed ? '#16a34a' : '#fca5a5'};">
+              <div style="font-size:1.45rem; font-weight:900; color:${stuBelt.passed ? '#14532d' : '#991b1b'};">
+                ${stuBelt.passed ? `🎉 ${bObj.emoji} Ceinture ${bObj.name} VALIDÉE !` : `💪 Ceinture ${bObj.name} : encore un petit effort !`}
+              </div>
+              <div style="font-size:1rem; font-weight:800;">Score : <strong>${stuBelt.ok} / 10</strong> (seuil : 8/10)</div>
+              <div class="auto-code-box">${escapeHtml(stuBelt.code)}</div>
+              <div style="display:flex; gap:8px; flex-wrap:wrap; justify-content:center;">
+                <button type="button" class="btn btn-primary" id="btnCopyBeltCode" onclick="copyStuBeltCode()">📋 Copier mon code (Pronote)</button>
+                <button type="button" class="btn btn-success" onclick="startStudentBelt('${bObj.id}')">🔄 Retenter</button>
+                <button type="button" class="btn btn-secondary" onclick="stuBelt.phase='list'; renderDefisPanel();">🥋 Voir toutes les ceintures</button>
+              </div>
+              <div style="width:100%; max-width:640px; text-align:left; background:#fff; border:1px solid #cbd5e1; border-radius:10px; padding:10px 12px; font-size:0.82rem;">
+                ${stuBelt.history.map((h, i) => `<div style="padding:3px 0; border-bottom:1px solid #f1f5f9;">${h.ok ? '✅' : '❌'} <strong>${i + 1}.</strong> ${h.q} → <strong>${h.a}</strong> ${!h.ok ? `<span style="color:#b91c1c;">(toi : ${escapeHtml(h.userVal)})</span>` : ''}</div>`).join('')}
+              </div>
+            </div>`;
+        } else {
+          const doneN = Object.keys(bMap).length;
+          inner = `
+            <div class="boss-card">
+              <div>
+                <div style="font-size:1.08rem; font-weight:900; color:#1e1b4b;">🥋 Parcours Ceintures de Calcul 4<sup>e</sup> (${doneN} / 7 validées)</div>
+                <div style="font-size:0.86rem; color:#475569; font-weight:600;">10 questions en 3 minutes, sans calculatrice : obtiens au moins <strong>8 / 10</strong> pour décrocher la ceinture (+40 XP &amp; code Pronote <code>PH-CEI-...</code>) !</div>
+              </div>
+              <div class="boss-grid">
+                ${STU_BELTS.map((b, i) => {
+                  const okInfo = bMap[b.id];
+                  const prevOk = i === 0 || !!bMap[STU_BELTS[i - 1].id];
+                  return `
+                    <button type="button" class="boss-ch-tile ${okInfo ? 'beaten' : ''}" style="border-left:5px solid ${b.border}; background:${okInfo ? '#f0fdf4' : b.bg};" onclick="startStudentBelt('${b.id}')">
+                      <div style="display:flex; justify-content:space-between; width:100%; align-items:center;">
+                        <strong style="font-size:0.94rem; color:${b.color};">${b.emoji} Ceinture ${b.name}</strong>
+                        <span style="font-size:0.74rem; font-weight:900; color:${okInfo ? '#15803d' : (prevOk ? '#4338ca' : '#64748b')};">${okInfo ? `✅ ${okInfo.score}/10` : (prevOk ? '▶ Passer' : '🔓 Libre')}</span>
+                      </div>
+                      <div style="font-size:0.78rem; color:#475569; font-weight:600; text-align:left;">${b.desc}</div>
+                    </button>`;
+                }).join('')}
+              </div>
+            </div>`;
+        }
       } else if (defisSubTab === 'calc') {
         const cc = CALC_CHALLENGES[calcDefiState.idx % CALC_CHALLENGES.length];
         inner = `
@@ -3808,6 +4034,7 @@
         <div class="defis-subtabs">
           <button type="button" class="defis-subbtn ${defisSubTab === 'daily' ? 'active' : ''}" onclick="openStudentDailyChallenge()">📅 Défi du jour (3 Q.)</button>
           <button type="button" class="defis-subbtn ${defisSubTab === 'boss' ? 'active' : ''}" onclick="defisSubTab='boss'; renderDefisPanel();">👑 Boss (${beatenCount}/19)</button>
+          <button type="button" class="defis-subbtn ${defisSubTab === 'belts' ? 'active' : ''}" onclick="defisSubTab='belts'; renderDefisPanel();">🥋 Ceintures (${Object.keys(loadStudentBelts()).length}/7)</button>
           <button type="button" class="defis-subbtn ${defisSubTab === 'can' ? 'active' : ''}" onclick="openStudentCourseNombres()">🏃‍♂️ Course aux Nombres (/30)</button>
           <button type="button" class="defis-subbtn ${defisSubTab === 'padlock' ? 'active' : ''}" onclick="defisSubTab='padlock'; renderDefisPanel();">🔐 Cadenas (${Object.keys(loadPadlockProgress()).length}/19)</button>
           <button type="button" class="defis-subbtn ${defisSubTab === 'ceb' ? 'active' : ''}" onclick="defisSubTab='ceb'; renderDefisPanel();">🔢 Compte est Bon</button>

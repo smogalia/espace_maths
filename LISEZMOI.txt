@@ -1,21 +1,37 @@
-ESPACE VIDÉOPROJECTION MATHS 4e — COLLÈGE PAUL HERMANN (v132)
-Correction orthographique globale : « Exerciceur(s) » → « Exerciseur(s) » dans toute l'interface
-=================================================================================================
+ESPACE VIDÉOPROJECTION MATHS 4e — COLLÈGE PAUL HERMANN (v133)
+Mega-Menus 2 colonnes, Ceintures de Calcul, Compas TBI, Labyrinthes, Pixel Art & Bataille Navale
+================================================================================================
 
-1. NOUVEAUTÉS DE LA VERSION v132
+1. NOUVEAUTÉS DE LA VERSION v133
 --------------------------------
-- Correction orthographique sur 100 % des textes visibles (boutons, titres, onglets, modales,
-  infobulles, messages Pronote, PDF, exports CSV, `manifest.json` et titres `<title>` des 12
-  modules) : « Exerciceur(s) » → « Exerciseur(s) ».
-- Compatibilité totale préservée :
-  * Le dossier interne `exerciceurs/`, les noms de fichiers (`exerciceur_core.js`, etc.) et
-    les clés `localStorage` (`paul_hermann_exerciceur_v1_*`) restent inchangés afin de ne
-    casser aucun lien Mission Pronote, aucun QR Code déjà imprimé et aucune progression élève
-    enregistrée sur les tablettes.
-- Cache PWA v132 (`maths4e-paul-hermann-v132` + marqueurs `?v=132`).
+0) 🧭 Refonte ergonomique des menus (Mega-Menus 2 colonnes anti-débordement) :
+   * Les menus « 🎯 Rituels & Jeux », « 🖨️ Documents & PDF », « 🎯 Activités » et
+     « 🖨️ Exports PDF » s'affichent désormais en 2 colonnes compactes (Rituels à gauche,
+     grille 2×N directe des 11 Jeux TBI à droite) avec sécurité `max-height` sur tous les
+     menus : 100 % de la liste est visible immédiatement sur n'importe quel écran TBI.
+1) 🥋 Parcours « Ceintures de Calcul 4e » (7 ceintures Blanche → Noire) :
+   * Portail Élèves (`eleves.html`) : passage chronométré 10 Q / 3 min sans calculatrice
+     (seuil ≥ 8/10), pastille dans le Passeport, code Pronote `PH-CEI-...` et sauvegarde
+     dans le code global `PH-PORTAIL-...`.
+   * Hub Enseignant (`js/ateliers_v133.js`) : générateur de coupons de passage A / B
+     (4 coupons par feuille A4 + corrigé enseignant).
+2) ⭕ Compas virtuel TBI (`js/tbi_tools.js`, `index.html`) :
+   * Pointe sèche déplaçable, rayon réglable en cm à l'échelle exacte de la règle (32 px/cm),
+     orientation par poignée `🔄`, et tracé réel d'arcs (`◠ Arc 60°`) ou de cercles complets
+     (`⭕ Cercle`) persistants sur le tableau blanc (compatibles Annuler `↩` & Export PNG).
+3) 🌀 Générateur de « Labyrinthes Mathématiques » PDF (`js/ateliers_v133.js`) :
+   * Grille 4×4 à chemin garanti de DÉPART à ARRIVÉE sur 6 thèmes de 4e, impression
+     2 labyrinthes vierges par feuille A4 + corrigé avec chemin surligné en vert.
+4) 🎨 Générateur de « Pixel Art Mystère » PDF (`js/ateliers_v133.js`) :
+   * 5 motifs 8×8 (🌋 Piton de la Fournaise, 🐢 Tortue, 🚀 Fusée, 🎮 Manette, 🏆 Trophée) ×
+     6 thèmes de calcul, fiche élève avec légende couleurs ↔ résultats + corrigé couleur.
+5) 🚢 « Bataille Navale dans le Repère » (11e jeu du Coin Jeux TBI, `js/ateliers_v133.js`) :
+   * Repère gradué de −3 à +3 (4 navires cachés), annonce des coordonnées (x ; y) + question
+     mathématique (30 thèmes, 3 niveaux, 4/6/Ardoise), Touché / Coulé et crédit îlots.
+- Cache PWA v133 (`maths4e-paul-hermann-v133` + ajout `./js/ateliers_v133.js`).
 
-2. FICHIERS MODIFIÉS DEPUIS LA v131 (22 fichiers)
--------------------------------------------------
-- Racine       : index.html, eleves.html, manifest.json, sw.js, LISEZMOI.txt
-- js/          : core.js, exports.js, jeux_pro.js, rituels_jeux.js
-- exerciceurs/ : exerciceur_core.js + les 12 fichiers `ex_*.html`
+2. FICHIERS MODIFIÉS / AJOUTÉS DEPUIS LA v132 (8 fichiers)
+----------------------------------------------------------
+- Racine : index.html, eleves.html, sw.js, LISEZMOI.txt
+- css/   : app.css
+- js/    : ateliers_v133.js (NOUVEAU), rituels_jeux.js, tbi_tools.js
