@@ -2465,6 +2465,7 @@ const EX_CODE_LABELS = {
   BOS: '👑 Boss de chapitre (Prêt pour l’éval)',
   CAD: '🔐 Cadenas Escape Game',
   DLY: '📅 Défi du jour commun',
+  CAN: '🏃‍♂️ Course aux Nombres (30 Q / 9 min)',
   OBJ: 'Mes Objectifs 4e (Auto-évaluation)'
 };
 
@@ -4925,6 +4926,7 @@ function closeGamesModal() {
   stopPyramidDiscussionTimer();
   stopRelayTimer();
   if (typeof stopPadlockTimer === 'function') stopPadlockTimer();
+  if (typeof stopCebTimer === 'function') stopCebTimer();
   const gc = document.getElementById('gamesContainer');
   if (gc) gc.classList.remove('is-relay-fs');
   document.getElementById('gamesOverlay').classList.remove('open');
@@ -4938,6 +4940,7 @@ function switchGamesTab(tab) {
   const gcEl = document.getElementById('gamesContainer');
   if (gcEl) gcEl.classList.toggle('is-relay-fs', tab === 'relay');
   if (tab !== 'padlock' && typeof stopPadlockTimer === 'function') stopPadlockTimer();
+  if (tab !== 'ceb' && typeof stopCebTimer === 'function') stopCebTimer();
   const map = [
     ['btnGameTabMorpion', 'morpion'],
     ['btnGameTabConnect4', 'connect4'],
@@ -4946,7 +4949,8 @@ function switchGamesTab(tab) {
     ['btnGameTabMemory', 'memory'],
     ['btnGameTabRally', 'rally'],
     ['btnGameTabPyramid', 'pyramid'],
-    ['btnGameTabRelay', 'relay']
+    ['btnGameTabRelay', 'relay'],
+    ['btnGameTabCeb', 'ceb']
   ];
   map.forEach(([id, key]) => {
     const b = document.getElementById(id);
@@ -4969,6 +4973,9 @@ function switchGamesTab(tab) {
   } else if (tab === 'relay') {
     if (!relayState.teams.length) initRelayGame();
     else renderRelayUI();
+  } else if (tab === 'ceb' && typeof renderCebUI === 'function') {
+    if (!cebState.plates.length) initCebGame();
+    else renderCebUI();
   } else {
     renderRallyUI();
   }

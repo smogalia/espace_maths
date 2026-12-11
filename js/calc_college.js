@@ -477,25 +477,39 @@
   const FRAC_OPEN = '\uE001';
   const FRAC_SEP  = '\uE002';
   const FRAC_END  = '\uE003';
+  const SQRT_OPEN = '\uE004';
+  const SQRT_END  = '\uE005';
+  const POW_OPEN  = '\uE006';
+  const POW_END   = '\uE007';
 
-  function calcExpandMathPrintFracs(raw) {
+  function calcExpandMathPrint(raw) {
     let s = String(raw || '');
-    const re = /\uE001([^\uE001\uE002\uE003]*)\uE002([^\uE001\uE002\uE003]*)\uE003/g;
+    const reFrac = /\uE001([^\uE001-\uE007]*)\uE002([^\uE001-\uE007]*)\uE003/g;
+    const reSqrt = /\uE004([^\uE001-\uE007]*)\uE005/g;
+    const rePow  = /\uE006([^\uE001-\uE007]*)\uE007/g;
     let guard = 0;
-    while (s.includes(FRAC_OPEN) && guard < 20) {
+    while ((s.includes(FRAC_OPEN) || s.includes(SQRT_OPEN) || s.includes(POW_OPEN)) && guard < 30) {
       guard++;
-      const next = s.replace(re, (_, num, den) => {
+      let next = s.replace(reFrac, (_, num, den) => {
         if (!num.trim() || !den.trim()) throw new Error('Fraction incomplète');
         return `((${num})⁄(${den}))`;
       });
-      if (next === s) throw new Error('Syntaxe fraction');
+      next = next.replace(reSqrt, (_, body) => {
+        if (!body.trim()) throw new Error('Racine vide');
+        return `√(${body})`;
+      });
+      next = next.replace(rePow, (_, exp) => {
+        if (!exp.trim()) throw new Error('Exposant vide');
+        return `^(${exp})`;
+      });
+      if (next === s) throw new Error('Syntaxe');
       s = next;
     }
     return s;
   }
 
   function calcTokenize(raw) {
-    const expanded = calcExpandMathPrintFracs(raw);
+    const expanded = calcExpandMathPrint(raw);
     const s = String(expanded || '').replace(/\s+/g, '');
     const tokens = [];
     let i = 0;
@@ -807,8 +821,8 @@
         subnote = `≈ ${decText}  (touche ◄►)`;
       }
     } else if (resObj.kind === 'surd') {
-      exactHtml = `${resObj.k > 1 ? resObj.k : ''}√${resObj.m}`;
-      exactPlain = exactHtml;
+      exactHtml = `${resObj.k > 1 ? resObj.k : ''}<span class="csqrt"><span class="csqrt-sym">√</span><span class="csqrt-rad">${resObj.m}</span></span>`;
+      exactPlain = `${resObj.k > 1 ? resObj.k : ''}√${resObj.m}`;
       hasDistinctExact = true;
       subnote = `≈ ${decText}  (touche ◄►)`;
     } else {
@@ -832,8 +846,7 @@
   }
 
   function findMatchingFrac(str, openIdx) {
-    let depth = 0;
-    let sepIdx = -1;
+    let depth = 0, sepIdx = -1;
     for (let i = openIdx; i < str.length; i++) {
       const ch = str[i];
       if (ch === FRAC_OPEN) depth++;
@@ -841,6 +854,18 @@
       else if (ch === FRAC_END) {
         depth--;
         if (depth === 0) return { openIdx, sepIdx, endIdx: i };
+      }
+    }
+    return null;
+  }
+
+  function findMatchingPair(str, openIdx, openCh, closeCh) {
+    let depth = 0;
+    for (let i = openIdx; i < str.length; i++) {
+      if (str[i] === openCh) depth++;
+      else if (str[i] === closeCh) {
+        depth--;
+        if (depth === 0) return { openIdx, endIdx: i };
       }
     }
     return null;
@@ -865,6 +890,21 @@
     return best;
   }
 
+  function findEnclosingPair(str, cursor, openCh, closeCh) {
+    const stack = [];
+    let best = null;
+    for (let i = 0; i < str.length; i++) {
+      if (str[i] === openCh) stack.push(i);
+      else if (str[i] === closeCh && stack.length) {
+        const o = stack.pop();
+        if (cursor > o && cursor <= i) {
+          if (!best || (i - o) < (best.endIdx - best.openIdx)) best = { openIdx: o, endIdx: i };
+        }
+      }
+    }
+    return best;
+  }
+
   function renderCalcExprMathPrint(str, cursor) {
     function renderSlice(start, end) {
       let html = '';
@@ -880,14 +920,12 @@
             const denEmpty = (f.endIdx === f.sepIdx + 1);
             const curInNum = cursor >= f.openIdx + 1 && cursor <= f.sepIdx;
             const curInDen = cursor >= f.sepIdx + 1 && cursor <= f.endIdx;
-
             const numInner = numEmpty
               ? `<span class="ti-frac-empty${curInNum ? ' has-cursor' : ''}">${curInNum ? '<span class="ti-cursor">|</span>' : ''}</span>`
               : renderSlice(f.openIdx + 1, f.sepIdx);
             const denInner = denEmpty
               ? `<span class="ti-frac-empty${curInDen ? ' has-cursor' : ''}">${curInDen ? '<span class="ti-cursor">|</span>' : ''}</span>`
               : renderSlice(f.sepIdx + 1, f.endIdx);
-
             html += `<span class="ti-frac${isActive ? ' is-active' : ''}">`
               + `<span class="ti-frac-num" onclick="calcSetCursor(${f.sepIdx})">${numInner}</span>`
               + `<span class="ti-frac-bar"></span>`
@@ -897,7 +935,33 @@
             continue;
           }
         }
-        if (ch !== FRAC_OPEN && ch !== FRAC_SEP && ch !== FRAC_END) {
+        if (ch === SQRT_OPEN) {
+          const p = findMatchingPair(str, i, SQRT_OPEN, SQRT_END);
+          if (p && p.endIdx < end) {
+            const isActive = cursor > p.openIdx && cursor <= p.endIdx;
+            const isEmpty = (p.endIdx === p.openIdx + 1);
+            const inner = isEmpty
+              ? `<span class="ti-frac-empty${isActive ? ' has-cursor' : ''}">${isActive ? '<span class="ti-cursor">|</span>' : ''}</span>`
+              : renderSlice(p.openIdx + 1, p.endIdx);
+            html += `<span class="ti-sqrt${isActive ? ' is-active' : ''}"><span class="ti-sqrt-sym">√</span><span class="ti-sqrt-body" onclick="calcSetCursor(${p.endIdx})">${inner}</span></span>`;
+            i = p.endIdx + 1;
+            continue;
+          }
+        }
+        if (ch === POW_OPEN) {
+          const p = findMatchingPair(str, i, POW_OPEN, POW_END);
+          if (p && p.endIdx < end) {
+            const isActive = cursor > p.openIdx && cursor <= p.endIdx;
+            const isEmpty = (p.endIdx === p.openIdx + 1);
+            const inner = isEmpty
+              ? `<span class="ti-frac-empty${isActive ? ' has-cursor' : ''}">${isActive ? '<span class="ti-cursor">|</span>' : ''}</span>`
+              : renderSlice(p.openIdx + 1, p.endIdx);
+            html += `<span class="ti-pow${isActive ? ' is-active' : ''}" onclick="calcSetCursor(${p.endIdx})">${inner}</span>`;
+            i = p.endIdx + 1;
+            continue;
+          }
+        }
+        if (ch !== FRAC_OPEN && ch !== FRAC_SEP && ch !== FRAC_END && ch !== SQRT_OPEN && ch !== SQRT_END && ch !== POW_OPEN && ch !== POW_END) {
           html += safeEsc(ch);
         }
         i++;
@@ -911,6 +975,35 @@
   function calcSetCursor(pos) {
     calcJustEvaluated = false;
     calcCursor = Math.max(0, Math.min(calcInput.length, Number(pos) || 0));
+    calcUpdateScreenDisplay();
+  }
+
+  function calcInsertMathPrintSqrt() {
+    if (calcJustEvaluated) {
+      calcInput = `${SQRT_OPEN}${SQRT_END}`;
+      calcCursor = 1;
+      calcJustEvaluated = false;
+    } else {
+      calcInput = calcInput.slice(0, calcCursor) + SQRT_OPEN + SQRT_END + calcInput.slice(calcCursor);
+      calcCursor += 1;
+    }
+    calcHistIdx = -1;
+    calcUpdateScreenDisplay();
+  }
+
+  function calcInsertMathPrintPow(prefixBase = '') {
+    if (calcJustEvaluated) {
+      const base = prefixBase ? ('rép' + prefixBase) : 'rép';
+      calcInput = `${base}${POW_OPEN}${POW_END}`;
+      calcCursor = base.length + 1;
+      calcJustEvaluated = false;
+    } else {
+      const before = calcInput.slice(0, calcCursor);
+      const after = calcInput.slice(calcCursor);
+      calcInput = `${before}${prefixBase}${POW_OPEN}${POW_END}${after}`;
+      calcCursor = before.length + prefixBase.length + 1;
+    }
+    calcHistIdx = -1;
     calcUpdateScreenDisplay();
   }
 
@@ -946,6 +1039,15 @@
       for (let i = before.length - 1; i >= 0; i--) {
         if (before[i] === FRAC_END) depth++;
         else if (before[i] === FRAC_OPEN) {
+          depth--;
+          if (depth === 0) { atomLen = before.length - i; break; }
+        }
+      }
+    } else if (before.endsWith(SQRT_END)) {
+      let depth = 0;
+      for (let i = before.length - 1; i >= 0; i--) {
+        if (before[i] === SQRT_END) depth++;
+        else if (before[i] === SQRT_OPEN) {
           depth--;
           if (depth === 0) { atomLen = before.length - i; break; }
         }
@@ -1065,6 +1167,29 @@
         return;
       }
     }
+    if (prevCh === SQRT_END || prevCh === POW_END) {
+      const openC = prevCh === SQRT_END ? SQRT_OPEN : POW_OPEN;
+      const enc = findEnclosingPair(calcInput, calcCursor - 1, openC, prevCh);
+      if (enc && enc.endIdx === enc.openIdx + 1) {
+        calcInput = calcInput.slice(0, enc.openIdx) + calcInput.slice(enc.endIdx + 1);
+        calcCursor = enc.openIdx;
+      } else {
+        calcCursor -= 1;
+      }
+      calcUpdateScreenDisplay();
+      return;
+    }
+    if (prevCh === SQRT_OPEN || prevCh === POW_OPEN) {
+      const closeC = prevCh === SQRT_OPEN ? SQRT_END : POW_END;
+      const p = findMatchingPair(calcInput, calcCursor - 1, prevCh, closeC);
+      if (p) {
+        const inner = calcInput.slice(p.openIdx + 1, p.endIdx);
+        calcInput = calcInput.slice(0, p.openIdx) + inner + calcInput.slice(p.endIdx + 1);
+        calcCursor = p.openIdx;
+        calcUpdateScreenDisplay();
+        return;
+      }
+    }
     const before = calcInput.slice(0, calcCursor);
     const after = calcInput.slice(calcCursor);
     const multiTokens = ['arccos(', 'arcsin(', 'arctan(', ' ⊢ ', '×10^', 'cos(', 'sin(', 'tan(', 'rép', 'ˣ√(', '√('];
@@ -1105,6 +1230,13 @@
       calcJustEvaluated = false;
       calcUpdateScreenDisplay();
     } else if (dir === 'down') {
+      const encPow = findEnclosingPair(calcInput, calcCursor, POW_OPEN, POW_END);
+      if (encPow) {
+        calcJustEvaluated = false;
+        calcCursor = encPow.endIdx + 1;
+        calcUpdateScreenDisplay();
+        return;
+      }
       const encDown = findEnclosingFrac(calcInput, calcCursor);
       if (encDown && calcCursor <= encDown.sepIdx) {
         calcJustEvaluated = false;
@@ -1366,16 +1498,16 @@
         }
         return;
       case 'sq':
-        if (is2nd) { pushCalcKeyTrail('√', 'teal'); calcInsertAtCursor('√(', false); }
+        if (is2nd) { pushCalcKeyTrail('√', 'teal'); calcInsertMathPrintSqrt(); }
         else       { pushCalcKeyTrail('x²', 'teal'); calcInsertAtCursor('²', true); }
         return;
       case 'pow':
         if (is2nd) { pushCalcKeyTrail('ˣ√', 'teal'); calcInsertAtCursor('ˣ√(', true); }
-        else       { pushCalcKeyTrail('xⁿ', 'teal'); calcInsertAtCursor('^', true); }
+        else       { pushCalcKeyTrail('xⁿ', 'teal'); calcInsertMathPrintPow(''); }
         return;
       case 'pow10':
         if (is2nd) { pushCalcKeyTrail('1/x', 'teal'); calcInsertAtCursor('^(−1)', true); }
-        else       { pushCalcKeyTrail('×10ⁿ', 'teal'); calcInsertAtCursor('×10^', true); }
+        else       { pushCalcKeyTrail('×10ⁿ', 'teal'); calcInsertMathPrintPow('×10'); }
         return;
       case 'pct':
         if (is2nd) {

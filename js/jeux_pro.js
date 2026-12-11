@@ -572,14 +572,14 @@ function stopPadlockTimer() {
 function buildPadlockCluesForChapter(chId) {
   const mk = (digit, q, hint) => ({ digit: ((Number(digit) % 10) + 10) % 10, q, hint });
   const r = (min, max) => randInt(min, max);
+  const d1 = r(2, 8), d2 = r(2, 8), d3 = r(2, 8), d4 = r(2, 8);
 
-  if (chId === 'nombres-relatifs') {
-    const d1 = r(2, 9), d2 = r(1, 8), d3 = r(2, 9), d4 = r(1, 9);
+  if (chId === 'produit-en-croix') {
     return [
-      mk(d1, `Calcule : <strong>−4 + ${d1 + 4}</strong>`, 'Signes contraires : on soustrait les distances à zéro.'),
-      mk(d2, `Calcule : <strong>${d2 - 5} − (−5)</strong>`, 'Soustraire (−5) revient à ajouter +5.'),
-      mk(d3, `Calcule : <strong>−${d3 * 3} ÷ (−3)</strong>`, 'Mêmes signes → résultat positif.'),
-      mk(d4, `Calcule : <strong>(−${d4})² − ${d4 * d4 - d4}</strong>`, 'Attention : (−a)² est positif !')
+      mk(d1, `<strong>10 %</strong> de <strong>${d1 * 10}</strong> = ?`, 'Divise par 10.'),
+      mk(d2, `<strong>25 %</strong> de <strong>${d2 * 4}</strong> = ?`, 'Divise par 4.'),
+      mk(d3, `<strong>3 stylos</strong> coûtent <strong>${d3 * 3} €</strong>. Prix d'<strong>1 stylo</strong> ?`, 'Divise par 3.'),
+      mk(d4, `Partage de <strong>${d4 * 5} €</strong> dans le ratio <strong>1 : 4</strong> → petite part ?`, '1 + 4 = 5 parts égales.')
     ];
   }
   if (chId === 'pythagore') {
@@ -590,101 +590,124 @@ function buildPadlockCluesForChapter(chId) {
       mk(4, `Encadrement : <strong>? &lt; √20 &lt; 5</strong> (chiffre manquant)`, '4² = 16 < 20 < 25 = 5².')
     ];
   }
+  if (chId === 'nombres-relatifs') {
+    return [
+      mk(d1, `Calcule : <strong>−4 + ${d1 + 4}</strong>`, 'Signes contraires : on soustrait les distances à zéro.'),
+      mk(d2, `Calcule : <strong>${d2 - 5} − (−5)</strong>`, 'Soustraire (−5) revient à ajouter +5.'),
+      mk(d3, `Calcule : <strong>−${d3 * 3} ÷ (−3)</strong>`, 'Mêmes signes → résultat positif.'),
+      mk(9, `Calcule : <strong>(−3)²</strong>`, '(−3) × (−3) = +9.')
+    ];
+  }
   if (chId === 'fractions') {
-    const d1 = r(2, 7), d2 = r(3, 8), d3 = r(2, 6), d4 = r(2, 9);
     return [
       mk(d1, `Numérateur de <strong>${frac('1', '9')} + ${frac(String(d1 - 1), '9')}</strong>`, 'Même dénominateur : on additionne les numérateurs.'),
-      mk(d2, `Calcule les <strong>${frac('1', '3')}</strong> de <strong>${d2 * 3}</strong>`, 'Divise par 3 !'),
-      mk(d3, `Forme simplifiée de <strong>${frac(String(d3 * 4), '4')}</strong>`, 'Simplifie par 4.'),
+      mk(d2, `Calcule les <strong>${frac('1', '3')}</strong> de <strong>${d2 * 3}</strong>`, 'Divise par 3.'),
+      mk(d3, `Forme entière de <strong>${frac(String(d3 * 4), '4')}</strong>`, 'Simplifie par 4.'),
       mk(d4, `Calcule <strong>${frac(String(d4), '5')} × 5</strong>`, 'Les deux 5 se simplifient !')
     ];
   }
   if (chId === 'calcul-litteral-equations') {
-    const d1 = r(2, 8), d2 = r(2, 9), d3 = r(1, 8), d4 = r(2, 7);
     return [
       mk(d1, `Réduis <strong>${d1 - 1}x + x</strong> : coefficient devant x ?`, 'x tout seul vaut 1x.'),
       mk(d2, `Résous : <strong>3x = ${3 * d2}</strong>`, 'Divise par 3.'),
       mk(d3, `Résous : <strong>2x + 4 = ${2 * d3 + 4}</strong>`, 'Enlève 4 puis divise par 2.'),
-      mk(d4, `Valeur de <strong>2x − 1</strong> pour <strong>x = ${(d4 + 1) / 2 === Math.floor((d4 + 1) / 2) ? (d4 + 1) / 2 : 4}</strong>`, 'Remplace x par sa valeur.').digit === d4
-        ? mk(d4, `Valeur de <strong>2x − 1</strong> pour <strong>x = ${(d4 + 1) / 2}</strong>`, 'Remplace x puis calcule.')
-        : mk(7, `Valeur de <strong>2x − 1</strong> pour <strong>x = 4</strong>`, '2 × 4 − 1 = 7.')
+      mk(7, `Valeur de <strong>2x − 1</strong> pour <strong>x = 4</strong>`, '2 × 4 − 1 = 7.')
     ];
   }
   if (chId === 'puissances') {
-    const d1 = r(3, 8), d2 = r(2, 7), d3 = r(2, 6), d4 = r(1, 9);
     return [
       mk(d1, `Exposant de 10 dans <strong>10<sup>2</sup> × 10<sup>${d1 - 2}</sup></strong>`, 'On additionne les exposants.'),
       mk(d2, `Exposant de 10 dans <strong>10<sup>${d2 + 3}</sup> ÷ 10<sup>3</sup></strong>`, 'On soustrait les exposants.'),
-      mk(d3, `Exposant de 10 dans <strong>(10<sup>2</sup>)<sup>${Math.floor(d3 / 2) || 2}</sup></strong>`, 'On multiplie les exposants.').digit === (2 * (Math.floor(d3 / 2) || 2))
-        ? mk(2 * (Math.floor(d3 / 2) || 2), `Exposant de 10 dans <strong>(10<sup>2</sup>)<sup>${Math.floor(d3 / 2) || 2}</sup></strong>`, 'On multiplie les exposants.')
-        : mk(6, `Exposant de 10 dans <strong>(10<sup>2</sup>)<sup>3</sup></strong>`, '2 × 3 = 6.'),
+      mk(6, `Exposant de 10 dans <strong>(10<sup>2</sup>)<sup>3</sup></strong>`, 'On multiplie les exposants : 2 × 3.'),
       mk(d4, `Chiffre avant la virgule en notation scientifique de <strong>${d4} 500</strong>`, 'Un seul chiffre non nul avant la virgule.')
     ];
   }
-  if (chId === 'produit-en-croix' || chId === 'grandeurs-composees') {
-    const d1 = r(2, 8), d2 = r(2, 9), d3 = r(2, 7), d4 = r(2, 6);
-    return [
-      mk(d1, `<strong>10 %</strong> de <strong>${d1 * 10}</strong> = ?`, 'Divise par 10.'),
-      mk(d2, `<strong>25 %</strong> de <strong>${d2 * 4}</strong> = ?`, 'Divise par 4.'),
-      mk(d3, `À <strong>60 km/h</strong>, combien d'heures pour parcourir <strong>${d3 * 60} km</strong> ?`, 't = d ÷ v.'),
-      mk(d4, `<strong>3 stylos</strong> coûtent <strong>${d4 * 3} €</strong>. Prix d'<strong>1 stylo</strong> ?`, 'Divise par 3.')
-    ];
-  }
-  if (chId === 'thales' || chId === 'cosinus') {
-    const d1 = r(3, 8), d2 = r(4, 9), d3 = r(3, 8);
+  if (chId === 'thales') {
     return [
       mk(d1, `(MN) // (BC) : AM = 2, AB = 6, BC = ${d1 * 3} → <strong>MN = ?</strong>`, 'Rapport 1/3 : divise BC par 3.'),
-      mk(d2, `Dans un triangle rectangle, Hyp = <strong>${d2 * 2} cm</strong> et cos(60°) = 0,5 → <strong>Adjacent = ?</strong>`, 'Multiplie par 0,5 (moitié).'),
-      mk(d3, `Triangle rectangle en A, angle B̂ = <strong>${90 - d3 * 10}°</strong> → chiffre des dizaines de <strong>Ĉ</strong> ?`, 'Ĉ = 90° − B̂.'),
-      mk(6, `Angle (en dizaines de degrés) dont le cosinus vaut <strong>0,5</strong>`, 'cos(60°) = 0,5 → chiffre 6.')
+      mk(d2, `(MN) // (BC) : AM = 4, AB = 8, BC = ${d2 * 2} → <strong>MN = ?</strong>`, 'Rapport 1/2 : divise BC par 2.'),
+      mk(3, `AM = 3, AB = 9 : le grand triangle est <strong>? fois</strong> plus grand que le petit`, '9 ÷ 3 = 3.'),
+      mk(d4, `(MN) // (BC) : AN = ${d4}, AC = ${d4 * 2}, BC = ${d4 * 2} → <strong>MN = ?</strong>`, 'MN = BC ÷ 2.')
     ];
   }
-  if (chId === 'statistiques' || chId === 'probabilites') {
-    const d1 = r(3, 8), d2 = r(4, 9), d3 = r(2, 8), d4 = r(1, 5);
+  if (chId === 'statistiques') {
     return [
       mk(d1, `Moyenne de la série : <strong>${d1 - 2} ; ${d1} ; ${d1 + 2}</strong>`, 'Somme ÷ 3.'),
       mk(d2, `Étendue de la série : <strong>3 ; 7 ; ${d2 + 3}</strong>`, 'Max − Min.'),
       mk(d3, `Médiane de : <strong>${d3 + 4} ; 1 ; ${d3}</strong>`, 'Range d’abord dans l’ordre croissant !'),
-      mk(d4, `Urne de 10 billes dont <strong>${10 - d4}</strong> bleues. Combien de billes rouges ?`, '10 − bleues.')
+      mk(5, `Effectif total de la série : <strong>8 ; 12 ; 14 ; 15 ; 19</strong>`, 'Compte le nombre de valeurs.')
+    ];
+  }
+  if (chId === 'probabilites') {
+    return [
+      mk(d1, `Urne de 10 billes dont <strong>${10 - d1}</strong> bleues. Combien de billes rouges ?`, '10 − bleues.'),
+      mk(6, `Nombre d'issues possibles lorsqu'on lance un <strong>dé équilibré à 6 faces</strong>`, 'Faces 1 à 6.'),
+      mk(3, `Dé à 6 faces : combien de faces portent un nombre <strong>pair</strong> ?`, '2, 4 et 6.'),
+      mk(4, `Combien de <strong>voyelles</strong> contient le mot <strong>REUNION</strong> ?`, 'E, U, I, O.')
     ];
   }
   if (chId === 'espace-volumes') {
-    const d1 = r(2, 8), d2 = r(3, 9), d3 = r(2, 7);
     return [
       mk(d1, `Volume d'une pyramide : Aire = <strong>${d1} cm²</strong>, h = <strong>3 cm</strong>`, '(Aire × 3) ÷ 3 = Aire !'),
       mk(d2, `Combien de <strong>litres</strong> dans <strong>${d2} dm³</strong> ?`, '1 dm³ = 1 L.'),
       mk(8, `Solide agrandi par <strong>k = 2</strong> : son volume est multiplié par ?`, 'k³ = 2³ = 8.'),
-      mk(d3, `Nombre de faces d'une pyramide à base à <strong>${d3 - 1} côtés</strong>`, '1 base + faces latérales.')
+      mk(5, `Nombre total de faces d'une pyramide à <strong>base carrée</strong>`, '1 base + 4 faces triangulaires.')
     ];
   }
-  // Fallback universel propre pour Ch. 12, 14, 15, 16, 17, 18, 19
-  const d1 = r(2, 8), d2 = r(2, 9), d3 = r(3, 8), d4 = r(2, 7);
+  if (chId === 'cosinus') {
+    return [
+      mk(d1, `Triangle rectangle : Hyp = <strong>${d1 * 2} cm</strong> et cos(60°) = 0,5 → <strong>Adjacent = ?</strong>`, 'Multiplie par 0,5 (moitié).'),
+      mk(6, `Chiffre des dizaines de l'angle dont le cosinus vaut <strong>0,5</strong>`, 'cos(60°) = 0,5 → chiffre 6.'),
+      mk(d3, `Triangle rectangle en A, angle B̂ = <strong>${90 - d3 * 10}°</strong> → chiffre des dizaines de <strong>Ĉ</strong> ?`, 'Ĉ = 90° − B̂.'),
+      mk(1, `Un cosinus d'angle aigu est toujours strictement inférieur à <strong>?</strong>`, '0 < cos(angle) < 1.')
+    ];
+  }
+  if (chId === 'transformations') {
+    return [
+      mk(d1, `Point A(${d1 - 2} ; 1) déplacé de <strong>+2 à droite</strong> → nouvelle abscisse ?`, 'Ajoute 2 à l’abscisse.'),
+      mk(6, `Chiffre des dizaines de l'angle d'une rosace à <strong>6 pétales</strong>`, '360° ÷ 6 = 60° → 6.'),
+      mk(9, `Chiffre des dizaines de l'angle d'un quart de tour (carré)`, '90° → 9.'),
+      mk(d4, `Segment de <strong>${d4} cm</strong> après translation : nouvelle longueur ?`, 'Une translation conserve les longueurs !')
+    ];
+  }
+  if (chId === 'grandeurs-composees') {
+    return [
+      mk(d1, `À <strong>60 km/h</strong>, combien d'heures pour parcourir <strong>${d1 * 60} km</strong> ?`, 't = d ÷ v.'),
+      mk(5, `Chiffre des dixièmes de <strong>30 minutes</strong> converties en heure décimale`, '30 min = 0,5 h → 5.'),
+      mk(3, `10 m/s = 36 km/h → chiffre des dizaines ?`, '10 × 3,6 = 36 → 3.'),
+      mk(d4, `À <strong>${d4} km/h</strong> pendant <strong>1 heure</strong> → distance parcourue ?`, 'd = v × 1.')
+    ];
+  }
   if (chId === 'arithmetique') {
     return [
       mk(2, `Quel est le seul <strong>nombre premier pair</strong> ?`, 'Il n’y en a qu’un seul !'),
-      mk(d2 % 5 || 3, `Reste de la division euclidienne de <strong>${5 * 7 + (d2 % 5 || 3)}</strong> par <strong>5</strong>`, '5 × 7 = 35.'),
+      mk(3, `Reste de la division euclidienne de <strong>38</strong> par <strong>5</strong>`, '38 = 5 × 7 + 3.'),
       mk(6, `Plus grand diviseur commun (PGCD) de <strong>12</strong> et <strong>18</strong>`, 'Diviseurs communs : 1, 2, 3, 6.'),
       mk(4, `Combien de diviseurs possède le nombre <strong>10</strong> ?`, '1, 2, 5 et 10.')
+    ];
+  }
+  if (chId === 'triangles-egaux') {
+    return [
+      mk(3, `Nombre de <strong>cas d'égalité</strong> de triangles (CCC, CAC, ACA)`, 'Il y en a 3.'),
+      mk(d2, `ABC et DEF sont égaux. Si AB = <strong>${d2} cm</strong>, longueur du côté homologue DE ?`, 'Mêmes longueurs !'),
+      mk(6, `Chiffre des dizaines de chaque angle d'un <strong>triangle équilatéral</strong>`, '180° ÷ 3 = 60° → 6.'),
+      mk(d4, `Périmètre de ABC = <strong>${d4} cm</strong> → périmètre du triangle égal DEF ?`, 'Deux triangles égaux ont le même périmètre.')
+    ];
+  }
+  if (chId === 'notion-fonction') {
+    return [
+      mk(5, `Soit f(x) = x + 3. Image de <strong>2</strong> ?`, '2 + 3 = 5.'),
+      mk(d2, `Soit f(x) = 2x. Antécédent de <strong>${d2 * 2}</strong> ?`, 'Divise par 2.'),
+      mk(d3, `Soit f(x) = 3x + ${d3}. Calcule <strong>f(0)</strong>`, '3 × 0 + b = b.'),
+      mk(9, `Soit f(x) = x². Image de <strong>3</strong> ?`, '3² = 9.')
     ];
   }
   if (chId === 'milieux-cercle-circonscrit') {
     return [
       mk(d1, `I et J milieux de [AB] et [AC], <strong>BC = ${d1 * 2} cm</strong> → <strong>IJ = ?</strong>`, 'Moitié de BC.'),
       mk(d2, `Triangle rectangle d'hypoténuse <strong>${d2 * 2} cm</strong> → Rayon du cercle circonscrit ?`, 'Hypoténuse ÷ 2.'),
-      mk(9, `Chiffre des dizaines de l'angle droit d'un triangle inscrit dans un demi-cercle`, '90° → chiffre 9.'),
+      mk(9, `Chiffre des dizaines de l'angle droit inscrit dans un demi-cercle`, '90° → 9.'),
       mk(d4, `Périmètre de ABC = <strong>${d4 * 2} cm</strong> → Périmètre du triangle des milieux IJK ?`, 'Divise par 2.')
-    ];
-  }
-  if (chId === 'notion-fonction') {
-    return [
-      mk(d1, `Soit f(x) = x + 3. Image de <strong>${d1 - 3 >= 0 ? d1 - 3 : 2}</strong> ?`, 'Remplace x.').digit === ((d1 - 3 >= 0 ? d1 - 3 : 2) + 3)
-        ? mk(d1, `Soit f(x) = x + 3. Image de <strong>${d1 - 3}</strong> ?`, 'Ajoute 3.')
-        : mk(5, `Soit f(x) = x + 3. Image de <strong>2</strong> ?`, '2 + 3 = 5.'),
-      mk(d2, `Soit f(x) = 2x. Antécédent de <strong>${d2 * 2}</strong> ?`, 'Divise par 2.'),
-      mk(d3, `Soit f(x) = 3x + ${d3}. Calcule <strong>f(0)</strong>`, '3 × 0 + b = b.'),
-      mk(d4, `Soit f(x) = x². Image de <strong>${d4 <= 3 ? d4 : 3}</strong> ?`, 'Mets au carré.').digit === Math.pow(d4 <= 3 ? d4 : 3, 2)
-        ? mk(Math.pow(d4 <= 3 ? d4 : 3, 2), `Soit f(x) = x². Image de <strong>${d4 <= 3 ? d4 : 3}</strong> ?`, 'Mets au carré.')
-        : mk(9, `Soit f(x) = x². Image de <strong>3</strong> ?`, '3² = 9.')
     ];
   }
   if (chId === 'pensee-informatique-scratch') {
@@ -692,15 +715,69 @@ function buildPadlockCluesForChapter(chId) {
       mk(d1, `Scratch : <code>x = 2</code> → <code>ajouter ${d1 - 2} à x</code> → Valeur de x ?`, 'Addition simple.'),
       mk(9, `Chiffre des dizaines de l'angle pour tracer un <strong>carré</strong> dans Scratch`, '360 ÷ 4 = 90° → 9.'),
       mk(6, `Chiffre des dizaines de l'angle pour tracer un <strong>hexagone</strong> (6 côtés)`, '360 ÷ 6 = 60° → 6.'),
-      mk(d4, `Répéter <strong>${d4}</strong> fois : « ajouter 1 au score » (score part de 0) → Score final ?`, `${d4} tours × 1.`)
+      mk(d4, `Répéter <strong>${d4}</strong> fois : « ajouter 1 au score » (départ 0) → Score final ?`, `${d4} × 1.`)
     ];
   }
   return [
-    mk(d1, `Partage de <strong>${d1 * 3} €</strong> en 3 parts égales → Valeur d'<strong>1 part</strong> ?`, 'Divise par 3.'),
+    mk(d1, `Barre totale = <strong>${d1 * 3} €</strong> découpée en 3 parts égales → <strong>1 part</strong> ?`, 'Divise par 3.'),
     mk(d2, `Total = <strong>${2 * d2 + 4} €</strong>, écart = 4 € → Petite part ?`, '(Total − 4) ÷ 2.'),
-    mk(d3, `Triangle de périmètre <strong>${d3} cm</strong> après rotation : nouveau périmètre ?`, 'La rotation conserve les longueurs !'),
-    mk(d4, `Résous : <strong>2x = ${d4 * 2}</strong>`, 'Divise par 2.')
+    mk(d3, `Les <strong>2/5</strong> d'une barre valent <strong>${d3 * 2} €</strong> → <strong>1 part (1/5)</strong> ?`, 'Divise par 2.'),
+    mk(d4, `2 barres égales : <strong>3x + 2 = 2x + ${d4 + 2}</strong> → Valeur de x ?`, 'Enlève 2x et 2 des deux côtés.')
   ];
+}
+
+function printPadlockMissionPdf() {
+  if (!padlockState.clues.length) initPadlockTbi();
+  const ch = (typeof getChapterById === 'function') ? getChapterById(padlockState.chapterId) : null;
+  const chTitle = ch ? `${ch.tag} — ${ch.title}` : 'Maths 4e';
+  const oneCard = `
+    <div class="esc-half">
+      <div class="esc-head">
+        <div>
+          <div class="esc-meta">COLLÈGE PAUL HERMANN • Maths 4<sup>e</sup> • Atelier Escape Game en îlots</div>
+          <div class="esc-title">🔐 Mission Cadenas à 4 chiffres — ${escapeHtml(chTitle)}</div>
+        </div>
+        <div class="esc-code-box"><span>CODE :</span><b>_</b><b>_</b><b>_</b><b>_</b></div>
+      </div>
+      <div class="esc-grid">
+        ${padlockState.clues.map((c, i) => `
+          <div class="esc-clue">
+            <div class="esc-num">CHIFFRE #${i + 1}</div>
+            <div class="esc-q">${c.q}</div>
+            <div class="esc-hint">💡 ${c.hint}</div>
+            <div class="esc-ans">Chiffre #${i + 1} = .........</div>
+          </div>`).join('')}
+      </div>
+      <div class="esc-foot">Dès que votre îlot a trouvé les 4 chiffres, venez tester votre combinaison sur le cadenas géant au TBI !</div>
+    </div>`;
+  const css = `
+    @page { size: A4 portrait; margin: 8mm; }
+    body { font-family: Arial, sans-serif; color: #0f172a; margin: 0; }
+    .esc-sheet { display: flex; flex-direction: column; justify-content: space-between; min-height: 274mm; }
+    .esc-half { border: 2px solid #1e3a8a; border-radius: 10px; padding: 10px 12px; page-break-inside: avoid; }
+    .esc-cut { border-top: 1.5px dashed #64748b; text-align: center; font-size: 8pt; color: #64748b; margin: 4mm 0; line-height: 0.1; }
+    .esc-cut span { background: #fff; padding: 0 8px; }
+    .esc-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; border-bottom: 1.5px solid #cbd5e1; padding-bottom: 6px; margin-bottom: 8px; }
+    .esc-meta { font-size: 7.5pt; font-weight: 700; color: #475569; }
+    .esc-title { font-size: 11pt; font-weight: 900; color: #1e3a8a; margin-top: 2px; }
+    .esc-code-box { display: flex; align-items: center; gap: 4px; font-size: 8pt; font-weight: 900; color: #0f172a; }
+    .esc-code-box b { display: inline-flex; width: 22px; height: 26px; border: 1.8px solid #1e3a8a; border-radius: 5px; align-items: center; justify-content: center; font-size: 11pt; }
+    .esc-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .esc-clue { border: 1px solid #cbd5e1; border-left: 4px solid #4f46e5; border-radius: 8px; padding: 7px 9px; background: #f8fafc; }
+    .esc-num { font-size: 7.5pt; font-weight: 900; color: #4f46e5; }
+    .esc-q { font-size: 9.8pt; font-weight: 700; margin: 4px 0; }
+    .esc-hint { font-size: 7.6pt; color: #64748b; }
+    .esc-ans { font-size: 8.5pt; font-weight: 800; color: #0f172a; margin-top: 6px; }
+    .esc-foot { font-size: 7.8pt; font-weight: 700; color: #166534; text-align: center; margin-top: 8px; }
+    .esc-key { font-size: 7.5pt; color: #64748b; text-align: right; margin-top: 4px; }
+  `;
+  const body = `<div class="esc-sheet">${oneCard}<div class="esc-cut"><span>✂ Découper (2 fiches Escape Game par A4) ✂</span></div>${oneCard}</div><div class="esc-key">🔑 Clé prof (ne pas distribuer) : ${padlockState.code}</div>`;
+  const win = window.open('', '_blank', 'width=920,height=780');
+  if (!win) { document.getElementById('print-area').innerHTML = `<style>${css}</style>${body}`; window.print(); return; }
+  win.document.open();
+  win.document.write(`<!DOCTYPE html><html lang="fr"><head><meta charset="UTF-8"><title>Fiche Escape Game — ${escapeHtml(chTitle)}</title><style>${css}</style></head><body>${body}</body></html>`);
+  win.document.close(); win.focus();
+  setTimeout(() => win.print(), 300);
 }
 
 function initPadlockTbi(chId) {
@@ -783,7 +860,10 @@ function renderPadlockTbiUI() {
           <span class="flash-cat-pill" style="background:#fef3c7; color:#92400e;">Essais : ${'🔑'.repeat(padlockState.triesLeft)}${'⚫'.repeat(Math.max(0, 3 - padlockState.triesLeft))}</span>
           <select class="hub-select" onchange="padlockState.teamIdx=Number(this.value)">${ilotOpts}</select>
         </div>
-        <button type="button" class="btn btn-primary" onclick="initPadlockTbi(padlockState.chapterId)">🔄 Nouveau cadenas</button>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button type="button" class="btn btn-success" onclick="printPadlockMissionPdf()" title="Imprimer les 4 énigmes (2 fiches par A4) pour la recherche en îlots">🖨️ Fiche Escape (PDF)</button>
+          <button type="button" class="btn btn-primary" onclick="initPadlockTbi(padlockState.chapterId)">🔄 Nouveau cadenas</button>
+        </div>
       </div>
 
       <div class="padlock-layout">
@@ -1133,6 +1213,89 @@ function drawRandomSeat() {
   }, 85);
 }
 
+function toggleSeatingFlipView() {
+  const cls = getActiveClass();
+  const plan = ensureClassSeatingPlan(cls);
+  plan.flipped = !plan.flipped;
+  saveAppState();
+  renderSeatingModal();
+}
+
+function launchRelayFromSeatingPlan() {
+  const cls = getActiveClass();
+  const plan = ensureClassSeatingPlan(cls);
+  let activeIlots = 6;
+  if (plan.layout === 'ilots') {
+    let cnt = 0;
+    for (let g = 0; g < 6; g++) {
+      if (plan.seats.slice(g * 5, g * 5 + 5).some(Boolean)) cnt++;
+    }
+    activeIlots = Math.max(3, Math.min(8, cnt || 6));
+  } else {
+    const stuN = (cls.students || []).length;
+    activeIlots = Math.max(3, Math.min(8, Math.ceil(stuN / 4) || 5));
+  }
+  closeSeatingModal();
+  if (typeof openGamesModal === 'function') {
+    openGamesModal('relay');
+    if (typeof initRelayGame === 'function') initRelayGame(activeIlots);
+  }
+}
+
+function printSeatingPlanPdf() {
+  const cls = getActiveClass();
+  const plan = ensureClassSeatingPlan(cls);
+  const absSet = new Set(cls.absent || []);
+  const flipped = !!plan.flipped;
+  const viewLbl = flipped ? 'Vue TBI / Élèves (Tableau en bas)' : 'Vue Bureau Professeur (Tableau en haut)';
+  const today = new Date().toLocaleDateString('fr-FR');
+
+  const mkTile = (idx) => {
+    const stu = plan.seats[idx];
+    const isAbs = stu && absSet.has(stu);
+    return `<div class="p-seat ${!stu ? 'empty' : ''} ${isAbs ? 'abs' : ''}">${stu ? escapeHtml(stu) : '—'}${isAbs ? ' <small>(Abs)</small>' : ''}</div>`;
+  };
+
+  let gridHtml = '';
+  if (plan.layout === 'ilots') {
+    const order = flipped ? [5, 4, 3, 2, 1, 0] : [0, 1, 2, 3, 4, 5];
+    gridHtml = `<div class="p-ilots">` + order.map(g => {
+      const base = g * 5;
+      return `<div class="p-ilot"><div class="p-ilot-t">Îlot ${g + 1}</div><div class="p-ilot-g">${[0, 1, 2, 3, 4].map(k => mkTile(base + k)).join('')}</div></div>`;
+    }).join('') + `</div>`;
+  } else {
+    const indices = Array.from({ length: 30 }, (_, i) => i);
+    const ordered = flipped ? [...indices].reverse() : indices;
+    gridHtml = `<div class="p-rows">${ordered.map(mkTile).join('')}</div>`;
+  }
+
+  const boardBar = `<div class="p-board">🖥️ TABLEAU / TBI — BUREAU PROFESSEUR</div>`;
+  const css = `
+    @page { size: A4 landscape; margin: 10mm; }
+    body { font-family: Arial, sans-serif; color: #0f172a; margin: 0; }
+    .p-head { display: flex; justify-content: space-between; align-items: baseline; border-bottom: 2px solid #1e3a8a; padding-bottom: 5px; margin-bottom: 10px; }
+    h1 { margin: 0; font-size: 14pt; color: #1e3a8a; }
+    .p-board { background: #1e293b; color: #fff; text-align: center; font-weight: 900; font-size: 9.5pt; padding: 6px; border-radius: 8px; margin: 8px 0; }
+    .p-rows { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; }
+    .p-ilots { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+    .p-ilot { border: 1.5px solid #94a3b8; border-radius: 10px; padding: 8px; background: #f8fafc; }
+    .p-ilot-t { font-weight: 900; font-size: 9.5pt; color: #312e81; margin-bottom: 6px; }
+    .p-ilot-g { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; }
+    .p-seat { border: 1.5px solid #475569; border-radius: 7px; padding: 8px 6px; text-align: center; font-weight: 800; font-size: 9.5pt; min-height: 22px; background: #fff; }
+    .p-seat.empty { border-style: dashed; border-color: #cbd5e1; color: #94a3b8; font-weight: 400; }
+    .p-seat.abs { background: #fef2f2; border-color: #ef4444; color: #991b1b; }
+  `;
+  const body = `
+    <div class="p-head"><h1>🪑 Plan de classe — ${escapeHtml(cls.name)}</h1><span>${escapeHtml(viewLbl)} • ${today}</span></div>
+    ${flipped ? `${gridHtml}${boardBar}` : `${boardBar}${gridHtml}`}`;
+  const win = window.open('', '_blank', 'width=1020,height=740');
+  if (!win) { document.getElementById('print-area').innerHTML = `<style>${css}</style>${body}`; window.print(); return; }
+  win.document.open();
+  win.document.write(`<!DOCTYPE html><html lang="fr"><head><meta charset="UTF-8"><title>Plan de classe — ${escapeHtml(cls.name)}</title><style>${css}</style></head><body>${body}</body></html>`);
+  win.document.close(); win.focus();
+  setTimeout(() => win.print(), 300);
+}
+
 function renderSeatingModal() {
   const title = document.getElementById('seatingModalTitle');
   const body = document.getElementById('seatingModalBody');
@@ -1141,6 +1304,7 @@ function renderSeatingModal() {
   const plan = ensureClassSeatingPlan(cls);
   const absSet = new Set(cls.absent || []);
   const presentN = (cls.students || []).filter(s => !absSet.has(s)).length;
+  const flipped = !!plan.flipped;
   if (title) title.textContent = `🪑 Plan de classe interactif — ${cls.name} (${presentN}/${(cls.students || []).length} présents)`;
 
   const winnerStu = seatingUIState.highlightedSeat !== null ? plan.seats[seatingUIState.highlightedSeat] : '';
@@ -1172,7 +1336,8 @@ function renderSeatingModal() {
 
   let roomHtml = '';
   if (plan.layout === 'ilots') {
-    roomHtml = `<div class="seating-ilots-grid">` + Array.from({ length: 6 }, (_, g) => {
+    const order = flipped ? [5, 4, 3, 2, 1, 0] : [0, 1, 2, 3, 4, 5];
+    roomHtml = `<div class="seating-ilots-grid">` + order.map(g => {
       const base = g * 5;
       return `
         <div class="seating-ilot-cluster">
@@ -1181,21 +1346,28 @@ function renderSeatingModal() {
         </div>`;
     }).join('') + `</div>`;
   } else {
-    roomHtml = `<div class="seating-rows-grid">${Array.from({ length: 30 }, (_, i) => renderSeatTile(i)).join('')}</div>`;
+    const indices = Array.from({ length: 30 }, (_, i) => i);
+    const ordered = flipped ? [...indices].reverse() : indices;
+    roomHtml = `<div class="seating-rows-grid">${ordered.map(renderSeatTile).join('')}</div>`;
   }
+
+  const boardBarHtml = `<div class="seating-board-bar">🖥️ TABLEAU / TBI — BUREAU PROFESSEUR (${flipped ? 'Vue TBI / Élèves 180°' : 'Vue Bureau Prof'})</div>`;
 
   body.innerHTML = `
     <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
       <div style="display:flex; gap:6px; flex-wrap:wrap;">
-        <button type="button" class="btn ${seatingUIState.mode === 'course' ? 'btn-primary' : 'btn-secondary'}" style="padding:6px 12px; font-size:0.82rem;" onclick="seatingUIState.mode='course'; seatingUIState.selectedSeat=null; renderSeatingModal();">🎓 Mode Cours (Absents &amp; +1)</button>
-        <button type="button" class="btn ${seatingUIState.mode === 'edit' ? 'btn-primary' : 'btn-secondary'}" style="padding:6px 12px; font-size:0.82rem;" onclick="seatingUIState.mode='edit'; renderSeatingModal();">✋ Déplacer / Échanger</button>
-        <button type="button" class="btn ${plan.layout === 'rows' ? 'btn-success' : 'btn-secondary'}" style="padding:6px 10px; font-size:0.8rem;" onclick="setSeatingLayout('rows')">📏 Rangées</button>
-        <button type="button" class="btn ${plan.layout === 'ilots' ? 'btn-success' : 'btn-secondary'}" style="padding:6px 10px; font-size:0.8rem;" onclick="setSeatingLayout('ilots')">👥 6 Îlots</button>
+        <button type="button" class="btn ${seatingUIState.mode === 'course' ? 'btn-primary' : 'btn-secondary'}" style="padding:6px 11px; font-size:0.8rem;" onclick="seatingUIState.mode='course'; seatingUIState.selectedSeat=null; renderSeatingModal();">🎓 Cours (Absents &amp; +1)</button>
+        <button type="button" class="btn ${seatingUIState.mode === 'edit' ? 'btn-primary' : 'btn-secondary'}" style="padding:6px 11px; font-size:0.8rem;" onclick="seatingUIState.mode='edit'; renderSeatingModal();">✋ Déplacer</button>
+        <button type="button" class="btn ${plan.layout === 'rows' ? 'btn-success' : 'btn-secondary'}" style="padding:6px 9px; font-size:0.78rem;" onclick="setSeatingLayout('rows')">📏 Rangées</button>
+        <button type="button" class="btn ${plan.layout === 'ilots' ? 'btn-success' : 'btn-secondary'}" style="padding:6px 9px; font-size:0.78rem;" onclick="setSeatingLayout('ilots')">👥 6 Îlots</button>
+        <button type="button" class="btn ${flipped ? 'btn-primary' : 'btn-secondary'}" style="padding:6px 9px; font-size:0.78rem;" onclick="toggleSeatingFlipView()" title="Inverser le plan à 180° entre vue prof et vue TBI élèves">🔄 ${flipped ? 'Vue TBI 180°' : 'Vue Bureau'}</button>
       </div>
       <div style="display:flex; gap:6px; flex-wrap:wrap;">
-        <button type="button" class="btn btn-flash" style="padding:6px 14px; font-size:0.84rem;" onclick="drawRandomSeat()">🎲 Tirer au sort sur le plan</button>
-        <button type="button" class="btn btn-secondary" style="padding:6px 10px; font-size:0.8rem;" onclick="shuffleSeatingPlan()">🔀 Mélanger</button>
-        <button type="button" class="btn btn-secondary" style="padding:6px 10px; font-size:0.8rem;" onclick="syncSeatingWithClassStudents(true)" title="Réaligner sur l'ordre alphabétique de la classe">↺ Synchro</button>
+        <button type="button" class="btn btn-flash" style="padding:6px 12px; font-size:0.82rem;" onclick="drawRandomSeat()">🎲 Tirer au sort</button>
+        <button type="button" class="btn btn-success" style="padding:6px 10px; font-size:0.78rem;" onclick="launchRelayFromSeatingPlan()" title="Ouvrir le Relais d'îlots calibré sur ces îlots">🏁 Relais îlots</button>
+        <button type="button" class="btn btn-secondary" style="padding:6px 9px; font-size:0.78rem;" onclick="printSeatingPlanPdf()" title="Imprimer le plan de classe en A4 paysage">🖨️ PDF</button>
+        <button type="button" class="btn btn-secondary" style="padding:6px 9px; font-size:0.78rem;" onclick="shuffleSeatingPlan()" title="Mélanger les places">🔀</button>
+        <button type="button" class="btn btn-secondary" style="padding:6px 9px; font-size:0.78rem;" onclick="syncSeatingWithClassStudents(true)" title="Réaligner sur l'ordre alphabétique">↺</button>
       </div>
     </div>
 
@@ -1203,14 +1375,13 @@ function renderSeatingModal() {
       <div style="background:linear-gradient(135deg,#fef3c7,#dcfce7); border:2px solid #16a34a; border-radius:10px; padding:8px 14px; text-align:center; font-size:1rem; font-weight:900; color:#14532d;">
         🎯 Élève tiré(e) au sort : <strong>${escapeHtml(winnerStu)}</strong> !
       </div>` : `
-      <div style="font-size:0.8rem; font-weight:700; color:#475569;">
+      <div style="font-size:0.79rem; font-weight:700; color:#475569;">
         ${seatingUIState.mode === 'edit'
           ? '✋ Glisse-dépose une table sur une autre (ou clique sur 2 places au TBI) pour réorganiser la salle.'
-          : '🎓 Clique sur un élève pour le marquer Absent/Présent (synchro automatique), ou clique sur « +1 » pour sa participation.'}
+          : '🎓 Clique sur un élève pour le marquer Absent/Présent (synchro automatique), ou « +1 » pour la participation.'}
       </div>`}
 
-    <div class="seating-board-bar">🖥️ TABLEAU / TBI — BUREAU PROFESSEUR</div>
-    ${roomHtml}`;
+    ${flipped ? `${roomHtml}${boardBarHtml}` : `${boardBarHtml}${roomHtml}`}`;
 }
 
 /* ==========================================================================
@@ -1398,4 +1569,638 @@ function renderDailyChallengeTbi() {
             </div>` : ''}
         </div>`).join('')}
     </div>`;
+}
+
+/* ==========================================================================
+ * 8. 🔢 « LE COMPTE EST BON » (CLASSIQUE & SPÉCIAL 4e RELATIFS + SOLVEUR — v128)
+ * ========================================================================== */
+const cebState = {
+  mode: 'classic', // 'classic' | 'relatifs'
+  target: 0,
+  initialPlates: [],
+  plates: [],
+  steps: [],
+  selA: null,
+  selOp: null,
+  remSec: 120,
+  running: false,
+  timerHandle: null,
+  solutionText: '',
+  showSolution: false,
+  teamIdx: 0,
+  awarded: false,
+  msg: ''
+};
+
+function stopCebTimer() {
+  if (cebState.timerHandle) { clearInterval(cebState.timerHandle); cebState.timerHandle = null; }
+  cebState.running = false;
+}
+
+function solveCompteEstBon(platesArr, target, allowNegative = false) {
+  let bestDiff = Infinity;
+  let bestSteps = [];
+  let bestVal = null;
+  let nodes = 0;
+  const MAX_NODES = 18000;
+
+  function dfs(items, steps) {
+    if (nodes > MAX_NODES || bestDiff === 0) return;
+    nodes++;
+    for (const it of items) {
+      const d = Math.abs(it.v - target);
+      if (d < bestDiff) {
+        bestDiff = d; bestVal = it.v; bestSteps = steps.slice();
+        if (d === 0) return;
+      }
+    }
+    if (items.length <= 1) return;
+    const n = items.length;
+    for (let i = 0; i < n; i++) {
+      for (let j = i + 1; j < n; j++) {
+        const a = items[i].v, b = items[j].v;
+        const rest = items.filter((_, k) => k !== i && k !== j);
+        const fN = (x) => (x < 0 ? `−${Math.abs(x)}` : String(x));
+        const f2 = (x) => (x < 0 ? `(−${Math.abs(x)})` : String(x));
+        const cands = [];
+        cands.push({ v: a + b, txt: `${fN(a)} + ${f2(b)} = ${fN(a + b)}` });
+        if (a !== 1 && b !== 1 && a !== 0 && b !== 0 && Math.abs(a * b) <= 9999) {
+          cands.push({ v: a * b, txt: `${fN(a)} × ${f2(b)} = ${fN(a * b)}` });
+        }
+        if (allowNegative || a >= b) cands.push({ v: a - b, txt: `${fN(a)} − ${f2(b)} = ${fN(a - b)}` });
+        if (allowNegative || b > a)  cands.push({ v: b - a, txt: `${fN(b)} − ${f2(a)} = ${fN(b - a)}` });
+        if (b !== 0 && b !== 1 && b !== -1 && a % b === 0) cands.push({ v: a / b, txt: `${fN(a)} ÷ ${f2(b)} = ${fN(a / b)}` });
+        if (a !== 0 && a !== 1 && a !== -1 && b % a === 0) cands.push({ v: b / a, txt: `${fN(b)} ÷ ${f2(a)} = ${fN(b / a)}` });
+        for (const c of cands) {
+          if (!allowNegative && c.v <= 0) continue;
+          if (Math.abs(c.v) > 9999) continue;
+          dfs([...rest, { v: c.v }], [...steps, c.txt]);
+          if (bestDiff === 0 || nodes > MAX_NODES) return;
+        }
+      }
+    }
+  }
+  dfs(platesArr.map(v => ({ v })), []);
+  return { exact: bestDiff === 0, val: bestVal, diff: bestDiff, steps: bestSteps };
+}
+
+function initCebGame(forcedMode) {
+  stopCebTimer();
+  if (forcedMode) cebState.mode = forcedMode;
+  if (cebState.mode === 'relatifs') {
+    const pool = [-10, -8, -7, -6, -5, -4, -3, -2, 2, 3, 4, 5, 6, 7, 8, 9, 10];
+    cebState.initialPlates = shuffle(pool).slice(0, 6);
+    if (!cebState.initialPlates.some(x => x < 0)) cebState.initialPlates[0] = -cebState.initialPlates[0];
+    let t = randInt(-95, 95);
+    if (Math.abs(t) < 12) t = -47;
+    cebState.target = t;
+  } else {
+    const small = [1, 1, 2, 2, 3, 3, 4, 4, 5, 5, 6, 6, 7, 7, 8, 8, 9, 9, 10, 10];
+    const big = [25, 50, 75, 100];
+    const nbBig = pick([1, 2]);
+    cebState.initialPlates = [...shuffle(big).slice(0, nbBig), ...shuffle(small).slice(0, 6 - nbBig)];
+    cebState.target = randInt(101, 899);
+  }
+  cebState.plates = cebState.initialPlates.map(val => ({ val, used: false }));
+  cebState.steps = [];
+  cebState.selA = null;
+  cebState.selOp = null;
+  cebState.remSec = 120;
+  cebState.showSolution = false;
+  cebState.solutionText = '';
+  cebState.awarded = false;
+  cebState.msg = 'Clique sur une plaque, puis une opération (+, −, ×, ÷), puis une 2e plaque !';
+  if (gamesActiveTab === 'ceb') renderCebUI();
+}
+
+function resetCebSteps() {
+  cebState.plates = cebState.initialPlates.map(val => ({ val, used: false }));
+  cebState.steps = [];
+  cebState.selA = null;
+  cebState.selOp = null;
+  cebState.msg = 'Plaques réinitialisées : construis un nouveau chemin !';
+  renderCebUI();
+}
+
+function undoCebStep() {
+  if (!cebState.steps.length) return;
+  const last = cebState.steps.pop();
+  cebState.plates.pop();
+  cebState.plates[last.idxA].used = false;
+  cebState.plates[last.idxB].used = false;
+  cebState.selA = null;
+  cebState.selOp = null;
+  cebState.msg = 'Dernière étape annulée.';
+  renderCebUI();
+}
+
+function toggleCebTimer() {
+  if (cebState.running) { stopCebTimer(); renderCebUI(); return; }
+  cebState.running = true;
+  cebState.timerHandle = setInterval(() => {
+    cebState.remSec--;
+    const el = document.getElementById('cebClockSpan');
+    if (el) el.textContent = fmtPacerSec(cebState.remSec);
+    if (cebState.remSec <= 0) {
+      stopCebTimer();
+      if (typeof playBeep === 'function') playBeep(false);
+      renderCebUI();
+    }
+  }, 1000);
+  renderCebUI();
+}
+
+function clickCebPlate(idx) {
+  const pl = cebState.plates[idx];
+  if (!pl || pl.used) return;
+  if (cebState.selA === null || cebState.selOp === null) {
+    cebState.selA = idx;
+    renderCebUI();
+    return;
+  }
+  if (cebState.selA === idx) { cebState.selA = null; cebState.selOp = null; renderCebUI(); return; }
+  const a = cebState.plates[cebState.selA].val;
+  const b = pl.val;
+  const op = cebState.selOp;
+  let res = null;
+  if (op === '+') res = a + b;
+  else if (op === '−') {
+    if (cebState.mode === 'classic' && a - b < 0) { cebState.msg = '⚠️ En mode classique, le résultat doit rester positif !'; renderCebUI(); return; }
+    res = a - b;
+  } else if (op === '×') res = a * b;
+  else if (op === '÷') {
+    if (b === 0 || a % b !== 0) { cebState.msg = '⚠️ Division non exacte (uniquement des entiers) !'; renderCebUI(); return; }
+    res = a / b;
+  }
+  cebState.plates[cebState.selA].used = true;
+  cebState.plates[idx].used = true;
+  const newIdx = cebState.plates.length;
+  cebState.plates.push({ val: res, used: false });
+  cebState.steps.push({ a, op, b, res, idxA: cebState.selA, idxB: idx, newIdx });
+  cebState.selA = null;
+  cebState.selOp = null;
+  if (res === cebState.target) {
+    stopCebTimer();
+    cebState.msg = `🏆 LE COMPTE EST BON ! Cible ${cebState.target < 0 ? '−' + Math.abs(cebState.target) : cebState.target} atteinte exactement !`;
+    if (typeof playPickerWinner === 'function') playPickerWinner();
+  } else {
+    cebState.msg = `✅ Étape ajoutée (écart actuel : ${Math.abs(res - cebState.target)}).`;
+    if (typeof playPickerTone === 'function') playPickerTone(640, 0.06, 0.4);
+  }
+  renderCebUI();
+}
+
+function revealCebSolution() {
+  if (!cebState.solutionText) {
+    const sol = solveCompteEstBon(cebState.initialPlates, cebState.target, cebState.mode === 'relatifs');
+    const fN = (x) => (x < 0 ? `−${Math.abs(x)}` : String(x));
+    cebState.solutionText = sol.steps.length
+      ? `${sol.exact ? '✅ Compte exact trouvé' : `🎯 Meilleure approche (${fN(sol.val)}, écart ${sol.diff})`} :<br>` + sol.steps.map((s, i) => `<strong>${i + 1})</strong> ${s}`).join(' &nbsp;•&nbsp; ')
+      : `La cible est déjà sur une plaque !`;
+  }
+  cebState.showSolution = true;
+  renderCebUI();
+}
+
+function awardCebToScoreboard() {
+  if (cebState.awarded) return;
+  const exact = cebState.plates.some(p => p.val === cebState.target);
+  const pts = exact ? 3 : 1;
+  const scores = ensureClassScores();
+  while (scores.length <= cebState.teamIdx) scores.push(0);
+  addScoreToTeam(cebState.teamIdx, pts);
+  cebState.awarded = true;
+  toggleScoreboard(true);
+  renderCebUI();
+}
+
+function renderCebUI() {
+  const container = document.getElementById('gamesContainer');
+  if (!container) return;
+  if (!cebState.plates.length) initCebGame();
+  const fN = (x) => (x < 0 ? `−${Math.abs(x)}` : String(x));
+  const f2 = (x) => (x < 0 ? `(−${Math.abs(x)})` : String(x));
+  const ilotOpts = Array.from({ length: 8 }, (_, i) => `<option value="${i}" ${cebState.teamIdx === i ? 'selected' : ''}>Îlot ${i + 1}</option>`).join('');
+  const reached = cebState.plates.some(p => p.val === cebState.target);
+
+  container.innerHTML = `
+    <div class="games-wrap">
+      <div class="games-bar">
+        <div style="display:flex; flex-wrap:wrap; align-items:center; gap:8px;">
+          <select class="hub-select" onchange="initCebGame(this.value)">
+            <option value="classic" ${cebState.mode === 'classic' ? 'selected' : ''}>🔢 Classique (101–899)</option>
+            <option value="relatifs" ${cebState.mode === 'relatifs' ? 'selected' : ''}>± Spécial 4e Relatifs (−95 à +95)</option>
+          </select>
+          <span style="font-family:monospace; font-size:1rem; font-weight:900; background:#0f172a; color:#38bdf8; padding:4px 11px; border-radius:9px;">⏱️ <span id="cebClockSpan">${fmtPacerSec(cebState.remSec)}</span></span>
+          <button type="button" class="btn ${cebState.running ? 'btn-danger' : 'btn-success'}" style="padding:5px 11px; font-size:0.82rem;" onclick="toggleCebTimer()">${cebState.running ? '⏸ Pause' : '▶ Chrono 2 min'}</button>
+          <select class="hub-select" onchange="cebState.teamIdx=Number(this.value)">${ilotOpts}</select>
+        </div>
+        <div style="display:flex; gap:7px; flex-wrap:wrap;">
+          <button type="button" class="btn btn-secondary" onclick="revealCebSolution()">💡 Voir une solution</button>
+          <button type="button" class="btn btn-primary" onclick="initCebGame()">🎲 Nouveau tirage</button>
+        </div>
+      </div>
+
+      <div class="ceb-layout">
+        <div class="ceb-main-card">
+          <div style="display:flex; align-items:center; justify-content:center; gap:14px; flex-wrap:wrap;">
+            <span style="font-size:0.9rem; font-weight:900; text-transform:uppercase; color:#475569;">Cible à atteindre :</span>
+            <span class="ceb-target-box ${reached ? 'reached' : ''}">${fN(cebState.target)}</span>
+          </div>
+          <div class="ceb-plates-row">
+            ${cebState.plates.map((p, i) => `
+              <button type="button" class="ceb-plate ${p.used ? 'used' : ''} ${cebState.selA === i ? 'sel' : ''} ${i >= 6 ? 'derived' : ''}" ${p.used ? 'disabled' : ''} onclick="clickCebPlate(${i})">${fN(p.val)}</button>
+            `).join('')}
+          </div>
+          <div style="display:flex; justify-content:center; gap:8px; flex-wrap:wrap;">
+            ${['+', '−', '×', '÷'].map(op => `
+              <button type="button" class="btn ${cebState.selOp === op ? 'btn-primary' : 'btn-secondary'}" style="min-width:54px; font-size:1.25rem; font-weight:900; padding:6px 14px;" ${cebState.selA === null ? 'disabled' : ''} onclick="cebState.selOp='${op}'; renderCebUI();">${op}</button>
+            `).join('')}
+          </div>
+          <div style="text-align:center; font-weight:800; font-size:0.92rem; color:${reached ? '#15803d' : '#334155'};">${cebState.msg}</div>
+          <div style="display:flex; justify-content:center; gap:8px; flex-wrap:wrap;">
+            <button type="button" class="btn btn-secondary" ${!cebState.steps.length ? 'disabled' : ''} onclick="undoCebStep()">↩️ Annuler</button>
+            <button type="button" class="btn btn-secondary" ${!cebState.steps.length ? 'disabled' : ''} onclick="resetCebSteps()">↺ Effacer étapes</button>
+            <button type="button" class="btn ${cebState.awarded ? 'btn-success' : 'btn-flash'}" ${cebState.awarded ? 'disabled' : ''} onclick="awardCebToScoreboard()">${cebState.awarded ? '✓ Crédité !' : `🏆 Créditer Îlot ${cebState.teamIdx + 1} (${reached ? '+3' : '+1'} pt)`}</button>
+          </div>
+          ${cebState.showSolution ? `<div style="background:#eef2ff; border:1.5px solid #818cf8; border-radius:10px; padding:10px 12px; font-size:0.86rem; color:#312e81; line-height:1.5;">${cebState.solutionText}</div>` : ''}
+        </div>
+
+        <div class="bingo-history-card">
+          <div style="font-size:0.84rem; font-weight:900; color:#1e293b; border-bottom:1.5px solid #e2e8f0; padding-bottom:6px; margin-bottom:8px;">🧮 Étapes construites (${cebState.steps.length})</div>
+          ${cebState.steps.length ? cebState.steps.map((s, i) => `
+            <div class="bingo-hist-row"><span><strong>${i + 1}.</strong> ${fN(s.a)} ${s.op} ${f2(s.b)}</span><span class="bingo-ans-chip">${fN(s.res)}</span></div>
+          `).join('') : `<div style="font-size:0.82rem; color:#64748b; text-align:center; padding:16px 0;">Aucune opération posée.</div>`}
+        </div>
+      </div>
+    </div>`;
+}
+
+/* ==========================================================================
+ * 9. 🏃‍♂️ MODULE « COURSE AUX NOMBRES » (30 QUESTIONS • 9 MIN — TBI + PDF A/B)
+ * ========================================================================== */
+const canState = {
+  period: 'all',
+  remSec: 540,
+  running: false,
+  timerHandle: null,
+  subjectA: [],
+  subjectB: []
+};
+
+function stopCanTbiTimer() {
+  if (canState.timerHandle) { clearInterval(canState.timerHandle); canState.timerHandle = null; }
+  canState.running = false;
+}
+
+function buildCan30Questions(period) {
+  const out = [];
+  const autoPool = (typeof AUTOMATISMES_BANK !== 'undefined' && Array.isArray(AUTOMATISMES_BANK))
+    ? AUTOMATISMES_BANK.filter(it => period === 'all' || Number(it.period) <= Number(period))
+    : [];
+  const duelThemes = ['tables', 'relatifs', 'fractions', 'prop', 'carres', 'equations', 'puissances', 'litteral', 'pythagore', 'vitesses', 'stats', 'probas', 'volumes', 'arithmetique', 'milieux_cercle', 'fonctions'];
+  for (let i = 0; i < 30; i++) {
+    const diff = i < 10 ? 1 : (i < 22 ? 2 : 3);
+    if (i % 2 === 0 && autoPool.length) {
+      const it = autoPool[(i * 3 + randInt(0, autoPool.length - 1)) % autoPool.length];
+      const q = it.gen();
+      out.push({ q: q.question, a: q.answer });
+    } else {
+      const q = genDuelQuestion(duelThemes[i % duelThemes.length], diff);
+      out.push({ q: q.q, a: q.options[q.correctIdx] });
+    }
+  }
+  return out;
+}
+
+function openCourseNombresModal() {
+  const m = document.getElementById('courseNombresModal');
+  if (!m) return;
+  if (!canState.subjectA.length) regenerateCourseNombres();
+  renderCourseNombresModal();
+  m.classList.add('open');
+}
+
+function closeCourseNombresModal() {
+  stopCanTbiTimer();
+  const m = document.getElementById('courseNombresModal');
+  if (m) m.classList.remove('open');
+}
+
+function regenerateCourseNombres() {
+  const sel = document.getElementById('canPeriodSel');
+  if (sel) canState.period = sel.value;
+  canState.subjectA = buildCan30Questions(canState.period);
+  canState.subjectB = buildCan30Questions(canState.period);
+  renderCourseNombresModal();
+}
+
+function toggleCanTbiTimer() {
+  if (canState.running) { stopCanTbiTimer(); renderCourseNombresModal(); return; }
+  if (canState.remSec <= 0) canState.remSec = 540;
+  canState.running = true;
+  canState.timerHandle = setInterval(() => {
+    canState.remSec--;
+    const el = document.getElementById('canBigClock');
+    const bar = document.getElementById('canTimeBar');
+    if (el) el.textContent = fmtPacerSec(canState.remSec);
+    if (bar) bar.style.width = `${Math.round((canState.remSec / 540) * 100)}%`;
+    if (canState.remSec === 60 && typeof playPickerTone === 'function') playPickerTone(720, 0.14, 0.5);
+    if (canState.remSec <= 0) {
+      stopCanTbiTimer();
+      if (typeof playBeep === 'function') playBeep(false);
+      renderCourseNombresModal();
+    }
+  }, 1000);
+  renderCourseNombresModal();
+}
+
+function resetCanTbiTimer() {
+  stopCanTbiTimer();
+  canState.remSec = 540;
+  renderCourseNombresModal();
+}
+
+function renderCourseNombresModal() {
+  const body = document.getElementById('courseNombresBody');
+  if (!body) return;
+  const pct = Math.round((canState.remSec / 540) * 100);
+  body.innerHTML = `
+    <div style="background:linear-gradient(135deg,#0f172a,#1e3a8a); color:#fff; border-radius:14px; padding:14px 18px; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px;">
+      <div>
+        <div style="font-size:0.78rem; font-weight:800; color:#7dd3fc; text-transform:uppercase;">⏱️ Chronomètre officiel TBI — 30 questions sans calculatrice</div>
+        <div id="canBigClock" style="font-family:monospace; font-size:2.6rem; font-weight:900; color:${canState.remSec <= 60 ? '#fca5a5' : '#ffffff'}; line-height:1.1;">${fmtPacerSec(canState.remSec)}</div>
+      </div>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button type="button" class="btn ${canState.running ? 'btn-danger' : 'btn-success'}" style="padding:10px 20px; font-size:0.98rem;" onclick="toggleCanTbiTimer()">${canState.running ? '⏸ Pause' : '▶ Top départ (9 min)'}</button>
+        <button type="button" class="btn btn-secondary" onclick="resetCanTbiTimer()">↺ 09:00</button>
+      </div>
+      <div style="width:100%; height:8px; background:rgba(255,255,255,0.16); border-radius:999px; overflow:hidden;">
+        <div id="canTimeBar" style="height:100%; width:${pct}%; background:linear-gradient(90deg,#38bdf8,#22c55e); transition:width 0.5s linear;"></div>
+      </div>
+    </div>
+
+    <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center; justify-content:space-between; background:#f8fafc; border:1.5px solid #cbd5e1; border-radius:10px; padding:9px 12px;">
+      <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+        <strong style="font-size:0.84rem;">Périmètre :</strong>
+        <select id="canPeriodSel" class="hub-select" onchange="regenerateCourseNombres()">
+          <option value="all" ${canState.period === 'all' ? 'selected' : ''}>Toute l'année de 4e (P1 → P5)</option>
+          <option value="1" ${canState.period === '1' ? 'selected' : ''}>Jusqu'à Période 1</option>
+          <option value="2" ${canState.period === '2' ? 'selected' : ''}>Jusqu'à Période 2</option>
+          <option value="3" ${canState.period === '3' ? 'selected' : ''}>Jusqu'à Période 3</option>
+          <option value="4" ${canState.period === '4' ? 'selected' : ''}>Jusqu'à Période 4</option>
+        </select>
+        <button type="button" class="btn btn-secondary" onclick="regenerateCourseNombres()">🎲 Nouveau tirage A/B</button>
+      </div>
+      <button type="button" class="btn btn-primary" onclick="printCourseNombresPdf()">🖨️ Imprimer Sujets A &amp; B + Corrigés (PDF)</button>
+    </div>
+
+    <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(290px, 1fr)); gap:10px; max-height:36vh; overflow:auto;">
+      <div style="background:#fff; border:1.5px solid #cbd5e1; border-radius:10px; padding:10px;">
+        <div style="font-weight:900; font-size:0.86rem; color:#1e3a8a; margin-bottom:6px;">📘 Aperçu Sujet A (30 questions)</div>
+        <ol style="margin:0; padding-left:20px; font-size:0.8rem; line-height:1.45;">
+          ${canState.subjectA.slice(0, 12).map(it => `<li>${it.q} <strong style="color:#15803d;">→ ${it.a}</strong></li>`).join('')}
+          <li style="list-style:none; color:#64748b; font-style:italic;">… + 18 autres questions incluses dans le PDF.</li>
+        </ol>
+      </div>
+      <div style="background:#f0fdf4; border:1.5px solid #86efac; border-radius:10px; padding:10px;">
+        <div style="font-weight:900; font-size:0.86rem; color:#166534; margin-bottom:6px;">📗 Aperçu Sujet B (30 questions)</div>
+        <ol style="margin:0; padding-left:20px; font-size:0.8rem; line-height:1.45;">
+          ${canState.subjectB.slice(0, 12).map(it => `<li>${it.q} <strong style="color:#15803d;">→ ${it.a}</strong></li>`).join('')}
+          <li style="list-style:none; color:#64748b; font-style:italic;">… + 18 autres questions incluses dans le PDF.</li>
+        </ol>
+      </div>
+    </div>`;
+}
+
+function printCourseNombresPdf() {
+  if (!canState.subjectA.length) regenerateCourseNombres();
+  const clsName = (typeof getActiveClass === 'function' && getActiveClass()) ? getActiveClass().name : '4e';
+  const mkPage = (tag, list) => `
+    <div class="can-page">
+      <div class="can-head">
+        <div>
+          <div class="can-meta">COLLÈGE PAUL HERMANN • Mathématiques 4<sup>e</sup> (${escapeHtml(clsName)})</div>
+          <div class="can-title">🏃‍♂️ Course aux Nombres — Sujet ${tag} (30 questions • 9 min • Sans calculatrice)</div>
+        </div>
+        <div class="can-id">Nom : ............................. &nbsp; <strong>Score : ...... / 30</strong></div>
+      </div>
+      <div class="can-cols">
+        <table class="can-tbl">${list.slice(0, 15).map((it, i) => `<tr><td class="n">${i + 1}</td><td class="q">${it.q}</td><td class="a"></td></tr>`).join('')}</table>
+        <table class="can-tbl">${list.slice(15, 30).map((it, i) => `<tr><td class="n">${i + 16}</td><td class="q">${it.q}</td><td class="a"></td></tr>`).join('')}</table>
+      </div>
+    </div>`;
+  const css = `
+    @page { size: A4 portrait; margin: 7mm; }
+    body { font-family: Arial, sans-serif; color: #0f172a; margin: 0; font-size: 8.4pt; }
+    .can-page { page-break-after: always; }
+    .can-head { display: flex; justify-content: space-between; align-items: flex-end; border-bottom: 2px solid #1e3a8a; padding-bottom: 5px; margin-bottom: 7px; gap: 10px; flex-wrap: wrap; }
+    .can-meta { font-size: 7.5pt; color: #475569; font-weight: 700; }
+    .can-title { font-size: 11pt; font-weight: 900; color: #1e3a8a; }
+    .can-id { font-size: 8.6pt; font-weight: 700; }
+    .can-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 5mm; }
+    .can-tbl { width: 100%; border-collapse: collapse; }
+    .can-tbl td { border: 1px solid #94a3b8; padding: 4px 5px; vertical-align: middle; height: 15.2mm; }
+    .can-tbl td.n { width: 18px; text-align: center; font-weight: 900; background: #f1f5f9; }
+    .can-tbl td.q { font-size: 8.2pt; line-height: 1.25; }
+    .can-tbl td.a { width: 52px; background: #fff; }
+    .can-corr { border: 2px solid #065f46; border-radius: 10px; padding: 10px 12px; }
+    .can-corr-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 8px; }
+    .can-corr ol { margin: 0; padding-left: 18px; columns: 2; font-size: 8pt; line-height: 1.45; }
+  `;
+  const body = `
+    ${mkPage('A', canState.subjectA)}
+    ${mkPage('B', canState.subjectB)}
+    <div class="can-corr">
+      <h2 style="margin:0; font-size:12pt; color:#065f46;">✅ CORRIGÉS ENSEIGNANT — Course aux Nombres 4<sup>e</sup></h2>
+      <div class="can-corr-cols">
+        <div><strong>📘 Sujet A :</strong><ol>${canState.subjectA.map(it => `<li>${it.a}</li>`).join('')}</ol></div>
+        <div><strong>📗 Sujet B :</strong><ol>${canState.subjectB.map(it => `<li>${it.a}</li>`).join('')}</ol></div>
+      </div>
+    </div>`;
+  const win = window.open('', '_blank', 'width=960,height=780');
+  if (!win) { document.getElementById('print-area').innerHTML = `<style>${css}</style>${body}`; window.print(); return; }
+  win.document.open();
+  win.document.write(`<!DOCTYPE html><html lang="fr"><head><meta charset="UTF-8"><title>Course aux Nombres 4e — Sujets A & B</title><style>${css}</style></head><body>${body}</body></html>`);
+  win.document.close(); win.focus();
+  setTimeout(() => win.print(), 350);
+}
+
+/* ==========================================================================
+ * 10. 🧩 GÉNÉRATEUR DE « NOMBRES CROISÉS » (GRILLE VÉRIFIÉE + PDF + CORRIGÉ)
+ * ========================================================================== */
+const crossNumState = { theme: 'mix', grid: [], hClues: [], vClues: [] };
+
+function makeClueForPositiveInt(val, theme) {
+  const n = Number(val);
+  const modes = theme === 'tables' ? ['mul', 'add']
+    : (theme === 'carres' ? ['sq', 'mul']
+    : (theme === 'equations' ? ['eq', 'add']
+    : (theme === 'relatifs' ? ['rel', 'eq']
+    : (theme === 'pourcentages' ? ['pct', 'mul'] : ['mul', 'rel', 'eq', 'pct', 'sq']))));
+  const m = pick(modes);
+  if (m === 'sq') {
+    const r = Math.round(Math.sqrt(n));
+    if (r * r === n) return `${r}²`;
+  }
+  if (m === 'mul') {
+    for (let d = 9; d >= 2; d--) {
+      if (n % d === 0 && n / d >= 2 && n / d <= 99) return `${d} × ${n / d}`;
+    }
+  }
+  if (m === 'rel') {
+    const k = randInt(5, 25);
+    return pick([`${n - k} − (−${k})`, `−${k} + ${n + k}`, `(−${k}) × (−1) + ${n - k}`]);
+  }
+  if (m === 'eq') {
+    const a = pick([2, 3, 4]), b = randInt(2, 12);
+    return `Solution de ${a}x + ${b} = ${a * n + b}`;
+  }
+  if (m === 'pct' && n >= 10) {
+    return pick([`10 % de ${n * 10}`, `25 % de ${n * 4}`, `50 % de ${n * 2}`]);
+  }
+  const b = randInt(11, Math.max(12, Math.floor(n / 2)));
+  return `${n - b} + ${b}`;
+}
+
+function generateCrossNumberGrid(theme) {
+  const d = () => randInt(1, 9);
+  const g = [
+    [d(), d(), d(), null, d()],
+    [d(), null, d(), d(), d()],
+    [d(), d(), d(), null, d()],
+    [null, d(), null, d(), d()],
+    [d(), d(), d(), d(), null]
+  ];
+  const hClues = [], vClues = [];
+  const R = 5, C = 5;
+  for (let r = 0; r < R; r++) {
+    let c = 0;
+    while (c < C) {
+      if (g[r][c] !== null && (c === 0 || g[r][c - 1] === null)) {
+        let numStr = '', k = c;
+        while (k < C && g[r][k] !== null) { numStr += String(g[r][k]); k++; }
+        if (numStr.length >= 2) hClues.push({ row: r + 1, col: c + 1, val: Number(numStr), clue: makeClueForPositiveInt(Number(numStr), theme) });
+        c = k;
+      } else c++;
+    }
+  }
+  for (let c = 0; c < C; c++) {
+    let r = 0;
+    while (r < R) {
+      if (g[r][c] !== null && (r === 0 || g[r - 1][c] === null)) {
+        let numStr = '', k = r;
+        while (k < R && g[k][c] !== null) { numStr += String(g[k][c]); k++; }
+        if (numStr.length >= 2) vClues.push({ row: r + 1, col: c + 1, val: Number(numStr), clue: makeClueForPositiveInt(Number(numStr), theme) });
+        r = k;
+      } else r++;
+    }
+  }
+  return { grid: g, hClues, vClues };
+}
+
+function openCrossNumbersModal() {
+  const m = document.getElementById('crossNumbersModal');
+  if (!m) return;
+  regenerateCrossNumbers();
+  m.classList.add('open');
+}
+
+function closeCrossNumbersModal() {
+  const m = document.getElementById('crossNumbersModal');
+  if (m) m.classList.remove('open');
+}
+
+function regenerateCrossNumbers() {
+  const sel = document.getElementById('crossNumThemeSel');
+  if (sel) crossNumState.theme = sel.value;
+  const built = generateCrossNumberGrid(crossNumState.theme);
+  crossNumState.grid = built.grid;
+  crossNumState.hClues = built.hClues;
+  crossNumState.vClues = built.vClues;
+  renderCrossNumbersPreview();
+}
+
+function renderCrossNumbersPreview() {
+  const box = document.getElementById('crossNumbersPreview');
+  if (!box) return;
+  const cols = ['A', 'B', 'C', 'D', 'E'];
+  const gridHtml = `
+    <table class="cn-grid">
+      <thead><tr><th></th>${cols.map(c => `<th>${c}</th>`).join('')}</tr></thead>
+      <tbody>
+        ${crossNumState.grid.map((row, r) => `<tr><th>${r + 1}</th>${row.map(v => v === null ? '<td class="blk"></td>' : `<td>${v}</td>`).join('')}</tr>`).join('')}
+      </tbody>
+    </table>`;
+  box.innerHTML = `
+    <div style="display:grid; grid-template-columns:220px 1fr; gap:14px; align-items:start;">
+      <div>${gridHtml}<div style="font-size:0.74rem; color:#64748b; text-align:center; margin-top:4px;">Aperçu corrigé (grille vierge sur la fiche élève)</div></div>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; font-size:0.83rem;">
+        <div style="background:#f8fafc; border:1px solid #cbd5e1; border-radius:10px; padding:10px;">
+          <strong style="color:#1e3a8a;">➡️ Horizontalement :</strong>
+          <ul style="margin:6px 0 0 16px; padding:0; line-height:1.55;">
+            ${crossNumState.hClues.map(x => `<li><strong>Ligne ${x.row} (${cols[x.col - 1]}) :</strong> ${x.clue} <em style="color:#15803d;">(${x.val})</em></li>`).join('')}
+          </ul>
+        </div>
+        <div style="background:#f0fdf4; border:1px solid #86efac; border-radius:10px; padding:10px;">
+          <strong style="color:#166534;">⬇️ Verticalement :</strong>
+          <ul style="margin:6px 0 0 16px; padding:0; line-height:1.55;">
+            ${crossNumState.vClues.map(x => `<li><strong>Col. ${cols[x.col - 1]} (L${x.row}) :</strong> ${x.clue} <em style="color:#15803d;">(${x.val})</em></li>`).join('')}
+          </ul>
+        </div>
+      </div>
+    </div>`;
+}
+
+function printCrossNumbersPdf() {
+  if (!crossNumState.grid.length) regenerateCrossNumbers();
+  const cols = ['A', 'B', 'C', 'D', 'E'];
+  const mkGrid = (showVal) => `
+    <table class="cn-p-grid">
+      <thead><tr><th></th>${cols.map(c => `<th>${c}</th>`).join('')}</tr></thead>
+      <tbody>
+        ${crossNumState.grid.map((row, r) => `<tr><th>${r + 1}</th>${row.map(v => v === null ? '<td class="blk"></td>' : `<td>${showVal ? v : ''}</td>`).join('')}</tr>`).join('')}
+      </tbody>
+    </table>`;
+  const oneHalf = `
+    <div class="cn-half">
+      <div class="cn-head"><strong>🧩 Nombres Croisés — Maths 4<sup>e</sup></strong><span>Nom : .............................</span></div>
+      <div class="cn-body">
+        ${mkGrid(false)}
+        <div class="cn-clues">
+          <div><strong>➡️ Horizontalement :</strong><ul>${crossNumState.hClues.map(x => `<li><b>L${x.row} (${cols[x.col - 1]}) :</b> ${x.clue}</li>`).join('')}</ul></div>
+          <div><strong>⬇️ Verticalement :</strong><ul>${crossNumState.vClues.map(x => `<li><b>Col ${cols[x.col - 1]} (L${x.row}) :</b> ${x.clue}</li>`).join('')}</ul></div>
+        </div>
+      </div>
+    </div>`;
+  const css = `
+    @page { size: A4 portrait; margin: 8mm; }
+    body { font-family: Arial, sans-serif; color: #0f172a; margin: 0; font-size: 8.6pt; }
+    .cn-sheet { display: flex; flex-direction: column; justify-content: space-between; min-height: 274mm; page-break-after: always; }
+    .cn-half { border: 1.8px solid #1e3a8a; border-radius: 10px; padding: 10px 12px; }
+    .cn-cut { border-top: 1.4px dashed #64748b; text-align: center; font-size: 7.5pt; color: #64748b; margin: 4mm 0; line-height: 0.1; }
+    .cn-cut span { background: #fff; padding: 0 8px; }
+    .cn-head { display: flex; justify-content: space-between; border-bottom: 1.5px solid #cbd5e1; padding-bottom: 5px; margin-bottom: 8px; font-size: 10pt; color: #1e3a8a; }
+    .cn-body { display: grid; grid-template-columns: 185px 1fr; gap: 12px; align-items: start; }
+    .cn-p-grid { border-collapse: collapse; }
+    .cn-p-grid th { width: 22px; height: 22px; font-size: 8pt; color: #475569; text-align: center; }
+    .cn-p-grid td { width: 30px; height: 30px; border: 1.6px solid #0f172a; text-align: center; font-weight: 900; font-size: 12pt; }
+    .cn-p-grid td.blk { background: #1e293b; }
+    .cn-clues { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; font-size: 8.3pt; }
+    .cn-clues ul { margin: 4px 0 0 14px; padding: 0; line-height: 1.5; }
+    .cn-corr { border: 2px solid #065f46; border-radius: 10px; padding: 12px 16px; display: flex; gap: 16px; align-items: center; }
+  `;
+  const body = `
+    <div class="cn-sheet">${oneHalf}<div class="cn-cut"><span>✂ Découper (2 grilles par feuille A4) ✂</span></div>${oneHalf}</div>
+    <div class="cn-corr">
+      <div>${mkGrid(true)}</div>
+      <div><h2 style="margin:0 0 6px 0; color:#065f46; font-size:12pt;">✅ Corrigé Enseignant — Nombres Croisés</h2>
+      <p style="margin:0; font-size:8.6pt;"><strong>H :</strong> ${crossNumState.hClues.map(x => `L${x.row}=${x.val}`).join(' • ')}<br><strong>V :</strong> ${crossNumState.vClues.map(x => `${cols[x.col - 1]}=${x.val}`).join(' • ')}</p></div>
+    </div>`;
+  const win = window.open('', '_blank', 'width=920,height=780');
+  if (!win) { document.getElementById('print-area').innerHTML = `<style>${css}</style>${body}`; window.print(); return; }
+  win.document.open();
+  win.document.write(`<!DOCTYPE html><html lang="fr"><head><meta charset="UTF-8"><title>Nombres Croisés 4e</title><style>${css}</style></head><body>${body}</body></html>`);
+  win.document.close(); win.focus();
+  setTimeout(() => win.print(), 300);
 }
