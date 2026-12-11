@@ -5804,3 +5804,20 @@ math.math-native mi.math-x {
 .mz-arrows { display: flex; flex-wrap: wrap; gap: 4px; justify-content: center; }
 .mz-arr { font-size: 0.72rem; font-weight: 800; padding: 2px 6px; border-radius: 5px; border: 1px solid #cbd5e1; background: #f8fafc; }
 .mz-arr.is-ok { background: #16a34a; color: #fff; border-color: #15803d; }
+
+/* ==================== PYRAMIDES DE CALCUL (TBI — v135) ==================== */
+.calcpyr-stack { display: flex; flex-direction: column; align-items: center; gap: 8px; width: 100%; }
+.calcpyr-row { display: flex; justify-content: center; gap: 8px; flex-wrap: nowrap; }
+.calcpyr-brick {
+  width: clamp(86px, 14vw, 130px); height: 54px; border-radius: 12px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.08rem; font-weight: 900; border: 2.5px solid #cbd5e1;
+}
+.calcpyr-brick.given { background: linear-gradient(135deg, #eef2ff, #dbeafe); border-color: #3b82f6; color: #1e3a8a; }
+.calcpyr-brick.edit { background: #ffffff; border-color: #94a3b8; padding: 3px; }
+.calcpyr-brick.edit.ok { background: #dcfce7; border-color: #16a34a; }
+.calcpyr-brick.edit.err { background: #fee2e2; border-color: #dc2626; }
+.calcpyr-input {
+  width: 100%; height: 100%; border: none; background: transparent; text-align: center;
+  font-size: 1.05rem; font-weight: 900; color: #0f172a; font-family: inherit; outline: none;
+}
