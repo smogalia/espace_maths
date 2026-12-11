@@ -1,36 +1,21 @@
-ESPACE VIDÉOPROJECTION MATHS 4e — COLLÈGE PAUL HERMANN (v129)
-Labo 18 Animations (100 % 4e), Trouve l'erreur (44 copies + Portail), Équerre/Seyès, Tournoi & Pack DS
-========================================================================================================
+ESPACE VIDÉOPROJECTION MATHS 4e — COLLÈGE PAUL HERMANN (v130)
+Correctif Labo Animations — Décomposition en facteurs premiers (tableau vertical & écriture finale)
+===================================================================================================
 
-1. NOUVEAUTÉS DE LA VERSION v129 (5 CHANTIERS COMPLETS)
--------------------------------------------------------
-1) 🎬 Labo Animations complet : 13 → 18 modules (100 % des 19 chapitres couverts, `js/rituels_jeux.js`, `index.html`) :
-   * 🔺 Volumes 3D (Pyramide & Cône) : base/hauteur + solide englobant pointillé (÷3) + facteur k³.
-   * 🔎 Crible d'Ératosthène (1 → 100 pas-à-pas) + Arbre / table de décomposition en facteurs premiers.
-   * ⭕ Cercle circonscrit & Demi-cercle dynamique : curseur déplaçant C avec angle 90° constant + médiane OC = R.
-   * 🐱 Simulateur Tortue Scratch : polygones réguliers n=3..12, angle extérieur 360°÷n, exécution pas-à-pas.
-   * 📊 Atelier Modèles en barres dynamique : résolution visuelle pas-à-pas de ax + b = cx + d.
-2) 🕵️ « Trouve l'erreur ! » enrichi (30 → 44 copies, ≥ 2 par chapitre) + Portail Élèves (`chapitres/trouve_erreur_4e.js`, `eleves.html`) :
-   * +14 copies d'élèves réalistes couvrant les 12 chapitres courts + pièges classiques (−a², +1 en factorisation).
-   * Nouveau sous-onglet « 🕵️ Trouve l'erreur (44) » dans `👑 Défis & Jeux` sur `eleves.html` (+15 XP + code
-     Pronote authentique `PH-ERR-...` reconnu dans le Vérificateur enseignant).
-3) 📐 Boîte à outils Géométrie & Tableau blanc TBI (`js/tbi_tools.js`, `index.html`) :
-   * 📐 Équerre virtuelle 90° graduée semi-transparente : déplaçable, pivotable et retournable en miroir (`⇄`).
-   * 📓 Nouveau fond cahier « Seyès » (grands carreaux + interlignes + marge rouge) dans la barre d'annotation.
-   * Bouton « ⬜ Tableau » 1 clic directement dans la barre principale de séance.
-4) 🏆 Mode « Tournoi d'îlots » (10e jeu du Coin Jeux TBI, `js/jeux_pro.js`, `css/app.css`) :
-   * Arbre de compétition à élimination directe (4 îlots Demis→Finale ou 8 îlots Quarts→Demis→Finale).
-   * Lancement en 1 clic de chaque match dans Morpion, Puissance 4 ou Duel TBI (îlots pré-réglés),
-     avancement automatique du vainqueur et crédit podium (+4 / +2 / +1).
-5) 📦 Générateur de « Pack Révision Contrôle » (1 lien + QR Code Pronote → Portail ciblé, `js/jeux_pro.js`, `eleves.html`) :
-   * Sélection de 1 à 3 chapitres du DS + titre/date → génère 1 lien + QR Code + message Pronote.
-   * Côté Portail Élèves : affiche et épingle un bandeau « 📦 Objectif Contrôle » avec checklist en direct
-     par chapitre (Fiche Méthode, Cadenas ✅, Boss ✅, Exerciceur) et barre de préparation globale.
-- Cache PWA v129 (`maths4e-paul-hermann-v129` + marqueurs `?v=129`).
+1. NOUVEAUTÉS DE LA VERSION v130
+--------------------------------
+- Correctif dans le Labo Animations → 🔎 Ératosthène → 🌳 Décomposition en facteurs (`js/rituels_jeux.js`) :
+  * Ajout de la dernière ligne du tableau vertical lorsque le quotient restant est un nombre
+    premier (ex. pour 85 : affiche bien `85 | 5`, puis `17 | 17`, puis `1 |`, et de même pour
+    60, 84, 120, 180, etc.).
+  * Suppression de la répétition inutile dans l'encadré final lorsqu'aucun facteur n'a d'exposant
+    supérieur à 1 (affiche `85 = 5 × 17` au lieu de `85 = 5 × 17 = 5 × 17`, tout en conservant
+    `60 = 2 × 2 × 3 × 5 = 2² × 3 × 5` dès qu'il y a des puissances).
+  * Centrage symétrique de la barre verticale, bouton `✓ OK` + validation par touche `Entrée`,
+    et plage étendue jusqu'à 9 999 (ex. 2026).
+- Cache PWA v130 (`maths4e-paul-hermann-v130` + marqueurs `?v=130`).
 
-2. FICHIERS MODIFIÉS DEPUIS LA v128 (9 fichiers)
+2. FICHIERS MODIFIÉS DEPUIS LA v129 (5 fichiers)
 ------------------------------------------------
-- Racine     : index.html, eleves.html, sw.js, LISEZMOI.txt
-- css/       : app.css
-- js/        : jeux_pro.js, rituels_jeux.js, tbi_tools.js
-- chapitres/ : trouve_erreur_4e.js
+- Racine : index.html, eleves.html, sw.js, LISEZMOI.txt
+- js/    : rituels_jeux.js
