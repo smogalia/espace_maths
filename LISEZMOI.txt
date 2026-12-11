@@ -1,25 +1,21 @@
-ESPACE VIDÉOPROJECTION MATHS 4e — COLLÈGE PAUL HERMANN (v131)
-Labo Animations — Modèles en barres Équations : échelle strictement fixe, déroulé complet & algèbre
-===================================================================================================
+ESPACE VIDÉOPROJECTION MATHS 4e — COLLÈGE PAUL HERMANN (v132)
+Correction orthographique globale : « Exerciceur(s) » → « Exerciseur(s) » dans toute l'interface
+=================================================================================================
 
-1. NOUVEAUTÉS DE LA VERSION v131
+1. NOUVEAUTÉS DE LA VERSION v132
 --------------------------------
-- Refonte de l'animation « 📊 Barres Éq. » dans le Labo Animations (`js/rituels_jeux.js`, `css/app.css`) :
-  * **Échelle mathématique strictement fixe (SVG proportionnel) :** chaque bloc `x` a exactement
-    la même largeur en haut et en bas, et conserve sa taille et son alignement vertical exact
-    de l'étape 0 jusqu'à la solution (les blocs retirés sont affichés barrés en pointillés
-    puis laissés en emplacement fantôme).
-  * **Déroulé cumulatif conservé à l'écran :** chaque étape validée reste affichée sous la
-    précédente (Départ → Étape 1 `−cx` → Étape 2 `−b` → Étape 3 `÷(a−c)` + Vérification),
-    avec bouton « ⏩ Tout » pour afficher l'ensemble en un clic.
-  * **Calculs et équations synchronisés :** en regard de chaque schéma en barres figurent
-    l'opération effectuée des deux côtés, le calcul intermédiaire détaillé et l'équation
-    simplifiée correspondante, ainsi que des champs pour choisir directement ses propres
-    coefficients `a`, `b`, `c` et la solution `x`.
-- Cache PWA v131 (`maths4e-paul-hermann-v131` + marqueurs `?v=131`).
+- Correction orthographique sur 100 % des textes visibles (boutons, titres, onglets, modales,
+  infobulles, messages Pronote, PDF, exports CSV, `manifest.json` et titres `<title>` des 12
+  modules) : « Exerciceur(s) » → « Exerciseur(s) ».
+- Compatibilité totale préservée :
+  * Le dossier interne `exerciceurs/`, les noms de fichiers (`exerciceur_core.js`, etc.) et
+    les clés `localStorage` (`paul_hermann_exerciceur_v1_*`) restent inchangés afin de ne
+    casser aucun lien Mission Pronote, aucun QR Code déjà imprimé et aucune progression élève
+    enregistrée sur les tablettes.
+- Cache PWA v132 (`maths4e-paul-hermann-v132` + marqueurs `?v=132`).
 
-2. FICHIERS MODIFIÉS DEPUIS LA v130 (6 fichiers)
-------------------------------------------------
-- Racine : index.html, eleves.html, sw.js, LISEZMOI.txt
-- css/   : app.css
-- js/    : rituels_jeux.js
+2. FICHIERS MODIFIÉS DEPUIS LA v131 (22 fichiers)
+-------------------------------------------------
+- Racine       : index.html, eleves.html, manifest.json, sw.js, LISEZMOI.txt
+- js/          : core.js, exports.js, jeux_pro.js, rituels_jeux.js
+- exerciceurs/ : exerciceur_core.js + les 12 fichiers `ex_*.html`
