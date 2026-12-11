@@ -1,37 +1,34 @@
-ESPACE VIDÉOPROJECTION MATHS 4e — COLLÈGE PAUL HERMANN (v133)
-Mega-Menus 2 colonnes, Ceintures de Calcul, Compas TBI, Labyrinthes, Pixel Art & Bataille Navale
-================================================================================================
+ESPACE VIDÉOPROJECTION MATHS 4e — COLLÈGE PAUL HERMANN (v134)
+Salle de Jeux Élèves complète & Mode Contre l'Ordinateur (IA 3 niveaux : Facile / Moyen / Expert)
+==================================================================================================
 
-1. NOUVEAUTÉS DE LA VERSION v133
+1. NOUVEAUTÉS DE LA VERSION v134
 --------------------------------
-0) 🧭 Refonte ergonomique des menus (Mega-Menus 2 colonnes anti-débordement) :
-   * Les menus « 🎯 Rituels & Jeux », « 🖨️ Documents & PDF », « 🎯 Activités » et
-     « 🖨️ Exports PDF » s'affichent désormais en 2 colonnes compactes (Rituels à gauche,
-     grille 2×N directe des 11 Jeux TBI à droite) avec sécurité `max-height` sur tous les
-     menus : 100 % de la liste est visible immédiatement sur n'importe quel écran TBI.
-1) 🥋 Parcours « Ceintures de Calcul 4e » (7 ceintures Blanche → Noire) :
-   * Portail Élèves (`eleves.html`) : passage chronométré 10 Q / 3 min sans calculatrice
-     (seuil ≥ 8/10), pastille dans le Passeport, code Pronote `PH-CEI-...` et sauvegarde
-     dans le code global `PH-PORTAIL-...`.
-   * Hub Enseignant (`js/ateliers_v133.js`) : générateur de coupons de passage A / B
-     (4 coupons par feuille A4 + corrigé enseignant).
-2) ⭕ Compas virtuel TBI (`js/tbi_tools.js`, `index.html`) :
-   * Pointe sèche déplaçable, rayon réglable en cm à l'échelle exacte de la règle (32 px/cm),
-     orientation par poignée `🔄`, et tracé réel d'arcs (`◠ Arc 60°`) ou de cercles complets
-     (`⭕ Cercle`) persistants sur le tableau blanc (compatibles Annuler `↩` & Export PNG).
-3) 🌀 Générateur de « Labyrinthes Mathématiques » PDF (`js/ateliers_v133.js`) :
-   * Grille 4×4 à chemin garanti de DÉPART à ARRIVÉE sur 6 thèmes de 4e, impression
-     2 labyrinthes vierges par feuille A4 + corrigé avec chemin surligné en vert.
-4) 🎨 Générateur de « Pixel Art Mystère » PDF (`js/ateliers_v133.js`) :
-   * 5 motifs 8×8 (🌋 Piton de la Fournaise, 🐢 Tortue, 🚀 Fusée, 🎮 Manette, 🏆 Trophée) ×
-     6 thèmes de calcul, fiche élève avec légende couleurs ↔ résultats + corrigé couleur.
-5) 🚢 « Bataille Navale dans le Repère » (11e jeu du Coin Jeux TBI, `js/ateliers_v133.js`) :
-   * Repère gradué de −3 à +3 (4 navires cachés), annonce des coordonnées (x ; y) + question
-     mathématique (30 thèmes, 3 niveaux, 4/6/Ardoise), Touché / Coulé et crédit îlots.
-- Cache PWA v133 (`maths4e-paul-hermann-v133` + ajout `./js/ateliers_v133.js`).
+- Moteur de questions partagé (`js/questions_jeux.js` — NOUVEAU) :
+  * Mutualise les 24 thèmes BO 2026 (105 modèles de questions, 3 niveaux ⭐/⭐⭐/⭐⭐⭐ et 100 %
+    de corrections flash `explain`) entre le TBI enseignant (`index.html`) et le Portail Élèves
+    (`eleves.html`), sans aucune duplication.
+- 🕹️ Nouvel onglet principal « 🕹️ Jeux (vs IA) » sur le Portail Élèves (`js/jeux_eleves.js` — NOUVEAU, `eleves.html`) :
+  * 6 jeux complets + 2 passerelles directes (8 jeux) accessibles aux élèves sur tablette/PC/mobile,
+    avec IA tactique à 3 niveaux (🟢 Facile / 🟠 Moyen / 🔴 Expert) et mode 2 joueurs ou Solo :
+    1. ⭕ Morpion Maths (3×3 ou 4×4) — IA qui cherche à gagner/bloquer + résout ses calculs (62 % / 80 % / 94 %).
+    2. 🔴 Puissance 4 Maths (6×5 gravité) — IA tactique (gagne, bloque, évite les pièges, privilégie le centre).
+    3. 🚢 Bataille Navale dans le Repère (−3 à +3) — 2 repères côte à côte (flotte élève + flotte IA) avec
+       IA chasseuse intelligente autour des cases déjà touchées, ou mode Solo.
+    4. ⚔️ Duel Chrono vs Ordinateur (5 / 7 / 10 Q) — Face-à-face en temps réel avec barre de réflexion IA
+       en direct et points de rapidité.
+    5. 🏔️ La Pyramide des 4e (10 paliers ⭐→⭐⭐⭐) — 2 paliers sécurisés + 3 jokers (✂️ 50/50, 💡 Indice, 🔄 Changer).
+    6. 🃏 Memory Équivalences (9 thèmes, 106 paires) — IA à mémoire adaptative (35 % / 70 % / 94 %) ou Solo.
+    7. Passerelles directes vers 🔢 Le Compte est Bon & 🔐 Cadenas Escape (19 chapitres).
+  * Récompenses XP, compteur 🕹️ Victoires IA dans le Passeport (inclus dans `PH-PORTAIL-...`),
+    enregistrement automatique des erreurs dans le Carnet d'erreurs et code Pronote `PH-JEU-...`
+    reconnu dans le Vérificateur enseignant.
+- 🤖 Bonus TBI Enseignant (`index.html`, `js/rituels_jeux.js`, `js/jeux_pro.js`) :
+  * Ajout du mode coopératif « 🤖 Classe vs Ordinateur » dans le Morpion et le Puissance 4 TBI !
+  * Raccourci 🕹️ QR Code Salle de Jeux (vs IA) (`eleves.html?tab=jeux`) dans `👥 Classe & Outils`.
+- Cache PWA v134 (`maths4e-paul-hermann-v134` + ajout `./js/questions_jeux.js` et `./js/jeux_eleves.js`).
 
-2. FICHIERS MODIFIÉS / AJOUTÉS DEPUIS LA v132 (8 fichiers)
+2. FICHIERS MODIFIÉS / AJOUTÉS DEPUIS LA v133 (8 fichiers)
 ----------------------------------------------------------
 - Racine : index.html, eleves.html, sw.js, LISEZMOI.txt
-- css/   : app.css
-- js/    : ateliers_v133.js (NOUVEAU), rituels_jeux.js, tbi_tools.js
+- js/    : questions_jeux.js (NOUVEAU), jeux_eleves.js (NOUVEAU), rituels_jeux.js, jeux_pro.js

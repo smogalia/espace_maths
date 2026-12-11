@@ -10,8 +10,8 @@
   <link rel="manifest" href="manifest.json">
   <link rel="icon" type="image/svg+xml" href="assets/icon.svg">
   <link rel="apple-touch-icon" href="assets/icon-192.png">
-  <link rel="stylesheet" href="css/app.css?v=133">
-  <link rel="stylesheet" href="css/calc_college.css?v=133">
+  <link rel="stylesheet" href="css/app.css?v=134">
+  <link rel="stylesheet" href="css/calc_college.css?v=134">
 </head>
 <body>
 
@@ -102,6 +102,7 @@
           <button type="button" class="class-popover-item" onclick="closeAllHubMenus(); openCodeVerifierModal('batch');"><span>🔍 Vérifier des codes Pronote (Lot)</span></button>
           <button type="button" class="class-popover-item" onclick="closeAllHubMenus(); window.open('eleves.html', '_blank', 'noopener');"><span>🎓 Ouvrir le Portail Élèves</span></button>
           <button type="button" class="class-popover-item" onclick="closeAllHubMenus(); openQrModal('eleves.html', 'Portail Élèves — Maths 4e');"><span>📱 QR Code du Portail Élèves</span></button>
+          <button type="button" class="class-popover-item" onclick="closeAllHubMenus(); openQrModal('eleves.html?tab=jeux', 'Salle de Jeux Élèves (vs Ordinateur) — Maths 4e');"><span>🕹️ QR Code Salle de Jeux (vs IA)</span></button>
         </div>
       </div>
 
@@ -295,7 +296,7 @@
 
       <!-- PIED DE PAGE VERSION -->
       <footer style="text-align:center; font-size:0.78rem; color:var(--text-muted); padding:8px 0 4px 0; border-top:1px solid var(--border-color);">
-        Espace Vidéoprojection Maths 4<sup>e</sup> — Collège Paul Hermann • <span style="font-family:monospace; font-weight:800; color:var(--text-secondary);">v133</span>
+        Espace Vidéoprojection Maths 4<sup>e</sup> — Collège Paul Hermann • <span style="font-family:monospace; font-weight:800; color:var(--text-secondary);">v134</span>
       </footer>
     </div>
   </div>
@@ -1691,6 +1692,7 @@
             <option value="CAN">CAN — Course aux Nombres (/30)</option>
             <option value="ERR">ERR — Trouve l'erreur !</option>
             <option value="CEI">CEI — Ceintures de Calcul 4e</option>
+            <option value="JEU">JEU — Salle de Jeux vs IA</option>
             <option value="OBJ">OBJ — Mes Objectifs</option>
           </select>
           <label style="display:inline-flex; align-items:center; gap:4px;">
@@ -2348,44 +2350,45 @@
 <div id="print-area"></div>
 
 <!-- ==================== SOCLE MATHÉMATIQUE & QR SVG LOCAL ==================== -->
-<script src="js/math_helpers.js?v=133"></script>
-<script src="js/qr_svg.js?v=133"></script>
+<script src="js/math_helpers.js?v=134"></script>
+<script src="js/qr_svg.js?v=134"></script>
 
 <!-- ==================== CHAPITRES CHARGÉS ==================== -->
 <!-- Pour ajouter un chapitre : place son fichier .js dans chapitres/ puis ajoute une ligne <script> ici -->
-<script src="chapitres/ch01_produit_en_croix.js?v=133"></script>
-<script src="chapitres/ch02_pythagore.js?v=133"></script>
-<script src="chapitres/ch03_relatifs.js?v=133"></script>
-<script src="chapitres/ch04_fractions.js?v=133"></script>
-<script src="chapitres/ch05_calcul_litteral_equations.js?v=133"></script>
-<script src="chapitres/ch06_puissances.js?v=133"></script>
-<script src="chapitres/ch07_thales.js?v=133"></script>
-<script src="chapitres/ch08_statistiques.js?v=133"></script>
-<script src="chapitres/ch09_probabilites.js?v=133"></script>
-<script src="chapitres/ch10_espace_volumes.js?v=133"></script>
-<script src="chapitres/ch11_cosinus.js?v=133"></script>
-<script src="chapitres/ch12_transformations.js?v=133"></script>
-<script src="chapitres/ch13_grandeurs_composees.js?v=133"></script>
-<script src="chapitres/ch14_arithmetique.js?v=133"></script>
-<script src="chapitres/ch15_triangles_egaux.js?v=133"></script>
-<script src="chapitres/ch16_notion_fonction.js?v=133"></script>
-<script src="chapitres/ch17_milieux_cercle_circonscrit.js?v=133"></script>
-<script src="chapitres/ch18_pensee_informatique_scratch.js?v=133"></script>
-<script src="chapitres/ch19_modeles_en_barres.js?v=133"></script>
-<script src="chapitres/progression_spiralee.js?v=133"></script>
-<script src="chapitres/automatismes_4e_flash.js?v=133"></script>
-<script src="chapitres/trouve_erreur_4e.js?v=133"></script>
-<script src="chapitres/objectifs_4e.js?v=133"></script>
-<script src="exerciceurs/registre_exerciceurs.js?v=133"></script>
+<script src="chapitres/ch01_produit_en_croix.js?v=134"></script>
+<script src="chapitres/ch02_pythagore.js?v=134"></script>
+<script src="chapitres/ch03_relatifs.js?v=134"></script>
+<script src="chapitres/ch04_fractions.js?v=134"></script>
+<script src="chapitres/ch05_calcul_litteral_equations.js?v=134"></script>
+<script src="chapitres/ch06_puissances.js?v=134"></script>
+<script src="chapitres/ch07_thales.js?v=134"></script>
+<script src="chapitres/ch08_statistiques.js?v=134"></script>
+<script src="chapitres/ch09_probabilites.js?v=134"></script>
+<script src="chapitres/ch10_espace_volumes.js?v=134"></script>
+<script src="chapitres/ch11_cosinus.js?v=134"></script>
+<script src="chapitres/ch12_transformations.js?v=134"></script>
+<script src="chapitres/ch13_grandeurs_composees.js?v=134"></script>
+<script src="chapitres/ch14_arithmetique.js?v=134"></script>
+<script src="chapitres/ch15_triangles_egaux.js?v=134"></script>
+<script src="chapitres/ch16_notion_fonction.js?v=134"></script>
+<script src="chapitres/ch17_milieux_cercle_circonscrit.js?v=134"></script>
+<script src="chapitres/ch18_pensee_informatique_scratch.js?v=134"></script>
+<script src="chapitres/ch19_modeles_en_barres.js?v=134"></script>
+<script src="chapitres/progression_spiralee.js?v=134"></script>
+<script src="chapitres/automatismes_4e_flash.js?v=134"></script>
+<script src="chapitres/trouve_erreur_4e.js?v=134"></script>
+<script src="chapitres/objectifs_4e.js?v=134"></script>
+<script src="exerciceurs/registre_exerciceurs.js?v=134"></script>
 
-<!-- ==================== MODULES APPLICATIFS (v133) ==================== -->
-<script src="js/core.js?v=133"></script>
-<script src="js/calc_college.js?v=133"></script>
-<script src="js/tbi_tools.js?v=133"></script>
-<script src="js/exports.js?v=133"></script>
-<script src="js/rituels_jeux.js?v=133"></script>
-<script src="js/jeux_pro.js?v=133"></script>
-<script src="js/ateliers_v133.js?v=133"></script>
-<script src="js/init.js?v=133"></script>
+<!-- ==================== MODULES APPLICATIFS (v134) ==================== -->
+<script src="js/core.js?v=134"></script>
+<script src="js/calc_college.js?v=134"></script>
+<script src="js/tbi_tools.js?v=134"></script>
+<script src="js/exports.js?v=134"></script>
+<script src="js/questions_jeux.js?v=134"></script>
+<script src="js/rituels_jeux.js?v=134"></script>
+<script src="js/jeux_pro.js?v=134"></script>
+<script src="js/ateliers_v133.js?v=134"></script>
+<script src="js/init.js?v=134"></script>
 </body>
 </html>
