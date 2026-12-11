@@ -1,0 +1,900 @@
+/* ==========================================================================
+ * MODULE ATELIERS AUTONOMIE, CEINTURES & BATAILLE NAVALE — 4e (v133)
+ *   1. 🥋 Ceintures de Calcul 4e (Blanche → Noire : Coupons A/B 4/page A4 PDF)
+ *   2. 🌀 Labyrinthes Mathématiques PDF (grille 4×4, 6 thèmes, 2/A4 + Corrigé)
+ *   3. 🎨 Pixel Art Mathématique PDF (5 motifs 8×8, 6 thèmes + Corrigé couleur)
+ *   4. 🚢 Bataille Navale dans le Repère (11e jeu TBI : coordonnées (-3..+3))
+ * ========================================================================== */
+
+/* ==========================================================================
+ * 1. 🥋 CEINTURES DE CALCUL 4e (COUPONS DE PASSAGE A/B — 4 PAR PAGE A4)
+ * ========================================================================== */
+const CALC_BELTS = [
+  { id: 'blanche', name: 'Ceinture Blanche', emoji: '⬜', color: '#475569', bg: '#f8fafc', border: '#94a3b8', desc: 'Tables, divisions & calcul mental rapide', themes: ['tables'], diff: 1 },
+  { id: 'jaune',   name: 'Ceinture Jaune',   emoji: '🟨', color: '#a16207', bg: '#fefce8', border: '#eab308', desc: 'Nombres relatifs : additions & soustractions', themes: ['relatifs_add'], diff: 1 },
+  { id: 'orange',  name: 'Ceinture Orange',  emoji: '🟧', color: '#c2410c', bg: '#fff7ed', border: '#f97316', desc: 'Relatifs : ×, ÷, priorités & piège (−a)²', themes: ['relatifs_mul', 'relatifs'], diff: 2 },
+  { id: 'verte',   name: 'Ceinture Verte',   emoji: '🟩', color: '#15803d', bg: '#f0fdf4', border: '#22c55e', desc: 'Fractions : +, −, ×, ÷ & simplifications', themes: ['fractions'], diff: 2 },
+  { id: 'bleue',   name: 'Ceinture Bleue',   emoji: '🟦', color: '#1d4ed8', bg: '#eff6ff', border: '#3b82f6', desc: 'Puissances de 10, préfixes & carrés/racines', themes: ['puissances', 'carres'], diff: 2 },
+  { id: 'marron',  name: 'Ceinture Marron',  emoji: '🟫', color: '#78350f', bg: '#fef3c7', border: '#92400e', desc: 'Calcul littéral (réduire, développer, factoriser) & équations', themes: ['litteral', 'equations'], diff: 2 },
+  { id: 'noire',   name: 'Ceinture Noire',   emoji: '⬛', color: '#0f172a', bg: '#e2e8f0', border: '#0f172a', desc: 'Grand Mix Défi 4e (tout le programme)', themes: ['relatifs', 'fractions', 'puissances', 'litteral', 'equations', 'prop', 'pythagore', 'vitesses'], diff: 3 }
+];
+
+const beltsTbiState = {
+  beltId: 'jaune',
+  subjectA: [],
+  subjectB: []
+};
+
+function buildBelt10Questions(beltObj) {
+  const b = beltObj || CALC_BELTS[0];
+  return Array.from({ length: 10 }, (_, i) => {
+    const th = b.themes[i % b.themes.length];
+    const d = b.id === 'noire' ? 3 : (i < 4 ? Math.max(1, b.diff - 1) : b.diff);
+    const q = genDuelQuestion(th, d);
+    return { q: q.q, a: q.options[q.correctIdx], explain: q.explain || '' };
+  });
+}
+
+function openBeltsModal() {
+  const m = document.getElementById('beltsModal');
+  if (!m) return;
+  regenerateBeltsPreview();
+  m.classList.add('open');
+}
+
+function closeBeltsModal() {
+  const m = document.getElementById('beltsModal');
+  if (m) m.classList.remove('open');
+}
+
+function selectBeltTbi(id) {
+  beltsTbiState.beltId = id;
+  regenerateBeltsPreview();
+}
+
+function regenerateBeltsPreview() {
+  const belt = CALC_BELTS.find(b => b.id === beltsTbiState.beltId) || CALC_BELTS[0];
+  beltsTbiState.subjectA = buildBelt10Questions(belt);
+  beltsTbiState.subjectB = buildBelt10Questions(belt);
+  renderBeltsModalBody();
+}
+
+function renderBeltsModalBody() {
+  const body = document.getElementById('beltsModalBody');
+  if (!body) return;
+  const belt = CALC_BELTS.find(b => b.id === beltsTbiState.beltId) || CALC_BELTS[0];
+  const mkCol = (lbl, bg, list) => `
+    <div style="background:${bg}; border:1.5px solid #cbd5e1; border-radius:11px; padding:10px 12px;">
+      <div style="font-weight:900; font-size:0.86rem; color:#0f172a; margin-bottom:6px;">${lbl} (10 questions • 3 min • Seuil ≥ 8/10)</div>
+      <ol style="margin:0; padding-left:18px; font-size:0.8rem; line-height:1.5;">
+        ${list.map(it => `<li>${it.q} <strong style="color:#15803d;">→ ${it.a}</strong></li>`).join('')}
+      </ol>
+    </div>`;
+
+  body.innerHTML = `
+    <div style="display:flex; flex-wrap:wrap; gap:6px;">
+      ${CALC_BELTS.map(b => `
+        <button type="button" class="btn" style="padding:6px 11px; font-size:0.8rem; font-weight:900; background:${b.id === belt.id ? b.color : b.bg}; color:${b.id === belt.id ? '#fff' : b.color}; border:2px solid ${b.border};" onclick="selectBeltTbi('${b.id}')">
+          ${b.emoji} ${b.name.replace('Ceinture ', '')}
+        </button>`).join('')}
+    </div>
+    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; background:${belt.bg}; border:2px solid ${belt.border}; border-radius:11px; padding:10px 14px;">
+      <div>
+        <div style="font-weight:900; font-size:0.96rem; color:${belt.color};">${belt.emoji} ${belt.name} — ${belt.desc}</div>
+        <div style="font-size:0.78rem; color:#475569; font-weight:700;">4 coupons par feuille A4 (2 Sujets A + 2 Sujets B) + corrigé enseignant compact. Les élèves peuvent aussi passer cette ceinture sur le Portail Élèves (code <code>PH-CEI-...</code>).</div>
+      </div>
+      <div style="display:flex; gap:7px; flex-wrap:wrap;">
+        <button type="button" class="btn btn-secondary" onclick="regenerateBeltsPreview()">🎲 Régénérer</button>
+        <button type="button" class="btn btn-primary" onclick="printBeltCoupons4Up()">🖨️ Imprimer (4 coupons / A4 + Corrigé)</button>
+      </div>
+    </div>
+    <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(280px, 1fr)); gap:10px; max-height:42vh; overflow:auto;">
+      ${mkCol('📘 Sujet A', '#f8fafc', beltsTbiState.subjectA)}
+      ${mkCol('📗 Sujet B', '#f0fdf4', beltsTbiState.subjectB)}
+    </div>`;
+}
+
+function printBeltCoupons4Up() {
+  const belt = CALC_BELTS.find(b => b.id === beltsTbiState.beltId) || CALC_BELTS[0];
+  if (!beltsTbiState.subjectA.length) regenerateBeltsPreview();
+  const clsName = (typeof getActiveClass === 'function' && getActiveClass()) ? getActiveClass().name : '4e';
+  const mkCoupon = (tag, list) => `
+    <div class="bt-coupon" style="border-top:5px solid ${belt.border};">
+      <div class="bt-head">
+        <span><strong>${belt.emoji} ${belt.name} — Sujet ${tag}</strong> (${escapeHtml(clsName)})</span>
+        <span>Nom : ........................</span>
+      </div>
+      <div class="bt-sub">${belt.desc} • 3 min • Sans calculatrice • <strong>Validée si ≥ 8/10</strong></div>
+      <ol class="bt-list">
+        ${list.map(it => `<li><span class="bt-q">${it.q}</span><span class="bt-ans">= ...............</span></li>`).join('')}
+      </ol>
+      <div class="bt-foot">Score : ...... / 10 &nbsp;•&nbsp; ☐ Validée ! &nbsp; ☐ À retenter</div>
+    </div>`;
+  const css = `
+    @page { size: A4 portrait; margin: 6mm; }
+    body { font-family: Arial, sans-serif; color: #0f172a; margin: 0; font-size: 8.2pt; }
+    .bt-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 5mm; page-break-after: always; }
+    .bt-coupon { border: 1.5px dashed #475569; border-radius: 8px; padding: 7px 9px; min-height: 132mm; display: flex; flex-direction: column; }
+    .bt-head { display: flex; justify-content: space-between; font-size: 8.4pt; border-bottom: 1.4px solid #cbd5e1; padding-bottom: 4px; margin-bottom: 3px; }
+    .bt-sub { font-size: 7pt; color: #475569; margin-bottom: 5px; }
+    .bt-list { margin: 0; padding-left: 15px; display: flex; flex-direction: column; gap: 6px; flex: 1; }
+    .bt-list li { display: flex; justify-content: space-between; align-items: baseline; gap: 6px; border-bottom: 1px dotted #e2e8f0; padding-bottom: 2px; }
+    .bt-q { flex: 1; }
+    .bt-ans { white-space: nowrap; font-weight: 700; color: #334155; }
+    .bt-foot { margin-top: 6px; padding-top: 4px; border-top: 1px solid #cbd5e1; text-align: right; font-weight: 800; font-size: 8pt; }
+    .bt-corr { border: 2px solid #065f46; border-radius: 10px; padding: 10px 14px; }
+    .bt-corr-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 8px; }
+  `;
+  const body = `
+    <div class="bt-grid">
+      ${mkCoupon('A', beltsTbiState.subjectA)}
+      ${mkCoupon('B', beltsTbiState.subjectB)}
+      ${mkCoupon('A', beltsTbiState.subjectA)}
+      ${mkCoupon('B', beltsTbiState.subjectB)}
+    </div>
+    <div class="bt-corr">
+      <h2 style="margin:0; font-size:12pt; color:#065f46;">✅ CORRIGÉ — ${belt.emoji} ${belt.name} (${escapeHtml(clsName)})</h2>
+      <div class="bt-corr-cols">
+        <div><strong>📘 Sujet A :</strong><ol>${beltsTbiState.subjectA.map(it => `<li>${it.q} ➔ <strong>${it.a}</strong></li>`).join('')}</ol></div>
+        <div><strong>📗 Sujet B :</strong><ol>${beltsTbiState.subjectB.map(it => `<li>${it.q} ➔ <strong>${it.a}</strong></li>`).join('')}</ol></div>
+      </div>
+    </div>`;
+  const win = window.open('', '_blank', 'width=940,height=780');
+  if (!win) { document.getElementById('print-area').innerHTML = `<style>${css}</style>${body}`; window.print(); return; }
+  win.document.open();
+  win.document.write(`<!DOCTYPE html><html lang="fr"><head><meta charset="UTF-8"><title>${belt.name} — Coupons A/B</title><style>${css}</style></head><body>${body}</body></html>`);
+  win.document.close(); win.focus();
+  setTimeout(() => win.print(), 300);
+}
+
+/* ==========================================================================
+ * 2. 🌀 GÉNÉRATEUR DE « LABYRINTHES MATHÉMATIQUES » (4×4 • 2/A4 + CORRIGÉ)
+ * ========================================================================== */
+const mazeState = { theme: 'relatifs', cells: [], path: [], themeLabel: '± Nombres relatifs' };
+
+const MAZE_PRESET_PATHS = [
+  [[0,0],[0,1],[1,1],[1,2],[0,2],[0,3],[1,3],[2,3],[2,2],[3,2],[3,3]],
+  [[0,0],[1,0],[1,1],[2,1],[2,0],[3,0],[3,1],[3,2],[2,2],[2,3],[3,3]],
+  [[0,0],[0,1],[0,2],[1,2],[2,2],[2,1],[1,1],[1,0],[2,0],[3,0],[3,1],[3,2],[3,3]],
+  [[0,0],[1,0],[2,0],[2,1],[1,1],[0,1],[0,2],[0,3],[1,3],[1,2],[2,2],[2,3],[3,3]],
+  [[0,0],[0,1],[1,1],[2,1],[3,1],[3,2],[2,2],[1,2],[1,3],[2,3],[3,3]]
+];
+
+function buildMazeData(theme) {
+  const path = pick(MAZE_PRESET_PATHS);
+  const pathSet = new Set(path.map(([r, c]) => `${r},${c}`));
+  const nextOf = {};
+  for (let i = 0; i < path.length - 1; i++) {
+    const [r1, c1] = path[i], [r2, c2] = path[i + 1];
+    const dir = r2 > r1 ? 'D' : (r2 < r1 ? 'U' : (c2 > c1 ? 'R' : 'L'));
+    nextOf[`${r1},${c1}`] = dir;
+  }
+
+  const cells = [];
+  for (let r = 0; r < 4; r++) {
+    for (let c = 0; c < 4; c++) {
+      const key = `${r},${c}`;
+      const isStart = (r === 0 && c === 0);
+      const isEnd = (r === 3 && c === 3);
+      const qObj = genDuelQuestion(theme, 2);
+      const good = qObj.options[qObj.correctIdx];
+      const wrongs = qObj.options.filter((_, idx) => idx !== qObj.correctIdx);
+      const trueDir = nextOf[key] || null;
+
+      // Flèches sortantes (droite / bas / gauche / haut dans la grille)
+      const validDirs = [];
+      if (c < 3) validDirs.push('R');
+      if (r < 3) validDirs.push('D');
+      if (c > 0) validDirs.push('L');
+      if (r > 0) validDirs.push('U');
+
+      const arrows = {};
+      if (!isEnd) {
+        if (trueDir) {
+          arrows[trueDir] = { label: good, isTrue: true };
+          const decoyDirs = shuffle(validDirs.filter(d => d !== trueDir)).slice(0, 2);
+          decoyDirs.forEach((d, idx) => { arrows[d] = { label: wrongs[idx % wrongs.length], isTrue: false }; });
+        } else {
+          // Case hors-chemin (impasse leurre)
+          const dirs = shuffle(validDirs).slice(0, 2);
+          dirs.forEach((d, idx) => { arrows[d] = { label: idx === 0 ? good : wrongs[0], isTrue: false }; });
+        }
+      }
+      cells.push({ r, c, isStart, isEnd, onPath: pathSet.has(key), q: qObj.q, good, arrows, trueDir });
+    }
+  }
+  return { cells, path };
+}
+
+function openMazeModal() {
+  const m = document.getElementById('mazeModal');
+  if (!m) return;
+  regenerateMaze();
+  m.classList.add('open');
+}
+
+function closeMazeModal() {
+  const m = document.getElementById('mazeModal');
+  if (m) m.classList.remove('open');
+}
+
+function regenerateMaze() {
+  const sel = document.getElementById('mazeThemeSel');
+  if (sel) {
+    mazeState.theme = sel.value;
+    mazeState.themeLabel = sel.selectedOptions[0] ? sel.selectedOptions[0].textContent : sel.value;
+  }
+  const built = buildMazeData(mazeState.theme);
+  mazeState.cells = built.cells;
+  mazeState.path = built.path;
+  renderMazePreview();
+}
+
+function buildMazeGridHtml(showSolution) {
+  const arrowIcons = { R: '→', D: '↓', L: '←', U: '↑' };
+  return `
+    <div class="mz-grid">
+      ${mazeState.cells.map(cell => {
+        const cls = ['mz-cell'];
+        if (cell.isStart) cls.push('is-start');
+        if (cell.isEnd) cls.push('is-end');
+        if (showSolution && cell.onPath) cls.push('is-path');
+        const arrHtml = Object.entries(cell.arrows).map(([d, info]) => {
+          const hi = showSolution && info.isTrue;
+          return `<span class="mz-arr ${hi ? 'is-ok' : ''}">${arrowIcons[d]} ${info.label}</span>`;
+        }).join('');
+        return `
+          <div class="${cls.join(' ')}">
+            ${cell.isStart ? '<div class="mz-tag start">🚩 DÉPART</div>' : ''}
+            ${cell.isEnd ? '<div class="mz-tag end">🏁 ARRIVÉE !</div>' : `
+              <div class="mz-q">${cell.q}</div>
+              <div class="mz-arrows">${arrHtml}</div>`}
+          </div>`;
+      }).join('')}
+    </div>`;
+}
+
+function renderMazePreview() {
+  const box = document.getElementById('mazePreview');
+  if (!box) return;
+  box.innerHTML = `
+    <div style="font-size:0.8rem; font-weight:700; color:#475569; margin-bottom:6px;">
+      Aperçu avec chemin corrigé en vert (${mazeState.path.length - 1} étapes de DÉPART à ARRIVÉE) — la fiche imprimée élève est vierge !
+    </div>
+    ${buildMazeGridHtml(true)}`;
+}
+
+function printMazePdf() {
+  if (!mazeState.cells.length) regenerateMaze();
+  const oneHalf = `
+    <div class="mz-half">
+      <div class="mz-head"><strong>🌀 Labyrinthe Maths 4<sup>e</sup> — ${escapeHtml(mazeState.themeLabel)}</strong><span>Nom : .............................</span></div>
+      <div class="mz-sub">Pars de <strong>🚩 DÉPART</strong>, résous le calcul puis suis la flèche qui porte la bonne réponse jusqu'à <strong>🏁 ARRIVÉE</strong> !</div>
+      ${buildMazeGridHtml(false)}
+    </div>`;
+  const css = `
+    @page { size: A4 portrait; margin: 7mm; }
+    body { font-family: Arial, sans-serif; color: #0f172a; margin: 0; }
+    .mz-sheet { display: flex; flex-direction: column; justify-content: space-between; min-height: 276mm; page-break-after: always; }
+    .mz-half { border: 1.8px solid #1e3a8a; border-radius: 10px; padding: 8px 10px; }
+    .mz-cut { border-top: 1.4px dashed #64748b; text-align: center; font-size: 7.5pt; color: #64748b; margin: 3mm 0; line-height: 0.1; }
+    .mz-cut span { background: #fff; padding: 0 8px; }
+    .mz-head { display: flex; justify-content: space-between; font-size: 9.5pt; color: #1e3a8a; border-bottom: 1.4px solid #cbd5e1; padding-bottom: 4px; margin-bottom: 4px; }
+    .mz-sub { font-size: 7.5pt; color: #475569; margin-bottom: 6px; }
+    .mz-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; }
+    .mz-cell { border: 1.4px solid #334155; border-radius: 7px; padding: 5px 6px; min-height: 24mm; display: flex; flex-direction: column; justify-content: space-between; background: #fff; font-size: 7.8pt; }
+    .mz-cell.is-start { border: 2px solid #2563eb; background: #eff6ff; }
+    .mz-cell.is-end { border: 2px solid #16a34a; background: #dcfce7; align-items: center; justify-content: center; }
+    .mz-cell.is-path { background: #dcfce7; border-color: #16a34a; }
+    .mz-tag { font-weight: 900; font-size: 7pt; padding: 1px 5px; border-radius: 4px; width: fit-content; }
+    .mz-tag.start { background: #2563eb; color: #fff; }
+    .mz-tag.end { background: #16a34a; color: #fff; font-size: 9pt; padding: 4px 8px; }
+    .mz-q { font-weight: 800; line-height: 1.2; text-align: center; margin: 2px 0; }
+    .mz-arrows { display: flex; flex-wrap: wrap; gap: 3px; justify-content: center; }
+    .mz-arr { border: 1px solid #94a3b8; border-radius: 4px; padding: 1px 4px; font-size: 7pt; font-weight: 800; background: #f8fafc; }
+    .mz-arr.is-ok { background: #16a34a; color: #fff; border-color: #15803d; }
+  `;
+  const body = `
+    <div class="mz-sheet">${oneHalf}<div class="mz-cut"><span>✂ Découper (2 labyrinthes par feuille A4) ✂</span></div>${oneHalf}</div>
+    <div class="mz-half" style="border-color:#16a34a;">
+      <div class="mz-head" style="color:#065f46;"><strong>✅ CORRIGÉ ENSEIGNANT — Labyrinthe (${escapeHtml(mazeState.themeLabel)})</strong><span>Chemin en ${mazeState.path.length - 1} étapes</span></div>
+      ${buildMazeGridHtml(true)}
+    </div>`;
+  const win = window.open('', '_blank', 'width=940,height=780');
+  if (!win) { document.getElementById('print-area').innerHTML = `<style>${css}</style>${body}`; window.print(); return; }
+  win.document.open();
+  win.document.write(`<!DOCTYPE html><html lang="fr"><head><meta charset="UTF-8"><title>Labyrinthe Maths 4e</title><style>${css}</style></head><body>${body}</body></html>`);
+  win.document.close(); win.focus();
+  setTimeout(() => win.print(), 300);
+}
+
+/* ==========================================================================
+ * 3. 🎨 GÉNÉRATEUR DE « PIXEL ART MATHÉMATIQUE » (5 MOTIFS 8×8 • PDF + CORRIGÉ)
+ * ========================================================================== */
+const PIXEL_ART_MOTIFS = {
+  volcan: {
+    name: '🌋 Volcan (Piton de la Fournaise)',
+    palette: [
+      { id: 0, name: 'Bleu ciel', hex: '#bae6fd', txt: '#0369a1' },
+      { id: 1, name: 'Rouge lave', hex: '#ef4444', txt: '#ffffff' },
+      { id: 2, name: 'Marron / Gris', hex: '#78716c', txt: '#ffffff' },
+      { id: 3, name: 'Vert forêt', hex: '#22c55e', txt: '#ffffff' }
+    ],
+    grid: [
+      [0,0,0,1,1,0,0,0],
+      [0,0,1,1,1,1,0,0],
+      [0,0,0,1,1,0,0,0],
+      [0,0,2,1,1,2,0,0],
+      [0,2,2,2,1,2,2,0],
+      [2,2,2,2,2,2,2,2],
+      [3,2,2,2,2,2,2,3],
+      [3,3,3,3,3,3,3,3]
+    ]
+  },
+  tortue: {
+    name: '🐢 Tortue marine (Lagon)',
+    palette: [
+      { id: 0, name: 'Bleu lagon', hex: '#7dd3fc', txt: '#0c4a6e' },
+      { id: 1, name: 'Vert clair', hex: '#86efac', txt: '#14532d' },
+      { id: 2, name: 'Vert foncé', hex: '#15803d', txt: '#ffffff' },
+      { id: 3, name: 'Jaune sable', hex: '#fde047', txt: '#713f12' }
+    ],
+    grid: [
+      [0,0,0,1,1,0,0,0],
+      [0,1,0,1,1,0,1,0],
+      [1,1,2,2,2,2,1,1],
+      [0,2,2,3,3,2,2,0],
+      [0,2,2,3,3,2,2,0],
+      [1,1,2,2,2,2,1,1],
+      [0,1,0,2,2,0,1,0],
+      [0,0,0,1,1,0,0,0]
+    ]
+  },
+  fusee: {
+    name: '🚀 Fusée spatiale',
+    palette: [
+      { id: 0, name: 'Bleu nuit', hex: '#1e3a8a', txt: '#ffffff' },
+      { id: 1, name: 'Gris clair', hex: '#e2e8f0', txt: '#0f172a' },
+      { id: 2, name: 'Cyan hublot', hex: '#38bdf8', txt: '#0f172a' },
+      { id: 3, name: 'Rouge / Feu', hex: '#ef4444', txt: '#ffffff' }
+    ],
+    grid: [
+      [0,0,0,3,3,0,0,0],
+      [0,0,1,1,1,1,0,0],
+      [0,0,1,2,2,1,0,0],
+      [0,0,1,2,2,1,0,0],
+      [0,3,1,1,1,1,3,0],
+      [3,3,1,1,1,1,3,3],
+      [0,0,3,3,3,3,0,0],
+      [0,0,0,3,3,0,0,0]
+    ]
+  },
+  manette: {
+    name: '🎮 Manette de jeu',
+    palette: [
+      { id: 0, name: 'Jaune pastel', hex: '#fef9c3', txt: '#713f12' },
+      { id: 1, name: 'Gris foncé', hex: '#334155', txt: '#ffffff' },
+      { id: 2, name: 'Bleu', hex: '#3b82f6', txt: '#ffffff' },
+      { id: 3, name: 'Rouge', hex: '#ef4444', txt: '#ffffff' }
+    ],
+    grid: [
+      [0,0,0,0,0,0,0,0],
+      [0,1,1,1,1,1,1,0],
+      [1,1,2,1,1,3,1,1],
+      [1,2,2,2,1,1,3,1],
+      [1,1,2,1,1,3,1,1],
+      [1,1,1,0,0,1,1,1],
+      [1,1,0,0,0,0,1,1],
+      [0,0,0,0,0,0,0,0]
+    ]
+  },
+  trophee: {
+    name: '🏆 Trophée d’or',
+    palette: [
+      { id: 0, name: 'Bleu clair', hex: '#dbeafe', txt: '#1e3a8a' },
+      { id: 1, name: 'Jaune or', hex: '#facc15', txt: '#713f12' },
+      { id: 2, name: 'Orange foncé', hex: '#d97706', txt: '#ffffff' },
+      { id: 3, name: 'Marron socle', hex: '#78350f', txt: '#ffffff' }
+    ],
+    grid: [
+      [0,1,1,1,1,1,1,0],
+      [2,1,1,1,1,1,1,2],
+      [2,0,1,1,1,1,0,2],
+      [0,0,1,1,1,1,0,0],
+      [0,0,0,2,2,0,0,0],
+      [0,0,0,2,2,0,0,0],
+      [0,0,3,3,3,3,0,0],
+      [0,3,3,3,3,3,3,0]
+    ]
+  }
+};
+
+const PIXEL_ART_THEMES = {
+  relatifs: {
+    label: '± Nombres relatifs',
+    targets: [
+      { ans: '−6', exprs: ['−2 − 4', '−10 + 4', '3 × (−2)', '−18 ÷ 3', '2 − 8', '−1 − 5', '12 ÷ (−2)', '−9 + 3'] },
+      { ans: '−2', exprs: ['5 − 7', '−8 + 6', '−6 ÷ 3', '1 − 3', '−4 + 2', '10 ÷ (−5)', '−1 − 1', '4 − 6'] },
+      { ans: '4',  exprs: ['−3 + 7', '−2 × (−2)', '−12 ÷ (−3)', '1 − (−3)', '10 − 6', '(−2)²', '−5 + 9', '−8 ÷ (−2)'] },
+      { ans: '9',  exprs: ['(−3)²', '4 − (−5)', '−3 × (−3)', '−27 ÷ (−3)', '−1 + 10', '15 − 6', '2 − (−7)', '−4 + 13'] }
+    ]
+  },
+  tables: {
+    label: '✖️ Tables & Calcul mental',
+    targets: [
+      { ans: '24', exprs: ['3 × 8', '4 × 6', '48 ÷ 2', '12 × 2', '30 − 6', '16 + 8', '72 ÷ 3', '96 ÷ 4'] },
+      { ans: '36', exprs: ['4 × 9', '6 × 6', '12 × 3', '72 ÷ 2', '6²', '40 − 4', '18 × 2', '27 + 9'] },
+      { ans: '48', exprs: ['6 × 8', '4 × 12', '96 ÷ 2', '50 − 2', '16 × 3', '24 × 2', '40 + 8', '60 − 12'] },
+      { ans: '60', exprs: ['6 × 10', '5 × 12', '15 × 4', '120 ÷ 2', '20 × 3', '45 + 15', '100 − 40', '30 × 2'] }
+    ]
+  },
+  equations: {
+    label: '⚖️ Équations (trouver x)',
+    targets: [
+      { ans: 'x = 2', exprs: ['3x = 6', 'x + 5 = 7', '2x + 1 = 5', '5x = 10', '4x − 2 = 6', 'x − 1 = 1', '6x = 12', '2x + 4 = 8'] },
+      { ans: 'x = 4', exprs: ['3x = 12', 'x + 3 = 7', '2x + 1 = 9', '5x = 20', '2x − 3 = 5', 'x − 2 = 2', '4x = 16', '3x + 2 = 14'] },
+      { ans: 'x = 5', exprs: ['3x = 15', 'x + 6 = 11', '2x + 3 = 13', '4x = 20', '3x − 5 = 10', '6x = 30', '2x − 1 = 9', 'x − 4 = 1'] },
+      { ans: 'x = 7', exprs: ['2x = 14', 'x + 2 = 9', '3x + 1 = 22', '4x = 28', '2x − 4 = 10', '5x = 35', 'x − 3 = 4', '3x − 1 = 20'] }
+    ]
+  },
+  fractions: {
+    label: '🍰 Fractions ↔ Décimaux',
+    targets: [
+      { ans: '0,5',  exprs: ['1/2', '2/4', '3/6', '4/8', '5/10', '50 %', '1 − 1/2', '1/4 + 1/4'] },
+      { ans: '0,25', exprs: ['1/4', '2/8', '3/12', '25 %', '1/2 ÷ 2', '5/20', '1 − 3/4', '1/2 × 1/2'] },
+      { ans: '0,75', exprs: ['3/4', '6/8', '75 %', '1 − 1/4', '1/2 + 1/4', '9/12', '15/20', '3 × 1/4'] },
+      { ans: '1,5',  exprs: ['3/2', '6/4', '1 + 1/2', '15/10', '9/6', '3 × 0,5', '2 − 1/2', '150 %'] }
+    ]
+  },
+  puissances: {
+    label: '🔟 Puissances & Carrés',
+    targets: [
+      { ans: '8',   exprs: ['2³', '√64', '2² × 2', '2⁴ ÷ 2', '10 − 2', '2³ × 10⁰', '4 × 2', '3² − 1'] },
+      { ans: '16',  exprs: ['2⁴', '4²', '√256', '2³ × 2', '2⁵ ÷ 2', '4 × 2²', '10 + 6', '5² − 9'] },
+      { ans: '25',  exprs: ['5²', '(−5)²', '100 ÷ 4', '5³ ÷ 5', '3² + 4²', '25 × 10⁰', '5 × 5', '√625'] },
+      { ans: '100', exprs: ['10²', '10 × 10', '10³ ÷ 10', '10⁴ ÷ 10²', '(−10)²', '4 × 5²', '2² × 5²', '10⁻¹ × 10³'] }
+    ]
+  },
+  pourcentages: {
+    label: '🏷️ Pourcentages & Coeff.',
+    targets: [
+      { ans: '× 1,2',  exprs: ['+20 %', '1 + 0,2', '120 %', '1 + 20/100', '× 6/5', 'Hausse 20%', '1,0 + 0,2', '× 1,20'] },
+      { ans: '× 0,8',  exprs: ['−20 %', '1 − 0,2', '80 %', '1 − 20/100', '× 4/5', 'Solde −20%', '1,0 − 0,2', '× 0,80'] },
+      { ans: '× 0,75', exprs: ['−25 %', '1 − 0,25', '75 %', '1 − 1/4', '× 3/4', 'Solde −25%', '0,5 + 0,25', '−1/4'] },
+      { ans: '× 1,5',  exprs: ['+50 %', '1 + 0,5', '150 %', '1 + 1/2', '× 3/2', 'Hausse 50%', '× 1,50', '+1/2'] }
+    ]
+  }
+};
+
+const pixelArtState = { motif: 'volcan', theme: 'relatifs', exprGrid: [] };
+
+function openPixelArtModal() {
+  const m = document.getElementById('pixelArtModal');
+  if (!m) return;
+  regeneratePixelArt();
+  m.classList.add('open');
+}
+
+function closePixelArtModal() {
+  const m = document.getElementById('pixelArtModal');
+  if (m) m.classList.remove('open');
+}
+
+function regeneratePixelArt() {
+  const mSel = document.getElementById('pixelMotifSel');
+  const tSel = document.getElementById('pixelThemeSel');
+  if (mSel) pixelArtState.motif = mSel.value;
+  if (tSel) pixelArtState.theme = tSel.value;
+  const motif = PIXEL_ART_MOTIFS[pixelArtState.motif] || PIXEL_ART_MOTIFS.volcan;
+  const theme = PIXEL_ART_THEMES[pixelArtState.theme] || PIXEL_ART_THEMES.relatifs;
+  pixelArtState.exprGrid = motif.grid.map(row => row.map(cid => pick(theme.targets[cid].exprs)));
+  renderPixelArtPreview();
+}
+
+function renderPixelArtPreview() {
+  const box = document.getElementById('pixelArtPreview');
+  if (!box) return;
+  const motif = PIXEL_ART_MOTIFS[pixelArtState.motif] || PIXEL_ART_MOTIFS.volcan;
+  const theme = PIXEL_ART_THEMES[pixelArtState.theme] || PIXEL_ART_THEMES.relatifs;
+
+  box.innerHTML = `
+    <div style="display:flex; flex-wrap:wrap; gap:16px; align-items:flex-start; justify-content:center;">
+      <div>
+        <div style="display:grid; grid-template-columns:repeat(8, 34px); border:2px solid #0f172a; width:fit-content;">
+          ${motif.grid.map((row, r) => row.map((cid, c) => {
+            const pal = motif.palette[cid];
+            return `<div style="width:34px; height:34px; background:${pal.hex}; color:${pal.txt}; border:0.5px solid rgba(15,23,42,0.2); display:flex; align-items:center; justify-content:center; font-size:0.58rem; font-weight:800; text-align:center; line-height:1;">${pixelArtState.exprGrid[r][c]}</div>`;
+          }).join('')).join('')}
+        </div>
+        <div style="font-size:0.74rem; color:#64748b; text-align:center; margin-top:4px;">Aperçu corrigé (grille blanche sur la fiche élève)</div>
+      </div>
+      <div style="display:flex; flex-direction:column; gap:8px; min-width:220px;">
+        <div style="font-weight:900; font-size:0.9rem; color:#1e1b4b;">🎨 Légende : ${motif.name}</div>
+        ${motif.palette.map((pal, i) => `
+          <div style="display:flex; align-items:center; gap:8px; background:#f8fafc; border:1px solid #cbd5e1; border-radius:8px; padding:6px 10px;">
+            <span style="width:24px; height:24px; border-radius:5px; background:${pal.hex}; border:1.5px solid #334155; display:inline-block;"></span>
+            <strong style="font-size:0.86rem;">${pal.name}</strong>
+            <span style="margin-left:auto; font-family:monospace; font-weight:900; background:#eef2ff; color:#312e81; padding:2px 8px; border-radius:6px;">${theme.targets[i].ans}</span>
+          </div>`).join('')}
+      </div>
+    </div>`;
+}
+
+function printPixelArtPdf() {
+  if (!pixelArtState.exprGrid.length) regeneratePixelArt();
+  const motif = PIXEL_ART_MOTIFS[pixelArtState.motif] || PIXEL_ART_MOTIFS.volcan;
+  const theme = PIXEL_ART_THEMES[pixelArtState.theme] || PIXEL_ART_THEMES.relatifs;
+
+  const mkGrid = (colored) => `
+    <table class="pa-tbl">
+      ${motif.grid.map((row, r) => `<tr>${row.map((cid, c) => {
+        const pal = motif.palette[cid];
+        const st = colored ? `background:${pal.hex}; color:${pal.txt};` : '';
+        return `<td style="${st}">${pixelArtState.exprGrid[r][c]}</td>`;
+      }).join('')}</tr>`).join('')}
+    </table>`;
+
+  const legendHtml = `
+    <div class="pa-leg">
+      ${motif.palette.map((pal, i) => `<div class="pa-leg-item"><span class="pa-sw" style="background:${pal.hex};"></span><strong>${pal.name}</strong> = <b>${theme.targets[i].ans}</b></div>`).join('')}
+    </div>`;
+
+  const css = `
+    @page { size: A4 portrait; margin: 10mm; }
+    body { font-family: Arial, sans-serif; color: #0f172a; margin: 0; }
+    .pa-page { page-break-after: always; }
+    .pa-head { display: flex; justify-content: space-between; align-items: baseline; border-bottom: 2px solid #1e3a8a; padding-bottom: 6px; margin-bottom: 10px; }
+    .pa-head h1 { margin: 0; font-size: 14pt; color: #1e3a8a; }
+    .pa-sub { font-size: 9pt; color: #475569; margin-bottom: 10px; }
+    .pa-leg { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 14px; }
+    .pa-leg-item { border: 1.5px solid #94a3b8; border-radius: 8px; padding: 6px 8px; display: flex; align-items: center; gap: 6px; font-size: 9pt; background: #f8fafc; }
+    .pa-sw { width: 16px; height: 16px; border-radius: 4px; border: 1px solid #334155; display: inline-block; flex-shrink: 0; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .pa-tbl { border-collapse: collapse; margin: 0 auto; }
+    .pa-tbl td { width: 21mm; height: 21mm; border: 1.4px solid #334155; text-align: center; font-weight: 800; font-size: 9pt; padding: 2px; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  `;
+  const body = `
+    <div class="pa-page">
+      <div class="pa-head"><h1>🎨 Pixel Art Mystère — ${escapeHtml(theme.label)} (4<sup>e</sup>)</h1><span>Nom : .............................</span></div>
+      <div class="pa-sub">Calcule chaque case puis colorie-la selon la légende ci-dessous pour découvrir le dessin caché !</div>
+      ${legendHtml}
+      ${mkGrid(false)}
+    </div>
+    <div>
+      <div class="pa-head"><h1 style="color:#065f46;">✅ CORRIGÉ COULEUR — ${escapeHtml(motif.name)}</h1><span>${escapeHtml(theme.label)}</span></div>
+      ${legendHtml}
+      ${mkGrid(true)}
+    </div>`;
+  const win = window.open('', '_blank', 'width=940,height=780');
+  if (!win) { document.getElementById('print-area').innerHTML = `<style>${css}</style>${body}`; window.print(); return; }
+  win.document.open();
+  win.document.write(`<!DOCTYPE html><html lang="fr"><head><meta charset="UTF-8"><title>Pixel Art Maths 4e</title><style>${css}</style></head><body>${body}</body></html>`);
+  win.document.close(); win.focus();
+  setTimeout(() => win.print(), 300);
+}
+
+/* ==========================================================================
+ * 4. 🚢 BATAILLE NAVALE DANS LE REPÈRE (-3..+3 — 11e JEU DU COIN JEUX TBI)
+ * ========================================================================== */
+const bnState = {
+  theme: 'mix',
+  difficulty: 0,
+  answerMode: '4', // '4' | '6' | 'oral'
+  ships: [],       // [{ name, cells: ['x,y',...], sunk: false }]
+  hits: {},        // { 'x,y': 'hit' | 'miss' }
+  turn: 1,         // 1 (🔵 Îlot 1) | 2 (🟣 Îlot 2)
+  p1Ilot: 0,
+  p2Ilot: 1,
+  p1Score: 0,
+  p2Score: 0,
+  targetX: 0,
+  targetY: 0,
+  selectedCoord: null, // 'x,y'
+  currentQ: null,
+  oralRevealed: false,
+  revealAll: false,
+  finished: false,
+  awarded: false,
+  lastFeedback: null,
+  statusMsg: '🔵 Équipe 1 : annonce ou clique sur des coordonnées (x ; y) dans le repère !'
+};
+
+function placeRandomFleet() {
+  const sizes = [
+    { name: 'Porte-avions (3)', len: 3 },
+    { name: 'Croiseur A (2)', len: 2 },
+    { name: 'Croiseur B (2)', len: 2 },
+    { name: 'Torpilleur (1)', len: 1 }
+  ];
+  const occ = new Set();
+  const ships = [];
+  for (const s of sizes) {
+    let placed = false;
+    for (let tries = 0; tries < 200 && !placed; tries++) {
+      const horiz = Math.random() < 0.5;
+      const x0 = randInt(-3, horiz ? 3 - s.len + 1 : 3);
+      const y0 = randInt(horiz ? -3 : -3 + s.len - 1, 3);
+      const cells = [];
+      let ok = true;
+      for (let k = 0; k < s.len; k++) {
+        const cx = horiz ? x0 + k : x0;
+        const cy = horiz ? y0 : y0 - k;
+        const key = `${cx},${cy}`;
+        if (occ.has(key)) { ok = false; break; }
+        cells.push(key);
+      }
+      if (ok) {
+        cells.forEach(k => occ.add(k));
+        ships.push({ name: s.name, cells, sunk: false });
+        placed = true;
+      }
+    }
+  }
+  return ships;
+}
+
+function resetBattleshipGame() {
+  bnState.ships = placeRandomFleet();
+  bnState.hits = {};
+  bnState.turn = 1;
+  bnState.p1Score = 0;
+  bnState.p2Score = 0;
+  bnState.selectedCoord = null;
+  bnState.currentQ = null;
+  bnState.oralRevealed = false;
+  bnState.revealAll = false;
+  bnState.finished = false;
+  bnState.awarded = false;
+  bnState.lastFeedback = null;
+  bnState.statusMsg = `🔵 Îlot ${bnState.p1Ilot + 1} : choisis une coordonnée (x ; y) à cibler dans le repère !`;
+  renderBattleshipUI();
+}
+
+function fmtCoordFr(x, y) {
+  const fx = x < 0 ? `−${Math.abs(x)}` : String(x);
+  const fy = y < 0 ? `−${Math.abs(y)}` : String(y);
+  return `(${fx} ; ${fy})`;
+}
+
+function selectBattleshipCoord(x, y) {
+  if (bnState.finished || bnState.currentQ) return;
+  const key = `${x},${y}`;
+  if (bnState.hits[key]) return;
+  bnState.targetX = x;
+  bnState.targetY = y;
+  bnState.selectedCoord = key;
+  bnState.oralRevealed = false;
+  bnState.lastFeedback = null;
+  const prevDiff = tttState.difficulty;
+  tttState.difficulty = bnState.difficulty;
+  bnState.currentQ = genMorpionQuestion(bnState.theme, bnState.answerMode, false);
+  tttState.difficulty = prevDiff;
+  const teamLbl = bnState.turn === 1 ? `🔵 Îlot ${bnState.p1Ilot + 1}` : `🟣 Îlot ${bnState.p2Ilot + 1}`;
+  bnState.statusMsg = `${teamLbl} vise <strong>${fmtCoordFr(x, y)}</strong> : réponds juste pour déclencher le tir !`;
+  if (typeof playPickerTone === 'function') playPickerTone(520, 0.08, 0.45);
+  renderBattleshipUI();
+}
+
+function answerBattleship(optIdx) {
+  if (!bnState.currentQ || bnState.finished) return;
+  resolveBattleshipTurn(optIdx === bnState.currentQ.correctIdx);
+}
+
+function resolveBattleshipTurn(isRight) {
+  if (!bnState.currentQ || bnState.finished) return;
+  const q = bnState.currentQ;
+  const goodAns = q.oralOnly ? (q.rawAnswer || '') : (q.options[q.correctIdx] || '');
+  const key = bnState.selectedCoord;
+  const coordTxt = fmtCoordFr(bnState.targetX, bnState.targetY);
+  const curTurn = bnState.turn;
+  const teamLbl = curTurn === 1 ? `🔵 Îlot ${bnState.p1Ilot + 1}` : `🟣 Îlot ${bnState.p2Ilot + 1}`;
+
+  bnState.currentQ = null;
+  bnState.selectedCoord = null;
+  bnState.oralRevealed = false;
+
+  if (!isRight) {
+    bnState.turn = curTurn === 1 ? 2 : 1;
+    bnState.lastFeedback = {
+      kind: 'err',
+      html: `<strong>❌ Tir annulé !</strong> Bonne réponse : <strong>${goodAns}</strong>${q.explain ? `<div style="font-size:0.82rem; font-weight:600; margin-top:3px;">💡 ${q.explain}</div>` : ''}`
+    };
+    bnState.statusMsg = `Au tour de ${bnState.turn === 1 ? `🔵 Îlot ${bnState.p1Ilot + 1}` : `🟣 Îlot ${bnState.p2Ilot + 1}`} !`;
+    if (typeof playPickerTone === 'function') playPickerTone(220, 0.14, 0.45);
+    renderBattleshipUI();
+    return;
+  }
+
+  // Tir validé ! Vérifier si un navire occupe (x, y)
+  const hitShip = bnState.ships.find(s => s.cells.includes(key));
+  if (hitShip) {
+    bnState.hits[key] = 'hit';
+    const isNowSunk = hitShip.cells.every(c => bnState.hits[c] === 'hit');
+    if (isNowSunk) hitShip.sunk = true;
+    const gain = isNowSunk ? 2 : 1;
+    if (curTurn === 1) bnState.p1Score += gain;
+    else bnState.p2Score += gain;
+
+    const allSunk = bnState.ships.every(s => s.sunk);
+    if (allSunk) {
+      bnState.finished = true;
+      bnState.revealAll = true;
+      const winLbl = bnState.p1Score > bnState.p2Score ? `🔵 Îlot ${bnState.p1Ilot + 1}` : (bnState.p2Score > bnState.p1Score ? `🟣 Îlot ${bnState.p2Ilot + 1}` : 'Égalité parfaite');
+      bnState.statusMsg = `🏆 FLOTTE COULÉE ! Vainqueur : ${winLbl} (${bnState.p1Score} – ${bnState.p2Score}) !`;
+      bnState.lastFeedback = { kind: 'bonus', html: `🔥 <strong>TOUCHÉ COULÉ en ${coordTxt} !</strong> Tous les navires ont été trouvés !` };
+      if (typeof playPickerWinner === 'function') playPickerWinner();
+    } else {
+      bnState.lastFeedback = {
+        kind: 'bonus',
+        html: isNowSunk
+          ? `🔥 <strong>TOUCHÉ COULÉ en ${coordTxt} !</strong> ${hitShip.name} détruit (+2 pts) — ${teamLbl} rejoue !`
+          : `💥 <strong>TOUCHÉ en ${coordTxt} !</strong> (+1 pt) — ${teamLbl} rejoue !`
+      };
+      bnState.statusMsg = `💥 Bien joué ${teamLbl} ! Tu rejoues : choisis une nouvelle coordonnée !`;
+      if (typeof playPickerTone === 'function') playPickerTone(isNowSunk ? 900 : 780, 0.13, 0.55);
+    }
+  } else {
+    bnState.hits[key] = 'miss';
+    bnState.turn = curTurn === 1 ? 2 : 1;
+    bnState.lastFeedback = { kind: 'bonus', html: `🌊 <strong>PLOUF ! À l'eau en ${coordTxt} !</strong>` };
+    bnState.statusMsg = `Au tour de ${bnState.turn === 1 ? `🔵 Îlot ${bnState.p1Ilot + 1}` : `🟣 Îlot ${bnState.p2Ilot + 1}`} !`;
+    if (typeof playPickerTone === 'function') playPickerTone(380, 0.1, 0.4);
+  }
+  renderBattleshipUI();
+}
+
+function awardBattleshipToScoreboard() {
+  if (bnState.awarded) return;
+  const scores = ensureClassScores();
+  const maxI = Math.max(bnState.p1Ilot, bnState.p2Ilot);
+  while (scores.length <= maxI) scores.push(0);
+  if (bnState.p1Score > bnState.p2Score) addScoreToTeam(bnState.p1Ilot, 2);
+  else if (bnState.p2Score > bnState.p1Score) addScoreToTeam(bnState.p2Ilot, 2);
+  else { addScoreToTeam(bnState.p1Ilot, 1); addScoreToTeam(bnState.p2Ilot, 1); }
+  bnState.awarded = true;
+  toggleScoreboard(true);
+  renderBattleshipUI();
+}
+
+function renderBattleshipUI() {
+  const container = document.getElementById('gamesContainer');
+  if (!container) return;
+  if (!bnState.ships.length) resetBattleshipGame();
+  const ilotOpts = (sel) => Array.from({ length: 8 }, (_, i) => `<option value="${i}" ${sel === i ? 'selected' : ''}>Îlot ${i + 1}</option>`).join('');
+  const activeChObj = (typeof activeChapterId !== 'undefined' && activeChapterId && typeof getChapterById === 'function') ? getChapterById(activeChapterId) : null;
+  const activeChLabel = activeChObj ? `📌 Chapitre actif : ${activeChObj.title}` : '📌 Chapitre actif';
+  const shipCellsSet = new Set(bnState.ships.flatMap(s => s.cells));
+  const sunkCount = bnState.ships.filter(s => s.sunk).length;
+  const q = bnState.currentQ;
+  const feedbackHtml = bnState.lastFeedback ? `<div class="ttt-feedback-box ${bnState.lastFeedback.kind}">${bnState.lastFeedback.html}</div>` : '';
+
+  // Construction du Repère SVG / Grille 7×7 (x de -3 à +3, y de +3 à -3)
+  const ys = [3, 2, 1, 0, -1, -2, -3];
+  const xs = [-3, -2, -1, 0, 1, 2, 3];
+  const gridHtml = `
+    <div class="bn-repere-wrap">
+      <div class="bn-grid">
+        <div class="bn-axis-corner">y \ x</div>
+        ${xs.map(x => `<div class="bn-axis-hdr ${x === 0 ? 'is-zero' : ''}">${x < 0 ? '−' + Math.abs(x) : x}</div>`).join('')}
+        ${ys.map(y => `
+          <div class="bn-axis-hdr ${y === 0 ? 'is-zero' : ''}">${y < 0 ? '−' + Math.abs(y) : y}</div>
+          ${xs.map(x => {
+            const key = `${x},${y}`;
+            const st = bnState.hits[key];
+            const isSel = bnState.selectedCoord === key;
+            const hasShip = shipCellsSet.has(key);
+            const isAxis = (x === 0 || y === 0);
+            let cls = 'bn-cell';
+            if (isAxis) cls += ' on-axis';
+            if (st === 'hit') cls += ' is-hit';
+            else if (st === 'miss') cls += ' is-miss';
+            else if (bnState.revealAll && hasShip) cls += ' is-revealed';
+            if (isSel) cls += ' is-selected';
+            const icon = st === 'hit' ? '💥' : (st === 'miss' ? '•' : (bnState.revealAll && hasShip ? '🚢' : (x === 0 && y === 0 ? 'O' : '')));
+            return `<button type="button" class="${cls}" ${(st || bnState.finished || bnState.currentQ) ? 'disabled' : ''} onclick="selectBattleshipCoord(${x}, ${y})" title="Cibler ${fmtCoordFr(x, y)}">${icon}</button>`;
+          }).join('')}
+        `).join('')}
+      </div>
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; margin-top:8px; font-size:0.78rem; font-weight:800;">
+        <span>🚢 Navires coulés : <strong>${sunkCount} / 4</strong></span>
+        <div style="display:flex; gap:5px; align-items:center;">
+          <span>Tir clavier : x=</span>
+          <select class="hub-select" style="padding:2px 5px; font-size:0.76rem;" onchange="bnState.targetX=Number(this.value)">${xs.map(v => `<option value="${v}" ${bnState.targetX === v ? 'selected' : ''}>${v}</option>`).join('')}</select>
+          <span>y=</span>
+          <select class="hub-select" style="padding:2px 5px; font-size:0.76rem;" onchange="bnState.targetY=Number(this.value)">${ys.map(v => `<option value="${v}" ${bnState.targetY === v ? 'selected' : ''}>${v}</option>`).join('')}</select>
+          <button type="button" class="btn btn-primary" style="padding:3px 9px; font-size:0.76rem;" ${(bnState.finished || bnState.currentQ) ? 'disabled' : ''} onclick="selectBattleshipCoord(bnState.targetX, bnState.targetY)">🎯 Viser</button>
+        </div>
+      </div>
+    </div>`;
+
+  let rightPanel = '';
+  if (bnState.finished) {
+    rightPanel = `
+      <div style="text-align:center; display:flex; flex-direction:column; align-items:center; gap:12px;">
+        <div style="font-size:3rem;">🏆</div>
+        <div style="font-size:1.25rem; font-weight:900;">${bnState.statusMsg}</div>
+        ${feedbackHtml}
+        <div style="display:flex; gap:10px; flex-wrap:wrap; justify-content:center;">
+          <button type="button" class="btn ${bnState.awarded ? 'btn-success' : 'btn-flash'}" ${bnState.awarded ? 'disabled' : ''} onclick="awardBattleshipToScoreboard()">${bnState.awarded ? '✓ Crédité !' : '🏆 Créditer au compteur'}</button>
+          <button type="button" class="btn btn-primary" onclick="resetBattleshipGame()">🔄 Nouvelle bataille</button>
+        </div>
+      </div>`;
+  } else if (q) {
+    const isOral = !!q.oralOnly;
+    const optsClass = (!isOral && q.options.length > 4) ? 'duel-opts-grid opts-6' : 'duel-opts-grid';
+    rightPanel = `
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">
+        <span class="flash-qnum-pill">🎯 Cible ${fmtCoordFr(bnState.targetX, bnState.targetY)} • ${bnState.turn === 1 ? `🔵 Îlot ${bnState.p1Ilot + 1}` : `🟣 Îlot ${bnState.p2Ilot + 1}`}</span>
+        <span class="flash-cat-pill">${q.cat}</span>
+      </div>
+      <div class="duel-q-box" style="min-height:105px;"><div>${q.q}</div></div>
+      ${isOral ? `
+        ${!bnState.oralRevealed
+          ? `<div style="text-align:center;"><button type="button" class="btn btn-primary" onclick="bnState.oralRevealed=true; renderBattleshipUI();">👁️ Voir la réponse</button></div>`
+          : `<div style="background:#f0fdf4; border:2px solid #22c55e; border-radius:12px; padding:12px; text-align:center;">
+               <div style="font-size:1.35rem; font-weight:900; color:#14532d;">${q.rawAnswer}</div>
+               ${q.explain ? `<div style="font-size:0.84rem; color:#166534; margin-top:4px;">💡 ${q.explain}</div>` : ''}
+             </div>
+             <div style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap;">
+               <button type="button" class="btn btn-success" onclick="resolveBattleshipTurn(true)">✅ Juste (Feu !)</button>
+               <button type="button" class="btn btn-danger" onclick="resolveBattleshipTurn(false)">❌ Faux</button>
+             </div>`}`
+        : `<div class="${optsClass}">${q.options.map((opt, idx) => `<button type="button" class="duel-opt" onclick="answerBattleship(${idx})">${opt}</button>`).join('')}</div>`}`;
+  } else {
+    rightPanel = `
+      <div style="text-align:center; padding:14px; display:flex; flex-direction:column; gap:10px;">
+        <div style="font-size:2.3rem;">${bnState.turn === 1 ? '🔵' : '🟣'}</div>
+        <div style="font-size:1.1rem; font-weight:900; color:var(--text-main);">${bnState.statusMsg}</div>
+        ${feedbackHtml}
+        <div style="font-size:0.84rem; color:var(--text-secondary);">
+          L'élève annonce <strong>l'abscisse x puis l'ordonnée y</strong> : ex. <em>« (−2 ; 1) »</em>. S'il résout le calcul, le tir part ! <strong>Touché = +1 pt &amp; rejoue</strong>, <strong>Coulé = +2 pts</strong>.
+        </div>
+      </div>`;
+  }
+
+  container.innerHTML = `
+    <div class="games-wrap">
+      <div class="games-bar">
+        <div style="display:flex; flex-wrap:wrap; align-items:center; gap:8px;">
+          <select class="hub-select" style="max-width:235px;" onchange="bnState.theme=this.value;">
+            <optgroup label="🎯 Spécial séance">
+              <option value="active_chapter" ${bnState.theme === 'active_chapter' ? 'selected' : ''}>${escapeHtml(activeChLabel)}</option>
+              <option value="p1" ${bnState.theme === 'p1' ? 'selected' : ''}>📅 Automatismes P1</option>
+              <option value="p2" ${bnState.theme === 'p2' ? 'selected' : ''}>📅 Automatismes P2</option>
+              <option value="p3" ${bnState.theme === 'p3' ? 'selected' : ''}>📅 Automatismes P3</option>
+              <option value="p4" ${bnState.theme === 'p4' ? 'selected' : ''}>📅 Automatismes P4</option>
+              <option value="p5" ${bnState.theme === 'p5' ? 'selected' : ''}>📅 Automatismes P5</option>
+            </optgroup>
+            <optgroup label="📚 Tous les thèmes 4e (24)">
+              ${DUEL_THEMES.map(t => `<option value="${t.id}" ${bnState.theme === t.id ? 'selected' : ''}>${t.label}</option>`).join('')}
+            </optgroup>
+          </select>
+          <select class="hub-select" onchange="bnState.difficulty=Number(this.value)">
+            <option value="0" ${bnState.difficulty === 0 ? 'selected' : ''}>🔀 Mixte</option>
+            <option value="1" ${bnState.difficulty === 1 ? 'selected' : ''}>⭐ Découv.</option>
+            <option value="2" ${bnState.difficulty === 2 ? 'selected' : ''}>⭐⭐ 4e</option>
+            <option value="3" ${bnState.difficulty === 3 ? 'selected' : ''}>⭐⭐⭐ Défi</option>
+          </select>
+          <select class="hub-select" onchange="bnState.answerMode=this.value">
+            <option value="4" ${bnState.answerMode === '4' ? 'selected' : ''}>4 choix</option>
+            <option value="6" ${bnState.answerMode === '6' ? 'selected' : ''}>6 choix</option>
+            <option value="oral" ${bnState.answerMode === 'oral' ? 'selected' : ''}>📝 Ardoise</option>
+          </select>
+          <span class="ttt-player-chip" style="background:#eff6ff; color:#1d4ed8; border:1px solid #93c5fd;">
+            🔵 <strong>${bnState.p1Score}</strong> : <select class="hub-select" style="padding:2px 5px; font-size:0.75rem;" onchange="bnState.p1Ilot=Number(this.value)">${ilotOpts(bnState.p1Ilot)}</select>
+          </span>
+          <span class="ttt-player-chip" style="background:#fdf2f8; color:#be185d; border:1px solid #f9a8d4;">
+            🟣 <strong>${bnState.p2Score}</strong> : <select class="hub-select" style="padding:2px 5px; font-size:0.75rem;" onchange="bnState.p2Ilot=Number(this.value)">${ilotOpts(bnState.p2Ilot)}</select>
+          </span>
+        </div>
+        <div style="display:flex; gap:6px;">
+          <button type="button" class="btn btn-secondary" style="padding:6px 10px; font-size:0.8rem;" onclick="bnState.revealAll=!bnState.revealAll; renderBattleshipUI();">${bnState.revealAll ? '🙈 Cacher' : '👁️ Flotte'}</button>
+          <button type="button" class="btn btn-secondary" style="padding:6px 10px; font-size:0.8rem;" onclick="resetBattleshipGame()">↺ Nouveau</button>
+        </div>
+      </div>
+
+      <div class="bn-layout">
+        ${gridHtml}
+        <div class="ttt-q-panel">${rightPanel}</div>
+      </div>
+    </div>`;
+}

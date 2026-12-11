@@ -510,6 +510,7 @@ function toggleDrawing(forceState) {
     toggleGeoTool('ruler', false);
     toggleGeoTool('protractor', false);
     toggleGeoTool('setsquare', false);
+    toggleGeoTool('compass', false);
   } else {
     updateBoardBgButtons();
     updateBoardPageUI();
@@ -629,7 +630,23 @@ function redrawAllStrokes() {
   ctx.clearRect(0, 0, canvas.width, canvas.height);
   drawBoardBackground();
   getActiveBoardPage().strokes.forEach(s => {
-    if (s.points.length < 2) return;
+    if (s.type === 'arc') {
+      ctx.save();
+      ctx.beginPath();
+      ctx.lineCap = 'round';
+      ctx.strokeStyle = s.color;
+      ctx.lineWidth = s.width || 3;
+      ctx.arc(s.cx, s.cy, s.r, s.startAng, s.endAng);
+      ctx.stroke();
+      // Petit repère discret du centre
+      ctx.fillStyle = s.color;
+      ctx.beginPath();
+      ctx.arc(s.cx, s.cy, 2.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+      return;
+    }
+    if (!s.points || s.points.length < 2) return;
     ctx.save(); ctx.beginPath(); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
     ctx.strokeStyle = s.color; ctx.lineWidth = s.width;
     ctx.moveTo(s.points[0].x, s.points[0].y);
@@ -1060,6 +1077,9 @@ function closeTopOpenModal() {
     ['courseNombresModal', closeCourseNombresModal],
     ['crossNumbersModal', closeCrossNumbersModal],
     ['revisionPackModal', closeRevisionPackModal],
+    ['beltsModal', closeBeltsModal],
+    ['mazeModal', closeMazeModal],
+    ['pixelArtModal', closePixelArtModal],
     ['codeVerifierModal', closeCodeVerifierModal],
     ['scheduleModal', closeScheduleModal],
     ['pronoteModal', closePronoteModal]
@@ -1319,7 +1339,8 @@ function renderScoreboard() {
 const geoToolsState = {
   ruler: { open: false, angle: 0, flip: 1 },
   protractor: { open: false, angle: 0, flip: 1 },
-  setsquare: { open: false, angle: 0, flip: 1 }
+  setsquare: { open: false, angle: 0, flip: 1 },
+  compass: { open: false, angle: 0, flip: 1, radiusCm: 4 }
 };
 
 function buildGeoSetSquareSvg() {
@@ -1410,9 +1431,70 @@ function buildGeoProtractorSvg() {
   </svg>`;
 }
 
+
+function buildGeoCompassSvg() {
+  // Centre fixe en (160, 160), échelle 32 px = 1 cm (identique à la règle graduée !)
+  const rCm = geoToolsState.compass.radiusCm || 4;
+  const rPx = Math.round(rCm * 32);
+  const cx = 160, cy = 160;
+  const tipX = cx + rPx;
+  const hingeX = cx + rPx / 2;
+  const hingeY = Math.max(24, cy - Math.sqrt(Math.max(400, 140 * 140 - (rPx / 2) * (rPx / 2))) * 0.72);
+  return `<svg viewBox="0 0 320 320" width="320" height="320" xmlns="http://www.w3.org/2000/svg">
+    <circle cx="${cx}" cy="${cy}" r="${rPx}" fill="none" stroke="rgba(37, 99, 235, 0.35)" stroke-width="1.6" stroke-dasharray="5,4"/>
+    <!-- Bras gauche (pointe sèche) & bras droit (mine) -->
+    <line x1="${cx}" y1="${cy}" x2="${hingeX.toFixed(1)}" y2="${hingeY.toFixed(1)}" stroke="#1e293b" stroke-width="5" stroke-linecap="round"/>
+    <line x1="${tipX}" y1="${cy}" x2="${hingeX.toFixed(1)}" y2="${hingeY.toFixed(1)}" stroke="#2563eb" stroke-width="5" stroke-linecap="round"/>
+    <circle cx="${hingeX.toFixed(1)}" cy="${hingeY.toFixed(1)}" r="8" fill="#475569" stroke="#f8fafc" stroke-width="2"/>
+    <!-- Rayon horizontal gradué -->
+    <line x1="${cx}" y1="${cy}" x2="${tipX}" y2="${cy}" stroke="#dc2626" stroke-width="1.6" stroke-dasharray="3,2"/>
+    <rect x="${(cx + rPx / 2 - 26).toFixed(1)}" y="${cy + 6}" width="52" height="19" rx="5" fill="rgba(255,255,255,0.9)" stroke="#94a3b8"/>
+    <text x="${(cx + rPx / 2).toFixed(1)}" y="${cy + 19}" text-anchor="middle" font-size="11" font-weight="900" fill="#0f172a">${fmtFr(rCm)} cm</text>
+    <!-- Viseur pointe sèche (centre) -->
+    <circle cx="${cx}" cy="${cy}" r="6" fill="none" stroke="#dc2626" stroke-width="2.2"/>
+    <circle cx="${cx}" cy="${cy}" r="2.2" fill="#dc2626"/>
+    <!-- Mine crayon -->
+    <circle cx="${tipX}" cy="${cy}" r="5.5" fill="#2563eb" stroke="#ffffff" stroke-width="1.8"/>
+  </svg>`;
+}
+
+function adjustCompassRadius(deltaCm) {
+  const next = Math.max(1, Math.min(4.8, Math.round(((geoToolsState.compass.radiusCm || 4) + deltaCm) * 10) / 10));
+  geoToolsState.compass.radiusCm = next;
+  const wrap = document.getElementById('geoCompassSvgWrap');
+  if (wrap) wrap.innerHTML = buildGeoCompassSvg();
+  const rLbl = document.getElementById('geoCompassRadLbl');
+  if (rLbl) rLbl.textContent = `${fmtFr(next)} cm`;
+}
+
+function traceCompassShape(mode) {
+  if (!drawingActive) toggleDrawing(true);
+  const el = document.getElementById('geoCompass');
+  if (!el) return;
+  const rect = el.getBoundingClientRect();
+  const cx = rect.left + rect.width / 2;
+  const cy = rect.top + rect.height / 2;
+  const rPx = (geoToolsState.compass.radiusCm || 4) * 32;
+  const angRad = ((geoToolsState.compass.angle || 0) * Math.PI) / 180;
+  const strokeObj = {
+    type: 'arc',
+    color: drawColor || '#2563EB',
+    width: drawMode === 'highlighter' ? 8 : 3.5,
+    cx,
+    cy,
+    r: rPx,
+    startAng: mode === 'circle' ? 0 : angRad - Math.PI / 6,
+    endAng: mode === 'circle' ? Math.PI * 2 : angRad + Math.PI / 6
+  };
+  getActiveBoardPage().strokes.push(strokeObj);
+  redrawAllStrokes();
+  if (typeof playPickerTone === 'function') playPickerTone(mode === 'circle' ? 760 : 620, 0.08, 0.45);
+}
+
 function getGeoToolDomIds(name) {
   if (name === 'ruler') return { el: 'geoRuler', btn: 'btnGeoRuler', lbl: 'geoRulerAngle' };
   if (name === 'setsquare') return { el: 'geoSetSquare', btn: 'btnGeoSetSquare', lbl: 'geoSetSquareAngle' };
+  if (name === 'compass') return { el: 'geoCompass', btn: 'btnGeoCompass', lbl: 'geoCompassAngle' };
   return { el: 'geoProtractor', btn: 'btnGeoProtractor', lbl: 'geoProtractorAngle' };
 }
 
@@ -1456,6 +1538,8 @@ function resetGeoToolAngle(name) {
   if (rWrap) rWrap.innerHTML = buildGeoRulerSvg();
   if (pWrap) pWrap.innerHTML = buildGeoProtractorSvg();
   if (sWrap) sWrap.innerHTML = buildGeoSetSquareSvg();
+  const cWrap = document.getElementById('geoCompassSvgWrap');
+  if (cWrap) cWrap.innerHTML = buildGeoCompassSvg();
 
   function setupGeoInteraction(name, elId, rotHandleId) {
     const el = document.getElementById(elId);
@@ -1504,6 +1588,7 @@ function resetGeoToolAngle(name) {
   setupGeoInteraction('ruler', 'geoRuler', 'geoRulerRotHandle');
   setupGeoInteraction('protractor', 'geoProtractor', 'geoProtractorRotHandle');
   setupGeoInteraction('setsquare', 'geoSetSquare', 'geoSetSquareRotHandle');
+  setupGeoInteraction('compass', 'geoCompass', 'geoCompassRotHandle');
 })();
 
 

@@ -3007,6 +3007,7 @@ const EX_CODE_LABELS = {
   DLY: '📅 Défi du jour commun',
   CAN: '🏃‍♂️ Course aux Nombres (30 Q / 9 min)',
   ERR: '🕵️ Trouve l’erreur (Portail Élèves)',
+  CEI: '🥋 Ceintures de Calcul 4e',
   OBJ: 'Mes Objectifs 4e (Auto-évaluation)'
 };
 
@@ -5492,7 +5493,8 @@ function switchGamesTab(tab) {
     ['btnGameTabPyramid', 'pyramid'],
     ['btnGameTabRelay', 'relay'],
     ['btnGameTabCeb', 'ceb'],
-    ['btnGameTabTourney', 'tournament']
+    ['btnGameTabTourney', 'tournament'],
+    ['btnGameTabBattleship', 'battleship']
   ];
   map.forEach(([id, key]) => {
     const b = document.getElementById(id);
@@ -5521,6 +5523,9 @@ function switchGamesTab(tab) {
   } else if (tab === 'tournament' && typeof renderTournamentUI === 'function') {
     if (!tourneyState.matches.length) initTournament(tourneyState.size);
     else renderTournamentUI();
+  } else if (tab === 'battleship' && typeof renderBattleshipUI === 'function') {
+    if (!bnState.ships.length) resetBattleshipGame();
+    else renderBattleshipUI();
   } else {
     renderRallyUI();
   }
