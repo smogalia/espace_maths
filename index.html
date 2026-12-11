@@ -10,8 +10,8 @@
   <link rel="manifest" href="manifest.json">
   <link rel="icon" type="image/svg+xml" href="assets/icon.svg">
   <link rel="apple-touch-icon" href="assets/icon-192.png">
-  <link rel="stylesheet" href="css/app.css?v=134">
-  <link rel="stylesheet" href="css/calc_college.css?v=134">
+  <link rel="stylesheet" href="css/app.css?v=135">
+  <link rel="stylesheet" href="css/calc_college.css?v=135">
 </head>
 <body>
 
@@ -43,7 +43,7 @@
               <button type="button" class="class-popover-item" onclick="closeAllHubMenus(); openDuelModal('hub');"><span>⚔️ Duel TBI (Split-Screen / Dist.)</span></button>
             </div>
             <div class="mega-col">
-              <div class="class-popover-title">🎮 Coin Jeux TBI (11 jeux directs)</div>
+              <div class="class-popover-title">🎮 Coin Jeux TBI (12 jeux directs)</div>
               <div class="mega-games-grid">
                 <button type="button" class="mega-game-tile" onclick="closeAllHubMenus(); openGamesModal('morpion');">⭕ Morpion</button>
                 <button type="button" class="mega-game-tile" onclick="closeAllHubMenus(); openGamesModal('connect4');">🔴 Puissance 4</button>
@@ -55,6 +55,7 @@
                 <button type="button" class="mega-game-tile" onclick="closeAllHubMenus(); openGamesModal('pyramid');">🏔️ Pyramide 4e</button>
                 <button type="button" class="mega-game-tile" onclick="closeAllHubMenus(); openGamesModal('relay');">🏁 Relais Îlots</button>
                 <button type="button" class="mega-game-tile" onclick="closeAllHubMenus(); openGamesModal('ceb');">🔢 Compte est Bon</button>
+                <button type="button" class="mega-game-tile" onclick="closeAllHubMenus(); openGamesModal('calcpyr');">🧱 Pyramides Calcul</button>
                 <button type="button" class="mega-game-tile" style="grid-column:1 / -1; justify-content:center; background:rgba(245,158,11,0.22); border-color:rgba(251,191,36,0.55);" onclick="closeAllHubMenus(); openGamesModal('tournament');">🏆 Tournoi d'îlots (Arbre Quarts / Demis / Finale)</button>
               </div>
             </div>
@@ -296,7 +297,7 @@
 
       <!-- PIED DE PAGE VERSION -->
       <footer style="text-align:center; font-size:0.78rem; color:var(--text-muted); padding:8px 0 4px 0; border-top:1px solid var(--border-color);">
-        Espace Vidéoprojection Maths 4<sup>e</sup> — Collège Paul Hermann • <span style="font-family:monospace; font-weight:800; color:var(--text-secondary);">v134</span>
+        Espace Vidéoprojection Maths 4<sup>e</sup> — Collège Paul Hermann • <span style="font-family:monospace; font-weight:800; color:var(--text-secondary);">v135</span>
       </footer>
     </div>
   </div>
@@ -399,7 +400,7 @@
                 <button type="button" class="class-popover-item" onclick="closeSessionActMenu(); openActiveChapterQrModal();"><span>📱 QR Code Exerciseur</span></button>
               </div>
               <div class="mega-col">
-                <div class="class-popover-title">🎮 11 Jeux TBI (Accès direct)</div>
+                <div class="class-popover-title">🎮 12 Jeux TBI (Accès direct)</div>
                 <div class="mega-games-grid">
                   <button type="button" class="mega-game-tile" onclick="closeSessionActMenu(); openGamesModal('morpion');">⭕ Morpion</button>
                   <button type="button" class="mega-game-tile" onclick="closeSessionActMenu(); openGamesModal('connect4');">🔴 Puissance 4</button>
@@ -411,6 +412,7 @@
                   <button type="button" class="mega-game-tile" onclick="closeSessionActMenu(); openGamesModal('pyramid');">🏔️ Pyramide</button>
                   <button type="button" class="mega-game-tile" onclick="closeSessionActMenu(); openGamesModal('relay');">🏁 Relais</button>
                   <button type="button" class="mega-game-tile" onclick="closeSessionActMenu(); openGamesModal('ceb');">🔢 Compte est Bon</button>
+                  <button type="button" class="mega-game-tile" onclick="closeSessionActMenu(); openGamesModal('calcpyr');">🧱 Pyramides Calcul</button>
                   <button type="button" class="mega-game-tile" style="grid-column:1 / -1; justify-content:center; background:rgba(245,158,11,0.22); border-color:rgba(251,191,36,0.55);" onclick="closeSessionActMenu(); openGamesModal('tournament');">🏆 Tournoi d'îlots (Arbre)</button>
                 </div>
               </div>
@@ -894,6 +896,7 @@
     </div>
     <div class="modal-tabs" id="methodModalTabs">
       <button type="button" class="modal-tab active" data-methtab="single" onclick="switchMethodModalTab('single')">📖 Fiche du chapitre</button>
+      <button type="button" class="modal-tab" data-methtab="mindmap" onclick="switchMethodModalTab('mindmap')">🧠 Carte mentale (SVG / TBI)</button>
       <button type="button" class="modal-tab" data-methtab="carnet" onclick="switchMethodModalTab('carnet')">📚 Carnet multi-chapitres (Livret PDF)</button>
     </div>
     <div class="modal-body">
@@ -921,6 +924,17 @@
         </div>
         <div class="edit-mode-banner" id="methodEditBanner">✏️ Mode édition actif : clique dans la fiche méthode ci-dessous pour ajuster le texte avant impression ou copie.</div>
         <div class="preview-sheet" id="methodSheetContent" style="border:none; padding:4px;"></div>
+      </div>
+
+      <div id="methodTabMindMap" style="display:none;">
+        <div class="modal-actions" style="justify-content:space-between; margin-bottom:10px;">
+          <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+            <strong style="font-size:0.86rem;">Chapitre :</strong>
+            <select id="methodMindMapChSel" class="hub-select" onchange="renderTbiMindMapTab(this.value)"></select>
+          </div>
+          <button type="button" class="btn btn-primary" onclick="printChapterMindMapPdf(document.getElementById('methodMindMapChSel').value)">🖨️ Imprimer la Carte Mentale (A4 paysage)</button>
+        </div>
+        <div id="methodMindMapSvgWrap" style="background:#fff; border-radius:14px; padding:6px;"></div>
       </div>
 
       <div id="methodTabCarnet" style="display:none;">
@@ -1862,6 +1876,7 @@
         <button type="button" id="btnGameTabCeb" onclick="switchGamesTab('ceb')" style="border:none; border-radius:7px; padding:4px 9px; font-size:0.76rem; font-weight:800; cursor:pointer; background:transparent; color:#e2e8f0;">🔢 Compte est Bon</button>
         <button type="button" id="btnGameTabTourney" onclick="switchGamesTab('tournament')" style="border:none; border-radius:7px; padding:4px 9px; font-size:0.76rem; font-weight:800; cursor:pointer; background:transparent; color:#e2e8f0;">🏆 Tournoi</button>
         <button type="button" id="btnGameTabBattleship" onclick="switchGamesTab('battleship')" style="border:none; border-radius:7px; padding:4px 9px; font-size:0.76rem; font-weight:800; cursor:pointer; background:transparent; color:#e2e8f0;">🚢 Bataille Navale</button>
+        <button type="button" id="btnGameTabCalcPyr" onclick="switchGamesTab('calcpyr')" style="border:none; border-radius:7px; padding:4px 9px; font-size:0.76rem; font-weight:800; cursor:pointer; background:transparent; color:#e2e8f0;">🧱 Pyramides</button>
       </div>
     </div>
     <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
@@ -1978,7 +1993,60 @@
         Paramètre une activité précise : l'élève qui clique sur le lien (ou scanne le QR Code) arrive <strong>directement dans le bon onglet et le bon niveau</strong>, avec sa barre de progression de mission.
       </p>
 
-      <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:10px;">
+      <div style="display:flex; flex-wrap:wrap; align-items:center; gap:8px; background:#eef2ff; border:1.5px solid #c7d2fe; border-radius:10px; padding:8px 12px;">
+        <label for="missionTypeSelect" style="font-size:0.82rem; font-weight:900; color:#312e81;">🎯 Type de mission :</label>
+        <select id="missionTypeSelect" class="hub-input" style="flex:1; min-width:240px; font-weight:800;" onchange="onMissionTypeChange()">
+          <option value="exerciceur">🎮 Exerciseur interactif (12 modules)</option>
+          <option value="belt">🥋 Ceinture de Calcul 4e (10 Q • 3 min)</option>
+          <option value="can">🏃‍♂️ Course aux Nombres (30 Q • 9 min)</option>
+          <option value="game">🕹️ Jeu contre l'Ordinateur (IA 3 niveaux)</option>
+        </select>
+      </div>
+
+      <div id="missionPortalFieldsWrap" style="display:none; flex-direction:column; gap:10px;">
+        <div id="missionBeltWrap" style="display:none; flex-direction:column; gap:4px;">
+          <label for="missionBeltSelect" style="font-size:0.8rem; font-weight:800; color:#334155;">🥋 Ceinture à passer :</label>
+          <select id="missionBeltSelect" class="hub-input" onchange="updateMissionPreview()">
+            <option value="blanche">⬜ Ceinture Blanche (Tables &amp; Calcul mental)</option>
+            <option value="jaune" selected>🟨 Ceinture Jaune (Relatifs + et −)</option>
+            <option value="orange">🟧 Ceinture Orange (Relatifs ×, ÷ &amp; priorités)</option>
+            <option value="verte">🟩 Ceinture Verte (Fractions)</option>
+            <option value="bleue">🟦 Ceinture Bleue (Puissances &amp; Carrés)</option>
+            <option value="marron">🟫 Ceinture Marron (Calcul littéral &amp; Équations)</option>
+            <option value="noire">⬛ Ceinture Noire (Grand Mix Défi 4e)</option>
+          </select>
+        </div>
+        <div id="missionGameWrap" style="display:none; grid-template-columns:repeat(auto-fit, minmax(190px, 1fr)); gap:10px;">
+          <div style="display:flex; flex-direction:column; gap:4px;">
+            <label for="missionGameSelect" style="font-size:0.8rem; font-weight:800; color:#334155;">🕹️ Jeu cible</label>
+            <select id="missionGameSelect" class="hub-input" onchange="updateMissionPreview()">
+              <option value="morpion">⭕ Morpion vs IA</option>
+              <option value="connect4">🔴 Puissance 4 vs IA</option>
+              <option value="battleship">🚢 Bataille Navale vs IA</option>
+              <option value="duel">⚔️ Duel Chrono vs IA</option>
+              <option value="pyramid">🏔️ Pyramide des 4e</option>
+              <option value="memory">🃏 Memory vs IA</option>
+              <option value="pixelart">🎨 Pixel Art interactif</option>
+              <option value="maze">🌀 Labyrinthe interactif</option>
+              <option value="calcpyr">🧱 Pyramides de Calcul</option>
+            </select>
+          </div>
+          <div style="display:flex; flex-direction:column; gap:4px;">
+            <label for="missionGameThemeSelect" style="font-size:0.8rem; font-weight:800; color:#334155;">📚 Thème mathématique</label>
+            <select id="missionGameThemeSelect" class="hub-input" onchange="updateMissionPreview()"></select>
+          </div>
+          <div style="display:flex; flex-direction:column; gap:4px;">
+            <label for="missionGameAiSelect" style="font-size:0.8rem; font-weight:800; color:#334155;">🤖 Niveau de l'Ordinateur</label>
+            <select id="missionGameAiSelect" class="hub-input" onchange="updateMissionPreview()">
+              <option value="easy">🟢 Facile</option>
+              <option value="medium" selected>🟠 Moyen</option>
+              <option value="hard">🔴 Expert</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div id="missionExFieldsWrap" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:10px;">
         <div style="display:flex; flex-direction:column; gap:4px;">
           <label for="missionExSelect" style="font-size:0.8rem; font-weight:800; color:#334155;">1. Exerciseur cible</label>
           <select id="missionExSelect" class="hub-input" onchange="onMissionExChange()"></select>
@@ -1993,7 +2061,7 @@
         </div>
       </div>
 
-      <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(170px, 1fr)); gap:10px; background:#f8fafc; border:1.5px solid #cbd5e1; border-radius:12px; padding:11px 12px;">
+      <div id="missionExGoalBar" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(170px, 1fr)); gap:10px; background:#f8fafc; border:1.5px solid #cbd5e1; border-radius:12px; padding:11px 12px;">
         <div style="display:flex; flex-direction:column; gap:4px;">
           <label for="missionGoalSelect" style="font-size:0.8rem; font-weight:800; color:#334155;">🎯 Objectif de réussites</label>
           <select id="missionGoalSelect" class="hub-input" onchange="updateMissionPreview()">
@@ -2350,45 +2418,46 @@
 <div id="print-area"></div>
 
 <!-- ==================== SOCLE MATHÉMATIQUE & QR SVG LOCAL ==================== -->
-<script src="js/math_helpers.js?v=134"></script>
-<script src="js/qr_svg.js?v=134"></script>
+<script src="js/math_helpers.js?v=135"></script>
+<script src="js/qr_svg.js?v=135"></script>
 
 <!-- ==================== CHAPITRES CHARGÉS ==================== -->
 <!-- Pour ajouter un chapitre : place son fichier .js dans chapitres/ puis ajoute une ligne <script> ici -->
-<script src="chapitres/ch01_produit_en_croix.js?v=134"></script>
-<script src="chapitres/ch02_pythagore.js?v=134"></script>
-<script src="chapitres/ch03_relatifs.js?v=134"></script>
-<script src="chapitres/ch04_fractions.js?v=134"></script>
-<script src="chapitres/ch05_calcul_litteral_equations.js?v=134"></script>
-<script src="chapitres/ch06_puissances.js?v=134"></script>
-<script src="chapitres/ch07_thales.js?v=134"></script>
-<script src="chapitres/ch08_statistiques.js?v=134"></script>
-<script src="chapitres/ch09_probabilites.js?v=134"></script>
-<script src="chapitres/ch10_espace_volumes.js?v=134"></script>
-<script src="chapitres/ch11_cosinus.js?v=134"></script>
-<script src="chapitres/ch12_transformations.js?v=134"></script>
-<script src="chapitres/ch13_grandeurs_composees.js?v=134"></script>
-<script src="chapitres/ch14_arithmetique.js?v=134"></script>
-<script src="chapitres/ch15_triangles_egaux.js?v=134"></script>
-<script src="chapitres/ch16_notion_fonction.js?v=134"></script>
-<script src="chapitres/ch17_milieux_cercle_circonscrit.js?v=134"></script>
-<script src="chapitres/ch18_pensee_informatique_scratch.js?v=134"></script>
-<script src="chapitres/ch19_modeles_en_barres.js?v=134"></script>
-<script src="chapitres/progression_spiralee.js?v=134"></script>
-<script src="chapitres/automatismes_4e_flash.js?v=134"></script>
-<script src="chapitres/trouve_erreur_4e.js?v=134"></script>
-<script src="chapitres/objectifs_4e.js?v=134"></script>
-<script src="exerciceurs/registre_exerciceurs.js?v=134"></script>
+<script src="chapitres/ch01_produit_en_croix.js?v=135"></script>
+<script src="chapitres/ch02_pythagore.js?v=135"></script>
+<script src="chapitres/ch03_relatifs.js?v=135"></script>
+<script src="chapitres/ch04_fractions.js?v=135"></script>
+<script src="chapitres/ch05_calcul_litteral_equations.js?v=135"></script>
+<script src="chapitres/ch06_puissances.js?v=135"></script>
+<script src="chapitres/ch07_thales.js?v=135"></script>
+<script src="chapitres/ch08_statistiques.js?v=135"></script>
+<script src="chapitres/ch09_probabilites.js?v=135"></script>
+<script src="chapitres/ch10_espace_volumes.js?v=135"></script>
+<script src="chapitres/ch11_cosinus.js?v=135"></script>
+<script src="chapitres/ch12_transformations.js?v=135"></script>
+<script src="chapitres/ch13_grandeurs_composees.js?v=135"></script>
+<script src="chapitres/ch14_arithmetique.js?v=135"></script>
+<script src="chapitres/ch15_triangles_egaux.js?v=135"></script>
+<script src="chapitres/ch16_notion_fonction.js?v=135"></script>
+<script src="chapitres/ch17_milieux_cercle_circonscrit.js?v=135"></script>
+<script src="chapitres/ch18_pensee_informatique_scratch.js?v=135"></script>
+<script src="chapitres/ch19_modeles_en_barres.js?v=135"></script>
+<script src="chapitres/progression_spiralee.js?v=135"></script>
+<script src="chapitres/automatismes_4e_flash.js?v=135"></script>
+<script src="chapitres/trouve_erreur_4e.js?v=135"></script>
+<script src="chapitres/objectifs_4e.js?v=135"></script>
+<script src="exerciceurs/registre_exerciceurs.js?v=135"></script>
 
-<!-- ==================== MODULES APPLICATIFS (v134) ==================== -->
-<script src="js/core.js?v=134"></script>
-<script src="js/calc_college.js?v=134"></script>
-<script src="js/tbi_tools.js?v=134"></script>
-<script src="js/exports.js?v=134"></script>
-<script src="js/questions_jeux.js?v=134"></script>
-<script src="js/rituels_jeux.js?v=134"></script>
-<script src="js/jeux_pro.js?v=134"></script>
-<script src="js/ateliers_v133.js?v=134"></script>
-<script src="js/init.js?v=134"></script>
+<!-- ==================== MODULES APPLICATIFS (v135) ==================== -->
+<script src="js/core.js?v=135"></script>
+<script src="js/calc_college.js?v=135"></script>
+<script src="js/tbi_tools.js?v=135"></script>
+<script src="js/exports.js?v=135"></script>
+<script src="js/cartes_mentales_fc.js?v=135"></script>
+<script src="js/questions_jeux.js?v=135"></script>
+<script src="js/rituels_jeux.js?v=135"></script>
+<script src="js/jeux_pro.js?v=135"></script>
+<script src="js/ateliers_v133.js?v=135"></script>
+<script src="js/init.js?v=135"></script>
 </body>
 </html>

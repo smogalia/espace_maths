@@ -1,34 +1,36 @@
-ESPACE VIDÉOPROJECTION MATHS 4e — COLLÈGE PAUL HERMANN (v134)
-Salle de Jeux Élèves complète & Mode Contre l'Ordinateur (IA 3 niveaux : Facile / Moyen / Expert)
-==================================================================================================
+ESPACE VIDÉOPROJECTION MATHS 4e — COLLÈGE PAUL HERMANN (v135)
+Pixel Art & Labyrinthe Élèves, Flashcards 3D, 19 Cartes Mentales SVG, Pyramides Calcul & Missions IA
+====================================================================================================
 
-1. NOUVEAUTÉS DE LA VERSION v134
---------------------------------
-- Moteur de questions partagé (`js/questions_jeux.js` — NOUVEAU) :
-  * Mutualise les 24 thèmes BO 2026 (105 modèles de questions, 3 niveaux ⭐/⭐⭐/⭐⭐⭐ et 100 %
-    de corrections flash `explain`) entre le TBI enseignant (`index.html`) et le Portail Élèves
-    (`eleves.html`), sans aucune duplication.
-- 🕹️ Nouvel onglet principal « 🕹️ Jeux (vs IA) » sur le Portail Élèves (`js/jeux_eleves.js` — NOUVEAU, `eleves.html`) :
-  * 6 jeux complets + 2 passerelles directes (8 jeux) accessibles aux élèves sur tablette/PC/mobile,
-    avec IA tactique à 3 niveaux (🟢 Facile / 🟠 Moyen / 🔴 Expert) et mode 2 joueurs ou Solo :
-    1. ⭕ Morpion Maths (3×3 ou 4×4) — IA qui cherche à gagner/bloquer + résout ses calculs (62 % / 80 % / 94 %).
-    2. 🔴 Puissance 4 Maths (6×5 gravité) — IA tactique (gagne, bloque, évite les pièges, privilégie le centre).
-    3. 🚢 Bataille Navale dans le Repère (−3 à +3) — 2 repères côte à côte (flotte élève + flotte IA) avec
-       IA chasseuse intelligente autour des cases déjà touchées, ou mode Solo.
-    4. ⚔️ Duel Chrono vs Ordinateur (5 / 7 / 10 Q) — Face-à-face en temps réel avec barre de réflexion IA
-       en direct et points de rapidité.
-    5. 🏔️ La Pyramide des 4e (10 paliers ⭐→⭐⭐⭐) — 2 paliers sécurisés + 3 jokers (✂️ 50/50, 💡 Indice, 🔄 Changer).
-    6. 🃏 Memory Équivalences (9 thèmes, 106 paires) — IA à mémoire adaptative (35 % / 70 % / 94 %) ou Solo.
-    7. Passerelles directes vers 🔢 Le Compte est Bon & 🔐 Cadenas Escape (19 chapitres).
-  * Récompenses XP, compteur 🕹️ Victoires IA dans le Passeport (inclus dans `PH-PORTAIL-...`),
-    enregistrement automatique des erreurs dans le Carnet d'erreurs et code Pronote `PH-JEU-...`
-    reconnu dans le Vérificateur enseignant.
-- 🤖 Bonus TBI Enseignant (`index.html`, `js/rituels_jeux.js`, `js/jeux_pro.js`) :
-  * Ajout du mode coopératif « 🤖 Classe vs Ordinateur » dans le Morpion et le Puissance 4 TBI !
-  * Raccourci 🕹️ QR Code Salle de Jeux (vs IA) (`eleves.html?tab=jeux`) dans `👥 Classe & Outils`.
-- Cache PWA v134 (`maths4e-paul-hermann-v134` + ajout `./js/questions_jeux.js` et `./js/jeux_eleves.js`).
+1. NOUVEAUTÉS DE LA VERSION v135 (5 CHANTIERS COMPLETS)
+-------------------------------------------------------
+1) 🎨 Pixel Art & 🌀 Labyrinthe interactifs sur le Portail Élèves (`js/jeux_eleves.js`, `eleves.html`) :
+   * 🎨 Pixel Art interactif : 5 motifs mystères 8×8 × 24 thèmes, mode Rapide (16 blocs 2×2) ou
+     Complet (64 pixels), coloriage en direct à chaque calcul réussi + XP & code `PH-JEU-...`.
+   * 🌀 Labyrinthe interactif 4×4 : 6 thèmes, 3 cœurs, choix de flèches directionnelles,
+     progression visuelle de DÉPART à ARRIVÉE + XP & code `PH-JEU-...`.
+2) 🃏 Flashcards interactives 3D retournables (`js/cartes_mentales_fc.js`, `eleves.html`) :
+   * 76 flashcards de cours, théorèmes et pièges (4 par chapitre sur les 19 chapitres).
+   * Effet de retournement 3D, file de maîtrise active (« ✅ Je maîtrise » / « 🔁 À revoir »
+     qui remet la carte dans le paquet jusqu'à 100 % de maîtrise) + 25 XP.
+3) 🧠 Cartes Mentales visuelles SVG automatiques — 19 chapitres (`js/cartes_mentales_fc.js`, `js/exports.js`, `index.html`, `eleves.html`) :
+   * Nouvel onglet « 🧠 Carte mentale (SVG / TBI) » dans la Fiche Méthode enseignant et bouton
+     « 🧠 Carte mentale » dans chaque Fiche Méthode élève : 4 branches (Règles, Méthode, Exemple,
+     Pièges) + impression en 1 clic en A4 paysage.
+4) 🧱 Jeu « Pyramides de Calcul » — TBI (12e jeu) & Portail Élèves (`js/cartes_mentales_fc.js`, `js/ateliers_v133.js`, `js/jeux_eleves.js`) :
+   * 3 ou 4 étages, 4 modes (± Relatifs +, ± Relatifs ×, 🍰 Fractions +, 🔤 Calcul littéral +),
+     mode Montant ou À trous (oblige à monter et redescendre), vérification case par case,
+     indice, crédit îlots au TBI et XP / `PH-JEU-...` côté élève.
+5) 🤖 Finitions IA au TBI & 🎯 Mission Pronote élargie (`js/rituels_jeux.js`, `js/ateliers_v133.js`, `index.html`, `eleves.html`) :
+   * ⚔️ Duel TBI 1 joueur vs Ordinateur (IA Facile / Moyen / Expert) en vitesse au tableau.
+   * 🚢 Bataille Navale TBI « 🤖 vs Ordi » (IA chasseuse contre la classe dans le repère −3..+3).
+   * 🎯 Mission Pronote élargie à 4 types : Exerciseurs (12), Ceintures de Calcul (7), Course
+     aux Nombres (30 Q / 9 min) et Jeux contre l'IA (9 jeux + thème + niveau IA) avec ouverture
+     directe sur le Portail Élèves + QR Code + message Pronote prêt à coller.
+- Cache PWA v135 (`maths4e-paul-hermann-v135` + ajout `./js/cartes_mentales_fc.js`).
 
-2. FICHIERS MODIFIÉS / AJOUTÉS DEPUIS LA v133 (8 fichiers)
-----------------------------------------------------------
+2. FICHIERS MODIFIÉS / AJOUTÉS DEPUIS LA v134 (10 fichiers)
+-----------------------------------------------------------
 - Racine : index.html, eleves.html, sw.js, LISEZMOI.txt
-- js/    : questions_jeux.js (NOUVEAU), jeux_eleves.js (NOUVEAU), rituels_jeux.js, jeux_pro.js
+- css/   : app.css
+- js/    : cartes_mentales_fc.js (NOUVEAU), ateliers_v133.js, exports.js, jeux_eleves.js, rituels_jeux.js

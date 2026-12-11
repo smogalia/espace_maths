@@ -9,7 +9,7 @@
   <link rel="manifest" href="manifest.json">
   <link rel="icon" type="image/svg+xml" href="assets/icon.svg">
   <link rel="apple-touch-icon" href="assets/icon-192.png">
-  <link rel="stylesheet" href="css/calc_college.css?v=134">
+  <link rel="stylesheet" href="css/calc_college.css?v=135">
   <style>
     :root {
       --bg: #f1f5f9;
@@ -861,6 +861,57 @@
     .sg-pyr-step.done { background: rgba(34,197,94,0.22); color: #86efac; }
     .sg-pyr-step.cur { background: #4f46e5; color: #ffffff; font-weight: 900; }
 
+    /* ==================== PIXEL ART, LABYRINTHE, PYRAMIDES & FLASHCARDS 3D (v135) ==================== */
+    .sg-pa-grid {
+      display: grid; grid-template-columns: repeat(8, 1fr); gap: 2px;
+      background: #1e293b; border: 2.5px solid #0f172a; border-radius: 12px; padding: 3px;
+    }
+    .sg-pa-cell {
+      aspect-ratio: 1 / 1; border: none; border-radius: 3px; cursor: pointer;
+      font-size: 0.72rem; font-weight: 900; color: #94a3b8; transition: transform 0.1s ease;
+    }
+    .sg-pa-cell:hover:not(:disabled) { transform: scale(1.08); outline: 2px solid #4f46e5; z-index: 2; }
+    .sg-pa-cell.sel { outline: 2px solid #d97706; z-index: 2; }
+    .sg-maze-board {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px;
+      background: #e2e8f0; border-radius: 14px; padding: 10px;
+    }
+    .sg-maze-tile {
+      aspect-ratio: 1 / 1; border-radius: 10px; background: #ffffff; border: 2px solid #cbd5e1;
+      display: flex; align-items: center; justify-content: center; font-size: 1.5rem; font-weight: 900; color: #94a3b8;
+    }
+    .sg-maze-tile.vis { background: #dcfce7; border-color: #22c55e; color: #15803d; }
+    .sg-maze-tile.cur { background: #eef2ff; border: 3px solid #4f46e5; box-shadow: 0 0 0 3px rgba(79,70,229,0.28); }
+    .sg-maze-tile.end { background: #fef3c7; border-color: #f59e0b; }
+    .sg-cp-stack { display: flex; flex-direction: column; align-items: center; gap: 7px; width: 100%; }
+    .sg-cp-row { display: flex; justify-content: center; gap: 7px; }
+    .sg-cp-brick {
+      width: clamp(72px, 18vw, 118px); height: 48px; border-radius: 10px;
+      display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: 0.96rem;
+      border: 2px solid #cbd5e1;
+    }
+    .sg-cp-brick.given { background: #eef2ff; border-color: #3b82f6; color: #1e3a8a; }
+    .sg-cp-brick.edit { background: #ffffff; border-color: #94a3b8; padding: 2px; }
+    .sg-cp-brick.edit.ok { background: #dcfce7; border-color: #16a34a; }
+    .sg-cp-brick.edit.err { background: #fee2e2; border-color: #dc2626; }
+    .sg-cp-in { width: 100%; height: 100%; border: none; background: transparent; text-align: center; font-weight: 900; font-size: 0.96rem; color: #0f172a; font-family: inherit; outline: none; }
+
+    /* Flashcards 3D retournables */
+    .fc3d-scene { perspective: 1000px; width: 100%; max-width: 620px; margin: 0 auto; cursor: pointer; }
+    .fc3d-card {
+      position: relative; width: 100%; min-height: 205px; transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+      transform-style: preserve-3d;
+    }
+    .fc3d-card.flipped { transform: rotateY(180deg); }
+    .fc3d-face {
+      position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden;
+      border-radius: 18px; padding: 22px 20px; display: flex; flex-direction: column;
+      align-items: center; justify-content: center; gap: 10px; text-align: center;
+      box-shadow: 0 10px 26px rgba(15, 23, 42, 0.12);
+    }
+    .fc3d-front { background: linear-gradient(135deg, #ffffff, #eef2ff); border: 2.5px solid #6366f1; color: #0f172a; }
+    .fc3d-back { background: linear-gradient(135deg, #f0fdf4, #dcfce7); border: 2.5px solid #16a34a; color: #14532d; transform: rotateY(180deg); }
+
     .portal-footer {
       text-align: center; font-size: 0.8rem; color: var(--muted);
       padding: 14px 16px; border-top: 1px solid var(--border); background: #ffffff;
@@ -925,7 +976,7 @@
   </main>
 
   <footer class="portal-footer">
-    Portail Élèves Maths 4<sup>e</sup> — Collège Paul Hermann • <strong style="font-family:monospace;">v134</strong> • Progression enregistrée uniquement sur cet appareil (RGPD)
+    Portail Élèves Maths 4<sup>e</sup> — Collège Paul Hermann • <strong style="font-family:monospace;">v135</strong> • Progression enregistrée uniquement sur cet appareil (RGPD)
   </footer>
 
   <!-- MODALE FICHE MÉTHODE -->
@@ -940,6 +991,7 @@
           <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
             <button type="button" class="btn btn-secondary" id="btnStuHideEx" onclick="toggleStudentMethodMode('examples')" title="Cache les exemples corrigés pour t'entraîner au brouillon avant de vérifier">🙈 Cacher les exemples</button>
             <button type="button" class="btn btn-secondary" id="btnStuHideKw" onclick="toggleStudentMethodMode('keywords')" title="Transforme la fiche en auto-test à trous sur les mots-clés">📝 Auto-test mots-clés</button>
+            <button type="button" class="btn btn-secondary" id="btnStuMindMap" onclick="toggleStudentMethodMode('mindmap')" title="Afficher la Carte Mentale visuelle SVG de ce chapitre">🧠 Carte mentale</button>
             <span id="stuMethodClozeStatus" style="display:none; font-size:0.78rem; font-weight:800; color:#4338ca; background:#eef2ff; border:1px solid #c7d2fe; padding:3px 9px; border-radius:999px;"></span>
           </div>
           <div style="display:flex; gap:8px; flex-wrap:wrap;">
@@ -998,34 +1050,35 @@
     </div>
   </div>
 
-  <script src="js/math_helpers.js?v=134"></script>
-  <script src="js/questions_jeux.js?v=134"></script>
-  <script src="js/jeux_eleves.js?v=134"></script>
-  <script src="js/qr_svg.js?v=134"></script>
-  <script src="js/calc_college.js?v=134"></script>
-  <script src="chapitres/ch01_produit_en_croix.js?v=134"></script>
-  <script src="chapitres/ch02_pythagore.js?v=134"></script>
-  <script src="chapitres/ch03_relatifs.js?v=134"></script>
-  <script src="chapitres/ch04_fractions.js?v=134"></script>
-  <script src="chapitres/ch05_calcul_litteral_equations.js?v=134"></script>
-  <script src="chapitres/ch06_puissances.js?v=134"></script>
-  <script src="chapitres/ch07_thales.js?v=134"></script>
-  <script src="chapitres/ch08_statistiques.js?v=134"></script>
-  <script src="chapitres/ch09_probabilites.js?v=134"></script>
-  <script src="chapitres/ch10_espace_volumes.js?v=134"></script>
-  <script src="chapitres/ch11_cosinus.js?v=134"></script>
-  <script src="chapitres/ch12_transformations.js?v=134"></script>
-  <script src="chapitres/ch13_grandeurs_composees.js?v=134"></script>
-  <script src="chapitres/ch14_arithmetique.js?v=134"></script>
-  <script src="chapitres/ch15_triangles_egaux.js?v=134"></script>
-  <script src="chapitres/ch16_notion_fonction.js?v=134"></script>
-  <script src="chapitres/ch17_milieux_cercle_circonscrit.js?v=134"></script>
-  <script src="chapitres/ch18_pensee_informatique_scratch.js?v=134"></script>
-  <script src="chapitres/ch19_modeles_en_barres.js?v=134"></script>
-  <script src="chapitres/automatismes_4e_flash.js?v=134"></script>
-  <script src="chapitres/trouve_erreur_4e.js?v=134"></script>
-  <script src="chapitres/objectifs_4e.js?v=134"></script>
-  <script src="exerciceurs/registre_exerciceurs.js?v=134"></script>
+  <script src="js/math_helpers.js?v=135"></script>
+  <script src="js/cartes_mentales_fc.js?v=135"></script>
+  <script src="js/questions_jeux.js?v=135"></script>
+  <script src="js/jeux_eleves.js?v=135"></script>
+  <script src="js/qr_svg.js?v=135"></script>
+  <script src="js/calc_college.js?v=135"></script>
+  <script src="chapitres/ch01_produit_en_croix.js?v=135"></script>
+  <script src="chapitres/ch02_pythagore.js?v=135"></script>
+  <script src="chapitres/ch03_relatifs.js?v=135"></script>
+  <script src="chapitres/ch04_fractions.js?v=135"></script>
+  <script src="chapitres/ch05_calcul_litteral_equations.js?v=135"></script>
+  <script src="chapitres/ch06_puissances.js?v=135"></script>
+  <script src="chapitres/ch07_thales.js?v=135"></script>
+  <script src="chapitres/ch08_statistiques.js?v=135"></script>
+  <script src="chapitres/ch09_probabilites.js?v=135"></script>
+  <script src="chapitres/ch10_espace_volumes.js?v=135"></script>
+  <script src="chapitres/ch11_cosinus.js?v=135"></script>
+  <script src="chapitres/ch12_transformations.js?v=135"></script>
+  <script src="chapitres/ch13_grandeurs_composees.js?v=135"></script>
+  <script src="chapitres/ch14_arithmetique.js?v=135"></script>
+  <script src="chapitres/ch15_triangles_egaux.js?v=135"></script>
+  <script src="chapitres/ch16_notion_fonction.js?v=135"></script>
+  <script src="chapitres/ch17_milieux_cercle_circonscrit.js?v=135"></script>
+  <script src="chapitres/ch18_pensee_informatique_scratch.js?v=135"></script>
+  <script src="chapitres/ch19_modeles_en_barres.js?v=135"></script>
+  <script src="chapitres/automatismes_4e_flash.js?v=135"></script>
+  <script src="chapitres/trouve_erreur_4e.js?v=135"></script>
+  <script src="chapitres/objectifs_4e.js?v=135"></script>
+  <script src="exerciceurs/registre_exerciceurs.js?v=135"></script>
 
   <script>
     const EX_STORAGE_PREFIX = 'paul_hermann_exerciceur_v1_';
@@ -3612,6 +3665,41 @@
       ];
     }
 
+
+    /* ==================== 🃏 FLASHCARDS 3D INTERACTIVES (76 CARTES — v135) ==================== */
+    const FC_STAT_ID = 'ex_flashcards_3d';
+    const stuFc = { chFilter: 'all', queue: [], mastered: 0, total: 0, flipped: false, done: false };
+
+    function initStuFlashcards(chId) {
+      if (chId !== undefined) stuFc.chFilter = chId;
+      const bank = (typeof FLASHCARDS_4E !== 'undefined' && Array.isArray(FLASHCARDS_4E)) ? FLASHCARDS_4E : [];
+      const pool = stuFc.chFilter === 'all' ? shuffle([...bank]).slice(0, 12) : shuffle(bank.filter(c => c.ch === stuFc.chFilter));
+      stuFc.queue = pool.map(c => ({ ...c }));
+      stuFc.mastered = 0;
+      stuFc.total = stuFc.queue.length;
+      stuFc.flipped = false;
+      stuFc.done = stuFc.queue.length === 0;
+      renderDefisPanel();
+    }
+
+    function rateStuFlashcard(knewIt) {
+      if (!stuFc.queue.length) return;
+      const cur = stuFc.queue.shift();
+      if (knewIt) {
+        stuFc.mastered++;
+      } else {
+        // Remet la carte plus loin dans le paquet pour révision active !
+        stuFc.queue.splice(Math.min(2, stuFc.queue.length), 0, cur);
+      }
+      stuFc.flipped = false;
+      if (!stuFc.queue.length) {
+        stuFc.done = true;
+        saveLocalExStats(FC_STAT_ID, 25, 100);
+        renderPassportBar();
+      }
+      renderDefisPanel();
+    }
+
     function renderDefisPanel() {
       const panel = document.getElementById('defisPanel');
       if (!panel) return;
@@ -4080,6 +4168,51 @@
               </div>
             </div>`;
         }
+      } else if (defisSubTab === 'flashcards') {
+        if (!stuFc.total) initStuFlashcards();
+        const cur = stuFc.queue[0];
+        const chObj = cur ? (CHAPTERS || []).find(c => c.id === cur.ch) : null;
+        inner = `
+          <div class="boss-card" style="align-items:center; gap:14px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; width:100%;">
+              <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+                <strong style="font-size:0.9rem;">🃏 Flashcards 3D :</strong>
+                <select class="auto-select" style="padding:5px 9px;" onchange="initStuFlashcards(this.value)">
+                  <option value="all" ${stuFc.chFilter === 'all' ? 'selected' : ''}>🔀 Mix 4e (12 cartes tirées sur 76)</option>
+                  ${(CHAPTERS || []).map(ch => `<option value="${ch.id}" ${stuFc.chFilter === ch.id ? 'selected' : ''}>${ch.tag} — ${escapeHtml(ch.title)}</option>`).join('')}
+                </select>
+                <span class="passport-pill" style="background:#dcfce7; color:#166534;">✅ Maîtrisées : ${stuFc.mastered} / ${stuFc.total}</span>
+              </div>
+              <button type="button" class="btn btn-secondary" onclick="initStuFlashcards()">🎲 Nouveau paquet</button>
+            </div>
+            ${stuFc.done ? `
+              <div style="text-align:center; padding:22px; display:flex; flex-direction:column; gap:10px; align-items:center;">
+                <div style="font-size:2.6rem;">🎉</div>
+                <div style="font-size:1.2rem; font-weight:900; color:#15803d;">Paquet 100 % maîtrisé (${stuFc.total}/${stuFc.total} cartes • +25 XP) !</div>
+                <button type="button" class="btn btn-primary" onclick="initStuFlashcards()">🔄 Nouveau paquet de révision</button>
+              </div>
+            ` : (cur ? `
+              <div class="fc3d-scene" onclick="stuFc.flipped=!stuFc.flipped; renderDefisPanel();" title="Clique sur la carte pour la retourner">
+                <div class="fc3d-card ${stuFc.flipped ? 'flipped' : ''}">
+                  <div class="fc3d-face fc3d-front">
+                    <span class="passport-pill" style="background:#eef2ff; color:#3730a3;">${chObj ? `${escapeHtml(chObj.tag)} — ${escapeHtml(chObj.title)}` : 'Cours 4e'}</span>
+                    <div style="font-size:1.18rem; font-weight:900; line-height:1.4;">${cur.q}</div>
+                    <div style="font-size:0.78rem; color:#64748b; font-weight:700;">👆 Clique sur la carte pour retourner et voir la réponse</div>
+                  </div>
+                  <div class="fc3d-face fc3d-back">
+                    <span class="passport-pill" style="background:#16a34a; color:#ffffff;">✅ Réponse attendue</span>
+                    <div style="font-size:1.12rem; font-weight:800; line-height:1.45;">${cur.a}</div>
+                  </div>
+                </div>
+              </div>
+              <div style="display:flex; gap:10px; flex-wrap:wrap; justify-content:center;">
+                ${!stuFc.flipped
+                  ? `<button type="button" class="btn btn-primary" onclick="stuFc.flipped=true; renderDefisPanel();">🔄 Retourner la carte</button>`
+                  : `<button type="button" class="btn btn-success" onclick="rateStuFlashcard(true)">✅ Je maîtrise</button>
+                     <button type="button" class="btn btn-danger" onclick="rateStuFlashcard(false)">🔁 À revoir (remettre dans le tas)</button>`}
+              </div>
+            ` : '')}
+          </div>`;
       } else if (defisSubTab === 'calc') {
         const cc = CALC_CHALLENGES[calcDefiState.idx % CALC_CHALLENGES.length];
         inner = `
@@ -4154,6 +4287,7 @@
           <button type="button" class="defis-subbtn ${defisSubTab === 'can' ? 'active' : ''}" onclick="openStudentCourseNombres()">🏃‍♂️ Course aux Nombres (/30)</button>
           <button type="button" class="defis-subbtn ${defisSubTab === 'padlock' ? 'active' : ''}" onclick="defisSubTab='padlock'; renderDefisPanel();">🔐 Cadenas (${Object.keys(loadPadlockProgress()).length}/19)</button>
           <button type="button" class="defis-subbtn ${defisSubTab === 'ceb' ? 'active' : ''}" onclick="defisSubTab='ceb'; renderDefisPanel();">🔢 Compte est Bon</button>
+          <button type="button" class="defis-subbtn ${defisSubTab === 'flashcards' ? 'active' : ''}" onclick="defisSubTab='flashcards'; if(!stuFc.total) initStuFlashcards(); else renderDefisPanel();">🃏 Flashcards 3D (76)</button>
           <button type="button" class="defis-subbtn ${defisSubTab === 'trouve_erreur' ? 'active' : ''}" onclick="defisSubTab='trouve_erreur'; if(!stuErrGame.cur) nextStuErrCopy(); else renderDefisPanel();">🕵️ Trouve l'erreur (44)</button>
           <button type="button" class="defis-subbtn ${defisSubTab === 'errors' ? 'active' : ''}" onclick="defisSubTab='errors'; prepareErrCleanItem(); renderDefisPanel();">🧹 Carnet erreurs (${loadErrorNotebook().length})</button>
           <button type="button" class="defis-subbtn ${defisSubTab === 'calc' ? 'active' : ''}" onclick="defisSubTab='calc'; renderDefisPanel();">🧮 Calculatrice</button>
@@ -4189,6 +4323,7 @@
 
       const bEx = document.getElementById('btnStuHideEx');
       const bKw = document.getElementById('btnStuHideKw');
+      const bMm = document.getElementById('btnStuMindMap');
       if (bEx) {
         bEx.className = stuMethodMode === 'examples' ? 'btn btn-indigo' : 'btn btn-secondary';
         bEx.textContent = stuMethodMode === 'examples' ? '👁️ Réafficher les exemples' : '🙈 Cacher les exemples';
@@ -4196,6 +4331,21 @@
       if (bKw) {
         bKw.className = stuMethodMode === 'keywords' ? 'btn btn-indigo' : 'btn btn-secondary';
         bKw.textContent = stuMethodMode === 'keywords' ? '👁️ Réafficher le cours' : '📝 Auto-test mots-clés';
+      }
+      if (bMm) {
+        bMm.className = stuMethodMode === 'mindmap' ? 'btn btn-indigo' : 'btn btn-secondary';
+        bMm.textContent = stuMethodMode === 'mindmap' ? '📖 Revenir à la fiche' : '🧠 Carte mentale';
+      }
+
+      if (stuMethodMode === 'mindmap') {
+        const svg = typeof buildChapterMindMapSvg === 'function' ? buildChapterMindMapSvg(activeMethodChapter.id) : '';
+        body.innerHTML = `
+          <div style="display:flex; flex-direction:column; gap:10px; align-items:center;">
+            ${svg}
+            <button type="button" class="btn btn-primary" onclick="printChapterMindMapPdf('${escapeHtml(activeMethodChapter.id)}')">🖨️ Imprimer cette Carte Mentale (A4 paysage)</button>
+          </div>`;
+        updateStuMethodClozeStatus();
+        return;
       }
 
       if (stuMethodMode === 'normal') {
@@ -4338,8 +4488,18 @@
       const modeParam = params.get('mode');
       if (tabParam === 'jeux') {
         const gParam = (params.get('game') || '').trim();
-        if (gParam && typeof stuGameRoom !== 'undefined') stuGameRoom.activeGame = gParam;
+        const thParam = (params.get('theme') || '').trim();
+        const aiParam = (params.get('ai') || '').trim();
+        if (typeof applyStuGameUrlParams === 'function') applyStuGameUrlParams(gParam, thParam, aiParam);
         switchStudentTab('jeux');
+      } else if (tabParam === 'defis') {
+        const subParam = (params.get('sub') || '').trim();
+        const beltParam = (params.get('belt') || '').trim();
+        if (subParam) defisSubTab = subParam;
+        switchStudentTab('defis');
+        if (subParam === 'belts' && beltParam && typeof startStudentBelt === 'function') {
+          startStudentBelt(beltParam);
+        }
       } else if (tabParam === 'automatismes') {
         if (modeParam === 'dnb') autoQuiz.mode = 'dnb';
         switchStudentTab('automatismes');
