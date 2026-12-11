@@ -792,6 +792,306 @@
           reflexe: `Pour une moyenne pondérée, on divise TOUJOURS par l'effectif total, et on vérifie que la moyenne est comprise entre la plus petite et la plus grande note !`
         };
       }
+    },
+    // ==================== AJOUTS v129 : +14 COPIES (44 AU TOTAL — ≥ 2 PAR CHAPITRE) ====================
+    {
+      id: 'err_thales_2',
+      chapterId: 'thales',
+      chapterLabel: 'Théorème de Thalès',
+      title: 'Rapports inversés (Grand/Petit vs Petit/Grand)',
+      generate() {
+        const name = pickName();
+        const am = 3, ab = 9, bc = 12, mnOk = 4;
+        return {
+          studentName: name,
+          enonce: `Dans le triangle ABC, (MN) // (BC) avec AM = ${am} cm, AB = ${ab} cm et BC = ${bc} cm. Calculer MN.`,
+          copieHtml: `
+            <div>D'après Thalès : ${frac('AM', 'AB')} = ${frac('BC', 'MN')} donc ${frac(String(am), String(ab))} = ${frac(String(bc), 'MN')}</div>
+            <div class="err-line">MN = ${frac(`${ab} × ${bc}`, String(am))} = <strong>36 cm</strong></div>`,
+          erreurHtml: `${name} a inversé le second rapport (${frac('BC', 'MN')} au lieu de ${frac('MN', 'BC')}) ! Résultat absurde : le petit côté MN (36 cm) serait 3 fois plus grand que BC (12 cm) !`,
+          correctionHtml: `
+            <div>On met toujours le <strong>petit triangle en haut</strong> et le <strong>grand en bas</strong> :</div>
+            <div class="err-ok-line">${frac('AM', 'AB')} = ${frac('MN', 'BC')} ⇒ ${frac(String(am), String(ab))} = ${frac('MN', String(bc))} ⇒ MN = ${frac(`${am} × ${bc}`, String(ab))} = <strong>${mnOk} cm</strong></div>`,
+          reflexe: `Toujours vérifier l'ordre de grandeur : MN est dans le petit triangle donc MN < BC !`
+        };
+      }
+    },
+    {
+      id: 'err_proba_2',
+      chapterId: 'probabilites',
+      chapterLabel: 'Probabilités',
+      title: 'Probabilité supérieure à 1 (addition de probabilités)',
+      generate() {
+        const name = pickName();
+        const r = pick([4, 5, 6]), b = pick([2, 3]);
+        return {
+          studentName: name,
+          enonce: `Une urne contient ${r} billes rouges et ${b} billes bleues. Quelle est la probabilité de tirer une bille rouge ?`,
+          copieHtml: `
+            <div>Il y a ${r} billes rouges et ${b} bleues :</div>
+            <div class="err-line">P(Rouge) = ${frac(String(r), String(b))} = <strong>${fmtFr(Math.round((r / b) * 100) / 100)}</strong></div>`,
+          erreurHtml: `${name} a divisé par le nombre de billes bleues (${b}) au lieu du <strong>nombre total de billes (${r} + ${b} = ${r + b})</strong> ! Une probabilité ne peut JAMAIS dépasser 1 !`,
+          correctionHtml: `
+            <div>Nombre total d'issues : ${r} + ${b} = <strong>${r + b}</strong>.</div>
+            <div class="err-ok-line">P(Rouge) = <strong>${frac(String(r), String(r + b))}</strong> (compris entre 0 et 1 ✓).</div>`,
+          reflexe: `Une probabilité est TOUJOURS comprise entre 0 et 1 : dénominateur = effectif TOTAL !`
+        };
+      }
+    },
+    {
+      id: 'err_vol_2',
+      chapterId: 'espace-volumes',
+      chapterLabel: 'Espace & Volumes',
+      title: 'Oubli de diviser par 3 (Volume d’une pyramide)',
+      generate() {
+        const name = pickName();
+        const c = pick([4, 5, 6]), h = pick([6, 9]);
+        const aire = c * c, wrong = aire * h, ok = wrong / 3;
+        return {
+          studentName: name,
+          enonce: `Calculer le volume d'une pyramide à base carrée de côté ${c} cm et de hauteur ${h} cm.`,
+          copieHtml: `
+            <div>Aire de la base = ${c} × ${c} = ${aire} cm².</div>
+            <div class="err-line">Volume = Aire × hauteur = ${aire} × ${h} = <strong>${wrong} cm³</strong></div>`,
+          erreurHtml: `${name} a calculé le volume d'un <strong>pavé droit</strong> ! Pour un solide pointu (pyramide ou cône), il faut toujours <strong>diviser par 3</strong> !`,
+          correctionHtml: `
+            <div>V = ${frac('Aire de la base × hauteur', '3')}</div>
+            <div class="err-ok-line">V = ${frac(`${aire} × ${h}`, '3')} = <strong>${ok} cm³</strong></div>`,
+          reflexe: `Solide pointu (pyramide ou cône) = ne JAMAIS oublier le « ÷ 3 » !`
+        };
+      }
+    },
+    {
+      id: 'err_cos_2',
+      chapterId: 'cosinus',
+      chapterLabel: 'Cosinus',
+      title: 'Cosinus inversé (Hypoténuse ÷ Adjacent > 1)',
+      generate() {
+        const name = pickName();
+        return {
+          studentName: name,
+          enonce: `ABC est rectangle en A avec AB = 6 cm et BC = 10 cm. Calculer cos(B̂) puis l'angle B̂.`,
+          copieHtml: `
+            <div class="err-line">cos(B̂) = ${frac('BC', 'AB')} = ${frac('10', '6')} ≈ <strong>1,67</strong></div>
+            <div>Ma calculatrice affiche « Erreur Math » pour arccos(1,67)…</div>`,
+          erreurHtml: `${name} a inversé la fraction ! Le cosinus d'un angle aigu vaut <strong>Adjacent ÷ Hypoténuse</strong> (donc toujours inférieur à 1), jamais Hypoténuse ÷ Adjacent !`,
+          correctionHtml: `
+            <div>L'hypoténuse est [BC] = 10 cm et le côté adjacent à B̂ est [AB] = 6 cm :</div>
+            <div class="err-ok-line">cos(B̂) = ${frac('AB', 'BC')} = ${frac('6', '10')} = <strong>0,6</strong> ⇒ B̂ = arccos(0,6) ≈ <strong>53°</strong></div>`,
+          reflexe: `Moyen mnémotechnique CAH : Cos = Adjacent / Hypoténuse (toujours < 1 !).`
+        };
+      }
+    },
+    {
+      id: 'err_transfo_2',
+      chapterId: 'transformations',
+      chapterLabel: 'Transformations',
+      title: 'Confusion translation / symétrie (longueur changée)',
+      generate() {
+        const name = pickName();
+        const x = pick([2, 3, 4]), dx = pick([3, 4, 5]);
+        return {
+          studentName: name,
+          enonce: `Le point A(${x} ; 2) subit la translation qui déplace de ${dx} carreaux vers la gauche. Quelles sont les coordonnées de A' ?`,
+          copieHtml: `
+            <div>Je déplace de ${dx} carreaux :</div>
+            <div class="err-line">Abscisse de A' = ${x} + ${dx} = ${x + dx}, donc <strong>A'(${x + dx} ; 2)</strong></div>`,
+          erreurHtml: `${name} a ajouté ${dx} au lieu de <strong>soustraire ${dx}</strong> ! Aller vers la <strong>gauche</strong> diminue l'abscisse x.`,
+          correctionHtml: `
+            <div>Déplacement vers la gauche → on soustrait ${dx} à l'abscisse :</div>
+            <div class="err-ok-line">${x} − ${dx} = ${x - dx < 0 ? `−${Math.abs(x - dx)}` : x - dx} ⇒ <strong>A'(${x - dx < 0 ? `−${Math.abs(x - dx)}` : x - dx} ; 2)</strong></div>`,
+          reflexe: `Droite = + sur x ; Gauche = − sur x ; Haut = + sur y ; Bas = − sur y.`
+        };
+      }
+    },
+    {
+      id: 'err_vit_2',
+      chapterId: 'grandeurs-composees',
+      chapterLabel: 'Vitesses & Grandeurs',
+      title: 'Piège des heures décimales (1 h 30 ≠ 1,30 h)',
+      generate() {
+        const name = pickName();
+        return {
+          studentName: name,
+          enonce: `Une voiture roule à 80 km/h pendant 1 h 30 min. Quelle distance parcourt-elle ?`,
+          copieHtml: `
+            <div>1 h 30 min = 1,30 h.</div>
+            <div class="err-line">d = v × t = 80 × 1,30 = <strong>104 km</strong></div>`,
+          erreurHtml: `${name} a écrit <strong>1 h 30 = 1,30 h</strong> ! Une heure compte <strong>60 minutes</strong> (pas 100) : 30 minutes représentent une demi-heure, soit <strong>0,5 h</strong> !`,
+          correctionHtml: `
+            <div>1 h 30 min = 1 + ${frac('30', '60')} = <strong>1,5 h</strong>.</div>
+            <div class="err-ok-line">d = 80 × 1,5 = <strong>120 km</strong></div>`,
+          reflexe: `Toujours diviser les minutes par 60 : 15 min = 0,25 h • 30 min = 0,5 h • 45 min = 0,75 h !`
+        };
+      }
+    },
+    {
+      id: 'err_arith_2',
+      chapterId: 'arithmetique',
+      chapterLabel: 'Arithmétique',
+      title: 'Décomposition incomplète (facteur non premier)',
+      generate() {
+        const name = pickName();
+        return {
+          studentName: name,
+          enonce: `Décomposer 36 en produit de facteurs premiers.`,
+          copieHtml: `
+            <div>36 = 4 × 9</div>
+            <div class="err-line">Donc la décomposition de 36 est <strong>4 × 9</strong>.</div>`,
+          erreurHtml: `${name} s'est arrêté trop tôt : ni <strong>4</strong> (= 2²) ni <strong>9</strong> (= 3²) ne sont des nombres premiers !`,
+          correctionHtml: `
+            <div>On continue de décomposer chaque facteur jusqu'aux nombres premiers (2, 3, 5, 7…) :</div>
+            <div class="err-ok-line">36 = 4 × 9 = (2 × 2) × (3 × 3) = <strong>2² × 3²</strong></div>`,
+          reflexe: `Vérifie TOUJOURS que chaque nombre dans la réponse finale est bien un nombre premier !`
+        };
+      }
+    },
+    {
+      id: 'err_tregaux_2',
+      chapterId: 'triangles-egaux',
+      chapterLabel: 'Triangles égaux',
+      title: 'Piège du cas AAA (3 angles égaux ne suffisent pas)',
+      generate() {
+        const name = pickName();
+        return {
+          studentName: name,
+          enonce: `Deux triangles équilatéraux ABC (côté 4 cm) et DEF (côté 7 cm) ont tous les deux trois angles de 60°. Sont-ils égaux ?`,
+          copieHtml: `
+            <div class="err-line">OUI, car ils ont tous leurs angles égaux (60°, 60°, 60°) !</div>`,
+          erreurHtml: `${name} a confondu <strong>triangles semblables</strong> (même forme) et <strong>triangles égaux</strong> (superposables) ! Le cas « AAA » n'existe PAS : il faut au moins <strong>un côté égal</strong> !`,
+          correctionHtml: `
+            <div class="err-ok-line"><strong>NON</strong>, ils ne sont pas égaux car AB = 4 cm ≠ DE = 7 cm (l'un est un agrandissement de l'autre).</div>`,
+          reflexe: `Les 3 seuls cas d'égalité valables contiennent tous au moins un C (côté) : CCC, CAC, ACA !`
+        };
+      }
+    },
+    {
+      id: 'err_fonc_2',
+      chapterId: 'notion-fonction',
+      chapterLabel: 'Notion de fonction',
+      title: 'Confusion Image et Antécédent',
+      generate() {
+        const name = pickName();
+        return {
+          studentName: name,
+          enonce: `Soit la fonction f(${xVar()}) = 3${xVar()} + 2. Calculer l'<strong>antécédent</strong> de 14.`,
+          copieHtml: `
+            <div>Je remplace ${xVar()} par 14 :</div>
+            <div class="err-line">f(14) = 3 × 14 + 2 = <strong>44</strong>. Donc l'antécédent de 14 est 44.</div>`,
+          erreurHtml: `${name} a calculé l'<strong>image</strong> de 14 au lieu de son <strong>antécédent</strong> ! Pour un antécédent, on résout l'équation f(${xVar()}) = 14.`,
+          correctionHtml: `
+            <div>On résout 3${xVar()} + 2 = 14 ⇒ 3${xVar()} = 12 :</div>
+            <div class="err-ok-line">${xVar()} = ${frac('12', '3')} = <strong>4</strong> (vérif : f(4) = 3×4 + 2 = 14 ✓).</div>`,
+          reflexe: `Image = on REMPLACE x • Antécédent = on RÉSOUT f(x) = nombre !`
+        };
+      }
+    },
+    {
+      id: 'err_milieu_2',
+      chapterId: 'milieux-cercle-circonscrit',
+      chapterLabel: 'Milieux & Cercle circonscrit',
+      title: 'Rayon confondu avec le diamètre (hypoténuse)',
+      generate() {
+        const name = pickName();
+        const hyp = pick([8, 10, 12, 14]);
+        return {
+          studentName: name,
+          enonce: `ABC est rectangle en A avec BC = ${hyp} cm. Quel est le <strong>rayon</strong> de son cercle circonscrit ?`,
+          copieHtml: `
+            <div>Le cercle circonscrit passe par A, B et C et l'hypoténuse vaut ${hyp} cm :</div>
+            <div class="err-line">Donc le rayon du cercle circonscrit vaut <strong>${hyp} cm</strong>.</div>`,
+          erreurHtml: `${name} a confondu <strong>diamètre</strong> et <strong>rayon</strong> ! L'hypoténuse [BC] est le <strong>diamètre</strong> du cercle circonscrit ; le rayon vaut donc sa moitié !`,
+          correctionHtml: `
+            <div class="err-ok-line">Rayon = ${frac('BC', '2')} = ${frac(String(hyp), '2')} = <strong>${hyp / 2} cm</strong>.</div>`,
+          reflexe: `Hypoténuse = DIAMÈTRE du cercle circonscrit → Rayon = Hypoténuse ÷ 2 !`
+        };
+      }
+    },
+    {
+      id: 'err_scratch_2',
+      chapterId: 'pensee-informatique-scratch',
+      chapterLabel: 'Scratch & Algorithmique',
+      title: 'Angle intérieur (60°) au lieu de l’angle de rotation (120°)',
+      generate() {
+        const name = pickName();
+        return {
+          studentName: name,
+          enonce: `Quel script Scratch permet de tracer un <strong>triangle équilatéral</strong> de côté 100 ?`,
+          copieHtml: `
+            <div>Un triangle équilatéral a 3 angles de 60°, donc :</div>
+            <div class="err-line"><code>répéter 3 fois [ avancer de 100 ; tourner de 60 degrés ]</code></div>`,
+          erreurHtml: `${name} a confondu l'<strong>angle intérieur</strong> (60°) avec l'<strong>angle de rotation du lutin</strong> (angle extérieur = 180° − 60° = <strong>120°</strong>) ! En tournant de 60°, le lutin trace la moitié d'un hexagone !`,
+          correctionHtml: `
+            <div>Pour un polygone régulier à n côtés, le lutin fait un tour complet (360°) : 360° ÷ 3 = <strong>120°</strong>.</div>
+            <div class="err-ok-line"><code>répéter 3 fois [ avancer de 100 ; tourner de <strong>120</strong> degrés ]</code></div>`,
+          reflexe: `Angle de rotation Scratch d'un polygone à n côtés = TOUJOURS 360° ÷ n !`
+        };
+      }
+    },
+    {
+      id: 'err_barres_2',
+      chapterId: 'modeles-en-barres',
+      chapterLabel: 'Modèles en barres',
+      title: 'Pourcentage inverse : −20 % ne se compense pas par +20 %',
+      generate() {
+        const name = pickName();
+        return {
+          studentName: name,
+          enonce: `Après une réduction de <strong>−20 %</strong>, un blouson coûte <strong>80 €</strong>. Quel était son prix initial avant les soldes ?`,
+          copieHtml: `
+            <div>Je rajoute 20 % aux 80 € : 20 % de 80 = 16 €.</div>
+            <div class="err-line">Prix initial = 80 + 16 = <strong>96 €</strong></div>`,
+          erreurHtml: `${name} a calculé 20 % du <strong>prix soldé</strong> au lieu du prix initial ! Avec un modèle en barres : 80 € représente <strong>4 parts sur 5</strong> (80 %), donc 1 part = 80 ÷ 4 = 20 € !`,
+          correctionHtml: `
+            <div>4 parts (80 %) = 80 € ⇒ 1 part (20 %) = <strong>20 €</strong>.</div>
+            <div class="err-ok-line">Prix initial (5 parts = 100 %) = 5 × 20 = <strong>100 €</strong> (vérif : 100 − 20 % = 80 € ✓).</div>`,
+          reflexe: `Pour retrouver un prix AVANT réduction, dessine 5 parts (ou divise par le coeff. multiplicateur 0,80) !`
+        };
+      }
+    },
+    {
+      id: 'err_rel_3',
+      chapterId: 'nombres-relatifs',
+      chapterLabel: 'Nombres relatifs',
+      title: 'Piège du carré sans parenthèses : −5² ≠ +25',
+      generate() {
+        const name = pickName();
+        const a = pick([4, 5, 6, 7]);
+        return {
+          studentName: name,
+          enonce: `Calculer A = <strong>−${a}²</strong>.`,
+          copieHtml: `
+            <div>Un carré est toujours positif, donc :</div>
+            <div class="err-line">A = −${a}² = <strong>+${a * a}</strong></div>`,
+          erreurHtml: `${name} n'a pas vu qu'il n'y a <strong>pas de parenthèses</strong> ! Ici le carré porte uniquement sur ${a}, et le signe « − » reste devant !`,
+          correctionHtml: `
+            <div>Sans parenthèses : −${a}² = −(${a} × ${a}) :</div>
+            <div class="err-ok-line">A = <strong>−${a * a}</strong> <em>(alors que (−${a})² = +${a * a})</em>.</div>`,
+          reflexe: `(−a)² = positif, mais −a² = TOUJOURS négatif !`
+        };
+      }
+    },
+    {
+      id: 'err_lit_5',
+      chapterId: 'calcul-litteral-equations',
+      chapterLabel: 'Calcul littéral',
+      title: 'Factorisation : oubli du « + 1 »',
+      generate() {
+        const name = pickName();
+        const k = pick([4, 5, 6, 7]);
+        return {
+          studentName: name,
+          enonce: `Factoriser l'expression B = <strong>${k}${xVar()} + ${k}</strong>.`,
+          copieHtml: `
+            <div>Le facteur commun est ${k}, je le mets devant :</div>
+            <div class="err-line">B = <strong>${k}(${xVar()})</strong> = ${k}${xVar()}</div>`,
+          erreurHtml: `${name} a oublié que ${k} tout seul s'écrit <strong>${k} × 1</strong> ! Si on redéveloppe ${k}(${xVar()}), on ne retrouve que ${k}${xVar()} (le « + ${k} » a disparu !).`,
+          correctionHtml: `
+            <div>B = ${k} × ${xVar()} + ${k} × <strong>1</strong></div>
+            <div class="err-ok-line">B = <strong>${k}(${xVar()} + 1)</strong> (vérif : ${k}×${xVar()} + ${k}×1 = ${k}${xVar()} + ${k} ✓).</div>`,
+          reflexe: `Après chaque factorisation, redéveloppe mentalement pour vérifier que tu retrouves l'expression de départ !`
+        };
+      }
     }
   ];
 
