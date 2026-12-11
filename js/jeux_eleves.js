@@ -2043,7 +2043,7 @@ function renderStuCalcPyrHtml() {
 }
 
 function applyStuGameUrlParams(game, theme, ai) {
-  const validGames = ['morpion', 'connect4', 'battleship', 'duel', 'pyramid', 'memory', 'pixelart', 'maze', 'calcpyr'];
+  const validGames = ['morpion', 'connect4', 'battleship', 'duel', 'pyramid', 'memory', 'pixelart', 'maze', 'calcpyr', 'wordsearch'];
   if (game && validGames.includes(game)) stuGameRoom.activeGame = game;
   const aiOk = ai && AI_LEVELS[ai] ? ai : null;
   if (theme) {
@@ -2075,6 +2075,7 @@ function renderStudentGamesPanel() {
   else if (g === 'pixelart') bodyHtml = renderStuPixelHtml();
   else if (g === 'maze') bodyHtml = renderStuMazeHtml();
   else if (g === 'calcpyr') bodyHtml = renderStuCalcPyrHtml();
+  else if (g === 'wordsearch' && typeof renderStudentWordSearchHtml === 'function') bodyHtml = renderStudentWordSearchHtml();
   else bodyHtml = renderStuMemAiHtml();
 
   panel.innerHTML = `
@@ -2100,6 +2101,7 @@ function renderStudentGamesPanel() {
         <button type="button" class="defis-subbtn ${g === 'pixelart' ? 'active' : ''}" onclick="switchStuGame('pixelart')">🎨 Pixel Art</button>
         <button type="button" class="defis-subbtn ${g === 'maze' ? 'active' : ''}" onclick="switchStuGame('maze')">🌀 Labyrinthe</button>
         <button type="button" class="defis-subbtn ${g === 'calcpyr' ? 'active' : ''}" onclick="switchStuGame('calcpyr')">🧱 Pyramides</button>
+        <button type="button" class="defis-subbtn ${g === 'wordsearch' ? 'active' : ''}" onclick="switchStuGame('wordsearch')">🔤 Mots Mêlés</button>
         <button type="button" class="defis-subbtn" style="background:#f8fafc;" onclick="defisSubTab='ceb'; switchStudentTab('defis');">🔢 Compte est Bon ↗</button>
         <button type="button" class="defis-subbtn" style="background:#f8fafc;" onclick="defisSubTab='padlock'; switchStudentTab('defis');">🔐 Cadenas Escape ↗</button>
       </div>

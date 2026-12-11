@@ -1080,6 +1080,9 @@ function closeTopOpenModal() {
     ['beltsModal', closeBeltsModal],
     ['mazeModal', closeMazeModal],
     ['pixelArtModal', closePixelArtModal],
+    ['dictationModal', closeDictationModal],
+    ['wheelModal', closeWheelModal],
+    ['glossaryModal', closeGlossaryModal],
     ['codeVerifierModal', closeCodeVerifierModal],
     ['scheduleModal', closeScheduleModal],
     ['pronoteModal', closePronoteModal]
