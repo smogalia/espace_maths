@@ -9,7 +9,7 @@
   <link rel="manifest" href="manifest.json">
   <link rel="icon" type="image/svg+xml" href="assets/icon.svg">
   <link rel="apple-touch-icon" href="assets/icon-192.png">
-  <link rel="stylesheet" href="css/calc_college.css?v=135">
+  <link rel="stylesheet" href="css/calc_college.css?v=136">
   <style>
     :root {
       --bg: #f1f5f9;
@@ -912,6 +912,442 @@
     .fc3d-front { background: linear-gradient(135deg, #ffffff, #eef2ff); border: 2.5px solid #6366f1; color: #0f172a; }
     .fc3d-back { background: linear-gradient(135deg, #f0fdf4, #dcfce7); border: 2.5px solid #16a34a; color: #14532d; transform: rotateY(180deg); }
 
+    /* ==================== LABO ANIMATIONS, DICTÉE, MOTS MÊLÉS & RADAR (v136) ==================== */
+    .vlab-controls-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: #f8fafc;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 12px;
+      padding: 12px 16px;
+      margin-bottom: 14px;
+    }
+    .vlab-inputs {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      font-weight: 800;
+      font-size: 0.96rem;
+      color: #0f172a;
+    }
+    .vlab-num-in {
+      width: 62px;
+      padding: 6px 8px;
+      border: 1.5px solid #94a3b8;
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 0.96rem;
+      font-weight: 800;
+      text-align: center;
+      background: #ffffff;
+      color: #0f172a;
+    }
+    .vlab-stage {
+      background: #ffffff;
+      border: 2px solid #cbd5e1;
+      border-radius: 14px;
+      padding: 20px 18px;
+      margin-bottom: 14px;
+      min-height: 220px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      justify-content: center;
+    }
+    .vlab-step-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #eef2ff;
+      color: #3730a3;
+      border: 1.5px solid #c7d2fe;
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 0.86rem;
+      font-weight: 800;
+      width: fit-content;
+    }
+    .vlab-explain {
+      background: #f0fdf4;
+      border: 1.5px solid #86efac;
+      border-left: 5px solid #16a34a;
+      border-radius: 0 10px 10px 0;
+      padding: 12px 16px;
+      font-size: 1rem;
+      font-weight: 700;
+      color: #14532d;
+      animation: fadeSlide 0.2s ease-out;
+    }
+
+    /* Équations : Balance visuelle */
+    .vlab-balance-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+    .vlab-balance-pans {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      gap: 14px;
+      width: 100%;
+    }
+    .vlab-pan {
+      background: #f8fafc;
+      border: 2.5px solid #6366f1;
+      border-radius: 12px;
+      padding: 14px 12px;
+      min-height: 82px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+    .vlab-pan-eq {
+      font-size: 2rem;
+      font-weight: 900;
+      color: #4338ca;
+    }
+    .vlab-x-block {
+      background: #4f46e5;
+      color: #ffffff;
+      font-weight: 900;
+      font-size: 1.08rem;
+      padding: 8px 14px;
+      border-radius: 9px;
+      box-shadow: 0 3px 8px rgba(79, 70, 229, 0.25);
+    }
+    .vlab-unit-block {
+      background: #fef3c7;
+      color: #92400e;
+      border: 2px solid #f59e0b;
+      font-weight: 900;
+      font-size: 1.05rem;
+      padding: 7px 13px;
+      border-radius: 9px;
+    }
+    .vlab-unit-block.neg {
+      background: #fee2e2;
+      color: #991b1b;
+      border-color: #ef4444;
+    }
+    .vlab-op-pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 4px 12px;
+      border-radius: 999px;
+      background: #dc2626;
+      color: #ffffff;
+      font-size: 0.86rem;
+      font-weight: 800;
+    }
+
+    /* Puissances de 10 : Tableau de numération */
+    .vlab-pow10-table {
+      width: 100%;
+      border-collapse: collapse;
+      table-layout: fixed;
+      font-size: 0.92rem;
+    }
+    .vlab-pow10-table th {
+      background: #1e293b;
+      color: #ffffff;
+      padding: 6px 2px;
+      font-size: 0.72rem;
+      border: 1px solid #475569;
+    }
+    .vlab-pow10-table td {
+      border: 1.5px solid #cbd5e1;
+      height: 54px;
+      text-align: center;
+      font-size: 1.45rem;
+      font-weight: 900;
+      color: #0f172a;
+      position: relative;
+      background: #ffffff;
+      transition: background-color 0.2s ease;
+    }
+    .vlab-pow10-table td.unit-col {
+      border-right: 4px solid #dc2626;
+      background: #eff6ff;
+    }
+    .vlab-pow10-table td.zero-added {
+      color: #dc2626;
+      background: #fef2f2;
+    }
+    .vlab-pow10-table td.moved-digit {
+      color: #1d4ed8;
+      background: #dbeafe;
+    }
+
+    /* Fractions : Barres fractionnaires */
+    .vlab-frac-row {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+    .vlab-frac-lbl {
+      min-width: 74px;
+      font-size: 1.15rem;
+      font-weight: 800;
+      text-align: center;
+    }
+    .vlab-frac-bar {
+      flex: 1;
+      min-width: 220px;
+      height: 42px;
+      display: flex;
+      border: 2.5px solid #1e293b;
+      border-radius: 8px;
+      overflow: hidden;
+      background: #f8fafc;
+    }
+    .vlab-frac-cell {
+      flex: 1;
+      border-right: 1.5px solid #475569;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.78rem;
+      font-weight: 800;
+      transition: all 0.25s ease;
+    }
+    .vlab-frac-cell:last-child { border-right: none; }
+    .vlab-frac-cell.filled-a { background: #60a5fa; color: #ffffff; }
+    .vlab-frac-cell.filled-b { background: #34d399; color: #064e3b; }
+    .vlab-frac-cell.filled-res { background: #818cf8; color: #ffffff; }
+
+    .vlab-bar-timeline {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: 100%;
+}
+.vlab-bar-step-card {
+  background: #ffffff;
+  border: 1.5px solid #cbd5e1;
+  border-left: 5px solid #94a3b8;
+  border-radius: 12px;
+  padding: 10px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+.vlab-bar-step-card.is-current {
+  border-color: #6366f1;
+  border-left-color: #4f46e5;
+  background: #fafbff;
+  box-shadow: 0 4px 14px rgba(79, 70, 229, 0.12);
+}
+.vlab-bar-step-card.is-final {
+  border-color: #22c55e;
+  border-left-color: #16a34a;
+  background: #f0fdf4;
+}
+.vlab-bar-step-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.vlab-bar-step-title {
+  font-size: 0.82rem;
+  font-weight: 900;
+  color: #1e293b;
+}
+.vlab-bar-op-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background: #fef2f2;
+  color: #b91c1c;
+  border: 1px solid #fca5a5;
+  border-radius: 999px;
+  padding: 2px 10px;
+  font-size: 0.78rem;
+  font-weight: 900;
+}
+.vlab-bar-op-pill.is-div {
+  background: #ecfdf5;
+  color: #047857;
+  border-color: #6ee7b7;
+}
+.vlab-bar-step-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(220px, 0.85fr);
+  gap: 14px;
+  align-items: center;
+}
+@media (max-width: 760px) {
+  .vlab-bar-step-grid { grid-template-columns: 1fr; }
+}
+.vlab-bar-svg-box {
+  width: 100%;
+  overflow-x: auto;
+}
+.vlab-bar-svg-box svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+.vlab-bar-eq-box {
+  background: #f8fafc;
+  border: 1.5px solid #cbd5e1;
+  border-radius: 10px;
+  padding: 9px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 0.9rem;
+}
+.vlab-bar-calc-line {
+  font-size: 0.84rem;
+  color: #475569;
+  font-weight: 700;
+}
+.vlab-bar-eq-line {
+  font-size: 1.08rem;
+  font-weight: 900;
+  color: #0f172a;
+}
+.vlab-bar-eq-line.is-sol {
+  color: #15803d;
+  font-size: 1.18rem;
+}
+
+/* ==================== MEGA-MENU 2 COLONNES (ANTI-DÉBORDEMENT TBI — v133) ==================== */
+.class-popover.mega-popover {
+  width: min(600px, calc(100vw - 24px)) !important;
+  padding: 12px;
+}
+.mega-cols {
+  display: grid;
+  grid-template-columns: 1fr 1.12fr;
+  gap: 12px;
+  align-items: start;
+}
+@media (max-width: 680px) {
+  .mega-cols { grid-template-columns: 1fr; }
+}
+.mega-col {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.mega-games-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 5px;
+  margin-top: 2px;
+}
+.mega-game-tile {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 8px;
+  border-radius: 8px;
+  border: 1px solid rgba(148, 163, 184, 0.28);
+  background: rgba(255, 255, 255, 0.08);
+  color: #f8fafc;
+  font-size: 0.78rem;
+  font-weight: 800;
+  cursor: pointer;
+  text-align: left;
+  font-family: inherit;
+  transition: background 0.12s ease, transform 0.1s ease;
+}
+.mega-game-tile:hover {
+  background: rgba(99, 102, 241, 0.42);
+  border-color: rgba(165, 180, 252, 0.65);
+  transform: translateY(-1px);
+}
+
+/* ==================== BATAILLE NAVALE & LABYRINTHE (v133) ==================== */
+.bn-layout { display: grid; grid-template-columns: minmax(340px, 430px) 1fr; gap: 16px; align-items: start; }
+@media (max-width: 860px) { .bn-layout { grid-template-columns: 1fr; } }
+.bn-repere-wrap {
+  background: #ffffff; border: 2px solid var(--border-color); border-radius: 16px; padding: 12px;
+  box-shadow: var(--shadow-sm);
+}
+.bn-grid { display: grid; grid-template-columns: 32px repeat(7, 1fr); gap: 3px; align-items: center; }
+.bn-axis-corner { font-size: 0.66rem; font-weight: 900; color: #64748b; text-align: center; }
+.bn-axis-hdr { font-size: 0.78rem; font-weight: 900; color: #334155; text-align: center; padding: 3px 0; }
+.bn-axis-hdr.is-zero { color: #dc2626; background: #fee2e2; border-radius: 5px; }
+.bn-cell {
+  aspect-ratio: 1 / 1; border: 1.5px solid #cbd5e1; border-radius: 7px;
+  background: #f0f9ff; color: #0f172a; font-size: 0.95rem; font-weight: 900;
+  cursor: pointer; display: flex; align-items: center; justify-content: center; transition: all 0.12s ease;
+}
+.bn-cell.on-axis { border-color: #94a3b8; background: #e0f2fe; }
+.bn-cell:hover:not(:disabled) { background: #c7d2fe; border-color: #4f46e5; transform: scale(1.06); }
+.bn-cell.is-selected { background: #fef08a !important; border-color: #d97706 !important; box-shadow: 0 0 0 2px rgba(245,158,11,0.45); }
+.bn-cell.is-hit { background: #fee2e2 !important; border-color: #dc2626 !important; }
+.bn-cell.is-miss { background: #e2e8f0 !important; color: #64748b; }
+.bn-cell.is-revealed { background: #dcfce7 !important; border-color: #16a34a !important; }
+
+.mz-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 7px; }
+@media (max-width: 680px) { .mz-grid { grid-template-columns: repeat(2, 1fr); } }
+.mz-cell {
+  border: 1.5px solid #94a3b8; border-radius: 10px; padding: 8px; min-height: 92px;
+  display: flex; flex-direction: column; justify-content: space-between; gap: 6px; background: #ffffff;
+}
+.mz-cell.is-start { border-color: #2563eb; background: #eff6ff; }
+.mz-cell.is-end { border-color: #16a34a; background: #dcfce7; align-items: center; justify-content: center; }
+.mz-cell.is-path { background: #f0fdf4; border-color: #16a34a; }
+.mz-tag { font-size: 0.7rem; font-weight: 900; padding: 2px 6px; border-radius: 5px; width: fit-content; }
+.mz-tag.start { background: #2563eb; color: #fff; }
+.mz-tag.end { background: #16a34a; color: #fff; font-size: 0.9rem; padding: 5px 10px; }
+.mz-q { font-size: 0.84rem; font-weight: 800; text-align: center; color: #0f172a; }
+.mz-arrows { display: flex; flex-wrap: wrap; gap: 4px; justify-content: center; }
+.mz-arr { font-size: 0.72rem; font-weight: 800; padding: 2px 6px; border-radius: 5px; border: 1px solid #cbd5e1; background: #f8fafc; }
+.mz-arr.is-ok { background: #16a34a; color: #fff; border-color: #15803d; }
+
+
+    .modal-tabs {
+      display: flex; flex-wrap: wrap; gap: 4px; padding: 8px 14px;
+      background: #f1f5f9; border-bottom: 1.5px solid #cbd5e1;
+    }
+    .modal-tab {
+      border: 1.5px solid #cbd5e1; background: #ffffff; color: #334155;
+      border-radius: 9px; padding: 5px 10px; font-size: 0.78rem; font-weight: 800;
+      cursor: pointer; font-family: inherit;
+    }
+    .modal-tab.active { background: #4f46e5; border-color: #4f46e5; color: #ffffff; }
+    .ans-value { background: #dcfce7; color: #14532d; padding: 1px 7px; border-radius: 6px; font-weight: 900; }
+    .flash-cat-pill {
+      display: inline-flex; align-items: center; gap: 4px; background: #eef2ff; color: #3730a3;
+      border: 1px solid #c7d2fe; border-radius: 999px; padding: 3px 10px; font-size: 0.78rem; font-weight: 800;
+    }
+    .btn-flash { background: #f59e0b; color: #0f172a; border-color: #d97706; }
+    .dict-stage {
+      background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%);
+      border-radius: 18px; padding: 26px 18px; display: flex; flex-direction: column;
+      align-items: center; gap: 12px; text-align: center;
+    }
+    .ws-grid {
+      display: grid; grid-template-columns: repeat(12, 1fr); gap: 2px;
+      background: #334155; border: 2px solid #0f172a; border-radius: 10px; padding: 3px;
+    }
+    .ws-cell {
+      aspect-ratio: 1 / 1; display: flex; align-items: center; justify-content: center;
+      font-family: monospace; font-weight: 900; font-size: 0.82rem; color: #0f172a;
+      border-radius: 3px; border: none; padding: 0; cursor: pointer;
+    }
+    .ws-cell.is-start { outline: 2px solid #d97706; z-index: 2; }
+    .radar-layout {
+      display: grid; grid-template-columns: minmax(250px, 340px) 1fr; gap: 16px; align-items: center;
+    }
+    @media (max-width: 720px) { .radar-layout { grid-template-columns: 1fr; } }
+
     .portal-footer {
       text-align: center; font-size: 0.8rem; color: var(--muted);
       padding: 14px 16px; border-top: 1px solid var(--border); background: #ffffff;
@@ -936,6 +1372,8 @@
         <p>Collège Paul Hermann • Exerciseurs, 39 Automatismes, Mes Objectifs &amp; Fiches Méthodes (100 % hors-ligne)</p>
       </div>
       <div class="portal-controls">
+        <button type="button" class="btn btn-ghost-dark" onclick="openVisualLab()" title="Manipuler les 18 animations visuelles de 4e">🎬 Labo (18)</button>
+        <button type="button" class="btn btn-ghost-dark" onclick="openGlossaryModal('glossary', true)" title="Dictionnaire de 59 mots clés de 4e (avec mode bilingue FR/EN)">📖 Glossaire</button>
         <button type="button" class="btn btn-ghost-dark" id="btnStudentCalc" onclick="toggleCalc()" title="Ouvrir la calculatrice Collège Plus Solaire">🧮 Calculatrice</button>
         <button type="button" class="btn btn-ghost-dark" onclick="openPortalTransferModal()" title="Sauvegarder ou transférer tout ton parcours (Leitner, Boss, Badges, Objectifs) vers un autre appareil">🔄 Transférer</button>
         <button type="button" class="btn btn-ghost-dark" id="btnDysToggle" onclick="toggleStudentDys()">👁️ Confort / Dys</button>
@@ -976,7 +1414,7 @@
   </main>
 
   <footer class="portal-footer">
-    Portail Élèves Maths 4<sup>e</sup> — Collège Paul Hermann • <strong style="font-family:monospace;">v135</strong> • Progression enregistrée uniquement sur cet appareil (RGPD)
+    Portail Élèves Maths 4<sup>e</sup> — Collège Paul Hermann • <strong style="font-family:monospace;">v136</strong> • Progression enregistrée uniquement sur cet appareil (RGPD)
   </footer>
 
   <!-- MODALE FICHE MÉTHODE -->
@@ -992,6 +1430,7 @@
             <button type="button" class="btn btn-secondary" id="btnStuHideEx" onclick="toggleStudentMethodMode('examples')" title="Cache les exemples corrigés pour t'entraîner au brouillon avant de vérifier">🙈 Cacher les exemples</button>
             <button type="button" class="btn btn-secondary" id="btnStuHideKw" onclick="toggleStudentMethodMode('keywords')" title="Transforme la fiche en auto-test à trous sur les mots-clés">📝 Auto-test mots-clés</button>
             <button type="button" class="btn btn-secondary" id="btnStuMindMap" onclick="toggleStudentMethodMode('mindmap')" title="Afficher la Carte Mentale visuelle SVG de ce chapitre">🧠 Carte mentale</button>
+            <button type="button" class="btn btn-secondary" onclick="if(activeMethodChapter){ closeStudentMethod(); openVisualLabForChapter(activeMethodChapter.id); }" title="Ouvrir l'animation interactive associée à ce chapitre">🎬 Animation</button>
             <span id="stuMethodClozeStatus" style="display:none; font-size:0.78rem; font-weight:800; color:#4338ca; background:#eef2ff; border:1px solid #c7d2fe; padding:3px 9px; border-radius:999px;"></span>
           </div>
           <div style="display:flex; gap:8px; flex-wrap:wrap;">
@@ -1050,35 +1489,80 @@
     </div>
   </div>
 
-  <script src="js/math_helpers.js?v=135"></script>
-  <script src="js/cartes_mentales_fc.js?v=135"></script>
-  <script src="js/questions_jeux.js?v=135"></script>
-  <script src="js/jeux_eleves.js?v=135"></script>
-  <script src="js/qr_svg.js?v=135"></script>
-  <script src="js/calc_college.js?v=135"></script>
-  <script src="chapitres/ch01_produit_en_croix.js?v=135"></script>
-  <script src="chapitres/ch02_pythagore.js?v=135"></script>
-  <script src="chapitres/ch03_relatifs.js?v=135"></script>
-  <script src="chapitres/ch04_fractions.js?v=135"></script>
-  <script src="chapitres/ch05_calcul_litteral_equations.js?v=135"></script>
-  <script src="chapitres/ch06_puissances.js?v=135"></script>
-  <script src="chapitres/ch07_thales.js?v=135"></script>
-  <script src="chapitres/ch08_statistiques.js?v=135"></script>
-  <script src="chapitres/ch09_probabilites.js?v=135"></script>
-  <script src="chapitres/ch10_espace_volumes.js?v=135"></script>
-  <script src="chapitres/ch11_cosinus.js?v=135"></script>
-  <script src="chapitres/ch12_transformations.js?v=135"></script>
-  <script src="chapitres/ch13_grandeurs_composees.js?v=135"></script>
-  <script src="chapitres/ch14_arithmetique.js?v=135"></script>
-  <script src="chapitres/ch15_triangles_egaux.js?v=135"></script>
-  <script src="chapitres/ch16_notion_fonction.js?v=135"></script>
-  <script src="chapitres/ch17_milieux_cercle_circonscrit.js?v=135"></script>
-  <script src="chapitres/ch18_pensee_informatique_scratch.js?v=135"></script>
-  <script src="chapitres/ch19_modeles_en_barres.js?v=135"></script>
-  <script src="chapitres/automatismes_4e_flash.js?v=135"></script>
-  <script src="chapitres/trouve_erreur_4e.js?v=135"></script>
-  <script src="chapitres/objectifs_4e.js?v=135"></script>
-  <script src="exerciceurs/registre_exerciceurs.js?v=135"></script>
+
+  <!-- ==================== MODALE LABO D'ANIMATIONS VISUELLES (18 MODULES — v136) ==================== -->
+  <div class="modal-overlay" id="visualLabModal" role="dialog" aria-modal="true" aria-labelledby="visualLabTitle" onclick="if(event.target===this) closeVisualLab()">
+    <div class="modal-box" style="max-width:960px;">
+      <div class="modal-head">
+        <h2 id="visualLabTitle">🎬 Labo d'animations visuelles 4<sup>e</sup> (18 modules interactifs)</h2>
+        <button type="button" class="modal-close" onclick="closeVisualLab()" aria-label="Fermer">✕</button>
+      </div>
+      <div class="modal-tabs" id="visualLabTabs">
+        <button type="button" class="modal-tab active" data-vlab="equations" onclick="switchVisualLabTab('equations')">⚖️ Équations</button>
+        <button type="button" class="modal-tab" data-vlab="relatifs" onclick="switchVisualLabTab('relatifs')">↔️ Relatifs</button>
+        <button type="button" class="modal-tab" data-vlab="pow10" onclick="switchVisualLabTab('pow10')">🔟 Puissances 10</button>
+        <button type="button" class="modal-tab" data-vlab="fractions" onclick="switchVisualLabTab('fractions')">🍰 Fractions</button>
+        <button type="button" class="modal-tab" data-vlab="pythagore" onclick="switchVisualLabTab('pythagore')">📐 Pythagore</button>
+        <button type="button" class="modal-tab" data-vlab="thales" onclick="switchVisualLabTab('thales')">🔺 Thalès</button>
+        <button type="button" class="modal-tab" data-vlab="distrib" onclick="switchVisualLabTab('distrib')">🧱 Distributivité</button>
+        <button type="button" class="modal-tab" data-vlab="prop" onclick="switchVisualLabTab('prop')">📈 Proportionnalité</button>
+        <button type="button" class="modal-tab" data-vlab="fonctions" onclick="switchVisualLabTab('fonctions')">📉 Fonctions</button>
+        <button type="button" class="modal-tab" data-vlab="cosinus" onclick="switchVisualLabTab('cosinus')">📐 Cosinus</button>
+        <button type="button" class="modal-tab" data-vlab="transfo" onclick="switchVisualLabTab('transfo')">🔄 Transformations</button>
+        <button type="button" class="modal-tab" data-vlab="stats" onclick="switchVisualLabTab('stats')">📊 Moy. &amp; Médiane</button>
+        <button type="button" class="modal-tab" data-vlab="probas" onclick="switchVisualLabTab('probas')">🎲 Probabilités</button>
+        <button type="button" class="modal-tab" data-vlab="volumes" onclick="switchVisualLabTab('volumes')">🔺 Volumes 3D</button>
+        <button type="button" class="modal-tab" data-vlab="eratosthene" onclick="switchVisualLabTab('eratosthene')">🔎 Ératosthène</button>
+        <button type="button" class="modal-tab" data-vlab="cercle" onclick="switchVisualLabTab('cercle')">⭕ Cercle 90°</button>
+        <button type="button" class="modal-tab" data-vlab="scratch" onclick="switchVisualLabTab('scratch')">🐱 Scratch</button>
+        <button type="button" class="modal-tab" data-vlab="barres" onclick="switchVisualLabTab('barres')">📊 Barres Éq.</button>
+      </div>
+      <div class="modal-body" id="visualLabBody" style="padding:16px;"></div>
+    </div>
+  </div>
+
+  <!-- ==================== MODALE GLOSSAIRE 4e FR / EN DNL (v136) ==================== -->
+  <div class="modal-overlay" id="glossaryModal" role="dialog" aria-modal="true" aria-labelledby="glossaryModalTitle" onclick="if(event.target===this) closeGlossaryModal()">
+    <div class="modal-box" style="max-width:920px;">
+      <div class="modal-head">
+        <h2 id="glossaryModalTitle">📖 Glossaire Mathématique 4<sup>e</sup> (avec option Bilingue FR / EN)</h2>
+        <button type="button" class="modal-close" onclick="closeGlossaryModal()" aria-label="Fermer">✕</button>
+      </div>
+      <div class="modal-body" id="glossaryModalBody" style="padding:16px; display:flex; flex-direction:column; gap:12px;"></div>
+    </div>
+  </div>
+
+  <script src="js/math_helpers.js?v=136"></script>
+  <script src="js/visual_lab.js?v=136"></script>
+  <script src="js/v136_addons.js?v=136"></script>
+  <script src="js/cartes_mentales_fc.js?v=136"></script>
+  <script src="js/questions_jeux.js?v=136"></script>
+  <script src="js/jeux_eleves.js?v=136"></script>
+  <script src="js/qr_svg.js?v=136"></script>
+  <script src="js/calc_college.js?v=136"></script>
+  <script src="chapitres/ch01_produit_en_croix.js?v=136"></script>
+  <script src="chapitres/ch02_pythagore.js?v=136"></script>
+  <script src="chapitres/ch03_relatifs.js?v=136"></script>
+  <script src="chapitres/ch04_fractions.js?v=136"></script>
+  <script src="chapitres/ch05_calcul_litteral_equations.js?v=136"></script>
+  <script src="chapitres/ch06_puissances.js?v=136"></script>
+  <script src="chapitres/ch07_thales.js?v=136"></script>
+  <script src="chapitres/ch08_statistiques.js?v=136"></script>
+  <script src="chapitres/ch09_probabilites.js?v=136"></script>
+  <script src="chapitres/ch10_espace_volumes.js?v=136"></script>
+  <script src="chapitres/ch11_cosinus.js?v=136"></script>
+  <script src="chapitres/ch12_transformations.js?v=136"></script>
+  <script src="chapitres/ch13_grandeurs_composees.js?v=136"></script>
+  <script src="chapitres/ch14_arithmetique.js?v=136"></script>
+  <script src="chapitres/ch15_triangles_egaux.js?v=136"></script>
+  <script src="chapitres/ch16_notion_fonction.js?v=136"></script>
+  <script src="chapitres/ch17_milieux_cercle_circonscrit.js?v=136"></script>
+  <script src="chapitres/ch18_pensee_informatique_scratch.js?v=136"></script>
+  <script src="chapitres/ch19_modeles_en_barres.js?v=136"></script>
+  <script src="chapitres/automatismes_4e_flash.js?v=136"></script>
+  <script src="chapitres/trouve_erreur_4e.js?v=136"></script>
+  <script src="chapitres/objectifs_4e.js?v=136"></script>
+  <script src="exerciceurs/registre_exerciceurs.js?v=136"></script>
 
   <script>
     const EX_STORAGE_PREFIX = 'paul_hermann_exerciceur_v1_';
@@ -1378,6 +1862,10 @@
       if (tab !== 'defis' && typeof stuBelt !== 'undefined' && stuBelt.phase === 'playing') {
         stopStuBeltTimer();
         stuBelt.phase = 'list';
+      }
+      if (tab !== 'defis' && typeof stopDictationAudioAndTimer === 'function' && typeof dictState !== 'undefined' && dictState.phase === 'playing') {
+        stopDictationAudioAndTimer();
+        dictState.phase = 'setup';
       }
       if (tab !== 'jeux' && typeof stopAllStuGameTimers === 'function') {
         stopAllStuGameTimers();
@@ -3647,7 +4135,13 @@
       const lt = getLeitnerSummary();
       const obj = getStudentObjectifsSummary();
       const dnb = readLocalExStats(DNB_STAT_ID);
+      const can = readLocalExStats(CAN_STAT_ID);
+      const errS = readLocalExStats(ERR_GAME_STAT_ID);
+      const fcS = readLocalExStats(FC_STAT_ID);
       const bossCount = Object.keys(bp.beaten || {}).length;
+      const beltsCount = Object.keys(loadStudentBelts()).length;
+      const padCount = Object.keys(loadPadlockProgress()).length;
+      const aiWins = typeof loadStuAiGamesStats === 'function' ? (loadStuAiGamesStats().wins || 0) : 0;
       let exPracticed = 0;
       (EXERCICEURS || []).forEach(ex => {
         const s = readLocalExStats(ex.id);
@@ -3659,12 +4153,145 @@
         { icon: '💪', name: 'Esprit Rebond', desc: 'Vaincre un Boss après une erreur en cours de route', ok: bp.rebounds >= 1 },
         { icon: '🧠', name: 'Mémoire longue', desc: 'Faire passer 5 automatismes en Boîte 3 ou plus', ok: (lt.counts[3] + lt.counts[4] + lt.counts[5]) >= 5 },
         { icon: '👑', name: 'Chasseur de Boss', desc: 'Vaincre au moins 3 Boss de chapitre', ok: bossCount >= 3 },
-        { icon: '🃏', name: 'As du Memory', desc: 'Terminer une grille complète de Memory Maths', ok: bp.memWins >= 1 },
+        { icon: '🃏', name: 'As du Memory', desc: 'Terminer une grille de Memory (Solo ou vs IA)', ok: bp.memWins >= 1 || (typeof loadStuAiGamesStats === 'function' && (loadStuAiGamesStats().byGame && loadStuAiGamesStats().byGame.memory >= 1)) },
         { icon: '🎯', name: 'Pilote de progrès', desc: 'Valider au moins 10 objectifs dans Mes Objectifs', ok: obj.mastered >= 10 },
-        { icon: '🎓', name: 'Prêt pour le DNB', desc: 'Réussir au moins 4/6 à l’épreuve DNB Automatismes', ok: dnb.bestScore >= 66 }
+        { icon: '🎓', name: 'Prêt pour le DNB', desc: 'Réussir au moins 4/6 à l’épreuve DNB Automatismes', ok: dnb.bestScore >= 66 },
+        { icon: '🥋', name: 'Maître des Ceintures', desc: 'Valider au moins 3 Ceintures de Calcul 4e', ok: beltsCount >= 3 },
+        { icon: '🤖', name: 'Tombeur d’IA', desc: 'Remporter au moins 3 victoires contre l’Ordinateur', ok: aiWins >= 3 },
+        { icon: '🔐', name: 'Roi de l’Escape', desc: 'Ouvrir au moins 3 Cadenas Escape Game', ok: padCount >= 3 },
+        { icon: '🏃‍♂️', name: 'Sprinter 30 Q', desc: 'Atteindre au moins 20/30 à la Course aux Nombres', ok: can.bestScore >= 66 },
+        { icon: '🕵️', name: 'Œil de Lynx', desc: 'Démasquer des erreurs dans Trouve l’erreur !', ok: errS.xp >= 30 },
+        { icon: '✨', name: 'Mémoire 3D', desc: 'Maîtriser un paquet complet de Flashcards 3D', ok: fcS.xp >= 25 }
       ];
     }
 
+    function computeStudentDomainScores() {
+      const bp = loadBossProgress().beaten || {};
+      const pm = loadPadlockProgress();
+      const domains = [
+        { label: 'Nombres & Calculs', exIds: ['ex_relatifs_prog', 'ex_fractions', 'ex_puissances', 'ex_arithmetique'], chIds: ['nombres-relatifs', 'fractions', 'puissances', 'arithmetique'] },
+        { label: 'Algèbre & Fonctions', exIds: ['ex_calcul_litteral', 'ex_fonctions_scratch_barres'], chIds: ['calcul-litteral-equations', 'notion-fonction', 'modeles-en-barres'] },
+        { label: 'Géométrie', exIds: ['ex_pythagore', 'ex_thales_cosinus', 'ex_geometrie_plane'], chIds: ['pythagore', 'thales', 'cosinus', 'transformations', 'triangles-egaux', 'milieux-cercle-circonscrit'] },
+        { label: 'Grandeurs & Prop.', exIds: ['ex_proportionnalite', 'ex_espace_volumes'], chIds: ['produit-en-croix', 'grandeurs-composees', 'espace-volumes'] },
+        { label: 'Données & Algo', exIds: ['ex_stats_probas', 'ex_fonctions_scratch_barres'], chIds: ['statistiques', 'probabilites', 'pensee-informatique-scratch'] }
+      ];
+      return domains.map(d => {
+        let pts = 0, maxPts = 0;
+        d.exIds.forEach(eid => {
+          maxPts += 100;
+          const s = readLocalExStats(eid);
+          pts += Math.min(100, Math.max(s.bestScore || 0, Math.min(80, (s.xp || 0) * 1.2)));
+        });
+        d.chIds.forEach(cid => {
+          maxPts += 40;
+          if (bp[cid]) pts += 25;
+          if (pm[cid]) pts += 15;
+        });
+        const pct = maxPts > 0 ? Math.min(100, Math.round((pts / maxPts) * 100)) : 0;
+        return { label: d.label, pct };
+      });
+    }
+
+    function buildStudentRadarSvg(domains) {
+      const cx = 165, cy = 148, R = 96;
+      const N = domains.length;
+      const pt = (i, ratio) => {
+        const a = (-Math.PI / 2) + (i * 2 * Math.PI) / N;
+        return [cx + R * ratio * Math.cos(a), cy + R * ratio * Math.sin(a)];
+      };
+      const rings = [0.25, 0.5, 0.75, 1].map(r => {
+        const poly = domains.map((_, i) => pt(i, r).map(v => v.toFixed(1)).join(',')).join(' ');
+        return `<polygon points="${poly}" fill="none" stroke="#cbd5e1" stroke-width="${r === 1 ? 1.8 : 1}" stroke-dasharray="${r === 1 ? '' : '3,3'}"/>`;
+      }).join('');
+      const axes = domains.map((_, i) => {
+        const [x, y] = pt(i, 1);
+        return `<line x1="${cx}" y1="${cy}" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}" stroke="#cbd5e1" stroke-width="1.2"/>`;
+      }).join('');
+      const dataPoly = domains.map((d, i) => pt(i, Math.max(0.08, d.pct / 100)).map(v => v.toFixed(1)).join(',')).join(' ');
+      const dots = domains.map((d, i) => {
+        const [x, y] = pt(i, Math.max(0.08, d.pct / 100));
+        return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="4.5" fill="#4f46e5" stroke="#ffffff" stroke-width="1.8"/>`;
+      }).join('');
+      const labels = domains.map((d, i) => {
+        const [lx, ly] = pt(i, 1.24);
+        const anc = Math.abs(lx - cx) < 12 ? 'middle' : (lx > cx ? 'start' : 'end');
+        return `<text x="${lx.toFixed(1)}" y="${(ly + 3).toFixed(1)}" text-anchor="${anc}" font-size="10.2" font-weight="900" fill="#1e293b">${escapeHtml(d.label)}</text>
+                <text x="${lx.toFixed(1)}" y="${(ly + 15).toFixed(1)}" text-anchor="${anc}" font-size="9.5" font-weight="800" fill="#4f46e5">${d.pct} %</text>`;
+      }).join('');
+
+      return `<svg viewBox="0 0 330 296" width="100%" style="max-width:330px; height:auto; display:block; margin:0 auto;" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Graphique radar des 5 domaines de 4e">
+        ${rings}${axes}
+        <polygon points="${dataPoly}" fill="rgba(79, 70, 229, 0.24)" stroke="#4f46e5" stroke-width="2.6" stroke-linejoin="round"/>
+        ${dots}${labels}
+      </svg>`;
+    }
+
+    function printStudentBilanCertificate() {
+      const stuName = prompt("Prénom (facultatif) à inscrire sur ton Bilan / Diplôme imprimable :", "") || "Élève de 4e";
+      const badges = computeStudentBadges();
+      const unlocked = badges.filter(b => b.ok);
+      const domains = computeStudentDomainScores();
+      const radarSvg = buildStudentRadarSvg(domains);
+      const bp = loadBossProgress();
+      const bossN = Object.keys(bp.beaten || {}).length;
+      const beltsN = Object.keys(loadStudentBelts()).length;
+      const padN = Object.keys(loadPadlockProgress()).length;
+      const aiWins = typeof loadStuAiGamesStats === 'function' ? (loadStuAiGamesStats().wins || 0) : 0;
+      const lt = getLeitnerSummary();
+      const obj = getStudentObjectifsSummary();
+      const today = new Date().toLocaleDateString('fr-FR');
+
+      const css = `
+        @page { size: A4 portrait; margin: 12mm; }
+        body { font-family: Arial, sans-serif; color: #0f172a; margin: 0; }
+        .cert { border: 4px double #1e3a8a; border-radius: 14px; padding: 18px 22px; }
+        .hdr { text-align: center; border-bottom: 2px solid #cbd5e1; padding-bottom: 10px; margin-bottom: 14px; }
+        .hdr h1 { margin: 4px 0; font-size: 18pt; color: #1e3a8a; }
+        .kpi-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 14px; }
+        .kpi { border: 1.5px solid #cbd5e1; border-radius: 10px; padding: 8px; text-align: center; background: #f8fafc; }
+        .kpi b { display: block; font-size: 14pt; color: #4f46e5; }
+        .mid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; align-items: center; margin-bottom: 14px; }
+        .bdg-list { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; font-size: 8.4pt; }
+        .bdg { border: 1px solid #cbd5e1; border-radius: 7px; padding: 5px 7px; }
+        .bdg.ok { background: #f0fdf4; border-color: #16a34a; font-weight: 800; }
+        .foot { margin-top: 14px; display: flex; justify-content: space-between; font-size: 8.5pt; color: #475569; border-top: 1px solid #cbd5e1; padding-top: 8px; }
+      `;
+      const body = `
+        <div class="cert">
+          <div class="hdr">
+            <div style="font-size:9pt; font-weight:800; color:#475569;">COLLÈGE PAUL HERMANN • MATHÉMATIQUES 4<sup>e</sup></div>
+            <h1>🎓 Bilan de Progression &amp; Diplôme d’Autonomie</h1>
+            <div style="font-size:11pt; font-weight:800; color:#1e1b4b;">${escapeHtml(stuName)} — Édité le ${today}</div>
+          </div>
+          <div class="kpi-row">
+            <div class="kpi"><b>👑 ${bossN} / 19</b>Boss de chapitres vaincus</div>
+            <div class="kpi"><b>🥋 ${beltsN} / 7</b>Ceintures de calcul validées</div>
+            <div class="kpi"><b>🔓 ${padN} / 19</b>Cadenas Escape ouverts</div>
+            <div class="kpi"><b>🕹️ ${aiWins}</b>Victoires contre l’Ordinateur</div>
+            <div class="kpi"><b>🔥 ${lt.streak} j</b>Série Rituel 5 min</div>
+            <div class="kpi"><b>🎯 ${obj.mastered} / ${obj.total}</b>Objectifs maîtrisés</div>
+          </div>
+          <div class="mid">
+            <div>${radarSvg}</div>
+            <div>
+              <h3 style="margin:0 0 8px 0; color:#1e3a8a; font-size:11pt;">📊 Profil par grand domaine :</h3>
+              ${domains.map(d => `<div style="margin-bottom:6px; font-size:9.2pt;"><strong>${escapeHtml(d.label)} :</strong> ${d.pct} %</div>`).join('')}
+              <p style="font-size:8.4pt; color:#475569; margin-top:10px;">Ce bilan reflète uniquement l'entraînement enregistré sur l'appareil de l'élève (0 donnée envoyée sur serveur).</p>
+            </div>
+          </div>
+          <h3 style="margin:0 0 6px 0; color:#1e3a8a; font-size:11pt;">🏆 Badges débloqués (${unlocked.length} / ${badges.length}) :</h3>
+          <div class="bdg-list">
+            ${badges.map(b => `<div class="bdg ${b.ok ? 'ok' : ''}">${b.icon} ${escapeHtml(b.name)} ${b.ok ? '✅' : '🔒'}</div>`).join('')}
+          </div>
+          <div class="foot"><span>Signature des parents : .................................</span><span>Portail Élèves Maths 4<sup>e</sup> — Collège Paul Hermann</span></div>
+        </div>`;
+      const win = window.open('', '_blank', 'width=940,height=780');
+      if (!win) { window.print(); return; }
+      win.document.open();
+      win.document.write(`<!DOCTYPE html><html lang="fr"><head><meta charset="UTF-8"><title>Bilan Maths 4e — ${escapeHtml(stuName)}</title><style>${css}</style></head><body>${body}</body></html>`);
+      win.document.close(); win.focus();
+      setTimeout(() => win.print(), 300);
+    }
 
     /* ==================== 🃏 FLASHCARDS 3D INTERACTIVES (76 CARTES — v135) ==================== */
     const FC_STAT_ID = 'ex_flashcards_3d';
@@ -4213,6 +4840,15 @@
               </div>
             ` : '')}
           </div>`;
+      } else if (defisSubTab === 'dictation') {
+        inner = `<div class="boss-card"><div id="stuDictationWrap"></div></div>`;
+        setTimeout(() => {
+          if (typeof dictState !== 'undefined') {
+            dictState.targetElId = 'stuDictationWrap';
+            dictState.isStudent = true;
+            if (typeof renderDictationUI === 'function') renderDictationUI();
+          }
+        }, 15);
       } else if (defisSubTab === 'calc') {
         const cc = CALC_CHALLENGES[calcDefiState.idx % CALC_CHALLENGES.length];
         inner = `
@@ -4239,9 +4875,33 @@
         const badges = computeStudentBadges();
         const unlockedN = badges.filter(b => b.ok).length;
         const objMap = loadStudentObjectifsMap();
+        const domainScores = computeStudentDomainScores();
         inner = `
           <div class="boss-card">
-            <div style="font-size:1rem; font-weight:900; color:#1e1b4b;">🏅 Mes Badges de persévérance (${unlockedN} / ${badges.length})</div>
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+              <div style="font-size:1.04rem; font-weight:900; color:#1e1b4b;">📊 Mon Profil Radar 4<sup>e</sup> (5 grands domaines)</div>
+              <button type="button" class="btn btn-primary" style="padding:6px 13px; font-size:0.82rem;" onclick="printStudentBilanCertificate()">🖨️ Imprimer mon Bilan / Diplôme</button>
+            </div>
+            <div class="radar-layout">
+              <div>${buildStudentRadarSvg(domainScores)}</div>
+              <div style="display:flex; flex-direction:column; gap:8px;">
+                ${domainScores.map(d => `
+                  <div>
+                    <div style="display:flex; justify-content:space-between; font-size:0.83rem; font-weight:800; color:#1e293b;">
+                      <span>${escapeHtml(d.label)}</span><span style="color:#4f46e5;">${d.pct} %</span>
+                    </div>
+                    <div style="height:8px; background:#e2e8f0; border-radius:999px; overflow:hidden; margin-top:3px;">
+                      <div style="height:100%; width:${d.pct}%; background:linear-gradient(90deg,#6366f1,#22c55e);"></div>
+                    </div>
+                  </div>`).join('')}
+              </div>
+            </div>
+          </div>
+          <div class="boss-card">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+              <div style="font-size:1.02rem; font-weight:900; color:#1e1b4b;">🏅 Mes 14 Badges de persévérance &amp; de maîtrise (${unlockedN} / ${badges.length})</div>
+              <span class="passport-pill" style="background:#fef3c7; color:#92400e;">👑 ${beatenCount} / 19 Boss vaincus</span>
+            </div>
             <div class="badges-grid">
               ${badges.map(b => `
                 <div class="badge-tile ${b.ok ? 'unlocked' : ''}">
@@ -4285,6 +4945,7 @@
           <button type="button" class="defis-subbtn ${defisSubTab === 'boss' ? 'active' : ''}" onclick="defisSubTab='boss'; renderDefisPanel();">👑 Boss (${beatenCount}/19)</button>
           <button type="button" class="defis-subbtn ${defisSubTab === 'belts' ? 'active' : ''}" onclick="defisSubTab='belts'; renderDefisPanel();">🥋 Ceintures (${Object.keys(loadStudentBelts()).length}/7)</button>
           <button type="button" class="defis-subbtn ${defisSubTab === 'can' ? 'active' : ''}" onclick="openStudentCourseNombres()">🏃‍♂️ Course aux Nombres (/30)</button>
+          <button type="button" class="defis-subbtn ${defisSubTab === 'dictation' ? 'active' : ''}" onclick="defisSubTab='dictation'; renderDefisPanel();">🎙️ Calcul Dicté (Audio)</button>
           <button type="button" class="defis-subbtn ${defisSubTab === 'padlock' ? 'active' : ''}" onclick="defisSubTab='padlock'; renderDefisPanel();">🔐 Cadenas (${Object.keys(loadPadlockProgress()).length}/19)</button>
           <button type="button" class="defis-subbtn ${defisSubTab === 'ceb' ? 'active' : ''}" onclick="defisSubTab='ceb'; renderDefisPanel();">🔢 Compte est Bon</button>
           <button type="button" class="defis-subbtn ${defisSubTab === 'flashcards' ? 'active' : ''}" onclick="defisSubTab='flashcards'; if(!stuFc.total) initStuFlashcards(); else renderDefisPanel();">🃏 Flashcards 3D (76)</button>
@@ -4538,6 +5199,8 @@
         closeStudentRevisionSheet();
         closeStudentObjCodeModal();
         closePortalTransferModal();
+        if (typeof closeVisualLab === 'function') closeVisualLab();
+        if (typeof closeGlossaryModal === 'function') closeGlossaryModal();
         if (typeof toggleCalc === 'function') toggleCalc(false);
       }
     });
