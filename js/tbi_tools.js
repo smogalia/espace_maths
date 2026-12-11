@@ -509,6 +509,7 @@ function toggleDrawing(forceState) {
     }
     toggleGeoTool('ruler', false);
     toggleGeoTool('protractor', false);
+    toggleGeoTool('setsquare', false);
   } else {
     updateBoardBgButtons();
     updateBoardPageUI();
@@ -530,9 +531,14 @@ function toggleStraightLine() {
   const b = document.getElementById('btnStraightLine');
   if (b) b.classList.toggle('selected', straightLineMode);
 }
+function openQuickWhiteboard(bg = 'seyes') {
+  if (!drawingActive) toggleDrawing(true);
+  setBoardBg(bg);
+}
+
 function updateBoardBgButtons() {
   const activeBg = getActiveBoardPage().bgMode;
-  ['transparent', 'white', 'grid', 'axes'].forEach(m => {
+  ['transparent', 'white', 'grid', 'seyes', 'axes'].forEach(m => {
     const b = document.getElementById('bgBtn-' + m);
     if (b) b.classList.toggle('selected', activeBg === m);
   });
@@ -549,7 +555,31 @@ function drawBoardBackground() {
   ctx.save();
   ctx.fillStyle = '#ffffff';
   ctx.fillRect(0, 0, W, H);
-  if (mode === 'grid' || mode === 'axes') {
+  if (mode === 'seyes') {
+    const big = 40;
+    const sub = 10;
+    // Interlignes fins horizontaux (bleu ciel très pâle)
+    ctx.strokeStyle = '#dbeafe';
+    ctx.lineWidth = 0.8;
+    ctx.beginPath();
+    for (let y = sub; y < H; y += sub) {
+      if (y % big !== 0) { ctx.moveTo(0, y); ctx.lineTo(W, y); }
+    }
+    ctx.stroke();
+    // Grands carreaux Seyès (violet-bleu doux)
+    ctx.strokeStyle = '#a5b4fc';
+    ctx.lineWidth = 1.3;
+    ctx.beginPath();
+    for (let x = 0; x < W; x += big) { ctx.moveTo(x, 0); ctx.lineTo(x, H); }
+    for (let y = 0; y < H; y += big) { ctx.moveTo(0, y); ctx.lineTo(W, y); }
+    ctx.stroke();
+    // Marge rouge verticale à gauche
+    ctx.strokeStyle = '#f87171';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(big * 2, 0); ctx.lineTo(big * 2, H);
+    ctx.stroke();
+  } else if (mode === 'grid' || mode === 'axes') {
     const step = 36;
     const ox = mode === 'axes' ? Math.round(W / 2) : 0;
     const oy = mode === 'axes' ? Math.round(H / 2) : 0;
@@ -1029,6 +1059,7 @@ function closeTopOpenModal() {
     ['dailyChallengeTbiModal', closeDailyChallengeTbiModal],
     ['courseNombresModal', closeCourseNombresModal],
     ['crossNumbersModal', closeCrossNumbersModal],
+    ['revisionPackModal', closeRevisionPackModal],
     ['codeVerifierModal', closeCodeVerifierModal],
     ['scheduleModal', closeScheduleModal],
     ['pronoteModal', closePronoteModal]
@@ -1286,9 +1317,40 @@ function renderScoreboard() {
 
 /* ==================== INSTRUMENTS DE GÉOMÉTRIE VIRTUELS (RÈGLE & RAPPORTEUR) ==================== */
 const geoToolsState = {
-  ruler: { open: false, angle: 0 },
-  protractor: { open: false, angle: 0 }
+  ruler: { open: false, angle: 0, flip: 1 },
+  protractor: { open: false, angle: 0, flip: 1 },
+  setsquare: { open: false, angle: 0, flip: 1 }
 };
+
+function buildGeoSetSquareSvg() {
+  // Triangle rectangle en (20, 240), base 280px (0..10 cm à 28px/cm), hauteur 220px (0..7,8 cm)
+  let ticks = '';
+  for (let mm = 0; mm <= 100; mm += 2) {
+    const x = 20 + mm * 2.8;
+    const isCm = mm % 10 === 0;
+    const h = isCm ? 16 : 8;
+    ticks += `<line x1="${x.toFixed(1)}" y1="240" x2="${x.toFixed(1)}" y2="${240 - h}" stroke="#0f172a" stroke-width="${isCm ? 1.5 : 0.8}"/>`;
+    if (isCm && mm > 0 && mm < 100) {
+      ticks += `<text x="${x.toFixed(1)}" y="218" text-anchor="middle" font-size="10.5" font-weight="800" fill="#0f172a">${mm / 10}</text>`;
+    }
+  }
+  for (let mm = 0; mm <= 75; mm += 2) {
+    const y = 240 - mm * 2.8;
+    const isCm = mm % 10 === 0;
+    const w = isCm ? 16 : 8;
+    ticks += `<line x1="20" y1="${y.toFixed(1)}" x2="${20 + w}" y2="${y.toFixed(1)}" stroke="#0f172a" stroke-width="${isCm ? 1.5 : 0.8}"/>`;
+    if (isCm && mm > 0 && mm <= 70) {
+      ticks += `<text x="45" y="${(y + 4).toFixed(1)}" text-anchor="middle" font-size="10.5" font-weight="800" fill="#0f172a">${mm / 10}</text>`;
+    }
+  }
+  return `<svg viewBox="0 0 320 260" width="320" height="260" xmlns="http://www.w3.org/2000/svg">
+    <polygon points="20,240 300,240 20,20" fill="rgba(209, 250, 229, 0.78)" stroke="#059669" stroke-width="2.4" stroke-linejoin="round"/>
+    <polygon points="62,202 186,202 62,104" fill="rgba(255, 255, 255, 0.42)" stroke="#10b981" stroke-width="1.3"/>
+    <rect x="20" y="220" width="20" height="20" fill="none" stroke="#dc2626" stroke-width="2.2"/>
+    <text x="86" y="190" font-size="11.5" font-weight="900" fill="#065f46">ÉQUERRE 90°</text>
+    ${ticks}
+  </svg>`;
+}
 
 function buildGeoRulerSvg() {
   // 15 cm -> 32px par cm = 480px utiles, marges 20px de chaque côté -> viewBox 520 x 86
@@ -1348,34 +1410,52 @@ function buildGeoProtractorSvg() {
   </svg>`;
 }
 
+function getGeoToolDomIds(name) {
+  if (name === 'ruler') return { el: 'geoRuler', btn: 'btnGeoRuler', lbl: 'geoRulerAngle' };
+  if (name === 'setsquare') return { el: 'geoSetSquare', btn: 'btnGeoSetSquare', lbl: 'geoSetSquareAngle' };
+  return { el: 'geoProtractor', btn: 'btnGeoProtractor', lbl: 'geoProtractorAngle' };
+}
+
 function toggleGeoTool(name, forceState) {
   const st = geoToolsState[name];
   if (!st) return;
-  const el = document.getElementById(name === 'ruler' ? 'geoRuler' : 'geoProtractor');
-  const btn = document.getElementById(name === 'ruler' ? 'btnGeoRuler' : 'btnGeoProtractor');
+  const ids = getGeoToolDomIds(name);
+  const el = document.getElementById(ids.el);
+  const btn = document.getElementById(ids.btn);
   st.open = typeof forceState === 'boolean' ? forceState : !st.open;
   if (el) el.classList.toggle('open', st.open);
   if (btn) btn.classList.toggle('selected', st.open);
 }
 
 function applyGeoToolTransform(name) {
-  const el = document.getElementById(name === 'ruler' ? 'geoRuler' : 'geoProtractor');
-  const lbl = document.getElementById(name === 'ruler' ? 'geoRulerAngle' : 'geoProtractorAngle');
+  const ids = getGeoToolDomIds(name);
+  const el = document.getElementById(ids.el);
+  const lbl = document.getElementById(ids.lbl);
   const ang = Math.round(geoToolsState[name].angle);
-  if (el) el.style.transform = `rotate(${ang}deg)`;
+  const flip = geoToolsState[name].flip || 1;
+  if (el) el.style.transform = `rotate(${ang}deg) scaleX(${flip})`;
   if (lbl) lbl.textContent = `${((ang % 360) + 360) % 360}°`;
+}
+
+function flipGeoTool(name) {
+  if (!geoToolsState[name]) return;
+  geoToolsState[name].flip = (geoToolsState[name].flip || 1) * -1;
+  applyGeoToolTransform(name);
 }
 
 function resetGeoToolAngle(name) {
   geoToolsState[name].angle = 0;
+  geoToolsState[name].flip = 1;
   applyGeoToolTransform(name);
 }
 
 (function initGeoTools() {
   const rWrap = document.getElementById('geoRulerSvgWrap');
   const pWrap = document.getElementById('geoProtractorSvgWrap');
+  const sWrap = document.getElementById('geoSetSquareSvgWrap');
   if (rWrap) rWrap.innerHTML = buildGeoRulerSvg();
   if (pWrap) pWrap.innerHTML = buildGeoProtractorSvg();
+  if (sWrap) sWrap.innerHTML = buildGeoSetSquareSvg();
 
   function setupGeoInteraction(name, elId, rotHandleId) {
     const el = document.getElementById(elId);
@@ -1423,6 +1503,7 @@ function resetGeoToolAngle(name) {
 
   setupGeoInteraction('ruler', 'geoRuler', 'geoRulerRotHandle');
   setupGeoInteraction('protractor', 'geoProtractor', 'geoProtractorRotHandle');
+  setupGeoInteraction('setsquare', 'geoSetSquare', 'geoSetSquareRotHandle');
 })();
 
 

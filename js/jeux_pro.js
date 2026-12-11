@@ -2204,3 +2204,288 @@ function printCrossNumbersPdf() {
   win.document.close(); win.focus();
   setTimeout(() => win.print(), 300);
 }
+
+/* ==========================================================================
+ * 11. 🏆 MODE « TOURNOI D'ÎLOTS » (ARBRE DE COMPÉTITION TBI — v129)
+ * ========================================================================== */
+const tourneyState = {
+  size: 4,            // 4 (Demis -> Finale) | 8 (Quarts -> Demis -> Finale)
+  gameType: 'morpion',// 'morpion' | 'connect4' | 'duel'
+  matches: [],        // [{ id, round, label, a, b, winner }] (a, b = 0-based ilot idx or null)
+  awarded: false
+};
+
+function initTournament(size = 4, randomize = false) {
+  const n = Number(size) === 8 ? 8 : 4;
+  tourneyState.size = n;
+  tourneyState.awarded = false;
+  let seeds = Array.from({ length: n }, (_, i) => i);
+  if (randomize) seeds = shuffle(seeds);
+
+  if (n === 4) {
+    tourneyState.matches = [
+      { id: 'sf1', round: 'sf', label: 'Demi-finale 1', a: seeds[0], b: seeds[1], winner: null },
+      { id: 'sf2', round: 'sf', label: 'Demi-finale 2', a: seeds[2], b: seeds[3], winner: null },
+      { id: 'fin', round: 'fin', label: '🏆 FINALE', a: null, b: null, winner: null }
+    ];
+  } else {
+    tourneyState.matches = [
+      { id: 'qf1', round: 'qf', label: 'Quart 1', a: seeds[0], b: seeds[1], winner: null },
+      { id: 'qf2', round: 'qf', label: 'Quart 2', a: seeds[2], b: seeds[3], winner: null },
+      { id: 'qf3', round: 'qf', label: 'Quart 3', a: seeds[4], b: seeds[5], winner: null },
+      { id: 'qf4', round: 'qf', label: 'Quart 4', a: seeds[6], b: seeds[7], winner: null },
+      { id: 'sf1', round: 'sf', label: 'Demi-finale 1', a: null, b: null, winner: null },
+      { id: 'sf2', round: 'sf', label: 'Demi-finale 2', a: null, b: null, winner: null },
+      { id: 'fin', round: 'fin', label: '🏆 FINALE', a: null, b: null, winner: null }
+    ];
+  }
+  if (gamesActiveTab === 'tournament') renderTournamentUI();
+}
+
+function setTournamentWinner(matchId, winnerIlot) {
+  const m = tourneyState.matches.find(x => x.id === matchId);
+  if (!m || winnerIlot === null || winnerIlot === undefined) return;
+  m.winner = winnerIlot;
+  const byId = (id) => tourneyState.matches.find(x => x.id === id);
+
+  if (matchId === 'qf1') { const s = byId('sf1'); if (s) { s.a = winnerIlot; s.winner = null; } }
+  if (matchId === 'qf2') { const s = byId('sf1'); if (s) { s.b = winnerIlot; s.winner = null; } }
+  if (matchId === 'qf3') { const s = byId('sf2'); if (s) { s.a = winnerIlot; s.winner = null; } }
+  if (matchId === 'qf4') { const s = byId('sf2'); if (s) { s.b = winnerIlot; s.winner = null; } }
+  if (matchId === 'sf1') { const f = byId('fin'); if (f) { f.a = winnerIlot; f.winner = null; } }
+  if (matchId === 'sf2') { const f = byId('fin'); if (f) { f.b = winnerIlot; f.winner = null; } }
+
+  if (matchId === 'fin') {
+    if (typeof playPickerWinner === 'function') playPickerWinner();
+  } else {
+    if (typeof playPickerTone === 'function') playPickerTone(760, 0.1, 0.45);
+  }
+  renderTournamentUI();
+}
+
+function launchTournamentMatch(matchId) {
+  const m = tourneyState.matches.find(x => x.id === matchId);
+  if (!m || m.a === null || m.b === null) return;
+  if (tourneyState.gameType === 'morpion') {
+    tttState.p1Ilot = m.a;
+    tttState.p2Ilot = m.b;
+    tttState.teamCount = 2;
+    resetMorpionGame();
+    switchGamesTab('morpion');
+  } else if (tourneyState.gameType === 'connect4') {
+    c4State.p1Ilot = m.a;
+    c4State.p2Ilot = m.b;
+    resetConnect4Game();
+    switchGamesTab('connect4');
+  } else {
+    closeGamesModal();
+    if (typeof openDuelModal === 'function') {
+      openDuelModal('session');
+      duelState.p1Ilot = m.a;
+      duelState.p2Ilot = m.b;
+      duelState.p1Name = `Îlot ${m.a + 1}`;
+      duelState.p2Name = `Îlot ${m.b + 1}`;
+      renderDuelUI();
+    }
+  }
+}
+
+function awardTournamentPodium() {
+  const fin = tourneyState.matches.find(m => m.id === 'fin');
+  if (!fin || fin.winner === null || tourneyState.awarded) return;
+  const champion = fin.winner;
+  const runnerUp = fin.a === champion ? fin.b : fin.a;
+  const sf1 = tourneyState.matches.find(m => m.id === 'sf1');
+  const sf2 = tourneyState.matches.find(m => m.id === 'sf2');
+  const thirdCandidates = [];
+  if (sf1 && sf1.winner !== null) thirdCandidates.push(sf1.a === sf1.winner ? sf1.b : sf1.a);
+  if (sf2 && sf2.winner !== null) thirdCandidates.push(sf2.a === sf2.winner ? sf2.b : sf2.a);
+
+  const scores = ensureClassScores();
+  while (scores.length < tourneyState.size) scores.push(0);
+  addScoreToTeam(champion, 4);
+  if (runnerUp !== null) addScoreToTeam(runnerUp, 2);
+  thirdCandidates.forEach(idx => { if (idx !== null) addScoreToTeam(idx, 1); });
+  tourneyState.awarded = true;
+  toggleScoreboard(true);
+  renderTournamentUI();
+}
+
+function renderTournamentUI() {
+  const container = document.getElementById('gamesContainer');
+  if (!container) return;
+  if (!tourneyState.matches.length) initTournament(tourneyState.size);
+
+  const fin = tourneyState.matches.find(m => m.id === 'fin');
+  const champion = fin && fin.winner !== null ? fin.winner : null;
+  const runnerUp = champion !== null ? (fin.a === champion ? fin.b : fin.a) : null;
+
+  const renderMatchCard = (m) => {
+    const ready = m.a !== null && m.b !== null;
+    const lblA = m.a !== null ? `Îlot ${m.a + 1}` : 'En attente…';
+    const lblB = m.b !== null ? `Îlot ${m.b + 1}` : 'En attente…';
+    return `
+      <div class="tourney-match ${m.round === 'fin' ? 'is-final' : ''} ${m.winner !== null ? 'is-done' : ''}">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-bottom:6px;">
+          <span style="font-size:0.74rem; font-weight:900; text-transform:uppercase; color:${m.round === 'fin' ? '#b45309' : '#4f46e5'};">${m.label}</span>
+          ${ready ? `<button type="button" class="btn btn-primary" style="padding:2px 8px; font-size:0.72rem;" onclick="launchTournamentMatch('${m.id}')" title="Lancer ce match dans le jeu choisi">▶ Jouer</button>` : ''}
+        </div>
+        <button type="button" class="tourney-team-btn ${m.winner === m.a && m.a !== null ? 'is-win' : ''}" ${!ready ? 'disabled' : ''} onclick="setTournamentWinner('${m.id}', ${m.a})">
+          <span>🔵 ${lblA}</span><span>${m.winner === m.a && m.a !== null ? '👑' : (ready ? '✓ Vainqueur' : '')}</span>
+        </button>
+        <button type="button" class="tourney-team-btn ${m.winner === m.b && m.b !== null ? 'is-win' : ''}" ${!ready ? 'disabled' : ''} onclick="setTournamentWinner('${m.id}', ${m.b})">
+          <span>🟣 ${lblB}</span><span>${m.winner === m.b && m.b !== null ? '👑' : (ready ? '✓ Vainqueur' : '')}</span>
+        </button>
+      </div>`;
+  };
+
+  const qfs = tourneyState.matches.filter(m => m.round === 'qf');
+  const sfs = tourneyState.matches.filter(m => m.round === 'sf');
+
+  container.innerHTML = `
+    <div class="games-wrap">
+      <div class="games-bar">
+        <div style="display:flex; flex-wrap:wrap; align-items:center; gap:8px;">
+          <strong style="font-size:0.86rem;">Format :</strong>
+          <select class="hub-select" onchange="initTournament(Number(this.value), false)">
+            <option value="4" ${tourneyState.size === 4 ? 'selected' : ''}>4 Îlots (Demis → Finale)</option>
+            <option value="8" ${tourneyState.size === 8 ? 'selected' : ''}>8 Îlots (Quarts → Demis → Finale)</option>
+          </select>
+          <strong style="font-size:0.86rem;">Jeu des matchs :</strong>
+          <select class="hub-select" onchange="tourneyState.gameType=this.value">
+            <option value="morpion" ${tourneyState.gameType === 'morpion' ? 'selected' : ''}>⭕ Morpion Maths</option>
+            <option value="connect4" ${tourneyState.gameType === 'connect4' ? 'selected' : ''}>🔴 Puissance 4</option>
+            <option value="duel" ${tourneyState.gameType === 'duel' ? 'selected' : ''}>⚔️ Duel TBI (2J)</option>
+          </select>
+        </div>
+        <div style="display:flex; gap:7px; flex-wrap:wrap;">
+          <button type="button" class="btn btn-secondary" onclick="initTournament(tourneyState.size, true)">🎲 Tirage aléatoire</button>
+          <button type="button" class="btn btn-secondary" onclick="initTournament(tourneyState.size, false)">↺ Réinitialiser</button>
+        </div>
+      </div>
+
+      ${champion !== null ? `
+        <div style="background:linear-gradient(135deg,#fef3c7,#dcfce7); border:2px solid #16a34a; border-radius:14px; padding:12px 16px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+          <div style="font-size:1.12rem; font-weight:900; color:#14532d;">
+            🏆 CHAMPION DU TOURNOI : <strong>ÎLOT ${champion + 1}</strong> !
+            ${runnerUp !== null ? `<span style="font-size:0.88rem; color:#334155; margin-left:8px;">🥈 Finaliste : Îlot ${runnerUp + 1}</span>` : ''}
+          </div>
+          <button type="button" class="btn ${tourneyState.awarded ? 'btn-success' : 'btn-flash'}" ${tourneyState.awarded ? 'disabled' : ''} onclick="awardTournamentPodium()">
+            ${tourneyState.awarded ? '✓ Podium crédité !' : '🏆 Créditer le podium (+4 / +2 / +1)'}
+          </button>
+        </div>` : `
+        <div style="font-size:0.84rem; font-weight:700; color:#475569; text-align:center;">
+          💡 Clique sur <strong>▶ Jouer</strong> sur un match pour ouvrir directement le jeu avec les 2 îlots pré-réglés, puis clique sur le nom du <strong>vainqueur</strong> pour le faire avancer dans l'arbre !
+        </div>`}
+
+      <div class="tourney-bracket cols-${tourneyState.size === 8 ? '3' : '2'}">
+        ${qfs.length ? `<div class="tourney-col"><div class="tourney-col-title">Quarts de finale</div>${qfs.map(renderMatchCard).join('')}</div>` : ''}
+        <div class="tourney-col"><div class="tourney-col-title">Demi-finales</div>${sfs.map(renderMatchCard).join('')}</div>
+        <div class="tourney-col"><div class="tourney-col-title">🏆 Finale</div>${fin ? renderMatchCard(fin) : ''}</div>
+      </div>
+    </div>`;
+}
+
+/* ==========================================================================
+ * 12. 📦 GÉNÉRATEUR DE « PACK RÉVISION CONTRÔLE » (1 LIEN / QR -> PORTAIL — v129)
+ * ========================================================================== */
+let revPackSelected = new Set();
+let lastRevPackState = { relUrl: '', fullUrl: '', qrSvg: '', pronoteText: '' };
+
+function openRevisionPackModal() {
+  const modal = document.getElementById('revisionPackModal');
+  if (!modal) return;
+  if (revPackSelected.size === 0) {
+    if (typeof activeChapterId !== 'undefined' && activeChapterId) revPackSelected.add(activeChapterId);
+    else if (CHAPTERS.length) revPackSelected.add(CHAPTERS[0].id);
+  }
+  renderRevisionPackChapterChips();
+  updateRevisionPackPreview();
+  modal.classList.add('open');
+}
+
+function closeRevisionPackModal() {
+  const m = document.getElementById('revisionPackModal');
+  if (m) m.classList.remove('open');
+}
+
+function toggleRevisionPackChapter(chId) {
+  if (revPackSelected.has(chId)) {
+    if (revPackSelected.size > 1) revPackSelected.delete(chId);
+  } else {
+    if (revPackSelected.size >= 3) {
+      const first = revPackSelected.values().next().value;
+      revPackSelected.delete(first);
+    }
+    revPackSelected.add(chId);
+  }
+  renderRevisionPackChapterChips();
+  updateRevisionPackPreview();
+}
+
+function renderRevisionPackChapterChips() {
+  const grid = document.getElementById('revPackChaptersGrid');
+  if (!grid) return;
+  grid.innerHTML = CHAPTERS.map(ch => {
+    const sel = revPackSelected.has(ch.id);
+    return `<label class="eval-ch-chip ${sel ? 'selected' : ''}" style="cursor:pointer;" onclick="event.preventDefault(); toggleRevisionPackChapter('${ch.id}')">
+      <span>${sel ? '✅' : '⬜'} <strong>${ch.tag}</strong> — ${escapeHtml(ch.title)}</span>
+    </label>`;
+  }).join('');
+}
+
+function updateRevisionPackPreview() {
+  const titleIn = document.getElementById('revPackTitleInput');
+  const dateIn = document.getElementById('revPackDateInput');
+  const dsTitle = (titleIn ? titleIn.value : '').trim() || 'Contrôle de Mathématiques';
+  const dsDate = (dateIn ? dateIn.value : '').trim();
+  const ids = Array.from(revPackSelected);
+  const chObjs = ids.map(id => CHAPTERS.find(c => c.id === id)).filter(Boolean);
+
+  const qs = new URLSearchParams();
+  qs.set('pack', ids.join(','));
+  if (dsTitle) qs.set('ds', dsTitle.slice(0, 42));
+  if (dsDate) qs.set('date', dsDate);
+
+  const relUrl = `eleves.html?${qs.toString()}`;
+  let fullUrl = relUrl;
+  try { fullUrl = new URL(relUrl, window.location.href).href; } catch (e) {}
+
+  const qrSvg = (typeof window.generateQrSvg === 'function') ? window.generateQrSvg(fullUrl, 186) : '';
+  const qrWrap = document.getElementById('revPackQrWrap');
+  if (qrWrap) qrWrap.innerHTML = qrSvg || '<div style="font-size:0.78rem; color:#991b1b; font-weight:700;">Lien trop long pour QR (raccourcis le titre).</div>';
+  const urlBox = document.getElementById('revPackUrlBox');
+  if (urlBox) urlBox.textContent = fullUrl;
+
+  const chListTxt = chObjs.map(c => `• ${c.tag} : ${c.title}`).join('\n');
+  const pronoteTxt = [
+    `📦 PACK RÉVISION — ${dsTitle}${dsDate ? ` (${dsDate})` : ''}`,
+    `Chapitres au programme :`,
+    chListTxt,
+    `🔗 Ouvre ton parcours guidé (Fiches Méthodes + Cadenas + Boss + Exerciceurs) :`,
+    fullUrl,
+    `🎯 Objectif : valide au moins le Boss (👑) et le Cadenas (🔐) de chaque chapitre avant le contrôle !`
+  ].join('\n');
+
+  const ta = document.getElementById('revPackPronoteText');
+  if (ta) ta.value = pronoteTxt;
+  lastRevPackState = { relUrl, fullUrl, qrSvg, pronoteText: pronoteTxt };
+}
+
+function copyRevPackPronote() {
+  if (!lastRevPackState.pronoteText) return;
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(lastRevPackState.pronoteText).catch(() => {});
+  const b = document.getElementById('btnCopyRevPack');
+  if (b) { b.textContent = '✓ Texte Pronote copié !'; b.className = 'btn btn-success'; setTimeout(() => { b.textContent = '📋 Copier texte Pronote'; b.className = 'btn btn-primary'; }, 2000); }
+}
+
+function copyRevPackLink() {
+  if (!lastRevPackState.fullUrl) return;
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(lastRevPackState.fullUrl).catch(() => {});
+  const b = document.getElementById('btnCopyRevPackLink');
+  if (b) { b.textContent = '✓ Lien copié !'; setTimeout(() => { b.textContent = '🔗 Copier lien'; }, 1800); }
+}
+
+function testRevPackStudent() {
+  if (lastRevPackState.relUrl) window.open(lastRevPackState.relUrl, '_blank', 'noopener');
+}

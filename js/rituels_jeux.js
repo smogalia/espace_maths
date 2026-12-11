@@ -1357,18 +1357,23 @@ const vlabState = {
 function openVisualLab(forceTab = null) {
   let target = forceTab;
   if (!target) {
-    if (activeChapterId === 'calcul-litteral-equations' || activeChapterId === 'modeles-en-barres') target = 'equations';
+    if (activeChapterId === 'calcul-litteral-equations') target = 'equations';
+    else if (activeChapterId === 'modeles-en-barres') target = 'barres';
     else if (activeChapterId === 'nombres-relatifs') target = 'relatifs';
     else if (activeChapterId === 'puissances') target = 'pow10';
     else if (activeChapterId === 'fractions') target = 'fractions';
     else if (activeChapterId === 'pythagore') target = 'pythagore';
     else if (activeChapterId === 'thales') target = 'thales';
-    else if (activeChapterId === 'produit-en-croix') target = 'prop';
+    else if (activeChapterId === 'produit-en-croix' || activeChapterId === 'grandeurs-composees') target = 'prop';
     else if (activeChapterId === 'notion-fonction') target = 'fonctions';
     else if (activeChapterId === 'cosinus') target = 'cosinus';
     else if (activeChapterId === 'transformations') target = 'transfo';
     else if (activeChapterId === 'statistiques') target = 'stats';
     else if (activeChapterId === 'probabilites') target = 'probas';
+    else if (activeChapterId === 'espace-volumes') target = 'volumes';
+    else if (activeChapterId === 'arithmetique') target = 'eratosthene';
+    else if (activeChapterId === 'milieux-cercle-circonscrit' || activeChapterId === 'triangles-egaux') target = 'cercle';
+    else if (activeChapterId === 'pensee-informatique-scratch') target = 'scratch';
     else target = vlabTab || 'equations';
   }
   vlabTab = target;
@@ -1400,6 +1405,11 @@ function renderVisualLab() {
   else if (vlabTab === 'stats') renderVLabStats();
   else if (vlabTab === 'probas') renderVLabProbas();
   else if (vlabTab === 'fonctions') renderVLabFonctions();
+  else if (vlabTab === 'volumes') renderVLabVolumes();
+  else if (vlabTab === 'eratosthene') renderVLabEratosthene();
+  else if (vlabTab === 'cercle') renderVLabCercle();
+  else if (vlabTab === 'scratch') renderVLabScratch();
+  else if (vlabTab === 'barres') renderVLabBarres();
 }
 
 /* ---------- 13. FONCTIONS (Lecture graphique interactive : image & antécédents) ---------- */
@@ -2454,6 +2464,352 @@ function renderVLabProbas() {
 }
 
 
+
+/* ---------- 14. VOLUMES 3D (PYRAMIDE & CÔNE — FACTEUR ÷3 & AGRANDISSEMENT k³ — v129) ---------- */
+const vlabVolState = { solid: 'pyramide', base: 4, h: 6, k: 1 };
+
+function renderVLabVolumes() {
+  const st = vlabVolState;
+  const isPyr = st.solid === 'pyramide';
+  const baseArea = isPyr ? (st.base * st.base) : Math.round(Math.PI * st.base * st.base * 10) / 10;
+  const volPrism = Math.round(baseArea * st.h * 10) / 10;
+  const volPointy = Math.round((volPrism / 3) * 10) / 10;
+  const k3 = Math.round(Math.pow(st.k, 3) * 100) / 100;
+  const volScaled = Math.round(volPointy * k3 * 10) / 10;
+  const scaleVis = 0.65 + (st.k - 1) * 0.25;
+  const hPx = Math.min(115, 36 + st.h * 8);
+  const wPx = Math.min(100, 32 + st.base * 9);
+  const cx = 135, baseY = 152, topY = baseY - hPx;
+
+  const svg = isPyr ? `
+    <svg viewBox="0 0 280 180" width="275" height="175" xmlns="http://www.w3.org/2000/svg">
+      <g transform="translate(${cx},${baseY}) scale(${scaleVis.toFixed(2)}) translate(${-cx},${-baseY})">
+        <!-- Prisme fantôme (volume ×3) -->
+        <polygon points="${cx - wPx/2},${baseY} ${cx + wPx/2},${baseY} ${cx + wPx/2 + 24},${baseY - 22} ${cx - wPx/2 + 24},${baseY - 22}" fill="rgba(148,163,184,0.16)" stroke="#94a3b8" stroke-dasharray="4,3"/>
+        <polygon points="${cx - wPx/2},${topY} ${cx + wPx/2},${topY} ${cx + wPx/2 + 24},${topY - 22} ${cx - wPx/2 + 24},${topY - 22}" fill="none" stroke="#94a3b8" stroke-dasharray="4,3"/>
+        <line x1="${cx - wPx/2}" y1="${baseY}" x2="${cx - wPx/2}" y2="${topY}" stroke="#94a3b8" stroke-dasharray="4,3"/>
+        <line x1="${cx + wPx/2}" y1="${baseY}" x2="${cx + wPx/2}" y2="${topY}" stroke="#94a3b8" stroke-dasharray="4,3"/>
+        <line x1="${cx + wPx/2 + 24}" y1="${baseY - 22}" x2="${cx + wPx/2 + 24}" y2="${topY - 22}" stroke="#94a3b8" stroke-dasharray="4,3"/>
+        <!-- Pyramide colorée (1/3 du prisme) -->
+        <polygon points="${cx - wPx/2},${baseY} ${cx + wPx/2},${baseY} ${cx + 12},${topY - 11}" fill="rgba(79,70,229,0.28)" stroke="#4f46e5" stroke-width="2.2"/>
+        <polygon points="${cx + wPx/2},${baseY} ${cx + wPx/2 + 24},${baseY - 22} ${cx + 12},${topY - 11}" fill="rgba(79,70,229,0.45)" stroke="#312e81" stroke-width="2.2"/>
+        <line x1="${cx + 12}" y1="${baseY - 11}" x2="${cx + 12}" y2="${topY - 11}" stroke="#dc2626" stroke-width="2" stroke-dasharray="4,2"/>
+        <text x="${cx + 18}" y="${(baseY + topY) / 2}" font-size="11" font-weight="800" fill="#dc2626">h = ${st.h}</text>
+      </g>
+    </svg>` : `
+    <svg viewBox="0 0 280 180" width="275" height="175" xmlns="http://www.w3.org/2000/svg">
+      <g transform="translate(${cx},${baseY}) scale(${scaleVis.toFixed(2)}) translate(${-cx},${-baseY})">
+        <!-- Cylindre fantôme (×3) -->
+        <ellipse cx="${cx}" cy="${topY}" rx="${wPx/2}" ry="11" fill="none" stroke="#94a3b8" stroke-dasharray="4,3"/>
+        <line x1="${cx - wPx/2}" y1="${topY}" x2="${cx - wPx/2}" y2="${baseY - 10}" stroke="#94a3b8" stroke-dasharray="4,3"/>
+        <line x1="${cx + wPx/2}" y1="${topY}" x2="${cx + wPx/2}" y2="${baseY - 10}" stroke="#94a3b8" stroke-dasharray="4,3"/>
+        <!-- Cône (1/3 du cylindre) -->
+        <polygon points="${cx - wPx/2},${baseY - 10} ${cx + wPx/2},${baseY - 10} ${cx},${topY}" fill="rgba(14,165,233,0.3)" stroke="#0284c7" stroke-width="2.2"/>
+        <ellipse cx="${cx}" cy="${baseY - 10}" rx="${wPx/2}" ry="11" fill="rgba(14,165,233,0.45)" stroke="#0369a1" stroke-width="2"/>
+        <line x1="${cx}" y1="${baseY - 10}" x2="${cx}" y2="${topY}" stroke="#dc2626" stroke-width="2" stroke-dasharray="4,2"/>
+        <text x="${cx + 7}" y="${(baseY + topY) / 2}" font-size="11" font-weight="800" fill="#dc2626">h = ${st.h}</text>
+      </g>
+    </svg>`;
+
+  document.getElementById('visualLabBody').innerHTML = `
+    <div class="vlab-controls-bar">
+      <div class="vlab-inputs">
+        <button type="button" class="btn ${isPyr ? 'btn-primary' : 'btn-secondary'}" style="padding:5px 11px;" onclick="vlabVolState.solid='pyramide'; renderVLabVolumes();">🔺 Pyramide</button>
+        <button type="button" class="btn ${!isPyr ? 'btn-primary' : 'btn-secondary'}" style="padding:5px 11px;" onclick="vlabVolState.solid='cone'; renderVLabVolumes();">🍦 Cône</button>
+      </div>
+      <div class="vlab-inputs" style="gap:12px;">
+        <label style="font-size:0.82rem; font-weight:800;">${isPyr ? 'Côté c' : 'Rayon r'} = ${st.base} cm <input type="range" min="2" max="8" value="${st.base}" oninput="vlabVolState.base=Number(this.value); renderVLabVolumes();"></label>
+        <label style="font-size:0.82rem; font-weight:800;">h = ${st.h} cm <input type="range" min="3" max="12" value="${st.h}" oninput="vlabVolState.h=Number(this.value); renderVLabVolumes();"></label>
+        <label style="font-size:0.82rem; font-weight:800; color:#4f46e5;">Agrandissement k = ${st.k} <input type="range" min="1" max="3" step="0.5" value="${st.k}" oninput="vlabVolState.k=Number(this.value); renderVLabVolumes();"></label>
+      </div>
+    </div>
+    <div class="vlab-stage" style="align-items:center;">
+      <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:20px; width:100%;">
+        ${svg}
+        <div style="display:flex; flex-direction:column; gap:8px; min-width:260px;">
+          <div style="background:#f8fafc; border:1.5px solid #cbd5e1; border-radius:10px; padding:10px 12px; font-size:0.88rem;">
+            <strong>${isPyr ? 'Pavé droit' : 'Cylindre'} englobant (pointillés) :</strong><br>
+            V<sub>englobant</sub> = ${fmtFr(baseArea)} × ${st.h} = <strong>${fmtFr(volPrism)} cm³</strong>
+          </div>
+          <div style="background:#eef2ff; border:2px solid #4f46e5; border-radius:10px; padding:10px 12px; font-size:0.94rem; color:#1e1b4b;">
+            <strong>${isPyr ? 'Pyramide' : 'Cône'} (exactement ÷ 3) :</strong><br>
+            V = ${frac(`${fmtFr(baseArea)} × ${st.h}`, '3')} = <span class="ans-value">${fmtFr(volPointy)} cm³</span>
+          </div>
+          ${st.k > 1 ? `
+            <div style="background:#f0fdf4; border:2px solid #16a34a; border-radius:10px; padding:10px 12px; font-size:0.9rem; color:#14532d;">
+              <strong>Après agrandissement k = ${fmtFr(st.k)} :</strong><br>
+              V' = V × k³ = ${fmtFr(volPointy)} × <strong>${fmtFr(k3)}</strong> = <strong>${fmtFr(volScaled)} cm³</strong>
+            </div>` : ''}
+        </div>
+      </div>
+      <div class="vlab-explain" style="width:100%;">
+        💡 Il faut exactement <strong>3 ${isPyr ? 'pyramides' : 'cônes'}</strong> identiques pour remplir le ${isPyr ? 'pavé droit' : 'cylindre'} de même base et même hauteur ! Et quand on multiplie les longueurs par <strong>k</strong>, le volume est multiplié par <strong>k³</strong> !
+      </div>
+    </div>`;
+}
+
+/* ---------- 15. CRIBLE D'ÉRATOSTHÈNE (1→100) + ARBRE DE FACTEURS PREMIERS (v129) ---------- */
+const vlabEratState = { mode: 'sieve', step: 0, treeNum: 60 }; // step: 0=init, 1=×2, 2=×3, 3=×5, 4=×7 (terminé)
+
+function buildFactorTreeHtml(n) {
+  const primes = [];
+  let cur = Math.max(2, Math.min(999, Math.floor(Number(n) || 60)));
+  const rows = [];
+  for (let p = 2; p * p <= cur; p++) {
+    while (cur % p === 0) {
+      rows.push({ left: cur, div: p, next: cur / p });
+      primes.push(p);
+      cur = cur / p;
+    }
+  }
+  if (cur > 1) primes.push(cur);
+  const counts = {};
+  primes.forEach(p => { counts[p] = (counts[p] || 0) + 1; });
+  const powExpr = Object.entries(counts).map(([p, e]) => e > 1 ? `${p}<sup>${e}</sup>` : p).join(' × ');
+  const isPrime = primes.length === 1;
+  return { rows, powExpr, isPrime, primes };
+}
+
+function renderVLabEratosthene() {
+  const st = vlabEratState;
+  const stepPrimes = [2, 3, 5, 7];
+  const activePrimes = stepPrimes.slice(0, st.step);
+
+  let bodyHtml = '';
+  if (st.mode === 'sieve') {
+    const cells = Array.from({ length: 100 }, (_, i) => {
+      const n = i + 1;
+      let bg = '#ffffff', col = '#0f172a', bd = '#cbd5e1', dec = '';
+      if (n === 1) { bg = '#e2e8f0'; col = '#94a3b8'; dec = 'text-decoration:line-through;'; }
+      else {
+        const crossedBy = activePrimes.find(p => n > p && n % p === 0);
+        if (crossedBy === 2) { bg = '#fee2e2'; col = '#b91c1c'; dec = 'text-decoration:line-through; opacity:0.6;'; }
+        else if (crossedBy === 3) { bg = '#ffedd5'; col = '#c2410c'; dec = 'text-decoration:line-through; opacity:0.65;'; }
+        else if (crossedBy === 5) { bg = '#fef9c3'; col = '#a16207'; dec = 'text-decoration:line-through; opacity:0.7;'; }
+        else if (crossedBy === 7) { bg = '#e0e7ff'; col = '#4338ca'; dec = 'text-decoration:line-through; opacity:0.7;'; }
+        else if (st.step >= 4 || activePrimes.includes(n)) {
+          bg = '#dcfce7'; col = '#14532d'; bd = '#16a34a';
+        }
+      }
+      return `<div style="padding:4px 0; text-align:center; font-size:0.8rem; font-weight:900; border-radius:6px; background:${bg}; color:${col}; border:1px solid ${bd}; ${dec}">${n}</div>`;
+    }).join('');
+    const labels = [
+      'Départ : 1 n’est pas premier (un seul diviseur). Clique sur « Rayer multiples de 2 » !',
+      'Étape 1/4 : On garde 2 (premier) et on raye tous les autres multiples de 2.',
+      'Étape 2/4 : On garde 3 (premier) et on raye les multiples de 3.',
+      'Étape 3/4 : On garde 5 (premier) et on raye les multiples de 5.',
+      '🎉 Terminé ! Après avoir rayé les multiples de 2, 3, 5 et 7, il reste exactement les 25 nombres premiers < 100 en vert !'
+    ];
+    bodyHtml = `
+      <div style="display:grid; grid-template-columns:repeat(10, 1fr); gap:4px; width:100%; max-width:560px; margin:0 auto;">
+        ${cells}
+      </div>
+      <div class="vlab-explain" style="width:100%;">${labels[st.step]}</div>`;
+  } else {
+    const t = buildFactorTreeHtml(st.treeNum);
+    bodyHtml = `
+      <div style="display:flex; flex-direction:column; align-items:center; gap:12px; width:100%;">
+        <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+          <strong>Nombre à décomposer :</strong>
+          <input type="number" min="2" max="999" value="${st.treeNum}" class="vlab-num-in" style="width:84px;" onchange="vlabEratState.treeNum=Math.max(2,Math.min(999,Number(this.value)||60)); renderVLabEratosthene();">
+          ${[36, 48, 60, 84, 120, 180, 97].map(v => `<button type="button" class="btn btn-secondary" style="padding:3px 8px; font-size:0.78rem;" onclick="vlabEratState.treeNum=${v}; renderVLabEratosthene();">${v}</button>`).join('')}
+        </div>
+        ${t.isPrime
+          ? `<div style="background:#dcfce7; border:2px solid #16a34a; border-radius:12px; padding:14px 20px; font-size:1.15rem; font-weight:900; color:#14532d;">🌟 ${st.treeNum} est un NOMBRE PREMIER !</div>`
+          : `<table style="border-collapse:collapse; font-family:monospace; font-size:1.15rem; font-weight:900; min-width:190px;">
+               ${t.rows.map(r => `<tr><td style="text-align:right; padding:4px 12px; border-right:3px solid #1e293b;">${r.left}</td><td style="padding:4px 12px; color:#4f46e5;">${r.div}</td></tr>`).join('')}
+               <tr><td style="text-align:right; padding:4px 12px; border-right:3px solid #1e293b; color:#16a34a;">1</td><td></td></tr>
+             </table>
+             <div style="background:#eef2ff; border:2px solid #4f46e5; border-radius:12px; padding:10px 18px; font-size:1.2rem; font-weight:900; color:#1e1b4b;">
+               ${st.treeNum} = ${t.primes.join(' × ')} = <span class="ans-value">${t.powExpr}</span>
+             </div>`}
+      </div>`;
+  }
+
+  document.getElementById('visualLabBody').innerHTML = `
+    <div class="vlab-controls-bar">
+      <div class="vlab-inputs">
+        <button type="button" class="btn ${st.mode === 'sieve' ? 'btn-primary' : 'btn-secondary'}" style="padding:5px 11px;" onclick="vlabEratState.mode='sieve'; renderVLabEratosthene();">🔎 Crible 1 → 100</button>
+        <button type="button" class="btn ${st.mode === 'tree' ? 'btn-primary' : 'btn-secondary'}" style="padding:5px 11px;" onclick="vlabEratState.mode='tree'; renderVLabEratosthene();">🌳 Décomposition en facteurs</button>
+      </div>
+      ${st.mode === 'sieve' ? `
+        <div class="vlab-inputs">
+          <button type="button" class="btn btn-secondary" ${st.step <= 0 ? 'disabled' : ''} onclick="vlabEratState.step=0; renderVLabEratosthene();">↺ Zéro</button>
+          <button type="button" class="btn btn-primary" ${st.step >= 4 ? 'disabled' : ''} onclick="vlabEratState.step=Math.min(4,vlabEratState.step+1); renderVLabEratosthene();">
+            ${st.step < 4 ? `▶ Rayer multiples de ${stepPrimes[st.step]}` : '✅ 25 premiers trouvés !'}
+          </button>
+        </div>` : ''}
+    </div>
+    <div class="vlab-stage" style="align-items:center;">${bodyHtml}</div>`;
+}
+
+/* ---------- 16. CERCLE CIRCONSCRIT & DEMI-CERCLE DYNAMIQUE (ANGLE 90° + MÉDIANE — v129) ---------- */
+const vlabCercleState = { deg: 58, rCm: 5, showMed: true };
+
+function renderVLabCercle() {
+  const st = vlabCercleState;
+  const cx = 190, cy = 158, R = 112;
+  const rad = (st.deg * Math.PI) / 180;
+  const ax = cx - R, ay = cy, bx = cx + R, by = cy;
+  const px = cx - R * Math.cos(rad), py = cy - R * Math.sin(rad);
+  // Vecteurs unitaires CA et CB pour tracer le carré d'angle droit exact en C !
+  const vax = ax - px, vay = ay - py, lenA = Math.hypot(vax, vay) || 1;
+  const vbx = bx - px, vby = by - py, lenB = Math.hypot(vbx, vby) || 1;
+  const sq = 13;
+  const uax = (vax / lenA) * sq, uay = (vay / lenA) * sq;
+  const ubx = (vbx / lenB) * sq, uby = (vby / lenB) * sq;
+  const raPath = `M ${(px + uax).toFixed(1)},${(py + uay).toFixed(1)} L ${(px + uax + ubx).toFixed(1)},${(py + uay + uby).toFixed(1)} L ${(px + ubx).toFixed(1)},${(py + uby).toFixed(1)}`;
+  const acCm = Math.round(2 * st.rCm * Math.sin(rad / 2) * 10) / 10;
+  const bcCm = Math.round(2 * st.rCm * Math.cos(rad / 2) * 10) / 10;
+
+  document.getElementById('visualLabBody').innerHTML = `
+    <div class="vlab-controls-bar">
+      <div class="vlab-inputs" style="gap:14px;">
+        <label style="font-size:0.84rem; font-weight:800;">Déplacer le point C sur le cercle :
+          <input type="range" min="18" max="162" value="${st.deg}" style="width:170px;" oninput="vlabCercleState.deg=Number(this.value); renderVLabCercle();">
+        </label>
+        <label style="font-size:0.84rem; font-weight:800;">Rayon R = ${st.rCm} cm (AB = ${st.rCm * 2} cm)
+          <input type="range" min="3" max="8" value="${st.rCm}" oninput="vlabCercleState.rCm=Number(this.value); renderVLabCercle();">
+        </label>
+        <label style="font-size:0.82rem; font-weight:800; cursor:pointer;">
+          <input type="checkbox" ${st.showMed ? 'checked' : ''} onchange="vlabCercleState.showMed=this.checked; renderVLabCercle();"> Afficher la médiane [OC]
+        </label>
+      </div>
+    </div>
+    <div class="vlab-stage" style="align-items:center;">
+      <svg viewBox="0 0 380 205" width="375" height="200" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="${cx}" cy="${cy}" r="${R}" fill="none" stroke="#cbd5e1" stroke-width="1.6" stroke-dasharray="4,3"/>
+        <path d="M ${ax},${ay} A ${R},${R} 0 0,1 ${bx},${by}" fill="rgba(79,70,229,0.06)" stroke="#4f46e5" stroke-width="2.2"/>
+        <polygon points="${ax},${ay} ${bx},${by} ${px.toFixed(1)},${py.toFixed(1)}" fill="rgba(79,70,229,0.14)" stroke="#0f172a" stroke-width="2.3" stroke-linejoin="round"/>
+        <path d="${raPath}" fill="none" stroke="#dc2626" stroke-width="2.2"/>
+        ${st.showMed ? `<line x1="${cx}" y1="${cy}" x2="${px.toFixed(1)}" y2="${py.toFixed(1)}" stroke="#16a34a" stroke-width="2.3" stroke-dasharray="5,3"/>` : ''}
+        <circle cx="${cx}" cy="${cy}" r="4.5" fill="#16a34a"/>
+        <circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="5.5" fill="#dc2626" stroke="#fff" stroke-width="1.8"/>
+        <text x="${ax - 12}" y="${ay + 5}" text-anchor="end" font-size="14" font-weight="900" fill="#0f172a">A</text>
+        <text x="${bx + 12}" y="${by + 5}" text-anchor="start" font-size="14" font-weight="900" fill="#0f172a">B</text>
+        <text x="${px.toFixed(1)}" y="${(py - 12).toFixed(1)}" text-anchor="middle" font-size="14" font-weight="900" fill="#dc2626">C (90° !)</text>
+        <text x="${cx}" y="${cy + 18}" text-anchor="middle" font-size="13" font-weight="900" fill="#16a34a">O (milieu)</text>
+        <text x="${cx}" y="${cy + 36}" text-anchor="middle" font-size="11.5" font-weight="800" fill="#4338ca">Diamètre AB = ${st.rCm * 2} cm • OA = OB = OC = ${st.rCm} cm</text>
+      </svg>
+      <div style="display:flex; gap:10px; flex-wrap:wrap; justify-content:center; font-size:0.88rem; font-weight:800;">
+        <span class="flash-cat-pill" style="background:#fee2e2; color:#991b1b;">Angle ACB = 90,0° (constant !)</span>
+        <span class="flash-cat-pill" style="background:#dcfce7; color:#166534;">Médiane OC = AB ÷ 2 = ${st.rCm} cm</span>
+        <span class="flash-cat-pill">AC ≈ ${fmtFr(acCm)} cm • BC ≈ ${fmtFr(bcCm)} cm</span>
+      </div>
+      <div class="vlab-explain" style="width:100%;">
+        💡 Fais glisser le point <strong>C</strong> n'importe où sur le demi-cercle de diamètre [AB] : le triangle ABC reste <strong>toujours rectangle en C</strong>, et la médiane <strong>OC</strong> reste toujours égale au rayon <strong>${st.rCm} cm</strong> !
+      </div>
+    </div>`;
+}
+
+/* ---------- 17. SIMULATEUR TORTUE SCRATCH (POLYGONES & BOUCLES PAS-À-PAS — v129) ---------- */
+const vlabScratchState = { sides: 5, step: 5 };
+
+function renderVLabScratch() {
+  const st = vlabScratchState;
+  const n = st.sides;
+  const rotDeg = Math.round((360 / n) * 10) / 10;
+  const shown = Math.min(n, st.step);
+  const R = 74, cx = 155, cy = 105;
+  // Construire les sommets du polygone régulier
+  const pts = [];
+  for (let i = 0; i <= n; i++) {
+    const a = (-Math.PI / 2) + (i * 2 * Math.PI) / n;
+    pts.push([cx + R * Math.cos(a), cy + R * Math.sin(a)]);
+  }
+  let segs = '';
+  for (let i = 0; i < shown; i++) {
+    segs += `<line x1="${pts[i][0].toFixed(1)}" y1="${pts[i][1].toFixed(1)}" x2="${pts[i + 1][0].toFixed(1)}" y2="${pts[i + 1][1].toFixed(1)}" stroke="${i === shown - 1 ? '#dc2626' : '#2563eb'}" stroke-width="3.2" stroke-linecap="round"/>`;
+    segs += `<circle cx="${pts[i][0].toFixed(1)}" cy="${pts[i][1].toFixed(1)}" r="3.5" fill="#1e293b"/>`;
+  }
+  const curPt = pts[shown];
+  const polyNames = { 3: 'Triangle équilatéral', 4: 'Carré', 5: 'Pentagone régulier', 6: 'Hexagone régulier', 8: 'Octogone régulier', 9: 'Ennéagone', 10: 'Décagone', 12: 'Dodécagone' };
+
+  document.getElementById('visualLabBody').innerHTML = `
+    <div class="vlab-controls-bar">
+      <div class="vlab-inputs" style="gap:12px;">
+        <label style="font-size:0.84rem; font-weight:800;">Nombre de côtés n = <strong>${n}</strong>
+          <input type="range" min="3" max="12" value="${n}" oninput="vlabScratchState.sides=Number(this.value); vlabScratchState.step=Number(this.value); renderVLabScratch();">
+        </label>
+        <span class="flash-cat-pill">${polyNames[n] || `Polygone à ${n} côtés`}</span>
+      </div>
+      <div class="vlab-inputs">
+        <button type="button" class="btn btn-secondary" onclick="vlabScratchState.step=0; renderVLabScratch();">↺ Départ</button>
+        <button type="button" class="btn btn-primary" ${shown >= n ? 'disabled' : ''} onclick="vlabScratchState.step=Math.min(vlabScratchState.sides,vlabScratchState.step+1); renderVLabScratch();">▶ +1 étape (${shown}/${n})</button>
+        <button type="button" class="btn btn-success" onclick="vlabScratchState.step=vlabScratchState.sides; renderVLabScratch();">⏩ Tout tracer</button>
+      </div>
+    </div>
+    <div class="vlab-stage" style="align-items:center;">
+      <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:20px; width:100%;">
+        <div style="background:#fffbeb; border:2px solid #f59e0b; border-radius:14px; padding:14px 16px; min-width:255px; font-family:system-ui, sans-serif;">
+          <div style="background:#eab308; color:#fff; font-weight:900; padding:6px 12px; border-radius:8px; font-size:0.86rem;">🚩 Quand le drapeau vert est cliqué</div>
+          <div style="background:#f97316; color:#fff; font-weight:900; padding:6px 12px; border-radius:8px; font-size:0.86rem; margin-top:4px;">🔁 répéter <strong>${n}</strong> fois</div>
+          <div style="border-left:5px solid #f97316; margin-left:10px; padding-left:10px; display:flex; flex-direction:column; gap:4px; margin-top:4px;">
+            <div style="background:#3b82f6; color:#fff; font-weight:800; padding:5px 10px; border-radius:7px; font-size:0.84rem;">avancer de <strong>80</strong> pas</div>
+            <div style="background:#3b82f6; color:#fff; font-weight:800; padding:5px 10px; border-radius:7px; font-size:0.84rem;">tourner ↻ de <strong>${fmtFr(rotDeg)}°</strong></div>
+          </div>
+          <div style="margin-top:8px; font-size:0.8rem; font-weight:800; color:#92400e;">Tour complet : ${n} × ${fmtFr(rotDeg)}° = <strong>360°</strong> ✓</div>
+        </div>
+
+        <svg viewBox="0 0 310 210" width="305" height="205" style="background:#f8fafc; border:1.5px solid #cbd5e1; border-radius:14px;" xmlns="http://www.w3.org/2000/svg">
+          ${segs}
+          <text x="${curPt[0].toFixed(1)}" y="${(curPt[1] + 6).toFixed(1)}" text-anchor="middle" font-size="18">🐱</text>
+          <text x="155" y="198" text-anchor="middle" font-size="11.5" font-weight="800" fill="#334155">Étape ${shown} / ${n} • Angle extérieur = 360° ÷ ${n} = ${fmtFr(rotDeg)}°</text>
+        </svg>
+      </div>
+      <div class="vlab-explain" style="width:100%;">
+        💡 Pour fermer n'importe quel polygone régulier à <strong>n côtés</strong>, le lutin doit tourner en tout de <strong>360°</strong> : à chaque sommet il tourne donc de <strong>360° ÷ n = ${fmtFr(rotDeg)}°</strong> (et non de l'angle intérieur !).
+      </div>
+    </div>`;
+}
+
+/* ---------- 18. ATELIER MODÈLES EN BARRES DYNAMIQUE (ax + b = cx + d — v129) ---------- */
+const vlabBarState = { a: 5, b: 4, c: 2, sol: 6, step: 0 };
+
+function renderVLabBarres() {
+  const st = vlabBarState;
+  const diff = st.a - st.c;
+  const d = diff * st.sol + st.b;
+  const topCnt = st.step === 0 ? st.a : diff;
+  const botCnt = st.step === 0 ? st.c : 0;
+  const showB = st.step < 2;
+  const botVal = st.step < 2 ? d : (d - st.b);
+
+  const mkX = (n) => Array.from({ length: n }, () => `<div style="flex:1; background:#dbeafe; border:2px solid #2563eb; border-radius:7px; padding:10px 4px; text-align:center; font-weight:900; color:#1e3a8a; font-size:1.05rem;">${st.step >= 3 ? st.sol : xVar()}</div>`).join('');
+
+  const explainArr = [
+    `Équation initiale : <strong>${st.a}${xVar()} + ${st.b} = ${st.c}${xVar()} + ${d}</strong>. Les deux barres ont la même longueur totale !`,
+    `Étape 1 — On retire <strong>${st.c}${xVar()}</strong> sur chaque barre : il reste <strong>${diff}${xVar()} + ${st.b} = ${d}</strong>.`,
+    `Étape 2 — On retire la constante <strong>${st.b}</strong> sur chaque barre : il reste <strong>${diff}${xVar()} = ${d - st.b}</strong>.`,
+    `✅ Étape 3 — On partage ${d - st.b} en ${diff} parts égales : <strong>${xVar()} = ${d - st.b} ÷ ${diff} = ${st.sol}</strong> !`
+  ];
+
+  document.getElementById('visualLabBody').innerHTML = `
+    <div class="vlab-controls-bar">
+      <div class="vlab-inputs">
+        <button type="button" class="btn btn-secondary" onclick="vlabBarState={a:pick([4,5,6]),b:pick([3,4,5,6]),c:pick([1,2]),sol:randInt(3,9),step:0}; if(vlabBarState.a<=vlabBarState.c)vlabBarState.a=vlabBarState.c+3; renderVLabBarres();">🎲 Autre équation</button>
+      </div>
+      <div class="vlab-inputs">
+        <button type="button" class="btn btn-secondary" ${st.step <= 0 ? 'disabled' : ''} onclick="vlabBarState.step=0; renderVLabBarres();">↺ Début</button>
+        <button type="button" class="btn btn-secondary" ${st.step <= 0 ? 'disabled' : ''} onclick="vlabBarState.step=Math.max(0,vlabBarState.step-1); renderVLabBarres();">◀ Préc.</button>
+        <button type="button" class="btn btn-primary" ${st.step >= 3 ? 'disabled' : ''} onclick="vlabBarState.step=Math.min(3,vlabBarState.step+1); renderVLabBarres();">▶ Étape suivante (${st.step}/3)</button>
+      </div>
+    </div>
+    <div class="vlab-stage" style="align-items:center;">
+      <div style="width:100%; max-width:580px; display:flex; flex-direction:column; gap:10px;">
+        <div style="display:flex; gap:5px; align-items:stretch;">
+          ${mkX(topCnt)}
+          ${showB ? `<div style="width:72px; background:#fef3c7; border:2px solid #d97706; border-radius:7px; padding:10px 4px; text-align:center; font-weight:900; color:#92400e;">+${st.b}</div>` : ''}
+        </div>
+        <div style="display:flex; gap:5px; align-items:stretch;">
+          ${mkX(botCnt)}
+          <div style="flex:${Math.max(1, diff)}; background:#dcfce7; border:2px solid #16a34a; border-radius:7px; padding:10px 4px; text-align:center; font-weight:900; color:#14532d; font-size:1.1rem;">${botVal}</div>
+        </div>
+      </div>
+      <div class="vlab-explain" style="width:100%;">${explainArr[st.step]}</div>
+    </div>`;
+}
+
 /* ==================== VÉRIFICATEUR DE CODE ÉLÈVE (EXERCICEURS) ==================== */
 const EX_CODE_LABELS = {
   FRA: 'Fractions', REL: 'Relatifs & Programmes de calcul', PYT: 'Théorème de Pythagore',
@@ -2466,6 +2822,7 @@ const EX_CODE_LABELS = {
   CAD: '🔐 Cadenas Escape Game',
   DLY: '📅 Défi du jour commun',
   CAN: '🏃‍♂️ Course aux Nombres (30 Q / 9 min)',
+  ERR: '🕵️ Trouve l’erreur (Portail Élèves)',
   OBJ: 'Mes Objectifs 4e (Auto-évaluation)'
 };
 
@@ -4950,7 +5307,8 @@ function switchGamesTab(tab) {
     ['btnGameTabRally', 'rally'],
     ['btnGameTabPyramid', 'pyramid'],
     ['btnGameTabRelay', 'relay'],
-    ['btnGameTabCeb', 'ceb']
+    ['btnGameTabCeb', 'ceb'],
+    ['btnGameTabTourney', 'tournament']
   ];
   map.forEach(([id, key]) => {
     const b = document.getElementById(id);
@@ -4976,6 +5334,9 @@ function switchGamesTab(tab) {
   } else if (tab === 'ceb' && typeof renderCebUI === 'function') {
     if (!cebState.plates.length) initCebGame();
     else renderCebUI();
+  } else if (tab === 'tournament' && typeof renderTournamentUI === 'function') {
+    if (!tourneyState.matches.length) initTournament(tourneyState.size);
+    else renderTournamentUI();
   } else {
     renderRallyUI();
   }
