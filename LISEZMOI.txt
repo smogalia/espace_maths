@@ -1,38 +1,20 @@
-ESPACE VIDÉOPROJECTION MATHS 4e — COLLÈGE PAUL HERMANN (v141)
-Calculatrice Collège+ v2 : Bascule TI ⇄ Casio fx-92, Clavier complet, PGCD/PPCM/Vérif, Historique & TBI
-=======================================================================================================
+ESPACE VIDÉOPROJECTION MATHS 4e — COLLÈGE PAUL HERMANN (v142)
+Bandeau supérieur du Hub ultra-compact sur 1 seule ligne (gain d'espace vertical au TBI)
+========================================================================================
 
-1. NOUVEAUTÉS DE LA VERSION v141 (5 AMÉLIORATIONS CALCULATRICE)
----------------------------------------------------------------
-1) 🎨 Bascule 1 clic « TI-Collège Plus » ⇄ « Casio fx-92 Collège » (`js/calc_college.js`, `css/calc_college.css`) :
-   * Bouton « TI ⇄ Casio » dans l'en-tête (mémorisé en local) : adapte instantanément la façade,
-     les couleurs (touches SHIFT or, DEL/AC orange, EXE bleu) et le nom de toutes les touches
-     (`2nde`↔`SHIFT`, `entrer`↔`EXE`, `◄►`↔`S⇔D`, `annul`↔`AC`, `suppr`↔`DEL`, `►décomp`↔`FACT`),
-     y compris dans le fil pédagogique des touches TBI !
-2) ⌨️ Saisie clavier physique enrichie :
-   * En plus des chiffres, opérateurs, parenthèses et flèches : `Suppr` efface la ligne,
-     `p` insère π, `r` insère √, `s` bascule exact/décimal (`◄►` / `S⇔D`), `Shift+=` insère
-     `=` (Vérif), `Échap` ferme la calculatrice partout (ignoré quand réduite en pilule).
-3) 🔢 Barre rapide Collège 4e : `PGCD`, `PPCM` & Mode `= Vérif` (VRAI / FAUX) :
-   * `PGCD(a;b)` et `PPCM(a;b)` (compatible 2 ou plusieurs entiers, calculs exacts BigInt).
-   * Mode `= Vérif` : teste n'importe quelle égalité (ex : `3²+4² = 5²` -> `✅ VRAI`,
-     `3×5+2 = 18` -> `❌ FAUX`) avec détail des deux membres.
-4) 📜 Historique cliquable & Copie rapide (`📋`) :
-   * Tiroir `📜 Hist.` affichant les 12 derniers calculs : clic sur une ligne pour réinjecter et
-     modifier l'expression, ou `↳ Rés.` pour insérer le résultat.
-   * Bouton `📋` pour copier le résultat affiché + bouton `📋` dans le fil des touches TBI pour
-     copier la séquence de touches.
-5) 🖥️ Mode « Grand Écran LCD (TBI) » & ➖ Réduction en pilule flottante :
-   * Bouton `🖥️` : agrandit uniquement l'écran LCD (~1,65×) pour une lisibilité parfaite du fond
-     de la salle sans agrandir toute la calculatrice.
-   * Bouton `➖` : réduit la calculatrice en pilule flottante avec aperçu du dernier résultat sans
-     perdre le calcul ni l'historique.
-- Cache PWA v141 (`maths4e-paul-hermann-v141`).
+1. NOUVEAUTÉS DE LA VERSION v142
+--------------------------------
+- Refonte du bandeau supérieur du Hub (`index.html`, `css/app.css`, `js/v137_modules.js`) :
+  * Hauteur divisée par ~2,5 (~48 px au lieu de ~125 px) pour libérer immédiatement l'espace
+    d'affichage des chapitres et du suivi au TBI.
+  * Titre compacté sur une seule ligne (« 📐 Maths 4e • Paul Hermann ») et suppression du
+    sous-titre descriptif.
+  * Boutons allégés et icônes compactes (`🖨️ PDF ▾`, `👥 Classe ▾`, `🧮`, `🌙`/`☀️`,
+    `🕒 --:--`, `⚙️ ▾`) pour tenir proprement sur une seule ligne sans retour à la ligne.
+- Cache PWA v142 (`maths4e-paul-hermann-v142`).
 
-2. FICHIERS MODIFIÉS DEPUIS LA v140 (11 fichiers)
--------------------------------------------------
-- Racine       : index.html, eleves.html, sw.js, LISEZMOI.txt
-- css/         : calc_college.css
-- js/          : calc_college.js
-- exerciceurs/ : ex_espace_volumes.html, ex_proportionnalite.html, ex_pythagore.html,
-                 ex_stats_probas.html, ex_thales_cosinus.html (mise à jour `?v=141`)
+2. FICHIERS MODIFIÉS DEPUIS LA v141 (6 fichiers)
+------------------------------------------------
+- Racine : index.html, eleves.html, sw.js, LISEZMOI.txt
+- css/   : app.css
+- js/    : v137_modules.js

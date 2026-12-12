@@ -10,8 +10,8 @@
   <link rel="manifest" href="manifest.json">
   <link rel="icon" type="image/svg+xml" href="assets/icon.svg">
   <link rel="apple-touch-icon" href="assets/icon-192.png">
-  <link rel="stylesheet" href="css/app.css?v=141">
-  <link rel="stylesheet" href="css/calc_college.css?v=141">
+  <link rel="stylesheet" href="css/app.css?v=142">
+  <link rel="stylesheet" href="css/calc_college.css?v=142">
 </head>
 <body>
 
@@ -20,16 +20,15 @@
 <!-- ====================================================================== -->
 <section id="viewHub" class="view-section active-view">
   <header class="hub-header">
-    <div>
-      <h1>Collège Paul Hermann • Mathématiques 4<sup>e</sup> — Espace Vidéoprojection</h1>
-      <div class="hub-header-sub">Prépare tes réglages, sélectionne ta classe et lance la séance en un clic.</div>
+    <div class="hub-brand" title="Collège Paul Hermann • Mathématiques 4e — Espace Vidéoprojection">
+      <h1>📐 Maths 4<sup>e</sup> <span class="hub-brand-sep">•</span> <span class="hub-brand-school">Paul Hermann</span></h1>
     </div>
-    <div class="hub-row">
+    <div class="hub-row hub-header-actions">
       <button type="button" class="btn btn-flash" onclick="launchAutomatismesFlash()" title="Lancer des Questions Flash sur les 39 automatismes officiels de 4e">⚡ Automatismes</button>
 
       <!-- Menu 1 : Rituels, Animations & Jeux TBI (Mega-menu 2 colonnes — v133) -->
       <div class="class-dropdown-wrap" id="hubRituelsWrap">
-        <button type="button" class="btn btn-anim-lab" onclick="toggleHubMenu('hubRituelsPopover', event)" title="Rituels, Labo Animations, Duel &amp; 11 Jeux TBI">🎯 Rituels &amp; Jeux ▾</button>
+        <button type="button" class="btn btn-anim-lab" onclick="toggleHubMenu('hubRituelsPopover', event)" title="Rituels, Labo Animations (21), Duel &amp; 13 Jeux TBI">🎯 Rituels &amp; Jeux ▾</button>
         <div class="class-popover mega-popover" id="hubRituelsPopover" style="left:0;">
           <div class="mega-cols">
             <div class="mega-col">
@@ -72,7 +71,7 @@
 
       <!-- Menu 2 : Documents, Évaluations & Ateliers PDF (2 colonnes — v133) -->
       <div class="class-dropdown-wrap" id="hubDocsWrap">
-        <button type="button" class="btn btn-eval" onclick="toggleHubMenu('hubDocsPopover', event)" title="Évaluations, Plans de travail, Ateliers Autonomie &amp; Livrets PDF">🖨️ Documents &amp; PDF ▾</button>
+        <button type="button" class="btn btn-eval" onclick="toggleHubMenu('hubDocsPopover', event)" title="Évaluations, DM, Plans de travail, Ateliers Autonomie &amp; Livrets PDF">🖨️ PDF ▾</button>
         <div class="class-popover mega-popover" id="hubDocsPopover" style="left:0;">
           <div class="mega-cols">
             <div class="mega-col">
@@ -103,7 +102,7 @@
 
       <!-- Menu 3 : Classe, Îlots & Portail Élèves -->
       <div class="class-dropdown-wrap" id="hubClassToolsWrap">
-        <button type="button" class="btn btn-ilots" onclick="toggleHubMenu('hubClassToolsPopover', event)" title="Îlots TBI, Bilan Classe, Vérificateur Pronote &amp; Portail Élèves">👥 Classe &amp; Outils ▾</button>
+        <button type="button" class="btn btn-ilots" onclick="toggleHubMenu('hubClassToolsPopover', event)" title="Îlots TBI, Rotations, Bilan Classe, Bulletins, Vérificateur Pronote &amp; Portail Élèves">👥 Classe ▾</button>
         <div class="class-popover" id="hubClassToolsPopover" style="left:auto; right:0; width:275px;">
           <div class="class-popover-title">Suivi de classe &amp; Élèves</div>
           <button type="button" class="class-popover-item" onclick="closeAllHubMenus(); openSeatingModal();"><span>🪑 Plan de classe interactif (TBI)</span></button>
@@ -121,13 +120,13 @@
         </div>
       </div>
 
-      <button type="button" class="btn btn-ghost" id="btnHubCalc" onclick="toggleCalc()" title="Ouvrir la Calculatrice Collège Plus Solaire">🧮 Calculatrice</button>
-      <button type="button" class="btn btn-ghost" id="btnHubDark" onclick="toggleDarkMode()" title="Basculer entre le thème clair et le mode sombre confort TBI">🌙 Sombre</button>
-      <button type="button" class="btn btn-success" id="btnPwaInstall" style="display:none;" onclick="promptPwaInstall()" title="Installer l'application sur cet ordinateur pour un accès 100 % hors-ligne">📲 Installer</button>
-      <button type="button" class="clock-pill-top" id="hubClockBtn" onclick="openScheduleModal()" title="Emploi du temps &amp; rappels de fin de cours">🕒 <span id="hubClockText">--:--</span> • 📅 EDT</button>
+      <button type="button" class="btn btn-ghost btn-hub-icon" id="btnHubCalc" onclick="toggleCalc()" title="Ouvrir la Calculatrice TI / Casio">🧮</button>
+      <button type="button" class="btn btn-ghost btn-hub-icon" id="btnHubDark" onclick="toggleDarkMode()" title="Basculer entre le thème clair et le mode sombre confort TBI">🌙</button>
+      <button type="button" class="btn btn-success" id="btnPwaInstall" style="display:none;" onclick="promptPwaInstall()" title="Installer l'application sur cet ordinateur pour un accès 100 % hors-ligne">📲</button>
+      <button type="button" class="clock-pill-top" id="hubClockBtn" onclick="openScheduleModal()" title="Emploi du temps &amp; rappels de fin de cours">🕒 <span id="hubClockText">--:--</span></button>
 
       <div class="class-dropdown-wrap" id="hubMoreWrap">
-        <button type="button" class="btn btn-ghost" onclick="toggleHubMenu('hubMorePopover', event)" title="Outils secondaires : Casio/TI, RGPD, Export/Import">⚙️ Plus ▾</button>
+        <button type="button" class="btn btn-ghost btn-hub-icon" onclick="toggleHubMenu('hubMorePopover', event)" title="Outils secondaires : Casio/TI, RGPD, Export/Import">⚙️ ▾</button>
         <div class="class-popover" id="hubMorePopover" style="left:auto; right:0; width:240px;">
           <div class="class-popover-title">Outils &amp; Sauvegarde</div>
           <button type="button" class="class-popover-item" onclick="closeAllHubMenus(); openCalcGuideModal();"><span>📱 Guide Casio / TI</span></button>
@@ -312,7 +311,7 @@
 
       <!-- PIED DE PAGE VERSION -->
       <footer style="text-align:center; font-size:0.78rem; color:var(--text-muted); padding:8px 0 4px 0; border-top:1px solid var(--border-color);">
-        Espace Vidéoprojection Maths 4<sup>e</sup> — Collège Paul Hermann • <span style="font-family:monospace; font-weight:800; color:var(--text-secondary);">v141</span>
+        Espace Vidéoprojection Maths 4<sup>e</sup> — Collège Paul Hermann • <span style="font-family:monospace; font-weight:800; color:var(--text-secondary);">v142</span>
       </footer>
     </div>
   </div>
@@ -2592,51 +2591,51 @@
 <div id="print-area"></div>
 
 <!-- ==================== SOCLE MATHÉMATIQUE & QR SVG LOCAL ==================== -->
-<script src="js/math_helpers.js?v=141"></script>
-<script src="js/qr_svg.js?v=141"></script>
+<script src="js/math_helpers.js?v=142"></script>
+<script src="js/qr_svg.js?v=142"></script>
 
 <!-- ==================== CHAPITRES CHARGÉS ==================== -->
 <!-- Pour ajouter un chapitre : place son fichier .js dans chapitres/ puis ajoute une ligne <script> ici -->
-<script src="chapitres/ch01_produit_en_croix.js?v=141"></script>
-<script src="chapitres/ch02_pythagore.js?v=141"></script>
-<script src="chapitres/ch03_relatifs.js?v=141"></script>
-<script src="chapitres/ch04_fractions.js?v=141"></script>
-<script src="chapitres/ch05_calcul_litteral_equations.js?v=141"></script>
-<script src="chapitres/ch06_puissances.js?v=141"></script>
-<script src="chapitres/ch07_thales.js?v=141"></script>
-<script src="chapitres/ch08_statistiques.js?v=141"></script>
-<script src="chapitres/ch09_probabilites.js?v=141"></script>
-<script src="chapitres/ch10_espace_volumes.js?v=141"></script>
-<script src="chapitres/ch11_cosinus.js?v=141"></script>
-<script src="chapitres/ch12_transformations.js?v=141"></script>
-<script src="chapitres/ch13_grandeurs_composees.js?v=141"></script>
-<script src="chapitres/ch14_arithmetique.js?v=141"></script>
-<script src="chapitres/ch15_triangles_egaux.js?v=141"></script>
-<script src="chapitres/ch16_notion_fonction.js?v=141"></script>
-<script src="chapitres/ch17_milieux_cercle_circonscrit.js?v=141"></script>
-<script src="chapitres/ch18_pensee_informatique_scratch.js?v=141"></script>
-<script src="chapitres/ch19_modeles_en_barres.js?v=141"></script>
-<script src="chapitres/progression_spiralee.js?v=141"></script>
-<script src="chapitres/automatismes_4e_flash.js?v=141"></script>
-<script src="chapitres/trouve_erreur_4e.js?v=141"></script>
-<script src="chapitres/objectifs_4e.js?v=141"></script>
-<script src="exerciceurs/registre_exerciceurs.js?v=141"></script>
+<script src="chapitres/ch01_produit_en_croix.js?v=142"></script>
+<script src="chapitres/ch02_pythagore.js?v=142"></script>
+<script src="chapitres/ch03_relatifs.js?v=142"></script>
+<script src="chapitres/ch04_fractions.js?v=142"></script>
+<script src="chapitres/ch05_calcul_litteral_equations.js?v=142"></script>
+<script src="chapitres/ch06_puissances.js?v=142"></script>
+<script src="chapitres/ch07_thales.js?v=142"></script>
+<script src="chapitres/ch08_statistiques.js?v=142"></script>
+<script src="chapitres/ch09_probabilites.js?v=142"></script>
+<script src="chapitres/ch10_espace_volumes.js?v=142"></script>
+<script src="chapitres/ch11_cosinus.js?v=142"></script>
+<script src="chapitres/ch12_transformations.js?v=142"></script>
+<script src="chapitres/ch13_grandeurs_composees.js?v=142"></script>
+<script src="chapitres/ch14_arithmetique.js?v=142"></script>
+<script src="chapitres/ch15_triangles_egaux.js?v=142"></script>
+<script src="chapitres/ch16_notion_fonction.js?v=142"></script>
+<script src="chapitres/ch17_milieux_cercle_circonscrit.js?v=142"></script>
+<script src="chapitres/ch18_pensee_informatique_scratch.js?v=142"></script>
+<script src="chapitres/ch19_modeles_en_barres.js?v=142"></script>
+<script src="chapitres/progression_spiralee.js?v=142"></script>
+<script src="chapitres/automatismes_4e_flash.js?v=142"></script>
+<script src="chapitres/trouve_erreur_4e.js?v=142"></script>
+<script src="chapitres/objectifs_4e.js?v=142"></script>
+<script src="exerciceurs/registre_exerciceurs.js?v=142"></script>
 
-<!-- ==================== MODULES APPLICATIFS (v141) ==================== -->
-<script src="js/core.js?v=141"></script>
-<script src="js/calc_college.js?v=141"></script>
-<script src="js/tbi_tools.js?v=141"></script>
-<script src="js/exports.js?v=141"></script>
-<script src="js/cartes_mentales_fc.js?v=141"></script>
-<script src="js/questions_jeux.js?v=141"></script>
-<script src="js/visual_lab.js?v=141"></script>
-<script src="js/rituels_jeux.js?v=141"></script>
-<script src="js/v136_addons.js?v=141"></script>
-<script src="js/v137_modules.js?v=141"></script>
-<script src="js/v138_modules.js?v=141"></script>
-<script src="js/v139_modules.js?v=141"></script>
-<script src="js/jeux_pro.js?v=141"></script>
-<script src="js/ateliers_v133.js?v=141"></script>
-<script src="js/init.js?v=141"></script>
+<!-- ==================== MODULES APPLICATIFS (v142) ==================== -->
+<script src="js/core.js?v=142"></script>
+<script src="js/calc_college.js?v=142"></script>
+<script src="js/tbi_tools.js?v=142"></script>
+<script src="js/exports.js?v=142"></script>
+<script src="js/cartes_mentales_fc.js?v=142"></script>
+<script src="js/questions_jeux.js?v=142"></script>
+<script src="js/visual_lab.js?v=142"></script>
+<script src="js/rituels_jeux.js?v=142"></script>
+<script src="js/v136_addons.js?v=142"></script>
+<script src="js/v137_modules.js?v=142"></script>
+<script src="js/v138_modules.js?v=142"></script>
+<script src="js/v139_modules.js?v=142"></script>
+<script src="js/jeux_pro.js?v=142"></script>
+<script src="js/ateliers_v133.js?v=142"></script>
+<script src="js/init.js?v=142"></script>
 </body>
 </html>
