@@ -1,36 +1,23 @@
-ESPACE VIDÉOPROJECTION MATHS 4e — COLLÈGE PAUL HERMANN (v139)
-Rotations d'Ateliers TBI, Maths in English (DNL), Dominos PDF, 36 Énigmes & Comparateur de Copies
-=================================================================================================
+ESPACE VIDÉOPROJECTION MATHS 4e — COLLÈGE PAUL HERMANN (v140)
+Fusion du Glossaire dans « 🇬🇧 Maths in English (DNL) » : Lexique Audio FR/EN, Auto-test & Fiche PDF
+====================================================================================================
 
-1. NOUVEAUTÉS DE LA VERSION v139 (5 CHANTIERS COMPLETS)
--------------------------------------------------------
-1) ⏱️ Gestionnaire de « Rotations d'Ateliers en Îlots » (Plein écran TBI, `js/v139_modules.js`) :
-   * 3 à 6 ateliers personnalisables (3 modèles prêts : 4 ateliers classiques, 3 remédiation,
-     5 révision DS), chrono géant réglable (5 à 20 min), barre de progression, sonnerie de fin
-     et bouton « 🔄 Tour suivant » qui décale automatiquement les îlots sur chaque poste.
-2) 🇬🇧 Atelier « Maths in English » (DNL 4e — TBI & Portail Élèves, `js/v139_modules.js`) :
-   * 36 questions bilingues sur 6 thèmes (Pythagoras, Signed Numbers, Fractions, Algebra/Equations,
-     Proportions & %, Geometry) avec bouton « 🇫🇷 Aide traduction » et synthèse vocale anglaise
-     « 🔊 Listen (en-GB) ».
-   * Onglet « 🗣️ Classroom Instructions » : 20 consignes de classe de maths en anglais avec
-     traduction FR masquable et audio en-GB.
-   * Côté Portail Élèves : XP + code Pronote `PH-DNL-...` reconnu dans le Vérificateur en lot.
-3) 🧩 Générateur de « Dominos Mathématiques » (12 ou 16 pièces • PDF 1 page A4 + Corrigé) :
-   * Boucle fermée sans ambiguïté sur 6 thèmes (Relatifs, Fractions, Littéral, Équations,
-     Puissances, Pourcentages), aperçu direct et impression 1 page A4 mélangée à découper +
-     chaîne corrigée numérotée.
-4) 💡 Rituel « Énigme de la Semaine » (36 énigmes — TBI, Affiche A4 & Portail Élèves) :
-   * Banque annuelle de 36 énigmes de logique/maths (sélection automatique par semaine),
-     projection TBI + export « 🖨️ Affiche A4 » pour la porte de salle, et sous-onglet dédié
-     sur `eleves.html` avec indice, +35 XP et code Pronote `PH-ENI-...`.
-5) 📋 Mode « Comparateur de Copies / 2 Méthodes » au TBI (`js/v139_modules.js`) :
-   * 2 panneaux côte à côte (import photo de copie + rotation 90°, ou saisie directe de 2 méthodes),
-     tampons rapides « ✅ Point fort », « ⚠️ Erreur », « 💡 Astuce » et barre interactive des
-     6 compétences (Chercher, Modéliser, Représenter, Raisonner, Calculer, Communiquer).
-- Cache PWA v139 (`maths4e-paul-hermann-v139` + ajout `./js/v139_modules.js`).
+1. NOUVEAUTÉS DE LA VERSION v140
+--------------------------------
+- Allègement de l'interface : suppression des boutons « 📖 Glossaire » redondants dans les menus
+  TBI et l'en-tête du Portail Élèves (le générateur « 🔤 Mots Mêlés PDF » reste bien accessible
+  dans `🖨️ Documents & PDF` et `🖨️ Exports PDF`).
+- Enrichissement de l'atelier « 🇬🇧 Maths in English (DNL) » (`js/v139_modules.js`) avec un
+  3e onglet complet : « 📖 Lexique Audio FR/EN (59) » :
+  * Recherche instantanée FR/EN et filtre par chapitre (19 chapitres).
+  * Bouton audio « 🔊 » (`en-GB`) sur chaque terme anglais pour écouter la prononciation.
+  * Mode « 🙈 Auto-test EN » : masque les traductions anglaises ; un clic révèle la réponse et
+    la lit à voix haute.
+  * Export « 🖨️ Fiche Lexique PDF » : génère une fiche récapitulative FR/EN prête à coller dans
+    le cahier (par chapitre ou programme complet).
+- Cache PWA v140 (`maths4e-paul-hermann-v140`).
 
-2. FICHIERS MODIFIÉS / AJOUTÉS DEPUIS LA v138 (8 fichiers)
-----------------------------------------------------------
+2. FICHIERS MODIFIÉS DEPUIS LA v139 (5 fichiers)
+------------------------------------------------
 - Racine : index.html, eleves.html, sw.js, LISEZMOI.txt
-- css/   : app.css
-- js/    : v139_modules.js (NOUVEAU), rituels_jeux.js, tbi_tools.js
+- js/    : v139_modules.js
