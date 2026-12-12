@@ -5923,3 +5923,30 @@ math.math-native mi.math-x {
   }
   body.dark-mode .btn-secondary:hover { background: #334155; }
 }
+
+/* ==================== ROTATIONS ATELIERS, DOMINOS & COMPARATEUR COPIES (v139) ==================== */
+.rot-hero {
+  background: linear-gradient(135deg, #0f172a, #1e3a8a); border-radius: 16px; padding: 14px 20px;
+  display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;
+}
+.rot-hero.is-over { background: linear-gradient(135deg, #7f1d1d, #dc2626); }
+.rot-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+.rot-card {
+  background: #ffffff; border: 1.5px solid #cbd5e1; border-radius: 14px; padding: 14px;
+  display: flex; flex-direction: column; gap: 8px; box-shadow: 0 4px 12px rgba(15,23,42,0.06);
+}
+.rot-ilot-pill {
+  color: #ffffff; font-size: 0.84rem; font-weight: 900; padding: 4px 12px; border-radius: 999px;
+}
+.dom-preview-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 8px; max-height: 46vh; overflow-y: auto; }
+.dom-tile { display: grid; grid-template-columns: 1fr 1fr; border: 1.5px solid #334155; border-radius: 9px; overflow: hidden; background: #ffffff; }
+.dom-half { padding: 8px 6px; text-align: center; font-weight: 800; font-size: 0.82rem; position: relative; display: flex; align-items: center; justify-content: center; }
+.dom-half.left { background: #f0fdf4; color: #15803d; border-right: 1.5px solid #334155; }
+.dom-half.right { background: #eff6ff; color: #1e3a8a; }
+.dom-num { position: absolute; top: 2px; left: 4px; font-size: 0.62rem; color: #64748b; }
+.comp-split { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+@media (max-width: 780px) { .comp-split { grid-template-columns: 1fr; } }
+.comp-pane {
+  background: #ffffff; border: 1.5px solid #cbd5e1; border-radius: 14px; padding: 12px;
+  display: flex; flex-direction: column; gap: 9px;
+}
