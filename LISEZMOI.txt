@@ -1,37 +1,39 @@
-ESPACE VIDÉOPROJECTION MATHS 4e — COLLÈGE PAUL HERMANN (v136)
-Labo 18 Animations Élèves, Calcul Dicté Audio, Roue TBI, Glossaire FR/EN, Mots Mêlés & Radar 14 Badges
+ESPACE VIDÉOPROJECTION MATHS 4e — COLLÈGE PAUL HERMANN (v137)
+Tableur DNB, 12 Tâches Complexes, Puzzles Tarsia, Carrés Magiques/Sudomaths, Conversions & Mode Sombre
 ======================================================================================================
 
-1. NOUVEAUTÉS DE LA VERSION v136 (5 CHANTIERS COMPLETS)
--------------------------------------------------------
-1) 🎬 Labo Animations (18 modules) ouvert sur le Portail Élèves (`js/visual_lab.js` — NOUVEAU) :
-   * Mutualisation complète des 18 animations (zéro duplication entre `index.html` et `eleves.html`).
-   * Bouton « 🎬 Labo (18) » dans l'en-tête du Portail Élèves et raccourci « 🎬 Animation »
-     directement dans la barre d'outils de chaque Fiche Méthode (ouvre le module du chapitre).
-2) 🎙️ Rituel « Calcul Mental Dicté » (100 % audio fr-FR — `js/v136_addons.js` — NOUVEAU) :
-   * Synthèse vocale locale avec lecteur mathématique naturel (fractions, carrés, racines, signes).
-   * Thème au choix (24 thèmes), 5 / 10 / 15 questions, tempo 6 s / 10 s / 15 s, option voix lente,
-     écran sobre sans énoncé pendant la dictée puis correction complète affichée d'un coup.
-   * Accessible au TBI (`🎯 Rituels & Jeux` / `🎯 Activités`) et sur le Portail Élèves (`👑 Défis & Badges`
-     → `🎙️ Calcul Dicté`) avec auto-évaluation, XP et code Pronote `PH-DIC-...` reconnu dans le Vérificateur.
-3) 🎡 Roue de la Fortune TBI (`js/v136_addons.js`, `index.html`) :
-   * Roue animée Canvas haute fluidité avec cliquetis sonores et fanfare finale.
-   * 3 modes : 👥 Élèves présents de la classe active (option « retirer après passage »),
-     🎁 Défis & Bonus Îlots (8 événements), 📚 Thèmes de révision 4e.
-4) 📖 Glossaire 4e (59 termes, option 🇬🇧 Bilingue FR / EN DNL) + 🔤 Mots Mêlés 12×12 :
-   * Glossaire filtrable par chapitre et par recherche avec bascule « 🇬🇧 Bilingue FR / EN (DNL) »
-     accessible au TBI et sur le Portail Élèves (`📖 Glossaire`).
-   * Générateur de Mots Mêlés 12×12 par définitions (5 thèmes) : export PDF (fiche élève + corrigé
-     couleur) côté TBI, et 10e jeu interactif cliquable dans `🕹️ Jeux (vs IA)` côté Portail Élèves.
-5) 🏆 14 Badges Élèves + Graphique Radar SVG (5 domaines) & Bilan / Diplôme Imprimable (`eleves.html`) :
-   * +6 nouveaux badges (🥋 Maître des Ceintures, 🤖 Tombeur d'IA, 🔐 Roi de l'Escape, 🏃‍♂️ Sprinter 30 Q,
-     🕵️ Œil de Lynx, ✨ Mémoire 3D → 14 badges au total).
-   * Graphique Radar SVG dynamique sur les 5 grands domaines de 4e + bouton « 🖨️ Imprimer mon Bilan / Diplôme »
-     générant une fiche A4 prête pour le cahier ou les parents (100 % RGPD).
-- Cache PWA v136 (`maths4e-paul-hermann-v136` + ajout `./js/visual_lab.js` et `./js/v136_addons.js`).
+1. NOUVEAUTÉS DE LA VERSION v137 (5 CHANTIERS COMPLETS — SUR BASE v136)
+-----------------------------------------------------------------------
+1) 📊 Simulateur « Tableur Collège » (Labo Animations #19 — TBI & Portail Élèves, `js/v137_modules.js`) :
+   * Feuille interactive A1→F8 évaluant en direct les formules DNB (`=A2*3+5`, `=SOMME(B2:B6)`,
+     `=MOYENNE(...)`, `=B2^2`, `=RACINE(...)`) avec étirement automatique vers le bas/la droite.
+   * 10 défis guidés type Brevet (programme de calcul, équations par essais, facture SOMME,
+     soldes −20 %, moyenne pondérée, puissances de 2, Pythagore, vitesse, comparaison de tarifs)
+     + feuille vierge + indice + vérification automatique.
+2) 🧩 Atelier « 12 Tâches Complexes & Problèmes Ouverts » (TBI + Portail Élèves + PDF) :
+   * 12 situations concrètes couvrant le programme de 4e (randonnée Cilaos, voile d'ombrage
+     Pythagore/Cosinus, réservoir conique, carrelage PGCD, double démarque, Thalès, maquette k³,
+     abonnements, stats, tombola, barres Erasmus+, fractions de reste).
+   * Différenciation en direct : 3 boutons « 💡 Coup de pouce 1→2→3 », affichage des 6 compétences
+     et export PDF (sujet élève + 3 cartes « Coup de pouce » à découper + corrigé enseignant).
+3) 🔺 Générateur de Puzzles « Tarsia / Triominos » (Hexagone 6 pièces — PDF + Interactif Élèves) :
+   * 6 thèmes (Relatifs, Fractions, Calcul littéral, Équations, Puissances, Pourcentages).
+   * Export PDF : planche des 6 triangles mélangés à découper + corrigé assemblé.
+   * Version interactive dans la Salle de Jeux du Portail Élèves (échanger / pivoter les triangles,
+     arêtes vertes en direct, +50 XP & code `PH-JEU-...`).
+4) 🔢 Jeu « Carrés Magiques 3×3 & Sudomaths 4×4 » (13e jeu TBI, 12e jeu Élèves & PDF 4 grilles/A4) :
+   * Carrés magiques 3×3 (Relatifs, Fractions, Entiers) et Sudomaths 4×4 à zones colorées Σ.
+   * Vérification case par case, bouton indice, crédit îlots au TBI, XP/code côté élève et
+     export PDF (4 grilles par feuille A4 + page corrigés).
+5) 🌙 Mode Sombre Confort + 📏 Tableau de Conversion Interactif (Labo Animations #20) :
+   * Bascule « 🌙 Sombre / ☀️ Clair » sur le Hub, en séance TBI et sur `eleves.html` (mémorisé
+     localement, désactivé automatiquement à l'impression).
+   * Tableau de conversion dynamique (Longueurs 1 col., Aires 2 col., Volumes & Litres 3 col.
+     avec 1 dm³ = 1 L, et Durées h min ↔ heures décimales) déplaçant visuellement la virgule.
+- Cache PWA v137 (`maths4e-paul-hermann-v137` + ajout `./js/v137_modules.js`).
 
-2. FICHIERS MODIFIÉS / AJOUTÉS DEPUIS LA v135 (10 fichiers)
+2. FICHIERS MODIFIÉS / AJOUTÉS DEPUIS LA v136 (10 fichiers)
 -----------------------------------------------------------
 - Racine : index.html, eleves.html, sw.js, LISEZMOI.txt
 - css/   : app.css
-- js/    : visual_lab.js (NOUVEAU), v136_addons.js (NOUVEAU), jeux_eleves.js, rituels_jeux.js, tbi_tools.js
+- js/    : v137_modules.js (NOUVEAU), jeux_eleves.js, rituels_jeux.js, tbi_tools.js, visual_lab.js

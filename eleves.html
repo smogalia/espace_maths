@@ -9,7 +9,7 @@
   <link rel="manifest" href="manifest.json">
   <link rel="icon" type="image/svg+xml" href="assets/icon.svg">
   <link rel="apple-touch-icon" href="assets/icon-192.png">
-  <link rel="stylesheet" href="css/calc_college.css?v=136">
+  <link rel="stylesheet" href="css/calc_college.css?v=137">
   <style>
     :root {
       --bg: #f1f5f9;
@@ -1348,6 +1348,40 @@
     }
     @media (max-width: 720px) { .radar-layout { grid-template-columns: 1fr; } }
 
+    /* ==================== TABLEUR, CONVERSIONS, MAGIQUE/SUDO & MODE SOMBRE (v137) ==================== */
+    .tabl-grid { width: 100%; border-collapse: collapse; font-family: system-ui, Arial, sans-serif; background: #ffffff; }
+    .tabl-grid th { background: #e2e8f0; color: #334155; font-size: 0.76rem; font-weight: 900; padding: 6px; border: 1px solid #94a3b8; text-align: center; }
+    .tabl-grid .tabl-corner, .tabl-grid .tabl-rowhdr { width: 30px; }
+    .tabl-cell { border: 1px solid #cbd5e1; padding: 7px 6px; text-align: center; font-size: 0.88rem; font-weight: 700; color: #0f172a; cursor: pointer; min-width: 70px; }
+    .tabl-cell.is-formula { color: #1d4ed8; font-weight: 900; background: #eff6ff; }
+    .tabl-cell.is-target { outline: 2px dashed #16a34a; outline-offset: -3px; }
+    .tabl-cell.is-sel { outline: 2.5px solid #4f46e5 !important; outline-offset: -2px; background: #eef2ff !important; }
+    .conv-tbl { width: 100%; border-collapse: collapse; background: #ffffff; text-align: center; }
+    .conv-tbl th { border: 1.5px solid #64748b; padding: 6px 4px; font-size: 0.84rem; font-weight: 900; background: #f1f5f9; color: #0f172a; }
+    .conv-tbl th.from-u { background: #dbeafe; color: #1d4ed8; }
+    .conv-tbl th.to-u { background: #dcfce7; color: #15803d; }
+    .conv-liter-row th { font-size: 0.72rem; background: #ecfeff; color: #0369a1; padding: 3px 2px; }
+    .conv-tbl td { border: 1px solid #cbd5e1; height: 46px; min-width: 30px; font-size: 1.3rem; font-weight: 900; color: #0f172a; position: relative; }
+    .conv-tbl td.u-end { border-right: 2.5px solid #334155; }
+    .conv-tbl td.z-add { color: #16a34a; background: #f0fdf4; }
+    .conv-tbl td.to-col { background: #dcfce7; }
+    .conv-comma { position: absolute; right: -4px; bottom: 2px; color: #dc2626; font-size: 1.55rem; font-weight: 900; z-index: 2; }
+    .ms-grid { display: grid; gap: 6px; margin: 4px auto; }
+    .ms-grid.size-3 { grid-template-columns: repeat(3, clamp(70px, 20vw, 94px)); }
+    .ms-grid.size-4 { grid-template-columns: repeat(4, clamp(58px, 18vw, 78px)); }
+    .ms-cell { aspect-ratio: 1 / 1; border: 2px solid #94a3b8; border-radius: 11px; position: relative; display: flex; align-items: center; justify-content: center; font-size: 1.15rem; font-weight: 900; background: #ffffff; color: #0f172a; }
+    .ms-cell.given { background: #eef2ff; border-color: #3b82f6; color: #1e3a8a; }
+    .ms-cell.edit.ok { background: #dcfce7 !important; border-color: #16a34a !important; }
+    .ms-cell.edit.err { background: #fee2e2 !important; border-color: #dc2626 !important; }
+    .ms-cage-tag { position: absolute; top: 2px; left: 4px; font-size: 0.64rem; font-weight: 900; color: #334155; }
+    .ms-in { width: 100%; height: 100%; border: none; background: transparent; text-align: center; font-size: 1.1rem; font-weight: 900; color: #0f172a; font-family: inherit; outline: none; padding-top: 8px; }
+    @media screen {
+      body.dark-mode { --bg: #0b1120; --surface: #111827; --subtle: #1e293b; --border: #334155; --text: #f1f5f9; --text-2: #cbd5e1; background: #0b1120 !important; color: #f1f5f9 !important; }
+      body.dark-mode .ex-card, body.dark-mode .boss-card, body.dark-mode .passport-bar, body.dark-mode .modal-box, body.dark-mode .auto-stage, body.dark-mode .sg-q-card, body.dark-mode .sg-idle-card, body.dark-mode .vlab-stage, body.dark-mode .vlab-controls-bar { background: #111827 !important; color: #f1f5f9 !important; border-color: #334155 !important; }
+      body.dark-mode .auto-select, body.dark-mode .search-input, body.dark-mode .vlab-num-in { background: #1e293b !important; color: #f8fafc !important; border-color: #475569 !important; }
+      body.dark-mode .btn-secondary { background: #1e293b; color: #e2e8f0; border-color: #475569; }
+    }
+
     .portal-footer {
       text-align: center; font-size: 0.8rem; color: var(--muted);
       padding: 14px 16px; border-top: 1px solid var(--border); background: #ffffff;
@@ -1372,11 +1406,12 @@
         <p>Collège Paul Hermann • Exerciseurs, 39 Automatismes, Mes Objectifs &amp; Fiches Méthodes (100 % hors-ligne)</p>
       </div>
       <div class="portal-controls">
-        <button type="button" class="btn btn-ghost-dark" onclick="openVisualLab()" title="Manipuler les 18 animations visuelles de 4e">🎬 Labo (18)</button>
+        <button type="button" class="btn btn-ghost-dark" onclick="openVisualLab()" title="Manipuler les 20 animations visuelles, Tableur DNB &amp; Conversions">🎬 Labo (20)</button>
         <button type="button" class="btn btn-ghost-dark" onclick="openGlossaryModal('glossary', true)" title="Dictionnaire de 59 mots clés de 4e (avec mode bilingue FR/EN)">📖 Glossaire</button>
         <button type="button" class="btn btn-ghost-dark" id="btnStudentCalc" onclick="toggleCalc()" title="Ouvrir la calculatrice Collège Plus Solaire">🧮 Calculatrice</button>
         <button type="button" class="btn btn-ghost-dark" onclick="openPortalTransferModal()" title="Sauvegarder ou transférer tout ton parcours (Leitner, Boss, Badges, Objectifs) vers un autre appareil">🔄 Transférer</button>
         <button type="button" class="btn btn-ghost-dark" id="btnDysToggle" onclick="toggleStudentDys()">👁️ Confort / Dys</button>
+        <button type="button" class="btn btn-ghost-dark" id="btnStudentDark" onclick="toggleDarkMode()" title="Mode sombre confort">🌙 Sombre</button>
       </div>
     </div>
   </header>
@@ -1414,7 +1449,7 @@
   </main>
 
   <footer class="portal-footer">
-    Portail Élèves Maths 4<sup>e</sup> — Collège Paul Hermann • <strong style="font-family:monospace;">v136</strong> • Progression enregistrée uniquement sur cet appareil (RGPD)
+    Portail Élèves Maths 4<sup>e</sup> — Collège Paul Hermann • <strong style="font-family:monospace;">v137</strong> • Progression enregistrée uniquement sur cet appareil (RGPD)
   </footer>
 
   <!-- MODALE FICHE MÉTHODE -->
@@ -1494,7 +1529,7 @@
   <div class="modal-overlay" id="visualLabModal" role="dialog" aria-modal="true" aria-labelledby="visualLabTitle" onclick="if(event.target===this) closeVisualLab()">
     <div class="modal-box" style="max-width:960px;">
       <div class="modal-head">
-        <h2 id="visualLabTitle">🎬 Labo d'animations visuelles 4<sup>e</sup> (18 modules interactifs)</h2>
+        <h2 id="visualLabTitle">🎬 Labo d'animations visuelles 4<sup>e</sup> (20 modules interactifs)</h2>
         <button type="button" class="modal-close" onclick="closeVisualLab()" aria-label="Fermer">✕</button>
       </div>
       <div class="modal-tabs" id="visualLabTabs">
@@ -1516,6 +1551,8 @@
         <button type="button" class="modal-tab" data-vlab="cercle" onclick="switchVisualLabTab('cercle')">⭕ Cercle 90°</button>
         <button type="button" class="modal-tab" data-vlab="scratch" onclick="switchVisualLabTab('scratch')">🐱 Scratch</button>
         <button type="button" class="modal-tab" data-vlab="barres" onclick="switchVisualLabTab('barres')">📊 Barres Éq.</button>
+        <button type="button" class="modal-tab" data-vlab="tableur" onclick="switchVisualLabTab('tableur')">📊 Tableur DNB</button>
+        <button type="button" class="modal-tab" data-vlab="conversions" onclick="switchVisualLabTab('conversions')">📏 Conversions</button>
       </div>
       <div class="modal-body" id="visualLabBody" style="padding:16px;"></div>
     </div>
@@ -1532,37 +1569,38 @@
     </div>
   </div>
 
-  <script src="js/math_helpers.js?v=136"></script>
-  <script src="js/visual_lab.js?v=136"></script>
-  <script src="js/v136_addons.js?v=136"></script>
-  <script src="js/cartes_mentales_fc.js?v=136"></script>
-  <script src="js/questions_jeux.js?v=136"></script>
-  <script src="js/jeux_eleves.js?v=136"></script>
-  <script src="js/qr_svg.js?v=136"></script>
-  <script src="js/calc_college.js?v=136"></script>
-  <script src="chapitres/ch01_produit_en_croix.js?v=136"></script>
-  <script src="chapitres/ch02_pythagore.js?v=136"></script>
-  <script src="chapitres/ch03_relatifs.js?v=136"></script>
-  <script src="chapitres/ch04_fractions.js?v=136"></script>
-  <script src="chapitres/ch05_calcul_litteral_equations.js?v=136"></script>
-  <script src="chapitres/ch06_puissances.js?v=136"></script>
-  <script src="chapitres/ch07_thales.js?v=136"></script>
-  <script src="chapitres/ch08_statistiques.js?v=136"></script>
-  <script src="chapitres/ch09_probabilites.js?v=136"></script>
-  <script src="chapitres/ch10_espace_volumes.js?v=136"></script>
-  <script src="chapitres/ch11_cosinus.js?v=136"></script>
-  <script src="chapitres/ch12_transformations.js?v=136"></script>
-  <script src="chapitres/ch13_grandeurs_composees.js?v=136"></script>
-  <script src="chapitres/ch14_arithmetique.js?v=136"></script>
-  <script src="chapitres/ch15_triangles_egaux.js?v=136"></script>
-  <script src="chapitres/ch16_notion_fonction.js?v=136"></script>
-  <script src="chapitres/ch17_milieux_cercle_circonscrit.js?v=136"></script>
-  <script src="chapitres/ch18_pensee_informatique_scratch.js?v=136"></script>
-  <script src="chapitres/ch19_modeles_en_barres.js?v=136"></script>
-  <script src="chapitres/automatismes_4e_flash.js?v=136"></script>
-  <script src="chapitres/trouve_erreur_4e.js?v=136"></script>
-  <script src="chapitres/objectifs_4e.js?v=136"></script>
-  <script src="exerciceurs/registre_exerciceurs.js?v=136"></script>
+  <script src="js/math_helpers.js?v=137"></script>
+  <script src="js/visual_lab.js?v=137"></script>
+  <script src="js/v136_addons.js?v=137"></script>
+  <script src="js/v137_modules.js?v=137"></script>
+  <script src="js/cartes_mentales_fc.js?v=137"></script>
+  <script src="js/questions_jeux.js?v=137"></script>
+  <script src="js/jeux_eleves.js?v=137"></script>
+  <script src="js/qr_svg.js?v=137"></script>
+  <script src="js/calc_college.js?v=137"></script>
+  <script src="chapitres/ch01_produit_en_croix.js?v=137"></script>
+  <script src="chapitres/ch02_pythagore.js?v=137"></script>
+  <script src="chapitres/ch03_relatifs.js?v=137"></script>
+  <script src="chapitres/ch04_fractions.js?v=137"></script>
+  <script src="chapitres/ch05_calcul_litteral_equations.js?v=137"></script>
+  <script src="chapitres/ch06_puissances.js?v=137"></script>
+  <script src="chapitres/ch07_thales.js?v=137"></script>
+  <script src="chapitres/ch08_statistiques.js?v=137"></script>
+  <script src="chapitres/ch09_probabilites.js?v=137"></script>
+  <script src="chapitres/ch10_espace_volumes.js?v=137"></script>
+  <script src="chapitres/ch11_cosinus.js?v=137"></script>
+  <script src="chapitres/ch12_transformations.js?v=137"></script>
+  <script src="chapitres/ch13_grandeurs_composees.js?v=137"></script>
+  <script src="chapitres/ch14_arithmetique.js?v=137"></script>
+  <script src="chapitres/ch15_triangles_egaux.js?v=137"></script>
+  <script src="chapitres/ch16_notion_fonction.js?v=137"></script>
+  <script src="chapitres/ch17_milieux_cercle_circonscrit.js?v=137"></script>
+  <script src="chapitres/ch18_pensee_informatique_scratch.js?v=137"></script>
+  <script src="chapitres/ch19_modeles_en_barres.js?v=137"></script>
+  <script src="chapitres/automatismes_4e_flash.js?v=137"></script>
+  <script src="chapitres/trouve_erreur_4e.js?v=137"></script>
+  <script src="chapitres/objectifs_4e.js?v=137"></script>
+  <script src="exerciceurs/registre_exerciceurs.js?v=137"></script>
 
   <script>
     const EX_STORAGE_PREFIX = 'paul_hermann_exerciceur_v1_';
@@ -4840,6 +4878,14 @@
               </div>
             ` : '')}
           </div>`;
+      } else if (defisSubTab === 'taches') {
+        inner = `<div class="boss-card"><div id="stuTachesWrap" style="display:flex; flex-direction:column; gap:12px;"></div></div>`;
+        setTimeout(() => {
+          if (typeof tcState !== 'undefined') {
+            tcState.isStudent = true;
+            if (typeof renderComplexTasksUI === 'function') renderComplexTasksUI('stuTachesWrap');
+          }
+        }, 15);
       } else if (defisSubTab === 'dictation') {
         inner = `<div class="boss-card"><div id="stuDictationWrap"></div></div>`;
         setTimeout(() => {
@@ -4946,6 +4992,7 @@
           <button type="button" class="defis-subbtn ${defisSubTab === 'belts' ? 'active' : ''}" onclick="defisSubTab='belts'; renderDefisPanel();">🥋 Ceintures (${Object.keys(loadStudentBelts()).length}/7)</button>
           <button type="button" class="defis-subbtn ${defisSubTab === 'can' ? 'active' : ''}" onclick="openStudentCourseNombres()">🏃‍♂️ Course aux Nombres (/30)</button>
           <button type="button" class="defis-subbtn ${defisSubTab === 'dictation' ? 'active' : ''}" onclick="defisSubTab='dictation'; renderDefisPanel();">🎙️ Calcul Dicté (Audio)</button>
+          <button type="button" class="defis-subbtn ${defisSubTab === 'taches' ? 'active' : ''}" onclick="defisSubTab='taches'; renderDefisPanel();">🧩 Tâches Complexes (12)</button>
           <button type="button" class="defis-subbtn ${defisSubTab === 'padlock' ? 'active' : ''}" onclick="defisSubTab='padlock'; renderDefisPanel();">🔐 Cadenas (${Object.keys(loadPadlockProgress()).length}/19)</button>
           <button type="button" class="defis-subbtn ${defisSubTab === 'ceb' ? 'active' : ''}" onclick="defisSubTab='ceb'; renderDefisPanel();">🔢 Compte est Bon</button>
           <button type="button" class="defis-subbtn ${defisSubTab === 'flashcards' ? 'active' : ''}" onclick="defisSubTab='flashcards'; if(!stuFc.total) initStuFlashcards(); else renderDefisPanel();">🃏 Flashcards 3D (76)</button>
