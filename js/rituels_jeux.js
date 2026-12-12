@@ -1353,6 +1353,8 @@ const EX_CODE_LABELS = {
   CEI: '🥋 Ceintures de Calcul 4e',
   JEU: '🕹️ Salle de Jeux vs IA (Portail Élèves)',
   DIC: '🎙️ Calcul Mental Dicté (Audio)',
+  DNL: '🇬🇧 Maths in English (DNL 4e)',
+  ENI: '💡 Énigme de la Semaine',
   OBJ: 'Mes Objectifs 4e (Auto-évaluation)'
 };
 

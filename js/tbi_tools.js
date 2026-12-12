@@ -1087,6 +1087,11 @@ function closeTopOpenModal() {
     ['tarsiaModal', closeTarsiaModal],
     ['dmGeneratorModal', closeDmGeneratorModal],
     ['bulletinModal', closeBulletinModal],
+    ['rotationModal', closeRotationModal],
+    ['dnlModal', closeDnlModal],
+    ['dominoModal', closeDominoModal],
+    ['enigmaModal', closeEnigmaModal],
+    ['comparatorModal', closeComparatorModal],
     ['codeVerifierModal', closeCodeVerifierModal],
     ['scheduleModal', closeScheduleModal],
     ['pronoteModal', closePronoteModal]
