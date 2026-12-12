@@ -1094,6 +1094,8 @@ function closeTopOpenModal() {
     ['comparatorModal', closeComparatorModal],
     ['endSessionModal', closeEndSessionModal],
     ['scratchOrderModal', closeScratchOrderModal],
+    ['poll4Modal', closePoll4Modal],
+    ['cmdPaletteModal', closeCmdPalette],
     ['codeVerifierModal', closeCodeVerifierModal],
     ['scheduleModal', closeScheduleModal],
     ['pronoteModal', closePronoteModal]
