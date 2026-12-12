@@ -1355,6 +1355,7 @@ const EX_CODE_LABELS = {
   DIC: '🎙️ Calcul Mental Dicté (Audio)',
   DNL: '🇬🇧 Maths in English (DNL 4e)',
   ENI: '💡 Énigme de la Semaine',
+  SCR: '🐱 Blocs Scratch dans l\'ordre',
   OBJ: 'Mes Objectifs 4e (Auto-évaluation)'
 };
 
@@ -3043,7 +3044,8 @@ function switchGamesTab(tab) {
     ['btnGameTabTourney', 'tournament'],
     ['btnGameTabBattleship', 'battleship'],
     ['btnGameTabCalcPyr', 'calcpyr'],
-    ['btnGameTabMagicSudo', 'magicsudo']
+    ['btnGameTabMagicSudo', 'magicsudo'],
+    ['btnGameTabTaboo', 'taboo']
   ];
   map.forEach(([id, key]) => {
     const b = document.getElementById(id);
@@ -3081,6 +3083,9 @@ function switchGamesTab(tab) {
   } else if (tab === 'magicsudo' && typeof renderMagicSudoTbiUI === 'function') {
     if (!magicSudoState.data) initMagicSudo(false);
     else renderMagicSudoTbiUI();
+  } else if (tab === 'taboo' && typeof renderTabooTbiUI === 'function') {
+    if (!tabooState.deck.length) initTabooTbi();
+    else renderTabooTbiUI();
   } else {
     renderRallyUI();
   }

@@ -1092,6 +1092,8 @@ function closeTopOpenModal() {
     ['dominoModal', closeDominoModal],
     ['enigmaModal', closeEnigmaModal],
     ['comparatorModal', closeComparatorModal],
+    ['endSessionModal', closeEndSessionModal],
+    ['scratchOrderModal', closeScratchOrderModal],
     ['codeVerifierModal', closeCodeVerifierModal],
     ['scheduleModal', closeScheduleModal],
     ['pronoteModal', closePronoteModal]

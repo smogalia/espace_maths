@@ -91,6 +91,7 @@ function renderVisualLab() {
   else if (vlabTab === 'tableur' && typeof renderVLabTableur === 'function') renderVLabTableur();
   else if (vlabTab === 'conversions' && typeof renderVLabConversions === 'function') renderVLabConversions();
   else if (vlabTab === 'droite' && typeof renderVLabDroite === 'function') renderVLabDroite();
+  else if (vlabTab === 'diagrammes' && typeof renderVLabDiagrammes === 'function') renderVLabDiagrammes();
 }
 
 /* ---------- 13. FONCTIONS (Lecture graphique interactive : image & antécédents) ---------- */
