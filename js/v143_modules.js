@@ -11,7 +11,7 @@
 /* ==========================================================================
  * 1. 📐 INSTRUMENTS DE GÉOMÉTRIE VIRTUELS AU TBI (RÈGLE, ÉQUERRE, RAPPORTEUR)
  * ========================================================================== */
-const geoToolsState = {
+const v143GeoToolsState = {
   dockOpen: false,
   tools: {
     ruler:      { open: false, x: 140, y: 170, angle: 0, z: 220 },
@@ -131,26 +131,26 @@ function ensureGeoToolsLayer() {
 
 function toggleGeoToolsDock(forceState) {
   ensureGeoToolsLayer();
-  geoToolsState.dockOpen = typeof forceState === 'boolean' ? forceState : !geoToolsState.dockOpen;
+  v143GeoToolsState.dockOpen = typeof forceState === 'boolean' ? forceState : !v143GeoToolsState.dockOpen;
   const dock = document.getElementById('geoToolsDock');
-  if (dock) dock.classList.toggle('open', geoToolsState.dockOpen);
+  if (dock) dock.classList.toggle('open', v143GeoToolsState.dockOpen);
   const btn = document.getElementById('btnGeoTools');
-  if (btn) btn.classList.toggle('active-tool', geoToolsState.dockOpen);
+  if (btn) btn.classList.toggle('active-tool', v143GeoToolsState.dockOpen);
   renderGeoToolsDock();
 }
 
 function toggleGeoInstrument(kind) {
   ensureGeoToolsLayer();
-  const t = geoToolsState.tools[kind];
+  const t = v143GeoToolsState.tools[kind];
   if (!t) return;
   t.open = !t.open;
-  if (t.open) t.z = ++geoToolsState.topZ;
+  if (t.open) t.z = ++v143GeoToolsState.topZ;
   renderGeoToolsDock();
   renderGeoInstruments();
 }
 
 function rotateGeoInstrument(kind, deltaDeg, absolute = false) {
-  const t = geoToolsState.tools[kind];
+  const t = v143GeoToolsState.tools[kind];
   if (!t) return;
   t.angle = absolute ? deltaDeg : ((t.angle + deltaDeg) % 360 + 360) % 360;
   if (t.angle > 180) t.angle -= 360;
@@ -158,7 +158,7 @@ function rotateGeoInstrument(kind, deltaDeg, absolute = false) {
 }
 
 function closeAllGeoInstruments() {
-  Object.keys(geoToolsState.tools).forEach(k => { geoToolsState.tools[k].open = false; });
+  Object.keys(v143GeoToolsState.tools).forEach(k => { v143GeoToolsState.tools[k].open = false; });
   renderGeoToolsDock();
   renderGeoInstruments();
 }
@@ -166,7 +166,7 @@ function closeAllGeoInstruments() {
 function renderGeoToolsDock() {
   const dock = document.getElementById('geoToolsDock');
   if (!dock) return;
-  const t = geoToolsState.tools;
+  const t = v143GeoToolsState.tools;
   dock.innerHTML = `
     <span style="font-size:0.78rem; font-weight:900; color:#fde047;">📐 Instruments TBI :</span>
     <button type="button" class="geo-dock-btn ${t.ruler.open ? 'is-on' : ''}" onclick="toggleGeoInstrument('ruler')">📏 Règle</button>
@@ -184,8 +184,8 @@ function renderGeoInstruments() {
     { key: 'setsquare',  label: '📐 Équerre',    svg: buildSetSquareSvg() },
     { key: 'protractor', label: '🧭 Rapporteur', svg: buildProtractorSvg() }
   ];
-  layer.innerHTML = defs.filter(d => geoToolsState.tools[d.key].open).map(d => {
-    const t = geoToolsState.tools[d.key];
+  layer.innerHTML = defs.filter(d => v143GeoToolsState.tools[d.key].open).map(d => {
+    const t = v143GeoToolsState.tools[d.key];
     return `
       <div class="geo-item" id="geoItem_${d.key}" data-geo="${d.key}" style="left:${t.x}px; top:${t.y}px; z-index:${t.z}; transform:rotate(${t.angle}deg);">
         <div class="geo-item-bar">
@@ -203,16 +203,16 @@ function renderGeoInstruments() {
   }).join('');
 
   // Bind drag & free-rotation handles
-  defs.filter(d => geoToolsState.tools[d.key].open).forEach(d => {
+  defs.filter(d => v143GeoToolsState.tools[d.key].open).forEach(d => {
     const el = document.getElementById(`geoItem_${d.key}`);
     if (!el) return;
-    const t = geoToolsState.tools[d.key];
+    const t = v143GeoToolsState.tools[d.key];
 
     const dragTarget = el.querySelector(`[data-drag="${d.key}"]`);
     if (dragTarget) {
       dragTarget.addEventListener('pointerdown', (e) => {
         e.preventDefault();
-        t.z = ++geoToolsState.topZ;
+        t.z = ++v143GeoToolsState.topZ;
         el.style.zIndex = t.z;
         const startX = e.clientX, startY = e.clientY;
         const origX = t.x, origY = t.y;

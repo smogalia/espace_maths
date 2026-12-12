@@ -3031,6 +3031,7 @@ function switchGamesTab(tab) {
   if (gcEl) gcEl.classList.toggle('is-relay-fs', tab === 'relay');
   if (tab !== 'padlock' && typeof stopPadlockTimer === 'function') stopPadlockTimer();
   if (tab !== 'ceb' && typeof stopCebTimer === 'function') stopCebTimer();
+  if (tab !== 'taboo' && typeof stopTabooTimer === 'function') stopTabooTimer();
   const map = [
     ['btnGameTabMorpion', 'morpion'],
     ['btnGameTabConnect4', 'connect4'],
