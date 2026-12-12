@@ -20,29 +20,38 @@
   <!-- ==================== CALCULATRICE COLLÈGE PLUS SOLAIRE (100 % HORS-LIGNE — v101) ==================== -->
   <div class="calc-widget" id="calcWidget" role="region" aria-label="Calculatrice Collège Plus Solaire" style="--cs:0.8;">
     <div class="calc-header" id="calcDragHandle">
-      <span class="calc-header-title">🧮 Collège+</span>
+      <div class="calc-header-left">
+        <span class="calc-header-title" id="calcHeaderTitle">🧮 TI-Collège+</span>
+        <span class="calc-mini-res" id="calcMiniRes" onclick="toggleCalcMinimize(false)" title="Cliquer pour rouvrir la calculatrice"></span>
+      </div>
       <div class="calc-header-actions">
+        <button type="button" class="calc-brand-btn" id="btnCalcBrand" onclick="toggleCalcBrand()" title="Basculer entre le modèle TI-Collège Plus et Casio fx-92 Collège">TI ⇄ Casio</button>
         <div class="calc-zoom-group" title="Ajuster la taille de la calculatrice (ou tirer le coin bas-droit)">
           <button type="button" class="calc-zoom-btn" onclick="adjustCalcScale(-0.1)" aria-label="Réduire la calculatrice" title="Réduire (−10 %)">−</button>
           <button type="button" class="calc-zoom-val" id="calcScaleLabel" onclick="cycleCalcScalePreset()" title="Cliquer pour alterner : Compact (65 %) / Normal (80 %) / TBI (105 %)">80%</button>
           <button type="button" class="calc-zoom-btn" onclick="adjustCalcScale(0.1)" aria-label="Agrandir la calculatrice" title="Agrandir (+10 %)">+</button>
         </div>
+        <button type="button" class="calc-guide-btn" id="btnCalcBigLcd" onclick="toggleCalcBigLcd()" title="Mode Grand Écran LCD (ultra-lisible au TBI)">🖥️</button>
         <button type="button" class="calc-guide-btn" id="btnCalcKeys" onclick="toggleCalcKeyTrail()" title="Afficher / Masquer le fil des touches pressées au TBI">⌨️</button>
         <button type="button" class="calc-guide-btn" id="btnCalcMemoGuide" onclick="openCalcGuideModal()" title="Ouvrir le mémo des touches Casio fx-92 et TI-Collège">📱</button>
+        <button type="button" class="calc-guide-btn" id="btnCalcMinimize" onclick="toggleCalcMinimize()" title="Réduire en pilule flottante sans perdre le calcul">➖</button>
         <button type="button" class="calc-close" onclick="toggleCalc(false)" aria-label="Fermer">✕</button>
       </div>
     </div>
 
     <!-- Fil pédagogique des touches pressées au TBI -->
-    <div class="ti-keytrail" id="tiKeyTrail" title="Séquence des dernières touches appuyées">
-      <span class="ti-keytrail-empty">Touches : prêt…</span>
+    <div class="ti-keytrail-bar" id="tiKeyTrailBar">
+      <div class="ti-keytrail" id="tiKeyTrail" title="Séquence des dernières touches appuyées">
+        <span class="ti-keytrail-empty">Touches : prêt…</span>
+      </div>
+      <button type="button" class="ti-kt-copy" id="btnCalcCopyTrail" onclick="copyCalcKeyTrail()" title="Copier la séquence de touches TBI">📋</button>
     </div>
 
     <!-- Coque blanche arrondie -->
     <div class="ti-shell" id="tiShell">
       <div class="ti-top-brand">
-        <div class="ti-brand-main"><strong>Collège</strong> <span>Plus</span></div>
-        <div class="ti-brand-sub">Solaire</div>
+        <div class="ti-brand-main" id="calcBrandMain"><strong>Collège</strong> <span>Plus</span></div>
+        <div class="ti-brand-sub" id="calcBrandSub">Solaire</div>
       </div>
 
       <!-- Façade bleu marine → bleu sarcelle -->
@@ -70,6 +79,18 @@
           <div class="ti-lcd-sub" id="calcSubnote"></div>
         </div>
 
+        <!-- Barre rapide Collège 4e : PGCD, PPCM, Vérif (=), Historique & Copie (v141) -->
+        <div class="ti-quick-bar">
+          <button type="button" class="ti-qbtn" onclick="calcKey('pgcd')" title="Calculer le PGCD de deux ou plusieurs entiers : PGCD(48;36)">PGCD</button>
+          <button type="button" class="ti-qbtn" onclick="calcKey('ppcm')" title="Calculer le PPCM de deux ou plusieurs entiers : PPCM(12;18)">PPCM</button>
+          <button type="button" class="ti-qbtn ti-qbtn-verif" onclick="calcKey('eqcheck')" title="Mode Vérif : tester une égalité VRAI / FAUX (ex: 3²+4² = 5²)">= Vérif</button>
+          <button type="button" class="ti-qbtn" id="btnCalcHist" onclick="toggleCalcHistory()" title="Ouvrir l'historique cliquable des 12 derniers calculs">📜 Hist.</button>
+          <button type="button" class="ti-qbtn" id="btnCalcCopyRes" onclick="copyCalcResult()" title="Copier le résultat affiché">📋</button>
+        </div>
+
+        <!-- Tiroir Historique interactif (cliquable pour réinjecter un calcul) -->
+        <div class="ti-hist-drawer" id="tiHistDrawer" aria-label="Historique des calculs"></div>
+
         <!-- Bloc supérieur : 6 touches à gauche + Croix directionnelle ovale à droite -->
         <div class="ti-top-pad">
           <div class="ti-top-left-grid">
@@ -78,12 +99,12 @@
               <button type="button" class="ti-btn ti-btn-2nd" id="tiBtn2nd" onclick="calcToggle2nd()">2nde</button>
             </div>
             <div class="ti-cell">
-              <span class="ti-sec">quitter</span>
-              <button type="button" class="ti-btn ti-btn-teal" onclick="calcKey('mode')">mode</button>
+              <span class="ti-sec" id="calcSecMode">quitter</span>
+              <button type="button" class="ti-btn ti-btn-teal" id="calcBtnMode" onclick="calcKey('mode')">mode</button>
             </div>
             <div class="ti-cell">
-              <span class="ti-sec">insérer</span>
-              <button type="button" class="ti-btn ti-btn-teal" onclick="calcKey('suppr')">suppr</button>
+              <span class="ti-sec" id="calcSecSuppr">insérer</span>
+              <button type="button" class="ti-btn ti-btn-teal" id="calcBtnSuppr" onclick="calcKey('suppr')">suppr</button>
             </div>
 
             <div class="ti-cell">
@@ -117,8 +138,8 @@
         <div class="ti-main-grid">
           <!-- Ligne 3 -->
           <div class="ti-cell">
-            <span class="ti-sec">►décomp</span>
-            <button type="button" class="ti-btn ti-btn-teal" onclick="calcKey('simp')">►simp</button>
+            <span class="ti-sec" id="calcSecDecomp">►décomp</span>
+            <button type="button" class="ti-btn ti-btn-teal" id="calcBtnSimp" onclick="calcKey('simp')">►simp</button>
           </div>
           <div class="ti-cell">
             <span class="ti-sec">1/x</span>
@@ -134,7 +155,7 @@
           </div>
           <div class="ti-cell">
             <span class="ti-sec">&nbsp;</span>
-            <button type="button" class="ti-btn ti-btn-teal" onclick="calcKey('annul')">annul</button>
+            <button type="button" class="ti-btn ti-btn-teal" id="calcBtnAnnul" onclick="calcKey('annul')">annul</button>
           </div>
 
           <!-- Ligne 4 -->
@@ -206,7 +227,7 @@
           <!-- Ligne 7 -->
           <div class="ti-cell">
             <span class="ti-sec">eff var</span>
-            <button type="button" class="ti-btn ti-btn-teal ti-btn-var" onclick="calcKey('var')">x<sup>yzt</sup><sub>abc</sub></button>
+            <button type="button" class="ti-btn ti-btn-teal ti-btn-var" id="calcBtnVar" onclick="calcKey('var')">x<sup>yzt</sup><sub>abc</sub></button>
           </div>
           <div class="ti-cell">
             <span class="ti-sec">&nbsp;</span>
@@ -244,7 +265,7 @@
           </div>
           <div class="ti-cell">
             <span class="ti-sec">&nbsp;</span>
-            <button type="button" class="ti-btn ti-btn-op" onclick="calcKey('sd')" title="Convertir Valeur exacte ◄► Décimale">◄►</button>
+            <button type="button" class="ti-btn ti-btn-op" id="calcBtnSd" onclick="calcKey('sd')" title="Convertir Valeur exacte ◄► Décimale">◄►</button>
           </div>
 
           <!-- Ligne 9 -->
@@ -262,12 +283,12 @@
             <button type="button" class="ti-btn ti-btn-num" onclick="calcKey('comma')">,</button>
           </div>
           <div class="ti-cell">
-            <span class="ti-sec">rép</span>
+            <span class="ti-sec" id="calcSecRep">rép</span>
             <button type="button" class="ti-btn ti-btn-num" onclick="calcKey('neg')">(−)</button>
           </div>
           <div class="ti-cell">
             <span class="ti-sec">&nbsp;</span>
-            <button type="button" class="ti-btn ti-btn-enter" onclick="calcKey('enter')">entrer<span>=</span></button>
+            <button type="button" class="ti-btn ti-btn-enter" id="calcBtnEnter" onclick="calcKey('enter')">entrer<span>=</span></button>
           </div>
         </div>
       </div>
@@ -302,7 +323,10 @@
       const b = document.getElementById(id);
       if (b) b.classList.toggle('active-tool', open);
     });
-    if (open) calcUpdateScreenDisplay();
+    if (open) {
+      if (calcMinimized) toggleCalcMinimize(false);
+      calcUpdateScreenDisplay();
+    }
   }
 
   const CALC_SCALE_KEY = 'paul_hermann_calc_scale_v1';
@@ -354,13 +378,171 @@
   }
 
   function toggleCalcKeyTrail() {
-    const tr = document.getElementById('tiKeyTrail');
-    if (!tr) return;
-    tr.classList.toggle('hidden-trail');
+    const bar = document.getElementById('tiKeyTrailBar') || document.getElementById('tiKeyTrail');
+    if (!bar) return;
+    bar.classList.toggle('hidden-trail');
+  }
+  /* ==================== AMÉLIORATIONS v141 : TI/CASIO, GRAND ÉCRAN, PILULE, HISTORIQUE & COPIE ==================== */
+  const CALC_BRAND_KEY = 'paul_hermann_calc_brand_v1';
+  const CALC_BIGLCD_KEY = 'paul_hermann_calc_biglcd_v1';
+  let calcBrand = 'ti'; // 'ti' | 'casio'
+  let calcBigLcd = false;
+  let calcMinimized = false;
+  let calcHistOpen = false;
+
+  const CASIO_KEY_MAP = {
+    '2nde': 'SHIFT', 'entrer': 'EXE', '◄►': 'S⇔D', 'annul': 'AC',
+    'suppr': 'DEL', '►décomp': 'FACT', '►simp': 'SIMP', 'mode': 'CONFIG', 'rép': 'Rép'
+  };
+
+  function applyCalcBrandUI(brand, persist = true) {
+    calcBrand = brand === 'casio' ? 'casio' : 'ti';
+    const isCasio = calcBrand === 'casio';
+    const w = document.getElementById('calcWidget');
+    if (w) w.classList.toggle('brand-casio', isCasio);
+
+    const setT = (id, html, isHtml = false) => {
+      const el = document.getElementById(id);
+      if (!el) return;
+      if (isHtml) el.innerHTML = html;
+      else el.textContent = html;
+    };
+    setT('calcHeaderTitle', isCasio ? '🧮 Casio fx-92' : '🧮 TI-Collège+');
+    setT('btnCalcBrand', isCasio ? 'Casio ⇄ TI' : 'TI ⇄ Casio');
+    setT('calcBrandMain', isCasio ? '<strong>CASIO</strong> <span>fx-92 Collège</span>' : '<strong>Collège</strong> <span>Plus</span>', true);
+    setT('calcBrandSub', isCasio ? 'CLASSWIZ' : 'Solaire');
+    setT('tiBtn2nd', isCasio ? 'SHIFT' : '2nde');
+    setT('ti2ndIndicator', isCasio ? 'SHIFT' : '2nde');
+    setT('calcBtnMode', isCasio ? 'CONFIG' : 'mode');
+    setT('calcSecMode', isCasio ? 'retour' : 'quitter');
+    setT('calcBtnSuppr', isCasio ? 'DEL' : 'suppr');
+    setT('calcSecSuppr', isCasio ? 'INS' : 'insérer');
+    setT('calcBtnAnnul', isCasio ? 'AC' : 'annul');
+    setT('calcSecDecomp', isCasio ? 'FACT' : '►décomp');
+    setT('calcBtnSimp', isCasio ? 'SIMP' : '►simp');
+    setT('calcBtnVar', isCasio ? 'x' : 'x<sup>yzt</sup><sub>abc</sub>', true);
+    setT('calcBtnSd', isCasio ? 'S⇔D' : '◄►');
+    setT('calcSecRep', isCasio ? 'Rép' : 'rép');
+    setT('calcBtnEnter', isCasio ? 'EXE<span>=</span>' : 'entrer<span>=</span>', true);
+
+    if (persist) {
+      try { localStorage.setItem(CALC_BRAND_KEY, calcBrand); } catch (e) {}
+    }
   }
 
+  function toggleCalcBrand() {
+    applyCalcBrandUI(calcBrand === 'ti' ? 'casio' : 'ti', true);
+  }
+
+  function toggleCalcBigLcd(forceVal) {
+    calcBigLcd = typeof forceVal === 'boolean' ? forceVal : !calcBigLcd;
+    const w = document.getElementById('calcWidget');
+    const b = document.getElementById('btnCalcBigLcd');
+    if (w) w.classList.toggle('big-lcd', calcBigLcd);
+    if (b) b.classList.toggle('is-active', calcBigLcd);
+    try { localStorage.setItem(CALC_BIGLCD_KEY, calcBigLcd ? '1' : '0'); } catch (e) {}
+  }
+
+  function toggleCalcMinimize(forceVal) {
+    calcMinimized = typeof forceVal === 'boolean' ? forceVal : !calcMinimized;
+    const w = document.getElementById('calcWidget');
+    const b = document.getElementById('btnCalcMinimize');
+    if (w) w.classList.toggle('minimized', calcMinimized);
+    if (b) {
+      b.textContent = calcMinimized ? '🔼' : '➖';
+      b.title = calcMinimized ? 'Restaurer la calculatrice' : 'Réduire en pilule flottante sans perdre le calcul';
+    }
+    updateCalcMiniPreview();
+  }
+
+  function updateCalcMiniPreview() {
+    const mini = document.getElementById('calcMiniRes');
+    if (!mini) return;
+    if (!calcLastResult) { mini.textContent = ''; return; }
+    const val = calcPreferDecimal ? calcLastResult.decText : (calcLastResult.exactPlain || calcLastResult.decText || '');
+    mini.textContent = val ? `= ${val}` : '';
+  }
+
+  function toggleCalcHistory(forceVal) {
+    calcHistOpen = typeof forceVal === 'boolean' ? forceVal : !calcHistOpen;
+    const dr = document.getElementById('tiHistDrawer');
+    const b = document.getElementById('btnCalcHist');
+    if (dr) dr.classList.toggle('open', calcHistOpen);
+    if (b) b.classList.toggle('is-active', calcHistOpen);
+    if (calcHistOpen) renderCalcHistoryDrawer();
+  }
+
+  function renderCalcHistoryDrawer() {
+    const dr = document.getElementById('tiHistDrawer');
+    if (!dr) return;
+    if (!calcHist.length) {
+      dr.innerHTML = `<div class="ti-hist-empty">Aucun calcul dans l’historique pour l’instant.</div>`;
+      return;
+    }
+    dr.innerHTML = `
+      <div class="ti-hist-head">
+        <span>📜 Historique (${calcHist.length}) — clique pour réutiliser</span>
+        <button type="button" class="ti-hist-clear" onclick="clearCalcHistory()">Effacer</button>
+      </div>
+      <div class="ti-hist-list">
+        ${calcHist.map((h, i) => `
+          <div class="ti-hist-row">
+            <button type="button" class="ti-hist-expr" onclick="useCalcHistoryItem(${i}, false)" title="Réinjecter cette expression pour la modifier">
+              <span class="ti-hist-e">${safeEsc(calcExpandMathPrint(h.expr))}</span>
+              <span class="ti-hist-r">= ${safeEsc(h.resPlain)}</span>
+            </button>
+            <button type="button" class="ti-hist-use-res" onclick="useCalcHistoryItem(${i}, true)" title="Insérer le résultat dans la ligne en cours">↳ Rés.</button>
+          </div>`).join('')}
+      </div>`;
+  }
+
+  function useCalcHistoryItem(idx, insertResOnly) {
+    const item = calcHist[idx];
+    if (!item) return;
+    if (insertResOnly) {
+      const cleaned = String(item.resPlain || '').replace(/\s+/g, '');
+      calcInsertAtCursor(cleaned, false);
+    } else {
+      calcInput = item.expr;
+      calcCursor = calcInput.length;
+      calcJustEvaluated = false;
+      calcUpdateScreenDisplay();
+    }
+    toggleCalcHistory(false);
+  }
+
+  function clearCalcHistory() {
+    calcHist = [];
+    calcHistIdx = -1;
+    renderCalcHistoryDrawer();
+  }
+
+  function copyCalcResult() {
+    const resEl = document.getElementById('calcRes');
+    const txt = calcLastResult
+      ? (calcPreferDecimal ? calcLastResult.decText : (calcLastResult.exactPlain || calcLastResult.decText))
+      : (resEl ? resEl.textContent : '0');
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(String(txt || '').trim()).catch(() => {});
+    }
+    const b = document.getElementById('btnCalcCopyRes');
+    if (b) { b.textContent = '✓'; setTimeout(() => { b.textContent = '📋'; }, 1200); }
+  }
+
+  function copyCalcKeyTrail() {
+    if (!calcKeyTrail.length) return;
+    const seq = calcKeyTrail.map(k => `[${k.label}]`).join(' › ');
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(seq).catch(() => {});
+    }
+    const b = document.getElementById('btnCalcCopyTrail');
+    if (b) { b.textContent = '✓'; setTimeout(() => { b.textContent = '📋'; }, 1200); }
+  }
+
+
   function pushCalcKeyTrail(label, kind = 'teal') {
-    calcKeyTrail.push({ label, kind });
+    const dispLabel = (calcBrand === 'casio' && CASIO_KEY_MAP[label]) ? CASIO_KEY_MAP[label] : label;
+    calcKeyTrail.push({ label: dispLabel, kind });
     if (calcKeyTrail.length > 9) calcKeyTrail = calcKeyTrail.slice(-9);
     const tr = document.getElementById('tiKeyTrail');
     if (!tr) return;
@@ -1089,6 +1271,7 @@
       const opPart = calcSavedOp ? `op:${calcSavedOp}` : '';
       ansEl.textContent = [xPart, opPart].filter(Boolean).join(' • ');
     }
+    updateCalcMiniPreview();
     if (!calcLastResult) return;
 
     if (calcLastResult.forceText) {
@@ -1290,6 +1473,7 @@
     calcHist.unshift({ expr: exprLabel, resPlain });
     calcHist = calcHist.slice(0, 12);
     calcHistIdx = -1;
+    if (calcHistOpen) renderCalcHistoryDrawer();
   }
 
   function calcEval() {
@@ -1299,6 +1483,64 @@
     const subEl = document.getElementById('calcSubnote');
 
     try {
+      // Cas 0 : Mode Vérif d'égalité (ex : 3²+4² = 5² → ✅ VRAI / ❌ FAUX)
+      if (expr.includes('=')) {
+        const sides = expr.split('=');
+        if (sides.length !== 2 || !sides[0].trim() || !sides[1].trim()) throw new Error('Syntaxe A = B');
+        const leftObj = calcEvaluateAst(sides[0]);
+        const rightObj = calcEvaluateAst(sides[1]);
+        const isEqual = (leftObj.kind === 'frac' && rightObj.kind === 'frac')
+          ? (leftObj.n * rightObj.d === rightObj.n * leftObj.d)
+          : (Math.abs(leftObj.val - rightObj.val) < 1e-9);
+        const lStr = calcBuildDisplayFromResult(leftObj, sides[0]).exactPlain;
+        const rStr = calcBuildDisplayFromResult(rightObj, sides[1]).exactPlain;
+        const badge = isEqual ? '✅ VRAI' : '❌ FAUX';
+        const sub = isEqual ? `Égalité vérifiée : ${lStr} = ${rStr}` : `Différent : ${lStr} ≠ ${rStr}`;
+        calcLastAns = isEqual ? calcMakeFrac(1n, 1n) : calcMakeFrac(0n, 1n);
+        calcLastResult = {
+          exactHtml: `<span style="color:${isEqual ? '#15803d' : '#b91c1c'};">${badge}</span>`,
+          decText: badge, exactPlain: badge, hasDistinctExact: false,
+          customSubnote: sub, forceText: true, rawAns: calcLastAns
+        };
+        calcJustEvaluated = true;
+        calcPushHistory(expr, badge);
+        calcUpdateScreenDisplay();
+        return;
+      }
+
+      // Cas 0b : PGCD(a;b;...) et PPCM(a;b;...)
+      const mArith = expr.match(/^(PGCD|PPCM)\s*\(([^()]+)\)?$/i);
+      if (mArith) {
+        const fnName = mArith[1].toUpperCase();
+        const rawArgs = mArith[2].split(';').map(s => s.trim()).filter(Boolean);
+        if (rawArgs.length < 2) throw new Error(`Syntaxe ${fnName}(a;b)`);
+        const bigInts = rawArgs.map(arg => {
+          const obj = calcEvaluateAst(arg);
+          if (obj.kind !== 'frac' || obj.d !== 1n) throw new Error('Entiers requis');
+          const v = obj.n < 0n ? -obj.n : obj.n;
+          if (v === 0n) throw new Error('Entiers > 0');
+          return v;
+        });
+        let resBig = bigInts[0];
+        for (let i = 1; i < bigInts.length; i++) {
+          const g = calcBigGcd(resBig, bigInts[i]);
+          resBig = fnName === 'PGCD' ? g : (resBig / g) * bigInts[i];
+        }
+        const resStr = calcFormatBigInt(resBig);
+        const argsDisp = bigInts.map(calcFormatBigInt).join(' ; ');
+        calcLastAns = calcMakeFrac(resBig, 1n);
+        calcLastResult = {
+          exactHtml: safeEsc(resStr), decText: resStr, exactPlain: resStr,
+          hasDistinctExact: false,
+          customSubnote: `${fnName}(${argsDisp}) = ${resStr}`,
+          forceText: true, rawAns: calcLastAns
+        };
+        calcJustEvaluated = true;
+        calcPushHistory(`${fnName}(${argsDisp})`, resStr);
+        calcUpdateScreenDisplay();
+        return;
+      }
+
       // Cas 1 : Division euclidienne TI (a ⊢ b)
       if (expr.includes('⊢')) {
         const parts = expr.split('⊢');
@@ -1682,6 +1924,18 @@
         pushCalcKeyTrail(is2nd ? 'expr' : 'f(x)', 'teal');
         calcEvalFxTable();
         return;
+      case 'pgcd':
+        pushCalcKeyTrail('PGCD', 'teal');
+        calcInsertAtCursor('PGCD(', false);
+        return;
+      case 'ppcm':
+        pushCalcKeyTrail('PPCM', 'teal');
+        calcInsertAtCursor('PPCM(', false);
+        return;
+      case 'eqcheck':
+        pushCalcKeyTrail('=', 'op');
+        calcInsertAtCursor(' = ', true);
+        return;
       case 'maths':
         pushCalcKeyTrail(is2nd ? 'système' : 'maths', 'teal');
         calcSciMode = !calcSciMode;
@@ -1693,7 +1947,7 @@
   /* ---------- CLAVIER PHYSIQUE QUAND LA CALCULATRICE EST OUVERTE ---------- */
   document.addEventListener('keydown', (e) => {
     const widget = document.getElementById('calcWidget');
-    if (!widget || !widget.classList.contains('open')) return;
+    if (!widget || !widget.classList.contains('open') || widget.classList.contains('minimized')) return;
     if (e.ctrlKey || e.metaKey || e.altKey) return;
     const tag = document.activeElement ? document.activeElement.tagName : '';
     if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (document.activeElement && document.activeElement.isContentEditable)) return;
@@ -1713,13 +1967,18 @@
     else if (e.key === '^') { e.preventDefault(); calcKey('pow'); }
     else if (e.key === '%') { e.preventDefault(); calcKey('pct'); }
     else if (e.key === 'x' || e.key === 'X') { e.preventDefault(); calcKey('var'); }
+    else if (e.key === 'p' || e.key === 'P') { e.preventDefault(); calcKey('pi'); }
+    else if (e.key === 'r' || e.key === 'R') { e.preventDefault(); setCalc2nd(true); calcKey('sq'); }
+    else if (e.key === 's' || e.key === 'S') { e.preventDefault(); calcKey('sd'); }
     else if (e.key === 'Backspace') { e.preventDefault(); calcKey('suppr'); }
-    else if (e.key === 'Enter' || e.key === '=') { e.preventDefault(); calcKey('enter'); }
+    else if (e.key === 'Delete') { e.preventDefault(); calcKey('annul'); }
+    else if (e.key === 'Enter') { e.preventDefault(); calcKey('enter'); }
+    else if (e.key === '=') { e.preventDefault(); if (e.shiftKey) calcKey('eqcheck'); else calcKey('enter'); }
     else if (e.key === 'ArrowLeft')  { e.preventDefault(); calcArrow('left'); }
     else if (e.key === 'ArrowRight') { e.preventDefault(); calcArrow('right'); }
     else if (e.key === 'ArrowUp')    { e.preventDefault(); calcArrow('up'); }
     else if (e.key === 'ArrowDown')  { e.preventDefault(); calcArrow('down'); }
-    else if (e.key === 'Escape' && document.getElementById('app-shell')) { e.preventDefault(); toggleCalc(false); }
+    else if (e.key === 'Escape') { e.preventDefault(); toggleCalc(false); }
   });
 
   let calcWidgetInitialized = false;
@@ -1731,6 +1990,11 @@
     if (!widget) return;
 
     loadSavedCalcScale();
+    try {
+      const savedBrand = localStorage.getItem(CALC_BRAND_KEY);
+      if (savedBrand === 'casio' || savedBrand === 'ti') applyCalcBrandUI(savedBrand, false);
+      if (localStorage.getItem(CALC_BIGLCD_KEY) === '1') toggleCalcBigLcd(true);
+    } catch (e) {}
 
     if (handle) {
       let dragging = false, offsetX = 0, offsetY = 0;
@@ -1811,5 +2075,13 @@
   window.calcKey = calcKey;
   window.calcArrow = calcArrow;
   window.calcSetCursor = calcSetCursor;
+  window.toggleCalcBrand = toggleCalcBrand;
+  window.toggleCalcBigLcd = toggleCalcBigLcd;
+  window.toggleCalcMinimize = toggleCalcMinimize;
+  window.toggleCalcHistory = toggleCalcHistory;
+  window.useCalcHistoryItem = useCalcHistoryItem;
+  window.clearCalcHistory = clearCalcHistory;
+  window.copyCalcResult = copyCalcResult;
+  window.copyCalcKeyTrail = copyCalcKeyTrail;
   window.ensureCalcWidgetMounted = ensureCalcWidgetMounted;
 })();
