@@ -272,8 +272,12 @@ const DNL_CLASSROOM_INSTRUCTIONS = [
 ];
 
 const dnlState = {
-  tab: 'quiz', // 'quiz' | 'instructions'
+  tab: 'quiz', // 'quiz' | 'instructions' | 'lexicon'
   theme: 'all',
+  lexChFilter: 'all',
+  lexSearch: '',
+  lexHideEn: false,
+  lexRevealed: {},
   isStudent: false,
   targetId: 'dnlModalBody',
   questions: [],
@@ -383,6 +387,7 @@ function renderDnlUI() {
       <div style="display:flex; gap:6px; flex-wrap:wrap;">
         <button type="button" class="btn ${dnlState.tab === 'quiz' ? 'btn-primary' : 'btn-secondary'}" style="padding:6px 12px; font-size:0.82rem;" onclick="dnlState.tab='quiz'; renderDnlUI();">🇬🇧 Bilingual Quiz (36 Q)</button>
         <button type="button" class="btn ${dnlState.tab === 'instructions' ? 'btn-primary' : 'btn-secondary'}" style="padding:6px 12px; font-size:0.82rem;" onclick="dnlState.tab='instructions'; renderDnlUI();">🗣️ Classroom Instructions (20)</button>
+        <button type="button" class="btn ${dnlState.tab === 'lexicon' ? 'btn-primary' : 'btn-secondary'}" style="padding:6px 12px; font-size:0.82rem;" onclick="dnlState.tab='lexicon'; renderDnlUI();">📖 Lexique Audio FR/EN (59)</button>
       </div>
       ${dnlState.tab === 'quiz' ? `
         <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
@@ -396,11 +401,59 @@ function renderDnlUI() {
             <option value="geometry" ${dnlState.theme === 'geometry' ? 'selected' : ''}>🔺 Geometry &amp; Volumes</option>
           </select>
           <button type="button" class="btn btn-secondary" style="padding:5px 10px; font-size:0.8rem;" onclick="startDnlSeries(dnlState.theme, dnlState.isStudent, dnlState.targetId)">🔄 New 6 Q</button>
-        </div>` : `
+        </div>` : (dnlState.tab === 'instructions' ? `
         <label style="font-size:0.8rem; font-weight:800; display:inline-flex; align-items:center; gap:5px; cursor:pointer;">
           <input type="checkbox" ${dnlState.showInstFr ? 'checked' : ''} onchange="dnlState.showInstFr=this.checked; renderDnlUI();"> 🇫🇷 Afficher traduction FR
-        </label>`}
+        </label>` : `
+        <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
+          <label style="font-size:0.8rem; font-weight:800; display:inline-flex; align-items:center; gap:5px; cursor:pointer; background:${dnlState.lexHideEn ? '#fef3c7' : '#ffffff'}; border:1.5px solid ${dnlState.lexHideEn ? '#f59e0b' : '#cbd5e1'}; padding:4px 10px; border-radius:999px;">
+            <input type="checkbox" ${dnlState.lexHideEn ? 'checked' : ''} onchange="dnlState.lexHideEn=this.checked; dnlState.lexRevealed={}; renderDnlUI();"> 🙈 Auto-test EN
+          </label>
+          <button type="button" class="btn btn-secondary" style="padding:5px 10px; font-size:0.78rem;" onclick="printDnlLexiconPdf()">🖨️ Fiche Lexique PDF</button>
+        </div>`)}
     </div>`;
+
+  if (dnlState.tab === 'lexicon') {
+    const bank = (typeof GLOSSARY_4E !== 'undefined' && Array.isArray(GLOSSARY_4E)) ? GLOSSARY_4E : [];
+    const chOpts = (typeof CHAPTERS !== 'undefined' && Array.isArray(CHAPTERS))
+      ? CHAPTERS.map(c => `<option value="${c.id}" ${dnlState.lexChFilter === c.id ? 'selected' : ''}>${c.tag} — ${escapeHtml(c.title)}</option>`).join('')
+      : '';
+    const qNorm = typeof normSearch === 'function' ? normSearch(dnlState.lexSearch) : dnlState.lexSearch.toLowerCase();
+    const filtered = bank.filter(it => {
+      if (dnlState.lexChFilter !== 'all' && it.ch !== dnlState.lexChFilter) return false;
+      if (!qNorm) return true;
+      const hay = `${it.term} ${it.en} ${it.def} ${it.ex}`;
+      return (typeof normSearch === 'function' ? normSearch(hay) : hay.toLowerCase()).includes(qNorm);
+    });
+
+    box.innerHTML = `
+      ${topBar}
+      <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center; background:#ffffff; border:1.5px solid #cbd5e1; border-radius:10px; padding:8px 10px;">
+        <input type="search" class="${dnlState.isStudent ? 'auto-draft-input' : 'hub-input'}" style="flex:1; min-width:180px; padding:5px 9px; font-size:0.84rem;" placeholder="Rechercher un mot FR ou EN (ex: hypotenuse, inverse...)" value="${escapeHtml(dnlState.lexSearch)}" oninput="dnlState.lexSearch=this.value; renderDnlUI();">
+        <select class="${selCls}" style="max-width:240px;" onchange="dnlState.lexChFilter=this.value; renderDnlUI();">
+          <option value="all" ${dnlState.lexChFilter === 'all' ? 'selected' : ''}>📚 Tous les 19 chapitres (${bank.length})</option>
+          ${chOpts}
+        </select>
+      </div>
+      <div style="display:grid; grid-template-columns:repeat(auto-fill, minmax(265px, 1fr)); gap:9px; max-height:50vh; overflow-y:auto; padding-right:2px;">
+        ${filtered.length ? filtered.map((it, idx) => {
+          const isRev = !dnlState.lexHideEn || !!dnlState.lexRevealed[it.term];
+          return `
+          <div style="background:#ffffff; border:1.5px solid #cbd5e1; border-top:4px solid #2563eb; border-radius:11px; padding:10px 12px; display:flex; flex-direction:column; gap:5px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
+              <strong style="font-size:0.94rem; color:#1e1b4b;">🇫🇷 ${escapeHtml(it.term)}</strong>
+              <button type="button" class="btn btn-secondary" style="padding:2px 7px; font-size:0.74rem; flex-shrink:0;" onclick="speakEnglishDnl('${escapeHtml(it.en).replace(/'/g, "\\'")}')" title="Écouter en anglais (en-GB)">🔊</button>
+            </div>
+            <div onclick="if(dnlState.lexHideEn){ dnlState.lexRevealed['${escapeHtml(it.term).replace(/'/g, "\\'")}']=true; speakEnglishDnl('${escapeHtml(it.en).replace(/'/g, "\\'")}'); renderDnlUI(); }" style="background:${isRev ? '#dbeafe' : '#fef3c7'}; color:${isRev ? '#1d4ed8' : '#92400e'}; border:1px dashed ${isRev ? '#93c5fd' : '#f59e0b'}; border-radius:7px; padding:4px 8px; font-size:0.84rem; font-weight:900; cursor:${dnlState.lexHideEn && !isRev ? 'pointer' : 'default'};">
+              ${isRev ? `🇬🇧 ${escapeHtml(it.en)}` : '🙈 Cliquer pour révéler &amp; écouter (EN)'}
+            </div>
+            <div style="font-size:0.8rem; color:#334155; font-weight:600; line-height:1.38;">${escapeHtml(it.def)}</div>
+            <div style="font-size:0.74rem; color:#065f46; background:#f0fdf4; border-radius:6px; padding:3px 7px; font-weight:700;">Ex : ${escapeHtml(it.ex)}</div>
+          </div>`;
+        }).join('') : `<div style="grid-column:1/-1; text-align:center; padding:22px; color:#64748b; font-weight:700;">Aucun terme ne correspond à cette recherche.</div>`}
+      </div>`;
+    return;
+  }
 
   if (dnlState.tab === 'instructions') {
     box.innerHTML = `
@@ -470,6 +523,38 @@ function renderDnlUI() {
           <button type="button" class="btn btn-primary" onclick="nextDnlQuestion()">${dnlState.idx < dnlState.questions.length - 1 ? 'Next question →' : 'See results 🏆'}</button>
         </div>` : ''}
     </div>`;
+}
+
+
+function printDnlLexiconPdf() {
+  const bank = (typeof GLOSSARY_4E !== 'undefined' && Array.isArray(GLOSSARY_4E)) ? GLOSSARY_4E : [];
+  const list = dnlState.lexChFilter === 'all' ? bank : bank.filter(it => it.ch === dnlState.lexChFilter);
+  const chObj = (typeof CHAPTERS !== 'undefined' && Array.isArray(CHAPTERS)) ? CHAPTERS.find(c => c.id === dnlState.lexChFilter) : null;
+  const subTitle = chObj ? `${chObj.tag} — ${chObj.title}` : `Programme complet 4e (${list.length} mots)`;
+  const css = `
+    @page { size: A4 portrait; margin: 11mm; }
+    body { font-family: Arial, sans-serif; color: #0f172a; margin: 0; font-size: 9pt; }
+    .lx-hdr { display: flex; justify-content: space-between; border-bottom: 2px solid #1e3a8a; padding-bottom: 5px; margin-bottom: 10px; }
+    .lx-hdr h1 { margin: 0; font-size: 13.5pt; color: #1e3a8a; }
+    table { width: 100%; border-collapse: collapse; }
+    th, td { border: 1px solid #cbd5e1; padding: 5px 7px; text-align: left; vertical-align: top; }
+    th { background: #eef2ff; color: #1e1b4b; font-size: 8.5pt; }
+    .en-col { font-weight: 800; color: #1d4ed8; }
+  `;
+  const body = `
+    <div class="lx-hdr"><h1>🇬🇧 Fiche Lexique Mathématique FR / EN (DNL 4<sup>e</sup>)</h1><span>${escapeHtml(subTitle)}</span></div>
+    <table>
+      <thead><tr><th style="width:18%;">🇫🇷 Français</th><th style="width:22%;">🇬🇧 English</th><th>Définition &amp; Exemple</th></tr></thead>
+      <tbody>
+        ${list.map(it => `<tr><td><strong>${escapeHtml(it.term)}</strong></td><td class="en-col">${escapeHtml(it.en)}</td><td>${escapeHtml(it.def)} <em>(Ex : ${escapeHtml(it.ex)})</em></td></tr>`).join('')}
+      </tbody>
+    </table>`;
+  const win = window.open('', '_blank', 'width=940,height=780');
+  if (!win) { const pa = document.getElementById('print-area'); if (pa) { pa.innerHTML = `<style>${css}</style>${body}`; window.print(); } return; }
+  win.document.open();
+  win.document.write(`<!DOCTYPE html><html lang="fr"><head><meta charset="UTF-8"><title>Lexique Maths FR/EN 4e</title><style>${css}</style></head><body>${body}</body></html>`);
+  win.document.close(); win.focus();
+  setTimeout(() => win.print(), 300);
 }
 
 /* ==========================================================================
