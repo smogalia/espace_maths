@@ -19,7 +19,7 @@ function applyDarkModeUI(isDark) {
   ['btnHubDark', 'btnSessionDark', 'btnStudentDark'].forEach(id => {
     const el = document.getElementById(id);
     if (!el) return;
-    el.textContent = isDark ? '☀️ Clair' : '🌙 Sombre';
+    el.textContent = (id === 'btnHubDark') ? (isDark ? '☀️' : '🌙') : (isDark ? '☀️ Clair' : '🌙 Sombre');
     el.setAttribute('aria-pressed', isDark ? 'true' : 'false');
   });
 }
