@@ -5974,3 +5974,57 @@ math.math-native mi.math-x {
   background: #ffffff; border: 1.5px solid #cbd5e1; border-radius: 14px; padding: 12px;
   display: flex; flex-direction: column; gap: 9px;
 }
+
+/* ==================== INSTRUMENTS GÉOMÉTRIE TBI & BLOCS SCRATCH (v143) ==================== */
+.geo-tools-layer { position: fixed; inset: 0; pointer-events: none; z-index: 215; overflow: hidden; }
+.geo-tools-dock {
+  position: fixed; bottom: 14px; left: 50%; transform: translateX(-50%);
+  background: rgba(15, 23, 42, 0.94); color: #ffffff; border: 2px solid #38bdf8;
+  border-radius: 999px; padding: 6px 12px; display: none; align-items: center; gap: 6px;
+  box-shadow: 0 12px 30px rgba(15,23,42,0.45); z-index: 260; flex-wrap: wrap;
+}
+.geo-tools-dock.open { display: flex; }
+.geo-dock-btn {
+  background: rgba(255,255,255,0.12); color: #f8fafc; border: 1px solid rgba(255,255,255,0.25);
+  border-radius: 999px; padding: 4px 10px; font-size: 0.78rem; font-weight: 800; cursor: pointer; font-family: inherit;
+}
+.geo-dock-btn:hover { background: rgba(56,189,248,0.3); }
+.geo-dock-btn.is-on { background: #2563eb; border-color: #93c5fd; color: #ffffff; }
+.geo-item {
+  position: fixed; pointer-events: auto; transform-origin: center center;
+  filter: drop-shadow(0 6px 14px rgba(15,23,42,0.22));
+}
+.geo-item-bar {
+  display: inline-flex; align-items: center; gap: 3px; background: rgba(15,23,42,0.88);
+  color: #f8fafc; padding: 3px 6px; border-radius: 8px 8px 0 0; font-size: 0.7rem; font-weight: 800;
+}
+.geo-mini-btn {
+  background: rgba(255,255,255,0.14); color: #ffffff; border: none; border-radius: 5px;
+  padding: 2px 5px; font-size: 0.68rem; font-weight: 800; cursor: pointer; font-family: inherit;
+}
+.geo-mini-btn:hover { background: #3b82f6; }
+.geo-rot-handle { cursor: grab; background: #d97706; }
+.geo-item-body { cursor: move; }
+
+.scr-row {
+  display: flex; align-items: center; gap: 8px; padding: 4px 6px; border-radius: 10px;
+  border: 2px solid transparent; transition: background 0.12s ease;
+}
+.scr-row.is-ok  { background: #dcfce7; border-color: #16a34a; }
+.scr-row.is-err { background: #fee2e2; border-color: #dc2626; }
+.scr-step-num {
+  width: 24px; height: 24px; border-radius: 999px; background: #1e293b; color: #ffffff;
+  font-size: 0.76rem; font-weight: 900; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
+}
+.scr-block {
+  flex: 1; padding: 9px 13px; border-radius: 9px; color: #ffffff; font-weight: 800;
+  font-size: 0.88rem; font-family: system-ui, Arial, sans-serif; box-shadow: inset 0 -2px 0 rgba(0,0,0,0.22);
+  white-space: pre-wrap;
+}
+.scr-event   { background: #eab308; color: #0f172a; }
+.scr-control { background: #f97316; }
+.scr-motion  { background: #3b82f6; }
+.scr-looks   { background: #8b5cf6; }
+.scr-sensing { background: #06b6d4; }
+.scr-var     { background: #ea580c; }
+.scr-pen     { background: #10b981; }
