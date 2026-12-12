@@ -1,18 +1,25 @@
-ESPACE VIDÉOPROJECTION MATHS 4e — COLLÈGE PAUL HERMANN (v144)
-Correctif express v143 : déblocage complet de Taboo, Instruments TBI, Fin de Séance & Labo Diagrammes
-=====================================================================================================
+ESPACE VIDÉOPROJECTION MATHS 4e — COLLÈGE PAUL HERMANN (v145)
+Palette de commandes Ctrl+K, Favoris TBI, Sondage 4 Doigts (24 Q) & Mode Sombre harmonisé
+=========================================================================================
 
-1. CORRECTIFS DE LA VERSION v144
---------------------------------
-- Correction d'un conflit de nom de variable globale (`geoToolsState`, déjà défini dans
-  `js/tbi_tools.js`) qui empêchait le chargement de `js/v143_modules.js` sur `index.html`.
-- Renommage en `v143GeoToolsState` dans `js/v143_modules.js` : rétablit instantanément sur
-  `index.html` le jeu oral **🗣️ Taboo Maths 4e** (40 cartes), les boutons **📐 Inst.** et
-  **📋 Devoirs**, l'atelier **🐱 Blocs Scratch** et le 22e module Labo **📊 Diagrammes**.
-- Arrêt propre du chrono Taboo lors d'un changement d'onglet dans `js/rituels_jeux.js`.
-- Cache PWA v144 (`maths4e-paul-hermann-v144`).
+1. NOUVEAUTÉS DE LA VERSION v145 (LOT 1 DE L'AUDIT EXPERT)
+----------------------------------------------------------
+1) 🔍 Palette de commandes universelle (`Ctrl + K` ou bouton `🔍`) + ⭐ Favoris TBI (`js/v145_modules.js`, IIFE isolée) :
+   * Recherche instantanée dans les 19 chapitres, 22 modules du Labo, 14 jeux TBI et 33 outils/PDF.
+   * Navigation clavier complète (↑ / ↓ / Entrée / Échap) + étoile ☆/⭐ pour épingler jusqu'à
+     6 raccourcis dans la barre « ⭐ Favoris TBI » du Hub (sauvegardés en local).
+2) 🖐️ Mode « Sondage Éclair 4 Doigts / Ardoises » au TBI :
+   * 24 questions diagnostiques 4e ciblant les erreurs classiques (Relatifs, Fractions, Pythagore,
+     Calcul littéral, Équations, Puissances, Proportionnalité, Grandeurs, Statistiques, Cosinus)
+     + mode « ✏️ Question libre » à saisir en direct.
+   * 4 grandes tuiles colorées A/B/C/D (1 à 4 doigts) + révélation avec explication didactique.
+3) 🌙 Harmonisation complète du Mode Sombre (`css/app.css`) :
+   * Règles sombres unifiées pour tous les modules v137–v145 (cartes, tableaux, champs de saisie,
+     modales) afin d'éliminer les encadrés blancs en mode sombre TBI.
+- Encapsulation stricte IIFE (zéro collision de variables globales) & Cache PWA v145.
 
-2. FICHIERS MODIFIÉS DEPUIS LA v143 (6 fichiers)
-------------------------------------------------
+2. FICHIERS MODIFIÉS / AJOUTÉS DEPUIS LA v144 (7 fichiers)
+----------------------------------------------------------
 - Racine : index.html, eleves.html, sw.js, LISEZMOI.txt
-- js/    : v143_modules.js, rituels_jeux.js
+- css/   : app.css
+- js/    : v145_modules.js (NOUVEAU), tbi_tools.js
