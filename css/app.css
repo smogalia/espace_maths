@@ -97,26 +97,50 @@
       flex-shrink: 0;
       background: linear-gradient(135deg, #0f172a 0%, #1e3a5f 100%);
       color: #ffffff;
-      padding: 18px 24px;
+      padding: 8px 16px;
+      min-height: 48px;
       box-shadow: var(--shadow-md);
       display: flex;
       flex-wrap: wrap;
       justify-content: space-between;
       align-items: center;
-      gap: 12px;
+      gap: 8px 12px;
       letter-spacing: normal;
       word-spacing: normal;
     }
+    .hub-brand {
+      display: flex;
+      align-items: center;
+      min-width: 0;
+    }
     .hub-header h1 {
       margin: 0;
-      font-size: clamp(1.15rem, 2.5vw, 1.5rem);
+      font-size: clamp(0.96rem, 1.5vw, 1.12rem);
       font-weight: 800;
       letter-spacing: -0.2px;
+      white-space: nowrap;
+      line-height: 1.2;
     }
-    .hub-header-sub {
-      font-size: 0.88rem;
-      color: #cbd5e1;
-      margin-top: 2px;
+    .hub-brand-sep { opacity: 0.55; margin: 0 2px; }
+    .hub-brand-school { font-weight: 600; color: #cbd5e1; }
+    .hub-header-actions {
+      gap: 6px;
+    }
+    .hub-header .btn {
+      padding: 5px 10px;
+      font-size: 0.8rem;
+      min-height: 32px;
+    }
+    .hub-header .btn-hub-icon {
+      padding: 5px 8px;
+    }
+    .hub-header .clock-pill-top {
+      padding: 4px 9px;
+      font-size: 0.78rem;
+      min-height: 32px;
+    }
+    @media (max-width: 960px) {
+      .hub-brand-sep, .hub-brand-school { display: none; }
     }
     .hub-scroll {
       flex: 1;
