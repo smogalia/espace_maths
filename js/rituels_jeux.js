@@ -3040,7 +3040,8 @@ function switchGamesTab(tab) {
     ['btnGameTabCeb', 'ceb'],
     ['btnGameTabTourney', 'tournament'],
     ['btnGameTabBattleship', 'battleship'],
-    ['btnGameTabCalcPyr', 'calcpyr']
+    ['btnGameTabCalcPyr', 'calcpyr'],
+    ['btnGameTabMagicSudo', 'magicsudo']
   ];
   map.forEach(([id, key]) => {
     const b = document.getElementById(id);
@@ -3075,6 +3076,9 @@ function switchGamesTab(tab) {
   } else if (tab === 'calcpyr' && typeof renderCalcPyrTbiUI === 'function') {
     if (!calcPyrTbi.data) initCalcPyrTbi();
     else renderCalcPyrTbiUI();
+  } else if (tab === 'magicsudo' && typeof renderMagicSudoTbiUI === 'function') {
+    if (!magicSudoState.data) initMagicSudo(false);
+    else renderMagicSudoTbiUI();
   } else {
     renderRallyUI();
   }

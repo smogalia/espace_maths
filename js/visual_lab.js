@@ -88,6 +88,8 @@ function renderVisualLab() {
   else if (vlabTab === 'cercle') renderVLabCercle();
   else if (vlabTab === 'scratch') renderVLabScratch();
   else if (vlabTab === 'barres') renderVLabBarres();
+  else if (vlabTab === 'tableur' && typeof renderVLabTableur === 'function') renderVLabTableur();
+  else if (vlabTab === 'conversions' && typeof renderVLabConversions === 'function') renderVLabConversions();
 }
 
 /* ---------- 13. FONCTIONS (Lecture graphique interactive : image & antécédents) ---------- */

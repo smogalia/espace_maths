@@ -2043,7 +2043,7 @@ function renderStuCalcPyrHtml() {
 }
 
 function applyStuGameUrlParams(game, theme, ai) {
-  const validGames = ['morpion', 'connect4', 'battleship', 'duel', 'pyramid', 'memory', 'pixelart', 'maze', 'calcpyr', 'wordsearch'];
+  const validGames = ['morpion', 'connect4', 'battleship', 'duel', 'pyramid', 'memory', 'pixelart', 'maze', 'calcpyr', 'wordsearch', 'tarsia', 'magicsudo'];
   if (game && validGames.includes(game)) stuGameRoom.activeGame = game;
   const aiOk = ai && AI_LEVELS[ai] ? ai : null;
   if (theme) {
@@ -2076,6 +2076,8 @@ function renderStudentGamesPanel() {
   else if (g === 'maze') bodyHtml = renderStuMazeHtml();
   else if (g === 'calcpyr') bodyHtml = renderStuCalcPyrHtml();
   else if (g === 'wordsearch' && typeof renderStudentWordSearchHtml === 'function') bodyHtml = renderStudentWordSearchHtml();
+  else if (g === 'tarsia' && typeof renderStuTarsiaHtml === 'function') bodyHtml = renderStuTarsiaHtml();
+  else if (g === 'magicsudo' && typeof renderStuMagicSudoHtml === 'function') bodyHtml = renderStuMagicSudoHtml();
   else bodyHtml = renderStuMemAiHtml();
 
   panel.innerHTML = `
@@ -2102,6 +2104,8 @@ function renderStudentGamesPanel() {
         <button type="button" class="defis-subbtn ${g === 'maze' ? 'active' : ''}" onclick="switchStuGame('maze')">🌀 Labyrinthe</button>
         <button type="button" class="defis-subbtn ${g === 'calcpyr' ? 'active' : ''}" onclick="switchStuGame('calcpyr')">🧱 Pyramides</button>
         <button type="button" class="defis-subbtn ${g === 'wordsearch' ? 'active' : ''}" onclick="switchStuGame('wordsearch')">🔤 Mots Mêlés</button>
+        <button type="button" class="defis-subbtn ${g === 'tarsia' ? 'active' : ''}" onclick="switchStuGame('tarsia')">🔺 Tarsia</button>
+        <button type="button" class="defis-subbtn ${g === 'magicsudo' ? 'active' : ''}" onclick="switchStuGame('magicsudo')">🔢 Magique / Sudo</button>
         <button type="button" class="defis-subbtn" style="background:#f8fafc;" onclick="defisSubTab='ceb'; switchStudentTab('defis');">🔢 Compte est Bon ↗</button>
         <button type="button" class="defis-subbtn" style="background:#f8fafc;" onclick="defisSubTab='padlock'; switchStudentTab('defis');">🔐 Cadenas Escape ↗</button>
       </div>

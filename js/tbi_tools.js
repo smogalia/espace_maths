@@ -1083,6 +1083,8 @@ function closeTopOpenModal() {
     ['dictationModal', closeDictationModal],
     ['wheelModal', closeWheelModal],
     ['glossaryModal', closeGlossaryModal],
+    ['tachesComplexesModal', closeComplexTasksModal],
+    ['tarsiaModal', closeTarsiaModal],
     ['codeVerifierModal', closeCodeVerifierModal],
     ['scheduleModal', closeScheduleModal],
     ['pronoteModal', closePronoteModal]
