@@ -1,39 +1,27 @@
-ESPACE VIDÉOPROJECTION MATHS 4e — COLLÈGE PAUL HERMANN (v137)
-Tableur DNB, 12 Tâches Complexes, Puzzles Tarsia, Carrés Magiques/Sudomaths, Conversions & Mode Sombre
-======================================================================================================
+ESPACE VIDÉOPROJECTION MATHS 4e — COLLÈGE PAUL HERMANN (v138)
+Générateur de DM Clé en main (PDF), Droite Graduée Interactive (Labo #21) & Appréciations Bulletin
+==================================================================================================
 
-1. NOUVEAUTÉS DE LA VERSION v137 (5 CHANTIERS COMPLETS — SUR BASE v136)
------------------------------------------------------------------------
-1) 📊 Simulateur « Tableur Collège » (Labo Animations #19 — TBI & Portail Élèves, `js/v137_modules.js`) :
-   * Feuille interactive A1→F8 évaluant en direct les formules DNB (`=A2*3+5`, `=SOMME(B2:B6)`,
-     `=MOYENNE(...)`, `=B2^2`, `=RACINE(...)`) avec étirement automatique vers le bas/la droite.
-   * 10 défis guidés type Brevet (programme de calcul, équations par essais, facture SOMME,
-     soldes −20 %, moyenne pondérée, puissances de 2, Pythagore, vitesse, comparaison de tarifs)
-     + feuille vierge + indice + vérification automatique.
-2) 🧩 Atelier « 12 Tâches Complexes & Problèmes Ouverts » (TBI + Portail Élèves + PDF) :
-   * 12 situations concrètes couvrant le programme de 4e (randonnée Cilaos, voile d'ombrage
-     Pythagore/Cosinus, réservoir conique, carrelage PGCD, double démarque, Thalès, maquette k³,
-     abonnements, stats, tombola, barres Erasmus+, fractions de reste).
-   * Différenciation en direct : 3 boutons « 💡 Coup de pouce 1→2→3 », affichage des 6 compétences
-     et export PDF (sujet élève + 3 cartes « Coup de pouce » à découper + corrigé enseignant).
-3) 🔺 Générateur de Puzzles « Tarsia / Triominos » (Hexagone 6 pièces — PDF + Interactif Élèves) :
-   * 6 thèmes (Relatifs, Fractions, Calcul littéral, Équations, Puissances, Pourcentages).
-   * Export PDF : planche des 6 triangles mélangés à découper + corrigé assemblé.
-   * Version interactive dans la Salle de Jeux du Portail Élèves (échanger / pivoter les triangles,
-     arêtes vertes en direct, +50 XP & code `PH-JEU-...`).
-4) 🔢 Jeu « Carrés Magiques 3×3 & Sudomaths 4×4 » (13e jeu TBI, 12e jeu Élèves & PDF 4 grilles/A4) :
-   * Carrés magiques 3×3 (Relatifs, Fractions, Entiers) et Sudomaths 4×4 à zones colorées Σ.
-   * Vérification case par case, bouton indice, crédit îlots au TBI, XP/code côté élève et
-     export PDF (4 grilles par feuille A4 + page corrigés).
-5) 🌙 Mode Sombre Confort + 📏 Tableau de Conversion Interactif (Labo Animations #20) :
-   * Bascule « 🌙 Sombre / ☀️ Clair » sur le Hub, en séance TBI et sur `eleves.html` (mémorisé
-     localement, désactivé automatiquement à l'impression).
-   * Tableau de conversion dynamique (Longueurs 1 col., Aires 2 col., Volumes & Litres 3 col.
-     avec 1 dm³ = 1 L, et Durées h min ↔ heures décimales) déplaçant visuellement la virgule.
-- Cache PWA v137 (`maths4e-paul-hermann-v137` + ajout `./js/v137_modules.js`).
+1. NOUVEAUTÉS DE LA VERSION v138
+--------------------------------
+1) 📄 Générateur de « Devoir Maison (DM) Clé en main » (PDF + Corrigé + QR, `js/v138_modules.js`) :
+   * Assemble en 2 clics un sujet A4 prêt à distribuer : 2 exercices ciblés du chapitre +
+     1 Tâche complexe (prise d'initiative) + 1 Défi Bonus (+2 pts : Carré Magique ou Sudomath) +
+     QR Code vers l'exerciseur/méthode + page Corrigé enseignant séparée.
+   * Accessible depuis `🖨️ Documents & PDF` (Hub) et `🖨️ Exports PDF` (Séance).
+2) 📏 Droite Graduée Interactive (21e module du Labo Animations — TBI & Portail Élèves) :
+   * 3 modes SVG dynamiques :
+     - ± Nombres relatifs (placer A et B, comparer, distance AB et opposé) ;
+     - 🍰 Fractions (subdivisions réglables de 2 à 12, décomposition partie entière + reste) ;
+     - √ Racines carrées (encadrement de √n avec 3 niveaux de zoom : Unités / Dixièmes / Centièmes).
+3) ✍️ Aide aux Appréciations de Bulletin (Pronote — `js/v138_modules.js`, `js/core.js`) :
+   * Accessible depuis `👥 Classe & Outils` et directement depuis le *Bilan Classe*.
+   * Pré-remplit les profils à partir du suivi des exerciseurs de la classe, propose 3 variantes
+     de formulations par profil (Niveau, Attitude, Point fort, Conseil), affiche le compteur de
+     caractères (seuil 300 car. Pronote), copie individuelle en 1 clic + export global / CSV.
+- Cache PWA v138 (`maths4e-paul-hermann-v138` + ajout `./js/v138_modules.js`).
 
-2. FICHIERS MODIFIÉS / AJOUTÉS DEPUIS LA v136 (10 fichiers)
------------------------------------------------------------
+2. FICHIERS MODIFIÉS / AJOUTÉS DEPUIS LA v137 (8 fichiers)
+----------------------------------------------------------
 - Racine : index.html, eleves.html, sw.js, LISEZMOI.txt
-- css/   : app.css
-- js/    : v137_modules.js (NOUVEAU), jeux_eleves.js, rituels_jeux.js, tbi_tools.js, visual_lab.js
+- js/    : v138_modules.js (NOUVEAU), core.js, tbi_tools.js, visual_lab.js

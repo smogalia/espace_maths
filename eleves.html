@@ -9,7 +9,7 @@
   <link rel="manifest" href="manifest.json">
   <link rel="icon" type="image/svg+xml" href="assets/icon.svg">
   <link rel="apple-touch-icon" href="assets/icon-192.png">
-  <link rel="stylesheet" href="css/calc_college.css?v=137">
+  <link rel="stylesheet" href="css/calc_college.css?v=138">
   <style>
     :root {
       --bg: #f1f5f9;
@@ -1406,7 +1406,7 @@
         <p>Collège Paul Hermann • Exerciseurs, 39 Automatismes, Mes Objectifs &amp; Fiches Méthodes (100 % hors-ligne)</p>
       </div>
       <div class="portal-controls">
-        <button type="button" class="btn btn-ghost-dark" onclick="openVisualLab()" title="Manipuler les 20 animations visuelles, Tableur DNB &amp; Conversions">🎬 Labo (20)</button>
+        <button type="button" class="btn btn-ghost-dark" onclick="openVisualLab()" title="Manipuler les 21 animations visuelles, Tableur DNB, Conversions &amp; Droite graduée">🎬 Labo (21)</button>
         <button type="button" class="btn btn-ghost-dark" onclick="openGlossaryModal('glossary', true)" title="Dictionnaire de 59 mots clés de 4e (avec mode bilingue FR/EN)">📖 Glossaire</button>
         <button type="button" class="btn btn-ghost-dark" id="btnStudentCalc" onclick="toggleCalc()" title="Ouvrir la calculatrice Collège Plus Solaire">🧮 Calculatrice</button>
         <button type="button" class="btn btn-ghost-dark" onclick="openPortalTransferModal()" title="Sauvegarder ou transférer tout ton parcours (Leitner, Boss, Badges, Objectifs) vers un autre appareil">🔄 Transférer</button>
@@ -1449,7 +1449,7 @@
   </main>
 
   <footer class="portal-footer">
-    Portail Élèves Maths 4<sup>e</sup> — Collège Paul Hermann • <strong style="font-family:monospace;">v137</strong> • Progression enregistrée uniquement sur cet appareil (RGPD)
+    Portail Élèves Maths 4<sup>e</sup> — Collège Paul Hermann • <strong style="font-family:monospace;">v138</strong> • Progression enregistrée uniquement sur cet appareil (RGPD)
   </footer>
 
   <!-- MODALE FICHE MÉTHODE -->
@@ -1529,7 +1529,7 @@
   <div class="modal-overlay" id="visualLabModal" role="dialog" aria-modal="true" aria-labelledby="visualLabTitle" onclick="if(event.target===this) closeVisualLab()">
     <div class="modal-box" style="max-width:960px;">
       <div class="modal-head">
-        <h2 id="visualLabTitle">🎬 Labo d'animations visuelles 4<sup>e</sup> (20 modules interactifs)</h2>
+        <h2 id="visualLabTitle">🎬 Labo d'animations visuelles 4<sup>e</sup> (21 modules interactifs)</h2>
         <button type="button" class="modal-close" onclick="closeVisualLab()" aria-label="Fermer">✕</button>
       </div>
       <div class="modal-tabs" id="visualLabTabs">
@@ -1553,6 +1553,7 @@
         <button type="button" class="modal-tab" data-vlab="barres" onclick="switchVisualLabTab('barres')">📊 Barres Éq.</button>
         <button type="button" class="modal-tab" data-vlab="tableur" onclick="switchVisualLabTab('tableur')">📊 Tableur DNB</button>
         <button type="button" class="modal-tab" data-vlab="conversions" onclick="switchVisualLabTab('conversions')">📏 Conversions</button>
+        <button type="button" class="modal-tab" data-vlab="droite" onclick="switchVisualLabTab('droite')">📏 Droite graduée</button>
       </div>
       <div class="modal-body" id="visualLabBody" style="padding:16px;"></div>
     </div>
@@ -1569,38 +1570,39 @@
     </div>
   </div>
 
-  <script src="js/math_helpers.js?v=137"></script>
-  <script src="js/visual_lab.js?v=137"></script>
-  <script src="js/v136_addons.js?v=137"></script>
-  <script src="js/v137_modules.js?v=137"></script>
-  <script src="js/cartes_mentales_fc.js?v=137"></script>
-  <script src="js/questions_jeux.js?v=137"></script>
-  <script src="js/jeux_eleves.js?v=137"></script>
-  <script src="js/qr_svg.js?v=137"></script>
-  <script src="js/calc_college.js?v=137"></script>
-  <script src="chapitres/ch01_produit_en_croix.js?v=137"></script>
-  <script src="chapitres/ch02_pythagore.js?v=137"></script>
-  <script src="chapitres/ch03_relatifs.js?v=137"></script>
-  <script src="chapitres/ch04_fractions.js?v=137"></script>
-  <script src="chapitres/ch05_calcul_litteral_equations.js?v=137"></script>
-  <script src="chapitres/ch06_puissances.js?v=137"></script>
-  <script src="chapitres/ch07_thales.js?v=137"></script>
-  <script src="chapitres/ch08_statistiques.js?v=137"></script>
-  <script src="chapitres/ch09_probabilites.js?v=137"></script>
-  <script src="chapitres/ch10_espace_volumes.js?v=137"></script>
-  <script src="chapitres/ch11_cosinus.js?v=137"></script>
-  <script src="chapitres/ch12_transformations.js?v=137"></script>
-  <script src="chapitres/ch13_grandeurs_composees.js?v=137"></script>
-  <script src="chapitres/ch14_arithmetique.js?v=137"></script>
-  <script src="chapitres/ch15_triangles_egaux.js?v=137"></script>
-  <script src="chapitres/ch16_notion_fonction.js?v=137"></script>
-  <script src="chapitres/ch17_milieux_cercle_circonscrit.js?v=137"></script>
-  <script src="chapitres/ch18_pensee_informatique_scratch.js?v=137"></script>
-  <script src="chapitres/ch19_modeles_en_barres.js?v=137"></script>
-  <script src="chapitres/automatismes_4e_flash.js?v=137"></script>
-  <script src="chapitres/trouve_erreur_4e.js?v=137"></script>
-  <script src="chapitres/objectifs_4e.js?v=137"></script>
-  <script src="exerciceurs/registre_exerciceurs.js?v=137"></script>
+  <script src="js/math_helpers.js?v=138"></script>
+  <script src="js/visual_lab.js?v=138"></script>
+  <script src="js/v136_addons.js?v=138"></script>
+  <script src="js/v137_modules.js?v=138"></script>
+  <script src="js/v138_modules.js?v=138"></script>
+  <script src="js/cartes_mentales_fc.js?v=138"></script>
+  <script src="js/questions_jeux.js?v=138"></script>
+  <script src="js/jeux_eleves.js?v=138"></script>
+  <script src="js/qr_svg.js?v=138"></script>
+  <script src="js/calc_college.js?v=138"></script>
+  <script src="chapitres/ch01_produit_en_croix.js?v=138"></script>
+  <script src="chapitres/ch02_pythagore.js?v=138"></script>
+  <script src="chapitres/ch03_relatifs.js?v=138"></script>
+  <script src="chapitres/ch04_fractions.js?v=138"></script>
+  <script src="chapitres/ch05_calcul_litteral_equations.js?v=138"></script>
+  <script src="chapitres/ch06_puissances.js?v=138"></script>
+  <script src="chapitres/ch07_thales.js?v=138"></script>
+  <script src="chapitres/ch08_statistiques.js?v=138"></script>
+  <script src="chapitres/ch09_probabilites.js?v=138"></script>
+  <script src="chapitres/ch10_espace_volumes.js?v=138"></script>
+  <script src="chapitres/ch11_cosinus.js?v=138"></script>
+  <script src="chapitres/ch12_transformations.js?v=138"></script>
+  <script src="chapitres/ch13_grandeurs_composees.js?v=138"></script>
+  <script src="chapitres/ch14_arithmetique.js?v=138"></script>
+  <script src="chapitres/ch15_triangles_egaux.js?v=138"></script>
+  <script src="chapitres/ch16_notion_fonction.js?v=138"></script>
+  <script src="chapitres/ch17_milieux_cercle_circonscrit.js?v=138"></script>
+  <script src="chapitres/ch18_pensee_informatique_scratch.js?v=138"></script>
+  <script src="chapitres/ch19_modeles_en_barres.js?v=138"></script>
+  <script src="chapitres/automatismes_4e_flash.js?v=138"></script>
+  <script src="chapitres/trouve_erreur_4e.js?v=138"></script>
+  <script src="chapitres/objectifs_4e.js?v=138"></script>
+  <script src="exerciceurs/registre_exerciceurs.js?v=138"></script>
 
   <script>
     const EX_STORAGE_PREFIX = 'paul_hermann_exerciceur_v1_';
