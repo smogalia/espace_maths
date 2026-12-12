@@ -1,32 +1,18 @@
-ESPACE VIDÉOPROJECTION MATHS 4e — COLLÈGE PAUL HERMANN (v143)
-Instruments Géométrie TBI, Fin de Séance Pronote, Blocs Scratch (10 défis), Taboo (40 cartes) & Labo Diagrammes
-=================================================================================================================
+ESPACE VIDÉOPROJECTION MATHS 4e — COLLÈGE PAUL HERMANN (v144)
+Correctif express v143 : déblocage complet de Taboo, Instruments TBI, Fin de Séance & Labo Diagrammes
+=====================================================================================================
 
-1. NOUVEAUTÉS DE LA VERSION v143 (5 CHANTIERS COMPLETS)
--------------------------------------------------------
-1) 📐 Instruments de Géométrie Virtuels au TBI (`js/v143_modules.js`, `css/app.css`) :
-   * Règle graduée (15 cm), Équerre (90° graduée) et Rapporteur (0–180° double graduation)
-     déplaçables et orientables au degré près (−5°/−1°/0°/+1°/+5° + poignée de rotation libre 🔄)
-     directement par-dessus les exercices ou le tableau blanc.
-   * Accessible en 1 clic depuis la barre de séance TBI (`📐 Inst.`) et `👥 Classe ▾`.
-2) 📋 Écran « Fin de Séance & Devoirs pour Pronote » (TBI + QR Code) :
-   * Projection propre « 📌 Pour le prochain cours » (date, cases à cocher rapides, consigne libre
-     et QR Code direct vers l'exerciseur ou la fiche méthode du chapitre).
-   * Bouton « 📋 Copier pour Pronote » formatant le texte prêt à coller dans le cahier de textes.
-3) 🐱 Atelier « Blocs Scratch dans l'ordre » (10 défis type Brevet — TBI & Portail Élèves) :
-   * 10 défis progressifs (programmes de calcul, carré, triangle équilatéral 120°, Si... sinon,
-     soldes −20 %, escalier, Pythagore, double variable, rosace 6 carrés) avec blocs colorés Scratch,
-     réordonnancement `▲ / ▼`, trace d'exécution, XP et code Pronote `PH-SCR-...`.
-4) 🗣️ Jeu Oral « Taboo Maths 4e » (40 cartes — 14e jeu TBI en Îlots) :
-   * 40 cartes de vocabulaire 4e (mot cible vert + 3 mots interdits rouges), chrono 60 s, boutons
-     `✅ Trouvé (+1 pt)`, `🚫 Mot interdit`, `⏭️ Passer` et crédit direct au tableau des îlots.
-5) 📊 Labo « Diagrammes & Angles » (22e module du Labo Animations — TBI & Portail Élèves) :
-   * Saisie libre (2 à 6 catégories) + 4 jeux de données prêts → Diagramme en bâtons + Diagramme
-     circulaire (360°) en direct + tableau complet Effectifs / Fréquences (%) / Angles (°).
-- Cache PWA v143 (`maths4e-paul-hermann-v143` + ajout `./js/v143_modules.js`).
+1. CORRECTIFS DE LA VERSION v144
+--------------------------------
+- Correction d'un conflit de nom de variable globale (`geoToolsState`, déjà défini dans
+  `js/tbi_tools.js`) qui empêchait le chargement de `js/v143_modules.js` sur `index.html`.
+- Renommage en `v143GeoToolsState` dans `js/v143_modules.js` : rétablit instantanément sur
+  `index.html` le jeu oral **🗣️ Taboo Maths 4e** (40 cartes), les boutons **📐 Inst.** et
+  **📋 Devoirs**, l'atelier **🐱 Blocs Scratch** et le 22e module Labo **📊 Diagrammes**.
+- Arrêt propre du chrono Taboo lors d'un changement d'onglet dans `js/rituels_jeux.js`.
+- Cache PWA v144 (`maths4e-paul-hermann-v144`).
 
-2. FICHIERS MODIFIÉS / AJOUTÉS DEPUIS LA v142 (9 fichiers)
-----------------------------------------------------------
+2. FICHIERS MODIFIÉS DEPUIS LA v143 (6 fichiers)
+------------------------------------------------
 - Racine : index.html, eleves.html, sw.js, LISEZMOI.txt
-- css/   : app.css
-- js/    : v143_modules.js (NOUVEAU), rituels_jeux.js, tbi_tools.js, visual_lab.js
+- js/    : v143_modules.js, rituels_jeux.js
