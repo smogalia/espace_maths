@@ -1085,6 +1085,8 @@ function closeTopOpenModal() {
     ['glossaryModal', closeGlossaryModal],
     ['tachesComplexesModal', closeComplexTasksModal],
     ['tarsiaModal', closeTarsiaModal],
+    ['dmGeneratorModal', closeDmGeneratorModal],
+    ['bulletinModal', closeBulletinModal],
     ['codeVerifierModal', closeCodeVerifierModal],
     ['scheduleModal', closeScheduleModal],
     ['pronoteModal', closePronoteModal]

@@ -1540,6 +1540,9 @@ function openClassBilanModal() {
   const objStats = getClassObjectifsStats(cls);
 
   document.getElementById('classBilanBody').innerHTML = `
+    <div style="display:flex; justify-content:flex-end; margin-bottom:4px;">
+      <button type="button" class="btn btn-primary bilan-no-print" style="padding:6px 13px; font-size:0.82rem;" onclick="closeClassBilanModal(); openBulletinModal();">✍️ Aide aux Appréciations de Bulletin (Pronote)</button>
+    </div>
     <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(170px, 1fr)); gap:10px; text-align:center;">
       <div style="background:#eef2ff; border:1.5px solid #c7d2fe; border-radius:12px; padding:12px;">
         <div style="font-size:0.74rem; font-weight:800; color:#4338ca; text-transform:uppercase;">Exercices faits</div>
