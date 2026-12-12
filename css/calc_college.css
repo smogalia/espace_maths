@@ -621,3 +621,151 @@ body.dys-mode .ti-lcd {
     display: none !important;
   }
 }
+
+/* ==========================================================================
+ * AMÉLIORATIONS CALCULATRICE v141 : TI⇄CASIO, GRAND ÉCRAN TBI, PILULE,
+ * BARRE RAPIDE (PGCD / PPCM / VÉRIF) & HISTORIQUE INTERACTIF
+ * ========================================================================== */
+.calc-header-left {
+  display: flex; align-items: center; gap: 6px; min-width: 0; overflow: hidden;
+}
+.calc-brand-btn {
+  background: rgba(56, 189, 248, 0.2); border: 1px solid rgba(56, 189, 248, 0.55);
+  color: #e0f2fe; border-radius: 6px; padding: 2px 6px; font-size: 0.66rem;
+  font-weight: 900; cursor: pointer; font-family: inherit; white-space: nowrap;
+}
+.calc-brand-btn:hover { background: rgba(56, 189, 248, 0.36); color: #ffffff; }
+.calc-guide-btn.is-active { background: #2563eb !important; color: #ffffff !important; border-color: #93c5fd !important; }
+
+.ti-keytrail-bar {
+  display: flex; align-items: center; background: #0f172a;
+  border-bottom: 1px solid rgba(255,255,255,0.1);
+}
+.ti-keytrail-bar.hidden-trail { display: none !important; }
+.ti-keytrail-bar .ti-keytrail { flex: 1; border-bottom: none; }
+.ti-kt-copy {
+  background: transparent; border: none; border-left: 1px solid rgba(255,255,255,0.12);
+  color: #cbd5e1; padding: 4px 7px; font-size: 0.72rem; cursor: pointer; flex-shrink: 0;
+}
+.ti-kt-copy:hover { color: #ffffff; background: rgba(255,255,255,0.1); }
+
+/* Barre rapide Collège 4e (PGCD, PPCM, = Vérif, Hist., Copier) */
+.ti-quick-bar {
+  display: grid; grid-template-columns: repeat(4, 1fr) auto; gap: calc(4px * var(--cs));
+  margin: calc(6px * var(--cs)) 0 calc(5px * var(--cs)) 0;
+}
+.ti-qbtn {
+  background: rgba(15, 23, 42, 0.65); color: #e2e8f0; border: 1px solid rgba(148, 163, 184, 0.45);
+  border-radius: calc(7px * var(--cs)); padding: calc(4px * var(--cs)) calc(5px * var(--cs));
+  font-size: calc(0.68rem * var(--cs)); font-weight: 900; cursor: pointer; font-family: inherit;
+  transition: background 0.12s ease, transform 0.08s ease;
+}
+.ti-qbtn:hover { background: rgba(30, 41, 59, 0.92); color: #ffffff; }
+.ti-qbtn:active { transform: translateY(1px); }
+.ti-qbtn-verif { background: rgba(22, 163, 74, 0.28); border-color: rgba(134, 239, 172, 0.65); color: #dcfce7; }
+.ti-qbtn-verif:hover { background: rgba(22, 163, 74, 0.48); }
+.ti-qbtn.is-active { background: #4f46e5; border-color: #a5b4fc; color: #ffffff; }
+
+/* Tiroir Historique interactif */
+.ti-hist-drawer {
+  display: none; flex-direction: column; gap: 4px;
+  background: #f8fafc; color: #0f172a; border: 1.5px solid #94a3b8;
+  border-radius: calc(10px * var(--cs)); padding: 6px; margin-bottom: calc(6px * var(--cs));
+  max-height: calc(165px * var(--cs)); overflow-y: auto;
+}
+.ti-hist-drawer.open { display: flex; }
+.ti-hist-head {
+  display: flex; justify-content: space-between; align-items: center;
+  font-size: 0.7rem; font-weight: 900; color: #334155; padding-bottom: 4px; border-bottom: 1px solid #cbd5e1;
+}
+.ti-hist-clear {
+  background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; border-radius: 5px;
+  font-size: 0.65rem; font-weight: 800; padding: 1px 6px; cursor: pointer; font-family: inherit;
+}
+.ti-hist-empty { font-size: 0.74rem; color: #64748b; text-align: center; padding: 8px 4px; font-weight: 700; }
+.ti-hist-list { display: flex; flex-direction: column; gap: 3px; }
+.ti-hist-row { display: flex; align-items: stretch; gap: 4px; }
+.ti-hist-expr {
+  flex: 1; display: flex; justify-content: space-between; align-items: center; gap: 6px;
+  background: #ffffff; border: 1px solid #cbd5e1; border-radius: 6px; padding: 4px 7px;
+  cursor: pointer; font-family: inherit; text-align: left; min-width: 0;
+}
+.ti-hist-expr:hover { background: #eef2ff; border-color: #6366f1; }
+.ti-hist-e { font-size: 0.72rem; font-weight: 700; color: #334155; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ti-hist-r { font-size: 0.74rem; font-weight: 900; color: #1e3a8a; flex-shrink: 0; }
+.ti-hist-use-res {
+  background: #eef2ff; color: #3730a3; border: 1px solid #c7d2fe; border-radius: 6px;
+  font-size: 0.66rem; font-weight: 900; padding: 0 6px; cursor: pointer; font-family: inherit; flex-shrink: 0;
+}
+.ti-hist-use-res:hover { background: #4f46e5; color: #ffffff; }
+
+/* Mode Grand Écran LCD (TBI) */
+.calc-widget.big-lcd .ti-lcd {
+  padding: calc(12px * var(--cs)) calc(12px * var(--cs)) calc(10px * var(--cs)) calc(12px * var(--cs));
+  min-height: calc(128px * var(--cs));
+}
+.calc-widget.big-lcd .ti-lcd-expr { font-size: calc(1.38rem * var(--cs)); min-height: calc(36px * var(--cs)); }
+.calc-widget.big-lcd .ti-lcd-res  { font-size: calc(2.15rem * var(--cs)); min-height: calc(44px * var(--cs)); }
+.calc-widget.big-lcd .ti-lcd-sub  { font-size: calc(0.86rem * var(--cs)); }
+
+/* Mode Réduit en pilule flottante */
+.calc-mini-res {
+  display: none; font-size: 0.76rem; font-weight: 900; color: #fde047;
+  background: rgba(255,255,255,0.12); padding: 1px 7px; border-radius: 999px;
+  cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 120px;
+}
+.calc-widget.minimized {
+  width: auto !important; min-width: 240px; max-width: 92vw;
+  border-radius: 999px !important;
+}
+.calc-widget.minimized .calc-mini-res { display: inline-block; }
+.calc-widget.minimized .ti-shell,
+.calc-widget.minimized .ti-keytrail-bar,
+.calc-widget.minimized .calc-resize-handle,
+.calc-widget.minimized .calc-zoom-group,
+.calc-widget.minimized #btnCalcBrand,
+.calc-widget.minimized #btnCalcBigLcd,
+.calc-widget.minimized #btnCalcKeys,
+.calc-widget.minimized #btnCalcMemoGuide {
+  display: none !important;
+}
+
+/* 🎨 Thème authentique CASIO fx-92 Collège (ClassWiz) */
+.calc-widget.brand-casio .ti-shell {
+  background: linear-gradient(180deg, #e2e8f0 0%, #cbd5e1 100%);
+}
+.calc-widget.brand-casio .ti-top-brand { color: #0f172a; }
+.calc-widget.brand-casio .ti-brand-main strong { color: #0f172a; letter-spacing: 0.06em; }
+.calc-widget.brand-casio .ti-brand-main span { color: #1d4ed8; font-weight: 900; }
+.calc-widget.brand-casio .ti-brand-sub { color: #0369a1; font-weight: 900; }
+.calc-widget.brand-casio .ti-face {
+  background: linear-gradient(180deg, #1e293b 0%, #334155 58%, #1e293b 100%);
+  border-color: #475569;
+}
+.calc-widget.brand-casio .ti-btn-2nd {
+  background: linear-gradient(180deg, #f59e0b 0%, #d97706 100%);
+  color: #0f172a; border-color: #b45309;
+}
+.calc-widget.brand-casio .ti-sec { color: #fcd34d; }
+.calc-widget.brand-casio .ti-btn-teal {
+  background: linear-gradient(180deg, #334155 0%, #1e293b 100%);
+  border-color: #475569; color: #f8fafc;
+}
+.calc-widget.brand-casio #calcBtnSuppr,
+.calc-widget.brand-casio #calcBtnAnnul {
+  background: linear-gradient(180deg, #ea580c 0%, #c2410c 100%);
+  border-color: #9a3412; color: #ffffff;
+}
+.calc-widget.brand-casio .ti-btn-op {
+  background: linear-gradient(180deg, #475569 0%, #334155 100%);
+  border-color: #64748b; color: #ffffff;
+}
+.calc-widget.brand-casio .ti-btn-enter {
+  background: linear-gradient(180deg, #2563eb 0%, #1d4ed8 100%);
+  border-color: #1e40af; color: #ffffff;
+}
+.calc-widget.brand-casio .ti-dpad {
+  background: linear-gradient(180deg, #cbd5e1 0%, #94a3b8 100%);
+  border-color: #475569;
+}
+.calc-widget.brand-casio .ti-dpad-btn { color: #0f172a; }
