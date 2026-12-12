@@ -347,6 +347,16 @@ function answerDnlQuiz(optIdx) {
   } else {
     if (typeof stuGameBeep === 'function') stuGameBeep(240, 0.12);
     else if (typeof playPickerTone === 'function') playPickerTone(240, 0.12, 0.45);
+    if (dnlState.isStudent && typeof window.addErrorNotebookItem === 'function') {
+      window.addErrorNotebookItem({
+        key: `dnl_${q.theme}_${q.en.slice(0, 18)}`,
+        source: '🇬🇧 Maths in English',
+        title: `DNL (${q.theme})`,
+        question: q.en,
+        answer: q.shuffledOpts[q.okIdx],
+        detail: `🇫🇷 ${q.fr}`
+      });
+    }
   }
   renderDnlUI();
 }

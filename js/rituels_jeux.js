@@ -1356,6 +1356,7 @@ const EX_CODE_LABELS = {
   DNL: '🇬🇧 Maths in English (DNL 4e)',
   ENI: '💡 Énigme de la Semaine',
   SCR: '🐱 Blocs Scratch dans l\'ordre',
+  DIA: '🎯 Pièges Classiques 4e (Diagnostic)',
   OBJ: 'Mes Objectifs 4e (Auto-évaluation)'
 };
 
