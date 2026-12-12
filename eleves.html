@@ -9,7 +9,7 @@
   <link rel="manifest" href="manifest.json">
   <link rel="icon" type="image/svg+xml" href="assets/icon.svg">
   <link rel="apple-touch-icon" href="assets/icon-192.png">
-  <link rel="stylesheet" href="css/calc_college.css?v=142">
+  <link rel="stylesheet" href="css/calc_college.css?v=143">
   <style>
     :root {
       --bg: #f1f5f9;
@@ -1382,6 +1382,20 @@
       body.dark-mode .btn-secondary { background: #1e293b; color: #e2e8f0; border-color: #475569; }
     }
 
+    /* ==================== BLOCS SCRATCH DANS L'ORDRE (v143) ==================== */
+    .scr-row { display: flex; align-items: center; gap: 8px; padding: 4px 6px; border-radius: 10px; border: 2px solid transparent; }
+    .scr-row.is-ok { background: #dcfce7; border-color: #16a34a; }
+    .scr-row.is-err { background: #fee2e2; border-color: #dc2626; }
+    .scr-step-num { width: 24px; height: 24px; border-radius: 999px; background: #1e293b; color: #ffffff; font-size: 0.76rem; font-weight: 900; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .scr-block { flex: 1; padding: 9px 12px; border-radius: 9px; color: #ffffff; font-weight: 800; font-size: 0.86rem; box-shadow: inset 0 -2px 0 rgba(0,0,0,0.22); white-space: pre-wrap; }
+    .scr-event { background: #eab308; color: #0f172a; }
+    .scr-control { background: #f97316; }
+    .scr-motion { background: #3b82f6; }
+    .scr-looks { background: #8b5cf6; }
+    .scr-sensing { background: #06b6d4; }
+    .scr-var { background: #ea580c; }
+    .scr-pen { background: #10b981; }
+
     .portal-footer {
       text-align: center; font-size: 0.8rem; color: var(--muted);
       padding: 14px 16px; border-top: 1px solid var(--border); background: #ffffff;
@@ -1406,7 +1420,7 @@
         <p>Collège Paul Hermann • Exerciseurs, 39 Automatismes, Mes Objectifs &amp; Fiches Méthodes (100 % hors-ligne)</p>
       </div>
       <div class="portal-controls">
-        <button type="button" class="btn btn-ghost-dark" onclick="openVisualLab()" title="Manipuler les 21 animations visuelles, Tableur DNB, Conversions &amp; Droite graduée">🎬 Labo (21)</button>
+        <button type="button" class="btn btn-ghost-dark" onclick="openVisualLab()" title="Manipuler les 22 animations visuelles, Tableur DNB, Conversions, Droite &amp; Diagrammes">🎬 Labo (22)</button>
         <button type="button" class="btn btn-ghost-dark" id="btnStudentCalc" onclick="toggleCalc()" title="Ouvrir la calculatrice Collège Plus Solaire">🧮 Calculatrice</button>
         <button type="button" class="btn btn-ghost-dark" onclick="openPortalTransferModal()" title="Sauvegarder ou transférer tout ton parcours (Leitner, Boss, Badges, Objectifs) vers un autre appareil">🔄 Transférer</button>
         <button type="button" class="btn btn-ghost-dark" id="btnDysToggle" onclick="toggleStudentDys()">👁️ Confort / Dys</button>
@@ -1448,7 +1462,7 @@
   </main>
 
   <footer class="portal-footer">
-    Portail Élèves Maths 4<sup>e</sup> — Collège Paul Hermann • <strong style="font-family:monospace;">v142</strong> • Progression enregistrée uniquement sur cet appareil (RGPD)
+    Portail Élèves Maths 4<sup>e</sup> — Collège Paul Hermann • <strong style="font-family:monospace;">v143</strong> • Progression enregistrée uniquement sur cet appareil (RGPD)
   </footer>
 
   <!-- MODALE FICHE MÉTHODE -->
@@ -1528,7 +1542,7 @@
   <div class="modal-overlay" id="visualLabModal" role="dialog" aria-modal="true" aria-labelledby="visualLabTitle" onclick="if(event.target===this) closeVisualLab()">
     <div class="modal-box" style="max-width:960px;">
       <div class="modal-head">
-        <h2 id="visualLabTitle">🎬 Labo d'animations visuelles 4<sup>e</sup> (21 modules interactifs)</h2>
+        <h2 id="visualLabTitle">🎬 Labo d'animations visuelles 4<sup>e</sup> (22 modules interactifs)</h2>
         <button type="button" class="modal-close" onclick="closeVisualLab()" aria-label="Fermer">✕</button>
       </div>
       <div class="modal-tabs" id="visualLabTabs">
@@ -1553,6 +1567,7 @@
         <button type="button" class="modal-tab" data-vlab="tableur" onclick="switchVisualLabTab('tableur')">📊 Tableur DNB</button>
         <button type="button" class="modal-tab" data-vlab="conversions" onclick="switchVisualLabTab('conversions')">📏 Conversions</button>
         <button type="button" class="modal-tab" data-vlab="droite" onclick="switchVisualLabTab('droite')">📏 Droite graduée</button>
+        <button type="button" class="modal-tab" data-vlab="diagrammes" onclick="switchVisualLabTab('diagrammes')">📊 Diagrammes</button>
       </div>
       <div class="modal-body" id="visualLabBody" style="padding:16px;"></div>
     </div>
@@ -1569,40 +1584,41 @@
     </div>
   </div>
 
-  <script src="js/math_helpers.js?v=142"></script>
-  <script src="js/visual_lab.js?v=142"></script>
-  <script src="js/v136_addons.js?v=142"></script>
-  <script src="js/v137_modules.js?v=142"></script>
-  <script src="js/v138_modules.js?v=142"></script>
-  <script src="js/v139_modules.js?v=142"></script>
-  <script src="js/cartes_mentales_fc.js?v=142"></script>
-  <script src="js/questions_jeux.js?v=142"></script>
-  <script src="js/jeux_eleves.js?v=142"></script>
-  <script src="js/qr_svg.js?v=142"></script>
-  <script src="js/calc_college.js?v=142"></script>
-  <script src="chapitres/ch01_produit_en_croix.js?v=142"></script>
-  <script src="chapitres/ch02_pythagore.js?v=142"></script>
-  <script src="chapitres/ch03_relatifs.js?v=142"></script>
-  <script src="chapitres/ch04_fractions.js?v=142"></script>
-  <script src="chapitres/ch05_calcul_litteral_equations.js?v=142"></script>
-  <script src="chapitres/ch06_puissances.js?v=142"></script>
-  <script src="chapitres/ch07_thales.js?v=142"></script>
-  <script src="chapitres/ch08_statistiques.js?v=142"></script>
-  <script src="chapitres/ch09_probabilites.js?v=142"></script>
-  <script src="chapitres/ch10_espace_volumes.js?v=142"></script>
-  <script src="chapitres/ch11_cosinus.js?v=142"></script>
-  <script src="chapitres/ch12_transformations.js?v=142"></script>
-  <script src="chapitres/ch13_grandeurs_composees.js?v=142"></script>
-  <script src="chapitres/ch14_arithmetique.js?v=142"></script>
-  <script src="chapitres/ch15_triangles_egaux.js?v=142"></script>
-  <script src="chapitres/ch16_notion_fonction.js?v=142"></script>
-  <script src="chapitres/ch17_milieux_cercle_circonscrit.js?v=142"></script>
-  <script src="chapitres/ch18_pensee_informatique_scratch.js?v=142"></script>
-  <script src="chapitres/ch19_modeles_en_barres.js?v=142"></script>
-  <script src="chapitres/automatismes_4e_flash.js?v=142"></script>
-  <script src="chapitres/trouve_erreur_4e.js?v=142"></script>
-  <script src="chapitres/objectifs_4e.js?v=142"></script>
-  <script src="exerciceurs/registre_exerciceurs.js?v=142"></script>
+  <script src="js/math_helpers.js?v=143"></script>
+  <script src="js/visual_lab.js?v=143"></script>
+  <script src="js/v136_addons.js?v=143"></script>
+  <script src="js/v137_modules.js?v=143"></script>
+  <script src="js/v138_modules.js?v=143"></script>
+  <script src="js/v139_modules.js?v=143"></script>
+  <script src="js/v143_modules.js?v=143"></script>
+  <script src="js/cartes_mentales_fc.js?v=143"></script>
+  <script src="js/questions_jeux.js?v=143"></script>
+  <script src="js/jeux_eleves.js?v=143"></script>
+  <script src="js/qr_svg.js?v=143"></script>
+  <script src="js/calc_college.js?v=143"></script>
+  <script src="chapitres/ch01_produit_en_croix.js?v=143"></script>
+  <script src="chapitres/ch02_pythagore.js?v=143"></script>
+  <script src="chapitres/ch03_relatifs.js?v=143"></script>
+  <script src="chapitres/ch04_fractions.js?v=143"></script>
+  <script src="chapitres/ch05_calcul_litteral_equations.js?v=143"></script>
+  <script src="chapitres/ch06_puissances.js?v=143"></script>
+  <script src="chapitres/ch07_thales.js?v=143"></script>
+  <script src="chapitres/ch08_statistiques.js?v=143"></script>
+  <script src="chapitres/ch09_probabilites.js?v=143"></script>
+  <script src="chapitres/ch10_espace_volumes.js?v=143"></script>
+  <script src="chapitres/ch11_cosinus.js?v=143"></script>
+  <script src="chapitres/ch12_transformations.js?v=143"></script>
+  <script src="chapitres/ch13_grandeurs_composees.js?v=143"></script>
+  <script src="chapitres/ch14_arithmetique.js?v=143"></script>
+  <script src="chapitres/ch15_triangles_egaux.js?v=143"></script>
+  <script src="chapitres/ch16_notion_fonction.js?v=143"></script>
+  <script src="chapitres/ch17_milieux_cercle_circonscrit.js?v=143"></script>
+  <script src="chapitres/ch18_pensee_informatique_scratch.js?v=143"></script>
+  <script src="chapitres/ch19_modeles_en_barres.js?v=143"></script>
+  <script src="chapitres/automatismes_4e_flash.js?v=143"></script>
+  <script src="chapitres/trouve_erreur_4e.js?v=143"></script>
+  <script src="chapitres/objectifs_4e.js?v=143"></script>
+  <script src="exerciceurs/registre_exerciceurs.js?v=143"></script>
 
   <script>
     const EX_STORAGE_PREFIX = 'paul_hermann_exerciceur_v1_';
@@ -4882,6 +4898,16 @@
           </div>`;
       } else if (defisSubTab === 'enigma') {
         inner = typeof renderStudentEnigmaHtml === 'function' ? renderStudentEnigmaHtml() : '';
+      } else if (defisSubTab === 'scratch') {
+        inner = `<div class="boss-card"><div id="stuScratchWrap" style="display:flex; flex-direction:column; gap:12px;"></div></div>`;
+        setTimeout(() => {
+          if (typeof loadScratchChallenge === 'function') {
+            scratchOrdState.targetId = 'stuScratchWrap';
+            scratchOrdState.isStudent = true;
+            if (!scratchOrdState.order.length) loadScratchChallenge(0, true, 'stuScratchWrap');
+            else renderScratchOrderUI();
+          }
+        }, 15);
       } else if (defisSubTab === 'dnl') {
         inner = `<div class="boss-card"><div id="stuDnlWrap" style="display:flex; flex-direction:column; gap:12px;"></div></div>`;
         setTimeout(() => {
@@ -5009,6 +5035,7 @@
           <button type="button" class="defis-subbtn ${defisSubTab === 'taches' ? 'active' : ''}" onclick="defisSubTab='taches'; renderDefisPanel();">🧩 Tâches Complexes (12)</button>
           <button type="button" class="defis-subbtn ${defisSubTab === 'enigma' ? 'active' : ''}" onclick="defisSubTab='enigma'; renderDefisPanel();">💡 Énigme semaine</button>
           <button type="button" class="defis-subbtn ${defisSubTab === 'dnl' ? 'active' : ''}" onclick="defisSubTab='dnl'; renderDefisPanel();">🇬🇧 Maths in English</button>
+          <button type="button" class="defis-subbtn ${defisSubTab === 'scratch' ? 'active' : ''}" onclick="defisSubTab='scratch'; renderDefisPanel();">🐱 Blocs Scratch (10)</button>
           <button type="button" class="defis-subbtn ${defisSubTab === 'padlock' ? 'active' : ''}" onclick="defisSubTab='padlock'; renderDefisPanel();">🔐 Cadenas (${Object.keys(loadPadlockProgress()).length}/19)</button>
           <button type="button" class="defis-subbtn ${defisSubTab === 'ceb' ? 'active' : ''}" onclick="defisSubTab='ceb'; renderDefisPanel();">🔢 Compte est Bon</button>
           <button type="button" class="defis-subbtn ${defisSubTab === 'flashcards' ? 'active' : ''}" onclick="defisSubTab='flashcards'; if(!stuFc.total) initStuFlashcards(); else renderDefisPanel();">🃏 Flashcards 3D (76)</button>

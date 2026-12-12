@@ -10,8 +10,8 @@
   <link rel="manifest" href="manifest.json">
   <link rel="icon" type="image/svg+xml" href="assets/icon.svg">
   <link rel="apple-touch-icon" href="assets/icon-192.png">
-  <link rel="stylesheet" href="css/app.css?v=142">
-  <link rel="stylesheet" href="css/calc_college.css?v=142">
+  <link rel="stylesheet" href="css/app.css?v=143">
+  <link rel="stylesheet" href="css/calc_college.css?v=143">
 </head>
 <body>
 
@@ -33,11 +33,12 @@
           <div class="mega-cols">
             <div class="mega-col">
               <div class="class-popover-title">⚡ Rituels &amp; Animations TBI</div>
-              <button type="button" class="class-popover-item" onclick="closeAllHubMenus(); openVisualLab();"><span>🎬 Labo Animations (21 modules)</span></button>
+              <button type="button" class="class-popover-item" onclick="closeAllHubMenus(); openVisualLab();"><span>🎬 Labo Animations (22 modules)</span></button>
               <button type="button" class="class-popover-item" onclick="closeAllHubMenus(); openComplexTasksModal();"><span>🧩 Tâches Complexes (12 + Indices)</span></button>
               <button type="button" class="class-popover-item" onclick="closeAllHubMenus(); openEnigmaModal();"><span>💡 Énigme de la Semaine (36 + Affiche)</span></button>
               <button type="button" class="class-popover-item" onclick="closeAllHubMenus(); openDnlModal();"><span>🇬🇧 Maths in English (DNL + Audio)</span></button>
               <button type="button" class="class-popover-item" onclick="closeAllHubMenus(); openComparatorModal();"><span>📋 Comparateur de Copies / 2 Méthodes</span></button>
+              <button type="button" class="class-popover-item" onclick="closeAllHubMenus(); openScratchOrderModal();"><span>🐱 Blocs Scratch dans l'ordre (10 défis)</span></button>
               <button type="button" class="class-popover-item" onclick="closeAllHubMenus(); openErrorRitual('all');"><span>🕵️ Trouve l'erreur ! (44 copies)</span></button>
               <button type="button" class="class-popover-item" onclick="closeAllHubMenus(); openDailyChallengeTbiModal(0);"><span>📅 Corriger le Défi du jour</span></button>
               <button type="button" class="class-popover-item" onclick="closeAllHubMenus(); openDictationModal();"><span>🎙️ Calcul Mental Dicté (Audio)</span></button>
@@ -48,7 +49,7 @@
               <button type="button" class="class-popover-item" onclick="closeAllHubMenus(); openDuelModal('hub');"><span>⚔️ Duel TBI (Split-Screen / Dist.)</span></button>
             </div>
             <div class="mega-col">
-              <div class="class-popover-title">🎮 Coin Jeux TBI (13 jeux directs)</div>
+              <div class="class-popover-title">🎮 Coin Jeux TBI (14 jeux directs)</div>
               <div class="mega-games-grid">
                 <button type="button" class="mega-game-tile" onclick="closeAllHubMenus(); openGamesModal('morpion');">⭕ Morpion</button>
                 <button type="button" class="mega-game-tile" onclick="closeAllHubMenus(); openGamesModal('connect4');">🔴 Puissance 4</button>
@@ -62,6 +63,7 @@
                 <button type="button" class="mega-game-tile" onclick="closeAllHubMenus(); openGamesModal('ceb');">🔢 Compte est Bon</button>
                 <button type="button" class="mega-game-tile" onclick="closeAllHubMenus(); openGamesModal('calcpyr');">🧱 Pyramides Calcul</button>
                 <button type="button" class="mega-game-tile" onclick="closeAllHubMenus(); openGamesModal('magicsudo');">🔢 Magique / Sudo</button>
+                <button type="button" class="mega-game-tile" onclick="closeAllHubMenus(); openGamesModal('taboo');">🗣️ Taboo Maths</button>
                 <button type="button" class="mega-game-tile" style="grid-column:1 / -1; justify-content:center; background:rgba(245,158,11,0.22); border-color:rgba(251,191,36,0.55);" onclick="closeAllHubMenus(); openGamesModal('tournament');">🏆 Tournoi d'îlots (Arbre Quarts / Demis / Finale)</button>
               </div>
             </div>
@@ -108,6 +110,8 @@
           <button type="button" class="class-popover-item" onclick="closeAllHubMenus(); openSeatingModal();"><span>🪑 Plan de classe interactif (TBI)</span></button>
           <button type="button" class="class-popover-item" onclick="closeAllHubMenus(); openPickerModal('groups');"><span>👥 Îlots &amp; Groupes TBI (Plein écran)</span></button>
           <button type="button" class="class-popover-item" onclick="closeAllHubMenus(); openRotationModal();"><span>⏱️ Rotations d'Ateliers en Îlots (TBI)</span></button>
+          <button type="button" class="class-popover-item" onclick="closeAllHubMenus(); openEndSessionModal();"><span>📋 Fin de Séance &amp; Devoirs Pronote</span></button>
+          <button type="button" class="class-popover-item" onclick="closeAllHubMenus(); toggleGeoToolsDock(true);"><span>📐 Instruments Géométrie TBI</span></button>
           <button type="button" class="class-popover-item" onclick="closeAllHubMenus(); openClassBilanModal();"><span>📊 Bilan Classe, DNB &amp; Matrice</span></button>
           <button type="button" class="class-popover-item" onclick="closeAllHubMenus(); openBulletinModal();"><span>✍️ Appréciations Bulletin (Pronote)</span></button>
           <button type="button" class="class-popover-item" onclick="closeAllHubMenus(); openObjectifsModal(null, 'track');"><span>🎯 Suivi des objectifs par classe</span></button>
@@ -311,7 +315,7 @@
 
       <!-- PIED DE PAGE VERSION -->
       <footer style="text-align:center; font-size:0.78rem; color:var(--text-muted); padding:8px 0 4px 0; border-top:1px solid var(--border-color);">
-        Espace Vidéoprojection Maths 4<sup>e</sup> — Collège Paul Hermann • <span style="font-family:monospace; font-weight:800; color:var(--text-secondary);">v142</span>
+        Espace Vidéoprojection Maths 4<sup>e</sup> — Collège Paul Hermann • <span style="font-family:monospace; font-weight:800; color:var(--text-secondary);">v143</span>
       </footer>
     </div>
   </div>
@@ -345,6 +349,8 @@
         <button class="btn btn-ghost" id="btnPacerToggle" onclick="toggleSessionPacer()" title="Séquenceur de séance 55 min au TBI (Flash → Leçon → Exercices → Correction → Ticket)">🧭 Rythme 55'</button>
         <button class="btn btn-ghost" id="btnClimate" onclick="cycleClimateMode()" title="Indicateur visuel de niveau sonore au TBI : Silence / Chuchotement / Trop fort (W)">🤫 Climat</button>
         <button class="btn btn-ghost" id="btnFocusMode" onclick="toggleFocusMode()" title="Mode Focus TBI : masque les menus pour éviter toute surcharge visuelle (Z)">🧘 Focus</button>
+        <button class="btn btn-ghost" id="btnGeoTools" onclick="toggleGeoToolsDock()" title="Instruments de géométrie virtuels au TBI : Règle, Équerre &amp; Rapporteur">📐 Inst.</button>
+        <button class="btn btn-ghost" onclick="openEndSessionModal()" title="Écran Fin de Séance &amp; Devoirs à copier pour Pronote (avec QR Code)">📋 Devoirs</button>
         <button class="btn btn-ghost" id="btnDys" onclick="toggleDysMode()" title="Mode Confort / Dys">👁️ Confort / Dys</button>
         <button class="btn btn-ghost" id="btnSessionDark" onclick="toggleDarkMode()" title="Mode sombre confort TBI">🌙 Sombre</button>
         <button class="btn btn-ghost" onclick="changeZoom(-0.1)" title="Réduire le texte">A−</button>
@@ -402,11 +408,12 @@
                 <div class="class-popover-title">⚡ Rituels &amp; Séance</div>
                 <button type="button" class="class-popover-item" onclick="closeSessionActMenu(); openObjectifsModal(activeChapterId, 'track');"><span>🎯 Objectifs du chapitre (TBI)</span></button>
                 <button type="button" class="class-popover-item" onclick="closeSessionActMenu(); openErrorRitual('chapter');"><span>🕵️ Trouve l'erreur !</span><span class="class-popover-meta">L</span></button>
-                <button type="button" class="class-popover-item" onclick="closeSessionActMenu(); openVisualLab();"><span>🎬 Labo Animations (21)</span><span class="class-popover-meta">A</span></button>
+                <button type="button" class="class-popover-item" onclick="closeSessionActMenu(); openVisualLab();"><span>🎬 Labo Animations (22)</span><span class="class-popover-meta">A</span></button>
                 <button type="button" class="class-popover-item" onclick="closeSessionActMenu(); openComplexTasksModal();"><span>🧩 Tâches Complexes (12)</span></button>
                 <button type="button" class="class-popover-item" onclick="closeSessionActMenu(); openEnigmaModal();"><span>💡 Énigme de la Semaine</span></button>
                 <button type="button" class="class-popover-item" onclick="closeSessionActMenu(); openDnlModal();"><span>🇬🇧 Maths in English (DNL)</span></button>
                 <button type="button" class="class-popover-item" onclick="closeSessionActMenu(); openComparatorModal();"><span>📋 Comparateur de Copies (TBI)</span></button>
+                <button type="button" class="class-popover-item" onclick="closeSessionActMenu(); openScratchOrderModal();"><span>🐱 Blocs Scratch (10 défis)</span></button>
                 <button type="button" class="class-popover-item" onclick="closeSessionActMenu(); openRotationModal();"><span>⏱️ Rotations d'Ateliers (Îlots)</span></button>
                 <button type="button" class="class-popover-item" onclick="closeSessionActMenu(); openDailyChallengeTbiModal(0);"><span>📅 Corriger le Défi du jour</span></button>
                 <button type="button" class="class-popover-item" onclick="closeSessionActMenu(); openDictationModal();"><span>🎙️ Calcul Mental Dicté (Audio)</span></button>
@@ -422,7 +429,7 @@
                 <button type="button" class="class-popover-item" onclick="closeSessionActMenu(); openActiveChapterQrModal();"><span>📱 QR Code Exerciseur</span></button>
               </div>
               <div class="mega-col">
-                <div class="class-popover-title">🎮 13 Jeux TBI (Accès direct)</div>
+                <div class="class-popover-title">🎮 14 Jeux TBI (Accès direct)</div>
                 <div class="mega-games-grid">
                   <button type="button" class="mega-game-tile" onclick="closeSessionActMenu(); openGamesModal('morpion');">⭕ Morpion</button>
                   <button type="button" class="mega-game-tile" onclick="closeSessionActMenu(); openGamesModal('connect4');">🔴 Puissance 4</button>
@@ -436,6 +443,7 @@
                   <button type="button" class="mega-game-tile" onclick="closeSessionActMenu(); openGamesModal('ceb');">🔢 Compte est Bon</button>
                   <button type="button" class="mega-game-tile" onclick="closeSessionActMenu(); openGamesModal('calcpyr');">🧱 Pyramides Calcul</button>
                   <button type="button" class="mega-game-tile" onclick="closeSessionActMenu(); openGamesModal('magicsudo');">🔢 Magique / Sudo</button>
+                  <button type="button" class="mega-game-tile" onclick="closeSessionActMenu(); openGamesModal('taboo');">🗣️ Taboo Maths</button>
                   <button type="button" class="mega-game-tile" style="grid-column:1 / -1; justify-content:center; background:rgba(245,158,11,0.22); border-color:rgba(251,191,36,0.55);" onclick="closeSessionActMenu(); openGamesModal('tournament');">🏆 Tournoi d'îlots (Arbre)</button>
                 </div>
               </div>
@@ -1655,6 +1663,7 @@
       <button class="modal-tab" data-vlab="tableur" onclick="switchVisualLabTab('tableur')">📊 Tableur DNB</button>
       <button class="modal-tab" data-vlab="conversions" onclick="switchVisualLabTab('conversions')">📏 Conversions</button>
       <button class="modal-tab" data-vlab="droite" onclick="switchVisualLabTab('droite')">📏 Droite graduée</button>
+      <button class="modal-tab" data-vlab="diagrammes" onclick="switchVisualLabTab('diagrammes')">📊 Diagrammes</button>
     </div>
 
     <div class="modal-body" id="visualLabBody"></div>
@@ -1740,6 +1749,7 @@
             <option value="DIC">DIC — Calcul Mental Dicté (Audio)</option>
             <option value="DNL">DNL — Maths in English (4e)</option>
             <option value="ENI">ENI — Énigme de la Semaine</option>
+            <option value="SCR">SCR — Blocs Scratch dans l'ordre</option>
             <option value="OBJ">OBJ — Mes Objectifs</option>
           </select>
           <label style="display:inline-flex; align-items:center; gap:4px;">
@@ -1911,6 +1921,7 @@
         <button type="button" id="btnGameTabBattleship" onclick="switchGamesTab('battleship')" style="border:none; border-radius:7px; padding:4px 9px; font-size:0.76rem; font-weight:800; cursor:pointer; background:transparent; color:#e2e8f0;">🚢 Bataille Navale</button>
         <button type="button" id="btnGameTabCalcPyr" onclick="switchGamesTab('calcpyr')" style="border:none; border-radius:7px; padding:4px 9px; font-size:0.76rem; font-weight:800; cursor:pointer; background:transparent; color:#e2e8f0;">🧱 Pyramides</button>
         <button type="button" id="btnGameTabMagicSudo" onclick="switchGamesTab('magicsudo')" style="border:none; border-radius:7px; padding:4px 9px; font-size:0.76rem; font-weight:800; cursor:pointer; background:transparent; color:#e2e8f0;">🔢 Magique/Sudo</button>
+        <button type="button" id="btnGameTabTaboo" onclick="switchGamesTab('taboo')" style="border:none; border-radius:7px; padding:4px 9px; font-size:0.76rem; font-weight:800; cursor:pointer; background:transparent; color:#e2e8f0;">🗣️ Taboo</button>
       </div>
     </div>
     <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
@@ -2491,6 +2502,29 @@
   </div>
 </div>
 
+
+<!-- ==================== MODALE FIN DE SÉANCE & DEVOIRS PRONOTE (TBI — v143) ==================== -->
+<div class="modal-overlay" id="endSessionModal" role="dialog" aria-modal="true" aria-labelledby="endSessionTitle">
+  <div class="modal" style="max-width:960px;">
+    <div class="modal-header">
+      <h2 id="endSessionTitle">📋 Fin de Séance &amp; Devoirs pour Pronote (Projection TBI + QR Code)</h2>
+      <button class="modal-close" onclick="closeEndSessionModal()" aria-label="Fermer">✕</button>
+    </div>
+    <div class="modal-body" id="endSessionModalBody" style="display:flex; flex-direction:column; gap:12px;"></div>
+  </div>
+</div>
+
+<!-- ==================== MODALE BLOCS SCRATCH DANS L'ORDRE (10 DÉFIS DNB — v143) ==================== -->
+<div class="modal-overlay" id="scratchOrderModal" role="dialog" aria-modal="true" aria-labelledby="scratchOrderTitle">
+  <div class="modal" style="max-width:860px;">
+    <div class="modal-header">
+      <h2 id="scratchOrderTitle">🐱 Atelier « Blocs Scratch dans l'ordre » (10 défis type Brevet)</h2>
+      <button class="modal-close" onclick="closeScratchOrderModal()" aria-label="Fermer">✕</button>
+    </div>
+    <div class="modal-body" id="scratchOrderBody" style="display:flex; flex-direction:column; gap:12px;"></div>
+  </div>
+</div>
+
 <!-- ==================== INDICATEUR VISUEL CLIMAT DE CLASSE (TBI) ==================== -->
 <div class="climate-pill" id="climatePill" onclick="cycleClimateMode()" title="Cliquer pour changer le niveau sonore attendu (Silence → Chuchotement → Trop fort → Masquer)">
   <span id="climatePillIcon" style="font-size:1.25rem;">🤫</span>
@@ -2591,51 +2625,52 @@
 <div id="print-area"></div>
 
 <!-- ==================== SOCLE MATHÉMATIQUE & QR SVG LOCAL ==================== -->
-<script src="js/math_helpers.js?v=142"></script>
-<script src="js/qr_svg.js?v=142"></script>
+<script src="js/math_helpers.js?v=143"></script>
+<script src="js/qr_svg.js?v=143"></script>
 
 <!-- ==================== CHAPITRES CHARGÉS ==================== -->
 <!-- Pour ajouter un chapitre : place son fichier .js dans chapitres/ puis ajoute une ligne <script> ici -->
-<script src="chapitres/ch01_produit_en_croix.js?v=142"></script>
-<script src="chapitres/ch02_pythagore.js?v=142"></script>
-<script src="chapitres/ch03_relatifs.js?v=142"></script>
-<script src="chapitres/ch04_fractions.js?v=142"></script>
-<script src="chapitres/ch05_calcul_litteral_equations.js?v=142"></script>
-<script src="chapitres/ch06_puissances.js?v=142"></script>
-<script src="chapitres/ch07_thales.js?v=142"></script>
-<script src="chapitres/ch08_statistiques.js?v=142"></script>
-<script src="chapitres/ch09_probabilites.js?v=142"></script>
-<script src="chapitres/ch10_espace_volumes.js?v=142"></script>
-<script src="chapitres/ch11_cosinus.js?v=142"></script>
-<script src="chapitres/ch12_transformations.js?v=142"></script>
-<script src="chapitres/ch13_grandeurs_composees.js?v=142"></script>
-<script src="chapitres/ch14_arithmetique.js?v=142"></script>
-<script src="chapitres/ch15_triangles_egaux.js?v=142"></script>
-<script src="chapitres/ch16_notion_fonction.js?v=142"></script>
-<script src="chapitres/ch17_milieux_cercle_circonscrit.js?v=142"></script>
-<script src="chapitres/ch18_pensee_informatique_scratch.js?v=142"></script>
-<script src="chapitres/ch19_modeles_en_barres.js?v=142"></script>
-<script src="chapitres/progression_spiralee.js?v=142"></script>
-<script src="chapitres/automatismes_4e_flash.js?v=142"></script>
-<script src="chapitres/trouve_erreur_4e.js?v=142"></script>
-<script src="chapitres/objectifs_4e.js?v=142"></script>
-<script src="exerciceurs/registre_exerciceurs.js?v=142"></script>
+<script src="chapitres/ch01_produit_en_croix.js?v=143"></script>
+<script src="chapitres/ch02_pythagore.js?v=143"></script>
+<script src="chapitres/ch03_relatifs.js?v=143"></script>
+<script src="chapitres/ch04_fractions.js?v=143"></script>
+<script src="chapitres/ch05_calcul_litteral_equations.js?v=143"></script>
+<script src="chapitres/ch06_puissances.js?v=143"></script>
+<script src="chapitres/ch07_thales.js?v=143"></script>
+<script src="chapitres/ch08_statistiques.js?v=143"></script>
+<script src="chapitres/ch09_probabilites.js?v=143"></script>
+<script src="chapitres/ch10_espace_volumes.js?v=143"></script>
+<script src="chapitres/ch11_cosinus.js?v=143"></script>
+<script src="chapitres/ch12_transformations.js?v=143"></script>
+<script src="chapitres/ch13_grandeurs_composees.js?v=143"></script>
+<script src="chapitres/ch14_arithmetique.js?v=143"></script>
+<script src="chapitres/ch15_triangles_egaux.js?v=143"></script>
+<script src="chapitres/ch16_notion_fonction.js?v=143"></script>
+<script src="chapitres/ch17_milieux_cercle_circonscrit.js?v=143"></script>
+<script src="chapitres/ch18_pensee_informatique_scratch.js?v=143"></script>
+<script src="chapitres/ch19_modeles_en_barres.js?v=143"></script>
+<script src="chapitres/progression_spiralee.js?v=143"></script>
+<script src="chapitres/automatismes_4e_flash.js?v=143"></script>
+<script src="chapitres/trouve_erreur_4e.js?v=143"></script>
+<script src="chapitres/objectifs_4e.js?v=143"></script>
+<script src="exerciceurs/registre_exerciceurs.js?v=143"></script>
 
-<!-- ==================== MODULES APPLICATIFS (v142) ==================== -->
-<script src="js/core.js?v=142"></script>
-<script src="js/calc_college.js?v=142"></script>
-<script src="js/tbi_tools.js?v=142"></script>
-<script src="js/exports.js?v=142"></script>
-<script src="js/cartes_mentales_fc.js?v=142"></script>
-<script src="js/questions_jeux.js?v=142"></script>
-<script src="js/visual_lab.js?v=142"></script>
-<script src="js/rituels_jeux.js?v=142"></script>
-<script src="js/v136_addons.js?v=142"></script>
-<script src="js/v137_modules.js?v=142"></script>
-<script src="js/v138_modules.js?v=142"></script>
-<script src="js/v139_modules.js?v=142"></script>
-<script src="js/jeux_pro.js?v=142"></script>
-<script src="js/ateliers_v133.js?v=142"></script>
-<script src="js/init.js?v=142"></script>
+<!-- ==================== MODULES APPLICATIFS (v143) ==================== -->
+<script src="js/core.js?v=143"></script>
+<script src="js/calc_college.js?v=143"></script>
+<script src="js/tbi_tools.js?v=143"></script>
+<script src="js/exports.js?v=143"></script>
+<script src="js/cartes_mentales_fc.js?v=143"></script>
+<script src="js/questions_jeux.js?v=143"></script>
+<script src="js/visual_lab.js?v=143"></script>
+<script src="js/rituels_jeux.js?v=143"></script>
+<script src="js/v136_addons.js?v=143"></script>
+<script src="js/v137_modules.js?v=143"></script>
+<script src="js/v138_modules.js?v=143"></script>
+<script src="js/v139_modules.js?v=143"></script>
+<script src="js/v143_modules.js?v=143"></script>
+<script src="js/jeux_pro.js?v=143"></script>
+<script src="js/ateliers_v133.js?v=143"></script>
+<script src="js/init.js?v=143"></script>
 </body>
 </html>
