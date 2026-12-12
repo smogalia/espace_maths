@@ -1,27 +1,36 @@
-ESPACE VIDÉOPROJECTION MATHS 4e — COLLÈGE PAUL HERMANN (v138)
-Générateur de DM Clé en main (PDF), Droite Graduée Interactive (Labo #21) & Appréciations Bulletin
-==================================================================================================
+ESPACE VIDÉOPROJECTION MATHS 4e — COLLÈGE PAUL HERMANN (v139)
+Rotations d'Ateliers TBI, Maths in English (DNL), Dominos PDF, 36 Énigmes & Comparateur de Copies
+=================================================================================================
 
-1. NOUVEAUTÉS DE LA VERSION v138
---------------------------------
-1) 📄 Générateur de « Devoir Maison (DM) Clé en main » (PDF + Corrigé + QR, `js/v138_modules.js`) :
-   * Assemble en 2 clics un sujet A4 prêt à distribuer : 2 exercices ciblés du chapitre +
-     1 Tâche complexe (prise d'initiative) + 1 Défi Bonus (+2 pts : Carré Magique ou Sudomath) +
-     QR Code vers l'exerciseur/méthode + page Corrigé enseignant séparée.
-   * Accessible depuis `🖨️ Documents & PDF` (Hub) et `🖨️ Exports PDF` (Séance).
-2) 📏 Droite Graduée Interactive (21e module du Labo Animations — TBI & Portail Élèves) :
-   * 3 modes SVG dynamiques :
-     - ± Nombres relatifs (placer A et B, comparer, distance AB et opposé) ;
-     - 🍰 Fractions (subdivisions réglables de 2 à 12, décomposition partie entière + reste) ;
-     - √ Racines carrées (encadrement de √n avec 3 niveaux de zoom : Unités / Dixièmes / Centièmes).
-3) ✍️ Aide aux Appréciations de Bulletin (Pronote — `js/v138_modules.js`, `js/core.js`) :
-   * Accessible depuis `👥 Classe & Outils` et directement depuis le *Bilan Classe*.
-   * Pré-remplit les profils à partir du suivi des exerciseurs de la classe, propose 3 variantes
-     de formulations par profil (Niveau, Attitude, Point fort, Conseil), affiche le compteur de
-     caractères (seuil 300 car. Pronote), copie individuelle en 1 clic + export global / CSV.
-- Cache PWA v138 (`maths4e-paul-hermann-v138` + ajout `./js/v138_modules.js`).
+1. NOUVEAUTÉS DE LA VERSION v139 (5 CHANTIERS COMPLETS)
+-------------------------------------------------------
+1) ⏱️ Gestionnaire de « Rotations d'Ateliers en Îlots » (Plein écran TBI, `js/v139_modules.js`) :
+   * 3 à 6 ateliers personnalisables (3 modèles prêts : 4 ateliers classiques, 3 remédiation,
+     5 révision DS), chrono géant réglable (5 à 20 min), barre de progression, sonnerie de fin
+     et bouton « 🔄 Tour suivant » qui décale automatiquement les îlots sur chaque poste.
+2) 🇬🇧 Atelier « Maths in English » (DNL 4e — TBI & Portail Élèves, `js/v139_modules.js`) :
+   * 36 questions bilingues sur 6 thèmes (Pythagoras, Signed Numbers, Fractions, Algebra/Equations,
+     Proportions & %, Geometry) avec bouton « 🇫🇷 Aide traduction » et synthèse vocale anglaise
+     « 🔊 Listen (en-GB) ».
+   * Onglet « 🗣️ Classroom Instructions » : 20 consignes de classe de maths en anglais avec
+     traduction FR masquable et audio en-GB.
+   * Côté Portail Élèves : XP + code Pronote `PH-DNL-...` reconnu dans le Vérificateur en lot.
+3) 🧩 Générateur de « Dominos Mathématiques » (12 ou 16 pièces • PDF 1 page A4 + Corrigé) :
+   * Boucle fermée sans ambiguïté sur 6 thèmes (Relatifs, Fractions, Littéral, Équations,
+     Puissances, Pourcentages), aperçu direct et impression 1 page A4 mélangée à découper +
+     chaîne corrigée numérotée.
+4) 💡 Rituel « Énigme de la Semaine » (36 énigmes — TBI, Affiche A4 & Portail Élèves) :
+   * Banque annuelle de 36 énigmes de logique/maths (sélection automatique par semaine),
+     projection TBI + export « 🖨️ Affiche A4 » pour la porte de salle, et sous-onglet dédié
+     sur `eleves.html` avec indice, +35 XP et code Pronote `PH-ENI-...`.
+5) 📋 Mode « Comparateur de Copies / 2 Méthodes » au TBI (`js/v139_modules.js`) :
+   * 2 panneaux côte à côte (import photo de copie + rotation 90°, ou saisie directe de 2 méthodes),
+     tampons rapides « ✅ Point fort », « ⚠️ Erreur », « 💡 Astuce » et barre interactive des
+     6 compétences (Chercher, Modéliser, Représenter, Raisonner, Calculer, Communiquer).
+- Cache PWA v139 (`maths4e-paul-hermann-v139` + ajout `./js/v139_modules.js`).
 
-2. FICHIERS MODIFIÉS / AJOUTÉS DEPUIS LA v137 (8 fichiers)
+2. FICHIERS MODIFIÉS / AJOUTÉS DEPUIS LA v138 (8 fichiers)
 ----------------------------------------------------------
 - Racine : index.html, eleves.html, sw.js, LISEZMOI.txt
-- js/    : v138_modules.js (NOUVEAU), core.js, tbi_tools.js, visual_lab.js
+- css/   : app.css
+- js/    : v139_modules.js (NOUVEAU), rituels_jeux.js, tbi_tools.js
