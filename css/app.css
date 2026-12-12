@@ -5837,3 +5837,89 @@ math.math-native mi.math-x {
   font-family: monospace; font-weight: 900; font-size: 0.86rem; color: #0f172a;
   border-radius: 3px; border: none; padding: 0;
 }
+
+/* ==================== TABLEUR, CONVERSIONS, MAGIQUE/SUDOMATH & DARK MODE (v137) ==================== */
+.tabl-grid { width: 100%; border-collapse: collapse; font-family: system-ui, Arial, sans-serif; background: #ffffff; }
+.tabl-grid th { background: #e2e8f0; color: #334155; font-size: 0.78rem; font-weight: 900; padding: 6px; border: 1px solid #94a3b8; text-align: center; }
+.tabl-grid .tabl-corner { width: 32px; background: #cbd5e1; }
+.tabl-grid .tabl-rowhdr { width: 32px; }
+.tabl-cell {
+  border: 1px solid #cbd5e1; padding: 7px 8px; text-align: center; font-size: 0.9rem; font-weight: 700;
+  color: #0f172a; cursor: pointer; min-width: 78px; transition: background 0.1s ease;
+}
+.tabl-cell:hover { background: #f1f5f9; }
+.tabl-cell.is-formula { color: #1d4ed8; font-weight: 900; background: #eff6ff; }
+.tabl-cell.is-target { outline: 2px dashed #16a34a; outline-offset: -3px; }
+.tabl-cell.is-sel { outline: 2.5px solid #4f46e5 !important; outline-offset: -2px; background: #eef2ff !important; }
+
+.conv-tbl { width: 100%; border-collapse: collapse; background: #ffffff; text-align: center; }
+.conv-tbl th { border: 1.5px solid #64748b; padding: 6px 4px; font-size: 0.86rem; font-weight: 900; background: #f1f5f9; color: #0f172a; }
+.conv-tbl th.from-u { background: #dbeafe; color: #1d4ed8; }
+.conv-tbl th.to-u { background: #dcfce7; color: #15803d; }
+.conv-liter-row th { font-size: 0.74rem; background: #ecfeff; color: #0369a1; padding: 3px 2px; }
+.conv-tbl td {
+  border: 1px solid #cbd5e1; height: 48px; min-width: 34px; font-size: 1.35rem; font-weight: 900;
+  color: #0f172a; position: relative;
+}
+.conv-tbl td.u-end { border-right: 2.5px solid #334155; }
+.conv-tbl td.z-add { color: #16a34a; background: #f0fdf4; }
+.conv-tbl td.to-col { background: #dcfce7; }
+.conv-comma { position: absolute; right: -4px; bottom: 2px; color: #dc2626; font-size: 1.6rem; font-weight: 900; z-index: 2; }
+
+.ms-grid { display: grid; gap: 6px; margin: 4px auto; }
+.ms-grid.size-3 { grid-template-columns: repeat(3, clamp(74px, 18vw, 96px)); }
+.ms-grid.size-4 { grid-template-columns: repeat(4, clamp(62px, 16vw, 82px)); }
+.ms-cell {
+  aspect-ratio: 1 / 1; border: 2.2px solid #94a3b8; border-radius: 12px; position: relative;
+  display: flex; align-items: center; justify-content: center; font-size: 1.2rem; font-weight: 900; background: #ffffff; color: #0f172a;
+}
+.ms-cell.given { background: #eef2ff; border-color: #3b82f6; color: #1e3a8a; }
+.ms-cell.edit.ok { background: #dcfce7 !important; border-color: #16a34a !important; }
+.ms-cell.edit.err { background: #fee2e2 !important; border-color: #dc2626 !important; }
+.ms-cage-tag { position: absolute; top: 3px; left: 5px; font-size: 0.66rem; font-weight: 900; color: #334155; }
+.ms-in {
+  width: 100%; height: 100%; border: none; background: transparent; text-align: center;
+  font-size: 1.15rem; font-weight: 900; color: #0f172a; font-family: inherit; outline: none; padding-top: 8px;
+}
+
+/* 🌙 Mode Sombre Confort TBI (désactivé à l'impression) */
+@media screen {
+  body.dark-mode {
+    --bg-app: #0b1120;
+    --bg-card: #111827;
+    --bg-subtle: #1e293b;
+    --text-main: #f1f5f9;
+    --text-secondary: #cbd5e1;
+    --text-muted: #94a3b8;
+    --border-color: #334155;
+    --border-strong: #475569;
+    background: #0b1120 !important;
+    color: #f1f5f9 !important;
+  }
+  body.dark-mode .hub-card,
+  body.dark-mode .chapter-card,
+  body.dark-mode .exerciceur-card,
+  body.dark-mode .exercise-card,
+  body.dark-mode .modal,
+  body.dark-mode .sidebar,
+  body.dark-mode .session-main,
+  body.dark-mode .vlab-stage,
+  body.dark-mode .vlab-controls-bar {
+    background: #111827 !important;
+    color: #f1f5f9 !important;
+    border-color: #334155 !important;
+  }
+  body.dark-mode .hub-input,
+  body.dark-mode .hub-select,
+  body.dark-mode .vlab-num-in {
+    background: #1e293b !important;
+    color: #f8fafc !important;
+    border-color: #475569 !important;
+  }
+  body.dark-mode .btn-secondary {
+    background: #1e293b;
+    color: #e2e8f0;
+    border-color: #475569;
+  }
+  body.dark-mode .btn-secondary:hover { background: #334155; }
+}
