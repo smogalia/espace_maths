@@ -21,7 +21,12 @@
     else if (typeof window.playPickerTone === 'function') window.playPickerTone(freq, dur, 0.42);
   }
 
-  let activeTab = 'splat'; // splat | tiles | tokens | fracpow
+  let activeTab = 'splat'; // splat | tiles | tokens | fracpow + extra tabs
+  const extraManipTabs = [];
+  window.registerManipTab = function (tabObj) {
+    if (tabObj && tabObj.id && !extraManipTabs.some(t => t.id === tabObj.id)) extraManipTabs.push(tabObj);
+  };
+  window.refreshManipLab = function () { renderManipLab(); };
 
   function ensureManipModal() {
     let ov = document.getElementById('manipLabOverlay');
@@ -391,14 +396,17 @@
     if (!ov || ov.style.display === 'none') return;
 
     const tabs = [
-      ['splat',   '🎨 SPLAT! & ÉquaSplat'],
-      ['tiles',   '🧱 Tuiles Algébriques'],
-      ['tokens',  '🔴🟢 Jetons Relatifs'],
-      ['fracpow', '📐 Fractions & Puissances']
+      ['splat',   '🎨 SPLAT!'],
+      ['tiles',   '🧱 Tuiles'],
+      ['tokens',  '🔴🟢 Relatifs'],
+      ['fracpow', '📐 Fractions / Puissances'],
+      ...extraManipTabs.map(t => [t.id, t.label])
     ];
 
     let inner = '';
-    if (activeTab === 'splat') inner = renderSplatTab();
+    const extraMatch = extraManipTabs.find(t => t.id === activeTab);
+    if (extraMatch && typeof extraMatch.render === 'function') inner = extraMatch.render();
+    else if (activeTab === 'splat') inner = renderSplatTab();
     else if (activeTab === 'tiles') inner = renderTilesTab();
     else if (activeTab === 'tokens') inner = renderTokensTab();
     else inner = renderFracPowTab();
