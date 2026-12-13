@@ -6115,13 +6115,13 @@ body.dark-mode .cmdk-item:hover { background: #312e81 !important; color: #ffffff
 body.dark-mode .cmdk-cat { background: rgba(129,140,248,0.22) !important; color: #c7d2fe !important; }
 body.dark-mode .hub-fav-edit { background: #312e81 !important; color: #e0e7ff !important; border-color: #6366f1 !important; }
 
-/* ==================== POSITIONNEMENT INFAILLIBLE DES MEGA-MENUS HUB (v148) ==================== */
+/* ==================== POSITIONNEMENT INFAILLIBLE DES MEGA-MENUS HUB (v149) ==================== */
 .hub-header .class-popover.mega-popover {
   position: fixed !important;
-  top: 56px;
-  right: 12px;
-  left: auto;
-  width: min(620px, calc(100vw - 24px)) !important;
+  top: 56px !important;
+  right: 14px !important;
+  left: auto !important;
+  width: min(620px, calc(100vw - 28px)) !important;
   max-height: calc(100vh - 72px) !important;
-  z-index: 260;
+  z-index: 260 !important;
 }
