@@ -1,28 +1,25 @@
-ESPACE VIDÉOPROJECTION MATHS 4e — COLLÈGE PAUL HERMANN (v167)
-Partir d'une difficulté (Prérequis + Étape 0), Exercices Jumeaux, Copier Docs/Word & Clavier Maths Tactile
-==========================================================================================================
+ESPACE VIDÉOPROJECTION MATHS 4e — COLLÈGE PAUL HERMANN (v168)
+Volumes & Vitesse (Manip 15), Chrono d'Atelier & Feu Sonore, Contrôle Commun (/20) & 6 Piliers Prérequis
+========================================================================================================
 
-1. NOUVEAUTÉS DE LA VERSION v167 (`js/v167_modules.js`, IIFE ISOLÉE + `js/v154_modules.js`)
+1. NOUVEAUTÉS DE LA VERSION v168 (`js/v168_modules.js`, IIFE ISOLÉE + `js/v167_modules.js`)
 -------------------------------------------------------------------------------------------
-1) 🎯 Module « Partir d'une difficulté » (Arbre des Prérequis + Étape 0) :
-   * Accessible dans `🎯 Rituels & Jeux ▾`, `🎯 Activités ▾`, `Ctrl+K` (`index.html`) et via le
-     bouton `🎯 Mes Blocages` dans le Parcours Cap Saint-Pierre (`eleves.html`).
-   * Couvre 4 blocages clés de 4e (Pythagore, Relatifs, Fractions, Proportionnalité) : diagnostic
-     rapide ou clic direct sur chaque pastille (⚪/🔴/🟠/🟢) + micro-drills Étape 0 pour débloquer
-     chaque notion antérieure.
-2) 🔁 Atelier « Exercices Jumeaux & Variantes » (TBI & PDF A4) :
-   * 4 thèmes (Relatifs, Pythagore, Fractions, Équations) : affichage côte à côte du Modèle et
-     d'une variante en 1 clic (🔁 Exercice Jumeau, 🟢 + Facile, 🔴 + Difficile, 📖 En Problème
-     ancré à La Réunion) + export fiche A4 (Modèle + Jumeau + Corrigé).
-3) 📋 Bouton universel « Copier pour Docs / Word » (`js/v154_modules.js`) :
-   * Intégré directement dans la barre d'édition de tous les aperçus imprimables pour coller
-     n'importe quelle fiche mise en forme dans Word ou Google Docs en 1 clic.
-4) ⌨️ Clavier Maths Tactile (`±`, `−`, `,`, `/`) (`eleves.html`) :
-   * Pavé numérique dépliable dans les Mini-Manches Express et le Bilan Diagnostic pour faciliter
-     la saisie sur mobile et tablette.
-- Cache PWA v167 (`maths4e-paul-hermann-v167` + ajout `./js/v167_modules.js`).
+1) 📐 2 nouveaux Manipulateurs intégrés dans `🧱 Manipulateurs (15)` (zéro surcharge) :
+   * Volumes Pyramide & Cône (Ch. 10) : vue SVG 3D comparant Pavé/Pyramide et Cylindre/Cône
+     (÷ 3) + conversions automatiques cm³ ↔ dm³ ↔ L ↔ cL.
+   * Vitesse v = d/t & Durées (Ch. 13) : trajets La Réunion (Route des Tamarins, Littoral,
+     Volcan), conversion anti-piège heures-minutes ↔ heures décimales (1 h 30 = 1,5 h) et km/h ↔ m/s.
+2) ⏱️ « Chronomètre d'Atelier & Feu Sonore / Consigne » (TBI — `🎯 Rituels & Jeux ▾`, `🎯 Activités ▾`, `Ctrl+K`) :
+   * Compte à rebours géant (3, 5, 10, 15, 20 min, +1 min), consigne éditable en grand et
+     feu sonore cliquable (🟢 Chuchotement / 🟡 Voix d'îlot / 🔴 Silence absolu).
+3) 📄 Générateur « Contrôle Commun / Mini-Brevet (/20 PDF) » (`🖨️ PDF ▾` & `Ctrl+K`) :
+   * Sélection de 2 à 4 chapitres → sujet A4 sur 20 points (Ex. 1 Automatismes /5 pts +
+     3 exercices ciblés /5 pts chacun) + corrigé détaillé en page 2 (éditable et copiable Docs/Word).
+4) 🎯 Arbre des Prérequis enrichi (`js/v167_modules.js`) :
+   * Ajout des 2 derniers piliers de 4e : Calcul littéral / Équations et Puissances de 10 (6 piliers au total).
+- Cache PWA v168 (`maths4e-paul-hermann-v168` + ajout `./js/v168_modules.js`).
 
-2. FICHIERS MODIFIÉS / AJOUTÉS DEPUIS LA v166 (6 fichiers)
+2. FICHIERS MODIFIÉS / AJOUTÉS DEPUIS LA v167 (6 fichiers)
 ----------------------------------------------------------
 - Racine : index.html, eleves.html, sw.js, LISEZMOI.txt
-- js/    : v167_modules.js (NOUVEAU), v154_modules.js
+- js/    : v168_modules.js (NOUVEAU), v167_modules.js
