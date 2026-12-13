@@ -1,29 +1,16 @@
-ESPACE VIDÉOPROJECTION MATHS 4e — COLLÈGE PAUL HERMANN (v156)
-Coupe des Îlots (Podium TBI), Tâches Complexes Guidées (PH-TCX), Radar Groupes de Besoin & Énoncé Express TBI/PDF
-==================================================================================================================
+ESPACE VIDÉOPROJECTION MATHS 4e — COLLÈGE PAUL HERMANN (v157)
+Correctif impression PDF : suppression automatique de « about:blank » sur tous les documents imprimés
+=====================================================================================================
 
-1. NOUVEAUTÉS DE LA VERSION v156 (4 CHANTIERS — `js/v156_modules.js`, IIFE ISOLÉE)
-----------------------------------------------------------------------------------
-1) 🏆 Coupe des Îlots (TBI — `👥 Classe ▾`, `🎯 Rituels & Jeux ▾`, `Ctrl+K`) :
-   * Tableau de scores persistant par classe (2 à 8 îlots renommables), boutons rapides
-     (`−1 / +1 / +2 / +5 ⭐`), Podium en direct (🥇 1er / 🥈 2e / 🥉 3e) avec célébration
-     sonore et inclusion automatique dans la sauvegarde JSON unifiée (`js/core.js`).
-2) 🧩 Atelier « Tâche Complexe Guidée » (`eleves.html` → `👑 Défis & Badges`) :
-   * 6 missions concrètes de 4e (Pythagore, Pourcentages, Volumes, Vitesse, Proportionnalité,
-     Thalès) découpées en 4 étapes guidées (Données → Outil → Calcul → Conclusion), avec
-     bouton audio DYS `🔊 Lire`, envoi des erreurs au Carnet et code Pronote `PH-TCX-...`.
-3) 📊 Radar « Groupes de Besoin » (`👥 Classe ▾`, Vérificateur en lot ou `Ctrl+K`) :
-   * Analyse les codes Pronote d'un lot d'élèves, affiche le radar des notions fragiles et
-     construit automatiquement 3 groupes de remédiation prêts à l'emploi (🔴 Socle <55 %,
-     🟠 Attendu 55–79 %, 🟢 Expert ≥80 %) avec copie texte et export PDF éditable.
-4) ✍️ Créateur « Énoncé Express TBI / PDF » (`🖨️ PDF ▾`, `🎯 Activités ▾` ou `Ctrl+K`) :
-   * Mini-éditeur avec clavier mathématique (`²`, `³`, `√`, `×`, `÷`, `−`, `π`, `°`, Fraction,
-     Tableau 2×2), aperçu en direct, projection plein écran TBI (zoom A−/A+ + `🔊 Lire`) et
-     impression PDF 1 ou 2 exemplaires par feuille A4 (éditable).
-- Cache PWA v156 (`maths4e-paul-hermann-v156` + ajout `./js/v156_modules.js`).
+1. CORRECTIF DE LA VERSION v157
+-------------------------------
+- Suppression automatique des mentions navigateur (« about:blank », date, URL) en en-tête et
+  pied de page sur tous les documents imprimés / PDF (`js/v154_modules.js` et `js/v150_modules.js`) :
+  passage des marges d'impression en `@page { margin: 0 !important; }` avec report des marges
+  propres dans `body` (`padding: 10mm 11mm !important;`).
+- Cache PWA v157 (`maths4e-paul-hermann-v157`).
 
-2. FICHIERS MODIFIÉS / AJOUTÉS DEPUIS LA v155 (10 fichiers)
------------------------------------------------------------
+2. FICHIERS MODIFIÉS DEPUIS LA v156 (6 fichiers)
+------------------------------------------------
 - Racine : index.html, eleves.html, sw.js, LISEZMOI.txt
-- css/   : app.css
-- js/    : v156_modules.js (NOUVEAU), core.js, tbi_tools.js, v145_modules.js, rituels_jeux.js
+- js/    : v150_modules.js, v154_modules.js
