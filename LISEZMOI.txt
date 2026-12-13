@@ -1,18 +1,24 @@
-ESPACE VIDÉOPROJECTION MATHS 4e — COLLÈGE PAUL HERMANN (v151)
-Correctif express v150 : affichage des 19 chapitres dans Fiche Révision A4, Diaporama & Palette Ctrl+K
-======================================================================================================
+ESPACE VIDÉOPROJECTION MATHS 4e — COLLÈGE PAUL HERMANN (v152)
+Refonte complète de la « Fiche Révision Contrôle A4 » : contenu motivant, contexte & bordures de tableaux nettes
+=================================================================================================================
 
-1. CORRECTIFS DE LA VERSION v151
---------------------------------
-- Correction de l'accès aux variables globales lexicales (`CHAPTERS`, `activeChapterId`,
-  `activeSheetIndex`, `MINDMAPS_4E` déclarées en `const`/`let` et donc absentes de `window.*`) :
-  * `js/v150_modules.js` : rétablit la grille des 19 chapitres dans le générateur
-    « 📄 Fiche Révision Contrôle 1 page A4 », les règles de cours `MINDMAPS_4E` et la détection
-    automatique du chapitre actif en Mode Diaporama.
-  * `js/v145_modules.js` : rétablit également les 19 chapitres dans la Palette `Ctrl + K`.
-- Cache PWA v151 (`maths4e-paul-hermann-v151`).
+1. NOUVEAUTÉS & CORRECTIFS DE LA VERSION v152
+---------------------------------------------
+- Refonte complète du générateur « 📄 Fiche Révision Contrôle A4 » (`js/v150_modules.js`) :
+  * Bandeau motivant « 🎯 MISSION CONTRÔLE RÉUSSI » avec zone Prénom/Nom, Classe, Mon objectif /20
+    et encart de mise en confiance.
+  * Section 1 « 🧠 Ma Boîte à Outils » enrichie sur 2 colonnes pour chaque chapitre :
+    📌 Règles d'or, 🪜 Réflexes méthode, ✨ Exemple modèle et ⚠️ Pièges classiques à éviter.
+  * Section 2 « 💪 Mon Parcours d'Entraînement en 3 Paliers » contextualisée (🥉 Échauffement,
+    🥈 En route vers la réussite, 🥇 Défi Boss) avec 💡 Coup de pouce du prof et cases
+    d'auto-évaluation (`☐ Réussi seul(e) / ☐ Avec indice / ☐ À revoir`).
+  * Section 3 « ✅ Ma Check-list Veille de Contrôle » (4 cases concrètes à cocher avant le DS).
+- Correctif impression tableaux & maths : ajout des bordures nettes (`1.5px solid #334155`,
+  `border-collapse: collapse`, en-têtes grisés, `print-color-adjust: exact`) et des styles
+  fractions/variables (`.frac`, `.num`, `.den`, `.x-var`) dans le document imprimable.
+- Cache PWA v152 (`maths4e-paul-hermann-v152`).
 
-2. FICHIERS MODIFIÉS DEPUIS LA v150 (6 fichiers)
+2. FICHIERS MODIFIÉS DEPUIS LA v151 (5 fichiers)
 ------------------------------------------------
 - Racine : index.html, eleves.html, sw.js, LISEZMOI.txt
-- js/    : v150_modules.js, v145_modules.js
+- js/    : v150_modules.js
