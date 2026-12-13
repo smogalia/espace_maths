@@ -1,33 +1,29 @@
-ESPACE VIDÉOPROJECTION MATHS 4e — COLLÈGE PAUL HERMANN (v155)
-Correctifs tableaux (DS Blanc & Fiches Révision), Vrai/Faux Éclair, Coach Rattrapage, Calcul Mental 2/A4 & Sauvegarde unifiée
-=============================================================================================================================
+ESPACE VIDÉOPROJECTION MATHS 4e — COLLÈGE PAUL HERMANN (v156)
+Coupe des Îlots (Podium TBI), Tâches Complexes Guidées (PH-TCX), Radar Groupes de Besoin & Énoncé Express TBI/PDF
+==================================================================================================================
 
-1. CORRECTIFS DE LA VERSION v155
---------------------------------
-- Tableaux de proportionnalité visibles dans « 📝 DS Blanc Express » (`eleves.html`) :
-  * Ajout des styles `.flash-mini-table`, `.prop-table` et `.x-var` sur le Portail Élèves
-    (bordures nettes 2px, cellules aérées et lisibles).
-- Tableaux de proportionnalité compacts et centrés dans « 📄 Fiche Révision Contrôle A4 »
-  (`js/v150_modules.js`) : passage de `width: 100%` à `width: auto; max-width: 100%; margin: 8px auto;`
-  pour éviter qu'un petit tableau 2×2 n'occupe toute la largeur de la feuille A4.
-
-2. NOUVEAUTÉS DE LA VERSION v155 (4 CHANTIERS — `js/v155_modules.js`, IIFE ISOLÉE)
+1. NOUVEAUTÉS DE LA VERSION v156 (4 CHANTIERS — `js/v156_modules.js`, IIFE ISOLÉE)
 ----------------------------------------------------------------------------------
-1) ⚡ Défi « Vrai ou Faux Éclair » (30 affirmations piégeuses 4e — TBI & Portail Élèves) :
-   * Séries de 15 affirmations avec compteur de Combo 🔥, justification mathématique immédiate,
-     ajout des erreurs au Carnet d'erreurs et code Pronote `PH-VFX-...` (reconnu en lot).
-2) 🎯 Coach « Ma Séance de Rattrapage » sur le Portail Élèves (`eleves.html`) :
-   * Analyse le Carnet d'erreurs et les Flashcards rouges/oranges pour afficher les 3 notions
-     prioritaires du jour + bouton « 🚀 Lancer mon rattrapage (5 min) » pour les consolider.
-3) 🧮 Générateur « Fiche Calcul Mental Chrono » (PDF A4 — 2 fiches/page, `🖨️ PDF ▾` / `Ctrl+K`) :
-   * 1 à 4 thèmes au choix (Relatifs, Fractions, Puissances, Équations, Pourcentages, Carrés/Racines),
-     10 ou 15 calculs, Sujets A/B anti-triche, ligne de découpe, corrigé express page 2 et édition manuelle.
-4) 💾 Sauvegarde JSON unifiée (`js/core.js`) :
-   * L'export et l'import JSON incluent désormais aussi la Frise de Progression Annuelle et
-     les Favoris TBI pour un transfert 100 % fidèle entre PC maison et TBI.
-- Cache PWA v155 (`maths4e-paul-hermann-v155` + ajout `./js/v155_modules.js`).
+1) 🏆 Coupe des Îlots (TBI — `👥 Classe ▾`, `🎯 Rituels & Jeux ▾`, `Ctrl+K`) :
+   * Tableau de scores persistant par classe (2 à 8 îlots renommables), boutons rapides
+     (`−1 / +1 / +2 / +5 ⭐`), Podium en direct (🥇 1er / 🥈 2e / 🥉 3e) avec célébration
+     sonore et inclusion automatique dans la sauvegarde JSON unifiée (`js/core.js`).
+2) 🧩 Atelier « Tâche Complexe Guidée » (`eleves.html` → `👑 Défis & Badges`) :
+   * 6 missions concrètes de 4e (Pythagore, Pourcentages, Volumes, Vitesse, Proportionnalité,
+     Thalès) découpées en 4 étapes guidées (Données → Outil → Calcul → Conclusion), avec
+     bouton audio DYS `🔊 Lire`, envoi des erreurs au Carnet et code Pronote `PH-TCX-...`.
+3) 📊 Radar « Groupes de Besoin » (`👥 Classe ▾`, Vérificateur en lot ou `Ctrl+K`) :
+   * Analyse les codes Pronote d'un lot d'élèves, affiche le radar des notions fragiles et
+     construit automatiquement 3 groupes de remédiation prêts à l'emploi (🔴 Socle <55 %,
+     🟠 Attendu 55–79 %, 🟢 Expert ≥80 %) avec copie texte et export PDF éditable.
+4) ✍️ Créateur « Énoncé Express TBI / PDF » (`🖨️ PDF ▾`, `🎯 Activités ▾` ou `Ctrl+K`) :
+   * Mini-éditeur avec clavier mathématique (`²`, `³`, `√`, `×`, `÷`, `−`, `π`, `°`, Fraction,
+     Tableau 2×2), aperçu en direct, projection plein écran TBI (zoom A−/A+ + `🔊 Lire`) et
+     impression PDF 1 ou 2 exemplaires par feuille A4 (éditable).
+- Cache PWA v156 (`maths4e-paul-hermann-v156` + ajout `./js/v156_modules.js`).
 
-3. FICHIERS MODIFIÉS / AJOUTÉS DEPUIS LA v154 (10 fichiers)
+2. FICHIERS MODIFIÉS / AJOUTÉS DEPUIS LA v155 (10 fichiers)
 -----------------------------------------------------------
 - Racine : index.html, eleves.html, sw.js, LISEZMOI.txt
-- js/    : v155_modules.js (NOUVEAU), v150_modules.js, core.js, tbi_tools.js, v145_modules.js, rituels_jeux.js
+- css/   : app.css
+- js/    : v156_modules.js (NOUVEAU), core.js, tbi_tools.js, v145_modules.js, rituels_jeux.js
