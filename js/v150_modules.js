@@ -342,18 +342,31 @@
     const chList = getChaptersList().filter(c => revSheetState.selectedIds.includes(c.id));
     if (!chList.length) return;
 
-    // 1. L'essentiel du cours (règles MINDMAPS_4E ou résumé)
+    // 1. Boîte à Outils du Contrôle (Règles, Méthode, Exemple modèle & Pièges à éviter)
     const essHtml = chList.map(ch => {
       const mm = getMindMapFor(ch.id);
-      const rules = mm && Array.isArray(mm.rules) ? mm.rules : [ch.description || ch.title];
+      const rules = (mm && Array.isArray(mm.rules) && mm.rules.length) ? mm.rules : [ch.description || ch.title];
+      const methods = (mm && Array.isArray(mm.method) && mm.method.length) ? mm.method : [];
+      const examples = (mm && Array.isArray(mm.example) && mm.example.length) ? mm.example : [];
+      const traps = (mm && Array.isArray(mm.traps) && mm.traps.length) ? mm.traps : [];
       return `
         <div class="box-course">
-          <div class="box-ch-title">${esc(ch.tag)} — ${esc(ch.title)}</div>
-          <ul>${rules.map(r => `<li>${esc(r)}</li>`).join('')}</ul>
+          <div class="box-ch-title">📘 ${esc(ch.tag)} — ${esc(ch.title)}</div>
+          <div class="course-cols">
+            <div>
+              <div class="mini-sub">📌 Règles d’or</div>
+              <ul>${rules.map(r => `<li>${esc(r)}</li>`).join('')}</ul>
+              ${methods.length ? `<div class="mini-sub" style="margin-top:5px;">🪜 Réflexes méthode</div><ul>${methods.map(m => `<li>${esc(m)}</li>`).join('')}</ul>` : ''}
+            </div>
+            <div>
+              ${examples.length ? `<div class="mini-sub">✨ Exemple modèle</div><div class="ex-model-box">${examples.map(e => `<div>${esc(e)}</div>`).join('')}</div>` : ''}
+              ${traps.length ? `<div class="trap-box"><div class="trap-title">⚠️ Pièges classiques à éviter</div><ul>${traps.map(t => `<li>${esc(t)}</li>`).join('')}</ul></div>` : ''}
+            </div>
+          </div>
         </div>`;
     }).join('');
 
-    // 2. 3 Exercices gradués (Socle / Attendu 4e / Expert) piochés dans les chapitres choisis
+    // 2. 3 Exercices gradués avec contexte motivant, coup de pouce et auto-évaluation
     const pool = [];
     chList.forEach(ch => {
       (ch.sheets || []).forEach(sh => {
@@ -362,68 +375,176 @@
         });
       });
     });
+
+    const tierMeta = [
+      { tier: '🥉 Palier 1 — Échauffement (Socle)', pitch: 'Mets la machine en route et sécurise les points faciles du contrôle !', cls: 'tier-1' },
+      { tier: '🥈 Palier 2 — En route vers la réussite (Attendu 4e)', pitch: 'Le cœur du sujet : applique la méthode étape par étape sans sauter de ligne.', cls: 'tier-2' },
+      { tier: '🥇 Palier 3 — Défi Boss (Expert)', pitch: 'Le niveau 18–20/20 : montre que tu maîtrises le chapitre à fond !', cls: 'tier-3' }
+    ];
+
     const picked = [];
     if (pool.length >= 3) {
-      picked.push({ tier: '🥉 Exercice 1 — Palier Socle', ...pool[0] });
-      picked.push({ tier: '🥈 Exercice 2 — Palier Attendu 4e', ...pool[Math.floor(pool.length / 2)] });
-      picked.push({ tier: '🥇 Exercice 3 — Palier Expert', ...pool[pool.length - 1] });
+      picked.push({ ...tierMeta[0], ...pool[0] });
+      picked.push({ ...tierMeta[1], ...pool[Math.floor(pool.length / 2)] });
+      picked.push({ ...tierMeta[2], ...pool[pool.length - 1] });
     } else {
-      pool.forEach((p, i) => picked.push({ tier: `Exercice ${i + 1}`, ...p }));
+      pool.forEach((p, i) => picked.push({ ...(tierMeta[i] || tierMeta[0]), ...p }));
     }
 
     let qrSvg = '';
     if (revSheetState.includeQr && typeof window.generateQrSvg === 'function') {
       let url = 'eleves.html';
       try { url = new URL('eleves.html', window.location.href).href; } catch (e) {}
-      qrSvg = window.generateQrSvg(url, 86);
+      qrSvg = window.generateQrSvg(url, 84);
     }
 
     const exHtml = picked.map(p => `
-      <div class="ex-box">
-        <div class="ex-head"><strong>${esc(p.tier)}</strong> <span>(${esc(p.chTitle)} — ${esc(p.ex.title || '')})</span></div>
+      <div class="ex-box ${p.cls}">
+        <div class="ex-head">
+          <div>
+            <strong>${esc(p.tier)}</strong>
+            <span class="ex-ch-tag">${esc(p.chTitle)}${p.ex.title ? ' • ' + esc(p.ex.title) : ''}</span>
+          </div>
+          <div class="ex-self-eval">☐ Réussi seul(e) &nbsp; ☐ Avec indice &nbsp; ☐ À revoir</div>
+        </div>
+        <div class="ex-pitch">💬 ${esc(p.pitch)}</div>
         <div class="ex-body">${p.ex.statement || ''}</div>
+        ${p.ex.hint ? `<div class="ex-hint">💡 <strong>Coup de pouce du prof :</strong> ${p.ex.hint}</div>` : ''}
       </div>`).join('');
 
     const corrHtml = picked.map(p => {
       const items = Array.isArray(p.ex.items)
-        ? p.ex.items.map(it => `<div class="corr-row">${it.badge ? `<strong>${esc(it.badge)})</strong> ` : ''}${it.html || it.answer || ''}</div>`).join('')
-        : (p.ex.solutionHtml || p.ex.correction || '<em>Corrigé en classe.</em>');
-      return `<div class="ex-box"><div class="ex-head"><strong>Corrigé — ${esc(p.tier)}</strong></div>${items}</div>`;
+        ? p.ex.items.map(it => `<div class="corr-row">${it.badge ? `<span class="corr-badge">${esc(it.badge)}</span> ` : ''}${it.html || it.answer || ''}</div>`).join('')
+        : (p.ex.solutionHtml || p.ex.correction || '<em>Corrigé à vérifier avec le cahier de cours.</em>');
+      return `<div class="ex-box"><div class="ex-head"><strong>✅ Corrigé — ${esc(p.tier)}</strong> <span class="ex-ch-tag">${esc(p.chTitle)}</span></div>${items}</div>`;
     }).join('');
 
     const html = `<!DOCTYPE html><html lang="fr"><head><meta charset="UTF-8"><title>${esc(revSheetState.title)}</title>
       <style>
-        @page { size: A4 portrait; margin: 12mm; }
-        body { font-family: 'Segoe UI', Arial, sans-serif; color: #0f172a; margin: 0; font-size: 11pt; line-height: 1.4; }
-        .sheet-hdr { display: flex; justify-content: space-between; align-items: center; border-bottom: 2.5px solid #1e3a8a; padding-bottom: 8px; margin-bottom: 12px; gap: 12px; }
-        .sheet-title { font-size: 15pt; font-weight: 900; color: #1e3a8a; margin: 0; }
-        .sheet-sub { font-size: 9.5pt; color: #475569; margin-top: 2px; }
-        .sec-lbl { font-size: 10.5pt; font-weight: 900; text-transform: uppercase; color: #1e3a8a; margin: 10px 0 6px 0; border-left: 4px solid #4f46e5; padding-left: 8px; }
-        .course-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 8px; }
-        .box-course { background: #f8fafc; border: 1.2px solid #cbd5e1; border-radius: 8px; padding: 7px 10px; font-size: 9.5pt; }
-        .box-ch-title { font-weight: 900; color: #312e81; margin-bottom: 4px; }
-        .box-course ul { margin: 0; padding-left: 16px; }
-        .ex-box { border: 1.2px solid #cbd5e1; border-radius: 8px; padding: 9px 11px; margin-bottom: 8px; page-break-inside: avoid; }
-        .ex-head { font-size: 10pt; color: #1e293b; border-bottom: 1px solid #e2e8f0; padding-bottom: 4px; margin-bottom: 6px; }
-        .ex-body p { margin: 4px 0; }
-        .corr-row { margin: 4px 0; font-size: 9.8pt; }
-        .page-break { page-break-before: always; }
+        @page { size: A4 portrait; margin: 10mm; }
+        * { box-sizing: border-box; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+        body { font-family: 'Segoe UI', Arial, sans-serif; color: #0f172a; margin: 0; font-size: 10pt; line-height: 1.38; background: #ffffff; }
         .no-print { text-align: right; margin-bottom: 10px; }
-        @media print { .no-print { display: none; } }
+        @media print { .no-print { display: none !important; } }
+
+        /* Bandeau motivant Mission Contrôle */
+        .hero-banner {
+          display: flex; justify-content: space-between; align-items: center; gap: 12px;
+          background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%); color: #ffffff;
+          border-radius: 12px; padding: 11px 14px; margin-bottom: 8px;
+        }
+        .hero-badge { display: inline-block; background: #f59e0b; color: #0f172a; font-weight: 900; font-size: 8pt; padding: 2px 9px; border-radius: 999px; letter-spacing: 0.4px; margin-bottom: 3px; }
+        .sheet-title { font-size: 14pt; font-weight: 900; color: #ffffff; margin: 0; }
+        .sheet-sub { font-size: 8.8pt; color: #cbd5e1; margin-top: 2px; }
+        .qr-card { background: #ffffff; color: #0f172a; border-radius: 9px; padding: 5px 7px; text-align: center; font-size: 7pt; font-weight: 900; flex-shrink: 0; }
+
+        /* Barre identité & objectif */
+        .meta-strip {
+          display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;
+          background: #f1f5f9; border: 1.2px solid #cbd5e1; border-radius: 8px; padding: 6px 11px;
+          font-size: 9pt; font-weight: 800; color: #1e293b; margin-bottom: 8px;
+        }
+        .mot-quote {
+          background: #eef2ff; border-left: 4px solid #4f46e5; border-radius: 0 8px 8px 0;
+          padding: 6px 10px; font-size: 8.8pt; color: #1e1b4b; font-weight: 700; margin-bottom: 9px;
+        }
+
+        .sec-lbl {
+          font-size: 10pt; font-weight: 900; text-transform: uppercase; color: #1e3a8a;
+          margin: 9px 0 6px 0; border-left: 4px solid #4f46e5; padding-left: 8px; letter-spacing: 0.3px;
+        }
+
+        /* Boîte à outils cours */
+        .box-course { background: #f8fafc; border: 1.3px solid #cbd5e1; border-radius: 9px; padding: 8px 10px; margin-bottom: 7px; page-break-inside: avoid; }
+        .box-ch-title { font-weight: 900; font-size: 9.8pt; color: #1e3a8a; border-bottom: 1px solid #cbd5e1; padding-bottom: 3px; margin-bottom: 6px; }
+        .course-cols { display: grid; grid-template-columns: 1.08fr 0.92fr; gap: 10px; }
+        .mini-sub { font-size: 8.2pt; font-weight: 900; text-transform: uppercase; color: #334155; margin-bottom: 3px; }
+        .box-course ul { margin: 0; padding-left: 15px; font-size: 8.8pt; }
+        .box-course li { margin-bottom: 2px; }
+        .ex-model-box { background: #ecfdf5; border: 1px solid #86efac; border-radius: 6px; padding: 5px 8px; font-size: 8.6pt; font-weight: 700; color: #14532d; margin-bottom: 5px; }
+        .trap-box { background: #fef2f2; border: 1px solid #fca5a5; border-radius: 6px; padding: 5px 8px; color: #991b1b; }
+        .trap-title { font-size: 8pt; font-weight: 900; text-transform: uppercase; margin-bottom: 2px; }
+        .trap-box ul { font-size: 8.4pt; font-weight: 700; }
+
+        /* Exercices 3 paliers */
+        .ex-box { border: 1.4px solid #cbd5e1; border-radius: 9px; padding: 8px 11px; margin-bottom: 8px; page-break-inside: avoid; background: #ffffff; }
+        .ex-box.tier-1 { border-left: 5px solid #16a34a; }
+        .ex-box.tier-2 { border-left: 5px solid #2563eb; }
+        .ex-box.tier-3 { border-left: 5px solid #d97706; }
+        .ex-head { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px; border-bottom: 1px solid #e2e8f0; padding-bottom: 4px; margin-bottom: 5px; font-size: 9.5pt; }
+        .ex-ch-tag { font-size: 8.2pt; color: #475569; font-weight: 700; margin-left: 4px; }
+        .ex-self-eval { font-size: 7.8pt; font-weight: 800; color: #475569; }
+        .ex-pitch { font-size: 8.4pt; font-style: italic; color: #3730a3; font-weight: 700; margin-bottom: 5px; }
+        .ex-body p { margin: 4px 0; }
+        .ex-hint { margin-top: 6px; background: #fffbeb; border: 1px dashed #f59e0b; border-radius: 6px; padding: 5px 8px; font-size: 8.4pt; color: #78350f; }
+
+        /* Check-list finale */
+        .checklist-box {
+          background: #f0fdf4; border: 1.4px solid #86efac; border-radius: 9px; padding: 8px 11px;
+          margin-top: 8px; page-break-inside: avoid;
+        }
+        .checklist-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 5px 12px; font-size: 8.6pt; font-weight: 800; color: #14532d; margin-top: 4px; }
+
+        /* TABLEAUX & FORMATAGE MATHÉMATIQUE (lignes nettes garanties à l'impression !) */
+        table, .math-table, .prop-table, .data-table {
+          width: 100%; border-collapse: collapse !important; margin: 7px 0; font-size: 9.2pt; background: #ffffff;
+        }
+        table th, table td, .math-table th, .math-table td {
+          border: 1.5px solid #334155 !important; padding: 5px 8px; text-align: center; vertical-align: middle;
+        }
+        table th, .math-table th { background: #e2e8f0 !important; font-weight: 900; color: #0f172a; }
+        .frac { display: inline-flex; flex-direction: column; align-items: center; vertical-align: middle; margin: 0 3px; line-height: 1.1; font-weight: 700; }
+        .frac .num { border-bottom: 1.6px solid #0f172a; padding: 0 3px; }
+        .frac .den { padding: 0 3px; }
+        .x-var { font-style: italic; font-weight: 800; font-family: Georgia, serif; }
+        svg { max-width: 100%; height: auto; }
+
+        .corr-row { margin: 4px 0; font-size: 9.2pt; }
+        .corr-badge { display: inline-block; background: #16a34a; color: #ffffff; font-weight: 900; border-radius: 5px; padding: 1px 6px; font-size: 8pt; margin-right: 4px; }
+        .page-break { page-break-before: always; }
       </style></head><body>
-      <div class="no-print"><button onclick="window.print()" style="padding:8px 16px; font-weight:800; background:#2563eb; color:#fff; border:none; border-radius:8px; cursor:pointer;">🖨️ Imprimer / Enregistrer en PDF</button></div>
-      <div class="sheet-hdr">
+      <div class="no-print"><button onclick="window.print()" style="padding:9px 18px; font-weight:900; background:#2563eb; color:#fff; border:none; border-radius:9px; cursor:pointer; font-size:10pt;">🖨️ Imprimer / Enregistrer en PDF</button></div>
+
+      <div class="hero-banner">
         <div>
+          <span class="hero-badge">🎯 MISSION CONTRÔLE RÉUSSI • 4e</span>
           <h1 class="sheet-title">${esc(revSheetState.title)}</h1>
-          <div class="sheet-sub">Collège Paul Hermann • Classe de 4<sup>e</sup> • Chapitres : ${chList.map(c => esc(c.title)).join(' • ')}</div>
+          <div class="sheet-sub">Collège Paul Hermann • Chapitres au programme : ${chList.map(c => esc(c.title)).join(' • ')}</div>
         </div>
-        ${qrSvg ? `<div style="text-align:center; font-size:7.5pt; font-weight:800; color:#1e3a8a;">${qrSvg}<div>Portail Élèves</div></div>` : ''}
+        ${qrSvg ? `<div class="qr-card">${qrSvg}<div>📱 S’entraîner en ligne</div></div>` : ''}
       </div>
-      <div class="sec-lbl">1. L’essentiel à connaître par cœur</div>
-      <div class="course-grid">${essHtml}</div>
-      <div class="sec-lbl">2. Entraînement progressif (3 paliers)</div>
+
+      <div class="meta-strip">
+        <span>👤 Prénom &amp; Nom : ___________________________</span>
+        <span>🏫 Classe : 4<sup>e</sup> ___</span>
+        <span>🎯 Mon objectif : _____ / 20</span>
+      </div>
+
+      <div class="mot-quote">
+        🚀 <strong>Pourquoi ce contrôle est à ta portée :</strong> pas besoin de tout deviner ! Relis les règles d’or, repère les pièges classiques, puis entraîne-toi sur les 3 paliers ci-dessous. Chaque palier validé te rapproche de ton objectif !
+      </div>
+
+      <div class="sec-lbl">1. Ma Boîte à Outils (L’essentiel + Pièges à éviter)</div>
+      ${essHtml}
+
+      <div class="sec-lbl">2. Mon Parcours d’Entraînement en 3 Paliers</div>
       ${exHtml}
-      ${revSheetState.includeCorrection ? `<div class="page-break"><div class="sec-lbl">Corrigé détaillé (Auto-correction)</div>${corrHtml}</div>` : ''}
+
+      <div class="checklist-box">
+        <div style="font-size:9pt; font-weight:900; color:#15803d;">✅ MA CHECK-LIST VEILLE DE CONTRÔLE (À cocher avant le jour J)</div>
+        <div class="checklist-grid">
+          <div>☐ J’ai relu les règles d’or et les pièges à éviter.</div>
+          <div>☐ J’ai refait les 3 paliers sur brouillon sans aide.</div>
+          <div>☐ J’ai fait 10 min d’exerciseur via le QR Code.</div>
+          <div>☐ Ma trousse est prête (calculatrice, règle, équerre).</div>
+        </div>
+      </div>
+
+      ${revSheetState.includeCorrection ? `
+        <div class="page-break">
+          <div class="sec-lbl">✅ Corrigé détaillé (Pour t’auto-corriger en autonomie)</div>
+          ${corrHtml}
+        </div>` : ''}
       </body></html>`;
 
     const w = window.open('', '_blank');
