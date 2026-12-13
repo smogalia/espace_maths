@@ -39,6 +39,7 @@
       { id: 'tool_auto',   cat: '⚡ Rituel',   icon: '⚡', label: 'Automatismes Flash (39 officiels)', kw: 'flash calcul mental rituel', run: () => window.launchAutomatismesFlash && window.launchAutomatismesFlash() },
       { id: 'tool_poll',   cat: '🖐️ TBI',     icon: '🖐️', label: 'Sondage Éclair 4 Doigts / Ardoises', kw: 'qcm sondage vote diagnostic doigts', run: () => openPoll4Modal() },
       { id: 'tool_oral',   cat: '🎤 Rituel',  icon: '🎤', label: 'Rituel Oral Maths 2 min (20 cartes + grille)', kw: 'oral argumenter justifier 2 min chrono', run: () => window.openOralRitualModal && window.openOralRitualModal() },
+      { id: 'tool_vfx',    cat: '⚡ Rituel',  icon: '⚡', label: 'Défi Vrai ou Faux Éclair (30 affirmations + Combo)', kw: 'vrai faux eclair combo piege', run: () => window.openVfxModal && window.openVfxModal() },
       { id: 'tool_rot',    cat: '⏱️ Classe',  icon: '⏱️', label: 'Rotations d’Ateliers en Îlots', kw: 'ateliers groupes ilots chrono tournant', run: () => window.openRotationModal && window.openRotationModal() },
       { id: 'tool_diapo',  cat: '🎬 TBI',     icon: '🎬', label: 'Mode Diaporama de Séance (Plein écran TBI)', kw: 'diaporama presentation telecommande plein ecran', run: () => window.openSlideshowMode && window.openSlideshowMode() },
       { id: 'tool_end',    cat: '📋 Séance',  icon: '📋', label: 'Fin de Séance & Devoirs Pronote', kw: 'devoirs pronote qr code prochain cours', run: () => window.openEndSessionModal && window.openEndSessionModal() },
@@ -58,6 +59,7 @@
       { id: 'tool_duel',   cat: '⚔️ TBI',     icon: '⚔️', label: 'Duel TBI (Split-Screen)', kw: 'duel deux joueurs', run: () => window.openDuelModal && window.openDuelModal('hub') },
       // Documents & PDF
       { id: 'pdf_rev',     cat: '🖨️ PDF',     icon: '📄', label: 'Fiche Révision Contrôle 1 page A4 (PDF + QR + Corrigé)', kw: 'fiche revision controle ds a4 pdf', run: () => window.openRevSheetModal && window.openRevSheetModal() },
+      { id: 'pdf_cm2',     cat: '🖨️ PDF',     icon: '🧮', label: 'Fiche Calcul Mental Chrono 2/A4 (PDF A/B + Corrigé)', kw: 'calcul mental chrono fiche a4 pdf', run: () => window.openCmChronoModal && window.openCmChronoModal() },
       { id: 'pdf_dm',      cat: '🖨️ PDF',     icon: '📄', label: 'Générateur de Devoir Maison (DM) Clé en main', kw: 'dm devoir maison pdf corrige', run: () => window.openDmGeneratorModal && window.openDmGeneratorModal() },
       { id: 'pdf_eval',    cat: '🖨️ PDF',     icon: '📝', label: 'Évaluation / Révision multi-chapitres (PDF)', kw: 'evaluation controle ds sujet', run: () => window.openEvalModal && window.openEvalModal('hub') },
       { id: 'pdf_tarsia',  cat: '🖨️ PDF',     icon: '🔺', label: 'Puzzles Tarsia / Triominos (PDF)', kw: 'tarsia triomino puzzle decouper', run: () => window.openTarsiaModal && window.openTarsiaModal() },

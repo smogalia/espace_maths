@@ -1358,6 +1358,7 @@ const EX_CODE_LABELS = {
   SCR: '🐱 Blocs Scratch dans l\'ordre',
   DIA: '🎯 Pièges Classiques 4e (Diagnostic)',
   DSB: '📝 DS Blanc Express 4e (/20)',
+  VFX: '⚡ Défi Vrai ou Faux Éclair 4e',
   OBJ: 'Mes Objectifs 4e (Auto-évaluation)'
 };
 

@@ -516,7 +516,15 @@ function exportBackupJson() {
   appState.backupSnoozeUntil = 0;
   saveAppState();
   const dateTag = new Date().toISOString().slice(0, 10);
-  const blob = new Blob([JSON.stringify(appState, null, 2)], { type: 'application/json;charset=utf-8' });
+  let extraData = {};
+  try {
+    const pRaw = localStorage.getItem('ph_maths4e_prog_timeline_v1');
+    const fRaw = localStorage.getItem('ph_maths4e_tbi_favs_v1');
+    if (pRaw) extraData.annualProg = JSON.parse(pRaw);
+    if (fRaw) extraData.tbiFavs = JSON.parse(fRaw);
+  } catch (e) {}
+  const payload = Object.assign({}, appState, { extraData });
+  const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json;charset=utf-8' });
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url;
@@ -536,14 +544,22 @@ function importBackupJson(event) {
     try {
       const parsed = JSON.parse(reader.result);
       if (parsed && parsed.classes && Object.keys(parsed.classes).length > 0) {
+        if (parsed.extraData) {
+          try {
+            if (parsed.extraData.annualProg) localStorage.setItem('ph_maths4e_prog_timeline_v1', JSON.stringify(parsed.extraData.annualProg));
+            if (Array.isArray(parsed.extraData.tbiFavs)) localStorage.setItem('ph_maths4e_tbi_favs_v1', JSON.stringify(parsed.extraData.tbiFavs));
+          } catch (e) {}
+          delete parsed.extraData;
+        }
         appState = parsed;
         if (!appState.lastBackupAt) appState.lastBackupAt = Date.now();
         saveAppState();
         loadAppState();
         applyPrefsToUI();
         renderHub();
+        if (typeof window.renderHubFavoritesBar === 'function') window.renderHubFavoritesBar();
         updateClockAndSchedule();
-        document.getElementById('hubStatusMsg').textContent = '✓ Réglages et classes importés avec succès !';
+        document.getElementById('hubStatusMsg').textContent = '✓ Sauvegarde complète (classes, progression & favoris) importée !';
       }
     } catch (e) {
       document.getElementById('hubStatusMsg').textContent = '⚠️ Fichier JSON invalide.';

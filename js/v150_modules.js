@@ -505,12 +505,14 @@
         }
         .checklist-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 5px 12px; font-size: 8.6pt; font-weight: 800; color: #14532d; margin-top: 4px; }
 
-        /* TABLEAUX & FORMATAGE MATHÉMATIQUE (lignes nettes garanties à l'impression !) */
-        table, .math-table, .prop-table, .data-table {
-          width: 100%; border-collapse: collapse !important; margin: 7px 0; font-size: 9.2pt; background: #ffffff;
+        /* TABLEAUX & FORMATAGE MATHÉMATIQUE (compacts, centrés & lignes nettes à l'impression !) */
+        table, .math-table, .prop-table, .data-table, .flash-mini-table {
+          width: auto !important; max-width: 100%; border-collapse: collapse !important;
+          margin: 8px auto; font-size: 9.2pt; background: #ffffff;
         }
-        table th, table td, .math-table th, .math-table td {
-          border: 1.5px solid #334155 !important; padding: 5px 8px; text-align: center; vertical-align: middle;
+        table th, table td, .math-table th, .math-table td, .flash-mini-table td {
+          border: 1.5px solid #334155 !important; padding: 5px 14px; min-width: 58px;
+          text-align: center; vertical-align: middle;
         }
         table th, .math-table th { background: #e2e8f0 !important; font-weight: 900; color: #0f172a; }
         .frac { display: inline-flex; flex-direction: column; align-items: center; vertical-align: middle; margin: 0 3px; line-height: 1.1; font-weight: 700; }

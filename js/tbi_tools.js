@@ -1099,6 +1099,8 @@ function closeTopOpenModal() {
     ['revSheetModal', closeRevSheetModal],
     ['annualProgModal', closeAnnualProgModal],
     ['oralRitualModal', closeOralRitualModal],
+    ['vfxModal', closeVfxModal],
+    ['cmChronoModal', closeCmChronoModal],
     ['codeVerifierModal', closeCodeVerifierModal],
     ['scheduleModal', closeScheduleModal],
     ['pronoteModal', closePronoteModal]
