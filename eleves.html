@@ -9,7 +9,7 @@
   <link rel="manifest" href="manifest.json">
   <link rel="icon" type="image/svg+xml" href="assets/icon.svg">
   <link rel="apple-touch-icon" href="assets/icon-192.png">
-  <link rel="stylesheet" href="css/calc_college.css?v=149">
+  <link rel="stylesheet" href="css/calc_college.css?v=150">
   <style>
     :root {
       --bg: #f1f5f9;
@@ -1404,6 +1404,9 @@
     .stair-bar { height: 7px; background: rgba(15,23,42,0.1); border-radius: 999px; overflow: hidden; }
     .stair-fill { height: 100%; background: linear-gradient(90deg, #4f46e5, #16a34a); border-radius: 999px; transition: width 0.3s ease; }
 
+    .dys-speak-btn { display: inline-flex; align-items: center; gap: 4px; float: right; margin: 0 0 6px 10px; background: #eef2ff; color: #3730a3; border: 1.5px solid #c7d2fe; border-radius: 999px; padding: 3px 10px; font-size: 0.76rem; font-weight: 900; cursor: pointer; font-family: inherit; }
+    .dys-speak-btn:hover { background: #4f46e5; color: #ffffff; border-color: #4f46e5; }
+    .dys-speak-btn.is-speaking { background: #dc2626; color: #ffffff; border-color: #dc2626; }
     .portal-footer {
       text-align: center; font-size: 0.8rem; color: var(--muted);
       padding: 14px 16px; border-top: 1px solid var(--border); background: #ffffff;
@@ -1471,7 +1474,7 @@
   </main>
 
   <footer class="portal-footer">
-    Portail Élèves Maths 4<sup>e</sup> — Collège Paul Hermann • <strong style="font-family:monospace;">v149</strong> • Progression enregistrée uniquement sur cet appareil (RGPD)
+    Portail Élèves Maths 4<sup>e</sup> — Collège Paul Hermann • <strong style="font-family:monospace;">v150</strong> • Progression enregistrée uniquement sur cet appareil (RGPD)
   </footer>
 
   <!-- MODALE FICHE MÉTHODE -->
@@ -1593,42 +1596,43 @@
     </div>
   </div>
 
-  <script src="js/math_helpers.js?v=149"></script>
-  <script src="js/visual_lab.js?v=149"></script>
-  <script src="js/v136_addons.js?v=149"></script>
-  <script src="js/v137_modules.js?v=149"></script>
-  <script src="js/v138_modules.js?v=149"></script>
-  <script src="js/v139_modules.js?v=149"></script>
-  <script src="js/v143_modules.js?v=149"></script>
-  <script src="js/v146_modules.js?v=149"></script>
-  <script src="js/cartes_mentales_fc.js?v=149"></script>
-  <script src="js/questions_jeux.js?v=149"></script>
-  <script src="js/jeux_eleves.js?v=149"></script>
-  <script src="js/qr_svg.js?v=149"></script>
-  <script src="js/calc_college.js?v=149"></script>
-  <script src="chapitres/ch01_produit_en_croix.js?v=149"></script>
-  <script src="chapitres/ch02_pythagore.js?v=149"></script>
-  <script src="chapitres/ch03_relatifs.js?v=149"></script>
-  <script src="chapitres/ch04_fractions.js?v=149"></script>
-  <script src="chapitres/ch05_calcul_litteral_equations.js?v=149"></script>
-  <script src="chapitres/ch06_puissances.js?v=149"></script>
-  <script src="chapitres/ch07_thales.js?v=149"></script>
-  <script src="chapitres/ch08_statistiques.js?v=149"></script>
-  <script src="chapitres/ch09_probabilites.js?v=149"></script>
-  <script src="chapitres/ch10_espace_volumes.js?v=149"></script>
-  <script src="chapitres/ch11_cosinus.js?v=149"></script>
-  <script src="chapitres/ch12_transformations.js?v=149"></script>
-  <script src="chapitres/ch13_grandeurs_composees.js?v=149"></script>
-  <script src="chapitres/ch14_arithmetique.js?v=149"></script>
-  <script src="chapitres/ch15_triangles_egaux.js?v=149"></script>
-  <script src="chapitres/ch16_notion_fonction.js?v=149"></script>
-  <script src="chapitres/ch17_milieux_cercle_circonscrit.js?v=149"></script>
-  <script src="chapitres/ch18_pensee_informatique_scratch.js?v=149"></script>
-  <script src="chapitres/ch19_modeles_en_barres.js?v=149"></script>
-  <script src="chapitres/automatismes_4e_flash.js?v=149"></script>
-  <script src="chapitres/trouve_erreur_4e.js?v=149"></script>
-  <script src="chapitres/objectifs_4e.js?v=149"></script>
-  <script src="exerciceurs/registre_exerciceurs.js?v=149"></script>
+  <script src="js/math_helpers.js?v=150"></script>
+  <script src="js/visual_lab.js?v=150"></script>
+  <script src="js/v136_addons.js?v=150"></script>
+  <script src="js/v137_modules.js?v=150"></script>
+  <script src="js/v138_modules.js?v=150"></script>
+  <script src="js/v139_modules.js?v=150"></script>
+  <script src="js/v143_modules.js?v=150"></script>
+  <script src="js/v146_modules.js?v=150" defer></script>
+  <script src="js/v150_modules.js?v=150" defer></script>
+  <script src="js/cartes_mentales_fc.js?v=150"></script>
+  <script src="js/questions_jeux.js?v=150"></script>
+  <script src="js/jeux_eleves.js?v=150"></script>
+  <script src="js/qr_svg.js?v=150"></script>
+  <script src="js/calc_college.js?v=150" defer></script>
+  <script src="chapitres/ch01_produit_en_croix.js?v=150"></script>
+  <script src="chapitres/ch02_pythagore.js?v=150"></script>
+  <script src="chapitres/ch03_relatifs.js?v=150"></script>
+  <script src="chapitres/ch04_fractions.js?v=150"></script>
+  <script src="chapitres/ch05_calcul_litteral_equations.js?v=150"></script>
+  <script src="chapitres/ch06_puissances.js?v=150"></script>
+  <script src="chapitres/ch07_thales.js?v=150"></script>
+  <script src="chapitres/ch08_statistiques.js?v=150"></script>
+  <script src="chapitres/ch09_probabilites.js?v=150"></script>
+  <script src="chapitres/ch10_espace_volumes.js?v=150"></script>
+  <script src="chapitres/ch11_cosinus.js?v=150"></script>
+  <script src="chapitres/ch12_transformations.js?v=150"></script>
+  <script src="chapitres/ch13_grandeurs_composees.js?v=150"></script>
+  <script src="chapitres/ch14_arithmetique.js?v=150"></script>
+  <script src="chapitres/ch15_triangles_egaux.js?v=150"></script>
+  <script src="chapitres/ch16_notion_fonction.js?v=150"></script>
+  <script src="chapitres/ch17_milieux_cercle_circonscrit.js?v=150"></script>
+  <script src="chapitres/ch18_pensee_informatique_scratch.js?v=150"></script>
+  <script src="chapitres/ch19_modeles_en_barres.js?v=150"></script>
+  <script src="chapitres/automatismes_4e_flash.js?v=150"></script>
+  <script src="chapitres/trouve_erreur_4e.js?v=150"></script>
+  <script src="chapitres/objectifs_4e.js?v=150"></script>
+  <script src="exerciceurs/registre_exerciceurs.js?v=150"></script>
 
   <script>
     const EX_STORAGE_PREFIX = 'paul_hermann_exerciceur_v1_';
@@ -4363,10 +4367,23 @@
     const FC_STAT_ID = 'ex_flashcards_3d';
     const stuFc = { chFilter: 'all', queue: [], mastered: 0, total: 0, flipped: false, done: false };
 
+    const FC_MASTERY_KEY = 'ph_maths4e_fc_mastery_v1';
+    function loadFcMastery() { try { return JSON.parse(localStorage.getItem(FC_MASTERY_KEY) || '{}') || {}; } catch (e) { return {}; } }
+    function saveFcMastery(m) { try { localStorage.setItem(FC_MASTERY_KEY, JSON.stringify(m)); } catch (e) {} }
+    function fcCardKey(c) { return `${c.ch}_${String(c.q || '').slice(0, 26)}`; }
+
     function initStuFlashcards(chId) {
       if (chId !== undefined) stuFc.chFilter = chId;
       const bank = (typeof FLASHCARDS_4E !== 'undefined' && Array.isArray(FLASHCARDS_4E)) ? FLASHCARDS_4E : [];
-      const pool = stuFc.chFilter === 'all' ? shuffle([...bank]).slice(0, 12) : shuffle(bank.filter(c => c.ch === stuFc.chFilter));
+      const mastery = loadFcMastery();
+      let pool;
+      if (stuFc.chFilter === 'review') {
+        pool = shuffle(bank.filter(c => (mastery[fcCardKey(c)] || 0) < 3)).slice(0, 12);
+      } else if (stuFc.chFilter === 'all') {
+        pool = shuffle([...bank]).slice(0, 12);
+      } else {
+        pool = shuffle(bank.filter(c => c.ch === stuFc.chFilter));
+      }
       stuFc.queue = pool.map(c => ({ ...c }));
       stuFc.mastered = 0;
       stuFc.total = stuFc.queue.length;
@@ -4375,13 +4392,20 @@
       renderDefisPanel();
     }
 
-    function rateStuFlashcard(knewIt) {
+    function rateStuFlashcard(level) {
       if (!stuFc.queue.length) return;
       const cur = stuFc.queue.shift();
-      if (knewIt) {
+      const lvl = (level === true || level === 3) ? 3 : (level === 2 ? 2 : 1);
+      const mastery = loadFcMastery();
+      mastery[fcCardKey(cur)] = lvl;
+      saveFcMastery(mastery);
+      if (lvl === 3) {
         stuFc.mastered++;
+      } else if (lvl === 2) {
+        // « Presque » : revient en fin de paquet
+        stuFc.queue.push(cur);
       } else {
-        // Remet la carte plus loin dans le paquet pour révision active !
+        // « À revoir » : revient vite (2 cartes plus loin)
         stuFc.queue.splice(Math.min(2, stuFc.queue.length), 0, cur);
       }
       stuFc.flipped = false;
@@ -4872,6 +4896,7 @@
                 <strong style="font-size:0.9rem;">🃏 Flashcards 3D :</strong>
                 <select class="auto-select" style="padding:5px 9px;" onchange="initStuFlashcards(this.value)">
                   <option value="all" ${stuFc.chFilter === 'all' ? 'selected' : ''}>🔀 Mix 4e (12 cartes tirées sur 76)</option>
+                  <option value="review" ${stuFc.chFilter === 'review' ? 'selected' : ''}>🔴 Uniquement « À revoir / Non maîtrisées »</option>
                   ${(CHAPTERS || []).map(ch => `<option value="${ch.id}" ${stuFc.chFilter === ch.id ? 'selected' : ''}>${ch.tag} — ${escapeHtml(ch.title)}</option>`).join('')}
                 </select>
                 <span class="passport-pill" style="background:#dcfce7; color:#166534;">✅ Maîtrisées : ${stuFc.mastered} / ${stuFc.total}</span>
@@ -4901,8 +4926,10 @@
               <div style="display:flex; gap:10px; flex-wrap:wrap; justify-content:center;">
                 ${!stuFc.flipped
                   ? `<button type="button" class="btn btn-primary" onclick="stuFc.flipped=true; renderDefisPanel();">🔄 Retourner la carte</button>`
-                  : `<button type="button" class="btn btn-success" onclick="rateStuFlashcard(true)">✅ Je maîtrise</button>
-                     <button type="button" class="btn btn-danger" onclick="rateStuFlashcard(false)">🔁 À revoir (remettre dans le tas)</button>`}
+                  : `<button type="button" class="btn btn-danger" onclick="rateStuFlashcard(1)">🔴 À revoir</button>
+                     <button type="button" class="btn btn-secondary" style="background:#fef3c7; color:#92400e; border-color:#f59e0b;" onclick="rateStuFlashcard(2)">🟠 Presque</button>
+                     <button type="button" class="btn btn-success" onclick="rateStuFlashcard(3)">🟢 Maîtrisé</button>
+                     <button type="button" class="btn btn-secondary" onclick="window.speakFrMath && window.speakFrMath(stuFc.queue[0] ? (stuFc.queue[0].q + ' . ' + stuFc.queue[0].a) : '', this)">🔊 Écouter</button>`}
               </div>
             ` : '')}
           </div>`;
