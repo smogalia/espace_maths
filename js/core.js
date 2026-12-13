@@ -1928,6 +1928,13 @@ function closeAllHubMenus(exceptId = null) {
 
 function fitPopoverInViewport(pop) {
   if (!pop || !pop.classList.contains('open')) return;
+  if (pop.closest('.hub-header') && pop.classList.contains('mega-popover')) {
+    pop.style.left = '';
+    pop.style.right = '';
+    pop.style.top = '';
+    pop.style.position = '';
+    return;
+  }
   const parent = pop.parentElement;
   if (!parent) return;
   requestAnimationFrame(() => {
