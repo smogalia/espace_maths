@@ -99,6 +99,7 @@
                 '<span class="ph-univ-hint">✏️ Clique sur n’importe quel texte pour le modifier avant impression</span>' +
               '</div>' +
               '<div class="ph-univ-grp">' +
+                '<button type="button" id="phBtnCopyDocs" class="ph-univ-btn" title="Copier la fiche mise en forme pour la coller dans Google Docs ou Word">📋 Copier pour Docs / Word</button>' +
                 '<button type="button" id="phBtnPrint" class="ph-univ-btn is-pri">🖨️ Imprimer / Enregistrer en PDF</button>' +
               '</div>';
 
@@ -107,6 +108,7 @@
 
             const btnEdit = doc.getElementById('phBtnEdit');
             const btnReset = doc.getElementById('phBtnReset');
+            const btnCopyDocs = doc.getElementById('phBtnCopyDocs');
             const btnPrint = doc.getElementById('phBtnPrint');
 
             const setEditing = (on) => {
@@ -123,6 +125,25 @@
                 wrap.innerHTML = origHtml;
               }
             });
+            if (btnCopyDocs) {
+              btnCopyDocs.addEventListener('click', () => {
+                if (wrap.getAttribute('contenteditable') === 'true') setEditing(false);
+                try {
+                  const range = doc.createRange();
+                  range.selectNodeContents(wrap);
+                  const sel = win.getSelection();
+                  sel.removeAllRanges();
+                  sel.addRange(range);
+                  doc.execCommand('copy');
+                  sel.removeAllRanges();
+                  btnCopyDocs.textContent = '✅ Copié ! Colle dans Docs / Word';
+                  setTimeout(() => { btnCopyDocs.textContent = '📋 Copier pour Docs / Word'; }, 2400);
+                } catch (err) {
+                  btnCopyDocs.textContent = '⚠️ Utilise Ctrl+A puis Ctrl+C';
+                  setTimeout(() => { btnCopyDocs.textContent = '📋 Copier pour Docs / Word'; }, 2400);
+                }
+              });
+            }
             btnPrint.addEventListener('click', () => {
               if (wrap.getAttribute('contenteditable') === 'true') setEditing(false);
               allowPrint = true;
