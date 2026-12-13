@@ -1096,6 +1096,7 @@ function closeTopOpenModal() {
     ['scratchOrderModal', closeScratchOrderModal],
     ['poll4Modal', closePoll4Modal],
     ['cmdPaletteModal', closeCmdPalette],
+    ['revSheetModal', closeRevSheetModal],
     ['codeVerifierModal', closeCodeVerifierModal],
     ['scheduleModal', closeScheduleModal],
     ['pronoteModal', closePronoteModal]
