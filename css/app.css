@@ -6179,3 +6179,41 @@ body.dark-mode .diapo-card { background: #1e293b; color: #f8fafc; border: 1.5px 
 /* ==================== ÉNONCÉ EXPRESS TABLEAU MINI (v156) ==================== */
 .exp-mini-tbl { width: auto; border-collapse: collapse; margin: 8px auto; background: var(--bg-card); }
 .exp-mini-tbl td { border: 2px solid var(--slate-700); padding: 5px 16px; text-align: center; font-weight: 800; }
+
+/* ==================== REFONTE VISUELLE & MEGA-MENU 3 COLONNES (v162) ==================== */
+.mega-popover-wide {
+  width: min(920px, calc(100vw - 24px)) !important;
+  padding: 13px 14px !important;
+  border-radius: 16px !important;
+  box-shadow: 0 22px 54px rgba(15, 23, 42, 0.45) !important;
+}
+.mega-search-bar {
+  display: flex; align-items: center; gap: 8px;
+  background: rgba(255, 255, 255, 0.1); border: 1.5px solid rgba(148, 163, 184, 0.35);
+  border-radius: 10px; padding: 6px 11px; margin-bottom: 11px;
+}
+.mega-search-bar input {
+  background: transparent; border: none; outline: none; color: #f8fafc;
+  font-size: 0.85rem; font-weight: 700; width: 100%; font-family: inherit;
+}
+.mega-search-bar input::placeholder { color: #cbd5e1; }
+.mega-cols-3 {
+  display: grid; grid-template-columns: 1fr 1fr 1.15fr; gap: 14px; align-items: start;
+}
+@media (max-width: 820px) { .mega-cols-3 { grid-template-columns: 1fr; } }
+.mega-popover-wide .class-popover-item { padding: 6px 9px; font-size: 0.8rem; border-radius: 9px; }
+.mega-popover-wide .class-popover-item.is-featured {
+  background: rgba(245, 158, 11, 0.2); border: 1px solid rgba(251, 191, 36, 0.55); color: #fef08a; font-weight: 900;
+}
+/* Modernisation chaleureuse du Hub TBI (façon Calculix) */
+body:not(.dark-mode) .hub-view {
+  background: linear-gradient(180deg, #f8fafc 0%, #fffbeb 100%);
+}
+.chapter-card, .hub-chapter-card {
+  border-radius: 18px !important;
+  transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease !important;
+}
+.chapter-card:hover, .hub-chapter-card:hover {
+  transform: translateY(-3px) !important;
+  box-shadow: 0 12px 28px rgba(30, 58, 138, 0.14) !important;
+}
