@@ -1,26 +1,18 @@
-ESPACE VIDÉOPROJECTION MATHS 4e — COLLÈGE PAUL HERMANN (v169)
-Cercle Circonscrit & Modèles en Barres (Manip 17), Îlots Express, Trouve l'Intrus (12) & Mémo de Poche
-======================================================================================================
+ESPACE VIDÉOPROJECTION MATHS 4e — COLLÈGE PAUL HERMANN (v170)
+Correction mise en page & anti-chevauchement de la barre supérieure + consolidation v170
+====================================================================================================
 
-1. NOUVEAUTÉS DE LA VERSION v169 (`js/v169_modules.js`, IIFE ISOLÉE)
---------------------------------------------------------------------
-1) 📐 2 nouveaux Manipulateurs intégrés dans `🧱 Manipulateurs (17)` (zéro surcharge) :
-   * Cercle Circonscrit & Triangle Rectangle (Ch. 17) : point M mobile sur le cercle de diamètre
-     [AB] affichant en direct l'angle droit (90°), la médiane OM = OA = OB = R et Pythagore.
-   * Constructeur de Modèles en Barres (Ch. 19) : modes Tout/Parties (kx + b) et Comparaison
-     (A et A + écart), présets Saint-Pierre / Paul Hermann et lien direct vers l'équation.
-2) 👥 Générateur « Îlots & Binômes Express » (TBI — `🎯 Rituels & Jeux ▾`, `🎯 Activités ▾`, `Ctrl+K`) :
-   * Répartit instantanément les élèves présents de la classe active en binômes, trios ou îlots
-     de 4/5, désigne un rapporteur 🎤 par groupe et imprime le plan A4 paysage.
-3) 🧩 Rituel Oral « Trouve l'Intrus ! » (12 grilles 4e — TBI) :
-   * 4 cartes mathématiques (A, B, C, D) par grille où chacune peut être défendue comme intrus,
-     avec bouton « 💡 Voir les 4 justifications possibles ».
-4) 📘 Générateur « Mémo de Poche Pliable 4e » (`🖨️ PDF ▾` & `Ctrl+K`) :
-   * 1 feuille A4 paysage à plier en 4 (4 volets : Relatifs/Fractions, Puissances/Littéral/Équations,
-     Pythagore/Thalès/Cosinus, Volumes/Vitesse/Stats/Probas), éditable et copiable Docs/Word.
-- Cache PWA v169 (`maths4e-paul-hermann-v169` + ajout `./js/v169_modules.js`).
+1. NOUVEAUTÉS & CORRECTIONS DE LA VERSION v170
+-----------------------------------------------
+- Correction de la barre supérieure (`css/app.css`) :
+  * Empêche le chevauchement visuel entre le sélecteur de chapitre, le badge de classe (`4e B`)
+    et l'horloge (`22:45`) grâce au retour à la ligne souple (`flex-wrap`), à la largeur bornée
+    du titre de chapitre (`clamp(150px, 26vw, 310px)`) et à l'isolation des conteneurs (`z-index`,
+    `flex-shrink: 0`).
+  * Boutons et espacements affinés pour garder une lecture nette et aérée sur TBI et écran de bureau.
+- Cache PWA v170 (`maths4e-paul-hermann-v170`).
 
-2. FICHIERS MODIFIÉS / AJOUTÉS DEPUIS LA v168 (5 fichiers)
-----------------------------------------------------------
+2. FICHIERS MODIFIÉS DEPUIS LA v169 (4 fichiers)
+------------------------------------------------
 - Racine : index.html, eleves.html, sw.js, LISEZMOI.txt
-- js/    : v169_modules.js (NOUVEAU)
+- css/   : app.css
