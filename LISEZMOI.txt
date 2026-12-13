@@ -1,24 +1,23 @@
-ESPACE VIDÉOPROJECTION MATHS 4e — COLLÈGE PAUL HERMANN (v146)
-Lot 2 Audit Didactique : Pièges Classiques 4e (12 diagnostics), Escalier 3 Paliers & Carnet d'erreurs relié
-===========================================================================================================
+ESPACE VIDÉOPROJECTION MATHS 4e — COLLÈGE PAUL HERMANN (v147)
+Correctif ergonomie Hub : Recadrage automatique des menus (PDF, Rituels, Classe) & Menu Classe 2 colonnes
+=========================================================================================================
 
-1. NOUVEAUTÉS DE LA VERSION v146 (LOT 2 DE L'AUDIT EXPERT)
-----------------------------------------------------------
-1) 🎯 Atelier « Pièges Classiques 4e » (12 diagnostics ciblés — `js/v146_modules.js`, IIFE isolée) :
-   * Nouveau sous-onglet « 🎯 Pièges 4e (12) » dans `👑 Défis & Badges` sur `eleves.html`.
-   * Chaque mauvaise réponse déclenche un feedback diagnostique spécifique à l'erreur choisie
-     (−5² vs (−5)², addition de dénominateurs, √64 vs ÷2, distributivité, 2h15 = 2,25 h…),
-     un lien direct vers la 📖 Fiche Méthode du chapitre, et l'ajout automatique dans le
-     Carnet d'erreurs de l'élève.
-   * Génère un code de validation Pronote `PH-DIA-...` reconnu dans le Vérificateur en lot.
-2) 🪜 Escalier de Réussite à 3 Paliers sur le Portail Élèves (`eleves.html`, `js/v146_modules.js`) :
-   * Visualisation claire de la progression en 3 étapes sous le Passeport :
-     🥉 Palier 1 : Socle → 🥈 Palier 2 : Attendu 4e → 🥇 Palier 3 : Expert Brevet.
-3) 🔁 Connexion du Quiz DNL « Maths in English » au Carnet d'erreurs (`js/v139_modules.js`) :
-   * Les erreurs commises en DNL alimentent désormais automatiquement le Carnet d'erreurs élève.
-- Cache PWA v146 (`maths4e-paul-hermann-v146` + ajout `./js/v146_modules.js`).
+1. NOUVEAUTÉS & CORRECTIFS DE LA VERSION v147
+---------------------------------------------
+- Recadrage automatique dans l'écran (`fitPopoverInViewport()` dans `js/core.js`) :
+  * Tous les menus déroulants du Hub (`🎯 Rituels & Jeux`, `🖨️ PDF`, `👥 Classe`, `⚙️`) et de
+    séance (`🎯 Activités`, `🖨️ Exports PDF`) calculent automatiquement leur position horizontale
+    et leur hauteur maximale par rapport à la fenêtre (y compris au redimensionnement).
+  * Plus aucun menu ne dépasse à droite, à gauche ou en bas de l'écran, quelle que soit la
+    résolution du TBI ou de l'ordinateur.
+- Refonte du menu « 👥 Classe ▾ » en Mega-Menu 2 colonnes (`index.html`) :
+  * Colonne 1 « 🏫 Gestion de classe & TBI » : Plan de classe, Îlots, Rotations d'ateliers,
+    Fin de séance Pronote, Instruments Géométrie TBI, Bilan Classe et Appréciations Bulletin.
+  * Colonne 2 « 🎓 Élèves, Pronote & QR Codes » : Suivi des objectifs, Pack Révision,
+    Mission Pronote, Vérificateur de codes en lot, Portail Élèves et QR Codes directs.
+- Cache PWA v147 (`maths4e-paul-hermann-v147`).
 
-2. FICHIERS MODIFIÉS / AJOUTÉS DEPUIS LA v145 (7 fichiers)
-----------------------------------------------------------
+2. FICHIERS MODIFIÉS DEPUIS LA v146 (5 fichiers)
+------------------------------------------------
 - Racine : index.html, eleves.html, sw.js, LISEZMOI.txt
-- js/    : v146_modules.js (NOUVEAU), v139_modules.js, rituels_jeux.js
+- js/    : core.js
