@@ -424,8 +424,28 @@
         @page { size: A4 portrait; margin: 10mm; }
         * { box-sizing: border-box; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
         body { font-family: 'Segoe UI', Arial, sans-serif; color: #0f172a; margin: 0; font-size: 10pt; line-height: 1.38; background: #ffffff; }
-        .no-print { text-align: right; margin-bottom: 10px; }
-        @media print { .no-print { display: none !important; } }
+        .no-print {
+          display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;
+          background: #f1f5f9; border: 1.5px solid #cbd5e1; border-radius: 10px; padding: 8px 12px;
+          margin-bottom: 12px; position: sticky; top: 6px; z-index: 50;
+        }
+        .no-print-grp { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+        .tb-btn {
+          padding: 7px 13px; font-weight: 800; border: 1.5px solid #cbd5e1; border-radius: 8px;
+          cursor: pointer; font-size: 9.2pt; font-family: inherit; background: #ffffff; color: #0f172a;
+        }
+        .tb-btn:hover { background: #e2e8f0; }
+        .tb-btn.is-active { background: #f59e0b; color: #0f172a; border-color: #d97706; }
+        .tb-btn.is-primary { background: #2563eb; color: #ffffff; border-color: #1d4ed8; }
+        .tb-btn.is-primary:hover { background: #1d4ed8; }
+        body.is-editing #editableSheet { outline: 2px dashed #f59e0b; outline-offset: 4px; border-radius: 8px; }
+        body.is-editing #editableSheet [contenteditable="true"]:focus { outline: none; }
+        .edit-banner { display: none; font-size: 8.5pt; font-weight: 800; color: #92400e; background: #fef3c7; border: 1px solid #f59e0b; border-radius: 7px; padding: 4px 10px; }
+        body.is-editing .edit-banner { display: inline-block; }
+        @media print {
+          .no-print { display: none !important; }
+          body.is-editing #editableSheet { outline: none !important; }
+        }
 
         /* Bandeau motivant Mission Contrôle */
         .hero-banner {
@@ -503,8 +523,18 @@
         .corr-badge { display: inline-block; background: #16a34a; color: #ffffff; font-weight: 900; border-radius: 5px; padding: 1px 6px; font-size: 8pt; margin-right: 4px; }
         .page-break { page-break-before: always; }
       </style></head><body>
-      <div class="no-print"><button onclick="window.print()" style="padding:9px 18px; font-weight:900; background:#2563eb; color:#fff; border:none; border-radius:9px; cursor:pointer; font-size:10pt;">🖨️ Imprimer / Enregistrer en PDF</button></div>
+      <div class="no-print">
+        <div class="no-print-grp">
+          <button type="button" id="btnToggleEdit" class="tb-btn" onclick="toggleManualEdit()">✏️ Modifier le texte</button>
+          <button type="button" class="tb-btn" onclick="resetSheetContent()" title="Annuler toutes mes modifications manuelles">↺ Réinitialiser</button>
+          <span class="edit-banner">✏️ Mode édition actif : clique sur n’importe quel texte pour le modifier</span>
+        </div>
+        <div class="no-print-grp">
+          <button type="button" class="tb-btn is-primary" onclick="printCleanSheet()">🖨️ Imprimer / Enregistrer en PDF</button>
+        </div>
+      </div>
 
+      <div id="editableSheet">
       <div class="hero-banner">
         <div>
           <span class="hero-badge">🎯 MISSION CONTRÔLE RÉUSSI • 4e</span>
@@ -545,6 +575,31 @@
           <div class="sec-lbl">✅ Corrigé détaillé (Pour t’auto-corriger en autonomie)</div>
           ${corrHtml}
         </div>` : ''}
+      </div>
+      <script>
+        var _origSheetHtml = document.getElementById('editableSheet').innerHTML;
+        function toggleManualEdit() {
+          var box = document.getElementById('editableSheet');
+          var btn = document.getElementById('btnToggleEdit');
+          var on = box.getAttribute('contenteditable') !== 'true';
+          box.setAttribute('contenteditable', on ? 'true' : 'false');
+          document.body.classList.toggle('is-editing', on);
+          btn.classList.toggle('is-active', on);
+          btn.textContent = on ? '✅ Terminer l’édition' : '✏️ Modifier le texte';
+          if (on) box.focus();
+        }
+        function resetSheetContent() {
+          if (confirm('Annuler toutes tes modifications manuelles et revenir à la fiche générée ?')) {
+            document.getElementById('editableSheet').innerHTML = _origSheetHtml;
+          }
+        }
+        function printCleanSheet() {
+          var box = document.getElementById('editableSheet');
+          var wasEditing = box.getAttribute('contenteditable') === 'true';
+          if (wasEditing) toggleManualEdit();
+          window.print();
+        }
+      <\/script>
       </body></html>`;
 
     const w = window.open('', '_blank');
