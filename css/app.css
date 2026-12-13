@@ -6205,7 +6205,7 @@ body.dark-mode .diapo-card { background: #1e293b; color: #f8fafc; border: 1.5px 
 .mega-popover-wide .class-popover-item.is-featured {
   background: rgba(245, 158, 11, 0.2); border: 1px solid rgba(251, 191, 36, 0.55); color: #fef08a; font-weight: 900;
 }
-/* Modernisation chaleureuse du Hub TBI (façon Calculix) */
+/* Modernisation lumineuse du Hub TBI (v162) */
 body:not(.dark-mode) .hub-view {
   background: linear-gradient(180deg, #f8fafc 0%, #fffbeb 100%);
 }
