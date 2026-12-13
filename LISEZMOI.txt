@@ -1,24 +1,19 @@
-ESPACE VIDÉOPROJECTION MATHS 4e — COLLÈGE PAUL HERMANN (v152)
-Refonte complète de la « Fiche Révision Contrôle A4 » : contenu motivant, contexte & bordures de tableaux nettes
-=================================================================================================================
+ESPACE VIDÉOPROJECTION MATHS 4e — COLLÈGE PAUL HERMANN (v153)
+Édition manuelle directe de la « Fiche Révision Contrôle A4 » avant impression / PDF
+====================================================================================
 
-1. NOUVEAUTÉS & CORRECTIFS DE LA VERSION v152
----------------------------------------------
-- Refonte complète du générateur « 📄 Fiche Révision Contrôle A4 » (`js/v150_modules.js`) :
-  * Bandeau motivant « 🎯 MISSION CONTRÔLE RÉUSSI » avec zone Prénom/Nom, Classe, Mon objectif /20
-    et encart de mise en confiance.
-  * Section 1 « 🧠 Ma Boîte à Outils » enrichie sur 2 colonnes pour chaque chapitre :
-    📌 Règles d'or, 🪜 Réflexes méthode, ✨ Exemple modèle et ⚠️ Pièges classiques à éviter.
-  * Section 2 « 💪 Mon Parcours d'Entraînement en 3 Paliers » contextualisée (🥉 Échauffement,
-    🥈 En route vers la réussite, 🥇 Défi Boss) avec 💡 Coup de pouce du prof et cases
-    d'auto-évaluation (`☐ Réussi seul(e) / ☐ Avec indice / ☐ À revoir`).
-  * Section 3 « ✅ Ma Check-list Veille de Contrôle » (4 cases concrètes à cocher avant le DS).
-- Correctif impression tableaux & maths : ajout des bordures nettes (`1.5px solid #334155`,
-  `border-collapse: collapse`, en-têtes grisés, `print-color-adjust: exact`) et des styles
-  fractions/variables (`.frac`, `.num`, `.den`, `.x-var`) dans le document imprimable.
-- Cache PWA v152 (`maths4e-paul-hermann-v152`).
+1. NOUVEAUTÉS DE LA VERSION v153
+--------------------------------
+- Mode d'édition manuelle intégré sur la Fiche Révision Contrôle A4 (`js/v150_modules.js`) :
+  * Barre d'outils flottante en haut de l'aperçu avant impression :
+    - « ✏️ Modifier le texte » : rend toute la fiche directement éditable au clic (titres,
+      règles, pièges, énoncés, coups de pouce, check-list, corrigé).
+    - « ↺ Réinitialiser » : rétablit le contenu généré d'origine en 1 clic.
+    - « 🖨️ Imprimer / Enregistrer en PDF » : quitte proprement le mode édition (sans cadre
+      pointillé) et lance l'impression / export PDF avec vos modifications.
+- Cache PWA v153 (`maths4e-paul-hermann-v153`).
 
-2. FICHIERS MODIFIÉS DEPUIS LA v151 (5 fichiers)
+2. FICHIERS MODIFIÉS DEPUIS LA v152 (5 fichiers)
 ------------------------------------------------
 - Racine : index.html, eleves.html, sw.js, LISEZMOI.txt
 - js/    : v150_modules.js
