@@ -1,19 +1,26 @@
-ESPACE VIDÉOPROJECTION MATHS 4e — COLLÈGE PAUL HERMANN (v153)
-Édition manuelle directe de la « Fiche Révision Contrôle A4 » avant impression / PDF
-====================================================================================
+ESPACE VIDÉOPROJECTION MATHS 4e — COLLÈGE PAUL HERMANN (v154)
+Édition manuelle sur tous les PDF, DS Blanc Express (/20), Progression Annuelle & Oral Maths 2 min
+==================================================================================================
 
-1. NOUVEAUTÉS DE LA VERSION v153
---------------------------------
-- Mode d'édition manuelle intégré sur la Fiche Révision Contrôle A4 (`js/v150_modules.js`) :
-  * Barre d'outils flottante en haut de l'aperçu avant impression :
-    - « ✏️ Modifier le texte » : rend toute la fiche directement éditable au clic (titres,
-      règles, pièges, énoncés, coups de pouce, check-list, corrigé).
-    - « ↺ Réinitialiser » : rétablit le contenu généré d'origine en 1 clic.
-    - « 🖨️ Imprimer / Enregistrer en PDF » : quitte proprement le mode édition (sans cadre
-      pointillé) et lance l'impression / export PDF avec vos modifications.
-- Cache PWA v153 (`maths4e-paul-hermann-v153`).
+1. NOUVEAUTÉS DE LA VERSION v154 (4 CHANTIERS COMPLETS — `js/v154_modules.js`, IIFE ISOLÉE)
+-------------------------------------------------------------------------------------------
+1) ✏️ Édition manuelle directe sur TOUS les documents PDF avant impression (`index.html`) :
+   * Barre flottante injectée automatiquement sur tous les aperçus imprimables (DM, Évaluations /
+     DS, Interros Flash, Plans de travail, Carnet de méthodes, Tarsia, Dominos, Labyrinthes, Bilan) :
+     « ✏️ Modifier le texte », « ↺ Réinitialiser » et « 🖨️ Imprimer / Enregistrer en PDF ».
+2) 📝 Mode « DS Blanc Express » sur le Portail Élèves (`eleves.html` → `👑 Défis & Badges`) :
+   * L'élève choisit 1 à 3 chapitres → contrôle blanc généré à la volée (10 questions, chrono
+     15 min, note automatique /20, corrigé complet, ajout des erreurs au Carnet d'erreurs et
+     code de validation Pronote `PH-DSB-...` reconnu dans le Vérificateur en lot).
+3) 📅 Frise « Suivi de Progression Annuelle » par classe (`👥 Classe ▾` ou `Ctrl + K`) :
+   * Tableau comparatif des 19 chapitres pour toutes tes classes (4e A, 4e B, 4e C…) avec
+     bascule en 1 clic (`⬜ À faire → 🟡 En cours → 🟢 Traité → ✅ Évalué`) et jauges par classe.
+4) 🎤 Rituel « Oral Maths 2 min » au TBI (`🎯 Rituels & Jeux ▾`, `🎯 Activités ▾` ou `Ctrl + K`) :
+   * 20 cartes « Explique & Justifie à l'oral » couvrant tout le programme de 4e, chrono 2:00
+     intégré, grille flash de 4 critères observables et éléments attendus (prof) affichables.
+- Cache PWA v154 (`maths4e-paul-hermann-v154` + ajout `./js/v154_modules.js`).
 
-2. FICHIERS MODIFIÉS DEPUIS LA v152 (5 fichiers)
-------------------------------------------------
+2. FICHIERS MODIFIÉS / AJOUTÉS DEPUIS LA v153 (8 fichiers)
+----------------------------------------------------------
 - Racine : index.html, eleves.html, sw.js, LISEZMOI.txt
-- js/    : v150_modules.js
+- js/    : v154_modules.js (NOUVEAU), tbi_tools.js, v145_modules.js, rituels_jeux.js
