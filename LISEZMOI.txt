@@ -1,25 +1,27 @@
-ESPACE VIDÉOPROJECTION MATHS 4e — COLLÈGE PAUL HERMANN (v160)
-Portail Élèves : Mode Classe TBI, Espace Parents, Ascension du Piton de la Fournaise & Mini-Manches 5 Q
-=======================================================================================================
+ESPACE VIDÉOPROJECTION MATHS 4e — COLLÈGE PAUL HERMANN (v161)
+Manipulateurs Visuels 4e (TBI & Élèves) : SPLAT!, Tuiles Algébriques, Jetons Relatifs, Fractions & Puissances
+=============================================================================================================
 
-1. NOUVEAUTÉS DE LA VERSION v160 (`js/v160_modules.js`, IIFE ISOLÉE)
---------------------------------------------------------------------
-1) 📺 Bouton « Mode Classe » (`eleves.html`) :
-   * Agrandit les polices, masque les statistiques personnelles (XP, badges, passeport, coach)
-     et épure l'interface pour projeter une Quête, une Fiche Méthode ou un Exerciseur au TBI.
-2) 👨‍👩‍👧‍👦 « Espace Parents » intégré (pied de page `eleves.html`) :
-   * Fenêtre dédiée expliquant le fonctionnement 100 % hors-ligne & RGPD, la routine conseillée
-     de 10 min/jour, la lecture des codes Pronote et un accès direct au « 📈 Bilan de Progrès A4 ».
-3) 🌋 Ascension visuelle du Piton de la Fournaise (SVG dynamique) :
-   * Frise illustrée en 5 étapes (Lagon → Plaine des Cafres → Pas de Bellecombe → Enclos Fouqué
-     → Cratère Dolomieu) en haut de la Carte Aventure, avec avatar 🧗 qui grimpe selon les étoiles (0 → 57 ★).
-4) ⚡ « Mini-Manche Express (5 Q) » intégrée à chaque Quête :
-   * Bouton `⚡ 5 Q` sur chaque carte de la Carte Aventure pour faire 5 questions flash du chapitre
-     sur place (sans changer de page), avec audio DYS `🔊 Lire`, envoi des erreurs au Carnet, XP
-     et compteur global de manches express.
-- Cache PWA v160 (`maths4e-paul-hermann-v160` + ajout `./js/v160_modules.js`).
+1. NOUVEAUTÉS DE LA VERSION v161 (`js/v161_modules.js`, IIFE ISOLÉE — PARTAGÉ TBI & ÉLÈVES)
+-------------------------------------------------------------------------------------------
+Atelier unifié « 🧱 Manipulateurs Visuels 4e » accessible depuis `🎯 Rituels & Jeux ▾`,
+`🎯 Activités ▾`, `Ctrl + K` (`index.html`) et le bouton `🧱 Manipulateurs (4)` (`eleves.html`) :
 
-2. FICHIERS MODIFIÉS / AJOUTÉS DEPUIS LA v159 (5 fichiers)
+1) 🎨 SPLAT! & ÉquaSplat 4e :
+   * 3 niveaux progressifs (1 tache, ax + b = c, ÉquaSplat 2 côtés ax + b = cx + d),
+     vérification de l'inconnue, bouton « 👀 Soulever la tache » et affichage optionnel de l'équation.
+2) 🧱 Tuiles Algébriques (`+x²`, `−x²`, `+x`, `−x`, `+1`, `−1`) :
+   * Plateau interactif avec bouton « ✨ Fusionner les paires nulles » et lecture en direct
+     de l'expression littérale réduite.
+3) 🔴🟢 Jetons de Relatifs & Paires Nulles :
+   * Mode libre TBI + mode « 🎯 Défi aléatoire » auto-corrigé sur additions et soustractions
+     de relatifs avec ajout/annulation de paires nulles (+1 / −1).
+4) 📐 Produit de Fractions par Aire & Puissances par Découpage :
+   * Quadrillage dynamique (a/b × c/d) montrant la superposition d'aires + simulateur de
+     découpage d'une feuille (2ⁿ et 3ⁿ, nombre de morceaux et épaisseur empilée).
+- Cache PWA v161 (`maths4e-paul-hermann-v161` + ajout `./js/v161_modules.js`).
+
+2. FICHIERS MODIFIÉS / AJOUTÉS DEPUIS LA v160 (5 fichiers)
 ----------------------------------------------------------
 - Racine : index.html, eleves.html, sw.js, LISEZMOI.txt
-- js/    : v160_modules.js (NOUVEAU)
+- js/    : v161_modules.js (NOUVEAU)
