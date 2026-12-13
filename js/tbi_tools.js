@@ -1104,6 +1104,9 @@ function closeTopOpenModal() {
     ['cupIslandsModal', closeCupIslandsModal],
     ['needGroupsModal', closeNeedGroupsModal],
     ['expressPromptModal', closeExpressPromptModal],
+    ['balanceEqModal', closeBalanceEqModal],
+    ['copyErrModal', closeCopyErrModal],
+    ['fiveQModal', closeFiveQSetupModal],
     ['codeVerifierModal', closeCodeVerifierModal],
     ['scheduleModal', closeScheduleModal],
     ['pronoteModal', closePronoteModal]

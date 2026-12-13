@@ -33,8 +33,13 @@
     try { localStorage.setItem(FAV_KEY, JSON.stringify(ids.slice(0, 6))); } catch (e) {}
   }
 
+  const extraCmdItems = [];
+  window.registerCmdTool = function (item) {
+    if (item && item.id && !extraCmdItems.some(x => x.id === item.id)) extraCmdItems.push(item);
+  };
+
   function buildCommandCatalog() {
-    const items = [
+    const items = [...extraCmdItems,
       // Outils & Rituels TBI
       { id: 'tool_auto',   cat: '⚡ Rituel',   icon: '⚡', label: 'Automatismes Flash (39 officiels)', kw: 'flash calcul mental rituel', run: () => window.launchAutomatismesFlash && window.launchAutomatismesFlash() },
       { id: 'tool_poll',   cat: '🖐️ TBI',     icon: '🖐️', label: 'Sondage Éclair 4 Doigts / Ardoises', kw: 'qcm sondage vote diagnostic doigts', run: () => openPoll4Modal() },

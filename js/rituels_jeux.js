@@ -1360,6 +1360,8 @@ const EX_CODE_LABELS = {
   DSB: '📝 DS Blanc Express 4e (/20)',
   VFX: '⚡ Défi Vrai ou Faux Éclair 4e',
   TCX: '🧩 Atelier Tâche Complexe Guidée 4e',
+  BAL: '⚖️ Balance d’Équations interactive 4e',
+  ERR: '🔍 Copie d’Élève (Trouve la ligne fausse)',
   OBJ: 'Mes Objectifs 4e (Auto-évaluation)'
 };
 

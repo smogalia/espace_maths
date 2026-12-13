@@ -52,9 +52,21 @@
             if (!doc || !doc.body || doc.getElementById('btnToggleEdit') || doc.getElementById('phUnivEditBar')) {
               return res;
             }
-            // Injecter les styles de la barre d'édition
+            // Nettoyer toute marge @page existante pour supprimer définitivement "about:blank" à l'impression
+            try {
+              doc.querySelectorAll('style').forEach(sEl => {
+                if (sEl.textContent && sEl.textContent.indexOf('@page') !== -1) {
+                  sEl.textContent = sEl.textContent.replace(/@page\s*\{[^}]*\}/gi, (blk) =>
+                    blk.replace(/margin\s*:[^;\}]+;?/gi, '')
+                  );
+                }
+              });
+            } catch (e) {}
+
+            // Injecter les styles de la barre d'édition + @page { margin: 0; } VALIDE (sans !important)
             const st = doc.createElement('style');
             st.textContent = [
+              '@page{margin:0;}',
               '.ph-univ-bar{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;background:#f1f5f9;border:1.5px solid #cbd5e1;border-radius:10px;padding:8px 12px;margin:0 0 12px 0;position:sticky;top:6px;z-index:9999;font-family:"Segoe UI",Arial,sans-serif;}',
               '.ph-univ-grp{display:flex;align-items:center;gap:6px;flex-wrap:wrap;}',
               '.ph-univ-btn{padding:6px 12px;font-weight:800;border:1.5px solid #cbd5e1;border-radius:8px;cursor:pointer;font-size:9.2pt;font-family:inherit;background:#ffffff;color:#0f172a;}',
@@ -65,8 +77,7 @@
               '.ph-univ-hint{display:none;font-size:8.4pt;font-weight:800;color:#92400e;background:#fef3c7;border:1px solid #f59e0b;border-radius:7px;padding:3px 9px;}',
               'body.ph-editing .ph-univ-hint{display:inline-block;}',
               'body.ph-editing #phUnivEditable{outline:2px dashed #f59e0b;outline-offset:4px;border-radius:8px;}',
-              '@page{margin:0!important;}',
-              '@media print{body{margin:0!important;padding:10mm 11mm!important;}.ph-univ-bar{display:none!important;}body.ph-editing #phUnivEditable{outline:none!important;}}'
+              '@media print{html,body{margin:0!important;padding:10mm 11mm!important;}.ph-univ-bar{display:none!important;}body.ph-editing #phUnivEditable{outline:none!important;}}'
             ].join('');
             if (doc.head) doc.head.appendChild(st);
 
