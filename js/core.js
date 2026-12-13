@@ -1930,30 +1930,27 @@ function fitPopoverInViewport(pop) {
   if (!pop || !pop.classList.contains('open')) return;
   const parent = pop.parentElement;
   if (!parent) return;
-  // Reset inline horizontal overrides before measuring
-  pop.style.left = '0px';
-  pop.style.right = 'auto';
-  const margin = 12;
-  const vw = window.innerWidth || document.documentElement.clientWidth || 1200;
-  const vh = window.innerHeight || document.documentElement.clientHeight || 800;
-  const pRect = parent.getBoundingClientRect();
-  const w = Math.min(pop.offsetWidth || 300, vw - margin * 2);
+  requestAnimationFrame(() => {
+    if (!pop.classList.contains('open')) return;
+    const margin = 12;
+    const vw = window.innerWidth || document.documentElement.clientWidth || 1200;
+    const vh = window.innerHeight || document.documentElement.clientHeight || 800;
+    const pRect = parent.getBoundingClientRect();
+    const w = Math.min(pop.offsetWidth || (pop.classList.contains('mega-popover') ? 600 : 260), vw - margin * 2);
 
-  // Align right edge if it overflows right, then clamp to left margin
-  let targetLeft = pRect.left;
-  if (targetLeft + w > vw - margin) {
-    targetLeft = vw - margin - w;
-  }
-  if (targetLeft < margin) {
-    targetLeft = margin;
-  }
-  pop.style.left = Math.round(targetLeft - pRect.left) + 'px';
-  pop.style.right = 'auto';
+    let targetLeft = pRect.left;
+    if (targetLeft + w > vw - margin) targetLeft = vw - margin - w;
+    if (targetLeft < margin) targetLeft = margin;
 
-  // Ensure vertical max-height never gets clipped at bottom
-  const topY = pRect.bottom + 8;
-  const availH = Math.max(220, vh - topY - margin);
-  pop.style.maxHeight = availH + 'px';
+    const topY = Math.round(pRect.bottom + 8);
+    const availH = Math.max(220, vh - topY - margin);
+
+    pop.style.position = 'fixed';
+    pop.style.top = topY + 'px';
+    pop.style.left = Math.round(targetLeft) + 'px';
+    pop.style.right = 'auto';
+    pop.style.maxHeight = availH + 'px';
+  });
 }
 
 window.addEventListener('resize', () => {
