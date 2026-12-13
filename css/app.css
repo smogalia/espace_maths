@@ -6217,3 +6217,11 @@ body:not(.dark-mode) .hub-view {
   transform: translateY(-3px) !important;
   box-shadow: 0 12px 28px rgba(30, 58, 138, 0.14) !important;
 }
+
+/* ==================== BANDEAU REPRENDRE MA SÉANCE (v164) ==================== */
+.hub-quick-strip {
+  display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;
+  background: var(--bg-card); border: 1.5px solid var(--border-color); border-left: 4px solid #2563eb;
+  border-radius: 12px; padding: 7px 12px; margin-bottom: 10px;
+  box-shadow: 0 3px 10px rgba(15, 23, 42, 0.05);
+}
