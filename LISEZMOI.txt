@@ -1,23 +1,18 @@
-ESPACE VIDÉOPROJECTION MATHS 4e — COLLÈGE PAUL HERMANN (v147)
-Correctif ergonomie Hub : Recadrage automatique des menus (PDF, Rituels, Classe) & Menu Classe 2 colonnes
-=========================================================================================================
+ESPACE VIDÉOPROJECTION MATHS 4e — COLLÈGE PAUL HERMANN (v148)
+Correctif définitif des Mega-Menus Hub (PDF, Classe, Rituels) : position:fixed CSS + JS
+=======================================================================================
 
-1. NOUVEAUTÉS & CORRECTIFS DE LA VERSION v147
----------------------------------------------
-- Recadrage automatique dans l'écran (`fitPopoverInViewport()` dans `js/core.js`) :
-  * Tous les menus déroulants du Hub (`🎯 Rituels & Jeux`, `🖨️ PDF`, `👥 Classe`, `⚙️`) et de
-    séance (`🎯 Activités`, `🖨️ Exports PDF`) calculent automatiquement leur position horizontale
-    et leur hauteur maximale par rapport à la fenêtre (y compris au redimensionnement).
-  * Plus aucun menu ne dépasse à droite, à gauche ou en bas de l'écran, quelle que soit la
-    résolution du TBI ou de l'ordinateur.
-- Refonte du menu « 👥 Classe ▾ » en Mega-Menu 2 colonnes (`index.html`) :
-  * Colonne 1 « 🏫 Gestion de classe & TBI » : Plan de classe, Îlots, Rotations d'ateliers,
-    Fin de séance Pronote, Instruments Géométrie TBI, Bilan Classe et Appréciations Bulletin.
-  * Colonne 2 « 🎓 Élèves, Pronote & QR Codes » : Suivi des objectifs, Pack Révision,
-    Mission Pronote, Vérificateur de codes en lot, Portail Élèves et QR Codes directs.
-- Cache PWA v147 (`maths4e-paul-hermann-v147`).
+1. CORRECTIFS DE LA VERSION v148
+--------------------------------
+- Positionnement fixe garanti en CSS (`css/app.css`) sur `.hub-header .class-popover.mega-popover`
+  (`position: fixed !important; right: 12px; left: auto; top: 56px; max-height: calc(100vh - 72px)`)
+  afin qu'aucun menu (PDF, Classe, Rituels) ne puisse jamais dépasser du bord droit de l'écran.
+- Passage de `fitPopoverInViewport()` (`js/core.js`) en `position: fixed` + `requestAnimationFrame`
+  pour un alignement précis sous le bouton cliqué tout en restant strictement dans la fenêtre.
+- Cache PWA v148 (`maths4e-paul-hermann-v148`).
 
-2. FICHIERS MODIFIÉS DEPUIS LA v146 (5 fichiers)
+2. FICHIERS MODIFIÉS DEPUIS LA v147 (6 fichiers)
 ------------------------------------------------
 - Racine : index.html, eleves.html, sw.js, LISEZMOI.txt
+- css/   : app.css
 - js/    : core.js
