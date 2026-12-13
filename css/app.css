@@ -6225,3 +6225,73 @@ body:not(.dark-mode) .hub-view {
   border-radius: 12px; padding: 7px 12px; margin-bottom: 10px;
   box-shadow: 0 3px 10px rgba(15, 23, 42, 0.05);
 }
+
+
+/* ==================== FIX BARRE DU HAUT ANTI-CHEVAUCHEMENT & ÉPURATION (v170) ==================== */
+.topbar {
+  padding: 6px 12px !important;
+  gap: 6px !important;
+  overflow: visible !important;
+}
+.topbar-row-1 {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  flex-wrap: wrap !important;
+  gap: 6px 8px !important;
+  min-height: 34px !important;
+}
+.topbar-left {
+  display: flex !important;
+  align-items: center !important;
+  flex-wrap: wrap !important;
+  gap: 6px !important;
+  flex: 1 1 auto !important;
+  min-width: 240px !important;
+}
+.topbar-row1-right {
+  display: flex !important;
+  align-items: center !important;
+  flex-wrap: wrap !important;
+  gap: 5px !important;
+  flex: 0 1 auto !important;
+  justify-content: flex-end !important;
+}
+.topbar .chapter-pill-top {
+  max-width: clamp(150px, 26vw, 310px) !important;
+  padding: 4px 10px !important;
+  font-size: 0.85rem !important;
+  position: relative !important;
+  z-index: 2 !important;
+}
+.topbar .class-dropdown-wrap {
+  position: relative !important;
+  z-index: 3 !important;
+  flex-shrink: 0 !important;
+}
+.topbar .class-pill-top,
+.topbar .clock-pill-top {
+  position: relative !important;
+  z-index: 3 !important;
+  flex-shrink: 0 !important;
+  margin-left: 0 !important;
+}
+.topbar .btn {
+  padding: 5px 8px !important;
+  font-size: 0.78rem !important;
+  line-height: 1.2 !important;
+  white-space: nowrap !important;
+  flex-shrink: 0 !important;
+}
+.topbar-tools-wrapper {
+  display: flex !important;
+  padding-top: 6px !important;
+  gap: 6px !important;
+}
+.tools-row {
+  gap: 5px !important;
+}
+@media (max-width: 767px) {
+  .topbar-row1-right { display: none !important; }
+  .topbar-tools-wrapper:not(.mobile-tools-open) { display: none !important; }
+}
