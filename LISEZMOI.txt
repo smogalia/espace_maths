@@ -1,26 +1,28 @@
-ESPACE VIDÉOPROJECTION MATHS 4e — COLLÈGE PAUL HERMANN (v166)
-Transformations & Moyenne/Médiane (Manip 13), Bilan Diagnostic (6 Q), Ticket de Sortie & Fiche 3 Parcours
-=========================================================================================================
+ESPACE VIDÉOPROJECTION MATHS 4e — COLLÈGE PAUL HERMANN (v167)
+Partir d'une difficulté (Prérequis + Étape 0), Exercices Jumeaux, Copier Docs/Word & Clavier Maths Tactile
+==========================================================================================================
 
-1. NOUVEAUTÉS DE LA VERSION v166 (`js/v166_modules.js`, IIFE ISOLÉE)
---------------------------------------------------------------------
-1) 📐 2 nouveaux Manipulateurs intégrés dans `🧱 Manipulateurs (13)` (zéro surcharge) :
-   * Transformations Dynamiques (Ch. 12) : Translation (curseurs Δx, Δy + vecteurs guides) et
-     Rotation de centre O (90° / 180° / 270°, sens horaire ou anti-horaire + cercle guide).
-   * Moyenne vs Médiane (Ch. 8 Statistiques) : 5 notes réglables par curseurs, axe gradué SVG
-     en direct et bouton « 💥 Ajouter une note extrême (20) » pour comparer sensibilité et stabilité.
-2) 🧭 « Bilan Diagnostic Express » (`eleves.html` → bouton `🧭 Diagnostic (6 Q)` dans le Parcours) :
-   * 6 questions flash sur les 6 piliers de 4e (Relatifs, Fractions, Littéral, Pythagore,
-     Proportionnalité, Puissances) → bilan visuel + 2 escales prioritaires recommandées en 1 clic.
-3) 🎟️ « Ticket de Sortie » (Exit Ticket — `🎯 Rituels & Jeux ▾`, `🎯 Activités ▾`, `Ctrl+K`) :
-   * Question flash ciblée projetable au TBI + export PDF 4 tickets identiques par page A4
-     avec auto-évaluation (🟢 Compris / 🟡 À revoir / 🔴 Besoin d'aide).
-4) 📋 Générateur « Fiche Différenciée 3 Parcours » (`🖨️ PDF ▾` & `Ctrl+K`) :
-   * Une seule feuille A4 élève avec 3 parcours progressifs (🟢 Coup de pouce, 🔵 Objectif 4e,
-     🟣 Défi) + corrigé complet en page 2, éditable et sans about:blank.
-- Cache PWA v166 (`maths4e-paul-hermann-v166` + ajout `./js/v166_modules.js`).
+1. NOUVEAUTÉS DE LA VERSION v167 (`js/v167_modules.js`, IIFE ISOLÉE + `js/v154_modules.js`)
+-------------------------------------------------------------------------------------------
+1) 🎯 Module « Partir d'une difficulté » (Arbre des Prérequis + Étape 0) :
+   * Accessible dans `🎯 Rituels & Jeux ▾`, `🎯 Activités ▾`, `Ctrl+K` (`index.html`) et via le
+     bouton `🎯 Mes Blocages` dans le Parcours Cap Saint-Pierre (`eleves.html`).
+   * Couvre 4 blocages clés de 4e (Pythagore, Relatifs, Fractions, Proportionnalité) : diagnostic
+     rapide ou clic direct sur chaque pastille (⚪/🔴/🟠/🟢) + micro-drills Étape 0 pour débloquer
+     chaque notion antérieure.
+2) 🔁 Atelier « Exercices Jumeaux & Variantes » (TBI & PDF A4) :
+   * 4 thèmes (Relatifs, Pythagore, Fractions, Équations) : affichage côte à côte du Modèle et
+     d'une variante en 1 clic (🔁 Exercice Jumeau, 🟢 + Facile, 🔴 + Difficile, 📖 En Problème
+     ancré à La Réunion) + export fiche A4 (Modèle + Jumeau + Corrigé).
+3) 📋 Bouton universel « Copier pour Docs / Word » (`js/v154_modules.js`) :
+   * Intégré directement dans la barre d'édition de tous les aperçus imprimables pour coller
+     n'importe quelle fiche mise en forme dans Word ou Google Docs en 1 clic.
+4) ⌨️ Clavier Maths Tactile (`±`, `−`, `,`, `/`) (`eleves.html`) :
+   * Pavé numérique dépliable dans les Mini-Manches Express et le Bilan Diagnostic pour faciliter
+     la saisie sur mobile et tablette.
+- Cache PWA v167 (`maths4e-paul-hermann-v167` + ajout `./js/v167_modules.js`).
 
-2. FICHIERS MODIFIÉS / AJOUTÉS DEPUIS LA v165 (5 fichiers)
+2. FICHIERS MODIFIÉS / AJOUTÉS DEPUIS LA v166 (6 fichiers)
 ----------------------------------------------------------
 - Racine : index.html, eleves.html, sw.js, LISEZMOI.txt
-- js/    : v166_modules.js (NOUVEAU)
+- js/    : v167_modules.js (NOUVEAU), v154_modules.js
