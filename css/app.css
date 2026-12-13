@@ -6175,3 +6175,7 @@ body.dark-mode .diapo-card { background: #1e293b; color: #f8fafc; border: 1.5px 
 }
 .diapo-prog-track { flex: 1; height: 8px; background: rgba(255,255,255,0.16); border-radius: 999px; overflow: hidden; }
 .diapo-prog-fill { height: 100%; background: linear-gradient(90deg, #38bdf8, #4ade80); border-radius: 999px; transition: width 0.25s ease; }
+
+/* ==================== ÉNONCÉ EXPRESS TABLEAU MINI (v156) ==================== */
+.exp-mini-tbl { width: auto; border-collapse: collapse; margin: 8px auto; background: var(--bg-card); }
+.exp-mini-tbl td { border: 2px solid var(--slate-700); padding: 5px 16px; text-align: center; font-weight: 800; }
