@@ -500,7 +500,7 @@
     window.registerCmdTool({ id: 'pdf_gab',     cat: '🖨️ PDF',   icon: '📄', label: 'Gabarits A4 à Plastifier (4 modèles Velleda PDF)', kw: 'gabarits plastifier velleda droites glisse pythagore thales', run: openGabaritsModal });
   }
 
-  // Sur eleves.html : ouvrir la 🌋 Carte Aventure par défaut (expérience Calculix immédiate)
+  // Sur eleves.html : ouvrir le Parcours ⛵ Cap Saint-Pierre par défaut
   function bootAdventureDefault() {
     if (!document.getElementById('aventurePanel')) return;
     const params = new URLSearchParams(window.location.search || '');

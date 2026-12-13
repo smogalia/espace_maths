@@ -1,7 +1,7 @@
 /* ==========================================================================
- * MODULES PORTAIL ÉLÈVES v159 (IIFE ISOLÉE) — Collège Paul Hermann (4e)
- *   1. 🌋 Carte Aventure 4e « Le Volcan & le Lagon » (19 quêtes • 57 étoiles)
- *   2. 🏅 Vitrine « 12 Badges d'Attitude & de Maîtrise »
+ * MODULES PORTAIL ÉLÈVES v159/v163 (IIFE ISOLÉE) — Collège Paul Hermann (4e)
+ *   1. ⛵ Parcours « Cap Saint-Pierre » (19 escales originales • 57 étoiles)
+ *   2. 🏆 Vitrine « 12 Trophées de Progression & de Maîtrise »
  *   3. 🧭 Mode Zen / Simplifié (zéro surcharge visuelle)
  *   4. 🔊 Bouton Mute / Son global (salle informatique / étude)
  * ========================================================================== */
@@ -17,28 +17,28 @@
   const MUTE_KEY = 'ph_maths4e_student_mute_v1';
 
   /* ========================================================================
-   * DONNÉES DES 19 QUÊTES SCÉNARISÉES (ANCRAGE RÉUNION + GAMING)
+   * 19 ESCALES ORIGINALES — COLLÈGE PAUL HERMANN (SAINT-PIERRE)
    * ======================================================================== */
-  const QUEST_META_4E = {
-    'produit-en-croix':           { icon: '🛒', quest: 'Les soldes du camion-bar',        tags: ['4e proportionnelle', 'Pourcentages', 'Ratios'] },
-    'pythagore':                  { icon: '📐', quest: 'Le raccourci de Pythagore',       tags: ['Triangle rectangle', 'Hypoténuse', 'Réciproque'] },
-    'nombres-relatifs':           { icon: '⚡', quest: 'Le multiplicateur de PV',         tags: ['Multiplication', 'Division', 'Règle des signes'] },
-    'fractions':                  { icon: '🍰', quest: 'Les fractions qui se multiplient', tags: ['Somme', 'Produit', 'Division & Inverse'] },
-    'calcul-litteral-equations':  { icon: '⚖️', quest: 'La balance de la Fournaise',      tags: ['Développer', 'Réduire', 'Équations'] },
-    'puissances':                 { icon: '🌋', quest: 'Les puissances du volcan',        tags: ['Puissances de 10', 'Exposants', 'Notation scientifique'] },
-    'thales':                     { icon: '🌴', quest: 'Le lagon de Thalès',              tags: ['Droites parallèles', 'Rapports égaux', 'Agrandissement'] },
-    'statistiques':               { icon: '🏃', quest: 'Les temps du Grand Raid',         tags: ['Moyenne', 'Médiane', 'Étendue'] },
-    'probabilites':               { icon: '🎁', quest: 'Le loot aléatoire',               tags: ['Hasard', 'Événement contraire', 'Fréquences'] },
-    'espace-volumes':             { icon: '🧊', quest: 'Le réservoir du Piton',           tags: ['Pyramide', 'Cône', 'Volumes & Conversions'] },
-    'cosinus':                    { icon: '🧭', quest: 'Le cap du cosinus',               tags: ['Angle aigu', 'Adjacent / Hypoténuse', 'Arccos'] },
-    'transformations':            { icon: '🌀', quest: 'Les portails de rotation',        tags: ['Translation', 'Rotation', 'Pavages'] },
-    'grandeurs-composees':        { icon: '🚗', quest: 'La route des Tamarins',           tags: ['Vitesse v = d/t', 'Durées', 'Conversions'] },
-    'arithmetique':               { icon: '🔐', quest: 'Le coffre des nombres premiers',  tags: ['Diviseurs', 'Nombres premiers', 'Décomposition'] },
-    'triangles-egaux':            { icon: '🛡️', quest: 'Les boucliers jumeaux',           tags: ['Cas d’égalité', 'Longueurs', 'Angles'] },
-    'notion-fonction':            { icon: '📈', quest: 'La machine à transformer',        tags: ['Image', 'Antécédent', 'Graphique & Tableau'] },
-    'milieux-cercle-circonscrit': { icon: '⭕', quest: 'L’anneau du cratère',             tags: ['Milieux', 'Cercle circonscrit', 'Médiane'] },
-    'pensee-informatique-scratch':{ icon: '🤖', quest: 'Le lutin programmeur',            tags: ['Boucles', 'Conditions', 'Variables Scratch'] },
-    'modeles-en-barres':          { icon: '🧱', quest: 'Les barres de l’architecte',      tags: ['Schéma visuel', 'Partages', 'Problèmes'] }
+  const ESCALES_META_4E = {
+    'produit-en-croix':           { icon: '🥟', quest: 'Samoussas & nems de Saint-Pierre',  tags: ['4e proportionnelle', 'Pourcentages', 'Ratios'] },
+    'pythagore':                  { icon: '⛰️', quest: 'La pente du Piton des Neiges',      tags: ['Triangle rectangle', 'Hypoténuse', 'Réciproque'] },
+    'nombres-relatifs':           { icon: '🌡️', quest: 'Du Piton des Neiges au lagon',      tags: ['Multiplication', 'Division', 'Règle des signes'] },
+    'fractions':                  { icon: '🍍', quest: 'Le partage des ananas Victoria',    tags: ['Somme', 'Produit', 'Division & Inverse'] },
+    'calcul-litteral-equations':  { icon: '🐝', quest: 'La ruche de Paul Hermann',          tags: ['Développer', 'Réduire', 'Équations'] },
+    'puissances':                 { icon: '🌋', quest: 'L’énergie du Piton de la Fournaise',tags: ['Puissances de 10', 'Exposants', 'Notation scientifique'] },
+    'thales':                     { icon: '🌺', quest: 'L’ombre du grand flamboyant',       tags: ['Droites parallèles', 'Rapports égaux', 'Agrandissement'] },
+    'statistiques':               { icon: '🍒', quest: 'La récolte des letchis',            tags: ['Moyenne', 'Médiane', 'Étendue'] },
+    'probabilites':               { icon: '🥟', quest: 'Le sachet surprise de samoussas',   tags: ['Hasard', 'Événement contraire', 'Fréquences'] },
+    'espace-volumes':             { icon: '🍯', quest: 'Les pots de miel de Paul Hermann',  tags: ['Pyramide', 'Cône', 'Volumes & Conversions'] },
+    'cosinus':                    { icon: '⚓', quest: 'Le phare du port de Saint-Pierre',  tags: ['Angle aigu', 'Adjacent / Hypoténuse', 'Arccos'] },
+    'transformations':            { icon: '🐝', quest: 'Les alvéoles de la ruche',          tags: ['Translation', 'Rotation', 'Pavages'] },
+    'grandeurs-composees':        { icon: '🚗', quest: 'Route des Tamarins & du Littoral',  tags: ['Vitesse v = d/t', 'Durées', 'Conversions'] },
+    'arithmetique':               { icon: '🌿', quest: 'Les bottes de vanille Bourbon',     tags: ['Diviseurs', 'Nombres premiers', 'Décomposition'] },
+    'triangles-egaux':            { icon: '⛵', quest: 'Les voiles du port de Saint-Pierre',tags: ['Cas d’égalité', 'Longueurs', 'Angles'] },
+    'notion-fonction':            { icon: '📈', quest: 'Le trafic de la route du Littoral', tags: ['Image', 'Antécédent', 'Graphique & Tableau'] },
+    'milieux-cercle-circonscrit': { icon: '🌺', quest: 'La place des Flamboyants',          tags: ['Milieux', 'Cercle circonscrit', 'Médiane'] },
+    'pensee-informatique-scratch':{ icon: '🐝', quest: 'Le vol de l’abeille (Scratch)',     tags: ['Boucles', 'Conditions', 'Variables Scratch'] },
+    'modeles-en-barres':          { icon: '🍍', quest: 'Caisses d’ananas & de longanis',    tags: ['Schéma visuel', 'Partages', 'Problèmes'] }
   };
 
   let advSearch = '';
@@ -92,7 +92,7 @@
     const exList = (typeof EXERCICEURS !== 'undefined' && Array.isArray(EXERCICEURS)) ? EXERCICEURS : [];
     let totalXp = 0;
     exList.forEach(ex => { totalXp += readStats(ex.id).xp; });
-    ['ex_automatismes_4e', 'ex_dnb_auto', 'ex_ds_blanc_4e', 'ex_vrai_faux_4e', 'ex_tache_complexe_4e', 'ex_balance_eq_4e', 'ex_copie_eleve_4e', 'ex_coach_rattrapage']
+    ['ex_automatismes_4e', 'ex_dnb_auto', 'ex_ds_blanc_4e', 'ex_vrai_faux_4e', 'ex_tache_complexe_4e', 'ex_balance_eq_4e', 'ex_copie_eleve_4e', 'ex_coach_rattrapage', 'ex_mini_manches_4e']
       .forEach(id => { totalXp += readStats(id).xp; });
 
     const coachXp = readStats('ex_coach_rattrapage').xp;
@@ -102,18 +102,18 @@
     const dsbBest = readStats('ex_ds_blanc_4e').bestScore;
 
     return [
-      { icon: '👣', name: 'Premier pas',          desc: 'Gagner ses premiers XP',                 ok: totalXp > 0 },
-      { icon: '💡', name: 'Indice malin',         desc: 'Consulter une Fiche Méthode',            ok: methCount >= 1 },
-      { icon: '💪', name: 'Persévérance',         desc: 'Faire une séance Coach Rattrapage',      ok: coachXp > 0 },
-      { icon: '🔥', name: 'Série de 3',           desc: 'Débloquer 1★ sur 3 quêtes',              ok: questsStarted >= 3 },
-      { icon: '🌟', name: 'Série de 5',           desc: 'Débloquer 1★ sur 5 quêtes',              ok: questsStarted >= 5 },
-      { icon: '⚖️', name: 'Maître de la Balance', desc: 'Résoudre une équation à la Balance',     ok: balXp > 0 },
-      { icon: '🔍', name: 'Œil de Lynx',          desc: 'Corriger des Copies d’Élève',            ok: errXp > 0 },
-      { icon: '🧩', name: 'Stratège',             desc: 'Réussir une Tâche Complexe guidée',      ok: tcxXp > 0 },
-      { icon: '📝', name: 'Prêt pour le DS',      desc: 'Obtenir ≥ 14/20 au DS Blanc Express',    ok: dsbBest >= 70 },
-      { icon: '🌋', name: 'Explorateur Volcan',   desc: 'Cumuler 15 étoiles sur la Carte',        ok: totalStars >= 15 },
-      { icon: '🐠', name: 'Gardien du Lagon',     desc: 'Cumuler 30 étoiles sur la Carte',        ok: totalStars >= 30 },
-      { icon: '👑', name: 'Légende Paul Hermann', desc: 'Cumuler 45 étoiles sur la Carte',        ok: totalStars >= 45 }
+      { icon: '🐝', name: 'Jeune Abeille',             desc: 'Gagner ses premiers XP',                ok: totalXp > 0 },
+      { icon: '📖', name: 'Réflexe Méthode',           desc: 'Consulter une Fiche Méthode',           ok: methCount >= 1 },
+      { icon: '🍯', name: 'Butineur Tenace',           desc: 'Terminer une séance Coach Rattrapage',  ok: coachXp > 0 },
+      { icon: '🌺', name: 'Cap des 3 Escales',         desc: 'Obtenir 1★ sur 3 chapitres',            ok: questsStarted >= 3 },
+      { icon: '🍍', name: 'Cap des 5 Escales',         desc: 'Obtenir 1★ sur 5 chapitres',            ok: questsStarted >= 5 },
+      { icon: '⚖️', name: 'Équilibriste',              desc: 'Résoudre une équation à la Balance',    ok: balXp > 0 },
+      { icon: '🔎', name: 'Détective Maths',           desc: 'Corriger des Copies d’Élève',           ok: errXp > 0 },
+      { icon: '🧩', name: 'Architecte',                desc: 'Réussir une Tâche Complexe guidée',     ok: tcxXp > 0 },
+      { icon: '📝', name: 'Mention DS',                desc: 'Obtenir ≥ 14/20 au DS Blanc Express',   ok: dsbBest >= 70 },
+      { icon: '⛵', name: 'Navigateur de Saint-Pierre',desc: 'Cumuler 15 étoiles sur le Parcours',    ok: totalStars >= 15 },
+      { icon: '⛰️', name: 'Sommet des Neiges',         desc: 'Cumuler 30 étoiles sur le Parcours',    ok: totalStars >= 30 },
+      { icon: '🏆', name: 'Grand Maître Paul Hermann', desc: 'Cumuler 45 étoiles sur le Parcours',    ok: totalStars >= 45 }
     ];
   }
 
@@ -168,7 +168,7 @@
     let firstTodoId = null;
 
     const enriched = chapters.map(ch => {
-      const meta = QUEST_META_4E[ch.id] || { icon: '📘', quest: ch.title, tags: [ch.tag] };
+      const meta = ESCALES_META_4E[ch.id] || { icon: '📘', quest: ch.title, tags: [ch.tag] };
       const prog = getQuestProgress(ch.id);
       if (!firstTodoId && prog.stars < 3) firstTodoId = ch.id;
       return { ch, meta, prog };
@@ -189,13 +189,13 @@
       <div class="adv-hero">
         <div class="adv-hero-top">
           <div>
-            <div class="adv-world-kicker">🌋 MONDE 4<sup>e</sup> • COLLÈGE PAUL HERMANN (LA RÉUNION)</div>
-            <h2 class="adv-world-title">Le Volcan &amp; le Lagon — Carte des 19 Quêtes</h2>
-            <p class="adv-world-sub">Puissances, équations, Pythagore, Thalès et loot aléatoire : toutes les quêtes sont ouvertes, avance dans l’ordre que tu veux !</p>
+            <div class="adv-world-kicker">🧭 PARCOURS 4<sup>e</sup> • COLLÈGE PAUL HERMANN (SAINT-PIERRE)</div>
+            <h2 class="adv-world-title">⛵ Cap Saint-Pierre — Les 19 Escales Maths 4<sup>e</sup></h2>
+            <p class="adv-world-sub">Choisis librement ton escale, relève les défis et gagne jusqu’à 3 étoiles par chapitre pour atteindre l’Île aux Maths.</p>
           </div>
           <div class="adv-stars-box">
             <div class="adv-stars-big">⭐ ${summary.totalStars} / ${summary.maxStars}</div>
-            <div class="adv-stars-lbl">étoiles gagnées (${pctWorld} %)</div>
+            <div class="adv-stars-lbl">étoiles remportées (${pctWorld} %)</div>
             <div class="adv-stars-bar"><div style="width:${pctWorld}%;"></div></div>
           </div>
         </div>
@@ -203,11 +203,11 @@
         <div class="adv-controls-row">
           <div class="adv-search-box">
             <span>🔍</span>
-            <input type="search" value="${esc(advSearch)}" placeholder="Chercher une quête (Pythagore, volcan, fractions, camion-bar...)" oninput="advSetSearch(this.value)">
+            <input type="search" value="${esc(advSearch)}" placeholder="Rechercher une escale ou un chapitre (Pythagore, fractions, Thalès, Scratch...)" oninput="advSetSearch(this.value)">
           </div>
           <div class="adv-filter-pills">
-            <button type="button" class="adv-pill ${advFilter === 'all' ? 'active' : ''}" onclick="advSetFilter('all')">🗺️ Toutes (${chapters.length})</button>
-            <button type="button" class="adv-pill ${advFilter === 'todo' ? 'active' : ''}" onclick="advSetFilter('todo')">✴️ À découvrir</button>
+            <button type="button" class="adv-pill ${advFilter === 'all' ? 'active' : ''}" onclick="advSetFilter('all')">🧭 Toutes (${chapters.length})</button>
+            <button type="button" class="adv-pill ${advFilter === 'todo' ? 'active' : ''}" onclick="advSetFilter('todo')">🆕 À explorer</button>
             <button type="button" class="adv-pill ${advFilter === 'wip' ? 'active' : ''}" onclick="advSetFilter('wip')">🔥 En cours</button>
             <button type="button" class="adv-pill ${advFilter === 'done3' ? 'active' : ''}" onclick="advSetFilter('done3')">⭐ 3 étoiles</button>
           </div>
@@ -220,7 +220,7 @@
           const starsStr = '★'.repeat(prog.stars) + '☆'.repeat(3 - prog.stars);
           return `
             <article class="adv-quest-card ${prog.stars === 3 ? 'is-mastered' : ''} ${isStartHere ? 'is-start' : ''}">
-              ${isStartHere ? `<div class="adv-start-badge">✴️ Commence ici !</div>` : ''}
+              ${isStartHere ? `<div class="adv-start-badge">👉 Prochaine escale</div>` : ''}
               <div class="adv-q-head">
                 <div class="adv-q-icon">${meta.icon}</div>
                 <div style="flex:1; min-width:0;">
@@ -231,7 +231,7 @@
               </div>
 
               <div class="adv-steps-row" title="1: Méthode lue • 2: Démarré • 3: ≥60% • 4: ≥85% • 5: Boss vaincu">
-                <span class="adv-steps-lbl">🎯 Étapes</span>
+                <span class="adv-steps-lbl">🎯 Paliers</span>
                 ${prog.steps.map((ok, i) => `<span class="adv-step-dot ${ok ? 'ok' : ''}">${i + 1}</span>`).join('')}
                 ${prog.exStats.bestScore ? `<span class="adv-best-tag">${prog.exStats.bestScore} %</span>` : ''}
               </div>
@@ -241,26 +241,26 @@
               </div>
 
               <div class="adv-actions-row">
-                ${prog.ex ? `<a href="${esc(prog.ex.file)}" class="adv-btn-play">🎮 Jouer</a>` : ''}
+                ${prog.ex ? `<a href="${esc(prog.ex.file)}" class="adv-btn-play">🎮 S’entraîner</a>` : ''}
                 <button type="button" class="adv-btn-sec" onclick="openStudentMethod('${esc(ch.id)}')">📖 Méthode</button>
                 <button type="button" class="adv-btn-sec" onclick="launchQuestBoss('${esc(ch.id)}')">👑 Boss</button>
                 <button type="button" class="adv-btn-sec" onclick="launchQuestDsBlanc('${esc(ch.id)}')">📝 DS</button>
               </div>
             </article>`;
-        }).join('') || `<div style="grid-column:1/-1; text-align:center; padding:26px; font-weight:800; color:#64748b;">Aucune quête ne correspond à ce filtre.</div>`}
+        }).join('') || `<div style="grid-column:1/-1; text-align:center; padding:26px; font-weight:800; color:#64748b;">Aucune escale ne correspond à ce filtre.</div>`}
       </div>
 
       <section class="adv-badges-section">
         <div class="adv-badges-hdr">
-          <strong>🏅 Mes Badges d’Attitude &amp; de Maîtrise · ${summary.badgesUnlocked} / ${summary.totalBadges}</strong>
-          <span>Tes badges s’allument automatiquement au fil des quêtes, de ta persévérance et de tes révisions !</span>
+          <strong>🏆 Mes Trophées de Progression &amp; de Maîtrise · ${summary.badgesUnlocked} / ${summary.totalBadges}</strong>
+          <span>Tes trophées se débloquent automatiquement au fil de tes entraînements et de tes progrès !</span>
         </div>
         <div class="adv-badges-grid">
           ${summary.badges.map(b => `
             <div class="adv-badge-item ${b.ok ? 'is-earned' : 'is-locked'}" title="${esc(b.desc)}">
               <div class="adv-badge-ico">${b.icon}</div>
               <div class="adv-badge-name">${esc(b.name)}</div>
-              <div class="adv-badge-state">${b.ok ? '✅ Gagné !' : esc(b.desc)}</div>
+              <div class="adv-badge-state">${b.ok ? '✅ Débloqué !' : esc(b.desc)}</div>
             </div>`).join('')}
         </div>
       </section>`;

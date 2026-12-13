@@ -2,7 +2,7 @@
  * MODULES PORTAIL ÉLÈVES v160 (IIFE ISOLÉE) — Collège Paul Hermann (4e)
  *   1. 📺 Mode Classe (projection TBI épurée sans exposer les stats locales)
  *   2. 👨‍👩‍👧‍👦 Espace Parents (100 % RGPD, routine 10 min/j, Pronote & Bilan A4)
- *   3. 🌋 Ascension visuelle du Piton de la Fournaise (SVG dynamique 0→57 ★)
+ *   3. ⛵ Traversée « Cap Saint-Pierre → Île aux Maths » (SVG dynamique 0→57 ★)
  *   4. ⚡ Mini-Manche Express (5 Q) intégrée sur chaque carte de Quête
  * ========================================================================== */
 (function () {
@@ -100,31 +100,28 @@
   }
 
   /* ========================================================================
-   * 3. 🌋 ASCENSION VISUELLE DU PITON DE LA FOURNAISE (SVG DYNAMIQUE)
+   * 3. ⛵ TRAVERSÉE VERS L’ÎLE AUX MATHS (SVG DYNAMIQUE ORIGINAL — ST-PIERRE)
    * ======================================================================== */
-  const VOLCANO_STAGES = [
-    { stars: 0,  x: 56,  y: 122, icon: '🏖️', name: 'Lagon' },
-    { stars: 10, x: 185, y: 104, icon: '🌿', name: 'Plaine des Cafres' },
-    { stars: 22, x: 330, y: 80,  icon: '🔭', name: 'Pas de Bellecombe' },
-    { stars: 38, x: 470, y: 54,  icon: '🌋', name: 'Enclos Fouqué' },
-    { stars: 50, x: 605, y: 28,  icon: '🔥', name: 'Cratère Dolomieu' }
+  const VOYAGE_STAGES = [
+    { stars: 0,  x: 64,  y: 96, icon: '⚓', name: 'Port St-Pierre' },
+    { stars: 10, x: 198, y: 84, icon: '🌊', name: 'Passe du Récif' },
+    { stars: 22, x: 340, y: 74, icon: '🧭', name: 'Grand Large' },
+    { stars: 38, x: 478, y: 64, icon: '🗼', name: 'Phare des Étoiles' },
+    { stars: 50, x: 610, y: 54, icon: '🏝️', name: 'Île aux Maths' }
   ];
 
-  function buildVolcanoAscentHtml(totalStars, maxStars, roundsTotal) {
-    const pct = Math.min(1, Math.max(0, totalStars / Math.max(1, maxStars || 57)));
-    // Interpoler la position du randonneur le long des 5 étapes
-    let curStage = VOLCANO_STAGES[0];
-    let nextStage = VOLCANO_STAGES[1];
-    for (let i = 0; i < VOLCANO_STAGES.length; i++) {
-      if (totalStars >= VOLCANO_STAGES[i].stars) {
-        curStage = VOLCANO_STAGES[i];
-        nextStage = VOLCANO_STAGES[i + 1] || null;
+  function buildVoyageTrackHtml(totalStars, maxStars, roundsTotal) {
+    let curStage = VOYAGE_STAGES[0];
+    let nextStage = VOYAGE_STAGES[1];
+    for (let i = 0; i < VOYAGE_STAGES.length; i++) {
+      if (totalStars >= VOYAGE_STAGES[i].stars) {
+        curStage = VOYAGE_STAGES[i];
+        nextStage = VOYAGE_STAGES[i + 1] || null;
       }
     }
-    // Position (x, y) continue sur la pente
-    let ax = VOLCANO_STAGES[0].x, ay = VOLCANO_STAGES[0].y;
-    for (let i = 0; i < VOLCANO_STAGES.length - 1; i++) {
-      const a = VOLCANO_STAGES[i], b = VOLCANO_STAGES[i + 1];
+    let ax = VOYAGE_STAGES[0].x, ay = VOYAGE_STAGES[0].y;
+    for (let i = 0; i < VOYAGE_STAGES.length - 1; i++) {
+      const a = VOYAGE_STAGES[i], b = VOYAGE_STAGES[i + 1];
       if (totalStars >= b.stars) { ax = b.x; ay = b.y; }
       else if (totalStars >= a.stars) {
         const t = (totalStars - a.stars) / Math.max(1, b.stars - a.stars);
@@ -135,41 +132,41 @@
     }
     const nextMsg = nextStage
       ? `Encore <strong>${nextStage.stars - totalStars} ★</strong> pour atteindre <strong>${nextStage.icon} ${nextStage.name}</strong>`
-      : `🏆 Sommet du Piton de la Fournaise atteint !`;
+      : `🏆 Cap atteint : bienvenue sur l’Île aux Maths !`;
 
     return `
-      <div class="volcano-ascent-card" id="volcanoAscentCard">
-        <div class="volcano-ascent-hdr">
+      <div class="voyage-ascent-card" id="voyageAscentCard">
+        <div class="voyage-ascent-hdr">
           <div>
-            <strong>🌋 Ascension du Piton de la Fournaise</strong>
-            <span class="volcano-stage-pill">${curStage.icon} Étape : ${curStage.name}</span>
+            <strong>⛵ Traversée « Cap Saint-Pierre → Île aux Maths »</strong>
+            <span class="voyage-stage-pill">${curStage.icon} Cap actuel : ${curStage.name}</span>
           </div>
           <div style="font-size:0.8rem; color:#475569; font-weight:700;">
-            ${nextMsg} &nbsp;•&nbsp; ⚡ Manches express : <strong>${roundsTotal} / 10</strong>
+            ${nextMsg} &nbsp;•&nbsp; ⚡ Séries express : <strong>${roundsTotal} / 10</strong>
           </div>
         </div>
-        <svg viewBox="0 0 680 152" style="width:100%; height:auto; max-height:145px; display:block;" aria-label="Ascension du Piton de la Fournaise">
+        <svg viewBox="0 0 680 148" style="width:100%; height:auto; max-height:142px; display:block;" aria-label="Traversée vers l'Île aux Maths">
           <defs>
-            <linearGradient id="skyG" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#e0f2fe"/><stop offset="100%" stop-color="#f8fafc"/></linearGradient>
-            <linearGradient id="mtnG" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#0ea5e9"/><stop offset="28%" stop-color="#16a34a"/><stop offset="68%" stop-color="#78716c"/><stop offset="100%" stop-color="#b91c1c"/></linearGradient>
+            <linearGradient id="skySeaG" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#e0f2fe"/><stop offset="55%" stop-color="#f0f9ff"/><stop offset="100%" stop-color="#bae6fd"/></linearGradient>
+            <linearGradient id="oceanG" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#0284c7"/><stop offset="55%" stop-color="#2563eb"/><stop offset="100%" stop-color="#4f46e5"/></linearGradient>
           </defs>
-          <rect x="0" y="0" width="680" height="152" rx="12" fill="url(#skyG)"/>
-          <!-- Silhouette montagne & volcan -->
-          <path d="M0,152 L0,126 L185,108 L330,84 L470,58 L585,34 L605,28 L625,36 L680,68 L680,152 Z" fill="url(#mtnG)" opacity="0.22"/>
-          <!-- Sentier -->
-          <polyline points="56,122 185,104 330,80 470,54 605,28" fill="none" stroke="#94a3b8" stroke-width="4" stroke-dasharray="6,5"/>
-          <!-- Points d'étapes -->
-          ${VOLCANO_STAGES.map(st => {
+          <rect x="0" y="0" width="680" height="148" rx="12" fill="url(#skySeaG)"/>
+          <!-- Vagues océan Indien -->
+          <path d="M0,105 Q85,90 170,100 T340,92 T510,82 T680,74 L680,148 L0,148 Z" fill="url(#oceanG)" opacity="0.22"/>
+          <!-- Cap maritime pointillé -->
+          <polyline points="64,96 198,84 340,74 478,64 610,54" fill="none" stroke="#0284c7" stroke-width="3.5" stroke-dasharray="7,5"/>
+          <!-- Escales -->
+          ${VOYAGE_STAGES.map(st => {
             const reached = totalStars >= st.stars;
             return `
-              <circle cx="${st.x}" cy="${st.y}" r="8" fill="${reached ? '#16a34a' : '#ffffff'}" stroke="${reached ? '#14532d' : '#64748b'}" stroke-width="2.5"/>
+              <circle cx="${st.x}" cy="${st.y}" r="8" fill="${reached ? '#0284c7' : '#ffffff'}" stroke="${reached ? '#0c4a6e' : '#64748b'}" stroke-width="2.5"/>
               <text x="${st.x}" y="${st.y + 22}" text-anchor="middle" font-size="10.5" font-weight="800" fill="${reached ? '#0f172a' : '#64748b'}" font-family="Segoe UI, Arial, sans-serif">${st.icon} ${st.name}</text>
-              <text x="${st.x}" y="${st.y + 34}" text-anchor="middle" font-size="9" font-weight="700" fill="#64748b" font-family="Segoe UI, Arial, sans-serif">${st.stars} ★</text>`;
+              <text x="${st.x}" y="${st.y + 34}" text-anchor="middle" font-size="9" font-weight="700" fill="#475569" font-family="Segoe UI, Arial, sans-serif">${st.stars} ★</text>`;
           }).join('')}
-          <!-- Avatar randonneur dynamique -->
-          <g transform="translate(${ax}, ${ay - 18})">
+          <!-- Voilier dynamique -->
+          <g transform="translate(${ax}, ${ay - 19})">
             <circle cx="0" cy="0" r="14" fill="#f59e0b" stroke="#0f172a" stroke-width="2.2"/>
-            <text x="0" y="5" text-anchor="middle" font-size="15">🧗</text>
+            <text x="0" y="5" text-anchor="middle" font-size="15">⛵</text>
           </g>
         </svg>
       </div>`;
@@ -327,7 +324,7 @@
         <div style="background:#ffffff; color:#0f172a; border-radius:18px; max-width:560px; width:100%; padding:24px; text-align:center; display:flex; flex-direction:column; align-items:center; gap:11px; box-shadow:0 24px 60px rgba(0,0,0,0.45);">
           <div style="font-size:2.4rem;">⚡⭐</div>
           <div style="font-size:1.25rem; font-weight:900; color:#1e3a8a;">Mini-Manche terminée : ${mmState.score} / ${mmState.questions.length} (${pct} %)</div>
-          <div style="font-size:0.86rem; color:#475569; font-weight:700;">${esc(mmState.chTitle)} • ${pct >= 60 ? 'Bravo ! Ta progression sur la Carte Aventure a été mise à jour.' : 'Tes erreurs ont été ajoutées au Carnet d’erreurs pour t’entraîner.'}</div>
+          <div style="font-size:0.86rem; color:#475569; font-weight:700;">${esc(mmState.chTitle)} • ${pct >= 60 ? 'Bravo ! Ta progression sur la Parcours Cap Saint-Pierre a été mise à jour.' : 'Tes erreurs ont été ajoutées au Carnet d’erreurs pour t’entraîner.'}</div>
           <div style="display:flex; gap:8px; flex-wrap:wrap; justify-content:center; margin-top:4px;">
             <button type="button" class="btn btn-primary" onclick="openMiniManche('${esc(mmState.chId)}')">🔄 Rejouer 5 Q</button>
             <button type="button" class="btn btn-secondary" onclick="closeMiniManche()">🗺️ Retour à la Carte</button>
@@ -370,22 +367,22 @@
   }
 
   /* ========================================================================
-   * HOOK NON-INTRUSIF SUR renderAventurePanel() (AJOUTE VOLCAN + BOUTONS ⚡ 5 Q)
+   * HOOK NON-INTRUSIF SUR renderAventurePanel() (AJOUTE voyage + BOUTONS ⚡ 5 Q)
    * ======================================================================== */
   function enhanceAventureDom() {
     const panel = document.getElementById('aventurePanel');
     if (!panel || !panel.querySelector('.adv-hero')) return;
 
-    // 1. Insérer l'Ascension SVG du Piton de la Fournaise juste après .adv-hero
-    const oldVolc = document.getElementById('volcanoAscentCard');
-    if (oldVolc) oldVolc.remove();
+    // 1. Insérer la Traversée SVG Cap Saint-Pierre juste après .adv-hero
+    const oldVoyage = document.getElementById('voyageAscentCard');
+    if (oldVoyage) oldVoyage.remove();
     const sum = (typeof window.getAdventureSummary === 'function')
       ? window.getAdventureSummary()
       : { totalStars: 0, maxStars: 57 };
     const rounds = loadMiniRounds();
     const hero = panel.querySelector('.adv-hero');
     if (hero) {
-      hero.insertAdjacentHTML('afterend', buildVolcanoAscentHtml(sum.totalStars, sum.maxStars, rounds.total || 0));
+      hero.insertAdjacentHTML('afterend', buildVoyageTrackHtml(sum.totalStars, sum.maxStars, rounds.total || 0));
     }
 
     // 2. Ajouter le bouton « ⚡ 5 Q » dans chaque carte de quête
@@ -411,7 +408,7 @@
   function initV160() {
     if (!document.getElementById('aventurePanel')) return;
 
-    // Wrap renderAventurePanel pour injecter automatiquement le Volcan SVG & les boutons ⚡ 5 Q
+    // Wrap renderAventurePanel pour injecter automatiquement la Traversée SVG & les boutons ⚡ 5 Q
     if (typeof window.renderAventurePanel === 'function' && !window.renderAventurePanel.__v160Wrapped) {
       const origRender = window.renderAventurePanel;
       const wrapped = function () {
@@ -428,7 +425,7 @@
       if (localStorage.getItem(CLASS_MODE_KEY) === '1') applyClassMode(true);
     } catch (e) {}
 
-    // Si Carte Aventure est déjà affichée
+    // Si Parcours Cap Saint-Pierre est déjà affichée
     const av = document.getElementById('aventurePanel');
     if (av && av.style.display !== 'none') enhanceAventureDom();
   }
