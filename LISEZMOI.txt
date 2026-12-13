@@ -1,16 +1,36 @@
-ESPACE VIDÉOPROJECTION MATHS 4e — COLLÈGE PAUL HERMANN (v157)
-Correctif impression PDF : suppression automatique de « about:blank » sur tous les documents imprimés
-=====================================================================================================
+ESPACE VIDÉOPROJECTION MATHS 4e — COLLÈGE PAUL HERMANN (v158)
+Correctif définitif about:blank, Balance d'Équations, Copie d'Élève (12), 5Q/5min TBI & Bilan Élève A4
+======================================================================================================
 
-1. CORRECTIF DE LA VERSION v157
--------------------------------
-- Suppression automatique des mentions navigateur (« about:blank », date, URL) en en-tête et
-  pied de page sur tous les documents imprimés / PDF (`js/v154_modules.js` et `js/v150_modules.js`) :
-  passage des marges d'impression en `@page { margin: 0 !important; }` avec report des marges
-  propres dans `body` (`padding: 10mm 11mm !important;`).
-- Cache PWA v157 (`maths4e-paul-hermann-v157`).
+1. CORRECTIF DÉFINITIF IMPRESSION PDF (about:blank)
+---------------------------------------------------
+- `js/v154_modules.js` : suppression du `!important` invalide dans `@page` (que Chrome/Edge
+  rejetait silencieusement), nettoyage automatique de toute marge `@page` préexistante dans
+  les styles des aperçus imprimables et injection d'un `@page { margin: 0; }` 100 % valide
+  avec marges propres reportées sur `html, body` (`padding: 10mm 11mm !important;`).
 
-2. FICHIERS MODIFIÉS DEPUIS LA v156 (6 fichiers)
-------------------------------------------------
+2. NOUVEAUTÉS DE LA VERSION v158 (4 CHANTIERS — `js/v158_modules.js`, IIFE ISOLÉE)
+----------------------------------------------------------------------------------
+1) ⚖️ Atelier « Balance d'Équations » interactive (TBI & Portail Élèves) :
+   * 2 niveaux (ax + b = c et ax + b = cx + d), balance SVG équilibrée en direct, boutons
+     d'opérations appliquées aux deux membres simultanément, historique des étapes équivalentes
+     et code Pronote `PH-BAL-...` reconnu dans le Vérificateur en lot.
+2) 🔍 Mode « Copie d'Élève : Trouve la ligne fausse » (12 copies 4e — TBI & Portail Élèves) :
+   * 12 rédactions d'élèves (Pythagore, Relatifs, Fractions, Distributivité, Équations, Puissances,
+     Pourcentages, Carrés, Durées, Volumes, Cosinus, Littéral) : clic sur la ligne fausse,
+     justification à choisir, rédaction corrigée, Carnet d'erreurs et code Pronote `PH-ERR-...`.
+3) ⏱️ Rituel « 5 Questions / 5 Minutes » enchaînées (Plein écran TBI) :
+   * Enchaînement automatique de 5 questions flash (30 s / 45 s / 60 s, 1 à 3 chapitres ou Mix 4e)
+     avec barre de progression, chrono géant, bip doux, Pause/Suivante, `🔊 Lire`, suivi de la
+     diapo récapitulative des 5 réponses pour corriger les ardoises en 30 secondes.
+4) 📈 « Mon Bilan de Progrès » imprimable (`eleves.html` → pastille `📈 Mon Bilan`) :
+   * Synthèse complète (Rang, XP, Exerciseurs, Défis, Flashcards, Carnet d'erreurs) + bouton
+     « 🖨️ Imprimer mon bilan » générant une fiche A4 propre avec zones signature parents/prof.
+- Bonus `js/v145_modules.js` : ajout de `window.registerCmdTool()` pour que les futurs modules
+  s'enregistrent tout seuls dans `Ctrl + K` sans modifier `v145_modules.js`.
+- Cache PWA v158 (`maths4e-paul-hermann-v158` + ajout `./js/v158_modules.js`).
+
+3. FICHIERS MODIFIÉS / AJOUTÉS DEPUIS LA v157 (9 fichiers)
+----------------------------------------------------------
 - Racine : index.html, eleves.html, sw.js, LISEZMOI.txt
-- js/    : v150_modules.js, v154_modules.js
+- js/    : v158_modules.js (NOUVEAU), v154_modules.js, v145_modules.js, tbi_tools.js, rituels_jeux.js
