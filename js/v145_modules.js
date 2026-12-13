@@ -106,8 +106,8 @@
     });
 
     // 19 Chapitres
-    if (Array.isArray(window.CHAPTERS)) {
-      window.CHAPTERS.forEach(ch => {
+    if (typeof CHAPTERS !== 'undefined' && Array.isArray(CHAPTERS)) {
+      CHAPTERS.forEach(ch => {
         items.push({
           id: `ch_${ch.id}`, cat: '📚 Chapitre', icon: '📚', label: `${ch.tag} — ${ch.title}`, kw: `chapitre cours seance ${ch.id}`,
           run: () => window.openChapterSession && window.openChapterSession(ch.id)

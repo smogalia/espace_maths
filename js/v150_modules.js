@@ -8,6 +8,11 @@
 (function () {
   'use strict';
 
+  const getChaptersList = () => (typeof CHAPTERS !== 'undefined' && Array.isArray(CHAPTERS)) ? CHAPTERS : [];
+  const getActiveChId = () => (typeof activeChapterId !== 'undefined' && activeChapterId) ? activeChapterId : '';
+  const getActiveSheetIdx = () => (typeof activeSheetIndex === 'number') ? activeSheetIndex : 0;
+  const getMindMapFor = (id) => (typeof MINDMAPS_4E !== 'undefined' && MINDMAPS_4E && MINDMAPS_4E[id]) ? MINDMAPS_4E[id] : null;
+
   const esc = (s) => (typeof window.escapeHtml === 'function'
     ? window.escapeHtml(s)
     : String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'));
@@ -146,7 +151,8 @@
 
     // Slides 3+ : Exercices de la feuille active (ou 1re feuille)
     const sheets = Array.isArray(ch.sheets) ? ch.sheets : [];
-    const activeSheetIdx = (typeof window.activeSheetIndex === 'number' && sheets[window.activeSheetIndex]) ? window.activeSheetIndex : 0;
+    const _asi = getActiveSheetIdx();
+    const activeSheetIdx = sheets[_asi] ? _asi : 0;
     const sheet = sheets[activeSheetIdx] || sheets[0];
     if (sheet && Array.isArray(sheet.exercises)) {
       sheet.exercises.forEach((ex, i) => {
@@ -180,10 +186,11 @@
   }
 
   function openSlideshowMode(chId) {
-    const targetId = chId || window.activeChapterId || (Array.isArray(window.CHAPTERS) && window.CHAPTERS[0] ? window.CHAPTERS[0].id : '');
+    const chapters = getChaptersList();
+    const targetId = chId || getActiveChId() || (chapters[0] ? chapters[0].id : '');
     const ch = typeof window.getChapterById === 'function'
       ? window.getChapterById(targetId)
-      : (Array.isArray(window.CHAPTERS) ? window.CHAPTERS.find(c => c.id === targetId) : null);
+      : (chapters.find(c => c.id === targetId) || null);
     if (!ch) return;
     slideState.chId = ch.id;
     slideState.slides = buildSlidesForChapter(ch);
@@ -305,8 +312,9 @@
   };
 
   function openRevSheetModal() {
-    if (!revSheetState.selectedIds.length && Array.isArray(window.CHAPTERS) && window.CHAPTERS.length) {
-      const defId = window.activeChapterId || window.CHAPTERS[0].id;
+    const chapters = getChaptersList();
+    if (!revSheetState.selectedIds.length && chapters.length) {
+      const defId = getActiveChId() || chapters[0].id;
       revSheetState.selectedIds = [defId];
     }
     renderRevSheetModal();
@@ -331,12 +339,12 @@
   }
 
   function printRevisionSheetPdf() {
-    const chList = (window.CHAPTERS || []).filter(c => revSheetState.selectedIds.includes(c.id));
+    const chList = getChaptersList().filter(c => revSheetState.selectedIds.includes(c.id));
     if (!chList.length) return;
 
     // 1. L'essentiel du cours (règles MINDMAPS_4E ou résumé)
     const essHtml = chList.map(ch => {
-      const mm = (typeof window.MINDMAPS_4E !== 'undefined' && window.MINDMAPS_4E[ch.id]) ? window.MINDMAPS_4E[ch.id] : null;
+      const mm = getMindMapFor(ch.id);
       const rules = mm && Array.isArray(mm.rules) ? mm.rules : [ch.description || ch.title];
       return `
         <div class="box-course">
@@ -425,7 +433,7 @@
   function renderRevSheetModal() {
     const body = document.getElementById('revSheetModalBody');
     if (!body) return;
-    const chapters = Array.isArray(window.CHAPTERS) ? window.CHAPTERS : [];
+    const chapters = getChaptersList();
     body.innerHTML = `
       <div style="display:flex; flex-direction:column; gap:10px;">
         <div>
