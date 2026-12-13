@@ -1,29 +1,25 @@
-ESPACE VIDÉOPROJECTION MATHS 4e — COLLÈGE PAUL HERMANN (v159)
-Portail Élèves : Carte Aventure « Le Volcan & le Lagon » (19 quêtes / 57★), 12 Badges, Mode Zen & Mute
+ESPACE VIDÉOPROJECTION MATHS 4e — COLLÈGE PAUL HERMANN (v160)
+Portail Élèves : Mode Classe TBI, Espace Parents, Ascension du Piton de la Fournaise & Mini-Manches 5 Q
 =======================================================================================================
 
-1. NOUVEAUTÉS DE LA VERSION v159 (`js/v159_modules.js`, IIFE ISOLÉE)
+1. NOUVEAUTÉS DE LA VERSION v160 (`js/v160_modules.js`, IIFE ISOLÉE)
 --------------------------------------------------------------------
-1) 🌋 Vue « Carte Aventure 4e — Le Volcan & le Lagon » (`eleves.html` → `🌋 Carte Aventure (19)`) :
-   * Les 19 chapitres du programme scénarisés en quêtes motivantes (ancrage Réunion & gaming :
-     Les soldes du camion-bar, La balance de la Fournaise, Le raccourci de Pythagore, Les temps
-     du Grand Raid, Le loot aléatoire, Le lagon de Thalès…).
-   * Compteur global `⭐ X / 57 étoiles` (3 étoiles par quête), repères visuels en 5 étapes
-     numérotées (`1 2 3 4 5`), badge `✴️ Commence ici !` sur la prochaine quête à valider,
-     recherche instantanée, filtres rapides et boutons directs (`🎮 Jouer`, `📖 Méthode`, `👑 Boss`, `📝 DS`).
-2) 🏅 Vitrine « 12 Badges d'Attitude & de Maîtrise » :
-   * 12 badges visibles dès l'accueil (grisés « à gagner » puis illuminés automatiquement :
-     Premier pas, Indice malin, Persévérance, Série de 3/5, Maître de la Balance, Œil de Lynx,
-     Stratège, Prêt pour le DS, Explorateur Volcan, Gardien du Lagon, Légende Paul Hermann).
-   * Synchronisés avec le « 📈 Mon Bilan de Progrès » imprimable A4 (`js/v158_modules.js`).
-3) 🧭 Mode Zen / Simplifié (`eleves.html`) :
-   * Bouton persistant dans la barre du haut masquant les bandeaux secondaires pour ne laisser
-     que la Carte Aventure + le Coach Rattrapage (zéro surcharge visuelle).
-4) 🔊 Bouton Mute / Son global (`🔊 Son` / `🔇 Muet`, persistant) :
-   * Coupe instantanément les bruitages et la synthèse vocale en salle informatique ou en étude.
-- Cache PWA v159 (`maths4e-paul-hermann-v159` + ajout `./js/v159_modules.js`).
+1) 📺 Bouton « Mode Classe » (`eleves.html`) :
+   * Agrandit les polices, masque les statistiques personnelles (XP, badges, passeport, coach)
+     et épure l'interface pour projeter une Quête, une Fiche Méthode ou un Exerciseur au TBI.
+2) 👨‍👩‍👧‍👦 « Espace Parents » intégré (pied de page `eleves.html`) :
+   * Fenêtre dédiée expliquant le fonctionnement 100 % hors-ligne & RGPD, la routine conseillée
+     de 10 min/jour, la lecture des codes Pronote et un accès direct au « 📈 Bilan de Progrès A4 ».
+3) 🌋 Ascension visuelle du Piton de la Fournaise (SVG dynamique) :
+   * Frise illustrée en 5 étapes (Lagon → Plaine des Cafres → Pas de Bellecombe → Enclos Fouqué
+     → Cratère Dolomieu) en haut de la Carte Aventure, avec avatar 🧗 qui grimpe selon les étoiles (0 → 57 ★).
+4) ⚡ « Mini-Manche Express (5 Q) » intégrée à chaque Quête :
+   * Bouton `⚡ 5 Q` sur chaque carte de la Carte Aventure pour faire 5 questions flash du chapitre
+     sur place (sans changer de page), avec audio DYS `🔊 Lire`, envoi des erreurs au Carnet, XP
+     et compteur global de manches express.
+- Cache PWA v160 (`maths4e-paul-hermann-v160` + ajout `./js/v160_modules.js`).
 
-2. FICHIERS MODIFIÉS / AJOUTÉS DEPUIS LA v158 (6 fichiers)
+2. FICHIERS MODIFIÉS / AJOUTÉS DEPUIS LA v159 (5 fichiers)
 ----------------------------------------------------------
 - Racine : index.html, eleves.html, sw.js, LISEZMOI.txt
-- js/    : v159_modules.js (NOUVEAU), v158_modules.js
+- js/    : v160_modules.js (NOUVEAU)
