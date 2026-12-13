@@ -1357,6 +1357,7 @@ const EX_CODE_LABELS = {
   ENI: '💡 Énigme de la Semaine',
   SCR: '🐱 Blocs Scratch dans l\'ordre',
   DIA: '🎯 Pièges Classiques 4e (Diagnostic)',
+  DSB: '📝 DS Blanc Express 4e (/20)',
   OBJ: 'Mes Objectifs 4e (Auto-évaluation)'
 };
 

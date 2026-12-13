@@ -38,6 +38,7 @@
       // Outils & Rituels TBI
       { id: 'tool_auto',   cat: '⚡ Rituel',   icon: '⚡', label: 'Automatismes Flash (39 officiels)', kw: 'flash calcul mental rituel', run: () => window.launchAutomatismesFlash && window.launchAutomatismesFlash() },
       { id: 'tool_poll',   cat: '🖐️ TBI',     icon: '🖐️', label: 'Sondage Éclair 4 Doigts / Ardoises', kw: 'qcm sondage vote diagnostic doigts', run: () => openPoll4Modal() },
+      { id: 'tool_oral',   cat: '🎤 Rituel',  icon: '🎤', label: 'Rituel Oral Maths 2 min (20 cartes + grille)', kw: 'oral argumenter justifier 2 min chrono', run: () => window.openOralRitualModal && window.openOralRitualModal() },
       { id: 'tool_rot',    cat: '⏱️ Classe',  icon: '⏱️', label: 'Rotations d’Ateliers en Îlots', kw: 'ateliers groupes ilots chrono tournant', run: () => window.openRotationModal && window.openRotationModal() },
       { id: 'tool_diapo',  cat: '🎬 TBI',     icon: '🎬', label: 'Mode Diaporama de Séance (Plein écran TBI)', kw: 'diaporama presentation telecommande plein ecran', run: () => window.openSlideshowMode && window.openSlideshowMode() },
       { id: 'tool_end',    cat: '📋 Séance',  icon: '📋', label: 'Fin de Séance & Devoirs Pronote', kw: 'devoirs pronote qr code prochain cours', run: () => window.openEndSessionModal && window.openEndSessionModal() },
@@ -66,6 +67,7 @@
       { id: 'pdf_mots',    cat: '🖨️ PDF',     icon: '🔤', label: 'Mots Mêlés Vocabulaire (PDF)', kw: 'mots meles vocabulaire', run: () => window.openGlossaryModal && window.openGlossaryModal('wordsearch', false) },
       { id: 'pdf_carnet',  cat: '🖨️ PDF',     icon: '📚', label: 'Carnet de Méthodes (Formulaire)', kw: 'carnet methode lecon formulaire', run: () => window.openMethodModal && window.openMethodModal('carnet') },
       // Classe & Suivi
+      { id: 'cls_prog',    cat: '👥 Classe',  icon: '📅', label: 'Frise Suivi de Progression Annuelle par classe', kw: 'progression annuelle frise chapitres classes', run: () => window.openAnnualProgModal && window.openAnnualProgModal() },
       { id: 'cls_bilan',   cat: '👥 Classe',  icon: '📊', label: 'Bilan Classe, DNB & Matrice', kw: 'bilan matrice suivi stats classe', run: () => window.openClassBilanModal && window.openClassBilanModal() },
       { id: 'cls_bull',    cat: '👥 Classe',  icon: '✍️', label: 'Aide aux Appréciations de Bulletin (Pronote)', kw: 'bulletin appreciation pronote trimestre', run: () => window.openBulletinModal && window.openBulletinModal() },
       { id: 'cls_verif',   cat: '👥 Classe',  icon: '🔍', label: 'Vérifier des codes Pronote (Lot)', kw: 'verifier code pronote lot', run: () => window.openCodeVerifierModal && window.openCodeVerifierModal('batch') },
