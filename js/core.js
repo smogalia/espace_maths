@@ -1926,11 +1926,48 @@ function closeAllHubMenus(exceptId = null) {
   });
 }
 
+function fitPopoverInViewport(pop) {
+  if (!pop || !pop.classList.contains('open')) return;
+  const parent = pop.parentElement;
+  if (!parent) return;
+  // Reset inline horizontal overrides before measuring
+  pop.style.left = '0px';
+  pop.style.right = 'auto';
+  const margin = 12;
+  const vw = window.innerWidth || document.documentElement.clientWidth || 1200;
+  const vh = window.innerHeight || document.documentElement.clientHeight || 800;
+  const pRect = parent.getBoundingClientRect();
+  const w = Math.min(pop.offsetWidth || 300, vw - margin * 2);
+
+  // Align right edge if it overflows right, then clamp to left margin
+  let targetLeft = pRect.left;
+  if (targetLeft + w > vw - margin) {
+    targetLeft = vw - margin - w;
+  }
+  if (targetLeft < margin) {
+    targetLeft = margin;
+  }
+  pop.style.left = Math.round(targetLeft - pRect.left) + 'px';
+  pop.style.right = 'auto';
+
+  // Ensure vertical max-height never gets clipped at bottom
+  const topY = pRect.bottom + 8;
+  const availH = Math.max(220, vh - topY - margin);
+  pop.style.maxHeight = availH + 'px';
+}
+
+window.addEventListener('resize', () => {
+  document.querySelectorAll('.class-popover.open').forEach(fitPopoverInViewport);
+});
+
 function toggleHubMenu(popId, ev) {
   if (ev) ev.stopPropagation();
   closeAllHubMenus(popId);
   const pop = document.getElementById(popId);
-  if (pop) pop.classList.toggle('open');
+  if (pop) {
+    pop.classList.toggle('open');
+    if (pop.classList.contains('open')) fitPopoverInViewport(pop);
+  }
 }
 
 function toggleHubMoreMenu(ev) {
@@ -1944,7 +1981,10 @@ function toggleSessionActMenu(ev) {
   if (ev) ev.stopPropagation();
   closeSessionExpMenu();
   const pop = document.getElementById('sessionActPopover');
-  if (pop) pop.classList.toggle('open');
+  if (pop) {
+    pop.classList.toggle('open');
+    if (pop.classList.contains('open')) fitPopoverInViewport(pop);
+  }
 }
 function closeSessionActMenu() {
   const pop = document.getElementById('sessionActPopover');
@@ -1954,7 +1994,10 @@ function toggleSessionExpMenu(ev) {
   if (ev) ev.stopPropagation();
   closeSessionActMenu();
   const pop = document.getElementById('sessionExpPopover');
-  if (pop) pop.classList.toggle('open');
+  if (pop) {
+    pop.classList.toggle('open');
+    if (pop.classList.contains('open')) fitPopoverInViewport(pop);
+  }
 }
 function closeSessionExpMenu() {
   const pop = document.getElementById('sessionExpPopover');
