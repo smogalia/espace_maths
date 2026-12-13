@@ -520,8 +520,10 @@ function exportBackupJson() {
   try {
     const pRaw = localStorage.getItem('ph_maths4e_prog_timeline_v1');
     const fRaw = localStorage.getItem('ph_maths4e_tbi_favs_v1');
+    const cRaw = localStorage.getItem('ph_maths4e_cup_islands_v1');
     if (pRaw) extraData.annualProg = JSON.parse(pRaw);
     if (fRaw) extraData.tbiFavs = JSON.parse(fRaw);
+    if (cRaw) extraData.cupIslands = JSON.parse(cRaw);
   } catch (e) {}
   const payload = Object.assign({}, appState, { extraData });
   const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json;charset=utf-8' });
@@ -548,6 +550,7 @@ function importBackupJson(event) {
           try {
             if (parsed.extraData.annualProg) localStorage.setItem('ph_maths4e_prog_timeline_v1', JSON.stringify(parsed.extraData.annualProg));
             if (Array.isArray(parsed.extraData.tbiFavs)) localStorage.setItem('ph_maths4e_tbi_favs_v1', JSON.stringify(parsed.extraData.tbiFavs));
+            if (parsed.extraData.cupIslands) localStorage.setItem('ph_maths4e_cup_islands_v1', JSON.stringify(parsed.extraData.cupIslands));
           } catch (e) {}
           delete parsed.extraData;
         }

@@ -1101,6 +1101,9 @@ function closeTopOpenModal() {
     ['oralRitualModal', closeOralRitualModal],
     ['vfxModal', closeVfxModal],
     ['cmChronoModal', closeCmChronoModal],
+    ['cupIslandsModal', closeCupIslandsModal],
+    ['needGroupsModal', closeNeedGroupsModal],
+    ['expressPromptModal', closeExpressPromptModal],
     ['codeVerifierModal', closeCodeVerifierModal],
     ['scheduleModal', closeScheduleModal],
     ['pronoteModal', closePronoteModal]

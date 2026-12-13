@@ -1359,6 +1359,7 @@ const EX_CODE_LABELS = {
   DIA: '🎯 Pièges Classiques 4e (Diagnostic)',
   DSB: '📝 DS Blanc Express 4e (/20)',
   VFX: '⚡ Défi Vrai ou Faux Éclair 4e',
+  TCX: '🧩 Atelier Tâche Complexe Guidée 4e',
   OBJ: 'Mes Objectifs 4e (Auto-évaluation)'
 };
 
