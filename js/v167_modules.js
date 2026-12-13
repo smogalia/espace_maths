@@ -181,6 +181,78 @@
           ]
         }
       ]
+    },
+    {
+      id: 'litteral',
+      icon: '⚖️',
+      title: 'Blocage sur le Calcul Littéral & Équations',
+      quote: '« Il écrit 3x + 5x = 8x² ou oublie de distribuer sur le 2e terme »',
+      chId: 'calcul-litteral-equations',
+      nodes: [
+        {
+          id: 'l_red', label: 'Réduire une somme', origin: 'Prérequis 5e',
+          q: 'Quelle est la forme réduite de 3x + 5x ?', choices: ['8x²', '8x', '15x'], ok: 1,
+          memo: 'En addition, on additionne les coefficients sans changer la lettre : 3x + 5x = 8x (comme 3 letchis + 5 letchis = 8 letchis).',
+          drills: [
+            { q: 'Réduis 4x + 7x :', exp: '11x', hint: '4 + 7 = 11 → 11x.' },
+            { q: 'Réduis 9x − 3x :', exp: '6x', hint: '9 − 3 = 6 → 6x.' }
+          ]
+        },
+        {
+          id: 'l_dist', label: 'Distributivité simple', origin: 'Calcul littéral 4e',
+          q: 'Quelle est la forme développée de 4(x + 3) ?', choices: ['4x + 3', '4x + 12', '4x + 7'], ok: 1,
+          memo: 'On distribue le facteur devant la parenthèse à TOUS les termes : k(a + b) = k×a + k×b.',
+          drills: [
+            { q: 'Développe 5(x + 2) (sans espaces, ex: 5x+10) :', exp: '5x+10', hint: '5×x + 5×2 = 5x + 10.' },
+            { q: 'Développe 3(x − 4) (sans espaces) :', exp: '3x-12', hint: '3×x − 3×4 = 3x − 12.' }
+          ]
+        },
+        {
+          id: 'l_eq1', label: 'Isoler x (ax = b)', origin: 'Équations 4e',
+          q: 'Quelle est la solution de 4x = 2 ?', choices: ['x = 2', 'x = 0,5', 'x = −2'], ok: 1,
+          memo: 'Pour isoler x dans ax = b, on divise les deux membres par a : x = b ÷ a = 2 ÷ 4 = 0,5.',
+          drills: [
+            { q: 'Résous 5x = 35 (donne juste le nombre) :', exp: '7', hint: '35 ÷ 5 = 7.' },
+            { q: 'Résous 3x + 4 = 19 (donne juste le nombre) :', exp: '5', hint: '3x = 19 − 4 = 15 → x = 15 ÷ 3 = 5.' }
+          ]
+        }
+      ]
+    },
+    {
+      id: 'puissances',
+      icon: '🌋',
+      title: 'Blocage sur les Puissances de 10',
+      quote: '« Il confond 2³ avec 2 × 3 = 6 ou pense que 10⁻² est négatif »',
+      chId: 'puissances',
+      nodes: [
+        {
+          id: 'pu_def', label: 'Sens d’un exposant', origin: 'Définition 4e',
+          q: 'Combien vaut 2³ ?', choices: ['6 (2 × 3)', '8 (2 × 2 × 2)', '9'], ok: 1,
+          memo: 'L’exposant indique combien de fois on multiplie le nombre par lui-même : 2³ = 2 × 2 × 2 = 8.',
+          drills: [
+            { q: 'Calcule 3² :', exp: '9', hint: '3 × 3 = 9.' },
+            { q: 'Calcule 10³ :', exp: '1000', hint: '10 × 10 × 10 = 1000.' }
+          ]
+        },
+        {
+          id: 'pu_neg', label: 'Exposant négatif (10⁻ⁿ)', origin: 'Puissances de 10',
+          q: 'Combien vaut 10⁻² ?', choices: ['−100', '0,01', '−20'], ok: 1,
+          memo: 'Un exposant négatif donne un PETIT nombre positif (inférieur à 1), jamais un nombre négatif ! 10⁻² = 1/100 = 0,01.',
+          drills: [
+            { q: 'Écris 10⁻¹ en écriture décimale :', exp: '0.1', hint: '10⁻¹ = 0,1.' },
+            { q: 'Écris 10⁻³ en écriture décimale :', exp: '0.001', hint: '10⁻³ = 0,001.' }
+          ]
+        },
+        {
+          id: 'pu_prod', label: 'Produit 10ᵃ × 10ᵇ', origin: 'Règles de calcul 4e',
+          q: 'Combien vaut 10⁴ × 10² ?', choices: ['10⁸', '10⁶', '100⁶'], ok: 1,
+          memo: 'Pour multiplier deux puissances de 10, on ADDITIONNE les exposants : 10ᵃ × 10ᵇ = 10ᵃ⁺ᵇ.',
+          drills: [
+            { q: '10³ × 10⁵ = 10^? (donne juste l’exposant) :', exp: '8', hint: '3 + 5 = 8.' },
+            { q: '10⁶ × 10⁻² = 10^? (donne juste l’exposant) :', exp: '4', hint: '6 + (−2) = 4.' }
+          ]
+        }
+      ]
     }
   ];
 
