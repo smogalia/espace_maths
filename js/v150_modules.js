@@ -421,9 +421,9 @@
 
     const html = `<!DOCTYPE html><html lang="fr"><head><meta charset="UTF-8"><title>${esc(revSheetState.title)}</title>
       <style>
-        @page { size: A4 portrait; margin: 10mm; }
+        @page { size: A4 portrait; margin: 0; }
         * { box-sizing: border-box; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
-        body { font-family: 'Segoe UI', Arial, sans-serif; color: #0f172a; margin: 0; font-size: 10pt; line-height: 1.38; background: #ffffff; }
+        body { font-family: 'Segoe UI', Arial, sans-serif; color: #0f172a; margin: 0; padding: 12px 16px; font-size: 10pt; line-height: 1.38; background: #ffffff; }
         .no-print {
           display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;
           background: #f1f5f9; border: 1.5px solid #cbd5e1; border-radius: 10px; padding: 8px 12px;
@@ -443,6 +443,7 @@
         .edit-banner { display: none; font-size: 8.5pt; font-weight: 800; color: #92400e; background: #fef3c7; border: 1px solid #f59e0b; border-radius: 7px; padding: 4px 10px; }
         body.is-editing .edit-banner { display: inline-block; }
         @media print {
+          body { padding: 10mm !important; }
           .no-print { display: none !important; }
           body.is-editing #editableSheet { outline: none !important; }
         }

@@ -65,7 +65,8 @@
               '.ph-univ-hint{display:none;font-size:8.4pt;font-weight:800;color:#92400e;background:#fef3c7;border:1px solid #f59e0b;border-radius:7px;padding:3px 9px;}',
               'body.ph-editing .ph-univ-hint{display:inline-block;}',
               'body.ph-editing #phUnivEditable{outline:2px dashed #f59e0b;outline-offset:4px;border-radius:8px;}',
-              '@media print{.ph-univ-bar{display:none!important;}body.ph-editing #phUnivEditable{outline:none!important;}}'
+              '@page{margin:0!important;}',
+              '@media print{body{margin:0!important;padding:10mm 11mm!important;}.ph-univ-bar{display:none!important;}body.ph-editing #phUnivEditable{outline:none!important;}}'
             ].join('');
             if (doc.head) doc.head.appendChild(st);
 
