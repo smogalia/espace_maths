@@ -1,25 +1,26 @@
-ESPACE VIDÉOPROJECTION MATHS 4e — COLLÈGE PAUL HERMANN (v164)
-La Ruche Coopérative (TBI), Pythagore & Thalès Dynamiques, Dominos/Cartes PDF & Bandeau Reprendre
-==================================================================================================
+ESPACE VIDÉOPROJECTION MATHS 4e — COLLÈGE PAUL HERMANN (v165)
+Cosinus & Fonctions (Manipulateurs 11), Débat « Qui a raison ? » (15), Escape Paper PDF & QR Code Express
+=========================================================================================================
 
-1. NOUVEAUTÉS DE LA VERSION v164 (`js/v164_modules.js`, IIFE ISOLÉE)
+1. NOUVEAUTÉS DE LA VERSION v165 (`js/v165_modules.js`, IIFE ISOLÉE)
 --------------------------------------------------------------------
-1) 🐝 Défi Coopératif « La Ruche de Paul Hermann » (TBI — `🎯 Rituels & Jeux ▾`, `🎯 Activités ▾`, `Ctrl+K`) :
-   * Toute la classe joue ensemble contre le chrono (3 ou 5 min, Mix 4e ou 1–3 chapitres) pour
-     remplir 10 alvéoles de miel en SVG sur des questions flash (avec audio DYS `🔊 Lire`).
-2) 📐 2 nouveaux Manipulateurs géométriques intégrés dans `🧱 Manipulateurs (9)` (zéro surcharge) :
-   * Pythagore par les Aires : curseurs sur a et b avec les 3 carrés d'aires (a² + b² = c²) en direct.
-   * Thalès Dynamique : curseur de rapport k en configuration Emboîtée ou Papillon avec les 3 quotients égaux.
-3) 🃏 Générateur « Dominos & Cartes Flash à Découper » (`🖨️ PDF ▾` & `Ctrl+K`) :
-   * Planche A4 prête à découper (12 dominos mathématiques en boucle fermée ou 12 cartes Q/R) +
-     clé de correction en page 2, éditable avant impression et sans about:blank.
-4) ▶️ Bandeau ultra-compact « Reprendre ma séance » (Hub `index.html`) :
-   * Une seule ligne discrète rappelant le dernier chapitre ouvert (`Reprendre` en 1 clic),
-     le leader actuel de la Coupe des Îlots et un accès direct à La Ruche Coopérative.
-- Cache PWA v164 (`maths4e-paul-hermann-v164` + ajout `./js/v164_modules.js`).
+1) 📐 2 nouveaux Manipulateurs intégrés dans `🧱 Manipulateurs (11)` (zéro surcharge) :
+   * Cosinus Dynamique (Ch. 11) : curseur d'angle aigu (15°→75°) et hypoténuse réglable,
+     triangle rectangle SVG coloré en direct montrant cos(Â) = Adj/Hyp ∈ ]0 ; 1[.
+   * Machine à Fonctions & Graphique (Ch. 16) : 4 fonctions de 4e, calcul pas-à-pas de f(x),
+     tableau de valeurs et placement automatique des points (x ; f(x)) dans le repère SVG.
+2) 🗣️ Rituel Débat « Qui a raison ? » (15 situations 4e — TBI) :
+   * Propose 3 affirmations d'élèves (A, B, C) sur les grands pièges de 4e pour débattre
+     3 minutes à l'ardoise avant de révéler le verdict et l'argumentation (avec `🔊 Lire`).
+3) 🔐 Générateur « Mini-Enquête / Escape Paper » (`🖨️ PDF ▾` & `Ctrl+K`) :
+   * Fiche A4 élève de 4 énigmes mathématiques (3 scénarios Saint-Pierre / Paul Hermann)
+     donnant le code secret à 4 chiffres du cadenas + feuille de route professeur (page 2).
+4) 📱 Projection « QR Code Express » de la séance (`🎯 Activités ▾` & `Ctrl+K`) :
+   * Génère 100 % hors-ligne un QR Code grand format pointant vers l'Exerciseur, la Fiche
+     Méthode ou les Objectifs du chapitre en cours (+ copie directe du lien pour Pronote).
+- Cache PWA v165 (`maths4e-paul-hermann-v165` + ajout `./js/v165_modules.js`).
 
-2. FICHIERS MODIFIÉS / AJOUTÉS DEPUIS LA v163 (6 fichiers)
+2. FICHIERS MODIFIÉS / AJOUTÉS DEPUIS LA v164 (5 fichiers)
 ----------------------------------------------------------
 - Racine : index.html, eleves.html, sw.js, LISEZMOI.txt
-- css/   : app.css
-- js/    : v164_modules.js (NOUVEAU)
+- js/    : v165_modules.js (NOUVEAU)
