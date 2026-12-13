@@ -1,17 +1,18 @@
-ESPACE VIDÉOPROJECTION MATHS 4e — COLLÈGE PAUL HERMANN (v148)
-Correctif définitif des Mega-Menus Hub (PDF, Classe, Rituels) : position:fixed CSS + JS
-=======================================================================================
+ESPACE VIDÉOPROJECTION MATHS 4e — COLLÈGE PAUL HERMANN (v149)
+Correctif définitif 100 % CSS des Mega-Menus Hub (PDF, Classe, Rituels) : zéro débordement gauche/droite
+========================================================================================================
 
-1. CORRECTIFS DE LA VERSION v148
+1. CORRECTIFS DE LA VERSION v149
 --------------------------------
-- Positionnement fixe garanti en CSS (`css/app.css`) sur `.hub-header .class-popover.mega-popover`
-  (`position: fixed !important; right: 12px; left: auto; top: 56px; max-height: calc(100vh - 72px)`)
-  afin qu'aucun menu (PDF, Classe, Rituels) ne puisse jamais dépasser du bord droit de l'écran.
-- Passage de `fitPopoverInViewport()` (`js/core.js`) en `position: fixed` + `requestAnimationFrame`
-  pour un alignement précis sous le bouton cliqué tout en restant strictement dans la fenêtre.
-- Cache PWA v148 (`maths4e-paul-hermann-v148`).
+- Verrouillage 100 % CSS (`css/app.css`) sur `.hub-header .class-popover.mega-popover` avec
+  `position: fixed !important; top: 56px !important; right: 14px !important; left: auto !important;`.
+  Aucune valeur `left` calculée par JS (même en cas de cache PWA intermédiaire) ne peut plus
+  décaler le menu hors écran à gauche ou à droite.
+- Nettoyage de `fitPopoverInViewport()` dans `js/core.js` pour laisser le CSS gérer directement
+  les Mega-Menus du Hub.
+- Cache PWA v149 (`maths4e-paul-hermann-v149`).
 
-2. FICHIERS MODIFIÉS DEPUIS LA v147 (6 fichiers)
+2. FICHIERS MODIFIÉS DEPUIS LA v148 (6 fichiers)
 ------------------------------------------------
 - Racine : index.html, eleves.html, sw.js, LISEZMOI.txt
 - css/   : app.css
