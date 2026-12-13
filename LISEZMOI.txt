@@ -1,33 +1,18 @@
-ESPACE VIDÉOPROJECTION MATHS 4e — COLLÈGE PAUL HERMANN (v150 — ÉDITION SPÉCIALE)
-Diaporama TBI, Lecture Audio DYS, Flashcards 3 niveaux, Fiche Révision A4 (PDF) & Démarrage optimisé
-====================================================================================================
+ESPACE VIDÉOPROJECTION MATHS 4e — COLLÈGE PAUL HERMANN (v151)
+Correctif express v150 : affichage des 19 chapitres dans Fiche Révision A4, Diaporama & Palette Ctrl+K
+======================================================================================================
 
-1. NOUVEAUTÉS DE LA VERSION v150 (5 CHANTIERS COMPLETS)
--------------------------------------------------------
-1) 🎬 Mode « Diaporama de Séance » Plein Écran TBI (`js/v150_modules.js`, IIFE isolée) :
-   * Accessible depuis la barre de séance (`🎬 Diapo`), `🎯 Activités` ou `Ctrl + K`.
-   * Enchaîne automatiquement : Ouverture de séance → L'essentiel de la Méthode → Exercices
-     de la feuille active (avec Coup de pouce, Lecture Audio et Correction à la demande).
-   * Pilotable au clavier ou à la télécommande TBI (`← / →` pour naviguer, `Espace` pour révéler
-     la correction, `Échap` pour quitter).
-2) 🔊 Lecture Audio des Énoncés fr-FR (Accessibilité DYS 100 % hors-ligne) :
-   * Bouton discret `🔊 Lire` injecté automatiquement sur les énoncés (TBI & Portail Élèves),
-     le Diaporama et les Flashcards. Traduit les symboles mathématiques en français oral naturel
-     (², ³, √, ×, ÷, −, π, %, °) à débit posé (0,92×).
-3) 🧠 Révision Active « Flashcards 4e » à 3 niveaux persistants (`eleves.html`) :
-   * Sauvegarde locale de la maîtrise sur les 76 cartes (`🔴 À revoir` / `🟠 Presque` /
-     `🟢 Maîtrisé`), filtre rapide « 🔴 Uniquement À revoir » et lecture audio `🔊 Écouter`.
-4) 📄 Générateur « Fiche Révision Contrôle » 1 page A4 (`🖨️ PDF ▾` ou `Ctrl + K`) :
-   * Sélection de 1 à 3 chapitres → Fiche A4 imprimable / PDF avec L'essentiel du cours,
-     3 exercices gradués (🥉 Socle / 🥈 Attendu 4e / 🥇 Expert), QR Code Portail Élèves et
-     page 2 Corrigé détaillé (optionnelle).
-5) ⚡ Optimisation du démarrage (`defer`) :
-   * Chargement non-bloquant (`defer`) des scripts sur `index.html` et des modules autonomes
-     sur `eleves.html` tout en préservant l'ordre d'exécution exact.
-- Cache PWA v150 (`maths4e-paul-hermann-v150` + ajout `./js/v150_modules.js`).
+1. CORRECTIFS DE LA VERSION v151
+--------------------------------
+- Correction de l'accès aux variables globales lexicales (`CHAPTERS`, `activeChapterId`,
+  `activeSheetIndex`, `MINDMAPS_4E` déclarées en `const`/`let` et donc absentes de `window.*`) :
+  * `js/v150_modules.js` : rétablit la grille des 19 chapitres dans le générateur
+    « 📄 Fiche Révision Contrôle 1 page A4 », les règles de cours `MINDMAPS_4E` et la détection
+    automatique du chapitre actif en Mode Diaporama.
+  * `js/v145_modules.js` : rétablit également les 19 chapitres dans la Palette `Ctrl + K`.
+- Cache PWA v151 (`maths4e-paul-hermann-v151`).
 
-2. FICHIERS MODIFIÉS / AJOUTÉS DEPUIS LA v149 (8 fichiers)
-----------------------------------------------------------
+2. FICHIERS MODIFIÉS DEPUIS LA v150 (6 fichiers)
+------------------------------------------------
 - Racine : index.html, eleves.html, sw.js, LISEZMOI.txt
-- css/   : app.css
-- js/    : v150_modules.js (NOUVEAU), tbi_tools.js, v145_modules.js
+- js/    : v150_modules.js, v145_modules.js
