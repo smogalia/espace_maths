@@ -1,35 +1,24 @@
-ESPACE VIDÉOPROJECTION MATHS 4e — COLLÈGE PAUL HERMANN (v162)
-Refonte visuelle (façon Calculix), Mega-Menu 3 colonnes + recherche, 3 nouveaux Manipulateurs & Gabarits A4
-===========================================================================================================
+ESPACE VIDÉOPROJECTION MATHS 4e — COLLÈGE PAUL HERMANN (v163)
+Identité 100 % originale du Portail Élèves : « ⛵ Cap Saint-Pierre — Les 19 Escales Maths 4e »
+================================================================================================
 
-1. REFONTE ERGONOMIQUE & VISUELLE (ANTI-SURCHARGE)
---------------------------------------------------
-- Mega-Menu « 🎯 Rituels & Jeux ▾ » entièrement restructuré (`index.html` + `css/app.css`) :
-  * Fini la longue liste verticale de 22 boutons : 3 colonnes claires (⚡ Rituels Début d'heure,
-    🧱 Manipulateurs & Ateliers, 🎮 Jeux & Défis TBI) + barre de filtre instantané en haut du menu.
-- Esthétique plus lumineuse et motivante (façon Calculix) :
-  * Portail Élèves (`eleves.html`) : ouvre directement sur la 🌋 Carte Aventure « Le Volcan & le Lagon »
-    par défaut, avec dégradés chaleureux, cartes arrondies à ombres douces et zéro bouton supplémentaire.
+1. REFONTE ÉDITORIALE & IDENTITÉ 100 % ORIGINALE (v163)
+-------------------------------------------------------
+- Remplacement intégral de tous les intitulés de parcours, quêtes, badges et illustrations
+  par une identité 100 % propre au Collège Paul Hermann (Saint-Pierre) :
+  * Onglet renommé « ⛵ Parcours 4e (19) » → « ⛵ Cap Saint-Pierre — Les 19 Escales Maths 4e ».
+  * 19 titres d'escales originaux (Le marché forain de Saint-Pierre, La diagonale du stade,
+    L'ascenseur des températures, L'énigme des deux plateaux, L'ombre du cocotier, Les chronos
+    du cross du collège, Chrono sur le front de mer, Le robot traceur, Les plans de l'ingénieur…).
+  * Frise SVG dynamique « ⛵ Traversée Cap Saint-Pierre → Île aux Maths » (Port St-Pierre →
+    Passe du Récif → Grand Large → Phare des Étoiles → Île aux Maths) avec voilier ⛵ animé.
+  * 12 Trophées de Progression & de Maîtrise originaux (Décollage, Réflexe Méthode, Esprit Tenace,
+    Cap des 3/5 Escales, Équilibriste, Détective Maths, Architecte, Mention DS, Navigateur 4e,
+    Capitaine 4e, Grand Maître Paul Hermann).
+- Cache PWA v163 (`maths4e-paul-hermann-v163`).
 
-2. NOUVEAUTÉS PÉDAGOGIQUES v162 (`js/v162_modules.js`, IIFE ISOLÉE)
--------------------------------------------------------------------
-Intégrées directement dans l'atelier unifié « 🧱 Manipulateurs Visuels (7) » (aucune surcharge) :
-1) 🧱 Mur des Diviseurs, PGCD & Partage en Sachets (Ch. 14 Arithmétique) :
-   * Barres visuelles de diviseurs pour 2 nombres, surbrillance des diviseurs communs et du PGCD,
-     et modélisation concrète en sachets identiques (billes bleues + billes oranges).
-2) 📏 Glisse-Nombres & Notation Scientifique (Ch. 6 Puissances de 10) :
-   * Les chiffres glissent physiquement dans les colonnes (10⁵ → 10⁻⁴) autour d'une virgule fixe,
-     avec lecture instantanée en écriture décimale et en notation scientifique a × 10ⁿ.
-3) 🎲 Simulateur « Fréquences & Loi des Grands Nombres » (Ch. 9 Probabilités) :
-   * Pièce, Dé à 6 faces ou Urne personnalisable, lancers +1 / +10 / +100 / +1 000 et courbe SVG
-     de convergence vers la probabilité théorique.
-4) 📄 Générateur « Gabarits A4 à Plastifier » (`🖨️ PDF ▾` & `Ctrl + K`) :
-   * 4 gabarits prêts à glisser sous pochette Velleda (Droites graduées, Glisse-Nombres/Conversions,
-     Proportionnalité/Produit en croix, Rédaction Pythagore & Thalès) — éditables et sans about:blank.
-- Cache PWA v162 (`maths4e-paul-hermann-v162` + ajout `./js/v162_modules.js`).
-
-3. FICHIERS MODIFIÉS / AJOUTÉS DEPUIS LA v161 (7 fichiers)
-----------------------------------------------------------
+2. FICHIERS MODIFIÉS DEPUIS LA v162 (8 fichiers)
+------------------------------------------------
 - Racine : index.html, eleves.html, sw.js, LISEZMOI.txt
 - css/   : app.css
-- js/    : v162_modules.js (NOUVEAU), v161_modules.js
+- js/    : v159_modules.js, v160_modules.js, v162_modules.js
