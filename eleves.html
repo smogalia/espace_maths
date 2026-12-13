@@ -9,7 +9,7 @@
   <link rel="manifest" href="manifest.json">
   <link rel="icon" type="image/svg+xml" href="assets/icon.svg">
   <link rel="apple-touch-icon" href="assets/icon-192.png">
-  <link rel="stylesheet" href="css/calc_college.css?v=158">
+  <link rel="stylesheet" href="css/calc_college.css?v=159">
   <style>
     :root {
       --bg: #f1f5f9;
@@ -1427,6 +1427,74 @@
       box-shadow: 0 6px 18px rgba(234,88,12,0.12);
     }
 
+    /* ==================== CARTE AVENTURE, 12 BADGES & MODE ZEN (v159) ==================== */
+    .btn-ghost-dark.is-active-ctrl { background: #f59e0b !important; color: #0f172a !important; border-color: #f59e0b !important; font-weight: 900; }
+    .aventure-panel { display: flex; flex-direction: column; gap: 16px; }
+    .adv-hero {
+      background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 58%, #7c2d12 100%);
+      color: #ffffff; border-radius: 18px; padding: 18px 20px; display: flex; flex-direction: column; gap: 12px;
+      box-shadow: 0 12px 28px rgba(15, 23, 42, 0.22);
+    }
+    .adv-hero-top { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 14px; }
+    .adv-world-kicker { font-size: 0.76rem; font-weight: 900; color: #fde047; letter-spacing: 0.6px; }
+    .adv-world-title { margin: 3px 0 4px 0; font-size: clamp(1.2rem, 2.4vw, 1.55rem); font-weight: 900; }
+    .adv-world-sub { margin: 0; font-size: 0.86rem; color: #e2e8f0; max-width: 640px; }
+    .adv-stars-box { background: rgba(15, 23, 42, 0.55); border: 1.5px solid rgba(253, 224, 71, 0.5); border-radius: 14px; padding: 10px 15px; min-width: 195px; text-align: center; }
+    .adv-stars-big { font-size: 1.35rem; font-weight: 900; color: #fde047; }
+    .adv-stars-lbl { font-size: 0.74rem; color: #cbd5e1; font-weight: 700; margin-bottom: 6px; }
+    .adv-stars-bar { height: 7px; background: rgba(255,255,255,0.18); border-radius: 999px; overflow: hidden; }
+    .adv-stars-bar > div { height: 100%; background: linear-gradient(90deg, #facc15, #4ade80); border-radius: 999px; }
+    .adv-controls-row { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
+    .adv-search-box { display: flex; align-items: center; gap: 7px; background: rgba(255,255,255,0.14); border: 1.5px solid rgba(255,255,255,0.25); border-radius: 10px; padding: 5px 11px; flex: 1; min-width: 220px; }
+    .adv-search-box input { background: transparent; border: none; outline: none; color: #ffffff; font-size: 0.86rem; font-weight: 700; width: 100%; font-family: inherit; }
+    .adv-search-box input::placeholder { color: #cbd5e1; }
+    .adv-filter-pills { display: flex; gap: 6px; flex-wrap: wrap; }
+    .adv-pill { background: rgba(255,255,255,0.12); color: #f8fafc; border: 1px solid rgba(255,255,255,0.28); border-radius: 999px; padding: 5px 11px; font-size: 0.78rem; font-weight: 800; cursor: pointer; font-family: inherit; }
+    .adv-pill.active { background: #facc15; color: #0f172a; border-color: #facc15; }
+    .adv-quests-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(305px, 1fr)); gap: 13px; }
+    .adv-quest-card {
+      position: relative; background: #ffffff; border: 1.8px solid #cbd5e1; border-radius: 16px;
+      padding: 14px 15px; display: flex; flex-direction: column; gap: 9px;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.05); transition: transform 0.15s, border-color 0.15s;
+    }
+    .adv-quest-card:hover { transform: translateY(-2px); border-color: #4f46e5; }
+    .adv-quest-card.is-mastered { border-color: #16a34a; background: linear-gradient(180deg, #ffffff 0%, #f0fdf4 100%); }
+    .adv-quest-card.is-start { border-color: #f59e0b; box-shadow: 0 6px 20px rgba(245, 158, 11, 0.18); }
+    .adv-start-badge {
+      position: absolute; top: -10px; right: 12px; background: #f59e0b; color: #0f172a;
+      font-size: 0.72rem; font-weight: 900; padding: 2px 10px; border-radius: 999px;
+      box-shadow: 0 3px 8px rgba(245, 158, 11, 0.35);
+    }
+    .adv-q-head { display: flex; align-items: center; gap: 10px; }
+    .adv-q-icon { width: 42px; height: 42px; border-radius: 12px; background: #eef2ff; display: flex; align-items: center; justify-content: center; font-size: 1.35rem; flex-shrink: 0; }
+    .adv-q-ch { font-size: 0.72rem; font-weight: 800; color: #64748b; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .adv-q-title { margin: 1px 0 0 0; font-size: 0.98rem; font-weight: 900; color: #0f172a; line-height: 1.25; }
+    .adv-q-stars { font-size: 1.1rem; color: #f59e0b; letter-spacing: 1px; flex-shrink: 0; }
+    .adv-steps-row { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
+    .adv-steps-lbl { font-size: 0.74rem; font-weight: 800; color: #475569; margin-right: 2px; }
+    .adv-step-dot { width: 22px; height: 22px; border-radius: 999px; border: 1.5px solid #cbd5e1; background: #f8fafc; color: #64748b; font-size: 0.72rem; font-weight: 900; display: inline-flex; align-items: center; justify-content: center; }
+    .adv-step-dot.ok { background: #16a34a; border-color: #16a34a; color: #ffffff; }
+    .adv-best-tag { margin-left: auto; background: #dcfce7; color: #166534; font-size: 0.72rem; font-weight: 900; padding: 2px 8px; border-radius: 999px; }
+    .adv-tags-row { display: flex; flex-wrap: wrap; gap: 5px; }
+    .adv-tag { background: #f1f5f9; color: #334155; font-size: 0.72rem; font-weight: 800; padding: 2px 8px; border-radius: 6px; }
+    .adv-actions-row { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 2px; }
+    .adv-btn-play { background: #2563eb; color: #ffffff; text-decoration: none; font-weight: 900; font-size: 0.8rem; padding: 6px 12px; border-radius: 9px; flex: 1; text-align: center; }
+    .adv-btn-play:hover { background: #1d4ed8; }
+    .adv-btn-sec { background: #f1f5f9; color: #0f172a; border: 1.2px solid #cbd5e1; font-weight: 800; font-size: 0.76rem; padding: 6px 9px; border-radius: 9px; cursor: pointer; font-family: inherit; }
+    .adv-btn-sec:hover { background: #e2e8f0; }
+    .adv-badges-section { background: #ffffff; border: 1.8px solid #cbd5e1; border-radius: 16px; padding: 15px 17px; display: flex; flex-direction: column; gap: 11px; }
+    .adv-badges-hdr { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px; font-size: 0.96rem; color: #0f172a; }
+    .adv-badges-hdr span { font-size: 0.78rem; color: #64748b; font-weight: 700; }
+    .adv-badges-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(165px, 1fr)); gap: 9px; }
+    .adv-badge-item { border: 1.5px solid #cbd5e1; border-radius: 12px; padding: 10px; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 3px; }
+    .adv-badge-item.is-locked { background: #f8fafc; opacity: 0.62; filter: grayscale(0.8); }
+    .adv-badge-item.is-earned { background: linear-gradient(135deg, #fefce8, #f0fdf4); border-color: #eab308; box-shadow: 0 4px 12px rgba(234, 179, 8, 0.18); }
+    .adv-badge-ico { font-size: 1.55rem; }
+    .adv-badge-name { font-size: 0.82rem; font-weight: 900; color: #0f172a; }
+    .adv-badge-state { font-size: 0.7rem; font-weight: 700; color: #475569; }
+    .adv-badge-item.is-earned .adv-badge-state { color: #15803d; font-weight: 900; }
+    body.zen-mode #ritualHeroBar, body.zen-mode #studentStaircaseBar, body.zen-mode #passportBar { display: none !important; }
+
     .portal-footer {
       text-align: center; font-size: 0.8rem; color: var(--muted);
       padding: 14px 16px; border-top: 1px solid var(--border); background: #ffffff;
@@ -1455,6 +1523,8 @@
         <button type="button" class="btn btn-ghost-dark" id="btnStudentCalc" onclick="toggleCalc()" title="Ouvrir la calculatrice Collège Plus Solaire">🧮 Calculatrice</button>
         <button type="button" class="btn btn-ghost-dark" onclick="openPortalTransferModal()" title="Sauvegarder ou transférer tout ton parcours (Leitner, Boss, Badges, Objectifs) vers un autre appareil">🔄 Transférer</button>
         <button type="button" class="btn btn-ghost-dark" id="btnDysToggle" onclick="toggleStudentDys()">👁️ Confort / Dys</button>
+        <button type="button" class="btn btn-ghost-dark" id="btnStudentZen" onclick="window.toggleStudentZenMode && window.toggleStudentZenMode()" title="Mode Zen simplifié (zéro surcharge visuelle)">🧭 Mode Zen</button>
+        <button type="button" class="btn btn-ghost-dark" id="btnStudentMute" onclick="window.toggleStudentMute && window.toggleStudentMute()" title="Couper ou réactiver les sons du portail">🔊 Son</button>
         <button type="button" class="btn btn-ghost-dark" id="btnStudentDark" onclick="toggleDarkMode()" title="Mode sombre confort">🌙 Sombre</button>
       </div>
     </div>
@@ -1474,6 +1544,7 @@
 
     <div class="toolbar">
       <div class="tabs" role="tablist">
+        <button type="button" class="tab-btn" id="tabBtnAdv" role="tab" aria-selected="false" onclick="switchStudentTab('aventure')">🌋 Carte Aventure (19)</button>
         <button type="button" class="tab-btn active" id="tabBtnEx" role="tab" aria-selected="true" onclick="switchStudentTab('exerciceurs')">🎮 Exerciseurs (<span id="countEx">12</span>)</button>
         <button type="button" class="tab-btn" id="tabBtnAuto" role="tab" aria-selected="false" onclick="switchStudentTab('automatismes')">⚡ Automatismes (<span id="countAuto">39</span>)</button>
         <button type="button" class="tab-btn" id="tabBtnMeth" role="tab" aria-selected="false" onclick="switchStudentTab('methodes')">📖 Fiches Méthodes (<span id="countMeth">19</span>)</button>
@@ -1487,6 +1558,7 @@
       </div>
     </div>
 
+    <section class="aventure-panel" id="aventurePanel" style="display:none;"></section>
     <div class="cards-grid" id="portalGrid"></div>
     <section class="auto-panel" id="autoPanel" style="display:none;"></section>
     <section class="obj-panel" id="objPanel" style="display:none;"></section>
@@ -1495,7 +1567,7 @@
   </main>
 
   <footer class="portal-footer">
-    Portail Élèves Maths 4<sup>e</sup> — Collège Paul Hermann • <strong style="font-family:monospace;">v158</strong> • Progression enregistrée uniquement sur cet appareil (RGPD)
+    Portail Élèves Maths 4<sup>e</sup> — Collège Paul Hermann • <strong style="font-family:monospace;">v159</strong> • Progression enregistrée uniquement sur cet appareil (RGPD)
   </footer>
 
   <!-- MODALE FICHE MÉTHODE -->
@@ -1617,47 +1689,48 @@
     </div>
   </div>
 
-  <script src="js/math_helpers.js?v=158"></script>
-  <script src="js/visual_lab.js?v=158"></script>
-  <script src="js/v136_addons.js?v=158"></script>
-  <script src="js/v137_modules.js?v=158"></script>
-  <script src="js/v138_modules.js?v=158"></script>
-  <script src="js/v139_modules.js?v=158"></script>
-  <script src="js/v143_modules.js?v=158"></script>
-  <script src="js/v146_modules.js?v=158" defer></script>
-  <script src="js/v150_modules.js?v=158" defer></script>
-  <script src="js/v154_modules.js?v=158" defer></script>
-  <script src="js/v155_modules.js?v=158" defer></script>
-  <script src="js/v156_modules.js?v=158" defer></script>
-  <script src="js/v158_modules.js?v=158" defer></script>
-  <script src="js/cartes_mentales_fc.js?v=158"></script>
-  <script src="js/questions_jeux.js?v=158"></script>
-  <script src="js/jeux_eleves.js?v=158"></script>
-  <script src="js/qr_svg.js?v=158"></script>
-  <script src="js/calc_college.js?v=158" defer></script>
-  <script src="chapitres/ch01_produit_en_croix.js?v=158"></script>
-  <script src="chapitres/ch02_pythagore.js?v=158"></script>
-  <script src="chapitres/ch03_relatifs.js?v=158"></script>
-  <script src="chapitres/ch04_fractions.js?v=158"></script>
-  <script src="chapitres/ch05_calcul_litteral_equations.js?v=158"></script>
-  <script src="chapitres/ch06_puissances.js?v=158"></script>
-  <script src="chapitres/ch07_thales.js?v=158"></script>
-  <script src="chapitres/ch08_statistiques.js?v=158"></script>
-  <script src="chapitres/ch09_probabilites.js?v=158"></script>
-  <script src="chapitres/ch10_espace_volumes.js?v=158"></script>
-  <script src="chapitres/ch11_cosinus.js?v=158"></script>
-  <script src="chapitres/ch12_transformations.js?v=158"></script>
-  <script src="chapitres/ch13_grandeurs_composees.js?v=158"></script>
-  <script src="chapitres/ch14_arithmetique.js?v=158"></script>
-  <script src="chapitres/ch15_triangles_egaux.js?v=158"></script>
-  <script src="chapitres/ch16_notion_fonction.js?v=158"></script>
-  <script src="chapitres/ch17_milieux_cercle_circonscrit.js?v=158"></script>
-  <script src="chapitres/ch18_pensee_informatique_scratch.js?v=158"></script>
-  <script src="chapitres/ch19_modeles_en_barres.js?v=158"></script>
-  <script src="chapitres/automatismes_4e_flash.js?v=158"></script>
-  <script src="chapitres/trouve_erreur_4e.js?v=158"></script>
-  <script src="chapitres/objectifs_4e.js?v=158"></script>
-  <script src="exerciceurs/registre_exerciceurs.js?v=158"></script>
+  <script src="js/math_helpers.js?v=159"></script>
+  <script src="js/visual_lab.js?v=159"></script>
+  <script src="js/v136_addons.js?v=159"></script>
+  <script src="js/v137_modules.js?v=159"></script>
+  <script src="js/v138_modules.js?v=159"></script>
+  <script src="js/v139_modules.js?v=159"></script>
+  <script src="js/v143_modules.js?v=159"></script>
+  <script src="js/v146_modules.js?v=159" defer></script>
+  <script src="js/v150_modules.js?v=159" defer></script>
+  <script src="js/v154_modules.js?v=159" defer></script>
+  <script src="js/v155_modules.js?v=159" defer></script>
+  <script src="js/v156_modules.js?v=159" defer></script>
+  <script src="js/v158_modules.js?v=159" defer></script>
+  <script src="js/v159_modules.js?v=159" defer></script>
+  <script src="js/cartes_mentales_fc.js?v=159"></script>
+  <script src="js/questions_jeux.js?v=159"></script>
+  <script src="js/jeux_eleves.js?v=159"></script>
+  <script src="js/qr_svg.js?v=159"></script>
+  <script src="js/calc_college.js?v=159" defer></script>
+  <script src="chapitres/ch01_produit_en_croix.js?v=159"></script>
+  <script src="chapitres/ch02_pythagore.js?v=159"></script>
+  <script src="chapitres/ch03_relatifs.js?v=159"></script>
+  <script src="chapitres/ch04_fractions.js?v=159"></script>
+  <script src="chapitres/ch05_calcul_litteral_equations.js?v=159"></script>
+  <script src="chapitres/ch06_puissances.js?v=159"></script>
+  <script src="chapitres/ch07_thales.js?v=159"></script>
+  <script src="chapitres/ch08_statistiques.js?v=159"></script>
+  <script src="chapitres/ch09_probabilites.js?v=159"></script>
+  <script src="chapitres/ch10_espace_volumes.js?v=159"></script>
+  <script src="chapitres/ch11_cosinus.js?v=159"></script>
+  <script src="chapitres/ch12_transformations.js?v=159"></script>
+  <script src="chapitres/ch13_grandeurs_composees.js?v=159"></script>
+  <script src="chapitres/ch14_arithmetique.js?v=159"></script>
+  <script src="chapitres/ch15_triangles_egaux.js?v=159"></script>
+  <script src="chapitres/ch16_notion_fonction.js?v=159"></script>
+  <script src="chapitres/ch17_milieux_cercle_circonscrit.js?v=159"></script>
+  <script src="chapitres/ch18_pensee_informatique_scratch.js?v=159"></script>
+  <script src="chapitres/ch19_modeles_en_barres.js?v=159"></script>
+  <script src="chapitres/automatismes_4e_flash.js?v=159"></script>
+  <script src="chapitres/trouve_erreur_4e.js?v=159"></script>
+  <script src="chapitres/objectifs_4e.js?v=159"></script>
+  <script src="exerciceurs/registre_exerciceurs.js?v=159"></script>
 
   <script>
     const EX_STORAGE_PREFIX = 'paul_hermann_exerciceur_v1_';
@@ -1925,6 +1998,7 @@
     function switchStudentTab(tab) {
       currentTab = tab;
       const tabsMap = [
+        ['tabBtnAdv', 'aventure'],
         ['tabBtnEx', 'exerciceurs'],
         ['tabBtnAuto', 'automatismes'],
         ['tabBtnMeth', 'methodes'],
@@ -1941,6 +2015,7 @@
       });
 
       const searchWrap = document.getElementById('studentSearchWrap');
+      const advPanel = document.getElementById('aventurePanel');
       const grid = document.getElementById('portalGrid');
       const autoPanel = document.getElementById('autoPanel');
       const objPanel = document.getElementById('objPanel');
@@ -1968,7 +2043,17 @@
       }
       syncStudentCalcLock();
 
-      if (tab === 'automatismes') {
+      if (advPanel) advPanel.style.display = 'none';
+      if (tab === 'aventure') {
+        if (searchWrap) searchWrap.style.display = 'none';
+        if (grid) grid.style.display = 'none';
+        if (autoPanel) autoPanel.style.display = 'none';
+        if (objPanel) objPanel.style.display = 'none';
+        if (jeuxPanel) jeuxPanel.style.display = 'none';
+        if (defisPanel) defisPanel.style.display = 'none';
+        if (advPanel) advPanel.style.display = 'flex';
+        if (typeof window.renderAventurePanel === 'function') window.renderAventurePanel();
+      } else if (tab === 'automatismes') {
         if (searchWrap) searchWrap.style.display = 'none';
         if (grid) grid.style.display = 'none';
         if (autoPanel) autoPanel.style.display = 'block';
