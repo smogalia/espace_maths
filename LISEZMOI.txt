@@ -1,26 +1,26 @@
-ESPACE VIDÉOPROJECTION MATHS 4e — COLLÈGE PAUL HERMANN (v165)
-Cosinus & Fonctions (Manipulateurs 11), Débat « Qui a raison ? » (15), Escape Paper PDF & QR Code Express
+ESPACE VIDÉOPROJECTION MATHS 4e — COLLÈGE PAUL HERMANN (v166)
+Transformations & Moyenne/Médiane (Manip 13), Bilan Diagnostic (6 Q), Ticket de Sortie & Fiche 3 Parcours
 =========================================================================================================
 
-1. NOUVEAUTÉS DE LA VERSION v165 (`js/v165_modules.js`, IIFE ISOLÉE)
+1. NOUVEAUTÉS DE LA VERSION v166 (`js/v166_modules.js`, IIFE ISOLÉE)
 --------------------------------------------------------------------
-1) 📐 2 nouveaux Manipulateurs intégrés dans `🧱 Manipulateurs (11)` (zéro surcharge) :
-   * Cosinus Dynamique (Ch. 11) : curseur d'angle aigu (15°→75°) et hypoténuse réglable,
-     triangle rectangle SVG coloré en direct montrant cos(Â) = Adj/Hyp ∈ ]0 ; 1[.
-   * Machine à Fonctions & Graphique (Ch. 16) : 4 fonctions de 4e, calcul pas-à-pas de f(x),
-     tableau de valeurs et placement automatique des points (x ; f(x)) dans le repère SVG.
-2) 🗣️ Rituel Débat « Qui a raison ? » (15 situations 4e — TBI) :
-   * Propose 3 affirmations d'élèves (A, B, C) sur les grands pièges de 4e pour débattre
-     3 minutes à l'ardoise avant de révéler le verdict et l'argumentation (avec `🔊 Lire`).
-3) 🔐 Générateur « Mini-Enquête / Escape Paper » (`🖨️ PDF ▾` & `Ctrl+K`) :
-   * Fiche A4 élève de 4 énigmes mathématiques (3 scénarios Saint-Pierre / Paul Hermann)
-     donnant le code secret à 4 chiffres du cadenas + feuille de route professeur (page 2).
-4) 📱 Projection « QR Code Express » de la séance (`🎯 Activités ▾` & `Ctrl+K`) :
-   * Génère 100 % hors-ligne un QR Code grand format pointant vers l'Exerciseur, la Fiche
-     Méthode ou les Objectifs du chapitre en cours (+ copie directe du lien pour Pronote).
-- Cache PWA v165 (`maths4e-paul-hermann-v165` + ajout `./js/v165_modules.js`).
+1) 📐 2 nouveaux Manipulateurs intégrés dans `🧱 Manipulateurs (13)` (zéro surcharge) :
+   * Transformations Dynamiques (Ch. 12) : Translation (curseurs Δx, Δy + vecteurs guides) et
+     Rotation de centre O (90° / 180° / 270°, sens horaire ou anti-horaire + cercle guide).
+   * Moyenne vs Médiane (Ch. 8 Statistiques) : 5 notes réglables par curseurs, axe gradué SVG
+     en direct et bouton « 💥 Ajouter une note extrême (20) » pour comparer sensibilité et stabilité.
+2) 🧭 « Bilan Diagnostic Express » (`eleves.html` → bouton `🧭 Diagnostic (6 Q)` dans le Parcours) :
+   * 6 questions flash sur les 6 piliers de 4e (Relatifs, Fractions, Littéral, Pythagore,
+     Proportionnalité, Puissances) → bilan visuel + 2 escales prioritaires recommandées en 1 clic.
+3) 🎟️ « Ticket de Sortie » (Exit Ticket — `🎯 Rituels & Jeux ▾`, `🎯 Activités ▾`, `Ctrl+K`) :
+   * Question flash ciblée projetable au TBI + export PDF 4 tickets identiques par page A4
+     avec auto-évaluation (🟢 Compris / 🟡 À revoir / 🔴 Besoin d'aide).
+4) 📋 Générateur « Fiche Différenciée 3 Parcours » (`🖨️ PDF ▾` & `Ctrl+K`) :
+   * Une seule feuille A4 élève avec 3 parcours progressifs (🟢 Coup de pouce, 🔵 Objectif 4e,
+     🟣 Défi) + corrigé complet en page 2, éditable et sans about:blank.
+- Cache PWA v166 (`maths4e-paul-hermann-v166` + ajout `./js/v166_modules.js`).
 
-2. FICHIERS MODIFIÉS / AJOUTÉS DEPUIS LA v164 (5 fichiers)
+2. FICHIERS MODIFIÉS / AJOUTÉS DEPUIS LA v165 (5 fichiers)
 ----------------------------------------------------------
 - Racine : index.html, eleves.html, sw.js, LISEZMOI.txt
-- js/    : v165_modules.js (NOUVEAU)
+- js/    : v166_modules.js (NOUVEAU)
