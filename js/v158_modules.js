@@ -889,7 +889,8 @@
 
     const rank = (typeof window.getRankFromXp === 'function') ? window.getRankFromXp(totalXp) : 'Apprenti 4e';
     const doneEx = rows.filter(r => r.xp > 0 || r.best > 0).length;
-    return { totalXp, rank, doneEx, totalEx: rows.length, rows, bonusRows, fcMastered, errPending };
+    const adv = (typeof window.getAdventureSummary === 'function') ? window.getAdventureSummary() : { totalStars: 0, maxStars: 57, badgesUnlocked: 0, totalBadges: 12 };
+    return { totalXp, rank, doneEx, totalEx: rows.length, rows, bonusRows, fcMastered, errPending, adv };
   }
 
   function openStudentProgressReport() {
@@ -986,7 +987,7 @@
         <div class="kpi-card"><div style="font-size:7.8pt; color:#475569; font-weight:800;">XP CUMULÉS</div><div style="font-size:13pt; font-weight:900;">⭐ ${d.totalXp}</div></div>
         <div class="kpi-card"><div style="font-size:7.8pt; color:#475569; font-weight:800;">EXERCISEURS</div><div style="font-size:13pt; font-weight:900;">${d.doneEx} / ${d.totalEx}</div></div>
         <div class="kpi-card"><div style="font-size:7.8pt; color:#475569; font-weight:800;">FLASHCARDS MAÎTRISÉES</div><div style="font-size:13pt; font-weight:900;">🧠 ${d.fcMastered}</div></div>
-        <div class="kpi-card"><div style="font-size:7.8pt; color:#475569; font-weight:800;">CARNET D’ERREURS</div><div style="font-size:13pt; font-weight:900;">📓 ${d.errPending} à revoir</div></div>
+        <div class="kpi-card"><div style="font-size:7.8pt; color:#475569; font-weight:800;">CARTE AVENTURE &amp; BADGES</div><div style="font-size:11.5pt; font-weight:900;">⭐ ${d.adv.totalStars}/${d.adv.maxStars} • 🏅 ${d.adv.badgesUnlocked}/${d.adv.totalBadges}</div></div>
       </div>
       <table>
         <thead><tr><th>🎮 Exerciseurs interactifs 4e</th><th style="width:90px; text-align:center;">XP</th><th style="width:120px; text-align:center;">Meilleur score</th></tr></thead>
