@@ -1,25 +1,23 @@
-ESPACE VIDÉOPROJECTION MATHS 4e — COLLÈGE PAUL HERMANN (v179)
-Générateurs PDF REP+ : « Fiche Leçon & Exercices (2p) » et « Fiche Bilan de Chapitre (2p) »
-====================================================================================================
+ESPACE VIDÉOPROJECTION MATHS 4e — COLLÈGE PAUL HERMANN (v180)
+Correctif complet de lisibilité & contraste du Mode Nuit (Accueil, Automatismes, Réglages & Portail Élèves)
+=============================================================================================================
 
-1. NOUVEAUTÉS DE LA VERSION v179 (`js/v179_modules.js`, IIFE ISOLÉE)
---------------------------------------------------------------------
-Deux nouveaux générateurs de fiches A4 recto-verso calqués sur la maquette pédagogique REP+
-du Collège Paul Hermann (accessibles dans `🖨️ PDF ▾`, `🖨️ Exports PDF ▾` et `Ctrl+K`) :
-1) 📘 Fiche Leçon & Exercices REP+ (2 pages A4 + corrigé page 3) :
-   * Page 1/2 : En-tête 4e REP+, objectifs « À la fin de la fiche, je sais… », Vocabulaire du jour,
-     encadré « Je retiens », bandeau Bronze / Argent / Or et Exercices 1 & 2 guidés pas à pas.
-   * Page 2/2 : Exercices gradués Bronze / Argent / Or, « L'erreur de Mathis », « Je le dis à mon voisin »,
-     Problème contextualisé à La Réunion en 4 étapes (① Je lis, ② Je représente, ③ Je cherche, ④ Je réponds)
-     et tableau d'auto-évaluation « # Mon bilan ».
-2) 🏁 Fiche Bilan de Chapitre REP+ (2 pages A4 + corrigé page 3) :
-   * Page 1/2 : En-tête 4e BILAN, objectifs du chapitre, Vocabulaire du chapitre, Je retiens
-     (Définitions & Méthode), Exercice 1 tableau pas à pas + encadré « Je vérifie ».
-   * Page 2/2 : Exercices par objectif, Vrai/Faux avec contre-exemple, « L'erreur de Maëlys »,
-     « Je le dis à mon voisin », « ⭐ Problème d'ouverture — tout le chapitre » et « # Mon bilan ».
-- Cache PWA v179 (`maths4e-paul-hermann-v179` + ajout `./js/v179_modules.js`).
+1. CORRECTIF DE LA VERSION v180 (`css/app.css` & `eleves.html`)
+---------------------------------------------------------------
+Harmonisation complète du contraste en Mode Nuit (`body.dark-mode`) :
+- Titres de sections de l'accueil (`.hub-section-title`) :
+  * « 1. Vue par Chapitres (19 thèmes complets) » / Progression spiralée
+  * « 🎯 Suivi des 39 automatismes »
+  * « 🎮 2. Exerciseurs interactifs autonomes (Élèves / TBI / Pronote) »
+  * « ⚙️ 3. Réglages de la séance (sauvegardés automatiquement) »
+- Titres et contenus des cartes de réglages (`.settings-card h3`, `.pref-row`, `.student-chip`) :
+  * « 👥 Gestion des classes & liste d'élèves » + étiquettes d'élèves (absents/présents)
+  * « 🖥️ Préférences d'affichage & d'outils »
+- Éléments complémentaires harmonisés : pilules de périodes, suivi des 39 automatismes,
+  bandeau « Reprendre », formules de méthode, cartes RGPD/PDF/Îlots et titres sur `eleves.html`.
+- Cache PWA v180 (`maths4e-paul-hermann-v180`).
 
-2. FICHIERS MODIFIÉS / AJOUTÉS DEPUIS LA v178 (5 fichiers)
-----------------------------------------------------------
+2. FICHIERS MODIFIÉS DEPUIS LA v179 (5 fichiers)
+------------------------------------------------
 - Racine : index.html, eleves.html, sw.js, LISEZMOI.txt
-- js/    : v179_modules.js (NOUVEAU)
+- css/   : app.css
