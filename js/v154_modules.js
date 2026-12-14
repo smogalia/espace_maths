@@ -99,6 +99,7 @@
                 '<span class="ph-univ-hint">✏️ Clique sur n’importe quel texte pour le modifier avant impression</span>' +
               '</div>' +
               '<div class="ph-univ-grp">' +
+                '<button type="button" id="phBtnCritCheck" class="ph-univ-btn" title="Ajouter un encadré Relecture Critique (Ordre de grandeur & Unité) en bas de fiche">🔍 + Relecture Critique</button>' +
                 '<button type="button" id="phBtnCopyDocs" class="ph-univ-btn" title="Copier la fiche mise en forme pour la coller dans Google Docs ou Word">📋 Copier pour Docs / Word</button>' +
                 '<button type="button" id="phBtnPrint" class="ph-univ-btn is-pri">🖨️ Imprimer / Enregistrer en PDF</button>' +
               '</div>';
@@ -108,6 +109,7 @@
 
             const btnEdit = doc.getElementById('phBtnEdit');
             const btnReset = doc.getElementById('phBtnReset');
+            const btnCritCheck = doc.getElementById('phBtnCritCheck');
             const btnCopyDocs = doc.getElementById('phBtnCopyDocs');
             const btnPrint = doc.getElementById('phBtnPrint');
 
@@ -125,6 +127,22 @@
                 wrap.innerHTML = origHtml;
               }
             });
+            if (btnCritCheck) {
+              btnCritCheck.addEventListener('click', () => {
+                const existing = doc.getElementById('phCritCheckBox');
+                if (existing) {
+                  existing.remove();
+                  btnCritCheck.classList.remove('is-on');
+                  return;
+                }
+                const box = doc.createElement('div');
+                box.id = 'phCritCheckBox';
+                box.style.cssText = 'margin-top:12px; padding:8px 12px; border:1.6px solid #0284c7; background:#f0f9ff; border-radius:9px; font-size:8.8pt; color:#0c4a6e; page-break-inside:avoid;';
+                box.innerHTML = '<strong>🔍 Relecture critique (avant de rendre ma copie) :</strong> &nbsp; ☐ Mon résultat est-il plausible par rapport à l’ordre de grandeur ? &nbsp; ☐ Ai-je vérifié le signe (+ / −) ? &nbsp; ☐ Ai-je écrit l’unité et une phrase réponse ?';
+                wrap.appendChild(box);
+                btnCritCheck.classList.add('is-on');
+              });
+            }
             if (btnCopyDocs) {
               btnCopyDocs.addEventListener('click', () => {
                 if (wrap.getAttribute('contenteditable') === 'true') setEditing(false);
