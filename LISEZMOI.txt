@@ -1,23 +1,22 @@
-ESPACE VIDÉOPROJECTION MATHS 4e — COLLÈGE PAUL HERMANN (v180)
-Correctif complet de lisibilité & contraste du Mode Nuit (Accueil, Automatismes, Réglages & Portail Élèves)
-=============================================================================================================
+ESPACE VIDÉOPROJECTION MATHS 4e — COLLÈGE PAUL HERMANN (v181)
+Correctifs Recette : Palette Ctrl+K sur le Portail Élèves & Mise en page A4 Fiches REP+
+====================================================================================================
 
-1. CORRECTIF DE LA VERSION v180 (`css/app.css` & `eleves.html`)
----------------------------------------------------------------
-Harmonisation complète du contraste en Mode Nuit (`body.dark-mode`) :
-- Titres de sections de l'accueil (`.hub-section-title`) :
-  * « 1. Vue par Chapitres (19 thèmes complets) » / Progression spiralée
-  * « 🎯 Suivi des 39 automatismes »
-  * « 🎮 2. Exerciseurs interactifs autonomes (Élèves / TBI / Pronote) »
-  * « ⚙️ 3. Réglages de la séance (sauvegardés automatiquement) »
-- Titres et contenus des cartes de réglages (`.settings-card h3`, `.pref-row`, `.student-chip`) :
-  * « 👥 Gestion des classes & liste d'élèves » + étiquettes d'élèves (absents/présents)
-  * « 🖥️ Préférences d'affichage & d'outils »
-- Éléments complémentaires harmonisés : pilules de périodes, suivi des 39 automatismes,
-  bandeau « Reprendre », formules de méthode, cartes RGPD/PDF/Îlots et titres sur `eleves.html`.
-- Cache PWA v180 (`maths4e-paul-hermann-v180`).
+1. CORRECTIFS DE LA VERSION v181 (`js/v145_modules.js` & `js/v179_modules.js`)
+-------------------------------------------------------------------------------
+1) 🔍 Palette rapide `Ctrl + K` sécurisée sur `eleves.html` (`js/v145_modules.js`) :
+   * Filtrage automatique des outils réservés au professeur (bulletins Pronote, générateurs de DM/DS,
+     plan de classe, gestion d'îlots) lorsque l'utilisateur se trouve sur le Portail Élèves.
+   * Catalogue dédié aux élèves (Parcours Cap Saint-Pierre, 12 Exerciseurs, Automatismes, Salle de
+     Jeux, Manipulateurs Visuels 23, Labo Animations, Galerie Histoire des Maths, Calculatrice, Mode Nuit)
+     avec injection automatique de la modale de recherche si absente.
+2) 📄 Mise en page A4 des Fiches REP+ (`js/v179_modules.js`) :
+   * Passage des 4 encadrés de leçon (`Je retiens`) en grille 2×2 compacte pour afficher
+     l'intégralité du cours sur la page 1/2 sans troncature ni débordement, même sur les
+     chapitres les plus denses (Ch. 1, Ch. 3, Ch. 8).
+- Cache PWA v181 (`maths4e-paul-hermann-v181`).
 
-2. FICHIERS MODIFIÉS DEPUIS LA v179 (5 fichiers)
+2. FICHIERS MODIFIÉS DEPUIS LA v180 (6 fichiers)
 ------------------------------------------------
 - Racine : index.html, eleves.html, sw.js, LISEZMOI.txt
-- css/   : app.css
+- js/    : v145_modules.js, v179_modules.js
