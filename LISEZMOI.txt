@@ -1,22 +1,25 @@
-ESPACE VIDÉOPROJECTION MATHS 4e — COLLÈGE PAUL HERMANN (v176)
-Médiane & Étendue (Manip 23), Vrai/Faux & Contre-Exemple (12), Problèmes Guidés PDF & Histoire des Maths
-=============================================================================================================
+ESPACE VIDÉOPROJECTION MATHS 4e — COLLÈGE PAUL HERMANN (v178)
+Réorganisation complète et logique de tous les menus (Accueil & Séance TBI)
+====================================================================================================
 
-1. NOUVEAUTÉS DE LA VERSION v176 (`js/v176_modules.js`, IIFE ISOLÉE)
---------------------------------------------------------------------
-1) 📊 Atelier « Médiane, Étendue & Moyenne Comparées » (Ch. 8 — `🧱 Manipulateurs (23)`) :
-   * Tri croissant interactif, mise en évidence de la médiane et calcul comparé de la moyenne,
-     de la médiane et de l'étendue (séries paires, impaires et températures).
-2) 🔄 Rituel TBI « Vrai / Faux & Contre-Exemple » (12 cartes 4e) :
-   * 12 affirmations générales sur la géométrie, les relatifs, les fractions, les puissances,
-     le calcul littéral, la proportionnalité et les statistiques, avec contre-exemples/preuves.
-3) 📄 Générateur « Fiche d'Entraînement DNB / Problèmes Guidés » (`🖨️ PDF ▾` & `Ctrl+K`) :
-   * 2 problèmes complets guidés avec coup de pouce méthodologique + corrigé détaillé en page 2.
-4) 🧭 Accès rapide « Histoire des Maths » (`mathematiciens.html`) :
-   * Disponible via `Ctrl+K` et les menus/portails dédiés.
-- Cache PWA v176 (`maths4e-paul-hermann-v176` + ajout `./js/v176_modules.js`).
+1. AMÉLIORATION MAJEURE DE LA VERSION v178 (`index.html`)
+---------------------------------------------------------
+Réorganisation complète des 5 menus déroulants par moment de séance et par usage réel :
+- `🎯 Rituels & Jeux ▾` (Accueil — 3 colonnes) :
+  * Colonne 1 : « ⚡ Rituels d'entrée (5–9 min) » puis « 🗣️ Oral, Débat & Esprit Critique »
+  * Colonne 2 : « 🧱 Manipulateurs & Visuel » puis « 🎯 Remédiation & Ateliers »
+  * Colonne 3 : « 🎮 Jeux & Coopération TBI » (dont La Ruche de Paul Hermann)
+- `🖨️ PDF ▾` (Accueil — 2 colonnes) :
+  * Colonne 1 : « 📝 Évaluations & Interros » puis « 🏠 Devoirs, Révisions & Remédiation »
+  * Colonne 2 : « 📘 Mémos, Outils & Supports » puis « 🎨 Ateliers Autonomie & Jeux Papier »
+- `👥 Classe ▾` (Accueil — 2 colonnes) :
+  * Colonne 1 : « 🧭 Pilotage de séance & Îlots » (Séance Type REP+, Îlots Express, Chrono d'Atelier)
+    puis « 🏁 Fin d'heure & Suivi Classe » (Ticket de Sortie, Bilan de Séance Express, Pronote)
+  * Colonne 2 : « 🎓 Élèves, Pronote & QR Codes »
+- `🎯 Activités ▾` (Vue Séance) : passé en 3 colonnes structurées (Rituels/Oral | Manipulateurs/Ateliers | Pilotage, Fin d'heure & Jeux)
+- `🖨️ Exports PDF ▾` (Vue Séance) : synchronisé avec tous les nouveaux générateurs PDF.
+- Cache PWA v178 (`maths4e-paul-hermann-v178`).
 
-2. FICHIERS MODIFIÉS / AJOUTÉS DEPUIS LA v175 (5 fichiers)
-----------------------------------------------------------
+2. FICHIERS MODIFIÉS DEPUIS LA v177 (4 fichiers)
+------------------------------------------------
 - Racine : index.html, eleves.html, sw.js, LISEZMOI.txt
-- js/    : v176_modules.js (NOUVEAU)
