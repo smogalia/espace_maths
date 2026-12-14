@@ -1,20 +1,22 @@
-ESPACE VIDÉOPROJECTION MATHS 4e — COLLÈGE PAUL HERMANN (v175)
-Animation Interactive « La Moyenne par Égalisation » (Verres de jus & Pots de miel — Manip 22)
-===================================================================================================
+ESPACE VIDÉOPROJECTION MATHS 4e — COLLÈGE PAUL HERMANN (v176)
+Médiane & Étendue (Manip 23), Vrai/Faux & Contre-Exemple (12), Problèmes Guidés PDF & Histoire des Maths
+=============================================================================================================
 
-1. NOUVEAUTÉ DE LA VERSION v175 (`js/v175_modules.js`, IIFE ISOLÉE)
--------------------------------------------------------------------
-- 🥤 Animation « La Moyenne par Égalisation » (Ch. 8 Statistiques — `🧱 Manipulateurs (22)`,
-  `🎯 Rituels & Jeux ▾`, `🎯 Activités ▾` et `Ctrl+K`) :
-  * Visualisation SVG animée de récipients (verres de jus en cL ou pots de miel de Paul Hermann)
-    remplis à des hauteurs différentes.
-  * Bouton « 🌊 Égaliser les niveaux (Anim.) » qui déclenche le transvasement progressif avec
-    jets de liquide des récipients les plus pleins vers les moins remplis jusqu'à la ligne rouge
-    de niveau moyen (Somme ÷ Effectif).
-  * Curseurs individuels sur chaque récipient + curseur manuel de transvasement (0 % → 100 %).
-- Cache PWA v175 (`maths4e-paul-hermann-v175` + ajout `./js/v175_modules.js`).
+1. NOUVEAUTÉS DE LA VERSION v176 (`js/v176_modules.js`, IIFE ISOLÉE)
+--------------------------------------------------------------------
+1) 📊 Atelier « Médiane, Étendue & Moyenne Comparées » (Ch. 8 — `🧱 Manipulateurs (23)`) :
+   * Tri croissant interactif, mise en évidence de la médiane et calcul comparé de la moyenne,
+     de la médiane et de l'étendue (séries paires, impaires et températures).
+2) 🔄 Rituel TBI « Vrai / Faux & Contre-Exemple » (12 cartes 4e) :
+   * 12 affirmations générales sur la géométrie, les relatifs, les fractions, les puissances,
+     le calcul littéral, la proportionnalité et les statistiques, avec contre-exemples/preuves.
+3) 📄 Générateur « Fiche d'Entraînement DNB / Problèmes Guidés » (`🖨️ PDF ▾` & `Ctrl+K`) :
+   * 2 problèmes complets guidés avec coup de pouce méthodologique + corrigé détaillé en page 2.
+4) 🧭 Accès rapide « Histoire des Maths » (`mathematiciens.html`) :
+   * Disponible via `Ctrl+K` et les menus/portails dédiés.
+- Cache PWA v176 (`maths4e-paul-hermann-v176` + ajout `./js/v176_modules.js`).
 
-2. FICHIERS MODIFIÉS / AJOUTÉS DEPUIS LA v174 (5 fichiers)
+2. FICHIERS MODIFIÉS / AJOUTÉS DEPUIS LA v175 (5 fichiers)
 ----------------------------------------------------------
 - Racine : index.html, eleves.html, sw.js, LISEZMOI.txt
-- js/    : v175_modules.js (NOUVEAU)
+- js/    : v176_modules.js (NOUVEAU)
