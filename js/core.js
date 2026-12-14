@@ -70,6 +70,14 @@ function loadAppState() {
     if (!c.objectifsToday || typeof c.objectifsToday !== 'object') c.objectifsToday = {};
   });
   if (!Array.isArray(appState.schedule)) appState.schedule = [];
+  if (!appState.ical || typeof appState.ical !== 'object') {
+    appState.ical = { url: '', autoSync: true, lastSyncAt: 0, lastError: '', calName: '', detectedClasses: [], selectedClasses: [], classMap: {}, hiddenUids: [], events: [] };
+  }
+  if (!Array.isArray(appState.ical.detectedClasses)) appState.ical.detectedClasses = [];
+  if (!Array.isArray(appState.ical.selectedClasses)) appState.ical.selectedClasses = [];
+  if (!appState.ical.classMap || typeof appState.ical.classMap !== 'object') appState.ical.classMap = {};
+  if (!Array.isArray(appState.ical.hiddenUids)) appState.ical.hiddenUids = [];
+  if (!Array.isArray(appState.ical.events)) appState.ical.events = [];
   // Nettoyer d'éventuels créneaux pointant vers une classe supprimée et normaliser la semaine
   appState.schedule.forEach(s => {
     if (s && s.classId && !appState.classes[s.classId]) s.classId = '';
@@ -2082,4 +2090,367 @@ function clearHubGlobalSearch() {
   const inp = document.getElementById('hubGlobalSearchInput');
   if (inp) inp.value = '';
   onHubGlobalSearch('');
+}
+
+
+/* ==================== MODALE RÉGLAGES HUB, RENOMMAGE & IMPORT CSV PRONOTE (v185) ==================== */
+let pendingPronoteCsvData = null; // { groups: { clsName: [ { last, first, raw } ] }, multiClass: bool, fileName: '' }
+
+function openSettingsModal(tab = 'classes') {
+  renderHub();
+  switchSettingsTab(tab);
+  const m = document.getElementById('hubSettingsModal');
+  if (m) m.classList.add('open');
+}
+
+function closeSettingsModal() {
+  const m = document.getElementById('hubSettingsModal');
+  if (m) m.classList.remove('open');
+}
+
+function switchSettingsTab(tab = 'classes') {
+  const isPrefs = (tab === 'prefs');
+  const pCls = document.getElementById('settingsTabClasses');
+  const pPrf = document.getElementById('settingsTabPrefs');
+  if (pCls) pCls.style.display = isPrefs ? 'none' : 'flex';
+  if (pPrf) pPrf.style.display = isPrefs ? 'flex' : 'none';
+  document.querySelectorAll('#hubSettingsTabs .modal-tab').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.stab === (isPrefs ? 'prefs' : 'classes'));
+  });
+}
+
+function openRenameClassForm() {
+  const box = document.getElementById('renameClassForm');
+  const inp = document.getElementById('renameClassInput');
+  if (!box || !inp) return;
+  const cls = getActiveClass();
+  inp.value = cls ? cls.name : '';
+  box.style.display = 'flex';
+  inp.focus();
+  inp.select();
+}
+
+function closeRenameClassForm() {
+  const box = document.getElementById('renameClassForm');
+  if (box) box.style.display = 'none';
+}
+
+function confirmRenameClass() {
+  const inp = document.getElementById('renameClassInput');
+  if (!inp) return;
+  const newName = inp.value.trim();
+  if (!newName) return;
+  const cls = getActiveClass();
+  if (!cls) return;
+  cls.name = newName;
+  saveAppState();
+  closeRenameClassForm();
+  renderHub();
+  if (typeof renderScheduleList === 'function') renderScheduleList();
+  const msg = document.getElementById('hubStatusMsg');
+  if (msg) msg.textContent = `✓ Classe renommée en « ${newName} ».`;
+}
+
+function parseCsvRowsSimple(text, sep) {
+  const rows = [];
+  let cur = [];
+  let field = '';
+  let inQuotes = false;
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i];
+    if (inQuotes) {
+      if (ch === '"' && text[i + 1] === '"') { field += '"'; i++; }
+      else if (ch === '"') inQuotes = false;
+      else field += ch;
+    } else {
+      if (ch === '"') inQuotes = true;
+      else if (ch === sep) { cur.push(field.trim()); field = ''; }
+      else if (ch === '\n' || ch === '\r') {
+        if (ch === '\r' && text[i + 1] === '\n') i++;
+        cur.push(field.trim());
+        if (cur.some(c => c !== '')) rows.push(cur);
+        cur = [];
+        field = '';
+      } else {
+        field += ch;
+      }
+    }
+  }
+  cur.push(field.trim());
+  if (cur.some(c => c !== '')) rows.push(cur);
+  return rows;
+}
+
+function splitPronoteFullName(raw) {
+  const s = String(raw || '').replace(/\s+/g, ' ').trim();
+  if (!s) return { last: '', first: '', raw: '' };
+  // Format "NOM Prénom" ou "NOM COMPOSE Prénom-Composé"
+  const tokens = s.split(' ');
+  if (tokens.length === 1) return { last: '', first: tokens[0], raw: s };
+  const upperTokens = [];
+  const restTokens = [];
+  let switched = false;
+  for (const tk of tokens) {
+    const letters = tk.replace(/[^A-Za-zÀ-ÖØ-öø-ÿ]/g, '');
+    const isAllUpper = letters.length >= 2 && letters === letters.toUpperCase() && letters !== letters.toLowerCase();
+    if (!switched && isAllUpper) {
+      upperTokens.push(tk);
+    } else {
+      switched = true;
+      restTokens.push(tk);
+    }
+  }
+  if (upperTokens.length && restTokens.length) {
+    return { last: upperTokens.join(' '), first: restTokens.join(' '), raw: s };
+  }
+  // Sinon : premier mot = NOM, reste = Prénom
+  return { last: tokens[0], first: tokens.slice(1).join(' '), raw: s };
+}
+
+function formatStudentListFromRecords(records, mode) {
+  const fmtMode = mode || 'first_auto';
+  const cleaned = records.map(r => {
+    const first = (r.first || r.raw || '').trim();
+    const last = (r.last || '').trim();
+    return { first, last, raw: (r.raw || `${last} ${first}`).trim() };
+  }).filter(r => r.first || r.raw);
+
+  if (fmtMode === 'full') {
+    return [...new Set(cleaned.map(r => (r.last && r.first) ? `${r.last} ${r.first}` : r.raw))];
+  }
+  if (fmtMode === 'first_initial') {
+    return [...new Set(cleaned.map(r => {
+      if (!r.first) return r.raw;
+      return r.last ? `${r.first} ${r.last[0].toUpperCase()}.` : r.first;
+    }))];
+  }
+  // Par défaut : 'first_auto' -> Prénom seul, ou "Prénom N." uniquement en cas d'homonyme dans la classe
+  const counts = {};
+  cleaned.forEach(r => {
+    const k = (r.first || r.raw).toLowerCase();
+    counts[k] = (counts[k] || 0) + 1;
+  });
+  return [...new Set(cleaned.map(r => {
+    const base = r.first || r.raw;
+    if (counts[base.toLowerCase()] > 1 && r.last) {
+      return `${base} ${r.last[0].toUpperCase()}.`;
+    }
+    return base;
+  }))];
+}
+
+function handlePronoteCsvUpload(event) {
+  const file = event && event.target && event.target.files && event.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    try {
+      const buf = reader.result;
+      let txt = new TextDecoder('utf-8').decode(buf);
+      if (txt.includes('\uFFFD')) {
+        try { txt = new TextDecoder('windows-1252').decode(buf); } catch (e) {}
+      }
+      txt = txt.replace(/^\uFEFF/, '');
+      const firstLine = (txt.split(/\r?\n/)[0] || '');
+      const semiN = (firstLine.match(/;/g) || []).length;
+      const commaN = (firstLine.match(/,/g) || []).length;
+      const tabN = (firstLine.match(/\t/g) || []).length;
+      const sep = (tabN > semiN && tabN > commaN) ? '\t' : (semiN >= commaN ? ';' : ',');
+
+      const rows = parseCsvRowsSimple(txt, sep);
+      if (!rows.length) {
+        renderCsvPreviewError('Le fichier CSV est vide.');
+        return;
+      }
+
+      const normH = (s) => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim();
+      const hdr = rows[0].map(normH);
+      const hasHeader = hdr.some(h => /(eleve|nom|prenom|classe|div|groupe|etudiant|name)/.test(h));
+      const dataRows = hasHeader ? rows.slice(1) : rows;
+
+      let idxFull = -1, idxLast = -1, idxFirst = -1, idxClass = -1;
+      if (hasHeader) {
+        hdr.forEach((h, i) => {
+          if (idxClass === -1 && /^(classe|classes|div|division|groupe|class)/.test(h)) idxClass = i;
+          else if (idxFirst === -1 && /prenom/.test(h)) idxFirst = i;
+          else if (idxLast === -1 && (/^nom$/.test(h) || /nom de famille|nom naissance|patronyme/.test(h))) idxLast = i;
+          else if (idxFull === -1 && /(eleve|nom.*prenom|identite|etudiant|nom)/.test(h)) idxFull = i;
+        });
+      }
+      if (idxLast === -1 && idxFirst === -1 && idxFull === -1) {
+        idxFull = 0;
+        if (rows[0].length >= 2 && !hasHeader) {
+          // Tester si col 1 ressemble à un prénom ou à une classe (ex: 4eA, 402)
+          const sample1 = rows[0][1] || '';
+          if (/^[3456]\s*(e|ème|eme)?\s*[a-z0-9]?$/i.test(sample1) || /^[3456]\d{2}$/.test(sample1)) {
+            idxClass = 1;
+          } else {
+            idxLast = 0; idxFirst = 1; idxFull = -1;
+          }
+        }
+      }
+
+      const groups = {};
+      const activeName = getActiveClass() ? getActiveClass().name : 'Classe active';
+      dataRows.forEach(r => {
+        let rec = null;
+        if (idxLast !== -1 && idxFirst !== -1) {
+          const l = (r[idxLast] || '').trim();
+          const f = (r[idxFirst] || '').trim();
+          if (l || f) rec = { last: l, first: f, raw: `${l} ${f}`.trim() };
+        } else {
+          const col = idxFull !== -1 ? idxFull : (idxLast !== -1 ? idxLast : idxFirst);
+          const v = (r[col] || '').trim();
+          if (v) rec = splitPronoteFullName(v);
+        }
+        if (!rec) return;
+        const clsName = (idxClass !== -1 && r[idxClass] && r[idxClass].trim()) ? r[idxClass].trim() : activeName;
+        if (!groups[clsName]) groups[clsName] = [];
+        groups[clsName].push(rec);
+      });
+
+      const clsKeys = Object.keys(groups);
+      if (!clsKeys.length) {
+        renderCsvPreviewError('Aucun élève détecté dans ce fichier CSV.');
+        return;
+      }
+
+      pendingPronoteCsvData = {
+        fileName: file.name,
+        groups,
+        selected: clsKeys.reduce((acc, k) => { acc[k] = true; return acc; }, {}),
+        multiClass: idxClass !== -1 && clsKeys.length > 1
+      };
+      renderPronoteCsvPreview();
+    } catch (err) {
+      renderCsvPreviewError(`Erreur de lecture CSV : ${err.message}`);
+    } finally {
+      if (event && event.target) event.target.value = '';
+    }
+  };
+  reader.readAsArrayBuffer(file);
+}
+
+function renderCsvPreviewError(msg) {
+  const box = document.getElementById('pronoteCsvPreview');
+  if (box) {
+    box.style.display = 'block';
+    box.innerHTML = `<div style="color:#b91c1c; font-weight:800; font-size:0.84rem;">⚠️ ${escapeHtml(msg)}</div>`;
+  }
+}
+
+function renderPronoteCsvPreview() {
+  const box = document.getElementById('pronoteCsvPreview');
+  if (!box || !pendingPronoteCsvData) return;
+  const fmtSel = document.getElementById('pronoteCsvFormatSel');
+  const fmtMode = fmtSel ? fmtSel.value : 'first_auto';
+  const keys = Object.keys(pendingPronoteCsvData.groups);
+
+  box.style.display = 'flex';
+  box.innerHTML = `
+    <div style="font-size:0.8rem; font-weight:900; color:#4338ca;">
+      📄 Aperçu de « ${escapeHtml(pendingPronoteCsvData.fileName)} » — ${keys.length} classe${keys.length > 1 ? 's' : ''} détectée${keys.length > 1 ? 's' : ''}
+    </div>
+    <div style="display:flex; flex-direction:column; gap:6px; max-height:175px; overflow-y:auto;">
+      ${keys.map((k, idx) => {
+        const list = formatStudentListFromRecords(pendingPronoteCsvData.groups[k], fmtMode);
+        const on = !!pendingPronoteCsvData.selected[k];
+        return `
+          <label style="display:flex; flex-direction:column; gap:2px; padding:7px 9px; border-radius:9px; border:1.5px solid ${on ? '#6366f1' : 'var(--border-color)'}; background:var(--bg-card); cursor:pointer;">
+            <div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
+              <span style="font-weight:900; font-size:0.84rem;">
+                <input type="checkbox" ${on ? 'checked' : ''} onchange="toggleCsvPreviewClass(${idx}, this.checked)">
+                ${escapeHtml(k)}
+              </span>
+              <span class="badge badge-route" style="font-size:0.72rem;">${list.length} élève${list.length > 1 ? 's' : ''}</span>
+            </div>
+            <div style="font-size:0.75rem; color:var(--text-muted); font-weight:600; padding-left:20px;">
+              ${escapeHtml(list.slice(0, 6).join(', '))}${list.length > 6 ? ` … (+${list.length - 6})` : ''}
+            </div>
+          </label>`;
+      }).join('')}
+    </div>
+    <div style="display:flex; gap:8px; flex-wrap:wrap; justify-content:flex-end;">
+      <button type="button" class="btn btn-secondary" style="padding:5px 11px; font-size:0.8rem;" onclick="cancelPronoteCsvImport()">Annuler</button>
+      <button type="button" class="btn btn-success" style="padding:5px 13px; font-size:0.82rem;" onclick="applyPronoteCsvImport()">✅ Importer les classes cochées</button>
+    </div>`;
+}
+
+function toggleCsvPreviewClass(idx, checked) {
+  if (!pendingPronoteCsvData) return;
+  const k = Object.keys(pendingPronoteCsvData.groups)[idx];
+  if (k) pendingPronoteCsvData.selected[k] = !!checked;
+  renderPronoteCsvPreview();
+}
+
+function cancelPronoteCsvImport() {
+  pendingPronoteCsvData = null;
+  const box = document.getElementById('pronoteCsvPreview');
+  if (box) { box.style.display = 'none'; box.innerHTML = ''; }
+}
+
+function normalizeClassKeyName(name) {
+  return String(name || '').toLowerCase().replace(/\s+/g, '').replace(/[èéê]/g, 'e').replace(/ème|eme/g, 'e');
+}
+
+function applyPronoteCsvImport() {
+  if (!pendingPronoteCsvData) return;
+  const fmtSel = document.getElementById('pronoteCsvFormatSel');
+  const fmtMode = fmtSel ? fmtSel.value : 'first_auto';
+  const keys = Object.keys(pendingPronoteCsvData.groups).filter(k => pendingPronoteCsvData.selected[k]);
+  if (!keys.length) return;
+
+  let created = 0, updated = 0, totalStu = 0;
+  let lastTouchedId = appState.activeClassId;
+
+  keys.forEach(clsLabel => {
+    const formatted = formatStudentListFromRecords(pendingPronoteCsvData.groups[clsLabel], fmtMode);
+    totalStu += formatted.length;
+    const normTarget = normalizeClassKeyName(clsLabel);
+
+    let targetId = null;
+    if (!pendingPronoteCsvData.multiClass && keys.length === 1 && clsLabel === (getActiveClass() ? getActiveClass().name : '')) {
+      targetId = appState.activeClassId;
+    } else {
+      targetId = Object.keys(appState.classes).find(cid => normalizeClassKeyName(appState.classes[cid].name) === normTarget) || null;
+    }
+
+    if (targetId && appState.classes[targetId]) {
+      const c = appState.classes[targetId];
+      c.students = formatted;
+      c.absent = (c.absent || []).filter(s => formatted.includes(s));
+      c.passed = (c.passed || []).filter(s => formatted.includes(s));
+      updated++;
+      lastTouchedId = targetId;
+    } else {
+      const newId = 'cls_' + Date.now() + '_' + Math.floor(Math.random() * 1000);
+      appState.classes[newId] = {
+        name: clsLabel,
+        students: formatted,
+        absent: [],
+        passed: [],
+        progress: buildEmptyProgress(),
+        automatismes: {},
+        sessionLog: [],
+        lastSession: null,
+        lastExitTicket: null,
+        exRecords: {},
+        objectifsDone: {},
+        objectifsToday: {}
+      };
+      created++;
+      lastTouchedId = newId;
+    }
+  });
+
+  if (lastTouchedId && appState.classes[lastTouchedId]) {
+    appState.activeClassId = lastTouchedId;
+  }
+  saveAppState();
+  cancelPronoteCsvImport();
+  renderHub();
+  const msg = document.getElementById('hubStatusMsg');
+  if (msg) {
+    msg.textContent = `✓ Import CSV réussi : ${totalStu} élève(s) (${created ? `${created} classe(s) créée(s)` : ''}${created && updated ? ', ' : ''}${updated ? `${updated} mise(s) à jour` : ''}).`;
+  }
 }

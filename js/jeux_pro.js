@@ -423,10 +423,22 @@ function checkC4Winner() {
 
 function answerC4(optIdx) {
   if (!c4State.currentQ || c4State.winner) return;
-  resolveC4Turn(optIdx === c4State.currentQ.correctIdx);
+  resolveC4Turn(optIdx === c4State.currentQ.correctIdx, null);
 }
 
-function resolveC4Turn(isRight) {
+function answerC4Free() {
+  if (!c4State.currentQ || c4State.winner) return;
+  const inp = document.getElementById('c4FreeAnsInput');
+  if (!inp || !inp.value.trim()) return;
+  const q = c4State.currentQ;
+  const expected = q.rawAnswer || (q.options && q.options[q.correctIdx]) || '';
+  const res = typeof checkFreeMathAnswer === 'function'
+    ? checkFreeMathAnswer(inp.value, expected)
+    : { ok: false, missingNote: null };
+  resolveC4Turn(res.ok, res.missingNote);
+}
+
+function resolveC4Turn(isRight, missingNote = null) {
   if (!c4State.currentQ || c4State.winner) return;
   const q = c4State.currentQ;
   const goodAns = q.oralOnly ? (q.rawAnswer || '') : (q.options[q.correctIdx] || '');
@@ -440,7 +452,9 @@ function resolveC4Turn(isRight) {
   if (isRight) {
     const row = findC4DropRow(col);
     if (row !== -1) c4State.board[row][col] = cur;
-    c4State.lastFeedback = null;
+    c4State.lastFeedback = missingNote
+      ? { kind: 'bonus', html: `✅ <strong>Jeton placé !</strong><div class="unit-reminder-pill">${escapeHtml(missingNote)}</div>` }
+      : null;
     const res = checkC4Winner();
     if (res) {
       c4State.winner = res.winner;
@@ -528,7 +542,11 @@ function renderConnect4UI() {
                <button type="button" class="btn btn-success" onclick="resolveC4Turn(true)">✅ Juste (Lâcher le jeton)</button>
                <button type="button" class="btn btn-danger" onclick="resolveC4Turn(false)">❌ Faux</button>
              </div>`}`
-        : `<div class="${optsClass}">${q.options.map((opt, idx) => `<button type="button" class="duel-opt" onclick="answerC4(${idx})">${opt}</button>`).join('')}</div>`}`;
+        : (q.freeMode && typeof renderFreeAnswerBoxHtml === 'function' ? renderFreeAnswerBoxHtml({
+          inputId: 'c4FreeAnsInput',
+          submitJs: 'answerC4Free()',
+          placeholder: 'Saisis ta réponse exacte…'
+        }) : `${q.freeAutoFallback ? `<div style="text-align:center;"><span class="free-auto-qcm-badge">🎯 QCM auto (question verbale)</span></div>` : ''}<div class="${optsClass}">${q.options.map((opt, idx) => `<button type="button" class="duel-opt" onclick="answerC4(${idx})">${opt}</button>`).join('')}</div>`)}`;
   } else {
     rightPanel = `
       <div style="text-align:center; padding:14px; display:flex; flex-direction:column; gap:10px;">
@@ -562,6 +580,7 @@ function renderConnect4UI() {
           <select class="hub-select" onchange="c4State.answerMode=this.value">
             <option value="4" ${c4State.answerMode === '4' ? 'selected' : ''}>4 choix</option>
             <option value="6" ${c4State.answerMode === '6' ? 'selected' : ''}>6 choix</option>
+            <option value="free" ${c4State.answerMode === 'free' ? 'selected' : ''}>✍️ Réponse libre</option>
             <option value="oral" ${c4State.answerMode === 'oral' ? 'selected' : ''}>📝 Ardoise</option>
           </select>
           <span class="ttt-player-chip" style="background:#fef2f2; color:#b91c1c; border:1px solid #fca5a5;">

@@ -129,9 +129,26 @@ function switchStuGame(gameKey) {
 /* ==========================================================================
  * JEU 1 : ⭕ MORPION MATHS (3×3 / 4×4 — 🤖 vs ORDINATEUR ou 👥 2J)
  * ========================================================================== */
+function renderStuQcmOrFree(answerMode, q, optsHtml, inputId, submitJs, disabled = false) {
+  const expected = q && q.options ? q.options[q.correctIdx] : '';
+  if (answerMode === 'free' && typeof isFreeAnswerEligible === 'function' && isFreeAnswerEligible(expected) && typeof renderFreeAnswerBoxHtml === 'function') {
+    return renderFreeAnswerBoxHtml({ inputId, submitJs, disabled, placeholder: 'Ta réponse…' });
+  }
+  const badge = (answerMode === 'free') ? `<div style="text-align:center;"><span class="free-auto-qcm-badge">🎯 QCM auto (question verbale)</span></div>` : '';
+  return `${badge}${optsHtml}`;
+}
+
+function stuModeSelectHtml(stateName, curMode, extraOnchange = '') {
+  return `<select class="auto-select" onchange="${stateName}.answerMode=this.value; ${extraOnchange}">
+    <option value="qcm" ${curMode !== 'free' ? 'selected' : ''}>🎯 QCM (4 choix)</option>
+    <option value="free" ${curMode === 'free' ? 'selected' : ''}>✍️ Réponse libre</option>
+  </select>`;
+}
+
 const stuMorp = {
   theme: 'mix',
   diff: 0,
+  answerMode: 'qcm',
   grid: '3x3',    // '3x3' | '4x4'
   opp: 'cpu',     // 'cpu' | '2p'
   aiLevel: 'medium',
@@ -211,7 +228,16 @@ function clickStuMorpCell(idx) {
   renderStudentGamesPanel();
 }
 
-function answerStuMorp(optIdx) {
+function answerStuMorpFree() {
+  if (!stuMorp.q || stuMorp.winner) return;
+  const inp = document.getElementById('stuMorpFreeIn');
+  if (!inp || !inp.value.trim()) return;
+  const expected = stuMorp.q.options[stuMorp.q.correctIdx];
+  const res = typeof checkFreeMathAnswer === 'function' ? checkFreeMathAnswer(inp.value, expected) : { ok: false, missingNote: null };
+  answerStuMorp(res.ok ? stuMorp.q.correctIdx : -1, res.missingNote);
+}
+
+function answerStuMorp(optIdx, missingNote = null) {
   if (!stuMorp.q || stuMorp.winner) return;
   const q = stuMorp.q;
   const isRight = optIdx === q.correctIdx;
@@ -252,7 +278,7 @@ function answerStuMorp(optIdx) {
       return;
     }
     stuMorp.turn = cur === 'X' ? 'O' : 'X';
-    stuMorp.feedback = `<div class="sg-fb ok">✅ Bravo ! Case #${cell + 1} validée.${q.explain ? ` <em>(${q.explain})</em>` : ''}</div>`;
+    stuMorp.feedback = `<div class="sg-fb ok">✅ Bravo ! Case #${cell + 1} validée.${q.explain ? ` <em>(${q.explain})</em>` : ''}${missingNote ? `<div class="unit-reminder-pill">${escapeHtml(missingNote)}</div>` : ''}</div>`;
   } else {
     stuGameBeep(220, 0.13);
     if (cur === 'X') logStuGameMistake(q, 'Morpion Maths');
@@ -362,9 +388,7 @@ function renderStuMorpHtml() {
           <span class="passport-pill" style="background:#eef2ff; color:#3730a3;">${stuMorp.q.cat}</span>
         </div>
         <div class="sg-q-text">${stuMorp.q.q}</div>
-        <div class="sg-opts-grid">
-          ${stuMorp.q.options.map((o, i) => `<button type="button" class="sg-opt-btn" onclick="answerStuMorp(${i})">${o}</button>`).join('')}
-        </div>
+        ${renderStuQcmOrFree(stuMorp.answerMode, stuMorp.q, `<div class="sg-opts-grid">${stuMorp.q.options.map((o, i) => `<button type="button" class="sg-opt-btn" onclick="answerStuMorp(${i})">${o}</button>`).join('')}</div>`, 'stuMorpFreeIn', 'answerStuMorpFree()')}
       </div>`;
   } else {
     right = `
@@ -398,6 +422,7 @@ function renderStuMorpHtml() {
           <option value="2" ${stuMorp.diff === 2 ? 'selected' : ''}>⭐⭐ 4e</option>
           <option value="3" ${stuMorp.diff === 3 ? 'selected' : ''}>⭐⭐⭐ Défi</option>
         </select>
+        ${stuModeSelectHtml('stuMorp', stuMorp.answerMode, 'renderStudentGamesPanel();')}
       </div>
       <button type="button" class="btn btn-secondary" onclick="resetStuMorp()">↺ Zéro</button>
     </div>
@@ -420,6 +445,7 @@ const STU_C4_R = 5, STU_C4_C = 6;
 const stuC4 = {
   theme: 'mix',
   diff: 0,
+  answerMode: 'qcm',
   opp: 'cpu',
   aiLevel: 'medium',
   board: Array.from({ length: 5 }, () => Array(6).fill(null)),
@@ -489,7 +515,16 @@ function clickStuC4Col(col) {
   renderStudentGamesPanel();
 }
 
-function answerStuC4(optIdx) {
+function answerStuC4Free() {
+  if (!stuC4.q || stuC4.winner) return;
+  const inp = document.getElementById('stuC4FreeIn');
+  if (!inp || !inp.value.trim()) return;
+  const expected = stuC4.q.options[stuC4.q.correctIdx];
+  const res = typeof checkFreeMathAnswer === 'function' ? checkFreeMathAnswer(inp.value, expected) : { ok: false, missingNote: null };
+  answerStuC4(res.ok ? stuC4.q.correctIdx : -1, res.missingNote);
+}
+
+function answerStuC4(optIdx, missingNote = null) {
   if (!stuC4.q || stuC4.winner) return;
   const q = stuC4.q;
   const isRight = optIdx === q.correctIdx;
@@ -524,7 +559,7 @@ function answerStuC4(optIdx) {
       return;
     }
     stuC4.turn = cur === 'R' ? 'Y' : 'R';
-    stuC4.feedback = `<div class="sg-fb ok">✅ Jeton placé en colonne ${col + 1} !${q.explain ? ` <em>(${q.explain})</em>` : ''}</div>`;
+    stuC4.feedback = `<div class="sg-fb ok">✅ Jeton placé en colonne ${col + 1} !${q.explain ? ` <em>(${q.explain})</em>` : ''}${missingNote ? `<div class="unit-reminder-pill">${escapeHtml(missingNote)}</div>` : ''}</div>`;
   } else {
     stuGameBeep(220, 0.13);
     if (cur === 'R') logStuGameMistake(q, 'Puissance 4');
@@ -634,9 +669,7 @@ function renderStuC4Html() {
           <span class="passport-pill" style="background:#eef2ff; color:#3730a3;">${stuC4.q.cat}</span>
         </div>
         <div class="sg-q-text">${stuC4.q.q}</div>
-        <div class="sg-opts-grid">
-          ${stuC4.q.options.map((o, i) => `<button type="button" class="sg-opt-btn" onclick="answerStuC4(${i})">${o}</button>`).join('')}
-        </div>
+        ${renderStuQcmOrFree(stuC4.answerMode, stuC4.q, `<div class="sg-opts-grid">${stuC4.q.options.map((o, i) => `<button type="button" class="sg-opt-btn" onclick="answerStuC4(${i})">${o}</button>`).join('')}</div>`, 'stuC4FreeIn', 'answerStuC4Free()')}
       </div>`;
   } else {
     right = `
@@ -666,6 +699,7 @@ function renderStuC4Html() {
           <option value="2" ${stuC4.diff === 2 ? 'selected' : ''}>⭐⭐ 4e</option>
           <option value="3" ${stuC4.diff === 3 ? 'selected' : ''}>⭐⭐⭐ Défi</option>
         </select>
+        ${stuModeSelectHtml('stuC4', stuC4.answerMode, 'renderStudentGamesPanel();')}
       </div>
       <button type="button" class="btn btn-secondary" onclick="resetStuC4()">↺ Zéro</button>
     </div>
@@ -692,6 +726,7 @@ function renderStuC4Html() {
 const stuBn = {
   theme: 'mix',
   diff: 0,
+  answerMode: 'qcm',
   mode: 'cpu', // 'cpu' (2 grilles) | 'solo'
   aiLevel: 'medium',
   aiShips: [],
@@ -769,7 +804,16 @@ function clickStuBnCell(x, y) {
   renderStudentGamesPanel();
 }
 
-function answerStuBn(optIdx) {
+function answerStuBnFree() {
+  if (!stuBn.q || stuBn.winner) return;
+  const inp = document.getElementById('stuBnFreeIn');
+  if (!inp || !inp.value.trim()) return;
+  const expected = stuBn.q.options[stuBn.q.correctIdx];
+  const res = typeof checkFreeMathAnswer === 'function' ? checkFreeMathAnswer(inp.value, expected) : { ok: false, missingNote: null };
+  answerStuBn(res.ok ? stuBn.q.correctIdx : -1, res.missingNote);
+}
+
+function answerStuBn(optIdx, missingNote = null) {
   if (!stuBn.q || stuBn.winner) return;
   const q = stuBn.q;
   const isRight = optIdx === q.correctIdx;
@@ -806,13 +850,13 @@ function answerStuBn(optIdx) {
       renderStudentGamesPanel();
       return;
     }
-    stuBn.feedback = `<div class="sg-fb ok">${sunk ? `🔥 TOUCHÉ COULÉ en ${cTxt} (${hitShip.name}) ! Tu rejoues !` : `💥 TOUCHÉ en ${cTxt} ! Tu rejoues !`}</div>`;
+    stuBn.feedback = `<div class="sg-fb ok">${sunk ? `🔥 TOUCHÉ COULÉ en ${cTxt} (${hitShip.name}) ! Tu rejoues !` : `💥 TOUCHÉ en ${cTxt} ! Tu rejoues !`}${missingNote ? `<div class="unit-reminder-pill">${escapeHtml(missingNote)}</div>` : ''}</div>`;
     stuBn.status = '💥 Bien joué ! Tire à nouveau dans le repère !';
     renderStudentGamesPanel();
   } else {
     stuBn.myShots[key] = 'miss';
     stuGameBeep(380, 0.09);
-    stuBn.feedback = `<div class="sg-fb">🌊 Plouf ! À l'eau en ${cTxt}.</div>`;
+    stuBn.feedback = `<div class="sg-fb">🌊 Plouf ! À l'eau en ${cTxt}.${missingNote ? `<div class="unit-reminder-pill">${escapeHtml(missingNote)}</div>` : ''}</div>`;
     if (stuBn.mode === 'cpu') { runStuBnCpu(); return; }
     renderStudentGamesPanel();
   }
@@ -941,9 +985,7 @@ function renderStuBnHtml() {
           <span class="passport-pill" style="background:#eef2ff; color:#3730a3;">${stuBn.q.cat}</span>
         </div>
         <div class="sg-q-text">${stuBn.q.q}</div>
-        <div class="sg-opts-grid">
-          ${stuBn.q.options.map((o, i) => `<button type="button" class="sg-opt-btn" onclick="answerStuBn(${i})">${o}</button>`).join('')}
-        </div>
+        ${renderStuQcmOrFree(stuBn.answerMode, stuBn.q, `<div class="sg-opts-grid">${stuBn.q.options.map((o, i) => `<button type="button" class="sg-opt-btn" onclick="answerStuBn(${i})">${o}</button>`).join('')}</div>`, 'stuBnFreeIn', 'answerStuBnFree()')}
       </div>`;
   } else {
     actionBox = `<div class="sg-idle-card" style="padding:12px;"><div style="font-weight:900; font-size:0.96rem;">${stuBn.status}</div>${stuBn.feedback}</div>`;
@@ -961,6 +1003,7 @@ function renderStuBnHtml() {
             ${Object.values(AI_LEVELS).map(l => `<option value="${l.id}" ${stuBn.aiLevel === l.id ? 'selected' : ''}>IA : ${l.label}</option>`).join('')}
           </select>` : ''}
         <select class="auto-select" style="max-width:205px;" onchange="stuBn.theme=this.value; resetStuBn();">${getStuThemeOptionsHtml(stuBn.theme)}</select>
+        ${stuModeSelectHtml('stuBn', stuBn.answerMode, 'renderStudentGamesPanel();')}
       </div>
       <div class="sg-bar-group">
         ${stuBn.mode === 'cpu' && canReplace ? `<button type="button" class="btn btn-secondary" onclick="stuBn.myShips=genStuFleet(); renderStudentGamesPanel();">🔀 Replacer ma flotte</button>` : ''}
@@ -988,6 +1031,7 @@ const stuDuelAi = {
   phase: 'setup', // 'setup' | 'playing' | 'done'
   theme: 'mix',
   diff: 0,
+  answerMode: 'qcm',
   aiLevel: 'medium',
   totalQ: 7,
   questions: [],
@@ -1069,7 +1113,16 @@ function launchStuDuelRound() {
   }, stuDuelAi.cpuDelayMs);
 }
 
-function answerStuDuelAi(optIdx) {
+function answerStuDuelAiFree() {
+  if (stuDuelAi.phase !== 'playing' || stuDuelAi.resolved || stuDuelAi.pLocked) return;
+  const inp = document.getElementById('stuDuelFreeIn');
+  if (!inp || !inp.value.trim()) return;
+  const q = stuDuelAi.questions[stuDuelAi.idx];
+  const res = typeof checkFreeMathAnswer === 'function' ? checkFreeMathAnswer(inp.value, q.options[q.correctIdx]) : { ok: false, missingNote: null };
+  answerStuDuelAi(res.ok ? q.correctIdx : -1, res.missingNote);
+}
+
+function answerStuDuelAi(optIdx, missingNote = null) {
   if (stuDuelAi.phase !== 'playing' || stuDuelAi.resolved || stuDuelAi.pLocked) return;
   stuDuelAi.pLocked = true;
   stuDuelAi.pChoice = optIdx;
@@ -1084,10 +1137,10 @@ function answerStuDuelAi(optIdx) {
     stuDuelAi.pOk++;
     stuDuelAi.resolved = true;
     stopAllStuGameTimers();
-    stuDuelAi.roundMsg = `✅ +${pts} pts (${sec.toFixed(1).replace('.', ',')} s • +${bonus} ⚡) !${q.explain ? ` <em>${q.explain}</em>` : ''}`;
+    stuDuelAi.roundMsg = `✅ +${pts} pts (${sec.toFixed(1).replace('.', ',')} s • +${bonus} ⚡) !${q.explain ? ` <em>${q.explain}</em>` : ''}${missingNote ? `<div class="unit-reminder-pill">${escapeHtml(missingNote)}</div>` : ''}`;
     stuGameBeep(820, 0.12);
     renderStudentGamesPanel();
-    stuDuelAi.nextTimer = setTimeout(advanceStuDuelRound, 1450);
+    stuDuelAi.nextTimer = setTimeout(advanceStuDuelRound, missingNote ? 2500 : 1450);
   } else {
     stuGameBeep(220, 0.12);
     logStuGameMistake(q, 'Duel Chrono vs IA');
@@ -1137,6 +1190,7 @@ function renderStuDuelAiHtml() {
           <select class="auto-select" onchange="stuDuelAi.totalQ=Number(this.value);">
             ${[5, 7, 10].map(n => `<option value="${n}" ${stuDuelAi.totalQ === n ? 'selected' : ''}>${n} questions</option>`).join('')}
           </select>
+          ${stuModeSelectHtml('stuDuelAi', stuDuelAi.answerMode, '')}
         </div>
         <button type="button" class="btn btn-primary" style="padding:12px 28px; font-size:1.05rem; margin-top:6px;" onclick="startStuDuelAi()">⚔️ Lancer le Duel vs IA !</button>
       </div>`;
@@ -1178,14 +1232,12 @@ function renderStuDuelAiHtml() {
       <div class="sg-q-card">
         <div style="font-size:0.78rem; font-weight:900; color:#4f46e5; text-transform:uppercase; text-align:center;">${q.cat}</div>
         <div class="sg-q-text">${q.q}</div>
-        <div class="sg-opts-grid">
-          ${q.options.map((o, i) => {
+        ${renderStuQcmOrFree(stuDuelAi.answerMode, q, `<div class="sg-opts-grid">${q.options.map((o, i) => {
             let cls = 'sg-opt-btn';
             if (stuDuelAi.resolved && i === q.correctIdx) cls += ' ok';
             else if (stuDuelAi.pChoice === i && i !== q.correctIdx) cls += ' err';
             return `<button type="button" class="${cls}" ${(stuDuelAi.pLocked || stuDuelAi.resolved) ? 'disabled' : ''} onclick="answerStuDuelAi(${i})">${o}</button>`;
-          }).join('')}
-        </div>
+          }).join('')}</div>`, 'stuDuelFreeIn', 'answerStuDuelAiFree()', (stuDuelAi.pLocked || stuDuelAi.resolved))}
         <div style="text-align:center; font-weight:800; font-size:0.9rem; color:#1e293b;">${stuDuelAi.roundMsg}</div>
       </div>
     </div>`;
@@ -1203,6 +1255,9 @@ const STU_PYR_STEPS = [
 
 const stuPyr = {
   theme: 'mix',
+  answerMode: 'qcm',
+  freeMissingNote: null,
+  free5050Active: false,
   lvl: 0,
   q: null,
   eliminated: [],
@@ -1235,12 +1290,15 @@ function loadStuPyramidQ() {
   stuPyr.hint = '';
   stuPyr.answered = null;
   stuPyr.right = null;
+  stuPyr.freeMissingNote = null;
+  stuPyr.free5050Active = false;
   renderStudentGamesPanel();
 }
 
 function useStuPyr5050() {
   if (stuPyr.j5050 || stuPyr.answered !== null || !stuPyr.q) return;
   stuPyr.j5050 = true;
+  stuPyr.free5050Active = true;
   const wrongs = [0,1,2,3].filter(i => i !== stuPyr.q.correctIdx);
   stuPyr.eliminated = shuffle(wrongs).slice(0, 2);
   stuGameBeep(600, 0.08);
@@ -1262,9 +1320,18 @@ function useStuPyrSwap() {
   loadStuPyramidQ();
 }
 
-function answerStuPyramid(idx) {
+function answerStuPyramidFree() {
+  if (stuPyr.answered !== null || !stuPyr.q) return;
+  const inp = document.getElementById('stuPyrFreeIn');
+  if (!inp || !inp.value.trim()) return;
+  const res = typeof checkFreeMathAnswer === 'function' ? checkFreeMathAnswer(inp.value, stuPyr.q.options[stuPyr.q.correctIdx]) : { ok: false, missingNote: null };
+  answerStuPyramid(res.ok ? stuPyr.q.correctIdx : -1, res.missingNote);
+}
+
+function answerStuPyramid(idx, missingNote = null) {
   if (stuPyr.answered !== null || !stuPyr.q) return;
   stuPyr.answered = idx;
+  stuPyr.freeMissingNote = missingNote || null;
   stuPyr.right = idx === stuPyr.q.correctIdx;
   if (stuPyr.right) {
     stuGameBeep(820, 0.12);
@@ -1294,6 +1361,7 @@ function renderStuPyramidHtml() {
     <div class="sg-bar">
       <div class="sg-bar-group">
         <select class="auto-select" style="max-width:220px;" onchange="stuPyr.theme=this.value; startStuPyramid();">${getStuThemeOptionsHtml(stuPyr.theme)}</select>
+        ${stuModeSelectHtml('stuPyr', stuPyr.answerMode, 'renderStudentGamesPanel();')}
         <button type="button" class="btn btn-secondary" style="padding:5px 10px; font-size:0.8rem;" ${stuPyr.j5050 || stuPyr.answered !== null ? 'disabled' : ''} onclick="useStuPyr5050()">✂️ 50/50</button>
         <button type="button" class="btn btn-secondary" style="padding:5px 10px; font-size:0.8rem;" ${stuPyr.jHint || stuPyr.answered !== null ? 'disabled' : ''} onclick="useStuPyrHint()">💡 Indice</button>
         <button type="button" class="btn btn-secondary" style="padding:5px 10px; font-size:0.8rem;" ${stuPyr.jSwap || stuPyr.answered !== null ? 'disabled' : ''} onclick="useStuPyrSwap()">🔄 Changer</button>
@@ -1308,8 +1376,7 @@ function renderStuPyramidHtml() {
         </div>
         ${stuPyr.hint ? `<div class="sg-fb ai">${stuPyr.hint}</div>` : ''}
         <div class="sg-q-text">${stuPyr.q.q}</div>
-        <div class="sg-opts-grid">
-          ${stuPyr.q.options.map((o, i) => {
+        ${renderStuQcmOrFree(stuPyr.free5050Active ? 'qcm' : stuPyr.answerMode, stuPyr.q, `<div class="sg-opts-grid">${stuPyr.q.options.map((o, i) => {
             const elim = stuPyr.eliminated.includes(i);
             let cls = 'sg-opt-btn';
             if (stuPyr.answered !== null) {
@@ -1317,12 +1384,11 @@ function renderStuPyramidHtml() {
               else if (i === stuPyr.answered) cls += ' err';
             }
             return `<button type="button" class="${cls}" ${(elim || stuPyr.answered !== null) ? 'disabled' : ''} style="${elim ? 'opacity:0.18;' : ''}" onclick="answerStuPyramid(${i})"><strong>${letters[i]}.</strong> ${o}</button>`;
-          }).join('')}
-        </div>
+          }).join('')}</div>`, 'stuPyrFreeIn', 'answerStuPyramidFree()', stuPyr.answered !== null)}
         ${stuPyr.answered !== null ? `
           <div class="sg-fb ${stuPyr.right ? 'ok' : 'err'}">
             ${stuPyr.won ? '🏆 SOMMET ATTEINT ! 1 000 000 pts (+100 XP) !'
-              : (stuPyr.right ? `✅ Bravo ! Palier ${cur.step} validé !${stuPyr.q.explain ? ` <em>(${stuPyr.q.explain})</em>` : ''}`
+              : (stuPyr.right ? `✅ Bravo ! Palier ${cur.step} validé !${stuPyr.q.explain ? ` <em>(${stuPyr.q.explain})</em>` : ''}${stuPyr.freeMissingNote ? `<div class="unit-reminder-pill">${escapeHtml(stuPyr.freeMissingNote)}</div>` : ''}`
                 : `❌ Raté ! La bonne réponse était ${letters[stuPyr.q.correctIdx]} (${stuPyr.q.options[stuPyr.q.correctIdx]}).${stuPyr.q.explain ? ` 💡 ${stuPyr.q.explain}` : ''}`)}
           </div>
           <div style="display:flex; gap:8px; justify-content:center; flex-wrap:wrap;">
@@ -1610,6 +1676,7 @@ const STU_PA_MOTIFS = {
 const stuPixel = {
   motif: 'volcan',
   theme: 'relatifs',
+  answerMode: 'qcm',
   fastMode: true, // true = 16 blocs 2×2 (rapide et fun) | false = 64 cases
   revealed: {},   // { 'r,c': true }
   selKey: null,
@@ -1650,7 +1717,15 @@ function clickStuPixelCell(r, c) {
   renderStudentGamesPanel();
 }
 
-function answerStuPixel(optIdx) {
+function answerStuPixelFree() {
+  if (!stuPixel.q || !stuPixel.selKey) return;
+  const inp = document.getElementById('stuPixFreeIn');
+  if (!inp || !inp.value.trim()) return;
+  const res = typeof checkFreeMathAnswer === 'function' ? checkFreeMathAnswer(inp.value, stuPixel.q.options[stuPixel.q.correctIdx]) : { ok: false, missingNote: null };
+  answerStuPixel(res.ok ? stuPixel.q.correctIdx : -1, res.missingNote);
+}
+
+function answerStuPixel(optIdx, missingNote = null) {
   if (!stuPixel.q || !stuPixel.selKey) return;
   const q = stuPixel.q;
   const isRight = optIdx === q.correctIdx;
@@ -1672,7 +1747,7 @@ function answerStuPixel(optIdx) {
       stuPixel.feedback = `<div class="sg-fb ok">🎨 DESSIN RÉVÉLÉ ! C’était : <strong>${STU_PA_MOTIFS[stuPixel.motif].name}</strong> (+${xp} XP) !</div>`;
       stuGameBeep(960, 0.18);
     } else {
-      stuPixel.feedback = `<div class="sg-fb ok">🎨 Bien joué ! ${stuPixel.fastMode ? 'Bloc 2×2 colorié' : 'Pixel colorié'} (${Math.round((revCount / 64) * 100)} %).</div>`;
+      stuPixel.feedback = `<div class="sg-fb ok">🎨 Bien joué ! ${stuPixel.fastMode ? 'Bloc 2×2 colorié' : 'Pixel colorié'} (${Math.round((revCount / 64) * 100)} %).${missingNote ? `<div class="unit-reminder-pill">${escapeHtml(missingNote)}</div>` : ''}</div>`;
     }
   } else {
     stuGameBeep(220, 0.13);
@@ -1706,9 +1781,7 @@ function renderStuPixelHtml() {
           <span class="passport-pill" style="background:#eef2ff; color:#3730a3;">${stuPixel.q.cat}</span>
         </div>
         <div class="sg-q-text">${stuPixel.q.q}</div>
-        <div class="sg-opts-grid">
-          ${stuPixel.q.options.map((o, i) => `<button type="button" class="sg-opt-btn" onclick="answerStuPixel(${i})">${o}</button>`).join('')}
-        </div>
+        ${renderStuQcmOrFree(stuPixel.answerMode, stuPixel.q, `<div class="sg-opts-grid">${stuPixel.q.options.map((o, i) => `<button type="button" class="sg-opt-btn" onclick="answerStuPixel(${i})">${o}</button>`).join('')}</div>`, 'stuPixFreeIn', 'answerStuPixelFree()')}
       </div>`;
   } else {
     right = `
@@ -1734,6 +1807,7 @@ function renderStuPixelHtml() {
           <option value="fast" ${stuPixel.fastMode ? 'selected' : ''}>⚡ Rapide (16 blocs 2×2)</option>
           <option value="full" ${!stuPixel.fastMode ? 'selected' : ''}>🎯 Complet (64 pixels)</option>
         </select>
+        ${stuModeSelectHtml('stuPixel', stuPixel.answerMode, 'renderStudentGamesPanel();')}
       </div>
       <button type="button" class="btn btn-secondary" onclick="resetStuPixel()">↺ Recommencer</button>
     </div>

@@ -402,3 +402,220 @@ window.registerExerciceurs = function (list) {
 window.registerErrorBank = function (list) {
   if (Array.isArray(list)) ERROR_BANK = list;
 };
+
+
+/* ==================== MOTEUR UNIFIÉ « RÉPONSE LIBRE » & RAPPEL UNITÉS/PRÉFIXES (v185) ==================== */
+function extractMathPlainText(html) {
+  let s = String(html || '');
+  // Convertir les fractions MathML <mfrac> en a/b propre
+  s = s.replace(/<mfrac>\s*(?:<mrow>)?([\s\S]*?)(?:<\/mrow>)?\s*(?:<mrow>)?([\s\S]*?)(?:<\/mrow>)?\s*<\/mfrac>/gi, (_, num, den) => {
+    const clean = (x) => String(x || '').replace(/<[^>]+>/g, '').replace(/\s+/g, '').trim();
+    return `${clean(num)}/${clean(den)}`;
+  });
+  // Convertir <msup> en ^
+  s = s.replace(/<msup>\s*([\s\S]*?)\s*(<mn>[^<]*<\/mn>|<mrow>[\s\S]*?<\/mrow>)\s*<\/msup>/gi, (_, base, exp) => {
+    const clean = (x) => String(x || '').replace(/<[^>]+>/g, '').replace(/\s+/g, '').trim();
+    return `${clean(base)}^${clean(exp)}`;
+  });
+  // Convertir <msqrt> en √
+  s = s.replace(/<msqrt>([\s\S]*?)<\/msqrt>/gi, (_, inner) => `√${String(inner || '').replace(/<[^>]+>/g, '').trim()}`);
+  // Convertir <sup> en ^
+  s = s.replace(/<sup>([^<]+)<\/sup>/gi, '^$1');
+  // Nettoyer les autres balises et entités
+  s = s.replace(/<[^>]+>/g, ' ');
+  s = s.replace(/&nbsp;/g, ' ').replace(/&times;/g, '×').replace(/&divide;/g, '÷').replace(/&minus;/g, '−').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
+  return s.replace(/\s+/g, ' ').trim();
+}
+
+function isFreeAnswerEligible(expectedHtml) {
+  const plain = extractMathPlainText(expectedHtml);
+  if (!plain || plain.length > 26) return false;
+  if (/^(oui|non|vrai|faux|positif|négatif|negatif|entre\s|translation|rotation|symétrie|symetrie|hypoténuse|hypotenuse|adjacent|opposé|oppose|rectangle|isocèle|isocele|équilatéral|equilateral|parallélogramme|losange|carré|carre|cube|pavé|cylindre|cône|cone|pyramide|prisme|médiane|mediane|hauteur|médiatrice|mediatrice|bissectrice|ccc|cac|aca)/i.test(plain)) {
+    return false;
+  }
+  if (!/\d/.test(plain) && !/^[−+-]?\d*x(?:\^2|²)?$/i.test(plain.replace(/\s+/g, ''))) {
+    return false;
+  }
+  const strippedUnits = plain.replace(/\b(cm²|cm³|cm2|cm3|m²|m³|m2|m3|km\/h|m\/s|cm|mm|dm|km|min|euros?|degrés?|degres?|h|m|s|g|kg|l|cl|ml|dl)\b/gi, '');
+  if (/[a-zà-ÿ]{3,}\s+[a-zà-ÿ]{3,}/i.test(strippedUnits)) return false;
+  return true;
+}
+
+function parseMathPrefixAndUnit(rawStr) {
+  let s = String(rawStr || '').trim();
+  s = s.replace(/−|–|—/g, '-').replace(/\u00a0/g, ' ').replace(/\s+/g, ' ').trim();
+
+  let prefix = '';
+  const pm = s.match(/^([a-zA-Z](?:\([a-zA-Z]\))?\s*=\s*)/);
+  if (pm) {
+    prefix = pm[1].replace(/\s+/g, ' ').trim();
+    s = s.slice(pm[0].length).trim();
+  }
+
+  let unit = '';
+  const unitRe = /(?:\s|^)(km\/h|m\/s|cm²|cm³|cm2|cm3|mm²|mm³|m²|m³|m2|m3|dm³|dm3|cm|mm|dm|km|min|euros|euro|€|%|°|h|m|s|kg|g|cL|mL|dL|L)\s*$/i;
+  const um = s.match(unitRe);
+  if (um) {
+    unit = um[1].trim();
+    s = s.slice(0, s.length - um[0].length).trim();
+  }
+  return { prefix, core: s, unit };
+}
+
+function normalizeMathCoreExpr(expr) {
+  let s = String(expr || '').trim().toLowerCase();
+  const supMap = { '⁰': '0', '¹': '1', '²': '2', '³': '3', '⁴': '4', '⁵': '5', '⁶': '6', '⁷': '7', '⁸': '8', '⁹': '9', '⁻': '-' };
+  s = s.replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹⁻]+/g, (m) => '^' + m.split('').map(ch => supMap[ch] || ch).join(''));
+  s = s.replace(/−|–|—/g, '-');
+  s = s.replace(/,/g, '.');
+  s = s.replace(/×|·|\*/g, '*');
+  s = s.replace(/\s+/g, '');
+  s = s.replace(/^\+/, '');
+  s = s.replace(/(^|[+-])1x\b/g, '$1x');
+  s = s.replace(/(\d)x(10\^)/g, '$1*$2');
+  return s;
+}
+
+function tryEvalSimpleNumeric(norm) {
+  if (!norm) return null;
+  let m = norm.match(/^(-?\d+(?:\.\d+)?)\/(-?\d+(?:\.\d+)?)$/);
+  if (m) {
+    const den = parseFloat(m[2]);
+    return den !== 0 ? parseFloat(m[1]) / den : null;
+  }
+  m = norm.match(/^(?:(-?\d+(?:\.\d+)?)\*)?(-?\d+(?:\.\d+)?)\^(-?\d+)$/);
+  if (m) {
+    const coef = m[1] !== undefined ? parseFloat(m[1]) : 1;
+    const base = parseFloat(m[2]);
+    const exp = parseInt(m[3], 10);
+    if (Math.abs(exp) <= 15) return coef * Math.pow(base, exp);
+  }
+  if (/^-?\d+(?:\.\d+)?$/.test(norm)) {
+    return parseFloat(norm);
+  }
+  return null;
+}
+
+function splitLinearTerms(norm) {
+  if (!norm || /[()*/]/.test(norm)) return null;
+  const withPlus = norm[0] === '-' || norm[0] === '+' ? norm : ('+' + norm);
+  const parts = withPlus.match(/[+-][^+-]+/g);
+  return parts ? parts.sort().join('') : null;
+}
+
+function normalizeUnitCanonical(u) {
+  return String(u || '').toLowerCase()
+    .replace('²', '2').replace('³', '3')
+    .replace(/^euros?$/, '€')
+    .replace(/^degrés?$/, '°')
+    .trim();
+}
+
+function checkFreeMathAnswer(userRaw, expectedHtml) {
+  const expectedPlain = extractMathPlainText(expectedHtml);
+  const expParts = parseMathPrefixAndUnit(expectedPlain);
+  const usrParts = parseMathPrefixAndUnit(userRaw);
+
+  const expNorm = normalizeMathCoreExpr(expParts.core);
+  const usrNorm = normalizeMathCoreExpr(usrParts.core);
+
+  let ok = false;
+  if (usrNorm && expNorm) {
+    if (usrNorm === expNorm) {
+      ok = true;
+    } else {
+      const uNum = tryEvalSimpleNumeric(usrNorm);
+      const eNum = tryEvalSimpleNumeric(expNorm);
+      if (uNum !== null && eNum !== null && Math.abs(uNum - eNum) <= Math.max(1e-4, Math.abs(eNum) * 1e-4)) {
+        ok = true;
+      } else {
+        const uTerms = splitLinearTerms(usrNorm);
+        const eTerms = splitLinearTerms(expNorm);
+        if (uTerms && eTerms && uTerms === eTerms) ok = true;
+      }
+    }
+  }
+
+  let missingNote = null;
+  if (ok) {
+    const expPrefixNorm = expParts.prefix.replace(/\s+/g, '').toLowerCase();
+    const usrPrefixNorm = usrParts.prefix.replace(/\s+/g, '').toLowerCase();
+    const missingPrefix = !!expPrefixNorm && !usrPrefixNorm;
+
+    const expUnitNorm = normalizeUnitCanonical(expParts.unit);
+    const usrUnitNorm = normalizeUnitCanonical(usrParts.unit);
+    const missingUnit = !!expUnitNorm && !usrUnitNorm;
+    const wrongUnit = !!expUnitNorm && !!usrUnitNorm && expUnitNorm !== usrUnitNorm;
+
+    if (wrongUnit) {
+      missingNote = `⚠️ Bonne valeur numérique, mais attention à l’unité : tu as écrit « ${usrParts.unit} » au lieu de « ${expParts.unit} » (réponse attendue : ${expectedPlain}).`;
+    } else if (missingPrefix && missingUnit) {
+      missingNote = `⚠️ Bonne valeur ! Pense à préciser « ${expParts.prefix} » et l’unité « ${expParts.unit} » (→ ${expectedPlain}) : au contrôle et au DNB, c’est indispensable !`;
+    } else if (missingUnit) {
+      missingNote = `⚠️ Bonne valeur ! Pense toutefois à préciser l’unité « ${expParts.unit} » (→ ${expectedPlain}) : au contrôle et au DNB, elle est indispensable !`;
+    } else if (missingPrefix) {
+      missingNote = `⚠️ Bonne valeur ! Pense à conclure avec « ${expParts.prefix} » (→ ${expectedPlain}) pour une rédaction complète.`;
+    }
+  }
+
+  return { ok, missingNote, expectedPlain };
+}
+
+function freeKeyInsert(inputId, token) {
+  const inp = document.getElementById(inputId);
+  if (!inp || inp.disabled) return;
+  const start = inp.selectionStart != null ? inp.selectionStart : inp.value.length;
+  const end = inp.selectionEnd != null ? inp.selectionEnd : inp.value.length;
+  inp.value = inp.value.slice(0, start) + token + inp.value.slice(end);
+  const pos = start + token.length;
+  inp.focus();
+  try { inp.setSelectionRange(pos, pos); } catch (e) {}
+}
+
+function freeKeyBackspace(inputId) {
+  const inp = document.getElementById(inputId);
+  if (!inp || inp.disabled) return;
+  const start = inp.selectionStart != null ? inp.selectionStart : inp.value.length;
+  const end = inp.selectionEnd != null ? inp.selectionEnd : inp.value.length;
+  if (start !== end) {
+    inp.value = inp.value.slice(0, start) + inp.value.slice(end);
+    inp.focus();
+    try { inp.setSelectionRange(start, start); } catch (e) {}
+  } else if (start > 0) {
+    inp.value = inp.value.slice(0, start - 1) + inp.value.slice(start);
+    inp.focus();
+    try { inp.setSelectionRange(start - 1, start - 1); } catch (e) {}
+  }
+}
+
+function renderFreeAnswerBoxHtml(opts) {
+  const inputId = opts.inputId || 'freeAnsInput';
+  const submitJs = opts.submitJs || '';
+  const disabled = !!opts.disabled;
+  const placeholder = opts.placeholder || 'Ta réponse (ex : −12, 3/4, 15 cm, x = 5)…';
+  const compact = !!opts.compact;
+  const keys = compact
+    ? ['−', ',', '/', '²', 'x', '=', ' cm', ' %', ' €', '°']
+    : ['−', ',', '/', '²', '^', 'x', '=', ' cm', ' cm²', ' %', ' €', '°'];
+
+  return `
+    <div class="free-ans-wrap ${compact ? 'is-compact' : ''}">
+      <div class="free-ans-row">
+        <input type="text" id="${inputId}" class="free-ans-input" autocomplete="off" autocapitalize="off" spellcheck="false"
+          placeholder="${placeholder}" ${disabled ? 'disabled' : ''}
+          onkeydown="if(event.key==='Enter'){event.preventDefault(); ${submitJs}}">
+        <button type="button" class="btn btn-success free-ans-submit" ${disabled ? 'disabled' : ''} onclick="${submitJs}">✅ Valider</button>
+      </div>
+      <div class="free-keypad">
+        ${keys.map(k => `<button type="button" class="free-key-btn" ${disabled ? 'disabled' : ''} onpointerdown="event.preventDefault();" onclick="freeKeyInsert('${inputId}', '${k}')">${k.trim()}</button>`).join('')}
+        <button type="button" class="free-key-btn is-del" ${disabled ? 'disabled' : ''} onpointerdown="event.preventDefault();" onclick="freeKeyBackspace('${inputId}')" title="Effacer">⌫</button>
+      </div>
+    </div>`;
+}
+
+window.extractMathPlainText = extractMathPlainText;
+window.isFreeAnswerEligible = isFreeAnswerEligible;
+window.checkFreeMathAnswer = checkFreeMathAnswer;
+window.renderFreeAnswerBoxHtml = renderFreeAnswerBoxHtml;
+window.freeKeyInsert = freeKeyInsert;
+window.freeKeyBackspace = freeKeyBackspace;

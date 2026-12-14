@@ -744,10 +744,22 @@ function selectBattleshipCoord(x, y) {
 
 function answerBattleship(optIdx) {
   if (!bnState.currentQ || bnState.finished) return;
-  resolveBattleshipTurn(optIdx === bnState.currentQ.correctIdx);
+  resolveBattleshipTurn(optIdx === bnState.currentQ.correctIdx, null);
 }
 
-function resolveBattleshipTurn(isRight) {
+function answerBattleshipFree() {
+  if (!bnState.currentQ || bnState.finished) return;
+  const inp = document.getElementById('bnFreeAnsInput');
+  if (!inp || !inp.value.trim()) return;
+  const q = bnState.currentQ;
+  const expected = q.rawAnswer || (q.options && q.options[q.correctIdx]) || '';
+  const res = typeof checkFreeMathAnswer === 'function'
+    ? checkFreeMathAnswer(inp.value, expected)
+    : { ok: false, missingNote: null };
+  resolveBattleshipTurn(res.ok, res.missingNote);
+}
+
+function resolveBattleshipTurn(isRight, missingNote = null) {
   if (!bnState.currentQ || bnState.finished) return;
   const q = bnState.currentQ;
   const goodAns = q.oralOnly ? (q.rawAnswer || '') : (q.options[q.correctIdx] || '');
@@ -807,6 +819,9 @@ function resolveBattleshipTurn(isRight) {
     bnState.lastFeedback = { kind: 'bonus', html: `🌊 <strong>PLOUF ! À l'eau en ${coordTxt} !</strong>` };
     bnState.statusMsg = `Au tour de ${bnState.turn === 1 ? `🔵 Îlot ${bnState.p1Ilot + 1}` : `🟣 Îlot ${bnState.p2Ilot + 1}`} !`;
     if (typeof playPickerTone === 'function') playPickerTone(380, 0.1, 0.4);
+  }
+  if (missingNote && bnState.lastFeedback) {
+    bnState.lastFeedback.html += `<div class="unit-reminder-pill">${escapeHtml(missingNote)}</div>`;
   }
   renderBattleshipUI();
   if (bnState.vsCpu && !bnState.finished && bnState.turn === 2) runTbiBattleshipCpuTurn();
@@ -908,7 +923,11 @@ function renderBattleshipUI() {
                <button type="button" class="btn btn-success" onclick="resolveBattleshipTurn(true)">✅ Juste (Feu !)</button>
                <button type="button" class="btn btn-danger" onclick="resolveBattleshipTurn(false)">❌ Faux</button>
              </div>`}`
-        : `<div class="${optsClass}">${q.options.map((opt, idx) => `<button type="button" class="duel-opt" onclick="answerBattleship(${idx})">${opt}</button>`).join('')}</div>`}`;
+        : (q.freeMode && typeof renderFreeAnswerBoxHtml === 'function' ? renderFreeAnswerBoxHtml({
+          inputId: 'bnFreeAnsInput',
+          submitJs: 'answerBattleshipFree()',
+          placeholder: 'Saisis ta réponse exacte…'
+        }) : `${q.freeAutoFallback ? `<div style="text-align:center;"><span class="free-auto-qcm-badge">🎯 QCM auto (question verbale)</span></div>` : ''}<div class="${optsClass}">${q.options.map((opt, idx) => `<button type="button" class="duel-opt" onclick="answerBattleship(${idx})">${opt}</button>`).join('')}</div>`)}`;
   } else {
     rightPanel = `
       <div style="text-align:center; padding:14px; display:flex; flex-direction:column; gap:10px;">
@@ -947,6 +966,7 @@ function renderBattleshipUI() {
           <select class="hub-select" onchange="bnState.answerMode=this.value">
             <option value="4" ${bnState.answerMode === '4' ? 'selected' : ''}>4 choix</option>
             <option value="6" ${bnState.answerMode === '6' ? 'selected' : ''}>6 choix</option>
+            <option value="free" ${bnState.answerMode === 'free' ? 'selected' : ''}>✍️ Réponse libre</option>
             <option value="oral" ${bnState.answerMode === 'oral' ? 'selected' : ''}>📝 Ardoise</option>
           </select>
           <span class="ttt-player-chip" style="background:#eff6ff; color:#1d4ed8; border:1px solid #93c5fd;">

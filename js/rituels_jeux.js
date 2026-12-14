@@ -2069,6 +2069,7 @@ let duelState = {
   phase: 'setup', // 'setup' | 'playing' | 'finished'
   theme: 'mix',
   difficulty: 0,
+  answerMode: '4', // '4' | 'free'
   totalQ: 7,
   vsCpu: false,
   cpuLevel: 'medium', // 'easy' | 'medium' | 'hard'
@@ -2268,17 +2269,16 @@ function startDuelGame() {
   scheduleTbiDuelCpuAnswer();
 }
 
-function answerDuel(playerNum, optIdx) {
+function resolveDuelResult(playerNum, isRight, choiceVal, missingNote = null) {
   if (duelState.phase !== 'playing' || duelState.roundResolved) return;
   if (playerNum === 1 && duelState.p1Locked) return;
   if (playerNum === 2 && duelState.p2Locked) return;
 
   const elapsedMs = Math.max(100, performance.now() - (duelState.qStartTime || performance.now()));
   const q = duelState.questions[duelState.qIdx];
-  const isRight = optIdx === q.correctIdx;
 
-  if (playerNum === 1) { duelState.p1Choice = optIdx; duelState.p1Locked = true; }
-  else { duelState.p2Choice = optIdx; duelState.p2Locked = true; }
+  if (playerNum === 1) { duelState.p1Choice = choiceVal; duelState.p1Locked = true; }
+  else { duelState.p2Choice = choiceVal; duelState.p2Locked = true; }
 
   if (isRight) {
     stopDuelLiveClock();
@@ -2293,10 +2293,11 @@ function answerDuel(playerNum, optIdx) {
       duelState.p2TotalTimeMs += elapsedMs;
     }
     duelState.roundResolved = true;
-    duelState.roundMsg = `✅ +${pts} pts pour ${playerNum === 1 ? duelState.p1Name : duelState.p2Name} (${sec} s${bonus > 0 ? ` • +${bonus} ⚡` : ''}) !${q.explain ? ` — 💡 ${q.explain}` : ''}`;
+    const noteHtml = missingNote ? `<div class="unit-reminder-pill">${escapeHtml(missingNote)}</div>` : '';
+    duelState.roundMsg = `✅ +${pts} pts pour ${playerNum === 1 ? duelState.p1Name : duelState.p2Name} (${sec} s${bonus > 0 ? ` • +${bonus} ⚡` : ''}) !${q.explain ? ` — 💡 ${q.explain}` : ''}${noteHtml}`;
     playPickerTone(playerNum === 1 ? 740 : 880, 0.14, 0.55);
     renderDuelUI();
-    duelState.nextTimer = setTimeout(advanceDuelQuestion, 1300);
+    duelState.nextTimer = setTimeout(advanceDuelQuestion, missingNote ? 2500 : 1350);
   } else {
     playPickerTone(220, 0.12, 0.45);
     if (duelState.p1Locked && duelState.p2Locked) {
@@ -2304,12 +2305,30 @@ function answerDuel(playerNum, optIdx) {
       duelState.roundResolved = true;
       duelState.roundMsg = `❌ Personne ne marque ! Bonne réponse : ${q.options[q.correctIdx]}${q.explain ? ` — 💡 ${q.explain}` : ''}`;
       renderDuelUI();
-      duelState.nextTimer = setTimeout(advanceDuelQuestion, 1450);
+      duelState.nextTimer = setTimeout(advanceDuelQuestion, 1550);
     } else {
       duelState.roundMsg = `❌ Raté pour ${playerNum === 1 ? duelState.p1Name : duelState.p2Name} — ${playerNum === 1 ? duelState.p2Name : duelState.p1Name} peut prendre les points !`;
       renderDuelUI();
     }
   }
+}
+
+function answerDuel(playerNum, optIdx) {
+  if (duelState.phase !== 'playing' || duelState.roundResolved) return;
+  const q = duelState.questions[duelState.qIdx];
+  resolveDuelResult(playerNum, optIdx === q.correctIdx, optIdx, null);
+}
+
+function answerDuelFree(playerNum) {
+  if (duelState.phase !== 'playing' || duelState.roundResolved) return;
+  const inp = document.getElementById(`duelFreeIn_${playerNum}`);
+  if (!inp || !inp.value.trim()) return;
+  const q = duelState.questions[duelState.qIdx];
+  const expected = q.options[q.correctIdx];
+  const res = typeof checkFreeMathAnswer === 'function'
+    ? checkFreeMathAnswer(inp.value, expected)
+    : { ok: false, missingNote: null };
+  resolveDuelResult(playerNum, res.ok, inp.value.trim(), res.missingNote);
 }
 
 function advanceDuelQuestion() {
@@ -2445,6 +2464,13 @@ function renderDuelUI() {
               ${[5, 7, 10, 15].map(n => `<button type="button" class="flash-pill ${duelState.totalQ === n ? 'selected' : ''}" onclick="duelState.totalQ=${n}; renderDuelUI();">${n} Q</button>`).join('')}
             </div>
           </div>
+          <div class="flash-option-group">
+            <span class="flash-option-label">4. Mode de réponse</span>
+            <div class="flash-pill-row">
+              <button type="button" class="flash-pill ${duelState.answerMode !== 'free' ? 'selected' : ''}" onclick="duelState.answerMode='4'; renderDuelUI();">🎯 4 choix (QCM)</button>
+              <button type="button" class="flash-pill ${duelState.answerMode === 'free' ? 'selected' : ''}" onclick="duelState.answerMode='free'; renderDuelUI();">✍️ Réponse libre</button>
+            </div>
+          </div>
         </div>
 
         <div style="display:flex; justify-content:flex-end; gap:10px; flex-wrap:wrap;">
@@ -2478,6 +2504,22 @@ function renderDuelUI() {
             <div style="font-size:0.72rem; font-weight:800; text-transform:uppercase; color:var(--indigo-700); margin-bottom:6px;">${q.cat}</div>
             <div>${q.q}</div>
           </div>
+          ${(duelState.answerMode === 'free' && typeof isFreeAnswerEligible === 'function' && isFreeAnswerEligible(q.options[q.correctIdx])) ? (
+            (!isP1 && duelState.vsCpu)
+              ? `<div style="padding:18px; text-align:center; font-weight:800; color:var(--text-muted); background:var(--bg-subtle); border:1.5px dashed var(--border-color); border-radius:12px;">
+                   🤖 ${duelState.roundResolved ? `Réponse : <strong>${q.options[q.correctIdx]}</strong>` : 'L’Ordinateur calcule…'}
+                 </div>`
+              : (typeof renderFreeAnswerBoxHtml === 'function'
+                  ? renderFreeAnswerBoxHtml({
+                      inputId: `duelFreeIn_${pNum}`,
+                      submitJs: `answerDuelFree(${pNum})`,
+                      disabled: locked || duelState.roundResolved,
+                      compact: true,
+                      placeholder: `Réponse ${isP1 ? 'J1' : 'J2'}…`
+                    })
+                  : '')
+          ) : `
+          ${duelState.answerMode === 'free' ? `<div style="text-align:center;"><span class="free-auto-qcm-badge">🎯 QCM auto (question verbale)</span></div>` : ''}
           <div class="duel-opts-grid">
             ${q.options.map((opt, idx) => {
               let cls = 'duel-opt';
@@ -2489,7 +2531,7 @@ function renderDuelUI() {
                   <span>${opt}</span>
                 </button>`;
             }).join('')}
-          </div>
+          </div>`}
         </div>`;
     };
 
@@ -3327,7 +3369,8 @@ function flashItemToMorpionQ(item, catFallback, choiceCount) {
 }
 
 function genMorpionQuestion(theme, answerMode, isSteal) {
-  const effectiveCount = answerMode === 'oral' ? 'oral' : (isSteal && answerMode === '4' ? 6 : Number(answerMode) || 4);
+  const isFreeReq = (answerMode === 'free');
+  const effectiveCount = answerMode === 'oral' ? 'oral' : (isFreeReq ? 4 : (isSteal && answerMode === '4' ? 6 : Number(answerMode) || 4));
 
   if (theme === 'active_chapter') {
     const ch = (typeof activeChapterId !== 'undefined' && activeChapterId && typeof getChapterById === 'function')
@@ -3336,7 +3379,14 @@ function genMorpionQuestion(theme, answerMode, isSteal) {
     if (ch && Array.isArray(ch.flashGenerators) && ch.flashGenerators.length) {
       const genFn = pick(ch.flashGenerators);
       const item = genFn();
-      return flashItemToMorpionQ(item, ch.title, effectiveCount);
+      const fq = flashItemToMorpionQ(item, ch.title, effectiveCount);
+      if (isFreeReq && fq) {
+        const exp = fq.rawAnswer || (fq.options && fq.options[fq.correctIdx]) || '';
+        const canFree = typeof isFreeAnswerEligible === 'function' && isFreeAnswerEligible(exp);
+        if (canFree) return { ...fq, oralOnly: false, freeMode: true, rawAnswer: exp };
+        return { ...fq, freeMode: false, freeAutoFallback: !fq.oralOnly };
+      }
+      return fq;
     }
   }
 
@@ -3346,7 +3396,14 @@ function genMorpionQuestion(theme, answerMode, isSteal) {
     if (pool.length) {
       const autoItem = pick(pool);
       const q = autoItem.gen();
-      return flashItemToMorpionQ({ category: `Automatismes P${pNum} (#${autoItem.n})`, question: q.question, answer: q.answer, detail: q.detail }, `Période ${pNum}`, effectiveCount);
+      const aq = flashItemToMorpionQ({ category: `Automatismes P${pNum} (#${autoItem.n})`, question: q.question, answer: q.answer, detail: q.detail }, `Période ${pNum}`, effectiveCount);
+      if (isFreeReq && aq) {
+        const exp = aq.rawAnswer || (aq.options && aq.options[aq.correctIdx]) || '';
+        const canFree = typeof isFreeAnswerEligible === 'function' && isFreeAnswerEligible(exp);
+        if (canFree) return { ...aq, oralOnly: false, freeMode: true, rawAnswer: exp };
+        return { ...aq, freeMode: false, freeAutoFallback: !aq.oralOnly };
+      }
+      return aq;
     }
   }
 
@@ -3358,6 +3415,10 @@ function genMorpionQuestion(theme, answerMode, isSteal) {
   if (effectiveCount === 6) q = expandOptionsToSix(q);
   if (effectiveCount === 'oral') {
     q = { ...q, oralOnly: true, rawAnswer: q.options[q.correctIdx] };
+  } else if (isFreeReq) {
+    const expected = q.options[q.correctIdx];
+    const canFree = typeof isFreeAnswerEligible === 'function' && isFreeAnswerEligible(expected);
+    q = { ...q, freeMode: canFree, freeAutoFallback: !canFree, rawAnswer: expected };
   }
   return q;
 }
@@ -3441,10 +3502,22 @@ function revealMorpionOralAnswer() {
 function answerMorpion(optIdx) {
   if (!tttState.currentQ || tttState.winner) return;
   const isRight = optIdx === tttState.currentQ.correctIdx;
-  resolveMorpionTurn(isRight, false);
+  resolveMorpionTurn(isRight, false, null);
 }
 
-function resolveMorpionTurn(isRight, timedOut = false) {
+function answerMorpionFree() {
+  if (!tttState.currentQ || tttState.winner) return;
+  const inp = document.getElementById('tttFreeAnsInput');
+  if (!inp || !inp.value.trim()) return;
+  const q = tttState.currentQ;
+  const expected = q.rawAnswer || (q.options && q.options[q.correctIdx]) || '';
+  const res = typeof checkFreeMathAnswer === 'function'
+    ? checkFreeMathAnswer(inp.value, expected)
+    : { ok: false, missingNote: null };
+  resolveMorpionTurn(res.ok, false, res.missingNote);
+}
+
+function resolveMorpionTurn(isRight, timedOut = false, missingNote = null) {
   if (!tttState.currentQ || tttState.winner) return;
   stopMorpionTimer();
   const q = tttState.currentQ;
@@ -3479,8 +3552,13 @@ function resolveMorpionTurn(isRight, timedOut = false) {
       }
     } else if (wasSteal) {
       tttState.lastFeedback = { kind: 'bonus', html: `⚡ <strong>VOL RÉUSSI !</strong> ${getMorpionTeamDisplay(curTurn)} s'empare de la case ${cell + 1} !` };
+    } else if (missingNote) {
+      tttState.lastFeedback = { kind: 'bonus', html: `✅ <strong>Case ${cell + 1} validée !</strong><div class="unit-reminder-pill">${escapeHtml(missingNote)}</div>` };
     } else {
       tttState.lastFeedback = null;
+    }
+    if (missingNote && tttState.lastFeedback && !tttState.lastFeedback.html.includes('unit-reminder-pill')) {
+      tttState.lastFeedback.html += `<div class="unit-reminder-pill">${escapeHtml(missingNote)}</div>`;
     }
 
     const res = checkMorpionWinner(tttState.board, cfg.size, cfg.winLen);
@@ -3604,11 +3682,16 @@ function renderMorpionUI() {
             <button type="button" class="btn btn-danger" style="padding:11px 22px; font-size:0.98rem;" onclick="resolveMorpionTurn(false, false)">❌ Faux (Passer le tour)</button>
           </div>
         `}
-      ` : `
+      ` : (q.freeMode && typeof renderFreeAnswerBoxHtml === 'function' ? renderFreeAnswerBoxHtml({
+        inputId: 'tttFreeAnsInput',
+        submitJs: 'answerMorpionFree()',
+        placeholder: 'Saisis ta réponse exacte…'
+      }) : `
+        ${q.freeAutoFallback ? `<div style="text-align:center;"><span class="free-auto-qcm-badge">🎯 QCM auto (question verbale)</span></div>` : ''}
         <div class="${optsClass}">
           ${q.options.map((opt, idx) => `<button type="button" class="duel-opt" onclick="answerMorpion(${idx})">${opt}</button>`).join('')}
         </div>
-      `}`;
+      `)}`;
   } else {
     qPanelHtml = `
       <div style="text-align:center; padding:14px 10px; display:flex; flex-direction:column; gap:10px; color:var(--text-secondary);">
@@ -3687,6 +3770,7 @@ function renderMorpionUI() {
           <select class="hub-select" style="padding:3px 7px; font-size:0.79rem;" onchange="tttState.answerMode=this.value; if(!tttState.currentQ) renderMorpionUI();">
             <option value="4" ${tttState.answerMode === '4' ? 'selected' : ''}>4 choix (QCM)</option>
             <option value="6" ${tttState.answerMode === '6' ? 'selected' : ''}>6 choix (Anti-hasard)</option>
+            <option value="free" ${tttState.answerMode === 'free' ? 'selected' : ''}>✍️ Réponse libre</option>
             <option value="oral" ${tttState.answerMode === 'oral' ? 'selected' : ''}>📝 Oral / Ardoise</option>
           </select>
         </label>
@@ -4119,7 +4203,10 @@ const PYRAMID_LEVELS = [
 
 const pyrState = {
   theme: 'mix',
+  answerMode: '4', // '4' | 'free'
   levelIdx: 0, // 0..9
+  freeMissingNote: null,
+  free5050Active: false,
   currentQ: null,
   eliminated: [],
   joker5050Used: false,
@@ -4184,12 +4271,15 @@ function loadNextPyramidQuestion() {
   pyrState.hintText = '';
   pyrState.answeredIdx = null;
   pyrState.answeredRight = null;
+  pyrState.freeMissingNote = null;
+  pyrState.free5050Active = false;
   renderPyramidUI();
 }
 
 function usePyramid5050() {
   if (pyrState.joker5050Used || pyrState.answeredIdx !== null || !pyrState.currentQ) return;
   pyrState.joker5050Used = true;
+  pyrState.free5050Active = true;
   const wrongs = [0, 1, 2, 3].filter(i => i !== pyrState.currentQ.correctIdx);
   pyrState.eliminated = shuffle(wrongs).slice(0, 2);
   if (typeof playPickerTone === 'function') playPickerTone(580, 0.09, 0.45);
@@ -4221,12 +4311,11 @@ function usePyramidHint() {
   renderPyramidUI();
 }
 
-function answerPyramid(optIdx) {
-  if (!pyrState.currentQ || pyrState.answeredIdx !== null || pyrState.eliminated.includes(optIdx)) return;
+function resolvePyramidAnswer(isRight, answeredMarker, missingNote = null) {
   stopPyramidDiscussionTimer();
-  pyrState.answeredIdx = optIdx;
-  const isRight = optIdx === pyrState.currentQ.correctIdx;
+  pyrState.answeredIdx = answeredMarker;
   pyrState.answeredRight = isRight;
+  pyrState.freeMissingNote = missingNote || null;
   if (isRight) {
     if (typeof playPickerWinner === 'function') playPickerWinner(false);
     if (pyrState.levelIdx >= PYRAMID_LEVELS.length - 1) {
@@ -4239,6 +4328,22 @@ function answerPyramid(optIdx) {
     pyrState.won = false;
   }
   renderPyramidUI();
+}
+
+function answerPyramid(optIdx) {
+  if (!pyrState.currentQ || pyrState.answeredIdx !== null || pyrState.eliminated.includes(optIdx)) return;
+  resolvePyramidAnswer(optIdx === pyrState.currentQ.correctIdx, optIdx, null);
+}
+
+function answerPyramidFree() {
+  if (!pyrState.currentQ || pyrState.answeredIdx !== null) return;
+  const inp = document.getElementById('pyrFreeAnsInput');
+  if (!inp || !inp.value.trim()) return;
+  const expected = pyrState.currentQ.options[pyrState.currentQ.correctIdx];
+  const res = typeof checkFreeMathAnswer === 'function'
+    ? checkFreeMathAnswer(inp.value, expected)
+    : { ok: false, missingNote: null };
+  resolvePyramidAnswer(res.ok, 'free', res.missingNote);
 }
 
 function advancePyramidStep() {
@@ -4275,6 +4380,10 @@ function renderPyramidUI() {
           <select class="hub-select" onchange="pyrState.theme=this.value; startPyramidGame();">
             ${DUEL_THEMES.map(t => `<option value="${t.id}" ${pyrState.theme === t.id ? 'selected' : ''}>${t.label}</option>`).join('')}
           </select>
+          <select class="hub-select" onchange="pyrState.answerMode=this.value; renderPyramidUI();">
+            <option value="4" ${pyrState.answerMode !== 'free' ? 'selected' : ''}>🎯 4 choix (QCM)</option>
+            <option value="free" ${pyrState.answerMode === 'free' ? 'selected' : ''}>✍️ Réponse libre</option>
+          </select>
           <span style="font-size:0.82rem; font-weight:800; color:#4338ca;">Équipe active :</span>
           <select class="hub-select" onchange="pyrState.teamIdx=Number(this.value)">${ilotOpts}</select>
         </div>
@@ -4307,6 +4416,15 @@ function renderPyramidUI() {
             <div style="background:#f8fafc; border:2px solid #e2e8f0; border-radius:14px; padding:22px 18px; text-align:center; font-size:1.55rem; font-weight:900; color:#0f172a;">
               ${q.q}
             </div>
+            ${(pyrState.answerMode === 'free' && !pyrState.free5050Active && typeof isFreeAnswerEligible === 'function' && isFreeAnswerEligible(q.options[q.correctIdx]))
+              ? (typeof renderFreeAnswerBoxHtml === 'function' ? renderFreeAnswerBoxHtml({
+                  inputId: 'pyrFreeAnsInput',
+                  submitJs: 'answerPyramidFree()',
+                  disabled: pyrState.answeredIdx !== null,
+                  placeholder: 'Saisis ta réponse exacte…'
+                }) : '')
+              : `
+            ${(pyrState.answerMode === 'free' && !pyrState.free5050Active) ? `<div style="text-align:center;"><span class="free-auto-qcm-badge">🎯 QCM auto (question verbale)</span></div>` : ''}
             <div class="pyr-opts-grid">
               ${q.options.map((opt, idx) => {
                 let cls = 'pyr-opt-btn';
@@ -4318,7 +4436,7 @@ function renderPyramidUI() {
                 }
                 return `<button type="button" class="${cls}" ${isElim || pyrState.answeredIdx !== null ? 'disabled' : ''} onclick="answerPyramid(${idx})"><span style="background:#1e293b; color:#fff; width:28px; height:28px; border-radius:8px; display:inline-flex; align-items:center; justify-content:center; font-size:0.88rem; flex-shrink:0;">${letters[idx]}</span><span>${opt}</span></button>`;
               }).join('')}
-            </div>` : ''}
+            </div>`}` : ''}
 
           ${pyrState.answeredIdx !== null ? `
             <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; padding:12px 14px; border-radius:12px; background:${pyrState.answeredRight ? '#f0fdf4' : '#fef2f2'}; border:2px solid ${pyrState.answeredRight ? '#22c55e' : '#ef4444'};">
@@ -4326,8 +4444,8 @@ function renderPyramidUI() {
                 ${pyrState.won
                   ? '🏆 SOMMET DU PITON DES NEIGES ATTEINT ! 1 000 000 pts pour la classe !'
                   : (pyrState.answeredRight
-                    ? `✅ Bonne réponse ! Palier ${curLvl.step} validé (${curLvl.pts}).`
-                    : `❌ Dommage ! La bonne réponse était ${letters[q.correctIdx]} (${q.options[q.correctIdx]})${q.explain ? ` — 💡 ${q.explain}` : ''}. Score sécurisé : ${safeEarned}.`)}
+                    ? `✅ Bonne réponse ! Palier ${curLvl.step} validé (${curLvl.pts}).${pyrState.freeMissingNote ? `<div class="unit-reminder-pill">${escapeHtml(pyrState.freeMissingNote)}</div>` : ''}`
+                    : `❌ Dommage ! La bonne réponse était ${q.options[q.correctIdx]}${q.explain ? ` — 💡 ${q.explain}` : ''}. Score sécurisé : ${safeEarned}.`)}
               </div>
               <div style="display:flex; gap:8px; flex-wrap:wrap;">
                 ${!pyrState.finished ? `<button type="button" class="btn btn-success" onclick="advancePyramidStep()">⬆️ Palier suivant (${PYRAMID_LEVELS[pyrState.levelIdx + 1].pts})</button>` : ''}
