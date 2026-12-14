@@ -1,25 +1,25 @@
-ESPACE VIDÉOPROJECTION MATHS 4e — COLLÈGE PAUL HERMANN (v178)
-Réorganisation complète et logique de tous les menus (Accueil & Séance TBI)
+ESPACE VIDÉOPROJECTION MATHS 4e — COLLÈGE PAUL HERMANN (v179)
+Générateurs PDF REP+ : « Fiche Leçon & Exercices (2p) » et « Fiche Bilan de Chapitre (2p) »
 ====================================================================================================
 
-1. AMÉLIORATION MAJEURE DE LA VERSION v178 (`index.html`)
----------------------------------------------------------
-Réorganisation complète des 5 menus déroulants par moment de séance et par usage réel :
-- `🎯 Rituels & Jeux ▾` (Accueil — 3 colonnes) :
-  * Colonne 1 : « ⚡ Rituels d'entrée (5–9 min) » puis « 🗣️ Oral, Débat & Esprit Critique »
-  * Colonne 2 : « 🧱 Manipulateurs & Visuel » puis « 🎯 Remédiation & Ateliers »
-  * Colonne 3 : « 🎮 Jeux & Coopération TBI » (dont La Ruche de Paul Hermann)
-- `🖨️ PDF ▾` (Accueil — 2 colonnes) :
-  * Colonne 1 : « 📝 Évaluations & Interros » puis « 🏠 Devoirs, Révisions & Remédiation »
-  * Colonne 2 : « 📘 Mémos, Outils & Supports » puis « 🎨 Ateliers Autonomie & Jeux Papier »
-- `👥 Classe ▾` (Accueil — 2 colonnes) :
-  * Colonne 1 : « 🧭 Pilotage de séance & Îlots » (Séance Type REP+, Îlots Express, Chrono d'Atelier)
-    puis « 🏁 Fin d'heure & Suivi Classe » (Ticket de Sortie, Bilan de Séance Express, Pronote)
-  * Colonne 2 : « 🎓 Élèves, Pronote & QR Codes »
-- `🎯 Activités ▾` (Vue Séance) : passé en 3 colonnes structurées (Rituels/Oral | Manipulateurs/Ateliers | Pilotage, Fin d'heure & Jeux)
-- `🖨️ Exports PDF ▾` (Vue Séance) : synchronisé avec tous les nouveaux générateurs PDF.
-- Cache PWA v178 (`maths4e-paul-hermann-v178`).
+1. NOUVEAUTÉS DE LA VERSION v179 (`js/v179_modules.js`, IIFE ISOLÉE)
+--------------------------------------------------------------------
+Deux nouveaux générateurs de fiches A4 recto-verso calqués sur la maquette pédagogique REP+
+du Collège Paul Hermann (accessibles dans `🖨️ PDF ▾`, `🖨️ Exports PDF ▾` et `Ctrl+K`) :
+1) 📘 Fiche Leçon & Exercices REP+ (2 pages A4 + corrigé page 3) :
+   * Page 1/2 : En-tête 4e REP+, objectifs « À la fin de la fiche, je sais… », Vocabulaire du jour,
+     encadré « Je retiens », bandeau Bronze / Argent / Or et Exercices 1 & 2 guidés pas à pas.
+   * Page 2/2 : Exercices gradués Bronze / Argent / Or, « L'erreur de Mathis », « Je le dis à mon voisin »,
+     Problème contextualisé à La Réunion en 4 étapes (① Je lis, ② Je représente, ③ Je cherche, ④ Je réponds)
+     et tableau d'auto-évaluation « # Mon bilan ».
+2) 🏁 Fiche Bilan de Chapitre REP+ (2 pages A4 + corrigé page 3) :
+   * Page 1/2 : En-tête 4e BILAN, objectifs du chapitre, Vocabulaire du chapitre, Je retiens
+     (Définitions & Méthode), Exercice 1 tableau pas à pas + encadré « Je vérifie ».
+   * Page 2/2 : Exercices par objectif, Vrai/Faux avec contre-exemple, « L'erreur de Maëlys »,
+     « Je le dis à mon voisin », « ⭐ Problème d'ouverture — tout le chapitre » et « # Mon bilan ».
+- Cache PWA v179 (`maths4e-paul-hermann-v179` + ajout `./js/v179_modules.js`).
 
-2. FICHIERS MODIFIÉS DEPUIS LA v177 (4 fichiers)
-------------------------------------------------
+2. FICHIERS MODIFIÉS / AJOUTÉS DEPUIS LA v178 (5 fichiers)
+----------------------------------------------------------
 - Racine : index.html, eleves.html, sw.js, LISEZMOI.txt
+- js/    : v179_modules.js (NOUVEAU)
