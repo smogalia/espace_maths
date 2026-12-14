@@ -138,7 +138,8 @@
   const vitSt = { distKm: 45, hours: 0, mins: 45, routeLabel: 'Route des Tamarins (St-Pierre → St-Paul)' };
 
   function renderVitesseTab() {
-    const totalMins = Math.max(5, vitSt.hours * 60 + vitSt.mins);
+    const mkF = (n, d) => (typeof window.frac === 'function' ? window.frac(n, d) : `${n}/${d}`);
+    const totalMins = Math.max(1, vitSt.hours * 60 + vitSt.mins);
     const decHours = totalMins / 60;
     const speedKmh = vitSt.distKm / decHours;
     const speedMs = speedKmh / 3.6;
@@ -154,26 +155,35 @@
         </div>
       </div>
 
-      <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(210px, 1fr)); gap:10px; background:#ffffff; border:1.6px solid #cbd5e1; border-radius:14px; padding:13px;">
+      <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(215px, 1fr)); gap:10px; background:#ffffff; border:1.6px solid #cbd5e1; border-radius:14px; padding:13px;">
         <div>
-          <label style="font-size:0.84rem; font-weight:900; color:#1d4ed8;">📏 Distance d = <strong>${vitSt.distKm} km</strong></label>
-          <input type="range" min="5" max="150" step="1" value="${vitSt.distKm}" style="width:100%;" oninput="mVitSet('d',this.value)">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-bottom:4px;">
+            <label style="font-size:0.84rem; font-weight:900; color:#1d4ed8;">📏 Distance d (km)</label>
+            <input type="number" min="0.5" max="1000" step="0.5" value="${vitSt.distKm}" class="hub-input" style="width:76px; padding:3px 7px; font-weight:900; text-align:center;" onchange="mVitSet('d',this.value)">
+          </div>
+          <input type="range" min="1" max="200" step="1" value="${Math.min(200, Math.max(1, Math.round(vitSt.distKm)))}" style="width:100%;" oninput="mVitSet('d',this.value)">
         </div>
         <div>
-          <label style="font-size:0.84rem; font-weight:900; color:#15803d;">⏱️ Heures = <strong>${vitSt.hours} h</strong></label>
-          <input type="range" min="0" max="4" step="1" value="${vitSt.hours}" style="width:100%;" oninput="mVitSet('h',this.value)">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-bottom:4px;">
+            <label style="font-size:0.84rem; font-weight:900; color:#15803d;">⏱️ Heures (h)</label>
+            <input type="number" min="0" max="24" step="1" value="${vitSt.hours}" class="hub-input" style="width:68px; padding:3px 7px; font-weight:900; text-align:center;" onchange="mVitSet('h',this.value)">
+          </div>
+          <input type="range" min="0" max="6" step="1" value="${Math.min(6, vitSt.hours)}" style="width:100%;" oninput="mVitSet('h',this.value)">
         </div>
         <div>
-          <label style="font-size:0.84rem; font-weight:900; color:#b45309;">⏱️ Minutes = <strong>${vitSt.mins} min</strong></label>
-          <input type="range" min="0" max="55" step="5" value="${vitSt.mins}" style="width:100%;" oninput="mVitSet('m',this.value)">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-bottom:4px;">
+            <label style="font-size:0.84rem; font-weight:900; color:#b45309;">⏱️ Minutes (min)</label>
+            <input type="number" min="0" max="59" step="1" value="${vitSt.mins}" class="hub-input" style="width:68px; padding:3px 7px; font-weight:900; text-align:center;" onchange="mVitSet('m',this.value)">
+          </div>
+          <input type="range" min="0" max="59" step="1" value="${vitSt.mins}" style="width:100%;" oninput="mVitSet('m',this.value)">
         </div>
       </div>
 
       <div style="background:#fffbeb; border:2px solid #f59e0b; border-radius:13px; padding:11px 15px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
         <div>
           <div style="font-size:0.74rem; font-weight:900; color:#92400e;">⚠️ CONVERSION ANTI-PIÈGE DES DURÉES (1 h = 60 min)</div>
-          <div style="font-size:1.05rem; font-weight:900; color:#0f172a; margin-top:2px;">
-            ${vitSt.hours} h ${String(vitSt.mins).padStart(2, '0')} min = ${vitSt.hours} + (${vitSt.mins} ÷ 60) = <span style="color:#b91c1c; font-family:monospace;">${fmt(decHours, 2)} h</span>
+          <div style="font-size:1.05rem; font-weight:900; color:#0f172a; margin-top:3px;">
+            ${vitSt.hours} h ${String(vitSt.mins).padStart(2, '0')} min = ${vitSt.hours} + ${mkF(vitSt.mins, 60)} = <span style="color:#b91c1c; font-family:monospace;">${fmt(decHours, 2)} h</span>
           </div>
         </div>
         <span style="font-size:0.76rem; font-weight:800; color:#78350f; background:#fef3c7; padding:4px 10px; border-radius:999px;">
@@ -183,14 +193,14 @@
 
       <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:10px; text-align:center;">
         <div style="background:#eef2ff; border:2px solid #4f46e5; border-radius:13px; padding:12px;">
-          <div style="font-size:0.74rem; font-weight:900; color:#4338ca;">VITESSE MOYENNE (v = d ÷ t)</div>
+          <div style="font-size:0.74rem; font-weight:900; color:#4338ca;">VITESSE MOYENNE (v = ${mkF('d', 't')})</div>
           <div style="font-size:1.45rem; font-weight:900; color:#1e1b4b; font-family:monospace; margin-top:3px;">${fmt(speedKmh, 1)} km/h</div>
-          <div style="font-size:0.76rem; font-weight:700; color:#475569;">${vitSt.distKm} ÷ ${fmt(decHours, 2)}</div>
+          <div style="font-size:0.78rem; font-weight:700; color:#475569;">${mkF(fmt(vitSt.distKm, 1), fmt(decHours, 2))}</div>
         </div>
         <div style="background:#f0fdf4; border:2px solid #16a34a; border-radius:13px; padding:12px;">
           <div style="font-size:0.74rem; font-weight:900; color:#15803d;">CONVERSION EN m/s (÷ 3,6)</div>
           <div style="font-size:1.45rem; font-weight:900; color:#14532d; font-family:monospace; margin-top:3px;">${fmt(speedMs, 1)} m/s</div>
-          <div style="font-size:0.76rem; font-weight:700; color:#166534;">${fmt(speedKmh, 1)} km/h ÷ 3,6</div>
+          <div style="font-size:0.78rem; font-weight:700; color:#166534;">${fmt(speedKmh, 1)} km/h ÷ 3,6</div>
         </div>
       </div>`;
   }
@@ -509,7 +519,15 @@
   window.mVolShape = (s) => { volSt.shape = s; refreshManip(); };
   window.mVolSet = (k, v) => { const n = parseInt(v, 10) || 6; if (k === 'a') volSt.baseA = n; else volSt.h = n; refreshManip(); };
 
-  window.mVitSet = (k, v) => { const n = parseInt(v, 10) || 0; if (k === 'd') vitSt.distKm = n; else if (k === 'h') vitSt.hours = n; else vitSt.mins = n; refreshManip(); };
+  window.mVitSet = (k, v) => {
+    const raw = parseFloat(String(v).replace(',', '.'));
+    if (isNaN(raw)) return;
+    if (k === 'd') vitSt.distKm = Math.max(0.1, Math.min(1000, Math.round(raw * 10) / 10));
+    else if (k === 'h') vitSt.hours = Math.max(0, Math.min(24, Math.floor(raw)));
+    else vitSt.mins = Math.max(0, Math.min(59, Math.floor(raw)));
+    if (vitSt.hours === 0 && vitSt.mins === 0) vitSt.mins = 1;
+    refreshManip();
+  };
   window.mVitPreset = (d, h, m, lbl) => { vitSt.distKm = d; vitSt.hours = h; vitSt.mins = m; vitSt.routeLabel = lbl; refreshManip(); };
 
   window.openAtelierChronoModal = openAtelierChronoModal;

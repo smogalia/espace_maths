@@ -53,12 +53,13 @@
   }
 
   /* ========================================================================
-   * 1. 🎨 SPLAT! & ÉQUASPLAT 4e
+   * 1. 🎨 SPLAT! & ÉQUASPLAT 4e (Résolution progressive en 3 étapes)
    * ======================================================================== */
   const splat = {
     level: 2, // 1: x + b = total | 2: a·x + b = total | 3: a·x + b = c·x + d
     xVal: 4,
     a: 2, b: 5, c: 0, d: 13,
+    step: 0, // 0: énigme | 1: retirer commun | 2: partage équitable | 3: tache soulevée + vérif
     lifted: false,
     showEq: false,
     guess: '',
@@ -77,27 +78,30 @@
       splat.b = randInt(1, 6); splat.d = (splat.a - splat.c) * x + splat.b;
     }
     splat.xVal = x;
+    splat.step = 0;
     splat.lifted = false;
     splat.guess = '';
     splat.feedback = '';
     renderManipLab();
   }
 
-  function renderDotsHtml(n, color) {
+  function renderDotsHtml(n, color, crossedCount = 0) {
     let html = '';
     for (let i = 0; i < n; i++) {
-      html += `<span style="display:inline-block; width:20px; height:20px; border-radius:999px; background:${color}; border:2px solid #0f172a; margin:3px; box-shadow:0 2px 4px rgba(0,0,0,0.18);"></span>`;
+      const crossed = i < crossedCount;
+      html += `<span style="position:relative; display:inline-flex; align-items:center; justify-content:center; width:21px; height:21px; border-radius:999px; background:${color}; border:2px solid #0f172a; margin:3px; box-shadow:0 2px 4px rgba(0,0,0,0.18); opacity:${crossed ? 0.34 : 1}; transition:all 0.25s;">${crossed ? '<span style="color:#dc2626; font-weight:900; font-size:1rem; line-height:1;">✕</span>' : ''}</span>`;
     }
     return html;
   }
 
-  function renderSplatBlob(count, xVal, lifted) {
+  function renderSplatBlob(count, xVal, lifted, crossedCount = 0) {
     let html = '';
     for (let i = 0; i < count; i++) {
-      if (lifted) {
-        html += `<div style="display:inline-flex; flex-wrap:wrap; align-items:center; justify-content:center; min-width:74px; max-width:110px; min-height:58px; padding:6px; border-radius:26px; background:rgba(37,99,235,0.14); border:2.5px dashed #2563eb; margin:4px;">${renderDotsHtml(xVal, '#3b82f6')}</div>`;
+      const crossed = i < crossedCount;
+      if (lifted && !crossed) {
+        html += `<div style="display:inline-flex; flex-wrap:wrap; align-items:center; justify-content:center; min-width:74px; max-width:112px; min-height:58px; padding:6px; border-radius:26px; background:rgba(37,99,235,0.14); border:2.5px dashed #2563eb; margin:4px;">${renderDotsHtml(xVal, '#3b82f6')}</div>`;
       } else {
-        html += `<div style="display:inline-flex; align-items:center; justify-content:center; width:82px; height:64px; border-radius:42% 58% 48% 52% / 54% 44% 56% 46%; background:linear-gradient(135deg,#1d4ed8,#4f46e5); color:#ffffff; font-weight:900; font-size:1.3rem; margin:4px; box-shadow:0 6px 14px rgba(29,78,216,0.35); border:2.5px solid #1e1b4b;">x</div>`;
+        html += `<div style="position:relative; display:inline-flex; align-items:center; justify-content:center; width:82px; height:64px; border-radius:42% 58% 48% 52% / 54% 44% 56% 46%; background:linear-gradient(135deg,#1d4ed8,#4f46e5); color:#ffffff; font-weight:900; font-size:1.3rem; margin:4px; box-shadow:0 6px 14px rgba(29,78,216,0.35); border:2.5px solid #1e1b4b; opacity:${crossed ? 0.32 : 1};">${crossed ? '✕' : 'x'}</div>`;
       }
     }
     return html;
@@ -107,44 +111,78 @@
     const v = parseInt(String(splat.guess).trim(), 10);
     if (isNaN(v)) return;
     if (v === splat.xVal) {
+      splat.step = 3;
       splat.lifted = true;
       splat.feedback = `🎉 Bravo ! Chaque tache SPLAT! cachait bien ${splat.xVal} jetons.`;
       beep(880, 0.14);
     } else {
-      splat.feedback = `❌ Pas ${v}… Astuce : enlève d’abord les jetons visibles des deux côtés, puis partage équitablement entre les taches !`;
+      splat.feedback = `❌ Pas ${v}… Utilise le bouton « Étape suivante » pour dérouler la méthode pas à pas !`;
       beep(220, 0.13);
     }
     renderManipLab();
   }
 
   function renderSplatTab() {
+    const mkF = (n, d) => (typeof window.frac === 'function' ? window.frac(n, d) : `${n}/${d}`);
     const eqText = splat.level === 3
       ? `${splat.a === 1 ? '' : splat.a}x + ${splat.b} = ${splat.c === 1 ? '' : splat.c}x + ${splat.d}`
       : `${splat.a === 1 ? '' : splat.a}x + ${splat.b} = ${splat.d}`;
+
+    const remTaches = splat.level === 3 ? (splat.a - splat.c) : splat.a;
+    const remDots = splat.d - splat.b;
+    const step = splat.lifted ? 3 : splat.step;
 
     const stageHtml = splat.level === 3 ? `
       <div style="display:grid; grid-template-columns:1fr auto 1fr; gap:10px; align-items:center; background:#f8fafc; border:2px solid #cbd5e1; border-radius:16px; padding:16px;">
         <div style="text-align:center;">
           <div style="font-size:0.78rem; font-weight:900; color:#475569; margin-bottom:6px;">CÔTÉ GAUCHE</div>
-          <div>${renderSplatBlob(splat.a, splat.xVal, splat.lifted)}</div>
-          <div style="margin-top:6px;">${renderDotsHtml(splat.b, '#f59e0b')}</div>
+          <div>${renderSplatBlob(splat.a, splat.xVal, step >= 3, step >= 1 ? splat.c : 0)}</div>
+          <div style="margin-top:6px;">${renderDotsHtml(splat.b, '#f59e0b', step >= 1 ? splat.b : 0)}</div>
         </div>
         <div style="font-size:2rem; font-weight:900; color:#16a34a; background:#dcfce7; width:46px; height:46px; border-radius:999px; display:flex; align-items:center; justify-content:center; border:2px solid #16a34a;">=</div>
         <div style="text-align:center;">
           <div style="font-size:0.78rem; font-weight:900; color:#475569; margin-bottom:6px;">CÔTÉ DROIT</div>
-          <div>${renderSplatBlob(splat.c, splat.xVal, splat.lifted)}</div>
-          <div style="margin-top:6px;">${renderDotsHtml(splat.d, '#f59e0b')}</div>
+          <div>${renderSplatBlob(splat.c, splat.xVal, step >= 3, step >= 1 ? splat.c : 0)}</div>
+          <div style="margin-top:6px;">${renderDotsHtml(splat.d, '#f59e0b', step >= 1 ? splat.b : 0)}</div>
         </div>
       </div>` : `
       <div style="background:#f8fafc; border:2px solid #cbd5e1; border-radius:16px; padding:18px; text-align:center;">
-        <div style="display:inline-block; background:#0f172a; color:#fde047; font-weight:900; font-size:1.15rem; padding:5px 18px; border-radius:999px; margin-bottom:12px;">
-          Total sur le plateau : ${splat.d} jetons
+        <div style="display:inline-block; background:#0f172a; color:#fde047; font-weight:900; font-size:1.12rem; padding:5px 18px; border-radius:999px; margin-bottom:12px;">
+          Total sur le plateau : ${splat.d} jetons ${step >= 1 ? `→ reste ${remDots} jetons sous ${remTaches > 1 ? `les ${remTaches} taches` : 'la tache'}` : ''}
         </div>
         <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:12px;">
-          <div>${renderSplatBlob(splat.a, splat.xVal, splat.lifted)}</div>
-          <div style="max-width:260px;">${renderDotsHtml(splat.b, '#f59e0b')}</div>
+          <div>${renderSplatBlob(splat.a, splat.xVal, step >= 3)}</div>
+          <div style="max-width:280px;">${renderDotsHtml(splat.b, '#f59e0b', step >= 1 ? splat.b : 0)}</div>
         </div>
       </div>`;
+
+    const stepsPanel = step > 0 ? `
+      <div style="background:#ffffff; border:2px solid #6366f1; border-radius:14px; padding:12px 15px; display:flex; flex-direction:column; gap:8px;">
+        <div style="font-size:0.78rem; font-weight:900; color:#4338ca; text-transform:uppercase;">🧭 Résolution progressive pas à pas (${step} / 3)</div>
+
+        <div style="background:#eef2ff; border-left:4px solid #4f46e5; border-radius:8px; padding:8px 11px; font-size:0.88rem; font-weight:800; color:#1e1b4b;">
+          <strong>Étape 1 — Enlever ce qui est visible / commun :</strong><br>
+          ${splat.level === 3
+            ? `On retire <strong>${splat.c} tache${splat.c > 1 ? 's' : ''}</strong> et <strong>${splat.b} jeton${splat.b > 1 ? 's' : ''} orange</strong> de chaque côté (barrés en ✕).<br>Il reste <strong>${remTaches} tache${remTaches > 1 ? 's' : ''}</strong> face à <strong>${splat.d} − ${splat.b} = ${remDots} jetons</strong> → <code>${remTaches === 1 ? '' : remTaches}x = ${remDots}</code>.`
+            : `On retire les <strong>${splat.b} jetons visibles</strong> (barrés en ✕) du total de ${splat.d}.<br>Il reste <strong>${splat.d} − ${splat.b} = ${remDots} jetons</strong> cachés sous ${remTaches > 1 ? `les <strong>${remTaches} taches identiques</strong>` : 'la tache'} → <code>${remTaches === 1 ? '' : remTaches}x = ${remDots}</code>.`}
+        </div>
+
+        ${step >= 2 ? `
+          <div style="background:#fffbeb; border-left:4px solid #f59e0b; border-radius:8px; padding:8px 11px; font-size:0.88rem; font-weight:800; color:#78350f;">
+            <strong>Étape 2 — Partager équitablement entre les taches :</strong><br>
+            ${remTaches === 1
+              ? `Il n’y a qu’une seule tache : <strong>x = ${remDots}</strong>.`
+              : `On partage les ${remDots} jetons en <strong>${remTaches} parts égales</strong> : <strong>x = ${mkF(remDots, remTaches)} = ${splat.xVal}</strong> jetons par tache !`}
+          </div>` : ''}
+
+        ${step >= 3 ? `
+          <div style="background:#dcfce7; border-left:4px solid #16a34a; border-radius:8px; padding:8px 11px; font-size:0.88rem; font-weight:800; color:#14532d;">
+            <strong>Étape 3 — Tache soulevée &amp; Vérification :</strong><br>
+            ${splat.level === 3
+              ? `Gauche : ${splat.a} × ${splat.xVal} + ${splat.b} = <strong>${splat.a * splat.xVal + splat.b}</strong> &nbsp;•&nbsp; Droite : ${splat.c} × ${splat.xVal} + ${splat.d} = <strong>${splat.c * splat.xVal + splat.d}</strong> ✅ Égalité vérifiée !`
+              : `${splat.a} × ${splat.xVal} + ${splat.b} = ${splat.a * splat.xVal} + ${splat.b} = <strong>${splat.d}</strong> jetons ✅`}
+          </div>` : ''}
+      </div>` : '';
 
     return `
       <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
@@ -162,13 +200,19 @@
       ${splat.showEq ? `<div style="text-align:center; font-family:monospace; font-size:1.25rem; font-weight:900; color:#1e3a8a; background:#eef2ff; border:1.5px solid #818cf8; border-radius:10px; padding:7px;">Équation associée : ${esc(eqText)}</div>` : ''}
       <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; background:#ffffff; border:1.5px solid #cbd5e1; border-radius:12px; padding:10px 14px;">
         <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
-          <strong style="font-size:0.88rem;">Combien de jetons sous chaque tache ?</strong>
-          <input type="number" style="width:76px; padding:6px 9px; border:2px solid #cbd5e1; border-radius:8px; font-weight:900; font-size:0.95rem;" value="${esc(splat.guess)}" oninput="mSplatGuess(this.value)" onkeydown="if(event.key==='Enter') mSplatCheck()">
+          <strong style="font-size:0.88rem;">Combien sous chaque tache ?</strong>
+          <input type="number" style="width:74px; padding:6px 9px; border:2px solid #cbd5e1; border-radius:8px; font-weight:900; font-size:0.95rem;" value="${esc(splat.guess)}" oninput="mSplatGuess(this.value)" onkeydown="if(event.key==='Enter') mSplatCheck()">
           <button type="button" class="btn btn-success" style="padding:6px 13px;" onclick="mSplatCheck()">✅ Vérifier</button>
         </div>
-        <button type="button" class="btn btn-primary" style="background:#7c3aed; border-color:#7c3aed; padding:7px 14px;" onclick="mSplatToggleLift()">${splat.lifted ? '🎨 Remettre la tache' : '👀 Soulever la tache'}</button>
+        <div style="display:flex; gap:6px; flex-wrap:wrap;">
+          <button type="button" class="btn btn-primary" style="background:#4f46e5; border-color:#4f46e5; padding:7px 13px;" onclick="mSplatNextStep()">
+            ${step < 3 ? `💡 Étape ${step + 1} / 3` : '↺ Remettre la tache'}
+          </button>
+          <button type="button" class="btn btn-secondary" style="padding:7px 12px;" onclick="mSplatToggleLift()">${step >= 3 ? '🎨 Masquer' : '👀 Tout soulever'}</button>
+        </div>
       </div>
-      ${splat.feedback ? `<div style="font-weight:800; font-size:0.9rem; padding:9px 13px; border-radius:10px; background:${splat.lifted ? '#f0fdf4' : '#fef2f2'}; color:${splat.lifted ? '#14532d' : '#991b1b'}; border:1.5px solid ${splat.lifted ? '#16a34a' : '#dc2626'};">${esc(splat.feedback)}</div>` : ''}`;
+      ${stepsPanel}
+      ${splat.feedback ? `<div style="font-weight:800; font-size:0.9rem; padding:9px 13px; border-radius:10px; background:${step >= 3 ? '#f0fdf4' : '#fef2f2'}; color:${step >= 3 ? '#14532d' : '#991b1b'}; border:1.5px solid ${step >= 3 ? '#16a34a' : '#dc2626'};">${esc(splat.feedback)}</div>` : ''}`;
   }
 
   /* ========================================================================
@@ -254,10 +298,11 @@
   }
 
   /* ========================================================================
-   * 3. 🔴🟢 JETONS DE RELATIFS & PAIRES NULLES (LIBRE + DÉFI)
+   * 3. 🔴🟢 JETONS DE RELATIFS & PAIRES NULLES (Élimination en 2 temps visuels)
    * ======================================================================== */
   const tok = {
     pos: 3, neg: 5,
+    grouped: false, // Étape intermédiaire : paires nulles regroupées et surlignées avant suppression
     challenge: null, // { expr, target }
     fb: ''
   };
@@ -271,31 +316,62 @@
     tok.challenge = { expr, target };
     tok.pos = a > 0 ? a : 0;
     tok.neg = a < 0 ? Math.abs(a) : 0;
+    tok.grouped = false;
     tok.fb = `Modélise ${expr} sur le plateau (ajoute des jetons ou des paires nulles), puis clique sur « Vérifier » !`;
     renderManipLab();
   }
 
   function renderTokensTab() {
     const pairs = Math.min(tok.pos, tok.neg);
+    if (pairs === 0) tok.grouped = false;
     const val = tok.pos - tok.neg;
-    const drawTokens = (n, sign, bg, bd) => {
-      let s = '';
-      for (let i = 0; i < n; i++) {
-        s += `<span style="display:inline-flex; align-items:center; justify-content:center; width:36px; height:36px; border-radius:999px; background:${bg}; border:2.5px solid ${bd}; color:#ffffff; font-weight:900; font-size:1.2rem; margin:4px; box-shadow:0 3px 6px rgba(0,0,0,0.16);">${sign}</span>`;
-      }
-      return s;
-    };
+    const tokChip = (sign, bg, bd) => `<span style="display:inline-flex; align-items:center; justify-content:center; width:36px; height:36px; border-radius:999px; background:${bg}; border:2.5px solid ${bd}; color:#ffffff; font-weight:900; font-size:1.2rem; margin:3px; box-shadow:0 3px 6px rgba(0,0,0,0.16);">${sign}</span>`;
+    const drawTokens = (n, sign, bg, bd) => Array.from({ length: n }, () => tokChip(sign, bg, bd)).join('');
+
+    let boardHtml = '';
+    if (tok.pos + tok.neg === 0) {
+      boardHtml = '<span style="color:#64748b; font-weight:800;">Plateau vide (= 0)</span>';
+    } else if (tok.grouped && pairs > 0) {
+      const remPos = tok.pos - pairs;
+      const remNeg = tok.neg - pairs;
+      const pairsHtml = Array.from({ length: pairs }, (_, i) => `
+        <div onclick="mTokRemoveOne()" title="Cliquer pour supprimer cette paire nulle" style="display:inline-flex; align-items:center; gap:2px; padding:4px 8px; border-radius:999px; border:2.5px dashed #7c3aed; background:rgba(124,58,237,0.12); cursor:pointer; margin:4px;">
+          ${tokChip('+', '#16a34a', '#14532d')}
+          ${tokChip('−', '#dc2626', '#7f1d1d')}
+          <span style="font-size:0.78rem; font-weight:900; color:#6d28d9; margin-left:3px;">= 0</span>
+        </div>`).join('');
+      const remHtml = (remPos > 0 || remNeg > 0)
+        ? `${drawTokens(remPos, '+', '#16a34a', '#14532d')}${drawTokens(remNeg, '−', '#dc2626', '#7f1d1d')}`
+        : '<span style="color:#64748b; font-weight:800; font-size:0.86rem;">Aucun jeton restant (= 0)</span>';
+
+      boardHtml = `
+        <div style="width:100%; display:grid; grid-template-columns:repeat(auto-fit, minmax(230px, 1fr)); gap:12px;">
+          <div style="background:#ede9fe; border:2px dashed #7c3aed; border-radius:13px; padding:10px; text-align:center;">
+            <div style="font-size:0.76rem; font-weight:900; color:#5b21b6; text-transform:uppercase; margin-bottom:6px;">🔗 ${pairs} paire${pairs > 1 ? 's' : ''} nulle${pairs > 1 ? 's' : ''} prête${pairs > 1 ? 's' : ''} à disparaître (+1 − 1 = 0)</div>
+            <div style="display:flex; flex-wrap:wrap; justify-content:center; align-items:center;">${pairsHtml}</div>
+          </div>
+          <div style="background:#ffffff; border:2px solid #16a34a; border-radius:13px; padding:10px; text-align:center;">
+            <div style="font-size:0.76rem; font-weight:900; color:#15803d; text-transform:uppercase; margin-bottom:6px;">✅ Jetons restants (= résultat final)</div>
+            <div style="display:flex; flex-wrap:wrap; justify-content:center; align-items:center; min-height:46px;">${remHtml}</div>
+          </div>
+        </div>`;
+    } else {
+      boardHtml = `${drawTokens(tok.pos, '+', '#16a34a', '#14532d')}${drawTokens(tok.neg, '−', '#dc2626', '#7f1d1d')}`;
+    }
 
     return `
       <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
         <div style="display:flex; gap:6px; flex-wrap:wrap;">
           <button type="button" onclick="mTokAdd(1,0)" style="background:#dcfce7; border:1.8px solid #16a34a; color:#14532d; font-weight:900; padding:6px 12px; border-radius:9px; cursor:pointer; font-family:inherit;">+ Jeton vert (+1)</button>
           <button type="button" onclick="mTokAdd(0,1)" style="background:#fee2e2; border:1.8px solid #dc2626; color:#991b1b; font-weight:900; padding:6px 12px; border-radius:9px; cursor:pointer; font-family:inherit;">+ Jeton rouge (−1)</button>
-          <button type="button" onclick="mTokAdd(1,1)" style="background:#f1f5f9; border:1.8px solid #475569; color:#0f172a; font-weight:900; padding:6px 12px; border-radius:9px; cursor:pointer; font-family:inherit;">⊕ Ajouter 1 paire nulle (+1 / −1)</button>
+          <button type="button" onclick="mTokAdd(1,1)" style="background:#f1f5f9; border:1.8px solid #475569; color:#0f172a; font-weight:900; padding:6px 12px; border-radius:9px; cursor:pointer; font-family:inherit;">⊕ Paire nulle (+1 / −1)</button>
         </div>
         <div style="display:flex; gap:6px; flex-wrap:wrap;">
-          <button type="button" class="btn btn-primary" style="background:#7c3aed; border-color:#7c3aed; padding:6px 12px;" onclick="mTokCancel()">✨ Annuler paires nulles (${pairs})</button>
-          <button type="button" class="btn btn-success" style="padding:6px 12px;" onclick="mTokNewChal()">🎯 Défi aléatoire</button>
+          ${!tok.grouped
+            ? `<button type="button" class="btn btn-primary" ${pairs === 0 ? 'disabled' : ''} style="background:#7c3aed; border-color:#7c3aed; padding:6px 12px;" onclick="mTokGroup()">🔗 1. Regrouper paires nulles (${pairs})</button>`
+            : `<button type="button" class="btn btn-primary" style="background:#d97706; border-color:#d97706; padding:6px 11px;" onclick="mTokRemoveOne()">✂️ Retirer 1 paire</button>
+               <button type="button" class="btn btn-primary" style="background:#7c3aed; border-color:#7c3aed; padding:6px 12px;" onclick="mTokCancel()">✨ 2. Supprimer tout (${pairs})</button>`}
+          <button type="button" class="btn btn-success" style="padding:6px 12px;" onclick="mTokNewChal()">🎯 Défi</button>
           <button type="button" class="btn btn-secondary" style="padding:6px 10px;" onclick="mTokReset()">↺ Zéro</button>
         </div>
       </div>
@@ -307,9 +383,7 @@
         </div>` : ''}
 
       <div style="background:#f8fafc; border:2px solid #cbd5e1; border-radius:16px; padding:16px; min-height:130px; display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:4px;">
-        ${drawTokens(tok.pos, '+', '#16a34a', '#14532d')}
-        ${drawTokens(tok.neg, '−', '#dc2626', '#7f1d1d')}
-        ${(tok.pos + tok.neg === 0) ? '<span style="color:#64748b; font-weight:800;">Plateau vide (= 0)</span>' : ''}
+        ${boardHtml}
       </div>
 
       <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; background:#eef2ff; border:1.5px solid #818cf8; border-radius:12px; padding:10px 15px;">
@@ -322,15 +396,21 @@
   }
 
   /* ========================================================================
-   * 4. 📐 PRODUIT DE FRACTIONS PAR AIRE & PUISSANCES PAR DÉCOUPAGE
+   * 4. 📐 PRODUIT DE FRACTIONS PAR AIRE & PUISSANCES PAR DÉCOUPAGE (Fractions MathML)
    * ======================================================================== */
   const fp = {
     a: 2, b: 3, c: 3, d: 4,
     powBase: 2, powN: 3
   };
 
+  function gcdFp(x, y) {
+    x = Math.abs(x); y = Math.abs(y);
+    while (y) { const t = y; y = x % y; x = t; }
+    return x || 1;
+  }
+
   function renderFracPowTab() {
-    // SVG Produit de fractions (a/b) x (c/d)
+    const mkF = (n, d) => (typeof window.frac === 'function' ? window.frac(n, d) : `${n}/${d}`);
     const W = 260, H = 180;
     const cw = W / fp.b, ch = H / fp.d;
     let cells = '';
@@ -343,6 +423,13 @@
       }
     }
 
+    const num = fp.a * fp.c;
+    const den = fp.b * fp.d;
+    const g = gcdFp(num, den);
+    const simpHtml = g > 1
+      ? ` = <span style="font-size:1.3rem;">${den / g === 1 ? String(num / g) : mkF(num / g, den / g)}</span>`
+      : '';
+
     const pieces = Math.pow(fp.powBase, fp.powN);
     const thickMm = (0.1 * pieces);
     const thickStr = thickMm >= 1000000
@@ -354,15 +441,25 @@
         <!-- PRODUIT DE FRACTIONS PAR AIRE -->
         <div style="background:#f8fafc; border:1.8px solid #cbd5e1; border-radius:15px; padding:14px; display:flex; flex-direction:column; gap:10px;">
           <strong style="font-size:0.98rem; color:#1e3a8a;">🍰 Produit de fractions par aire</strong>
-          <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap; font-weight:800; font-size:0.86rem;">
-            <label>a/b : <input type="number" min="1" max="${fp.b}" value="${fp.a}" style="width:44px;" onchange="mFpSet('a',this.value)"> / <input type="number" min="2" max="8" value="${fp.b}" style="width:44px;" onchange="mFpSet('b',this.value)"></label>
-            <span>×</span>
-            <label>c/d : <input type="number" min="1" max="${fp.d}" value="${fp.c}" style="width:44px;" onchange="mFpSet('c',this.value)"> / <input type="number" min="2" max="8" value="${fp.d}" style="width:44px;" onchange="mFpSet('d',this.value)"></label>
+          <div style="display:flex; gap:12px; align-items:center; justify-content:center; flex-wrap:wrap; font-weight:900; font-size:1.05rem;">
+            <span class="vfrac-input">
+              <input type="number" min="1" max="${fp.b}" value="${fp.a}" aria-label="Numérateur 1" onchange="mFpSet('a',this.value)">
+              <span class="vfrac-bar"></span>
+              <input type="number" min="2" max="8" value="${fp.b}" aria-label="Dénominateur 1" onchange="mFpSet('b',this.value)">
+            </span>
+            <span style="font-size:1.3rem;">×</span>
+            <span class="vfrac-input">
+              <input type="number" min="1" max="${fp.d}" value="${fp.c}" aria-label="Numérateur 2" onchange="mFpSet('c',this.value)">
+              <span class="vfrac-bar"></span>
+              <input type="number" min="2" max="8" value="${fp.d}" aria-label="Dénominateur 2" onchange="mFpSet('d',this.value)">
+            </span>
           </div>
           <svg viewBox="0 0 ${W} ${H}" style="width:100%; max-width:270px; height:auto; margin:0 auto; display:block; border-radius:8px; overflow:hidden;">${cells}</svg>
-          <div style="text-align:center; font-weight:900; font-size:1.05rem; color:#5b21b6; background:#ede9fe; border-radius:10px; padding:8px;">
-            ${fp.a}/${fp.b} × ${fp.c}/${fp.d} = <span style="font-size:1.25rem;">${fp.a * fp.c}/${fp.b * fp.d}</span>
-            <div style="font-size:0.76rem; font-weight:700; color:#4c1d95;">${fp.a * fp.c} cases violettes sur ${fp.b * fp.d} parts égales</div>
+          <div style="text-align:center; font-weight:900; font-size:1.12rem; color:#5b21b6; background:#ede9fe; border:1.5px solid #a78bfa; border-radius:10px; padding:10px;">
+            <div style="display:flex; align-items:center; justify-content:center; gap:6px; flex-wrap:wrap;">
+              ${mkF(fp.a, fp.b)} <span>×</span> ${mkF(fp.c, fp.d)} <span>=</span> <span style="font-size:1.25rem;">${mkF(num, den)}</span>${simpHtml}
+            </div>
+            <div style="font-size:0.78rem; font-weight:700; color:#4c1d95; margin-top:4px;">${num} cases violettes sur ${den} parts égales${g > 1 ? ` (simplifiable par ${g})` : ''}</div>
           </div>
         </div>
 
@@ -445,16 +542,40 @@
   window.mSplatNew = newSplat;
   window.mSplatGuess = (v) => { splat.guess = v; };
   window.mSplatCheck = checkSplatGuess;
-  window.mSplatToggleLift = () => { splat.lifted = !splat.lifted; renderManipLab(); };
+  window.mSplatNextStep = () => {
+    if (splat.step < 3) {
+      splat.step++;
+      splat.lifted = (splat.step >= 3);
+      beep(splat.step === 3 ? 840 : 620, 0.08);
+    } else {
+      splat.step = 0;
+      splat.lifted = false;
+    }
+    renderManipLab();
+  };
+  window.mSplatToggleLift = () => {
+    splat.lifted = !splat.lifted;
+    splat.step = splat.lifted ? 3 : 0;
+    renderManipLab();
+  };
   window.mSplatToggleEq = () => { splat.showEq = !splat.showEq; renderManipLab(); };
 
   window.mTileAdd = (k, d) => { tiles[k] = Math.max(0, Math.min(12, (tiles[k] || 0) + d)); renderManipLab(); };
   window.mTileMerge = mergeTileZeroPairs;
   window.mTileReset = () => { tiles.px2 = tiles.nx2 = tiles.px = tiles.nx = tiles.p1 = tiles.n1 = 0; renderManipLab(); };
 
-  window.mTokAdd = (dp, dn) => { tok.pos = Math.min(16, tok.pos + dp); tok.neg = Math.min(16, tok.neg + dn); renderManipLab(); };
-  window.mTokCancel = () => { const m = Math.min(tok.pos, tok.neg); tok.pos -= m; tok.neg -= m; if (m > 0) beep(780, 0.12); renderManipLab(); };
-  window.mTokReset = () => { tok.pos = 0; tok.neg = 0; tok.challenge = null; tok.fb = ''; renderManipLab(); };
+  window.mTokAdd = (dp, dn) => { tok.pos = Math.min(16, tok.pos + dp); tok.neg = Math.min(16, tok.neg + dn); tok.grouped = false; renderManipLab(); };
+  window.mTokGroup = () => { if (Math.min(tok.pos, tok.neg) > 0) { tok.grouped = true; beep(540, 0.08); renderManipLab(); } };
+  window.mTokRemoveOne = () => {
+    if (tok.pos > 0 && tok.neg > 0) {
+      tok.pos--; tok.neg--;
+      beep(780, 0.09);
+      if (Math.min(tok.pos, tok.neg) === 0) tok.grouped = false;
+      renderManipLab();
+    }
+  };
+  window.mTokCancel = () => { const m = Math.min(tok.pos, tok.neg); tok.pos -= m; tok.neg -= m; tok.grouped = false; if (m > 0) beep(780, 0.12); renderManipLab(); };
+  window.mTokReset = () => { tok.pos = 0; tok.neg = 0; tok.grouped = false; tok.challenge = null; tok.fb = ''; renderManipLab(); };
   window.mTokNewChal = newTokChallenge;
   window.mTokCheckChal = () => {
     if (!tok.challenge) return;

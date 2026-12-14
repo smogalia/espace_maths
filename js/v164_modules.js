@@ -270,11 +270,11 @@
     const isExact = Math.abs(c - Math.round(c)) < 1e-6;
     const cStr = isExact ? String(Math.round(c)) : c.toFixed(2).replace('.', ',');
 
-    // Coordonnées SVG adaptatives pour afficher le triangle + les 3 carrés
-    const scale = 21;
-    const A = { x: 225, y: 205 }; // angle droit
-    const B = { x: A.x, y: A.y - a * scale }; // haut (côté a)
-    const C = { x: A.x + b * scale, y: A.y }; // droite (côté b)
+    // Coordonnées géométriques + viewBox dynamique qui englobe toujours exactement les 3 carrés sans jamais couper
+    const scale = 24;
+    const A = { x: 0, y: 0 };
+    const B = { x: 0, y: -a * scale };
+    const C = { x: b * scale, y: 0 };
 
     // Carré sur [AB] (à gauche)
     const sqA = `M ${A.x},${A.y} L ${B.x},${B.y} L ${B.x - a * scale},${B.y} L ${A.x - a * scale},${A.y} Z`;
@@ -282,37 +282,47 @@
     const sqB = `M ${A.x},${A.y} L ${C.x},${C.y} L ${C.x},${C.y + b * scale} L ${A.x},${A.y + b * scale} Z`;
     // Carré sur l'hypoténuse [BC] (vers l'extérieur haut-droite)
     const dx = C.x - B.x, dy = C.y - B.y;
-    const nx = dy, ny = -dx; // vecteur perpendiculaire vers l'extérieur
+    const nx = dy, ny = -dx;
     const D = { x: C.x + nx, y: C.y + ny };
     const E = { x: B.x + nx, y: B.y + ny };
     const sqC = `M ${B.x},${B.y} L ${C.x},${C.y} L ${D.x},${D.y} L ${E.x},${E.y} Z`;
 
+    const allX = [A.x, B.x, C.x, B.x - a * scale, A.x - a * scale, D.x, E.x];
+    const allY = [A.y, B.y, C.y, C.y + b * scale, A.y + b * scale, D.y, E.y];
+    const pad = 22;
+    const minX = Math.min(...allX) - pad;
+    const maxX = Math.max(...allX) + pad;
+    const minY = Math.min(...allY) - pad;
+    const maxY = Math.max(...allY) + pad;
+    const vbW = maxX - minX;
+    const vbH = maxY - minY;
+    const fSize = Math.max(13, Math.min(20, Math.round(vbW / 24)));
+
     return `
       <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; background:#f8fafc; border:1.5px solid #cbd5e1; border-radius:12px; padding:10px 14px;">
         <div style="display:flex; gap:16px; flex-wrap:wrap; align-items:center; font-weight:900; font-size:0.88rem;">
-          <label style="color:#1d4ed8;">🔵 Côté a = <strong>${a}</strong> <input type="range" min="2" max="7" step="1" value="${a}" oninput="mPythSet('a', this.value)"></label>
-          <label style="color:#15803d;">🟢 Côté b = <strong>${b}</strong> <input type="range" min="2" max="7" step="1" value="${b}" oninput="mPythSet('b', this.value)"></label>
+          <label style="color:#1d4ed8;">🔵 Côté a = <strong>${a}</strong> <input type="range" min="2" max="8" step="1" value="${a}" oninput="mPythSet('a', this.value)"></label>
+          <label style="color:#15803d;">🟢 Côté b = <strong>${b}</strong> <input type="range" min="2" max="8" step="1" value="${b}" oninput="mPythSet('b', this.value)"></label>
         </div>
-        <div style="display:flex; gap:6px;">
+        <div style="display:flex; gap:6px; flex-wrap:wrap;">
           <button type="button" class="btn btn-secondary" style="padding:4px 9px; font-size:0.78rem;" onclick="mPythPreset(3,4)">Triplet 3-4-5</button>
           <button type="button" class="btn btn-secondary" style="padding:4px 9px; font-size:0.78rem;" onclick="mPythPreset(6,8)">Triplet 6-8-10</button>
-          <button type="button" class="btn btn-secondary" style="padding:4px 9px; font-size:0.78rem;" onclick="mPythPreset(4,5)">4 et 5</button>
+          <button type="button" class="btn btn-secondary" style="padding:4px 9px; font-size:0.78rem;" onclick="mPythPreset(7,4)">7 et 4</button>
         </div>
       </div>
 
       <div style="display:grid; grid-template-columns:1.25fr 0.95fr; gap:14px; align-items:center;">
         <div style="background:#ffffff; border:1.8px solid #cbd5e1; border-radius:15px; padding:8px;">
-          <svg viewBox="30 0 520 370" style="width:100%; max-height:310px; height:auto; display:block;">
+          <svg viewBox="${minX.toFixed(1)} ${minY.toFixed(1)} ${vbW.toFixed(1)} ${vbH.toFixed(1)}" style="width:100%; max-height:330px; height:auto; display:block;">
             <path d="${sqA}" fill="#bfdbfe" stroke="#2563eb" stroke-width="2.5"/>
-            <text x="${A.x - (a * scale) / 2}" y="${A.y - (a * scale) / 2 + 6}" text-anchor="middle" font-size="16" font-weight="900" fill="#1e3a8a">a² = ${a2}</text>
+            <text x="${(A.x - (a * scale) / 2).toFixed(1)}" y="${(A.y - (a * scale) / 2 + fSize * 0.35).toFixed(1)}" text-anchor="middle" font-size="${fSize}" font-weight="900" fill="#1e3a8a">a² = ${a2}</text>
 
             <path d="${sqB}" fill="#bbf7d0" stroke="#16a34a" stroke-width="2.5"/>
-            <text x="${A.x + (b * scale) / 2}" y="${A.y + (b * scale) / 2 + 6}" text-anchor="middle" font-size="16" font-weight="900" fill="#14532d">b² = ${b2}</text>
+            <text x="${(A.x + (b * scale) / 2).toFixed(1)}" y="${(A.y + (b * scale) / 2 + fSize * 0.35).toFixed(1)}" text-anchor="middle" font-size="${fSize}" font-weight="900" fill="#14532d">b² = ${b2}</text>
 
             <path d="${sqC}" fill="#fde68a" stroke="#d97706" stroke-width="2.5"/>
-            <text x="${(B.x + C.x + D.x + E.x) / 4}" y="${(B.y + C.y + D.y + E.y) / 4 + 6}" text-anchor="middle" font-size="17" font-weight="900" fill="#92400e">c² = ${c2}</text>
+            <text x="${((B.x + C.x + D.x + E.x) / 4).toFixed(1)}" y="${((B.y + C.y + D.y + E.y) / 4 + fSize * 0.35).toFixed(1)}" text-anchor="middle" font-size="${fSize + 1}" font-weight="900" fill="#92400e">c² = ${c2}</text>
 
-            <!-- Triangle rectangle -->
             <polygon points="${A.x},${A.y} ${B.x},${B.y} ${C.x},${C.y}" fill="#ffffff" stroke="#0f172a" stroke-width="3"/>
             <rect x="${A.x}" y="${A.y - 14}" width="14" height="14" fill="none" stroke="#dc2626" stroke-width="2.2"/>
           </svg>
@@ -666,7 +676,7 @@
     renderRucheUI();
   };
 
-  window.mPythSet = (k, v) => { pyth[k] = Math.max(2, Math.min(7, parseInt(v, 10) || 3)); refreshManip(); };
+  window.mPythSet = (k, v) => { pyth[k] = Math.max(2, Math.min(8, parseInt(v, 10) || 3)); refreshManip(); };
   window.mPythPreset = (a, b) => { pyth.a = a; pyth.b = b; refreshManip(); };
   window.mThalSetK = (v) => { thal.k = Math.max(0.25, Math.min(0.9, parseFloat(v) || 0.5)); refreshManip(); };
   window.mThalMode = (m) => { thal.mode = m; refreshManip(); };

@@ -131,41 +131,53 @@
   };
 
   const EST_ITEMS = [
-    // 1. Longueurs & Distances (4 Q)
+    // 1. Longueurs & Distances (6 Q — La Réunion & Collège Paul Hermann)
     { cat: '📏 Longueurs & Distances', q: 'Quelle est la distance approximative entre Saint-Pierre et Saint-Denis par la route des Tamarins et du Littoral ?', choices: ['≈ 25 km', '≈ 85 km', '≈ 350 km'], ok: 1, exp: 'Le trajet littoral relie Saint-Pierre à Saint-Denis sur environ 80 à 85 km.' },
     { cat: '📏 Longueurs & Distances', q: 'Quelle est l’altitude approximative du Piton des Neiges (point culminant de La Réunion) ?', choices: ['≈ 800 m', '≈ 3 070 m', '≈ 8 850 m'], ok: 1, exp: 'Le Piton des Neiges culmine à 3 070 m (8 850 m correspond à l’Everest).' },
-    { cat: '📏 Longueurs & Distances', q: 'Quelle est la longueur approximative d’une salle de classe de collège ?', choices: ['≈ 80 cm', '≈ 8 m', '≈ 80 m'], ok: 1, exp: 'Une salle de classe mesure généralement entre 7 m et 9 m de long.' },
+    { cat: '📏 Longueurs & Distances', q: 'Quelle est la longueur approximative d’une salle de classe au collège Paul Hermann ?', choices: ['≈ 80 cm', '≈ 8 m', '≈ 80 m'], ok: 1, exp: 'Une salle de classe mesure généralement entre 7 m et 9 m de long.' },
     { cat: '📏 Longueurs & Distances', q: 'Quelle est la longueur approximative du tour complet de l’île de La Réunion par la côte ?', choices: ['≈ 50 km', '≈ 210 km', '≈ 1 200 km'], ok: 1, exp: 'Le tour de l’île par les routes nationales fait environ 210 km.' },
+    { cat: '📏 Longueurs & Distances', q: 'Quelle est l’altitude approximative du sommet du Piton de la Fournaise ?', choices: ['≈ 650 m', '≈ 2 630 m', '≈ 6 200 m'], ok: 1, exp: 'Le Piton de la Fournaise culmine à 2 632 m d’altitude.' },
+    { cat: '📏 Longueurs & Distances', q: 'Quelle est la distance approximative à pied entre le collège Paul Hermann et le front de mer de Saint-Pierre ?', choices: ['≈ 150 m', '≈ 2 km', '≈ 25 km'], ok: 1, exp: 'Le collège Paul Hermann est situé à environ 1,5 à 2,5 km du front de mer / lagon de Saint-Pierre.' },
 
-    // 2. Volumes, Masses & Contenances (4 Q)
+    // 2. Volumes, Masses & Contenances (6 Q — Vie quotidienne à La Réunion)
     { cat: '🧊 Volumes & Contenances', q: 'Quel est le volume approximatif d’une canette de boisson classique ?', choices: ['≈ 330 cm³', '≈ 3,3 L', '≈ 33 m³'], ok: 0, exp: 'Une canette standard contient 33 cL = 330 mL = 330 cm³ (environ un tiers de litre).' },
     { cat: '🧊 Volumes & Contenances', q: 'Quelle est la contenance approximative du réservoir d’essence d’une voiture citadine ?', choices: ['≈ 5 L', '≈ 45 L', '≈ 450 L'], ok: 1, exp: 'Un réservoir de voiture contient généralement entre 40 L et 55 L.' },
-    { cat: '🧊 Volumes & Contenances', q: 'Quelle est la masse approximative d’un cartable de collégien bien rempli ?', choices: ['≈ 500 g', '≈ 6 kg', '≈ 60 kg'], ok: 1, exp: 'Un cartable plein pèse souvent entre 5 kg et 7 kg (60 kg est la masse d’un adulte).' },
-    { cat: '🧊 Volumes & Contenances', q: 'Quel est le volume d’eau approximatif d’une bouteille d’eau familiale standard ?', choices: ['≈ 150 cm³', '≈ 1 500 cm³', '≈ 15 m³'], ok: 1, exp: 'Une bouteille standard fait 1,5 L = 1,5 dm³ = 1 500 cm³.' },
+    { cat: '🧊 Volumes & Contenances', q: 'Quelle est la masse approximative d’un cartable de collégien de 4e bien rempli ?', choices: ['≈ 500 g', '≈ 6 kg', '≈ 60 kg'], ok: 1, exp: 'Un cartable plein pèse souvent entre 5 kg et 7 kg (60 kg est la masse d’un adulte).' },
+    { cat: '🧊 Volumes & Contenances', q: 'Quel est le volume d’eau approximatif d’une bouteille d’eau familiale standard (1,5 L) ?', choices: ['≈ 150 cm³', '≈ 1 500 cm³', '≈ 15 m³'], ok: 1, exp: '1,5 L = 1,5 dm³ = 1 500 cm³ (car 1 L = 1 000 cm³).' },
+    { cat: '🧊 Volumes & Contenances', q: 'Quelle est la masse approximative d’une barquette complète de rougail saucisse à emporter ?', choices: ['≈ 50 g', '≈ 450 g', '≈ 4,5 kg'], ok: 1, exp: 'Une barquette généreuse (riz, grains, rougail) pèse généralement autour de 400 à 500 g.' },
+    { cat: '🧊 Volumes & Contenances', q: 'Quelle est la masse approximative d’un ananas Victoria mûr acheté au marché de Saint-Pierre ?', choices: ['≈ 80 g', '≈ 800 g', '≈ 8 kg'], ok: 1, exp: 'Un ananas Victoria pèse généralement entre 600 g et 1 kg (≈ 800 g en moyenne).' },
 
-    // 3. Durées & Vitesses (4 Q)
-    { cat: '⏱️ Durées & Vitesses', q: 'À 90 km/h en moyenne, combien de temps dure environ un trajet de 45 km ?', choices: ['≈ 15 min', '≈ 30 min', '≈ 2 h 30 min'], ok: 1, exp: '45 km est la moitié de 90 km : il faut 0,5 h, soit 30 minutes.' },
-    { cat: '⏱️ Durées & Vitesses', q: 'Combien de temps faut-il à un piéton marchant d’un pas normal pour parcourir 1 km ?', choices: ['≈ 2 min', '≈ 12 min', '≈ 1 h 15 min'], ok: 1, exp: 'À environ 5 km/h, on parcourt 1 km en 60 ÷ 5 = 12 minutes.' },
-    { cat: '⏱️ Durées & Vitesses', q: 'Quelle est la durée approximative d’un vol direct en avion entre La Réunion et Paris ?', choices: ['≈ 3 h', '≈ 11 h', '≈ 36 h'], ok: 1, exp: 'Pour parcourir ≈ 9 350 km à ≈ 850 km/h, un vol direct dure environ 11 heures.' },
-    { cat: '⏱️ Durées & Vitesses', q: 'Quelle est la vitesse moyenne approximative d’un cycliste en balade sur terrain plat ?', choices: ['≈ 3 km/h', '≈ 18 km/h', '≈ 95 km/h'], ok: 1, exp: 'Un cycliste roule autour de 15 à 20 km/h (3 km/h est une marche lente, 95 km/h une voiture).' },
+    // 3. Durées & Vitesses (6 Q — Trajets La Réunion & Collège)
+    { cat: '⏱️ Durées & Vitesses', q: 'À 90 km/h en moyenne sur la route des Tamarins, combien de temps dure environ un trajet de 45 km ?', choices: ['≈ 15 min', '≈ 30 min', '≈ 2 h 30 min'], ok: 1, exp: '45 km est la moitié de 90 km : il faut 0,5 h, soit 30 minutes.' },
+    { cat: '⏱️ Durées & Vitesses', q: 'Combien de temps faut-il à un collégien marchant d’un pas normal pour parcourir 1 km ?', choices: ['≈ 2 min', '≈ 12 min', '≈ 1 h 15 min'], ok: 1, exp: 'À environ 5 km/h, on parcourt 1 km en 60 ÷ 5 = 12 minutes.' },
+    { cat: '⏱️ Durées & Vitesses', q: 'Quelle est la durée approximative d’un vol direct en avion entre La Réunion (Roland-Garros) et Paris ?', choices: ['≈ 3 h', '≈ 11 h', '≈ 36 h'], ok: 1, exp: 'Pour parcourir ≈ 9 350 km à ≈ 850 km/h, un vol direct dure environ 11 heures.' },
+    { cat: '⏱️ Durées & Vitesses', q: 'Quelle est la vitesse moyenne approximative d’un cycliste en balade sur le front de mer de Saint-Pierre ?', choices: ['≈ 3 km/h', '≈ 18 km/h', '≈ 95 km/h'], ok: 1, exp: 'Un cycliste roule autour de 15 à 20 km/h (3 km/h est une marche lente, 95 km/h une voiture).' },
+    { cat: '⏱️ Durées & Vitesses', q: 'Quelle est la durée approximative d’un vol en avion entre La Réunion et l’île Maurice ?', choices: ['≈ 45 min', '≈ 4 h 30 min', '≈ 12 h'], ok: 0, exp: 'Les deux îles sont séparées d’environ 230 km : le vol dure environ 40 à 45 minutes.' },
+    { cat: '⏱️ Durées & Vitesses', q: 'Quelle est la durée totale approximative d’une semaine de cours (26 heures) au collège Paul Hermann en minutes ?', choices: ['≈ 160 min', '≈ 1 560 min', '≈ 15 600 min'], ok: 1, exp: '26 × 60 = 1 560 minutes (≈ 1 500 min).' },
 
-    // 4. Puissances & Grands Nombres (4 Q)
+    // 4. Puissances & Grands Nombres (6 Q — Population & Calculs)
     { cat: '🌋 Puissances & Grands Nombres', q: 'Quel est l’ordre de grandeur de 1,98 × 10⁴ + 3,05 × 10³ ?', choices: ['≈ 5 × 10⁴', '≈ 2,3 × 10⁴', '≈ 2,3 × 10⁷'], ok: 1, exp: '2 × 10⁴ + 0,3 × 10⁴ = 2,3 × 10⁴ (soit ≈ 23 000).' },
     { cat: '🌋 Puissances & Grands Nombres', q: 'Quel est l’ordre de grandeur du produit 49 × 201 ?', choices: ['≈ 1 000', '≈ 10 000', '≈ 100 000'], ok: 1, exp: '49 ≈ 50 et 201 ≈ 200 → 50 × 200 = 10 000.' },
-    { cat: '🌋 Puissances & Grands Nombres', q: 'Quel est l’ordre de grandeur de la population de l’île de La Réunion ?', choices: ['≈ 9 × 10⁴ hab.', '≈ 9 × 10⁵ hab.', '≈ 9 × 10⁶ hab.'], ok: 1, exp: 'La Réunion compte près de 900 000 habitants, soit ≈ 9 × 10⁵.' },
+    { cat: '🌋 Puissances & Grands Nombres', q: 'Quel est l’ordre de grandeur de la population totale de l’île de La Réunion ?', choices: ['≈ 9 × 10⁴ hab.', '≈ 9 × 10⁵ hab.', '≈ 9 × 10⁶ hab.'], ok: 1, exp: 'La Réunion compte près de 900 000 habitants, soit ≈ 9 × 10⁵.' },
     { cat: '🌋 Puissances & Grands Nombres', q: 'Quel est l’ordre de grandeur du quotient 5 980 ÷ 29 ?', choices: ['≈ 20', '≈ 200', '≈ 2 000'], ok: 1, exp: '6 000 ÷ 30 = 200.' },
+    { cat: '🌋 Puissances & Grands Nombres', q: 'Quel est l’ordre de grandeur de la population de la commune de Saint-Pierre ?', choices: ['≈ 8 500 hab.', '≈ 85 000 hab.', '≈ 850 000 hab.'], ok: 1, exp: 'Saint-Pierre est la 3e ville de La Réunion avec environ 85 000 habitants (8,5 × 10⁴).' },
+    { cat: '🌋 Puissances & Grands Nombres', q: 'Un collège REP+ compte environ 600 élèves qui font chacun 35 exercices de maths par mois. Combien d’exercices cela représente-t-il environ par mois ?', choices: ['≈ 2 100', '≈ 21 000', '≈ 210 000'], ok: 1, exp: '600 × 35 = 600 × 30 + 600 × 5 = 18 000 + 3 000 = 21 000 exercices !' },
 
-    // 5. Géométrie, Aires & Angles (4 Q)
+    // 5. Géométrie, Aires & Angles (6 Q)
     { cat: '📐 Géométrie & Angles', q: 'Un triangle équilatéral a un côté de 6 cm. Que valent son périmètre et chacun de ses angles ?', choices: ['18 cm • 60°', '36 cm • 90°', '12 cm • 45°'], ok: 0, exp: 'Périmètre = 3 × 6 = 18 cm et chaque angle mesure 180° ÷ 3 = 60°.' },
     { cat: '📐 Géométrie & Angles', q: 'Quelle est l’aire approximative d’un terrain de football réglementaire (≈ 100 m × 70 m) ?', choices: ['≈ 700 m²', '≈ 7 000 m²', '≈ 70 000 m²'], ok: 1, exp: '100 × 70 = 7 000 m² (un peu moins d’un hectare, qui vaut 10 000 m²).' },
     { cat: '📐 Géométrie & Angles', q: 'Dans un carré de côté 10 cm, quelle est la longueur approximative de sa diagonale ?', choices: ['≈ 10 cm', '≈ 14 cm', '≈ 20 cm'], ok: 1, exp: 'Par Pythagore : d² = 10² + 10² = 200 → d = √200 ≈ 14,1 cm.' },
     { cat: '📐 Géométrie & Angles', q: 'Quel est le périmètre approximatif d’un cercle de rayon 5 cm ?', choices: ['≈ 15 cm', '≈ 31 cm', '≈ 78 cm'], ok: 1, exp: 'P = 2 × π × 5 ≈ 10 × 3,14 ≈ 31,4 cm (78 cm² correspondrait à l’aire).' },
+    { cat: '📐 Géométrie & Angles', q: 'Quelle est la superficie approximative de l’île de La Réunion ?', choices: ['≈ 250 km²', '≈ 2 500 km²', '≈ 25 000 km²'], ok: 1, exp: 'La Réunion a une superficie d’environ 2 512 km² (environ 50 km × 70 km).' },
+    { cat: '📐 Géométrie & Angles', q: 'Quelle est l’aire approximative d’une salle de classe standard (≈ 8 m × 7 m) au collège Paul Hermann ?', choices: ['≈ 15 m²', '≈ 56 m²', '≈ 560 m²'], ok: 1, exp: '8 × 7 = 56 m² (15 m serait le demi-périmètre, 560 m² la taille d’un gymnase).' },
 
-    // 6. Budgets, Fractions & Pourcentages (4 Q)
+    // 6. Budgets, Fractions & Pourcentages (6 Q — Marché de Saint-Pierre & Collège)
     { cat: '🛍️ Budgets & Pourcentages', q: 'Une remise de 10 % sur un article à 79,90 € représente environ…', choices: ['≈ 80 €', '≈ 8 €', '≈ 1 €'], ok: 1, exp: '10 % de ≈ 80 € correspond au dixième (÷ 10), soit environ 8 €.' },
     { cat: '🛍️ Budgets & Pourcentages', q: 'Combien coûtent environ 4 mangas affichés à 7,45 € l’unité ?', choices: ['≈ 20 €', '≈ 30 €', '≈ 45 €'], ok: 1, exp: '4 × 7,50 € = 30 € (ordre de grandeur rapide).' },
     { cat: '🛍️ Budgets & Pourcentages', q: 'Une réduction de 25 % sur un panier de 118 € fait payer environ…', choices: ['≈ 30 €', '≈ 90 €', '≈ 110 €'], ok: 1, exp: '25 % = 1/4 de ≈ 120 € = 30 € de remise → il reste ≈ 120 − 30 = 90 € à payer.' },
-    { cat: '🛍️ Budgets & Pourcentages', q: 'Quel est l’ordre de grandeur de 3/4 de 196 élèves ?', choices: ['≈ 50 élèves', '≈ 100 élèves', '≈ 150 élèves'], ok: 2, exp: '196 ≈ 200 ; le quart est 50, donc 3/4 × 200 = 150 élèves.' }
+    { cat: '🛍️ Budgets & Pourcentages', q: 'Quel est l’ordre de grandeur de 3/4 de 196 élèves de 4e ?', choices: ['≈ 50 élèves', '≈ 100 élèves', '≈ 150 élèves'], ok: 2, exp: '196 ≈ 200 ; le quart est 50, donc 3/4 × 200 = 150 élèves.' },
+    { cat: '🛍️ Budgets & Pourcentages', q: 'Au marché forain de Saint-Pierre, tu achètes 18 samoussas à 0,48 € pièce. Quel est le montant approximatif à payer ?', choices: ['≈ 3 €', '≈ 9 €', '≈ 36 €'], ok: 1, exp: '0,48 € ≈ 0,50 € (la moitié d’un euro) → 18 × 0,50 € = 9 €.' },
+    { cat: '🛍️ Budgets & Pourcentages', q: 'Pour une sortie scolaire Erasmus+, un groupe achète 15 carnets à 3,95 € chacun. Quel est l’ordre de grandeur de la dépense ?', choices: ['≈ 19 €', '≈ 60 €', '≈ 150 €'], ok: 1, exp: '3,95 € ≈ 4 € → 15 × 4 € = 60 €.' }
   ];
 
   const estSt = {
@@ -410,7 +422,7 @@
 
   if (typeof window.registerCmdTool === 'function') {
     window.registerCmdTool({ id: 'tool_scratch', cat: '🧩 Algo',   icon: '🧩', label: 'Labo Scratch & Variable pas-à-pas (Ch. 18)', kw: 'scratch variable mettre ajouter repeter algorithme', run: openScratchLabModal });
-    window.registerCmdTool({ id: 'tool_est',     cat: '📏 Rituel', icon: '📏', label: 'Rituel Estimation & Ordre de Grandeur (24 Q • Multi-thèmes TBI)', kw: 'estimation ordre grandeur arrondi approximatif', run: openEstimationModal });
+    window.registerCmdTool({ id: 'tool_est',     cat: '📏 Rituel', icon: '📏', label: 'Rituel Estimation & Ordre de Grandeur (36 Q Réunion • Multi-thèmes TBI)', kw: 'estimation ordre grandeur arrondi approximatif', run: openEstimationModal });
     window.registerCmdTool({ id: 'pdf_revcib',   cat: '🖨️ PDF',    icon: '📊', label: 'Fiche de Révision Ciblée / Bilan de Compétences (PDF)', kw: 'revision ciblee bilan competences remediation fiche pdf', run: () => openTargetedRevisionModal() });
     window.registerCmdTool({ id: 'open_hist',    cat: '📜 Histoire', icon: '📜', label: 'Galerie « Les maths ont une histoire » (mathematiciens.html)', kw: 'histoire mathematiciens thales pythagore euler lovelace', run: () => window.open('mathematiciens.html', '_blank', 'noopener') });
   }

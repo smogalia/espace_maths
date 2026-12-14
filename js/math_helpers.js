@@ -375,6 +375,9 @@ let OBJECTIFS_4E = [];
 let EXERCICEURS = [];
 let ERROR_BANK = [];
 window.MathTools = { frac, sqrt, xVar, eqAns, calcLine, fmtFr, fmtSp, randInt, pick, shuffle, renderBarModel, pythSteps, svgRightTri };
+window.frac = frac;
+window.sqrt = sqrt;
+window.fmtFr = fmtFr;
 window.registerChapter = function (chapter) {
   if (chapter && chapter.id) CHAPTERS.push(chapter);
 };

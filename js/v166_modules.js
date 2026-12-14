@@ -50,25 +50,24 @@
   };
 
   function renderTransTab() {
-    // Figure de départ : triangle A(-3,1), B(-1,1), C(-3,3) dans repère [-6,6] x [-5,5]
     const basePts = [
       { n: 'A', x: -3, y: 1 },
       { n: 'B', x: -1, y: 1 },
       { n: 'C', x: -3, y: 3 }
     ];
+    const signedDeg = trSt.ccw ? trSt.angle : -trSt.angle;
+    const rad = (signedDeg * Math.PI) / 180;
     const imgPts = basePts.map(p => {
       if (trSt.mode === 'trans') {
         return { n: p.n + "’", x: p.x + trSt.dx, y: p.y + trSt.dy };
       }
-      const signedDeg = trSt.ccw ? trSt.angle : -trSt.angle;
-      const rad = (signedDeg * Math.PI) / 180;
-      const nx = Math.round(p.x * Math.cos(rad) - p.y * Math.sin(rad));
-      const ny = Math.round(p.x * Math.sin(rad) + p.y * Math.cos(rad));
+      const nx = p.x * Math.cos(rad) - p.y * Math.sin(rad);
+      const ny = p.x * Math.sin(rad) + p.y * Math.cos(rad);
       return { n: p.n + "’", x: nx, y: ny };
     });
 
-    const W = 440, H = 280;
-    const cx = 220, cy = 140, step = 24;
+    const W = 440, H = 290;
+    const cx = 220, cy = 145, step = 24;
     const mx = (x) => cx + x * step;
     const my = (y) => cy - y * step;
 
@@ -82,24 +81,34 @@
       grid += `<line x1="16" y1="${py}" x2="${W - 16}" y2="${py}" stroke="${gy === 0 ? '#64748b' : '#e2e8f0'}" stroke-width="${gy === 0 ? 1.8 : 1}"/>`;
     }
 
-    const basePoly = basePts.map(p => `${mx(p.x)},${my(p.y)}`).join(' ');
-    const imgPoly = imgPts.map(p => `${mx(p.x)},${my(p.y)}`).join(' ');
+    const basePoly = basePts.map(p => `${mx(p.x).toFixed(1)},${my(p.y).toFixed(1)}`).join(' ');
+    const imgPoly = imgPts.map(p => `${mx(p.x).toFixed(1)},${my(p.y).toFixed(1)}`).join(' ');
 
     let guides = '';
     if (trSt.mode === 'trans') {
       guides = basePts.map((p, i) => {
         const q = imgPts[i];
-        return `<line x1="${mx(p.x)}" y1="${my(p.y)}" x2="${mx(q.x)}" y2="${my(q.y)}" stroke="#f59e0b" stroke-width="2" stroke-dasharray="5,4"/>`;
+        return `<line x1="${mx(p.x).toFixed(1)}" y1="${my(p.y).toFixed(1)}" x2="${mx(q.x).toFixed(1)}" y2="${my(q.y).toFixed(1)}" stroke="#f59e0b" stroke-width="2" stroke-dasharray="5,4"/>`;
       }).join('');
     } else {
-      // Centre O + rayons OA, OA' + cercle guide
       const rA = Math.hypot(basePts[0].x, basePts[0].y) * step;
+      const arcR = 34;
+      const ang0 = Math.atan2(-basePts[0].y, basePts[0].x);
+      const ang1 = Math.atan2(-imgPts[0].y, imgPts[0].x);
+      const sx = cx + arcR * Math.cos(ang0), sy = cy + arcR * Math.sin(ang0);
+      const ex = cx + arcR * Math.cos(ang1), ey = cy + arcR * Math.sin(ang1);
+      const largeArc = trSt.angle > 180 ? 1 : 0;
+      const sweep = trSt.ccw ? 0 : 1; // en SVG (y vers le bas), anti-horaire = sweep 0
+      const arcPath = (trSt.angle > 0 && trSt.angle < 360)
+        ? `<path d="M ${sx.toFixed(1)},${sy.toFixed(1)} A ${arcR},${arcR} 0 ${largeArc},${sweep} ${ex.toFixed(1)},${ey.toFixed(1)}" fill="none" stroke="#dc2626" stroke-width="2.8"/>`
+        : (trSt.angle === 360 ? `<circle cx="${cx}" cy="${cy}" r="${arcR}" fill="none" stroke="#dc2626" stroke-width="2.6"/>` : '');
       guides = `
-        <circle cx="${cx}" cy="${cy}" r="${rA.toFixed(1)}" fill="none" stroke="#f59e0b" stroke-width="1.8" stroke-dasharray="5,4"/>
-        <line x1="${cx}" y1="${cy}" x2="${mx(basePts[0].x)}" y2="${my(basePts[0].y)}" stroke="#f59e0b" stroke-width="2"/>
-        <line x1="${cx}" y1="${cy}" x2="${mx(imgPts[0].x)}" y2="${my(imgPts[0].y)}" stroke="#f59e0b" stroke-width="2"/>
+        <circle cx="${cx}" cy="${cy}" r="${rA.toFixed(1)}" fill="none" stroke="#f59e0b" stroke-width="1.6" stroke-dasharray="5,4"/>
+        <line x1="${cx}" y1="${cy}" x2="${mx(basePts[0].x).toFixed(1)}" y2="${my(basePts[0].y).toFixed(1)}" stroke="#f59e0b" stroke-width="2"/>
+        <line x1="${cx}" y1="${cy}" x2="${mx(imgPts[0].x).toFixed(1)}" y2="${my(imgPts[0].y).toFixed(1)}" stroke="#16a34a" stroke-width="2"/>
+        ${arcPath}
         <circle cx="${cx}" cy="${cy}" r="5" fill="#dc2626"/>
-        <text x="${cx + 8}" y="${cy + 14}" font-size="12" font-weight="900" fill="#dc2626">O (centre)</text>`;
+        <text x="${cx + 8}" y="${cy + 15}" font-size="12" font-weight="900" fill="#dc2626">O (centre • ${trSt.angle}°)</text>`;
     }
 
     return `
@@ -113,9 +122,15 @@
             <label>↔️ Δx = <strong>${trSt.dx > 0 ? '+' + trSt.dx : trSt.dx}</strong> <input type="range" min="-4" max="6" step="1" value="${trSt.dx}" oninput="mTrSet('dx',this.value)"></label>
             <label>↕️ Δy = <strong>${trSt.dy > 0 ? '+' + trSt.dy : trSt.dy}</strong> <input type="range" min="-4" max="2" step="1" value="${trSt.dy}" oninput="mTrSet('dy',this.value)"></label>
           </div>` : `
-          <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
-            ${[90, 180, 270].map(ang => `<button type="button" class="btn ${trSt.angle === ang ? 'btn-primary' : 'btn-secondary'}" style="padding:4px 10px; font-size:0.8rem;" onclick="mTrSet('ang',${ang})">${ang}°</button>`).join('')}
-            <button type="button" class="btn btn-secondary" style="padding:4px 10px; font-size:0.8rem;" onclick="mTrToggleDir()">${trSt.ccw ? '↺ Anti-horaire' : '↻ Horaire'}</button>
+          <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+            <label style="display:inline-flex; align-items:center; gap:6px; font-weight:900; font-size:0.84rem; color:#4338ca;">
+              🔄 Angle : <strong style="min-width:36px;">${trSt.angle}°</strong>
+              <input type="range" min="0" max="360" step="5" value="${trSt.angle}" style="width:140px;" oninput="mTrSet('ang',this.value)">
+            </label>
+            <div style="display:flex; gap:4px; flex-wrap:wrap;">
+              ${[0, 45, 90, 180, 270].map(ang => `<button type="button" class="btn ${trSt.angle === ang ? 'btn-primary' : 'btn-secondary'}" style="padding:3px 8px; font-size:0.75rem;" onclick="mTrSet('ang',${ang})">${ang}°</button>`).join('')}
+            </div>
+            <button type="button" class="btn btn-secondary" style="padding:4px 10px; font-size:0.78rem;" onclick="mTrToggleDir()">${trSt.ccw ? '↺ Anti-horaire' : '↻ Horaire'}</button>
           </div>`}
       </div>
 
@@ -125,8 +140,8 @@
           ${guides}
           <polygon points="${basePoly}" fill="rgba(37,99,235,0.22)" stroke="#2563eb" stroke-width="2.6"/>
           <polygon points="${imgPoly}" fill="rgba(22,163,74,0.24)" stroke="#16a34a" stroke-width="2.6"/>
-          ${basePts.map(p => `<circle cx="${mx(p.x)}" cy="${my(p.y)}" r="3.5" fill="#1d4ed8"/><text x="${mx(p.x) - 12}" y="${my(p.y) - 5}" font-size="11" font-weight="900" fill="#1e3a8a">${p.n}</text>`).join('')}
-          ${imgPts.map(p => `<circle cx="${mx(p.x)}" cy="${my(p.y)}" r="3.5" fill="#15803d"/><text x="${mx(p.x) + 6}" y="${my(p.y) - 5}" font-size="11" font-weight="900" fill="#14532d">${p.n}</text>`).join('')}
+          ${basePts.map(p => `<circle cx="${mx(p.x).toFixed(1)}" cy="${my(p.y).toFixed(1)}" r="3.5" fill="#1d4ed8"/><text x="${(mx(p.x) - 12).toFixed(1)}" y="${(my(p.y) - 5).toFixed(1)}" font-size="11" font-weight="900" fill="#1e3a8a">${p.n}</text>`).join('')}
+          ${imgPts.map(p => `<circle cx="${mx(p.x).toFixed(1)}" cy="${my(p.y).toFixed(1)}" r="3.5" fill="#15803d"/><text x="${(mx(p.x) + 6).toFixed(1)}" y="${(my(p.y) - 5).toFixed(1)}" font-size="11" font-weight="900" fill="#14532d">${p.n}</text>`).join('')}
         </svg>
       </div>
 

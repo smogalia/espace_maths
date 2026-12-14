@@ -217,31 +217,67 @@
   /* ========================================================================
    * 3. 🎲 SIMULATEUR « FRÉQUENCES & LOI DES GRANDS NOMBRES » (CH. 9 PROBAS)
    * ======================================================================== */
+  const DIE_GLYPHS = ['', '⚀', '⚁', '⚂', '⚃', '⚄', '⚅'];
+
   const prob = {
     mode: 'coin', // coin | die | urn
     urnRed: 3,
     urnBlue: 7,
     trials: 0,
     hits: 0,
-    history: [] // [{n, freq}]
+    history: [],     // [{n, f}]
+    lastOutcome: null, // { label, short, hit }
+    recent: [],      // 30 derniers tirages
+    counts: {}       // répartition par issue
   };
 
+  function resetProbState() {
+    prob.trials = 0;
+    prob.hits = 0;
+    prob.history = [];
+    prob.lastOutcome = null;
+    prob.recent = [];
+    prob.counts = {};
+  }
+
   function getProbConfig() {
-    if (prob.mode === 'coin') return { title: 'Pièce équilibrée — Obtenir « Pile »', pTheo: 0.5, frac: '1/2 (50 %)' };
-    if (prob.mode === 'die') return { title: 'Dé à 6 faces — Obtenir « 6 »', pTheo: 1 / 6, frac: '1/6 (≈ 16,7 %)' };
+    const mkF = (n, d) => (typeof window.frac === 'function' ? window.frac(n, d) : `${n}/${d}`);
+    if (prob.mode === 'coin') return { title: 'Pièce équilibrée — Obtenir « Pile »', pTheo: 0.5, fracHtml: `${mkF(1, 2)} (50 %)` };
+    if (prob.mode === 'die') return { title: 'Dé à 6 faces — Obtenir « 6 »', pTheo: 1 / 6, fracHtml: `${mkF(1, 6)} (≈ 16,7 %)` };
     const tot = Math.max(1, prob.urnRed + prob.urnBlue);
     return {
       title: `Urne (${prob.urnRed} 🔴 + ${prob.urnBlue} 🔵) — Tirer une boule Rouge`,
       pTheo: prob.urnRed / tot,
-      frac: `${prob.urnRed}/${tot} (${Math.round((prob.urnRed / tot) * 1000) / 10} %)`
+      fracHtml: `${mkF(prob.urnRed, tot)} (${Math.round((prob.urnRed / tot) * 1000) / 10} %)`
     };
   }
 
+  function drawOneProbOutcome() {
+    if (prob.mode === 'coin') {
+      const isPile = Math.random() < 0.5;
+      return { key: isPile ? 'Pile' : 'Face', label: isPile ? '🪙 Pile' : '⚪ Face', short: isPile ? 'P' : 'F', hit: isPile };
+    }
+    if (prob.mode === 'die') {
+      const f = Math.floor(Math.random() * 6) + 1;
+      return { key: String(f), label: `${DIE_GLYPHS[f]} Face ${f}`, short: `${DIE_GLYPHS[f]}${f}`, hit: f === 6 };
+    }
+    const tot = Math.max(1, prob.urnRed + prob.urnBlue);
+    const isRed = Math.random() < (prob.urnRed / tot);
+    return { key: isRed ? 'Rouge' : 'Bleue', label: isRed ? '🔴 Boule Rouge' : '🔵 Boule Bleue', short: isRed ? '🔴' : '🔵', hit: isRed };
+  }
+
   function runProbTrials(count) {
-    const cfg = getProbConfig();
     for (let i = 0; i < count; i++) {
       prob.trials++;
-      if (Math.random() < cfg.pTheo) prob.hits++;
+      const out = drawOneProbOutcome();
+      if (out.hit) prob.hits++;
+      prob.counts[out.key] = (prob.counts[out.key] || 0) + 1;
+      prob.lastOutcome = out;
+      // On garde toujours les 30 derniers tirages (efficace même pour +1000)
+      if (count - i <= 30) {
+        prob.recent.push(out);
+        if (prob.recent.length > 30) prob.recent.shift();
+      }
       if (prob.trials <= 40 || prob.trials % Math.max(1, Math.floor(prob.trials / 45)) === 0 || i === count - 1) {
         prob.history.push({ n: prob.trials, f: prob.hits / prob.trials });
       }
@@ -270,6 +306,12 @@
       }).join(' ');
     }
 
+    const distKeys = prob.mode === 'coin'
+      ? [{ k: 'Pile', lbl: '🪙 Pile', hit: true }, { k: 'Face', lbl: '⚪ Face', hit: false }]
+      : (prob.mode === 'die'
+        ? [1, 2, 3, 4, 5, 6].map(f => ({ k: String(f), lbl: `${DIE_GLYPHS[f]} ${f}`, hit: f === 6 }))
+        : [{ k: 'Rouge', lbl: '🔴 Rouge', hit: true }, { k: 'Bleue', lbl: '🔵 Bleue', hit: false }]);
+
     return `
       <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
         <div style="display:flex; gap:6px; flex-wrap:wrap;">
@@ -294,6 +336,31 @@
         <button type="button" class="btn btn-secondary" style="padding:6px 11px;" onclick="mProbReset()">↺ Réinitialiser</button>
       </div>
 
+      <div style="background:#ffffff; border:1.8px solid #cbd5e1; border-radius:13px; padding:10px 14px; display:flex; flex-direction:column; gap:8px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+          <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+            <span style="font-size:0.78rem; font-weight:900; color:#475569; text-transform:uppercase;">🎯 Dernier tirage :</span>
+            ${prob.lastOutcome
+              ? `<span style="padding:4px 12px; border-radius:999px; font-weight:900; font-size:0.94rem; background:${prob.lastOutcome.hit ? '#dcfce7' : '#f1f5f9'}; border:2px solid ${prob.lastOutcome.hit ? '#16a34a' : '#94a3b8'}; color:${prob.lastOutcome.hit ? '#14532d' : '#0f172a'};">${prob.lastOutcome.label} ${prob.lastOutcome.hit ? '✅ Issue favorable !' : ''}</span>`
+              : `<span style="font-size:0.84rem; color:#64748b; font-weight:700;">Aucun tirage lancé — clique sur « +1 tirage » pour voir l’issue en direct.</span>`}
+          </div>
+          <div style="display:flex; gap:5px; flex-wrap:wrap; align-items:center;">
+            ${distKeys.map(dk => {
+              const c = prob.counts[dk.k] || 0;
+              return `<span style="font-size:0.75rem; font-weight:900; padding:2px 8px; border-radius:8px; background:${dk.hit ? '#dcfce7' : '#f8fafc'}; border:1px solid ${dk.hit ? '#22c55e' : '#cbd5e1'}; color:${dk.hit ? '#14532d' : '#334155'};">${dk.lbl} : ${c}</span>`;
+            }).join('')}
+          </div>
+        </div>
+        ${prob.recent.length ? `
+          <div>
+            <div style="font-size:0.72rem; font-weight:800; color:#64748b; margin-bottom:4px;">Historique des ${prob.recent.length} derniers tirages (du plus ancien au plus récent) :</div>
+            <div style="display:flex; flex-wrap:wrap; gap:4px;">
+              ${prob.recent.map((r, idx) => `
+                <span style="display:inline-flex; align-items:center; justify-content:center; min-width:28px; height:26px; padding:0 6px; border-radius:7px; font-size:0.78rem; font-weight:900; background:${r.hit ? '#16a34a' : '#e2e8f0'}; color:${r.hit ? '#ffffff' : '#0f172a'}; border:${idx === prob.recent.length - 1 ? '2px solid #f59e0b' : '1px solid transparent'};">${r.short}</span>`).join('')}
+            </div>
+          </div>` : ''}
+      </div>
+
       <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(170px, 1fr)); gap:8px;">
         <div style="background:#eef2ff; border:1.5px solid #818cf8; border-radius:11px; padding:9px; text-align:center;">
           <div style="font-size:0.72rem; font-weight:900; color:#4338ca;">TIRAGES EFFECTUÉS</div>
@@ -301,11 +368,11 @@
         </div>
         <div style="background:#f0fdf4; border:1.5px solid #22c55e; border-radius:11px; padding:9px; text-align:center;">
           <div style="font-size:0.72rem; font-weight:900; color:#15803d;">FRÉQUENCE OBSERVÉE</div>
-          <div style="font-size:1.25rem; font-weight:900; color:#14532d;">${prob.trials ? (curFreq * 100).toFixed(1).replace('.', ',') + ' %' : '—'} <span style="font-size:0.78rem;">(${prob.hits}/${prob.trials})</span></div>
+          <div style="font-size:1.25rem; font-weight:900; color:#14532d;">${prob.trials ? (curFreq * 100).toFixed(1).replace('.', ',') + ' %' : '—'} <span style="font-size:0.78rem;">(${prob.hits} / ${prob.trials})</span></div>
         </div>
         <div style="background:#fef3c7; border:1.5px solid #f59e0b; border-radius:11px; padding:9px; text-align:center;">
           <div style="font-size:0.72rem; font-weight:900; color:#92400e;">PROBABILITÉ THÉORIQUE</div>
-          <div style="font-size:1.1rem; font-weight:900; color:#78350f;">${esc(cfg.frac)}</div>
+          <div style="font-size:1.08rem; font-weight:900; color:#78350f;">${cfg.fracHtml}</div>
         </div>
       </div>
 
@@ -316,11 +383,9 @@
           <text x="6" y="${padT + 8}" font-size="10" font-weight="800" fill="#64748b">100%</text>
           <text x="12" y="${padT + gh / 2 + 4}" font-size="10" font-weight="800" fill="#64748b">50%</text>
           <text x="18" y="${padT + gh}" font-size="10" font-weight="800" fill="#64748b">0%</text>
-          <!-- Ligne théorique -->
           <line x1="${padL}" y1="${yTheo.toFixed(1)}" x2="${W - padR}" y2="${yTheo.toFixed(1)}" stroke="#f59e0b" stroke-width="2.2" stroke-dasharray="6,4"/>
           <text x="${W - padR - 4}" y="${Math.max(padT + 12, yTheo - 5).toFixed(1)}" text-anchor="end" font-size="10" font-weight="900" fill="#b45309">Théorique (${Math.round(cfg.pTheo * 1000) / 10}%)</text>
-          <!-- Courbe observée -->
-          ${pts ? `<polyline points="${pts}" fill="none" stroke="#2563eb" stroke-width="2.6" stroke-linejoin="round"/>` : `<text x="${padL + gw / 2}" y="${padT + gh / 2}" text-anchor="middle" font-size="12" font-weight="800" fill="#94a3b8">Clique sur +10 ou +100 pour lancer la simulation</text>`}
+          ${pts ? `<polyline points="${pts}" fill="none" stroke="#2563eb" stroke-width="2.6" stroke-linejoin="round"/>` : `<text x="${padL + gw / 2}" y="${padT + gh / 2}" text-anchor="middle" font-size="12" font-weight="800" fill="#94a3b8">Clique sur +1, +10 ou +100 pour lancer la simulation</text>`}
         </svg>
       </div>`;
   }
@@ -519,10 +584,10 @@
   window.mGlisseSetDigits = (v) => { glisse.baseDigits = String(v || '425').replace(/[^0-9]/g, '') || '5'; refresh(); };
   window.mGlissePreset = (d, e) => { glisse.baseDigits = d; glisse.expShift = e; refresh(); };
   window.mGlisseShift = (delta) => { glisse.expShift = Math.max(-4, Math.min(4, glisse.expShift + delta)); refresh(); };
-  window.mProbMode = (m) => { prob.mode = m; prob.trials = 0; prob.hits = 0; prob.history = []; refresh(); };
-  window.mProbUrn = (k, v) => { const n = Math.max(1, Math.min(20, parseInt(v, 10) || 1)); if (k === 'r') prob.urnRed = n; else prob.urnBlue = n; prob.trials = 0; prob.hits = 0; prob.history = []; refresh(); };
+  window.mProbMode = (m) => { prob.mode = m; resetProbState(); refresh(); };
+  window.mProbUrn = (k, v) => { const n = Math.max(1, Math.min(20, parseInt(v, 10) || 1)); if (k === 'r') prob.urnRed = n; else prob.urnBlue = n; resetProbState(); refresh(); };
   window.mProbRun = runProbTrials;
-  window.mProbReset = () => { prob.trials = 0; prob.hits = 0; prob.history = []; refresh(); };
+  window.mProbReset = () => { resetProbState(); refresh(); };
 
   window.openGabaritsModal = openGabaritsModal;
   window.closeGabaritsModal = closeGabaritsModal;

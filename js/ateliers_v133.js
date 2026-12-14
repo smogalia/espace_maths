@@ -74,14 +74,14 @@ function renderBeltsModalBody() {
   body.innerHTML = `
     <div style="display:flex; flex-wrap:wrap; gap:6px;">
       ${CALC_BELTS.map(b => `
-        <button type="button" class="btn" style="padding:6px 11px; font-size:0.8rem; font-weight:900; background:${b.id === belt.id ? b.color : b.bg}; color:${b.id === belt.id ? '#fff' : b.color}; border:2px solid ${b.border};" onclick="selectBeltTbi('${b.id}')">
+        <button type="button" class="btn belt-pill-btn ${b.id === belt.id ? 'is-active' : ''}" data-belt="${b.id}" style="background:${b.id === belt.id ? b.color : b.bg}; color:${b.id === belt.id ? '#ffffff' : b.color}; border-color:${b.border};" onclick="selectBeltTbi('${b.id}')">
           ${b.emoji} ${b.name.replace('Ceinture ', '')}
         </button>`).join('')}
     </div>
-    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; background:${belt.bg}; border:2px solid ${belt.border}; border-radius:11px; padding:10px 14px;">
+    <div class="belt-banner-box" data-belt="${belt.id}" style="background:${belt.bg}; border-color:${belt.border};">
       <div>
-        <div style="font-weight:900; font-size:0.96rem; color:${belt.color};">${belt.emoji} ${belt.name} — ${belt.desc}</div>
-        <div style="font-size:0.78rem; color:#475569; font-weight:700;">4 coupons par feuille A4 (2 Sujets A + 2 Sujets B) + corrigé enseignant compact. Les élèves peuvent aussi passer cette ceinture sur le Portail Élèves (code <code>PH-CEI-...</code>).</div>
+        <div class="belt-banner-title" style="color:${belt.color};">${belt.emoji} ${belt.name} — ${belt.desc}</div>
+        <div class="belt-banner-sub">4 coupons par feuille A4 (2 Sujets A + 2 Sujets B) + corrigé enseignant compact. Les élèves peuvent aussi passer cette ceinture sur le Portail Élèves (code <code>PH-CEI-...</code>).</div>
       </div>
       <div style="display:flex; gap:7px; flex-wrap:wrap;">
         <button type="button" class="btn btn-secondary" onclick="regenerateBeltsPreview()">🎲 Régénérer</button>

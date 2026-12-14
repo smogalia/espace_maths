@@ -122,40 +122,129 @@
   };
 
   const PLAUS_CARDS = [
-    // Pythagore (3 Q)
+    // 1. Pythagore (4 Q)
     { cat: '📐 Pythagore', q: 'Dans ABC rectangle en A (AB = 6 cm, AC = 8 cm), un élève trouve BC = 100 cm à la calculatrice. Est-ce plausible ?', ok: false, exp: 'NON ! Il a oublié la racine carrée : BC² = 100, donc BC = √100 = 10 cm (un côté ne peut pas mesurer 100 cm quand les deux autres font 6 et 8 cm !).' },
     { cat: '📐 Pythagore', q: 'Dans EFG rectangle en E, l’hypoténuse mesure FG = 13 cm et EF = 5 cm. Un élève calcule EG = 15,2 cm. Est-ce plausible ?', ok: false, exp: 'NON ! L’hypoténuse [FG] = 13 cm doit toujours être le PLUS GRAND côté : un côté de l’angle droit ne peut pas mesurer 15,2 cm (il a additionné au lieu de soustraire : EG = √(169−25) = 12 cm).' },
     { cat: '📐 Pythagore', q: 'Dans un triangle rectangle dont les côtés de l’angle droit mesurent 5 cm et 7 cm, un élève trouve une hypoténuse d’environ 8,6 cm. Est-ce plausible ?', ok: true, exp: 'OUI ! 5² + 7² = 25 + 49 = 74, et √74 ≈ 8,6 cm (bien compris entre 8 et 9, et plus grand que 7 cm).' },
+    { cat: '📐 Pythagore', q: 'Dans un triangle rectangle, les deux côtés de l’angle droit mesurent 9 cm et 12 cm. Un élève trouve une hypoténuse de 10 cm. Est-ce plausible ?', ok: false, exp: 'NON ! L’hypoténuse doit être strictement plus longue que 12 cm : √(81 + 144) = √225 = 15 cm.' },
 
-    // Cosinus & Thalès (3 Q)
+    // 2. Cosinus & Thalès (4 Q)
     { cat: '📐 Cosinus & Thalès', q: 'Un élève trouve cos(Â) = 1,45 dans un triangle rectangle. Est-ce plausible ?', ok: false, exp: 'NON ! Le cosinus d’un angle aigu est toujours strictement compris entre 0 et 1 (car le côté adjacent est plus court que l’hypoténuse).' },
     { cat: '📐 Cosinus & Thalès', q: 'Dans une configuration de Thalès où le grand triangle est 2 fois plus grand que le petit (rapport 2), un segment initial de 3,5 cm devient 7 cm. Est-ce plausible ?', ok: true, exp: 'OUI ! 3,5 × 2 = 7 cm : un agrandissement de rapport 2 double bien toutes les longueurs.' },
     { cat: '📐 Cosinus & Thalès', q: 'Dans un triangle rectangle, l’hypoténuse vaut 12 cm et un élève calcule le côté adjacent : AB = 12 ÷ cos(30°) ≈ 13,9 cm. Est-ce plausible ?', ok: false, exp: 'NON ! Le côté adjacent ne peut pas être plus long que l’hypoténuse (12 cm). Il fallait multiplier : AB = 12 × cos(30°) ≈ 10,4 cm.' },
+    { cat: '📐 Cosinus & Thalès', q: 'Dans une configuration de Thalès, M ∈ [AB] avec AM = 3 cm et AB = 9 cm. Un élève calcule MN = 4 cm sachant que BC = 12 cm. Est-ce plausible ?', ok: true, exp: 'OUI ! Le petit triangle est une réduction de rapport 3/9 = 1/3, et 12 × 1/3 = 4 cm.' },
 
-    // Vitesse & Durées (3 Q)
+    // 3. Vitesse & Durées (4 Q)
     { cat: '⏱️ Vitesse & Durées', q: 'Une voiture roule à 80 km/h pendant 1 h 30 min. Un élève trouve d = 120 km. Est-ce plausible ?', ok: true, exp: 'OUI ! En 1 h elle fait 80 km, en 30 min (demi-heure) elle fait 40 km → 80 + 40 = 120 km.' },
-    { cat: '⏱️ Vitesse & Durées', q: 'Un élève calcule la vitesse moyenne d’un piéton qui se rend au collège et trouve v = 48 km/h. Est-ce plausible ?', ok: false, exp: 'NON ! Un piéton marche autour de 4 à 5 km/h (48 km/h correspond à une voiture ou un scooter en ville !).' },
+    { cat: '⏱️ Vitesse & Durées', q: 'Un élève calcule la vitesse moyenne d’un piéton qui se rend au collège Paul Hermann et trouve v = 48 km/h. Est-ce plausible ?', ok: false, exp: 'NON ! Un piéton marche autour de 4 à 5 km/h (48 km/h correspond à une voiture ou un scooter en ville !).' },
     { cat: '⏱️ Vitesse & Durées', q: 'Un avion parcourt 2 400 km en 3 heures. Un élève trouve une vitesse moyenne de 800 km/h. Est-ce plausible ?', ok: true, exp: 'OUI ! 2 400 ÷ 3 = 800 km/h, ce qui est exactement la vitesse de croisière d’un avion de ligne.' },
+    { cat: '⏱️ Vitesse & Durées', q: 'Sur la route des Tamarins, une voiture met 45 min pour parcourir 60 km. Un élève trouve une vitesse de 45 km/h. Est-ce plausible ?', ok: false, exp: 'NON ! Elle fait déjà 60 km en MOINS d’une heure, donc sa vitesse dépasse forcément 60 km/h (ici 60 ÷ 0,75 = 80 km/h).' },
 
-    // Pourcentages & Prix (3 Q)
+    // 4. Pourcentages & Prix (4 Q)
     { cat: '🛍️ Pourcentages & Prix', q: 'Un pull de 40 € est soldé à −25 %. Un élève annonce un nouveau prix de 10 €. Est-ce plausible ?', ok: false, exp: 'NON ! 10 € correspond au montant de la remise (le quart), pas au prix final ! Le nouveau prix est 40 − 10 = 30 €.' },
     { cat: '🛍️ Pourcentages & Prix', q: 'Un abonnement à 20 € augmente de 10 %. Un élève trouve un nouveau tarif de 22 €. Est-ce plausible ?', ok: true, exp: 'OUI ! 10 % de 20 € = 2 €, donc 20 + 2 = 22 € (cohérent : le prix a légèrement augmenté).' },
     { cat: '🛍️ Pourcentages & Prix', q: 'Après une réduction de 15 % sur un vélo à 200 €, un élève trouve un prix soldé de 230 €. Est-ce plausible ?', ok: false, exp: 'NON ! Après une réduction, le prix doit BAISSER (être inférieur à 200 €). L’élève a ajouté 30 € au lieu de les soustraire (prix correct : 170 €).' },
+    { cat: '🛍️ Pourcentages & Prix', q: 'Un sac à 50 € bénéficie d’une réduction de 20 %. Un élève trouve un nouveau prix de 40 €. Est-ce plausible ?', ok: true, exp: 'OUI ! 20 % de 50 € = 10 € de remise → 50 − 10 = 40 €.' },
 
-    // Statistiques (3 Q)
+    // 5. Statistiques (4 Q)
     { cat: '📊 Statistiques', q: 'Les notes d’un élève sont 8 ; 10 ; 12 ; 14. Il trouve une moyenne de 16 / 20. Est-ce plausible ?', ok: false, exp: 'NON ! La moyenne d’une série est toujours comprise entre la plus petite valeur (8) et la plus grande (14). Ici elle vaut 11.' },
-    { cat: '📊 Statistiques', q: 'Pour une série de températures comprises entre 19 °C et 31 °C, un élève annonce une étendue de −12 °C. Est-ce plausible ?', ok: false, exp: 'NON ! L’étendue est « Maximum − Minimum », elle est toujours POSITIVE ou nulle : 31 − 19 = 12 °C.' },
+    { cat: '📊 Statistiques', q: 'Pour une série de températures comprises entre 19 °C et 31 °C à Saint-Pierre, un élève annonce une étendue de −12 °C. Est-ce plausible ?', ok: false, exp: 'NON ! L’étendue est « Maximum − Minimum », elle est toujours POSITIVE ou nulle : 31 − 19 = 12 °C.' },
     { cat: '📊 Statistiques', q: 'Dans la série 6 ; 9 ; 11 ; 13 ; 18, un élève trouve une médiane de 11. Est-ce plausible ?', ok: true, exp: 'OUI ! La série est rangée dans l’ordre croissant (5 valeurs) et 11 est bien la 3e valeur centrale.' },
+    { cat: '📊 Statistiques', q: 'Dans une classe de 25 élèves, un élève additionne les fréquences de toutes les catégories et obtient un total de 125 %. Est-ce plausible ?', ok: false, exp: 'NON ! La somme de toutes les fréquences d’une série vaut toujours exactement 1 (soit 100 %).' },
 
-    // Probabilités (2 Q)
+    // 6. Probabilités (4 Q)
     { cat: '🎲 Probabilités', q: 'Un élève calcule la probabilité de tirer une boule rouge et trouve p = 1,2. Est-ce plausible ?', ok: false, exp: 'NON ! Une probabilité est toujours comprise entre 0 (impossible) et 1 (certain).' },
     { cat: '🎲 Probabilités', q: 'En lançant un dé équilibré à 6 faces, un élève trouve que la probabilité d’obtenir un multiple de 3 est 1/3. Est-ce plausible ?', ok: true, exp: 'OUI ! Les multiples de 3 sont 3 et 6 (2 issues sur 6), soit 2/6 = 1/3 ≈ 0,33 (bien entre 0 et 1).' },
+    { cat: '🎲 Probabilités', q: 'Un élève calcule la probabilité d’un événement et obtient p = −0,25. Est-ce plausible ?', ok: false, exp: 'NON ! Une probabilité ne peut JAMAIS être négative (toujours 0 ≤ p ≤ 1).' },
+    { cat: '🎲 Probabilités', q: 'Dans un sac contenant 4 billes vertes et 6 billes jaunes, un élève annonce une probabilité de 2/5 de tirer une bille verte. Est-ce plausible ?', ok: true, exp: 'OUI ! Il y a 10 billes au total : 4/10 = 2/5 = 0,4 (bien compris entre 0 et 1).' },
 
-    // Aires, Volumes & Nombres (3 Q)
+    // 7. Aires & Volumes (4 Q)
     { cat: '🧊 Aires & Volumes', q: 'Un cône a exactement la même base et la même hauteur qu’un cylindre de volume 90 cm³. Un élève trouve V_cône = 270 cm³. Est-ce plausible ?', ok: false, exp: 'NON ! Le cône est contenu dans le cylindre : son volume est 3 fois PLUS PETIT (90 ÷ 3 = 30 cm³), il a multiplié par 3 au lieu de diviser !' },
+    { cat: '🧊 Aires & Volumes', q: 'Pour calculer l’aire d’un rectangle de 8 cm sur 5 cm, un élève trouve 40 cm². Est-ce plausible ?', ok: true, exp: 'OUI ! L × l = 8 × 5 = 40 cm² (unité d’aire cohérente).' },
+    { cat: '🧊 Aires & Volumes', q: 'Un élève calcule le volume d’un pavé droit de dimensions 4 cm, 3 cm et 2 cm et trouve −24 cm³. Est-ce plausible ?', ok: false, exp: 'NON ! Une longueur, une aire ou un volume sont toujours strictement POSITIFS (ici 24 cm³).' },
+    { cat: '🧊 Aires & Volumes', q: 'Une pyramide à base carrée de côté 6 cm et de hauteur 10 cm a un volume annoncé de 120 cm³. Est-ce plausible ?', ok: true, exp: 'OUI ! Aire de base = 6 × 6 = 36 cm², puis (36 × 10) ÷ 3 = 120 cm³.' },
+
+    // 8. Relatifs & Fractions (4 Q)
     { cat: '± Relatifs & Fractions', q: 'Un élève calcule (−12) × (−5) et trouve −60. Est-ce plausible ?', ok: false, exp: 'NON ! Le produit de deux nombres de MÊME signe (deux négatifs) est toujours POSITIF : (−12) × (−5) = +60.' },
-    { cat: '± Relatifs & Fractions', q: 'Un élève calcule 3/4 de 20 € et trouve 15 €. Est-ce plausible ?', ok: true, exp: 'OUI ! 3/4 est inférieur à 1 mais supérieur à la moitié (10 €) : (20 ÷ 4) × 3 = 15 €.' }
+    { cat: '± Relatifs & Fractions', q: 'Un élève calcule 3/4 de 20 € et trouve 15 €. Est-ce plausible ?', ok: true, exp: 'OUI ! 3/4 est inférieur à 1 mais supérieur à la moitié (10 €) : (20 ÷ 4) × 3 = 15 €.' },
+    { cat: '± Relatifs & Fractions', q: 'Un élève additionne deux nombres négatifs (−7) + (−9) et trouve +16. Est-ce plausible ?', ok: false, exp: 'NON ! La somme de deux nombres négatifs est toujours NÉGATIVE : (−7) + (−9) = −16.' },
+    { cat: '± Relatifs & Fractions', q: 'Un élève calcule 1/2 + 1/4 et trouve 3/4. Est-ce plausible ?', ok: true, exp: 'OUI ! Une moitié plus un quart donne bien trois quarts : 2/4 + 1/4 = 3/4.' }
   ];
+
+  // Générateur paramétrique de complément pour garantir exactement 10 ou 15 Q même si l'enseignant filtre 1 seul thème
+  function genPlausDynamic(cat) {
+    const r = (a, b) => Math.floor(Math.random() * (b - a + 1)) + a;
+    const pk = (arr) => arr[Math.floor(Math.random() * arr.length)];
+    const wantTrue = Math.random() < 0.42;
+
+    if (cat === '📐 Pythagore') {
+      const a = r(3, 9), b = r(4, 11);
+      const c2 = a * a + b * b;
+      const c = Math.round(Math.sqrt(c2) * 10) / 10;
+      if (wantTrue) {
+        return { cat, q: `Dans un triangle rectangle dont les côtés de l’angle droit mesurent ${a} cm et ${b} cm, un élève trouve une hypoténuse d’environ ${String(c).replace('.', ',')} cm. Est-ce plausible ?`, ok: true, exp: `OUI ! ${a}² + ${b}² = ${c2} et √${c2} ≈ ${String(c).replace('.', ',')} cm (bien plus grand que ${Math.max(a, b)} cm).` };
+      }
+      const wrong = Math.random() < 0.5 ? c2 : Math.max(2, Math.min(a, b) - 1);
+      return { cat, q: `Dans un triangle rectangle de côtés de l’angle droit ${a} cm et ${b} cm, un élève trouve une hypoténuse de ${wrong} cm. Est-ce plausible ?`, ok: false, exp: wrong === c2 ? `NON ! Il a oublié la racine carrée : c² = ${c2}, donc c = √${c2} ≈ ${String(c).replace('.', ',')} cm.` : `NON ! L’hypoténuse est toujours le plus grand côté : elle doit dépasser ${Math.max(a, b)} cm !` };
+    }
+    if (cat === '📐 Cosinus & Thalès') {
+      if (wantTrue) {
+        const hyp = pk([8, 10, 12, 15, 20]);
+        const adj = Math.round(hyp * 0.8 * 10) / 10;
+        return { cat, q: `Dans un triangle rectangle d’hypoténuse ${hyp} cm, un élève trouve un côté adjacent de ${String(adj).replace('.', ',')} cm pour un angle aigu. Est-ce plausible ?`, ok: true, exp: `OUI ! Le côté adjacent (${String(adj).replace('.', ',')} cm) est bien strictement inférieur à l’hypoténuse (${hyp} cm).` };
+      }
+      const badCos = pk(['1,15', '1,32', '1,8', '−0,4']);
+      return { cat, q: `Un élève calcule le cosinus d’un angle aigu dans un triangle rectangle et obtient cos(Â) = ${badCos}. Est-ce plausible ?`, ok: false, exp: `NON ! Pour un angle aigu, 0 < cos(Â) < 1 obligatoirement.` };
+    }
+    if (cat === '⏱️ Vitesse & Durées') {
+      const v = pk([60, 80, 90, 100]);
+      const d = v * 1.5;
+      if (wantTrue) {
+        return { cat, q: `Une voiture roule à ${v} km/h pendant 1 h 30 min. Un élève trouve une distance de ${d} km. Est-ce plausible ?`, ok: true, exp: `OUI ! 1 h 30 min = 1,5 h, et ${v} × 1,5 = ${d} km.` };
+      }
+      const badD = Math.round(v * 0.6);
+      return { cat, q: `Une voiture roule à ${v} km/h pendant 1 h 30 min. Un élève trouve qu’elle parcourt ${badD} km. Est-ce plausible ?`, ok: false, exp: `NON ! En 1 heure elle fait déjà ${v} km, donc en 1 h 30 min elle parcourt forcément plus que ${v} km (ici ${d} km).` };
+    }
+    if (cat === '🛍️ Pourcentages & Prix') {
+      const p = pk([40, 60, 80, 120, 160]);
+      const rem = p * 0.25;
+      if (wantTrue) {
+        return { cat, q: `Un article de ${p} € est soldé à −25 %. Un élève trouve un nouveau prix de ${p - rem} €. Est-ce plausible ?`, ok: true, exp: `OUI ! 25 % = 1/4 de ${p} € = ${rem} € de remise → ${p} − ${rem} = ${p - rem} €.` };
+      }
+      const badP = p + rem;
+      return { cat, q: `Un article de ${p} € baisse de 25 %. Un élève annonce un nouveau prix de ${badP} €. Est-ce plausible ?`, ok: false, exp: `NON ! Après une baisse, le prix doit être INFÉRIEUR à ${p} € (l’élève a ajouté la remise au lieu de la soustraire : prix = ${p - rem} €).` };
+    }
+    if (cat === '📊 Statistiques') {
+      const n1 = r(6, 10), n2 = n1 + 2, n3 = n2 + 2, n4 = n3 + 2;
+      const moy = (n1 + n2 + n3 + n4) / 4;
+      if (wantTrue) {
+        return { cat, q: `Les notes d’un élève sont ${n1} ; ${n2} ; ${n3} ; ${n4}. Il trouve une moyenne de ${moy} / 20. Est-ce plausible ?`, ok: true, exp: `OUI ! ${moy} est bien compris entre ${n1} et ${n4} (et exactement égal au centre de la série).` };
+      }
+      const badM = n4 + 2;
+      return { cat, q: `Les notes d’un élève sont ${n1} ; ${n2} ; ${n3} ; ${n4}. Il trouve une moyenne de ${badM} / 20. Est-ce plausible ?`, ok: false, exp: `NON ! Une moyenne ne peut jamais dépasser la plus grande note (${n4}). Ici elle vaut ${moy}.` };
+    }
+    if (cat === '🎲 Probabilités') {
+      if (wantTrue) {
+        const a = r(1, 4), b = r(a + 1, 9);
+        return { cat, q: `Dans un tirage au hasard, un élève trouve une probabilité égale à ${a}/${b}. Est-ce plausible ?`, ok: true, exp: `OUI ! Comme ${a} < ${b}, la fraction ${a}/${b} est bien comprise entre 0 et 1.` };
+      }
+      const a = r(6, 11), b = r(2, 5);
+      return { cat, q: `Dans une expérience aléatoire, un élève trouve une probabilité égale à ${a}/${b}. Est-ce plausible ?`, ok: false, exp: `NON ! Comme ${a} > ${b}, ${a}/${b} est supérieur à 1, ce qui est impossible pour une probabilité.` };
+    }
+    if (cat === '🧊 Aires & Volumes') {
+      const vCyl = pk([30, 60, 90, 120, 150]);
+      if (wantTrue) {
+        return { cat, q: `Un cylindre a un volume de ${vCyl} cm³. Un cône de même base et même hauteur a un volume annoncé de ${vCyl / 3} cm³. Est-ce plausible ?`, ok: true, exp: `OUI ! Le volume du cône est 3 fois plus petit : ${vCyl} ÷ 3 = ${vCyl / 3} cm³.` };
+      }
+      return { cat, q: `Un cylindre a un volume de ${vCyl} cm³. Un élève trouve qu’un cône de même base et même hauteur a un volume de ${vCyl * 3} cm³. Est-ce plausible ?`, ok: false, exp: `NON ! Le cône rentre DANS le cylindre : son volume vaut ${vCyl} ÷ 3 = ${vCyl / 3} cm³ (pas × 3 !).` };
+    }
+    // Relatifs & Fractions
+    const a = r(3, 9), b = r(2, 8);
+    if (wantTrue) {
+      return { cat: '± Relatifs & Fractions', q: `Un élève calcule (−${a}) × (−${b}) et trouve +${a * b}. Est-ce plausible ?`, ok: true, exp: `OUI ! Produit de deux nombres de même signe → résultat positif (+${a * b}).` };
+    }
+    return { cat: '± Relatifs & Fractions', q: `Un élève calcule (−${a}) × (−${b}) et trouve −${a * b}. Est-ce plausible ?`, ok: false, exp: `NON ! Le produit de deux nombres négatifs est toujours POSITIF (+${a * b}).` };
+  }
 
   const plSt = {
     selectedThemes: [], // vide = tous
@@ -170,6 +259,9 @@
   };
 
   function buildPlausDeck() {
+    const activeCats = plSt.selectedThemes.length
+      ? [...plSt.selectedThemes]
+      : [...new Set(PLAUS_CARDS.map(c => c.cat))];
     let pool = plSt.selectedThemes.length
       ? PLAUS_CARDS.filter(c => plSt.selectedThemes.includes(c.cat))
       : [...PLAUS_CARDS];
@@ -181,8 +273,24 @@
         [pool[i], pool[j]] = [pool[j], pool[i]];
       }
     }
-    const take = (plSt.limit > 0) ? Math.min(plSt.limit, pool.length) : pool.length;
-    plSt.deck = pool.slice(0, take);
+    if (plSt.limit > 0) {
+      const deck = pool.slice(0, plSt.limit);
+      // Si l'utilisateur demande 10 ou 15 Q sur 1 seul thème, compléter automatiquement par le générateur paramétrique
+      const seenQ = new Set(deck.map(x => x.q));
+      let guard = 0;
+      while (deck.length < plSt.limit && guard < 80) {
+        guard++;
+        const cat = activeCats[deck.length % activeCats.length];
+        const dyn = genPlausDynamic(cat);
+        if (!seenQ.has(dyn.q)) {
+          seenQ.add(dyn.q);
+          deck.push(dyn);
+        }
+      }
+      plSt.deck = deck;
+    } else {
+      plSt.deck = pool;
+    }
     plSt.results = Array(plSt.deck.length).fill(null);
     plSt.idx = 0;
     plSt.picked = null;
@@ -293,7 +401,7 @@
 
   if (typeof window.registerCmdTool === 'function') {
     window.registerCmdTool({ id: 'tool_rep3t',  cat: '🧭 REP+',   icon: '🧭', label: 'Séance Type REP+ en 3 Temps (Rituel → Manip → Bilan)', kw: 'rep seance type 3 temps rituel cadre dispersion', run: openRepSessionModal });
-    window.registerCmdTool({ id: 'tool_plaus',  cat: '🔍 Rituel', icon: '🔍', label: 'Relecture Critique : « Ce résultat est-il plausible ? » (20 Q • Paramétrable)', kw: 'relecture critique plausible ordre grandeur calculatrice verifier', run: openPlausibilityModal });
+    window.registerCmdTool({ id: 'tool_plaus',  cat: '🔍 Rituel', icon: '🔍', label: 'Relecture Critique : « Ce résultat est-il plausible ? » (32+ Q • Paramétrable)', kw: 'relecture critique plausible ordre grandeur calculatrice verifier', run: openPlausibilityModal });
   }
 
   document.addEventListener('keydown', (e) => {

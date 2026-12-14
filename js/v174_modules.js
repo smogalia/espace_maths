@@ -22,24 +22,28 @@
   const cosSt = { deg: 35, hyp: 10, findMode: 'adj' }; // adj | angle
 
   function renderCosinusTab() {
+    const mkF = (n, d) => (typeof window.frac === 'function' ? window.frac(n, d) : `${n}/${d}`);
     const rad = (cosSt.deg * Math.PI) / 180;
     const cosVal = Math.cos(rad);
     const adj = cosSt.hyp * cosVal;
     const opp = cosSt.hyp * Math.sin(rad);
     const fmt = (n, d = 2) => n.toFixed(d).replace('.', ',');
 
-    // Dessin triangle ABC rectangle en B : A à gauche, B en bas à droite, C en haut à droite
-    const ax = 65, ay = 195;
-    const basePx = Math.max(120, Math.min(250, 240 * cosVal));
+    // Dessin triangle ABC rectangle en B : dimensions STRICTEMENT proportionnelles à l'hypoténuse AC (4..20 cm)
+    const ax = 58, ay = 216;
+    const pxPerCm = 10; // hyp=4 -> 40 px | hyp=10 -> 100 px | hyp=20 -> 200 px
+    const basePx = adj * pxPerCm;
+    const hPx = opp * pxPerCm;
     const bx = ax + basePx, by = ay;
-    const hPx = Math.max(55, Math.min(145, 240 * Math.sin(rad)));
     const cx = bx, cy = by - hPx;
+    const arcR = Math.min(34, Math.max(14, basePx * 0.42));
+    const sqSz = Math.min(13, Math.max(7, Math.min(basePx, hPx) * 0.25));
 
     return `
       <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; background:#f8fafc; border:1.5px solid #cbd5e1; border-radius:12px; padding:10px 14px;">
         <div style="display:flex; gap:14px; flex-wrap:wrap; align-items:center; font-weight:900; font-size:0.84rem;">
-          <label style="color:#1d4ed8;">📐 Angle Â = <strong>${cosSt.deg}°</strong> <input type="range" min="15" max="75" step="1" value="${cosSt.deg}" oninput="mCosSet('d',this.value)"></label>
-          <label style="color:#dc2626;">📏 Hypoténuse AC = <strong>${cosSt.hyp} cm</strong> <input type="range" min="4" max="20" step="1" value="${cosSt.hyp}" oninput="mCosSet('h',this.value)"></label>
+          <label style="color:#1d4ed8;">📐 Angle Â = <strong>${cosSt.deg}°</strong> <input type="range" min="15" max="75" step="1" value="${cosSt.deg}" oninput="mCos4eSet('d',this.value)"></label>
+          <label style="color:#dc2626;">📏 Hypoténuse AC = <strong>${cosSt.hyp} cm</strong> <input type="range" min="4" max="20" step="1" value="${cosSt.hyp}" oninput="mCos4eSet('h',this.value)"></label>
         </div>
         <div style="display:flex; gap:6px;">
           <button type="button" class="btn ${cosSt.findMode === 'adj' ? 'btn-primary' : 'btn-secondary'}" style="padding:4px 10px; font-size:0.78rem;" onclick="mCosMode('adj')">Calculer AB</button>
@@ -49,39 +53,36 @@
 
       <div style="display:grid; grid-template-columns:1.15fr 0.95fr; gap:14px; align-items:center;">
         <div style="background:#ffffff; border:1.8px solid #cbd5e1; border-radius:14px; padding:8px;">
-          <svg viewBox="0 0 380 230" style="width:100%; height:auto; display:block;">
+          <svg viewBox="0 0 380 250" style="width:100%; height:auto; display:block;">
             <polygon points="${ax},${ay} ${bx.toFixed(1)},${by} ${cx.toFixed(1)},${cy.toFixed(1)}" fill="rgba(37,99,235,0.12)" stroke="#1e293b" stroke-width="2.6"/>
-            <!-- Angle droit en B -->
-            <polyline points="${(bx - 14).toFixed(1)},${by} ${(bx - 14).toFixed(1)},${(by - 14).toFixed(1)} ${bx.toFixed(1)},${(by - 14).toFixed(1)}" fill="none" stroke="#16a34a" stroke-width="2.4"/>
-            <!-- Hypoténuse AC (rouge) & Côté adjacent AB (bleu) -->
+            <polyline points="${(bx - sqSz).toFixed(1)},${by} ${(bx - sqSz).toFixed(1)},${(by - sqSz).toFixed(1)} ${bx.toFixed(1)},${(by - sqSz).toFixed(1)}" fill="none" stroke="#16a34a" stroke-width="2.2"/>
             <line x1="${ax}" y1="${ay}" x2="${cx.toFixed(1)}" y2="${cy.toFixed(1)}" stroke="#dc2626" stroke-width="3.2"/>
             <line x1="${ax}" y1="${ay}" x2="${bx.toFixed(1)}" y2="${by}" stroke="#2563eb" stroke-width="3.2"/>
-            <!-- Arc angle A -->
-            <path d="M ${ax + 34},${ay} A 34,34 0 0,0 ${(ax + 34 * Math.cos(rad)).toFixed(1)},${(ay - 34 * Math.sin(rad)).toFixed(1)}" fill="none" stroke="#d97706" stroke-width="2.6"/>
-            <text x="${ax + 40}" y="${ay - 10}" font-size="12" font-weight="900" fill="#b45309">${cosSt.deg}°</text>
-            <text x="${ax - 15}" y="${ay + 5}" font-size="14" font-weight="900">A</text>
-            <text x="${(bx + 7).toFixed(1)}" y="${by + 5}" font-size="14" font-weight="900">B (90°)</text>
-            <text x="${(cx + 6).toFixed(1)}" y="${(cy - 4).toFixed(1)}" font-size="14" font-weight="900">C</text>
-            <text x="${((ax + bx) / 2).toFixed(1)}" y="${ay + 18}" text-anchor="middle" font-size="11.5" font-weight="900" fill="#1d4ed8">Adjacent AB ≈ ${fmt(adj)} cm</text>
-            <text x="${((ax + cx) / 2 - 14).toFixed(1)}" y="${((ay + cy) / 2 - 8).toFixed(1)}" text-anchor="end" font-size="11.5" font-weight="900" fill="#dc2626">Hyp. AC = ${cosSt.hyp} cm</text>
+            <path d="M ${(ax + arcR).toFixed(1)},${ay} A ${arcR.toFixed(1)},${arcR.toFixed(1)} 0 0,0 ${(ax + arcR * Math.cos(rad)).toFixed(1)},${(ay - arcR * Math.sin(rad)).toFixed(1)}" fill="none" stroke="#d97706" stroke-width="2.6"/>
+            <text x="${(ax + arcR + 7).toFixed(1)}" y="${(ay - 8).toFixed(1)}" font-size="11.5" font-weight="900" fill="#b45309">${cosSt.deg}°</text>
+            <text x="${ax - 15}" y="${ay + 5}" font-size="14" font-weight="900" fill="#0f172a">A</text>
+            <text x="${(bx + 7).toFixed(1)}" y="${by + 5}" font-size="13.5" font-weight="900" fill="#0f172a">B (90°)</text>
+            <text x="${(cx + 6).toFixed(1)}" y="${Math.max(14, cy - 4).toFixed(1)}" font-size="14" font-weight="900" fill="#0f172a">C</text>
+            <text x="${Math.max(95, (ax + bx) / 2).toFixed(1)}" y="${ay + 22}" text-anchor="middle" font-size="11.5" font-weight="900" fill="#1d4ed8">Adjacent AB ≈ ${fmt(adj)} cm</text>
+            <text x="${Math.max(105, (ax + cx) / 2 - 10).toFixed(1)}" y="${Math.max(18, (ay + cy) / 2 - 8).toFixed(1)}" text-anchor="end" font-size="11.5" font-weight="900" fill="#dc2626">Hyp. AC = ${cosSt.hyp} cm</text>
           </svg>
         </div>
 
         <div style="display:flex; flex-direction:column; gap:9px;">
           <div style="background:#eef2ff; border:2px solid #4f46e5; border-radius:13px; padding:11px 13px;">
             <div style="font-size:0.74rem; font-weight:900; color:#4338ca; text-transform:uppercase;">Formule du Cosinus (ABC rectangle en B)</div>
-            <div style="font-size:0.95rem; font-weight:900; font-family:monospace; color:#1e1b4b; margin-top:4px;">
-              cos(Â) = Côté Adjacent ÷ Hypoténuse = AB ÷ AC
+            <div style="font-size:0.98rem; font-weight:900; color:#1e1b4b; margin-top:5px;">
+              cos(Â) = ${mkF('Côté Adjacent', 'Hypoténuse')} = ${mkF('AB', 'AC')}
             </div>
-            <div style="font-size:0.84rem; font-weight:800; color:#334155; margin-top:3px;">
-              cos(${cosSt.deg}°) ≈ <strong>${fmt(cosVal, 3)}</strong> (toujours compris entre 0 et 1)
+            <div style="font-size:0.84rem; font-weight:800; color:#334155; margin-top:4px;">
+              cos(${cosSt.deg}°) ≈ <strong>${fmt(cosVal, 3)}</strong> (ne dépend QUE de l’angle Â)
             </div>
           </div>
 
-          <div style="background:#f0fdf4; border:2px solid #16a34a; border-radius:13px; padding:11px 13px; font-size:0.86rem; font-weight:800; color:#14532d;">
+          <div style="background:#f0fdf4; border:2px solid #16a34a; border-radius:13px; padding:11px 13px; font-size:0.86rem; font-weight:800; color:#14532d; line-height:1.55;">
             ${cosSt.findMode === 'adj'
-              ? `📏 <strong>Calculer AB :</strong><br>cos(${cosSt.deg}°) = AB ÷ ${cosSt.hyp}<br>AB = ${cosSt.hyp} × cos(${cosSt.deg}°) ≈ <strong>${fmt(adj, 2)} cm</strong>`
-              : `📐 <strong>Calculer l’angle Â (Arccos) :</strong><br>cos(Â) = ${fmt(adj, 2)} ÷ ${cosSt.hyp} ≈ ${fmt(cosVal, 3)}<br>Â = Arccos(${fmt(cosVal, 3)}) = <strong>${cosSt.deg}°</strong>`}
+              ? `📏 <strong>Calculer AB :</strong><br>cos(${cosSt.deg}°) = ${mkF('AB', cosSt.hyp)}<br>AB = ${cosSt.hyp} × cos(${cosSt.deg}°) ≈ <strong>${fmt(adj, 2)} cm</strong>`
+              : `📐 <strong>Calculer l’angle Â (Arccos) :</strong><br>cos(Â) = ${mkF(fmt(adj, 2), cosSt.hyp)} ≈ ${fmt(cosVal, 3)}<br>Â = Arccos(${fmt(cosVal, 3)}) = <strong>${cosSt.deg}°</strong>`}
           </div>
           <div style="font-size:0.75rem; color:#64748b; font-weight:700;">💡 Côté opposé BC ≈ ${fmt(opp, 2)} cm • Vérifie que la calculatrice est bien en mode <strong>Degrés (DEG)</strong>.</div>
         </div>
@@ -420,7 +421,7 @@
   });
 
   // Expose minimal clean API
-  window.mCosSet = (k, v) => { const n = parseInt(v, 10) || 35; if (k === 'd') cosSt.deg = n; else cosSt.hyp = n; refreshManip(); };
+  window.mCos4eSet = (k, v) => { const n = parseInt(v, 10) || 35; if (k === 'd') cosSt.deg = Math.max(15, Math.min(75, n)); else cosSt.hyp = Math.max(4, Math.min(20, n)); refreshManip(); };
   window.mCosMode = (m) => { cosSt.findMode = m; refreshManip(); };
 
   window.mPropSet = (k, v) => { const n = Math.max(1, parseInt(v, 10) || 1); propSt[k] = n; refreshManip(); };
