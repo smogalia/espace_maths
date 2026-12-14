@@ -259,23 +259,23 @@
     .obj-title { font-weight: 900; color: #1e3a8a; font-size: 8.9pt; margin-bottom: 2px; }
     .obj-list { margin: 0; padding-left: 16px; font-size: 8.2pt; font-weight: 700; color: #1e293b; }
     .obj-ok { margin-top: 3px; padding-top: 3px; border-top: 1px dashed #93c5fd; font-size: 8pt; font-weight: 800; color: #0f766e; }
-    .lesson-grid { display: grid; grid-template-columns: 0.78fr 1.22fr; gap: 7px; margin-bottom: 5px; }
+    .lesson-grid { display: grid; grid-template-columns: 0.56fr 1.44fr; gap: 6px; margin-bottom: 5px; align-items: stretch; }
     .vocab-box {
-      background: #fefce8; border: 1.6px solid #eab308; border-radius: 10px; padding: 6px 8px;
+      background: #fefce8; border: 1.6px solid #eab308; border-radius: 10px; padding: 5px 7px;
     }
-    .vocab-box h3 { margin: 0 0 3px 0; font-size: 8.6pt; color: #854d0e; border-bottom: 1px solid #fde047; padding-bottom: 2px; }
-    .vocab-item { margin-bottom: 3px; font-size: 7.8pt; line-height: 1.28; }
-    .vocab-term { display: inline-block; background: #fef08a; border: 1px solid #ca8a04; border-radius: 5px; padding: 0 5px; font-weight: 900; color: #713f12; }
+    .vocab-box h3 { margin: 0 0 3px 0; font-size: 8.3pt; color: #854d0e; border-bottom: 1px solid #fde047; padding-bottom: 2px; }
+    .vocab-item { margin-bottom: 3px; font-size: 7.4pt; line-height: 1.24; }
+    .vocab-term { display: inline-block; background: #fef08a; border: 1px solid #ca8a04; border-radius: 4px; padding: 0 4px; font-weight: 900; color: #713f12; }
     .retiens-box {
-      background: #f8fafc; border: 1.6px solid #334155; border-radius: 10px; padding: 6px 9px;
-      max-height: 105mm; overflow: hidden;
+      background: #f8fafc; border: 1.6px solid #334155; border-radius: 10px; padding: 5px 7px;
     }
-    .retiens-box h3 { margin: 0 0 3px 0; font-size: 8.8pt; color: #0f172a; border-bottom: 1px solid #cbd5e1; padding-bottom: 2px; }
-    .retiens-content { font-size: 7.7pt; line-height: 1.26; }
-    .retiens-content .method-grid { display: grid; grid-template-columns: 1fr; gap: 3px; }
-    .retiens-content .method-card { background: #ffffff; border: 1px solid #cbd5e1; border-radius: 6px; padding: 3px 6px; }
-    .retiens-content .method-card h3 { font-size: 8pt; margin: 0 0 2px 0; border: none; color: #1e3a8a; }
-    .retiens-content .method-example, .retiens-content .method-warn { padding: 2px 5px; border-radius: 5px; margin-top: 2px; font-size: 7.4pt; }
+    .retiens-box h3 { margin: 0 0 3px 0; font-size: 8.5pt; color: #0f172a; border-bottom: 1px solid #cbd5e1; padding-bottom: 2px; }
+    .retiens-content { font-size: 7.2pt; line-height: 1.22; }
+    .retiens-content .method-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; }
+    .retiens-content .method-card { background: #ffffff; border: 1px solid #cbd5e1; border-radius: 6px; padding: 3.5px 5.5px; }
+    .retiens-content .method-card h3 { font-size: 7.6pt; margin: 0 0 2px 0; border: none; color: #1e3a8a; }
+    .retiens-content .method-card ul, .retiens-content .method-card ol { margin: 1px 0 2px 13px !important; padding: 0 !important; font-size: 7.1pt !important; }
+    .retiens-content .method-example, .retiens-content .method-warn { padding: 2px 4px; border-radius: 4px; margin-top: 2px; font-size: 7pt; }
     .retiens-content .math-table { width: 100%; border-collapse: collapse; font-size: 7.4pt; margin: 2px 0; }
     .retiens-content .math-table th, .retiens-content .math-table td { border: 1px solid #94a3b8; padding: 1.5px 4px; }
     .train-banner {

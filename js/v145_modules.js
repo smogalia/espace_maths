@@ -38,7 +38,33 @@
     if (item && item.id && !extraCmdItems.some(x => x.id === item.id)) extraCmdItems.push(item);
   };
 
+  function isStudentPortalPage() {
+    return Boolean(document.getElementById('aventurePanel')) || !document.getElementById('hubView');
+  }
+
   function buildCommandCatalog() {
+    if (isStudentPortalPage()) {
+      const studentAllowedExtra = extraCmdItems.filter(it => !String(it.id || '').startsWith('pdf_'));
+      const stuItems = [
+        ...studentAllowedExtra,
+        { id: 'stu_tab_parc', cat: '⛵ Parcours',  icon: '⛵', label: 'Parcours Cap Saint-Pierre (Défis & Badges)', kw: 'parcours aventure badges missions', run: () => window.switchStudentTab && window.switchStudentTab('parcours') },
+        { id: 'stu_tab_exos', cat: '🎮 Exos',      icon: '🎮', label: 'Exerciseurs Interactifs 4e (12 thèmes)', kw: 'exerciceurs entrainement interactif', run: () => window.switchStudentTab && window.switchStudentTab('exos') },
+        { id: 'stu_tab_auto', cat: '⚡ Flash',     icon: '⚡', label: 'Automatismes Flash & Prépa DNB', kw: 'automatismes flash brevet dnb calcul mental', run: () => window.switchStudentTab && window.switchStudentTab('autos') },
+        { id: 'stu_tab_jeux', cat: '🕹️ Jeux',      icon: '🕹️', label: 'Salle de Jeux Maths (Solo / Duo)', kw: 'jeux morpion puissance 4 cadenas memory', run: () => window.switchStudentTab && window.switchStudentTab('jeux') },
+        { id: 'stu_manip',    cat: '🧱 Manip',     icon: '🧱', label: 'Manipulateurs Visuels (23 outils interactifs)', kw: 'manipulateurs tuiles balance pythagore thales cosinus moyenne', run: () => window.openManipLab && window.openManipLab('splat') },
+        { id: 'stu_vlab',     cat: '🎬 Labo',      icon: '🎬', label: 'Labo Animations Visuelles (22 modules)', kw: 'animations labo visuel fractions relatifs equations', run: () => window.openVisualLab && window.openVisualLab() },
+        { id: 'stu_hist',     cat: '📜 Histoire',  icon: '📜', label: 'Galerie « Les maths ont une histoire »', kw: 'histoire mathematiciens thales pythagore euler lovelace', run: () => window.open('mathematiciens.html', '_blank', 'noopener') },
+        { id: 'tool_calc',    cat: '🧮 Outil',     icon: '🧮', label: 'Calculatrice Collège (PGCD, PPCM, Fractions)', kw: 'calculatrice casio ti pgcd ppcm', run: () => window.toggleCalc && window.toggleCalc() },
+        { id: 'tool_dark',    cat: '🌙 Affichage', icon: '🌙', label: 'Basculer Mode Sombre / Clair', kw: 'sombre dark mode clair theme nuit', run: () => window.toggleDarkMode && window.toggleDarkMode() }
+      ];
+      const seenIds = new Set();
+      return stuItems.filter(it => {
+        if (!it || !it.id || seenIds.has(it.id)) return false;
+        seenIds.add(it.id);
+        return true;
+      });
+    }
+
     const items = [...extraCmdItems,
       // Outils & Rituels TBI
       { id: 'tool_auto',   cat: '⚡ Rituel',   icon: '⚡', label: 'Automatismes Flash (39 officiels)', kw: 'flash calcul mental rituel', run: () => window.launchAutomatismesFlash && window.launchAutomatismesFlash() },
@@ -133,11 +159,36 @@
   let cmdkSelIdx = 0;
   let cmdkFiltered = [];
 
+  function ensureCmdPaletteModal() {
+    let m = document.getElementById('cmdPaletteModal');
+    if (!m) {
+      m = document.createElement('div');
+      m.id = 'cmdPaletteModal';
+      m.className = 'modal-overlay';
+      m.setAttribute('role', 'dialog');
+      m.setAttribute('aria-modal', 'true');
+      m.style.cssText = 'display:none; position:fixed; inset:0; z-index:420; background:rgba(15,23,42,0.82); align-items:center; justify-content:center; padding:14px;';
+      m.addEventListener('click', (e) => { if (e.target === m) closeCmdPalette(); });
+      m.innerHTML = `
+        <div class="modal cmdk-box" style="background:var(--bg-card,#ffffff); color:var(--text-main,#0f172a); border-radius:18px; width:100%; max-width:640px; padding:18px 20px; box-shadow:0 24px 60px rgba(0,0,0,0.45);">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+            <strong style="font-size:1.05rem;">🔍 Accès rapide (Ctrl+K)</strong>
+            <button type="button" class="btn btn-secondary" style="padding:4px 10px;" onclick="closeCmdPalette()">✕ Fermer</button>
+          </div>
+          <input type="search" id="cmdkInput" class="cmdk-input" placeholder="Rechercher un exerciceur, un manipulateur, un jeu..." oninput="cmdkOnInput(this.value)" autocomplete="off">
+          <div id="cmdkList" class="cmdk-list"></div>
+        </div>`;
+      document.body.appendChild(m);
+    }
+    return m;
+  }
+
   function openCmdPalette() {
     cmdkQuery = '';
     cmdkSelIdx = 0;
-    const m = document.getElementById('cmdPaletteModal');
+    const m = ensureCmdPaletteModal();
     if (!m) return;
+    if (m.style && m.style.position === 'fixed') m.style.display = 'flex';
     m.classList.add('open');
     renderCmdPalette();
     setTimeout(() => {
@@ -148,7 +199,10 @@
 
   function closeCmdPalette() {
     const m = document.getElementById('cmdPaletteModal');
-    if (m) m.classList.remove('open');
+    if (m) {
+      m.classList.remove('open');
+      if (m.style && m.style.position === 'fixed') m.style.display = 'none';
+    }
   }
 
   function toggleFavItem(id, ev) {
@@ -227,9 +281,8 @@
   // Raccourci global Ctrl+K / Cmd+K
   document.addEventListener('keydown', (e) => {
     if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
-      if (!document.getElementById('cmdPaletteModal')) return;
       e.preventDefault();
-      const m = document.getElementById('cmdPaletteModal');
+      const m = ensureCmdPaletteModal();
       if (m.classList.contains('open')) closeCmdPalette();
       else openCmdPalette();
       return;
