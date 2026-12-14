@@ -6295,3 +6295,162 @@ body:not(.dark-mode) .hub-view {
   .topbar-row1-right { display: none !important; }
   .topbar-tools-wrapper:not(.mobile-tools-open) { display: none !important; }
 }
+
+
+/* ==================== CORRECTIF CONTRASTE MODE NUIT COMPLET (v180) ==================== */
+@media screen {
+  /* Titres de sections du Hub & cartes Réglages (auparavant en --slate-800 peu lisible) */
+  body.dark-mode .hub-section-title,
+  body.dark-mode .settings-card h3,
+  body.dark-mode .resume-banner-title,
+  body.dark-mode .method-card h3,
+  body.dark-mode .notebook-qtitle,
+  body.dark-mode .flash-question-inner strong,
+  body.dark-mode .rgpd-card h3,
+  body.dark-mode .pdf-choice-title,
+  body.dark-mode .group-card-title,
+  body.dark-mode .picker-name-display,
+  body.dark-mode .seat-name,
+  body.dark-mode .vlab-inputs,
+  body.dark-mode .vlab-bar-step-title,
+  body.dark-mode .vlab-bar-eq-line,
+  body.dark-mode .relay-team-title,
+  body.dark-mode .bn-axis-hdr,
+  body.dark-mode .mz-q,
+  body.dark-mode .ws-cell {
+    color: #f1f5f9 !important;
+  }
+
+  /* Sous-titres, légendes et textes secondaires */
+  body.dark-mode .svg-caption,
+  body.dark-mode .rgpd-card p,
+  body.dark-mode .rgpd-card ul {
+    color: #cbd5e1 !important;
+  }
+
+  /* Libellés accentués indigo / ambre adaptés sur fond sombre */
+  body.dark-mode .sheet-group-label,
+  body.dark-mode .breadcrumb-text,
+  body.dark-mode .x-var,
+  body.dark-mode math.math-native mi.math-x,
+  body.dark-mode .modal-tab.active,
+  body.dark-mode .auto-domain-title,
+  body.dark-mode .err-enonce-label,
+  body.dark-mode .eval-sheet-title,
+  body.dark-mode .resume-banner-kicker {
+    color: #93c5fd !important;
+  }
+  body.dark-mode .hint-title {
+    color: #fcd34d !important;
+  }
+
+  /* Cartes Réglages, Bandeau Reprendre, Préférences & Formulaires */
+  body.dark-mode .settings-card,
+  body.dark-mode .auto-tracker-card,
+  body.dark-mode .hub-mode-switch,
+  body.dark-mode .hub-quick-strip {
+    background: #111827 !important;
+    color: #f1f5f9 !important;
+    border-color: #334155 !important;
+  }
+  body.dark-mode .pref-row,
+  body.dark-mode #newClassForm {
+    background: #1e293b !important;
+    color: #f1f5f9 !important;
+    border-color: #334155 !important;
+  }
+  body.dark-mode .resume-banner {
+    background: linear-gradient(135deg, #1e293b 0%, #172554 100%) !important;
+    border-color: #6366f1 !important;
+    color: #f1f5f9 !important;
+  }
+
+  /* Boutons de vue (Spiralée / Chapitres) & Pilules de période */
+  body.dark-mode .hub-mode-btn {
+    color: #cbd5e1 !important;
+  }
+  body.dark-mode .hub-mode-btn:hover {
+    background: #1e293b !important;
+    color: #ffffff !important;
+  }
+  body.dark-mode .hub-mode-btn.active {
+    background: #4f46e5 !important;
+    color: #ffffff !important;
+  }
+  body.dark-mode .period-pill {
+    background: #1e293b !important;
+    color: #e2e8f0 !important;
+    border-color: #475569 !important;
+  }
+  body.dark-mode .period-pill:hover {
+    border-color: #818cf8 !important;
+    color: #ffffff !important;
+  }
+  body.dark-mode .period-pill.active {
+    background: #4f46e5 !important;
+    color: #ffffff !important;
+    border-color: #818cf8 !important;
+  }
+
+  /* Chips élèves (Absents du jour) */
+  body.dark-mode .student-chip {
+    background: #1e293b !important;
+    color: #f1f5f9 !important;
+    border-color: #475569 !important;
+  }
+  body.dark-mode .student-chip.is-passed {
+    background: rgba(22, 163, 74, 0.22) !important;
+    border-color: #22c55e !important;
+    color: #bbf7d0 !important;
+  }
+  body.dark-mode .student-chip.is-absent {
+    background: rgba(220, 38, 38, 0.22) !important;
+    border-color: #f87171 !important;
+    color: #fecaca !important;
+  }
+
+  /* Suivi des 39 automatismes */
+  body.dark-mode .auto-custom-box,
+  body.dark-mode .auto-item-chip {
+    background: #1e293b !important;
+    color: #f1f5f9 !important;
+    border-color: #475569 !important;
+  }
+  body.dark-mode .auto-item-chip:hover {
+    background: #334155 !important;
+    border-color: #818cf8 !important;
+  }
+  body.dark-mode .auto-item-chip.selected {
+    background: #312e81 !important;
+    border-color: #818cf8 !important;
+    color: #ffffff !important;
+  }
+  body.dark-mode .auto-chip-p {
+    background: #0f172a !important;
+    color: #cbd5e1 !important;
+    border-color: #475569 !important;
+  }
+  body.dark-mode .auto-cell-btn:not(.st-red):not(.st-orange):not(.st-green) {
+    background: #1e293b !important;
+    color: #e2e8f0 !important;
+    border-color: #475569 !important;
+  }
+
+  /* Formules méthode, cartes PDF, RGPD, Îlots */
+  body.dark-mode .method-formula,
+  body.dark-mode .pdf-choice-card,
+  body.dark-mode .rgpd-card,
+  body.dark-mode .group-card {
+    background: #1e293b !important;
+    color: #f1f5f9 !important;
+    border-color: #475569 !important;
+  }
+  body.dark-mode .pdf-choice-card.selected {
+    background: #312e81 !important;
+    border-color: #818cf8 !important;
+  }
+  body.dark-mode .group-card.group-locked {
+    background: rgba(180, 83, 9, 0.22) !important;
+    border-color: #f59e0b !important;
+  }
+}
