@@ -1,47 +1,42 @@
-ESPACE VIDÉOPROJECTION MATHS 4e — COLLÈGE PAUL HERMANN (v184)
-Correctifs Recette : Fractions MathML globales, Manipulateurs Visuels, Ceintures Mode Nuit & Rituels
+ESPACE VIDÉOPROJECTION MATHS 4e — COLLÈGE PAUL HERMANN (v185)
+Mode « Réponse libre » (+ Rappel Unités/Préfixes), Réglages dans ⚙️ ▾, Synchro iCal Pronote & CSV
 ====================================================================================================
 
-1. CORRECTIFS & AMÉLIORATIONS DE LA VERSION v184
+1. NOUVEAUTÉS & AMÉLIORATIONS DE LA VERSION v185
 ------------------------------------------------
-1) 📐 Fractions verticales MathML activées partout (`js/math_helpers.js`) :
-   * Exposition globale de `window.frac`, `window.sqrt` et `window.fmtFr` pour activer le rendu
-     MathML vertical dans « Piège ou Astuce ? », « Qui a raison ? », « Vrai ou Faux Éclair »,
-     « Justification à l'Oral », « Estimation », « Résultat Plausible ? » et les Manipulateurs.
-2) 🥋 Ceintures de Calcul en Mode Sombre (`css/app.css`, `js/ateliers_v133.js`, `eleves.html`) :
-   * Palette mode nuit dédiée et contrastée pour chacune des 7 ceintures (en particulier Orange,
-     Noire, Bleue et Marron), sur la page professeur comme sur le Portail Élèves.
-3) 🔍 Relecture Critique « Ce résultat est-il plausible ? » (`js/v177_modules.js`) :
-   * Banque étendue à 32 situations (4 par thème) + générateur paramétrique automatique : choisir
-     10 Q ou 15 Q produit désormais toujours le nombre exact de questions demandé, même sur 1 seul thème.
-4) 📏 Rituel Estimation & Ordre de Grandeur (`js/v171_modules.js`) :
-   * Banque enrichie à 36 questions (+12 questions ancrées La Réunion, Saint-Pierre et Collège Paul
-     Hermann : Piton de la Fournaise, front de mer, ananas Victoria, barquette, samoussas, etc.).
-5) 🧱 Manipulateurs Visuels 4e — 9 améliorations majeures :
-   * 🎨 SPLAT! (`js/v161_modules.js`) : résolution progressive détaillée en 3 étapes (retrait visuel
-     barré en ✕ → partage équitable en fraction → tache soulevée + vérification chiffrée).
-   * 🔴🟢 Jetons de Relatifs (`js/v161_modules.js`) : élimination des paires nulles en 2 temps visuels
-     (1. Regrouper dans des capsules `[ (+) (−) = 0 ]` séparées des jetons restants → 2. Retirer 1 par 1 ou tout).
-   * 🍰 Fractions & Puissances (`js/v161_modules.js`) : champs de saisie en fractions verticales
-     et produit + forme simplifiée en MathML vertical.
-   * 🎲 Probas 1→1000 (`js/v162_modules.js`) : affichage en direct de l'issue de chaque tirage
-     (badge dernier tirage + ruban des 30 derniers tirages + répartition par face/issue + proba MathML).
-   * 📐 Pythagore par les Aires (`js/v164_modules.js`) : calcul dynamique du `viewBox` SVG pour ne plus
-     jamais couper le dessin (ex. a=7, b=4 ou 6-8-10) et curseurs jusqu'à 8.
-   * 📐 Cosinus Angle (`js/v165_modules.js`) : fin de la collision `window.mCosSet` (`mCosAngSet`),
-     curseurs angle & hypoténuse pleinement fonctionnels, cadre SVG sans coupure et formule MathML.
-   * 🌀 Transformations (`js/v166_modules.js`) : curseur continu d'angle `0° → 360°` pour la rotation,
-     coordonnées exactes sans déformation et arc d'angle dynamique sur le graphique.
-   * 🚗 Vitesse & Durées (`js/v168_modules.js`) : champs de saisie numérique directe synchronisés
-     à côté des curseurs (km, heures, minutes au pas de 1 min) et formules MathML.
-   * 📐 Cosinus Ch. 11 (`js/v174_modules.js`) : fonction dédiée `mCos4eSet` et taille du triangle SVG
-     strictement proportionnelle à la longueur de l'hypoténuse AC (4 → 20 cm).
-- Cache PWA v184 (`maths4e-paul-hermann-v184`).
+1) ✍️ Mode « Réponse libre » sur TOUS les jeux QCM (TBI & Portail Élèves) :
+   * Moteur unifié (`js/math_helpers.js`) : tolérance mathématique intelligente (virgule/point,
+     signes −/-, fractions MathML 3/4 = 0,75 = 6/8, puissances 10^5, commutativité algébrique).
+   * Rappel bienveillant sans sanction sur les unités et préfixes : une valeur numérique juste est
+     toujours validée, accompagnée d'une remarque ambre si l'unité (cm, cm², €, %, km/h, °…) ou
+     le préfixe (x =) manque ou est erroné.
+   * Mini-clavier maths tactile (−, ,, /, ², ^, x, =, cm, %, €, °, ⌫) + bascule QCM auto sur les
+     questions purement verbales.
+   * Intégré dans les 5 jeux TBI (`js/rituels_jeux.js`, `js/jeux_pro.js`, `js/ateliers_v133.js`) :
+     Morpion Maths, Puissance 4, Bataille Navale, Pyramide 4e et Duel TBI Split-Screen.
+   * Intégré dans les 6 jeux du Portail Élèves (`js/jeux_eleves.js`, `eleves.html`) :
+     Morpion, Puissance 4, Bataille Navale, Duel Chrono vs IA, Pyramide des 4e et Pixel Art.
+2) ⚙️ Allègement du Hub (`index.html`, `js/core.js`, `js/tbi_tools.js`) :
+   * La section « ⚙️ 3. Réglages de la séance » est déplacée dans une modale dédiée à 2 onglets
+     ouverte depuis le bouton « ⚙️ ▾ » (Outils & Sauvegarde) en haut à droite.
+3) 👥 Gestion des Classes & Import CSV Pronote (`index.html`, `js/core.js`) :
+   * Import 100 % local (conforme RGPD), détection auto encodage UTF-8 / Windows-1252 et séparateur,
+     support mono-classe et multi-classes sans jamais écraser l'avancement des chapitres.
+   * Format d'affichage TBI au choix (Prénom avec initiale auto sur homonymes, Prénom N., NOM Prénom),
+     aperçu avant validation + édition manuelle complète (créer, renommer, supprimer, absents).
+4) 📡 Emploi du temps dynamique iCal Pronote + Retouches manuelles (`index.html`, `js/tbi_tools.js`, `js/init.js`) :
+   * Connexion à ton URL relais Google Apps Script (stockée uniquement en local dans ton navigateur,
+     jamais publiée sur GitHub) + import de fichier .ics local en secours + cache hors-ligne.
+   * Parseur iCal RFC 5545 calibré sur Pronote (lignes repliées, conversion UTC → heure locale,
+     extraction Classe & Salle, filtrage des cours annulés).
+   * Filtrage des classes détectées (pré-sélection auto des classes de 4e), liaison en 1 clic avec
+     tes classes et création auto des classes manquantes.
+   * Mode hybride : tes créneaux et modifications manuels restent toujours prioritaires sur Pronote.
+- Cache PWA v185 (`maths4e-paul-hermann-v185`).
 
-2. FICHIERS MODIFIÉS DEPUIS LA v183 (16 fichiers)
+2. FICHIERS MODIFIÉS DEPUIS LA v184 (12 fichiers)
 -------------------------------------------------
 - Racine : index.html, eleves.html, sw.js, LISEZMOI.txt
 - css/   : app.css
-- js/    : ateliers_v133.js, math_helpers.js, v161_modules.js, v162_modules.js, v164_modules.js,
-           v165_modules.js, v166_modules.js, v168_modules.js, v171_modules.js, v174_modules.js,
-           v177_modules.js
+- js/    : ateliers_v133.js, core.js, init.js, jeux_eleves.js, jeux_pro.js,
+           math_helpers.js, rituels_jeux.js, tbi_tools.js
