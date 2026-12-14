@@ -1,22 +1,19 @@
-ESPACE VIDÉOPROJECTION MATHS 4e — COLLÈGE PAUL HERMANN (v181)
-Correctifs Recette : Palette Ctrl+K sur le Portail Élèves & Mise en page A4 Fiches REP+
+ESPACE VIDÉOPROJECTION MATHS 4e — COLLÈGE PAUL HERMANN (v182)
+Correctif Recette : Clic souris & Favoris ⭐ de la Palette Rapide Ctrl+K
 ====================================================================================================
 
-1. CORRECTIFS DE LA VERSION v181 (`js/v145_modules.js` & `js/v179_modules.js`)
--------------------------------------------------------------------------------
-1) 🔍 Palette rapide `Ctrl + K` sécurisée sur `eleves.html` (`js/v145_modules.js`) :
-   * Filtrage automatique des outils réservés au professeur (bulletins Pronote, générateurs de DM/DS,
-     plan de classe, gestion d'îlots) lorsque l'utilisateur se trouve sur le Portail Élèves.
-   * Catalogue dédié aux élèves (Parcours Cap Saint-Pierre, 12 Exerciseurs, Automatismes, Salle de
-     Jeux, Manipulateurs Visuels 23, Labo Animations, Galerie Histoire des Maths, Calculatrice, Mode Nuit)
-     avec injection automatique de la modale de recherche si absente.
-2) 📄 Mise en page A4 des Fiches REP+ (`js/v179_modules.js`) :
-   * Passage des 4 encadrés de leçon (`Je retiens`) en grille 2×2 compacte pour afficher
-     l'intégralité du cours sur la page 1/2 sans troncature ni débordement, même sur les
-     chapitres les plus denses (Ch. 1, Ch. 3, Ch. 8).
-- Cache PWA v181 (`maths4e-paul-hermann-v181`).
+1. CORRECTIF DE LA VERSION v182 (`js/v145_modules.js`)
+------------------------------------------------------
+1) 🔍 Clic souris & Favoris ⭐ réparés dans la Palette rapide `Ctrl + K` (`js/v145_modules.js`) :
+   * Suppression du re-rendu complet (`innerHTML`) au survol souris (`onmouseenter` → `cmdkSetSel`)
+     qui détruisait les lignes `.cmdk-item` avant le déclenchement de l'événement `click`.
+   * Mise à jour ciblée de la classe `.is-selected` sans reconstruction du DOM (clic ligne et
+     épinglage ⭐ Favoris TBI désormais instantanés et fiables).
+   * Navigation clavier (`↑` / `↓`) optimisée avec défilement automatique (`scrollIntoView`).
+   * Journalisation console (`console.error('[Ctrl+K]', e)`) en cas d'erreur d'exécution d'une commande.
+- Cache PWA v182 (`maths4e-paul-hermann-v182`).
 
-2. FICHIERS MODIFIÉS DEPUIS LA v180 (6 fichiers)
+2. FICHIERS MODIFIÉS DEPUIS LA v181 (5 fichiers)
 ------------------------------------------------
 - Racine : index.html, eleves.html, sw.js, LISEZMOI.txt
-- js/    : v145_modules.js, v179_modules.js
+- js/    : v145_modules.js
