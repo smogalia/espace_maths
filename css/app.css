@@ -6454,3 +6454,194 @@ body:not(.dark-mode) .hub-view {
     border-color: #f59e0b !important;
   }
 }
+
+
+/* ==================== CORRECTIF CONTRASTE MODE NUIT MODALES, OVERLAYS & APERÇUS A/B (v183) ==================== */
+.can-preview-card {
+  background: var(--bg-card, #ffffff);
+  color: var(--text-main, #0f172a);
+  border: 1.5px solid var(--border-color, #cbd5e1);
+  border-radius: 11px;
+  padding: 10px 12px;
+}
+.can-preview-card.can-preview-b {
+  background: #f0fdf4;
+  border-color: #86efac;
+}
+.can-preview-title-a { font-weight: 900; font-size: 0.86rem; color: #1e3a8a; margin-bottom: 6px; }
+.can-preview-title-b { font-weight: 900; font-size: 0.86rem; color: #166534; margin-bottom: 6px; }
+.can-preview-ans { color: #15803d; font-weight: 900; }
+
+.ritual-chip-btn {
+  padding: 5px 10px;
+  border-radius: 999px;
+  border: 1.5px solid var(--border-color, #cbd5e1);
+  background: var(--bg-subtle, #f8fafc);
+  color: var(--text-main, #0f172a);
+  font-weight: 800;
+  font-size: 0.76rem;
+  cursor: pointer;
+  font-family: inherit;
+  transition: all 0.14s ease;
+}
+.ritual-chip-btn.is-on {
+  background: #4f46e5;
+  color: #ffffff;
+  border-color: #4f46e5;
+}
+
+@media screen {
+  /* Cartes aperçu Sujet A / Sujet B (Course aux Nombres & Ceintures de Calcul) */
+  body.dark-mode .can-preview-card {
+    background: #1e293b !important;
+    color: #f1f5f9 !important;
+    border-color: #475569 !important;
+  }
+  body.dark-mode .can-preview-card.can-preview-b {
+    background: #0b2920 !important;
+    border-color: #10b981 !important;
+    color: #ecfdf5 !important;
+  }
+  body.dark-mode .can-preview-title-a { color: #93c5fd !important; }
+  body.dark-mode .can-preview-title-b { color: #6ee7b7 !important; }
+  body.dark-mode .can-preview-ans { color: #4ade80 !important; }
+
+  body.dark-mode .ritual-chip-btn {
+    background: #1e293b !important;
+    color: #e2e8f0 !important;
+    border-color: #475569 !important;
+  }
+  body.dark-mode .ritual-chip-btn.is-on {
+    background: #4f46e5 !important;
+    color: #ffffff !important;
+    border-color: #818cf8 !important;
+  }
+
+  /* Fonds blancs / gris très clairs dans .modal-body et overlays dynamiques (hors diapos plein écran) */
+  body.dark-mode .modal-body [style*="background:#fff;"]:not(svg):not(rect):not(circle):not(path),
+  body.dark-mode .modal-body [style*="background: #fff;"]:not(svg):not(rect):not(circle):not(path),
+  body.dark-mode .modal-body [style*="background:#f1f5f9"]:not(svg):not(rect):not(circle):not(path),
+  body.dark-mode .modal-body [style*="background: #f1f5f9"]:not(svg):not(rect):not(circle):not(path),
+  body.dark-mode div[id$="Overlay"]:not(#fiveQOverlay):not(#diapoTbiOverlay):not(#expressTbiOverlay) [style*="background:#ffffff"]:not(svg):not(rect):not(circle):not(path),
+  body.dark-mode div[id$="Overlay"]:not(#fiveQOverlay):not(#diapoTbiOverlay):not(#expressTbiOverlay) [style*="background:#fff;"]:not(svg):not(rect):not(circle):not(path),
+  body.dark-mode div[id$="Overlay"]:not(#fiveQOverlay):not(#diapoTbiOverlay):not(#expressTbiOverlay) [style*="background:#f8fafc"]:not(svg):not(rect):not(circle):not(path),
+  body.dark-mode div[id$="Overlay"]:not(#fiveQOverlay):not(#diapoTbiOverlay):not(#expressTbiOverlay) [style*="background:#f1f5f9"]:not(svg):not(rect):not(circle):not(path) {
+    background: #1e293b !important;
+    color: #f1f5f9 !important;
+    border-color: #475569 !important;
+  }
+
+  /* Fonds lavande / bleu pastel (#eef2ff, #e0e7ff, #eff6ff, #dbeafe) -> Indigo sombre contrasté */
+  body.dark-mode .modal-body [style*="background:#eef2ff"],
+  body.dark-mode .modal-body [style*="background: #eef2ff"],
+  body.dark-mode .modal-body [style*="background:#e0e7ff"],
+  body.dark-mode .modal-body [style*="background:#eff6ff"],
+  body.dark-mode .modal-body [style*="background:#dbeafe"],
+  body.dark-mode div[id$="Overlay"]:not(#fiveQOverlay):not(#diapoTbiOverlay):not(#expressTbiOverlay) [style*="background:#eef2ff"],
+  body.dark-mode div[id$="Overlay"]:not(#fiveQOverlay):not(#diapoTbiOverlay):not(#expressTbiOverlay) [style*="background:#e0e7ff"],
+  body.dark-mode div[id$="Overlay"]:not(#fiveQOverlay):not(#diapoTbiOverlay):not(#expressTbiOverlay) [style*="background:#eff6ff"],
+  body.dark-mode div[id$="Overlay"]:not(#fiveQOverlay):not(#diapoTbiOverlay):not(#expressTbiOverlay) [style*="background:#dbeafe"] {
+    background: #312e81 !important;
+    color: #eef2ff !important;
+    border-color: #818cf8 !important;
+  }
+
+  /* Fonds verts pastel (#f0fdf4, #dcfce7, #ecfdf5) -> Émeraude sombre contrasté */
+  body.dark-mode .modal-body [style*="background:#f0fdf4"],
+  body.dark-mode .modal-body [style*="background: #f0fdf4"],
+  body.dark-mode .modal-body [style*="background:#dcfce7"],
+  body.dark-mode .modal-body [style*="background: #dcfce7"],
+  body.dark-mode .modal-body [style*="background:#ecfdf5"],
+  body.dark-mode div[id$="Overlay"]:not(#fiveQOverlay):not(#diapoTbiOverlay):not(#expressTbiOverlay) [style*="background:#f0fdf4"],
+  body.dark-mode div[id$="Overlay"]:not(#fiveQOverlay):not(#diapoTbiOverlay):not(#expressTbiOverlay) [style*="background:#dcfce7"],
+  body.dark-mode div[id$="Overlay"]:not(#fiveQOverlay):not(#diapoTbiOverlay):not(#expressTbiOverlay) [style*="background:#ecfdf5"] {
+    background: #064e3b !important;
+    color: #ecfdf5 !important;
+    border-color: #34d399 !important;
+  }
+
+  /* Fonds rouges / roses pastel (#fef2f2, #fee2e2, #fff1f2) -> Bordeaux sombre contrasté */
+  body.dark-mode .modal-body [style*="background:#fef2f2"],
+  body.dark-mode .modal-body [style*="background: #fef2f2"],
+  body.dark-mode .modal-body [style*="background:#fee2e2"],
+  body.dark-mode .modal-body [style*="background: #fee2e2"],
+  body.dark-mode .modal-body [style*="background:#fff1f2"],
+  body.dark-mode div[id$="Overlay"]:not(#fiveQOverlay):not(#diapoTbiOverlay):not(#expressTbiOverlay) [style*="background:#fef2f2"],
+  body.dark-mode div[id$="Overlay"]:not(#fiveQOverlay):not(#diapoTbiOverlay):not(#expressTbiOverlay) [style*="background:#fee2e2"],
+  body.dark-mode div[id$="Overlay"]:not(#fiveQOverlay):not(#diapoTbiOverlay):not(#expressTbiOverlay) [style*="background:#fff1f2"] {
+    background: #7f1d1d !important;
+    color: #fef2f2 !important;
+    border-color: #f87171 !important;
+  }
+
+  /* Fonds ambre / jaunes pastel (#fef3c7, #fffbeb, #fefce8, #fef9c3) -> Ambre sombre contrasté */
+  body.dark-mode .modal-body [style*="background:#fef3c7"],
+  body.dark-mode .modal-body [style*="background: #fef3c7"],
+  body.dark-mode .modal-body [style*="background:#fffbeb"],
+  body.dark-mode .modal-body [style*="background: #fffbeb"],
+  body.dark-mode .modal-body [style*="background:#fefce8"],
+  body.dark-mode .modal-body [style*="background:#fef9c3"],
+  body.dark-mode div[id$="Overlay"]:not(#fiveQOverlay):not(#diapoTbiOverlay):not(#expressTbiOverlay) [style*="background:#fef3c7"],
+  body.dark-mode div[id$="Overlay"]:not(#fiveQOverlay):not(#diapoTbiOverlay):not(#expressTbiOverlay) [style*="background:#fffbeb"],
+  body.dark-mode div[id$="Overlay"]:not(#fiveQOverlay):not(#diapoTbiOverlay):not(#expressTbiOverlay) [style*="background:#fefce8"] {
+    background: #78350f !important;
+    color: #fef3c7 !important;
+    border-color: #fbbf24 !important;
+  }
+
+  /* Dégradés pastel (écrans de bilan & cartes résumé) */
+  body.dark-mode .modal-body [style*="linear-gradient(135deg,#eef2ff"],
+  body.dark-mode .modal-body [style*="linear-gradient(135deg,#fef3c7"],
+  body.dark-mode .modal-body [style*="linear-gradient(135deg,#fffbeb"],
+  body.dark-mode .modal-body [style*="linear-gradient(135deg,#ecfdf5"],
+  body.dark-mode div[id$="Overlay"]:not(#fiveQOverlay):not(#diapoTbiOverlay):not(#expressTbiOverlay) [style*="linear-gradient(135deg,#eef2ff"],
+  body.dark-mode div[id$="Overlay"]:not(#fiveQOverlay):not(#diapoTbiOverlay):not(#expressTbiOverlay) [style*="linear-gradient(135deg,#fef3c7"],
+  body.dark-mode div[id$="Overlay"]:not(#fiveQOverlay):not(#diapoTbiOverlay):not(#expressTbiOverlay) [style*="linear-gradient(135deg,#fffbeb"] {
+    background: linear-gradient(135deg, #1e293b, #312e81) !important;
+    color: #f8fafc !important;
+    border-color: #818cf8 !important;
+  }
+
+  /* Textes sombres à l'intérieur des overlays & modales en mode nuit */
+  body.dark-mode div[id$="Overlay"]:not(#fiveQOverlay):not(#diapoTbiOverlay):not(#expressTbiOverlay) [style*="color:#0f172a"],
+  body.dark-mode div[id$="Overlay"]:not(#fiveQOverlay):not(#diapoTbiOverlay):not(#expressTbiOverlay) [style*="color:#1e1b4b"],
+  body.dark-mode div[id$="Overlay"]:not(#fiveQOverlay):not(#diapoTbiOverlay):not(#expressTbiOverlay) [style*="color:#334155"] {
+    color: #f1f5f9 !important;
+  }
+  body.dark-mode div[id$="Overlay"]:not(#fiveQOverlay):not(#diapoTbiOverlay):not(#expressTbiOverlay) [style*="color:#475569"],
+  body.dark-mode div[id$="Overlay"]:not(#fiveQOverlay):not(#diapoTbiOverlay):not(#expressTbiOverlay) [style*="color:#64748b"] {
+    color: #cbd5e1 !important;
+  }
+  body.dark-mode .modal-body [style*="color:#1e3a8a"],
+  body.dark-mode .modal-body [style*="color:#4338ca"],
+  body.dark-mode .modal-body [style*="color:#4f46e5"],
+  body.dark-mode .modal-body [style*="color:#3730a3"],
+  body.dark-mode .modal-body [style*="color:#312e81"],
+  body.dark-mode div[id$="Overlay"]:not(#fiveQOverlay):not(#diapoTbiOverlay):not(#expressTbiOverlay) [style*="color:#1e3a8a"],
+  body.dark-mode div[id$="Overlay"]:not(#fiveQOverlay):not(#diapoTbiOverlay):not(#expressTbiOverlay) [style*="color:#4338ca"],
+  body.dark-mode div[id$="Overlay"]:not(#fiveQOverlay):not(#diapoTbiOverlay):not(#expressTbiOverlay) [style*="color:#4f46e5"] {
+    color: #a5b4fc !important;
+  }
+  body.dark-mode .modal-body [style*="color:#14532d"],
+  body.dark-mode .modal-body [style*="color:#166534"],
+  body.dark-mode .modal-body [style*="color:#15803d"],
+  body.dark-mode .modal-body [style*="color:#065f46"],
+  body.dark-mode div[id$="Overlay"]:not(#fiveQOverlay):not(#diapoTbiOverlay):not(#expressTbiOverlay) [style*="color:#14532d"],
+  body.dark-mode div[id$="Overlay"]:not(#fiveQOverlay):not(#diapoTbiOverlay):not(#expressTbiOverlay) [style*="color:#166534"],
+  body.dark-mode div[id$="Overlay"]:not(#fiveQOverlay):not(#diapoTbiOverlay):not(#expressTbiOverlay) [style*="color:#15803d"] {
+    color: #86efac !important;
+  }
+  body.dark-mode .modal-body [style*="color:#991b1b"],
+  body.dark-mode .modal-body [style*="color:#7f1d1d"],
+  body.dark-mode div[id$="Overlay"]:not(#fiveQOverlay):not(#diapoTbiOverlay):not(#expressTbiOverlay) [style*="color:#991b1b"] {
+    color: #fca5a5 !important;
+  }
+  body.dark-mode .modal-body [style*="color:#92400e"],
+  body.dark-mode .modal-body [style*="color:#78350f"],
+  body.dark-mode .modal-body [style*="color:#b45309"],
+  body.dark-mode .modal-body [style*="color:#a16207"],
+  body.dark-mode div[id$="Overlay"]:not(#fiveQOverlay):not(#diapoTbiOverlay):not(#expressTbiOverlay) [style*="color:#92400e"],
+  body.dark-mode div[id$="Overlay"]:not(#fiveQOverlay):not(#diapoTbiOverlay):not(#expressTbiOverlay) [style*="color:#78350f"] {
+    color: #fde68a !important;
+  }
+}
