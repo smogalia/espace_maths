@@ -219,7 +219,19 @@
     const item = cmdkFiltered[idx];
     if (!item) return;
     closeCmdPalette();
-    try { item.run(); } catch (e) {}
+    try { item.run(); } catch (e) { console.error('[Ctrl+K]', e); }
+  }
+
+  function cmdkSetSel(i, shouldScroll = false) {
+    if (cmdkSelIdx === i) return;
+    cmdkSelIdx = i;
+    const listEl = document.getElementById('cmdkList');
+    if (!listEl) return;
+    const items = listEl.querySelectorAll('.cmdk-item');
+    items.forEach((el, idx) => el.classList.toggle('is-selected', idx === i));
+    if (shouldScroll && items[i]) {
+      items[i].scrollIntoView({ block: 'nearest' });
+    }
   }
 
   function renderCmdPalette() {
@@ -291,12 +303,10 @@
     if (!m || !m.classList.contains('open')) return;
     if (e.key === 'ArrowDown') {
       e.preventDefault();
-      cmdkSelIdx = (cmdkSelIdx + 1) % Math.max(1, cmdkFiltered.length);
-      renderCmdPalette();
+      cmdkSetSel((cmdkSelIdx + 1) % Math.max(1, cmdkFiltered.length), true);
     } else if (e.key === 'ArrowUp') {
       e.preventDefault();
-      cmdkSelIdx = (cmdkSelIdx - 1 + Math.max(1, cmdkFiltered.length)) % Math.max(1, cmdkFiltered.length);
-      renderCmdPalette();
+      cmdkSetSel((cmdkSelIdx - 1 + Math.max(1, cmdkFiltered.length)) % Math.max(1, cmdkFiltered.length), true);
     } else if (e.key === 'Enter') {
       e.preventDefault();
       runCmdPaletteItem(cmdkSelIdx);
@@ -443,7 +453,7 @@
   window.openCmdPalette = openCmdPalette;
   window.closeCmdPalette = closeCmdPalette;
   window.cmdkOnInput = (v) => { cmdkQuery = v; cmdkSelIdx = 0; renderCmdPalette(); };
-  window.cmdkSetSel = (i) => { cmdkSelIdx = i; renderCmdPalette(); };
+  window.cmdkSetSel = (i) => cmdkSetSel(i, false);
   window.runCmdPaletteItem = runCmdPaletteItem;
   window.toggleFavItem = toggleFavItem;
   window.runCmdById = runCmdById;
