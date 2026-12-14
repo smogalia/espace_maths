@@ -1,19 +1,46 @@
-ESPACE VIDÉOPROJECTION MATHS 4e — COLLÈGE PAUL HERMANN (v182)
-Correctif Recette : Clic souris & Favoris ⭐ de la Palette Rapide Ctrl+K
+ESPACE VIDÉOPROJECTION MATHS 4e — COLLÈGE PAUL HERMANN (v183)
+Correctifs Recette TBI : Mode Sombre, Fractions MathML, Rituels enrichis & Calcul Mental Dicté
 ====================================================================================================
 
-1. CORRECTIF DE LA VERSION v182 (`js/v145_modules.js`)
-------------------------------------------------------
-1) 🔍 Clic souris & Favoris ⭐ réparés dans la Palette rapide `Ctrl + K` (`js/v145_modules.js`) :
-   * Suppression du re-rendu complet (`innerHTML`) au survol souris (`onmouseenter` → `cmdkSetSel`)
-     qui détruisait les lignes `.cmdk-item` avant le déclenchement de l'événement `click`.
-   * Mise à jour ciblée de la classe `.is-selected` sans reconstruction du DOM (clic ligne et
-     épinglage ⭐ Favoris TBI désormais instantanés et fiables).
-   * Navigation clavier (`↑` / `↓`) optimisée avec défilement automatique (`scrollIntoView`).
-   * Journalisation console (`console.error('[Ctrl+K]', e)`) en cas d'erreur d'exécution d'une commande.
-- Cache PWA v182 (`maths4e-paul-hermann-v182`).
-
-2. FICHIERS MODIFIÉS DEPUIS LA v181 (5 fichiers)
+1. CORRECTIFS & AMÉLIORATIONS DE LA VERSION v183
 ------------------------------------------------
-- Racine : index.html, eleves.html, sw.js, LISEZMOI.txt
-- js/    : v145_modules.js
+1) 🌙 Contraste Mode Sombre corrigé sur l'ensemble des modales & overlays (`css/app.css`, `js/jeux_pro.js`, `js/ateliers_v133.js`) :
+   * Correction des fonds pastel et blancs (#fff, #eef2ff, #f0fdf4, #dcfce7, #fef2f2, #fef3c7…)
+     qui rendaient le texte illisible en mode nuit : « 5 Questions / 5 Minutes », « Copie d'Élève »,
+     « Balance d'Équations », « Course aux Nombres » (Sujets A & B) et « Ceintures de Calcul » (Sujet B).
+2) 📐 Écriture mathématique homogène (Fractions MathML verticales sans `/`) :
+   * Défi du jour commun & Automatismes Flash (`chapitres/automatismes_4e_flash.js` — Items #4 & #5) :
+     explications « — 💡 » désormais en vraies fractions MathML.
+   * Rituels « Qui a raison ? » (`js/v165_modules.js`), « Piège ou Astuce ? » (`js/v172_modules.js`),
+     « Vrai ou Faux Éclair » (`js/v155_modules.js`), « Justification à l'Oral » (`js/v173_modules.js`),
+     « Estimation » (`js/v171_modules.js`) et « Résultat Plausible ? » (`js/v177_modules.js`).
+3) ⚡ Défi « Vrai ou Faux Éclair » (`js/v155_modules.js`, `index.html`) :
+   * Sélecteur de longueur de série : 10 Q / 15 Q / 30 Q (Intégrale) tirées de la banque de 30.
+   * Correction visuelle TBI : barre de progression, bandeau verdict, encadré « ⚠️ Piège vs ✅ Règle »
+     et 12 mini-schémas SVG pédagogiques intégrés.
+4) 🏃‍♂️ Course aux Nombres (`js/jeux_pro.js`) :
+   * Nouveau choix de périmètre « 📅 Par période » OU « 📚 Par chapitres » (multi-sélection parmi les
+     19 chapitres de 4e, reporté sur les sujets PDF A/B et corrigés).
+5) 🎙️ Calcul Mental Dicté Audio (`js/v136_addons.js`) :
+   * Mode par défaut 100 % Calcul Mental Oral (sans questions de géométrie/Scratch non dictables).
+   * Le chronomètre démarre désormais automatiquement APRÈS la fin de la lecture vocale (`onend`).
+6) 🎤 Justification à l'Oral & Connecteurs (`js/v173_modules.js`) :
+   * Banque doublée (16 cartes couvrant tout le programme 4e) + sélection multi-thèmes.
+7) 📏 Rituel Estimation & Ordre de Grandeur (`js/v171_modules.js`) :
+   * Suppression des réponses données par erreur dans les énoncés (Saint-Pierre/Saint-Denis, canette).
+   * Banque étendue à 24 questions sur 6 thèmes + sélection multi-thèmes + score interactif.
+8) 🧠 Rituel « Piège ou Astuce ? » (`js/v172_modules.js`) :
+   * Présentation clarifiée en 2 temps (« 📌 Calcul » + « 💬 Démarche proposée par un élève ») sur
+     16 situations (dont (−25) × 4 × (−3)), sélection par thème et boutons de vote interactifs.
+9) 🔍 Relecture Critique « Ce résultat est-il plausible ? » (`js/v177_modules.js`) :
+   * Banque étendue à 20 situations sur 8 thèmes + paramètres complets (choix des thèmes, 6/10/15/20 Q,
+     ordre aléatoire ou séquentiel, suivi de score et bilan final).
+- Cache PWA v183 (`maths4e-paul-hermann-v183`).
+
+2. FICHIERS MODIFIÉS DEPUIS LA v182 (15 fichiers)
+-------------------------------------------------
+- Racine     : index.html, eleves.html, sw.js, LISEZMOI.txt
+- css/       : app.css
+- chapitres/ : automatismes_4e_flash.js
+- js/        : ateliers_v133.js, jeux_pro.js, v136_addons.js, v155_modules.js,
+               v165_modules.js, v171_modules.js, v172_modules.js, v173_modules.js, v177_modules.js
