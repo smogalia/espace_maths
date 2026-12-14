@@ -1,46 +1,47 @@
-ESPACE VIDÉOPROJECTION MATHS 4e — COLLÈGE PAUL HERMANN (v183)
-Correctifs Recette TBI : Mode Sombre, Fractions MathML, Rituels enrichis & Calcul Mental Dicté
+ESPACE VIDÉOPROJECTION MATHS 4e — COLLÈGE PAUL HERMANN (v184)
+Correctifs Recette : Fractions MathML globales, Manipulateurs Visuels, Ceintures Mode Nuit & Rituels
 ====================================================================================================
 
-1. CORRECTIFS & AMÉLIORATIONS DE LA VERSION v183
+1. CORRECTIFS & AMÉLIORATIONS DE LA VERSION v184
 ------------------------------------------------
-1) 🌙 Contraste Mode Sombre corrigé sur l'ensemble des modales & overlays (`css/app.css`, `js/jeux_pro.js`, `js/ateliers_v133.js`) :
-   * Correction des fonds pastel et blancs (#fff, #eef2ff, #f0fdf4, #dcfce7, #fef2f2, #fef3c7…)
-     qui rendaient le texte illisible en mode nuit : « 5 Questions / 5 Minutes », « Copie d'Élève »,
-     « Balance d'Équations », « Course aux Nombres » (Sujets A & B) et « Ceintures de Calcul » (Sujet B).
-2) 📐 Écriture mathématique homogène (Fractions MathML verticales sans `/`) :
-   * Défi du jour commun & Automatismes Flash (`chapitres/automatismes_4e_flash.js` — Items #4 & #5) :
-     explications « — 💡 » désormais en vraies fractions MathML.
-   * Rituels « Qui a raison ? » (`js/v165_modules.js`), « Piège ou Astuce ? » (`js/v172_modules.js`),
-     « Vrai ou Faux Éclair » (`js/v155_modules.js`), « Justification à l'Oral » (`js/v173_modules.js`),
-     « Estimation » (`js/v171_modules.js`) et « Résultat Plausible ? » (`js/v177_modules.js`).
-3) ⚡ Défi « Vrai ou Faux Éclair » (`js/v155_modules.js`, `index.html`) :
-   * Sélecteur de longueur de série : 10 Q / 15 Q / 30 Q (Intégrale) tirées de la banque de 30.
-   * Correction visuelle TBI : barre de progression, bandeau verdict, encadré « ⚠️ Piège vs ✅ Règle »
-     et 12 mini-schémas SVG pédagogiques intégrés.
-4) 🏃‍♂️ Course aux Nombres (`js/jeux_pro.js`) :
-   * Nouveau choix de périmètre « 📅 Par période » OU « 📚 Par chapitres » (multi-sélection parmi les
-     19 chapitres de 4e, reporté sur les sujets PDF A/B et corrigés).
-5) 🎙️ Calcul Mental Dicté Audio (`js/v136_addons.js`) :
-   * Mode par défaut 100 % Calcul Mental Oral (sans questions de géométrie/Scratch non dictables).
-   * Le chronomètre démarre désormais automatiquement APRÈS la fin de la lecture vocale (`onend`).
-6) 🎤 Justification à l'Oral & Connecteurs (`js/v173_modules.js`) :
-   * Banque doublée (16 cartes couvrant tout le programme 4e) + sélection multi-thèmes.
-7) 📏 Rituel Estimation & Ordre de Grandeur (`js/v171_modules.js`) :
-   * Suppression des réponses données par erreur dans les énoncés (Saint-Pierre/Saint-Denis, canette).
-   * Banque étendue à 24 questions sur 6 thèmes + sélection multi-thèmes + score interactif.
-8) 🧠 Rituel « Piège ou Astuce ? » (`js/v172_modules.js`) :
-   * Présentation clarifiée en 2 temps (« 📌 Calcul » + « 💬 Démarche proposée par un élève ») sur
-     16 situations (dont (−25) × 4 × (−3)), sélection par thème et boutons de vote interactifs.
-9) 🔍 Relecture Critique « Ce résultat est-il plausible ? » (`js/v177_modules.js`) :
-   * Banque étendue à 20 situations sur 8 thèmes + paramètres complets (choix des thèmes, 6/10/15/20 Q,
-     ordre aléatoire ou séquentiel, suivi de score et bilan final).
-- Cache PWA v183 (`maths4e-paul-hermann-v183`).
+1) 📐 Fractions verticales MathML activées partout (`js/math_helpers.js`) :
+   * Exposition globale de `window.frac`, `window.sqrt` et `window.fmtFr` pour activer le rendu
+     MathML vertical dans « Piège ou Astuce ? », « Qui a raison ? », « Vrai ou Faux Éclair »,
+     « Justification à l'Oral », « Estimation », « Résultat Plausible ? » et les Manipulateurs.
+2) 🥋 Ceintures de Calcul en Mode Sombre (`css/app.css`, `js/ateliers_v133.js`, `eleves.html`) :
+   * Palette mode nuit dédiée et contrastée pour chacune des 7 ceintures (en particulier Orange,
+     Noire, Bleue et Marron), sur la page professeur comme sur le Portail Élèves.
+3) 🔍 Relecture Critique « Ce résultat est-il plausible ? » (`js/v177_modules.js`) :
+   * Banque étendue à 32 situations (4 par thème) + générateur paramétrique automatique : choisir
+     10 Q ou 15 Q produit désormais toujours le nombre exact de questions demandé, même sur 1 seul thème.
+4) 📏 Rituel Estimation & Ordre de Grandeur (`js/v171_modules.js`) :
+   * Banque enrichie à 36 questions (+12 questions ancrées La Réunion, Saint-Pierre et Collège Paul
+     Hermann : Piton de la Fournaise, front de mer, ananas Victoria, barquette, samoussas, etc.).
+5) 🧱 Manipulateurs Visuels 4e — 9 améliorations majeures :
+   * 🎨 SPLAT! (`js/v161_modules.js`) : résolution progressive détaillée en 3 étapes (retrait visuel
+     barré en ✕ → partage équitable en fraction → tache soulevée + vérification chiffrée).
+   * 🔴🟢 Jetons de Relatifs (`js/v161_modules.js`) : élimination des paires nulles en 2 temps visuels
+     (1. Regrouper dans des capsules `[ (+) (−) = 0 ]` séparées des jetons restants → 2. Retirer 1 par 1 ou tout).
+   * 🍰 Fractions & Puissances (`js/v161_modules.js`) : champs de saisie en fractions verticales
+     et produit + forme simplifiée en MathML vertical.
+   * 🎲 Probas 1→1000 (`js/v162_modules.js`) : affichage en direct de l'issue de chaque tirage
+     (badge dernier tirage + ruban des 30 derniers tirages + répartition par face/issue + proba MathML).
+   * 📐 Pythagore par les Aires (`js/v164_modules.js`) : calcul dynamique du `viewBox` SVG pour ne plus
+     jamais couper le dessin (ex. a=7, b=4 ou 6-8-10) et curseurs jusqu'à 8.
+   * 📐 Cosinus Angle (`js/v165_modules.js`) : fin de la collision `window.mCosSet` (`mCosAngSet`),
+     curseurs angle & hypoténuse pleinement fonctionnels, cadre SVG sans coupure et formule MathML.
+   * 🌀 Transformations (`js/v166_modules.js`) : curseur continu d'angle `0° → 360°` pour la rotation,
+     coordonnées exactes sans déformation et arc d'angle dynamique sur le graphique.
+   * 🚗 Vitesse & Durées (`js/v168_modules.js`) : champs de saisie numérique directe synchronisés
+     à côté des curseurs (km, heures, minutes au pas de 1 min) et formules MathML.
+   * 📐 Cosinus Ch. 11 (`js/v174_modules.js`) : fonction dédiée `mCos4eSet` et taille du triangle SVG
+     strictement proportionnelle à la longueur de l'hypoténuse AC (4 → 20 cm).
+- Cache PWA v184 (`maths4e-paul-hermann-v184`).
 
-2. FICHIERS MODIFIÉS DEPUIS LA v182 (15 fichiers)
+2. FICHIERS MODIFIÉS DEPUIS LA v183 (16 fichiers)
 -------------------------------------------------
-- Racine     : index.html, eleves.html, sw.js, LISEZMOI.txt
-- css/       : app.css
-- chapitres/ : automatismes_4e_flash.js
-- js/        : ateliers_v133.js, jeux_pro.js, v136_addons.js, v155_modules.js,
-               v165_modules.js, v171_modules.js, v172_modules.js, v173_modules.js, v177_modules.js
+- Racine : index.html, eleves.html, sw.js, LISEZMOI.txt
+- css/   : app.css
+- js/    : ateliers_v133.js, math_helpers.js, v161_modules.js, v162_modules.js, v164_modules.js,
+           v165_modules.js, v166_modules.js, v168_modules.js, v171_modules.js, v174_modules.js,
+           v177_modules.js
