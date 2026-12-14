@@ -1,24 +1,24 @@
-ESPACE VIDÉOPROJECTION MATHS 4e — COLLÈGE PAUL HERMANN (v173)
-Justification à l'Oral (TBI), Fiche Maison Sans Écran (PDF), Équations à Balance (Manip 19) & Bilan de Séance
+ESPACE VIDÉOPROJECTION MATHS 4e — COLLÈGE PAUL HERMANN (v174)
+Cosinus & Proportionnalité/Repère (Manip 21), Complète la Phrase (12), Fiche Erreur Fréquente & Histoire Maths
 =================================================================================================================
 
-1. NOUVEAUTÉS DE LA VERSION v173 (`js/v173_modules.js`, IIFE ISOLÉE)
+1. NOUVEAUTÉS DE LA VERSION v174 (`js/v174_modules.js`, IIFE ISOLÉE)
 --------------------------------------------------------------------
-1) 🎤 Atelier « Justification à l'Oral / Cartes Méthode » (TBI) :
-   * 8 situations clés de 4e (Pythagore, réciproque, Thalès, relatifs, fractions, équations,
-     graphique, vitesse) avec étiquettes de connecteurs logiques et modèle de rédaction.
-2) 🏠 Générateur « Fiche Maison / Devoir Court Sans Écran » (`🖨️ PDF ▾` & `Ctrl+K`) :
-   * Fiche A4 autonome (coup de pouce méthode + 3 exercices progressifs + 1 énigme bonus)
-     avec corrigé en page 2, éditable et copiable vers Google Docs / Word.
-3) ⚖️ Simulateur « Équations à Balance / Étapes Guidées » (Ch. 5 — `🧱 Manipulateurs (19)`) :
-   * Balance visuelle SVG équilibrée permettant d'appliquer pas à pas la même opération des
-     deux côtés de l'égalité pour isoler x.
-4) 📊 Tableau de Bord Rapide « Bilan de Séance Express » (TBI & Pronote) :
-   * Récapitulatif rapide de fin d'heure (travail effectué, point de vigilance, prochaine étape)
-     avec copie directe pour Pronote.
-- Cache PWA v173 (`maths4e-paul-hermann-v173` + ajout `./js/v173_modules.js`).
+1) 📐 2 nouveaux Manipulateurs dans `🧱 Manipulateurs (21)` (zéro surcharge visuelle) :
+   * Cosinus & Triangle Rectangle (Ch. 11) : curseur d'angle aigu et d'hypoténuse avec
+     affichage en direct du côté adjacent, du calcul cos(Â) = AB/AC et de Arccos.
+   * Proportionnalité, Produit en Croix & Repère (Ch. 1 & 16) : tableau interactif + repère
+     SVG vérifiant l'alignement avec l'origine (0 ; 0) et testant l'impact de frais fixes.
+2) 🎲 Rituel TBI « Complète la Phrase Mathématique » (12 cartes 4e) :
+   * 12 propriétés et définitions clés de 4e à compléter à voix haute avant révélation.
+3) 📋 Générateur « Fiche Ciblée par Erreur Fréquente » (`🖨️ PDF ▾` & `Ctrl+K`) :
+   * 5 pièges classiques de 4e (signes des relatifs, dénominateurs, a² vs 2a, durées décimales,
+     distributivité avec signe moins) avec règle anti-piège + 3 exercices + corrigé p.2.
+4) 🧭 Accès rapide « Histoire des Maths » (`mathematiciens.html`) :
+   * Bouton intégré dans le Parcours Cap Saint-Pierre (`eleves.html`) et dans le menu Activités TBI.
+- Cache PWA v174 (`maths4e-paul-hermann-v174` + ajout `./js/v174_modules.js`).
 
-2. FICHIERS MODIFIÉS / AJOUTÉS DEPUIS LA v172 (5 fichiers)
+2. FICHIERS MODIFIÉS / AJOUTÉS DEPUIS LA v173 (5 fichiers)
 ----------------------------------------------------------
 - Racine : index.html, eleves.html, sw.js, LISEZMOI.txt
-- js/    : v173_modules.js (NOUVEAU)
+- js/    : v174_modules.js (NOUVEAU)
