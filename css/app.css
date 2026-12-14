@@ -6645,3 +6645,150 @@ body:not(.dark-mode) .hub-view {
     color: #fde68a !important;
   }
 }
+
+
+/* ==================== CEINTURES MODE SOMBRE, FONDS PASTEL COMPLÉMENTAIRES & FRACTIONS VERTICALES (v184) ==================== */
+.vfrac-input {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  vertical-align: middle;
+  gap: 3px;
+  padding: 4px 6px;
+  border-radius: 10px;
+  background: var(--bg-card, #ffffff);
+  border: 1.5px solid var(--border-color, #cbd5e1);
+}
+.vfrac-input input {
+  width: 50px;
+  text-align: center;
+  font-weight: 900;
+  font-size: 0.95rem;
+  padding: 2px 4px;
+  border-radius: 6px;
+  border: 1.5px solid var(--border-color, #94a3b8);
+  background: var(--bg-subtle, #f8fafc);
+  color: var(--text-main, #0f172a);
+}
+.vfrac-bar {
+  width: 100%;
+  height: 2.5px;
+  background: currentColor;
+  border-radius: 999px;
+}
+
+.belt-pill-btn {
+  padding: 6px 11px;
+  font-size: 0.8rem;
+  font-weight: 900;
+  border-width: 2px;
+  border-style: solid;
+  border-radius: 9px;
+  cursor: pointer;
+  font-family: inherit;
+  transition: all 0.14s ease;
+}
+.belt-banner-box {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  border-width: 2px;
+  border-style: solid;
+  border-radius: 11px;
+  padding: 10px 14px;
+}
+.belt-banner-title { font-weight: 900; font-size: 0.96rem; }
+.belt-banner-sub { font-size: 0.78rem; color: #475569; font-weight: 700; margin-top: 2px; }
+
+@media screen {
+  body.dark-mode .vfrac-input {
+    background: #0f172a !important;
+    border-color: #475569 !important;
+    color: #f8fafc !important;
+  }
+  body.dark-mode .vfrac-input input {
+    background: #1e293b !important;
+    color: #f8fafc !important;
+    border-color: #64748b !important;
+  }
+
+  /* 7 Ceintures de Calcul en mode sombre : contraste garanti (notamment Orange, Noire, Bleue, Marron) */
+  body.dark-mode .belt-banner-sub { color: #cbd5e1 !important; }
+
+  body.dark-mode .belt-pill-btn[data-belt="blanche"],
+  body.dark-mode .belt-banner-box[data-belt="blanche"] { background: #1e293b !important; border-color: #94a3b8 !important; color: #f1f5f9 !important; }
+  body.dark-mode .belt-pill-btn[data-belt="blanche"].is-active { background: #475569 !important; color: #ffffff !important; border-color: #e2e8f0 !important; }
+  body.dark-mode .belt-banner-box[data-belt="blanche"] .belt-banner-title { color: #f8fafc !important; }
+
+  body.dark-mode .belt-pill-btn[data-belt="jaune"],
+  body.dark-mode .belt-banner-box[data-belt="jaune"] { background: #422006 !important; border-color: #eab308 !important; color: #fde047 !important; }
+  body.dark-mode .belt-pill-btn[data-belt="jaune"].is-active { background: #ca8a04 !important; color: #0f172a !important; border-color: #fef08a !important; }
+  body.dark-mode .belt-banner-box[data-belt="jaune"] .belt-banner-title { color: #fde047 !important; }
+
+  body.dark-mode .belt-pill-btn[data-belt="orange"],
+  body.dark-mode .belt-banner-box[data-belt="orange"] { background: #431407 !important; border-color: #fb923c !important; color: #fed7aa !important; }
+  body.dark-mode .belt-pill-btn[data-belt="orange"].is-active { background: #ea580c !important; color: #ffffff !important; border-color: #fdba74 !important; }
+  body.dark-mode .belt-banner-box[data-belt="orange"] .belt-banner-title { color: #fdba74 !important; }
+
+  body.dark-mode .belt-pill-btn[data-belt="verte"],
+  body.dark-mode .belt-banner-box[data-belt="verte"] { background: #052e16 !important; border-color: #4ade80 !important; color: #bbf7d0 !important; }
+  body.dark-mode .belt-pill-btn[data-belt="verte"].is-active { background: #16a34a !important; color: #ffffff !important; border-color: #86efac !important; }
+  body.dark-mode .belt-banner-box[data-belt="verte"] .belt-banner-title { color: #86efac !important; }
+
+  body.dark-mode .belt-pill-btn[data-belt="bleue"],
+  body.dark-mode .belt-banner-box[data-belt="bleue"] { background: #172554 !important; border-color: #60a5fa !important; color: #bfdbfe !important; }
+  body.dark-mode .belt-pill-btn[data-belt="bleue"].is-active { background: #2563eb !important; color: #ffffff !important; border-color: #93c5fd !important; }
+  body.dark-mode .belt-banner-box[data-belt="bleue"] .belt-banner-title { color: #93c5fd !important; }
+
+  body.dark-mode .belt-pill-btn[data-belt="marron"],
+  body.dark-mode .belt-banner-box[data-belt="marron"] { background: #451a03 !important; border-color: #f59e0b !important; color: #fde68a !important; }
+  body.dark-mode .belt-pill-btn[data-belt="marron"].is-active { background: #b45309 !important; color: #ffffff !important; border-color: #fcd34d !important; }
+  body.dark-mode .belt-banner-box[data-belt="marron"] .belt-banner-title { color: #fcd34d !important; }
+
+  body.dark-mode .belt-pill-btn[data-belt="noire"],
+  body.dark-mode .belt-banner-box[data-belt="noire"] { background: #0f172a !important; border-color: #94a3b8 !important; color: #f8fafc !important; }
+  body.dark-mode .belt-pill-btn[data-belt="noire"].is-active { background: #334155 !important; color: #ffffff !important; border-color: #f8fafc !important; }
+  body.dark-mode .belt-banner-box[data-belt="noire"] .belt-banner-title { color: #ffffff !important; }
+
+  /* Fonds pastel manquants en mode nuit (#fff7ed, #ffedd5, #e2e8f0, #ede9fe, #f3e8ff) */
+  body.dark-mode .modal-body [style*="background:#fff7ed"],
+  body.dark-mode .modal-body [style*="background:#ffedd5"],
+  body.dark-mode div[id$="Overlay"]:not(#fiveQOverlay):not(#diapoTbiOverlay):not(#expressTbiOverlay) [style*="background:#fff7ed"],
+  body.dark-mode div[id$="Overlay"]:not(#fiveQOverlay):not(#diapoTbiOverlay):not(#expressTbiOverlay) [style*="background:#ffedd5"] {
+    background: #431407 !important;
+    color: #fed7aa !important;
+    border-color: #fb923c !important;
+  }
+  body.dark-mode .modal-body [style*="background:#e2e8f0"],
+  body.dark-mode div[id$="Overlay"]:not(#fiveQOverlay):not(#diapoTbiOverlay):not(#expressTbiOverlay) [style*="background:#e2e8f0"] {
+    background: #1e293b !important;
+    color: #f1f5f9 !important;
+    border-color: #64748b !important;
+  }
+  body.dark-mode .modal-body [style*="background:#ede9fe"],
+  body.dark-mode .modal-body [style*="background:#f3e8ff"],
+  body.dark-mode div[id$="Overlay"]:not(#fiveQOverlay):not(#diapoTbiOverlay):not(#expressTbiOverlay) [style*="background:#ede9fe"],
+  body.dark-mode div[id$="Overlay"]:not(#fiveQOverlay):not(#diapoTbiOverlay):not(#expressTbiOverlay) [style*="background:#f3e8ff"] {
+    background: #2e1065 !important;
+    color: #ede9fe !important;
+    border-color: #a78bfa !important;
+  }
+  body.dark-mode .modal-body [style*="color:#c2410c"],
+  body.dark-mode div[id$="Overlay"]:not(#fiveQOverlay):not(#diapoTbiOverlay):not(#expressTbiOverlay) [style*="color:#c2410c"] {
+    color: #fdba74 !important;
+  }
+  body.dark-mode .modal-body [style*="color:#1d4ed8"],
+  body.dark-mode div[id$="Overlay"]:not(#fiveQOverlay):not(#diapoTbiOverlay):not(#expressTbiOverlay) [style*="color:#1d4ed8"] {
+    color: #93c5fd !important;
+  }
+  body.dark-mode .modal-body [style*="color:#5b21b6"],
+  body.dark-mode .modal-body [style*="color:#4c1d95"],
+  body.dark-mode .modal-body [style*="color:#7e22ce"],
+  body.dark-mode div[id$="Overlay"]:not(#fiveQOverlay):not(#diapoTbiOverlay):not(#expressTbiOverlay) [style*="color:#5b21b6"],
+  body.dark-mode div[id$="Overlay"]:not(#fiveQOverlay):not(#diapoTbiOverlay):not(#expressTbiOverlay) [style*="color:#4c1d95"],
+  body.dark-mode div[id$="Overlay"]:not(#fiveQOverlay):not(#diapoTbiOverlay):not(#expressTbiOverlay) [style*="color:#7e22ce"] {
+    color: #ddd6fe !important;
+  }
+}
