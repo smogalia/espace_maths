@@ -1,18 +1,31 @@
-ESPACE VIDÉOPROJECTION MATHS 4e — COLLÈGE PAUL HERMANN (v170)
-Correction mise en page & anti-chevauchement de la barre supérieure + consolidation v170
-====================================================================================================
+ESPACE VIDÉOPROJECTION MATHS 4e — COLLÈGE PAUL HERMANN (v171)
+Galerie Histoire des Maths (mathematiciens.html), Labo Scratch pas-à-pas, Estimation TBI & Révision Ciblée PDF
+=================================================================================================================
 
-1. NOUVEAUTÉS & CORRECTIONS DE LA VERSION v170
------------------------------------------------
-- Correction de la barre supérieure (`css/app.css`) :
-  * Empêche le chevauchement visuel entre le sélecteur de chapitre, le badge de classe (`4e B`)
-    et l'horloge (`22:45`) grâce au retour à la ligne souple (`flex-wrap`), à la largeur bornée
-    du titre de chapitre (`clamp(150px, 26vw, 310px)`) et à l'isolation des conteneurs (`z-index`,
-    `flex-shrink: 0`).
-  * Boutons et espacements affinés pour garder une lecture nette et aérée sur TBI et écran de bureau.
-- Cache PWA v170 (`maths4e-paul-hermann-v170`).
+1. NOUVEAUTÉS DE LA VERSION v171 (`mathematiciens.html` & `js/v171_modules.js`, IIFE ISOLÉE)
+------------------------------------------------------------------------------------------------
+1) 📜 Galerie enrichie « Les maths ont une histoire » (`mathematiciens.html`) :
+   * Inclut l'ensemble de la liste demandée (Thalès, Pythagore, Archimède, Euclide, Ératosthène,
+     Apollonius de Perga, Diophante, Liu Hui, Aryabhata, Hypatie d'Alexandrie, Brahmagupta,
+     Al-Khwarizmi, Omar Khayyam, Fibonacci, Cardan, Mercator, Viète, Descartes, Fermat, Pascal,
+     Newton, Leibniz, Émilie du Châtelet, Euler, Lagrange, Laplace, Maria Gaetana Agnesi,
+     Sophie Germain, Gauss, Galois, Ada Lovelace, Boole, Riemann, Cantor, Poincaré, Kovalevskaya,
+     Hilbert, Turing, Ramanujan, Gödel, Cartwright, Noether, Hopper, Vaughan, Katherine Johnson,
+     Mandelbrot, Nash, Grothendieck, Darden, Uhlenbeck, Wiles, Ingrid Daubechies, Villani,
+     Terence Tao, Maryam Mirzakhani, Maryna Viazovska, Hugo Duminil-Copin).
+   * Filtre dédié « Lien Programme de 4e », schémas SVG illustrés, histoires et anecdotes
+     développées, mini-défi interactif avec indice/corrigé et guide pour préparer un exposé.
+2) 🧩 Labo Scratch & Variable pas-à-pas (Ch. 18 — `🎯 Rituels & Jeux ▾`, `🎯 Activités ▾`, `Ctrl+K`) :
+   * Paramètres réglables (départ, ajout, facteur, répétition, soustraction) et suivi en direct
+     de la variable x bloc par bloc.
+3) 📏 Rituel TBI « Estimation & Ordre de Grandeur » :
+   * Questions concrètes (distances La Réunion, contenances, durées, puissances, angles, remises)
+     avec révélation de l'ordre de grandeur et explication.
+4) 📊 Générateur « Feuille de Révision Ciblée / Bilan de Compétences » (`🖨️ PDF ▾` & `Ctrl+K`) :
+   * Fiche A4 sur-mesure (rappel de méthode + 4 exercices + bilan de compétences + corrigé p.2).
+- Cache PWA v171 (`maths4e-paul-hermann-v171` + `./js/v171_modules.js` + `./mathematiciens.html`).
 
-2. FICHIERS MODIFIÉS DEPUIS LA v169 (4 fichiers)
-------------------------------------------------
-- Racine : index.html, eleves.html, sw.js, LISEZMOI.txt
-- css/   : app.css
+2. FICHIERS MODIFIÉS / AJOUTÉS DEPUIS LA v170 (5 fichiers)
+----------------------------------------------------------
+- Racine : index.html, eleves.html, sw.js, LISEZMOI.txt, mathematiciens.html (NOUVEAU)
+- js/    : v171_modules.js (NOUVEAU)

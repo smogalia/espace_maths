@@ -1,0 +1,1113 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#142d4e">
+  <meta name="description" content="Galerie interactive d'histoire des mathématiques pour la 4e : illustrations, schémas, anecdotes, défis et liens avec le programme de 4e (Collège Paul Hermann).">
+  <title>Les maths ont une histoire — Espace Maths 4e (Collège Paul Hermann)</title>
+  <style>
+    :root{color-scheme:light;--ink:#172b4d;--muted:#586b84;--blue:#2456a6;--teal:#087f8c;--paper:#f3f6fb;--line:#dbe3ee;--gold:#f59e0b;--shadow:0 12px 32px rgba(23,54,93,0.09)}
+    *{box-sizing:border-box}
+    body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.6 "Segoe UI",system-ui,-apple-system,sans-serif}
+    button,input,select{font:inherit}button{cursor:pointer}a{color:inherit}
+    .top{background:linear-gradient(120deg,#102b4c,#1c5681 65%,#087f8c);color:#fff;padding:14px clamp(16px,4vw,56px);display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;position:sticky;top:0;z-index:20;box-shadow:0 6px 20px rgba(15,23,42,0.18)}
+    .brand{font-weight:850;text-decoration:none;display:inline-flex;align-items:center;gap:8px;font-size:0.98rem}
+    .top nav{display:flex;gap:8px;flex-wrap:wrap}
+    .top nav a{padding:6px 12px;text-decoration:none;border:1px solid rgba(255,255,255,0.4);border-radius:999px;font-weight:700;font-size:0.86rem;background:rgba(255,255,255,0.08)}
+    .top nav a:hover,.top nav a:focus-visible{background:rgba(255,255,255,0.22)}
+    main{max-width:1200px;margin:auto;padding:28px 20px 64px}
+    .hero{position:relative;overflow:hidden;border-radius:24px;padding:clamp(24px,5vw,48px);background:linear-gradient(135deg,#132f4c 0%,#1d4e78 55%,#087f8c 100%);color:#fff;box-shadow:var(--shadow)}
+    .hero:after{content:"∑";position:absolute;right:4%;top:-70px;color:rgba(255,255,255,0.07);font:400 280px Georgia,serif;pointer-events:none}
+    .eyebrow{text-transform:uppercase;letter-spacing:.12em;font-weight:850;font-size:.76rem;color:#b9f1ed}
+    .hero h1{font-size:clamp(1.9rem,4.4vw,3.3rem);line-height:1.1;max-width:820px;margin:10px 0}
+    .hero p{max-width:760px;color:#e4eff8;font-size:1.02rem;margin:0 0 12px}
+    .hero-pills{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+    .hero-pill{display:inline-flex;gap:6px;align-items:center;background:rgba(255,255,255,0.14);border:1px solid rgba(255,255,255,0.3);padding:6px 12px;border-radius:999px;font-size:0.84rem;font-weight:700}
+    .hero-pill.prog4{background:rgba(251,191,36,0.22);border-color:#fbbf24;color:#fef08a}
+    .toolbar{margin:24px 0 14px;display:grid;grid-template-columns:1.5fr 1fr 1fr 1fr;gap:10px;background:#fff;padding:14px;border-radius:18px;border:1px solid var(--line);box-shadow:var(--shadow)}
+    .field{display:grid;gap:4px}
+    .field label{font-size:.78rem;font-weight:850;color:#475569;text-transform:uppercase;letter-spacing:0.04em}
+    .field input,.field select{height:42px;border:1.5px solid var(--line);border-radius:11px;background:#f8fafc;padding:0 12px;color:var(--ink);font-weight:600}
+    .field input:focus,.field select:focus{outline:none;border-color:var(--blue);background:#fff}
+    .results-line{display:flex;justify-content:space-between;gap:12px;align-items:center;margin:12px 4px 16px;color:var(--muted);font-size:.9rem;flex-wrap:wrap}
+    .grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+    .card{--accent:#2456a6;position:relative;display:flex;flex-direction:column;padding:18px;background:#fff;border:1px solid var(--line);border-top:5px solid var(--accent);border-radius:18px;box-shadow:var(--shadow);transition:transform .16s ease,box-shadow .16s ease}
+    .card:hover{transform:translateY(-3px);box-shadow:0 16px 34px rgba(23,54,93,0.15)}
+    .card-art{height:132px;margin:-18px -18px 14px;overflow:hidden;border-radius:12px 12px 0 0;background:#e8f1f8;border-bottom:1px solid #e2e8f0}
+    .card-art svg,.story-art svg,.diagram-art svg{display:block;width:100%;height:100%}
+    .card-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+    .avatar{display:grid;place-items:center;width:46px;height:46px;border-radius:13px;background:#eff6ff;font-size:1.5rem;border:1px solid #dbeafe}
+    .era{font-size:.76rem;color:var(--muted);font-weight:800;text-align:right}
+    .card h2{font-size:1.22rem;line-height:1.2;margin:12px 0 2px;color:#0f172a}
+    .place{margin:0;color:var(--muted);font-size:.84rem;font-weight:600}
+    .badges-row{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+    .tag{display:inline-flex;align-items:center;border-radius:999px;padding:3px 9px;background:#eaf3f8;color:#1e4963;font-size:.75rem;font-weight:800}
+    .tag-4e{background:#fef3c7;color:#92400e;border:1px solid #f59e0b}
+    .teaser{margin:10px 0 14px;color:#334155;font-size:.92rem;line-height:1.45}
+    .card button{margin-top:auto;align-self:flex-start;border:0;border-radius:10px;padding:9px 14px;background:var(--accent);color:#fff;font-weight:800;font-size:0.86rem}
+    .card button:hover{filter:brightness(0.92)}
+    .empty{grid-column:1/-1;text-align:center;padding:36px 18px;background:#fff;border:1.5px dashed #94a3b8;border-radius:16px;color:var(--muted)}
+    .callout{margin-top:28px;padding:20px 22px;border:1.5px solid #bae6fd;border-radius:18px;background:#f0f9ff;display:grid;gap:6px}
+    .callout h2{font-size:1.08rem;margin:0;color:#0c4a6e}
+    .callout p{margin:0;color:#1e3a5f;font-size:0.94rem}
+    .footer{text-align:center;padding:22px;color:var(--muted);font-size:.86rem}
+    dialog{width:min(780px,calc(100% - 20px));max-height:90vh;overflow:auto;border:0;border-radius:22px;padding:0;box-shadow:0 24px 80px rgba(6,27,56,0.65);color:var(--ink);background:#fff}
+    dialog::backdrop{background:rgba(11,28,49,0.72);backdrop-filter:blur(2px)}
+    .modal-head{padding:20px 24px;background:linear-gradient(120deg,#132f4c,#1f5c7a);color:#fff;position:relative}
+    .modal-head .eyebrow{color:#b9f1ed}
+    .modal-head h2{font-size:1.6rem;line-height:1.18;margin:6px 42px 2px 0}
+    .close{position:fixed;right:22px;top:22px;width:38px;height:38px;border:1.5px solid rgba(255,255,255,0.6);border-radius:50%;background:rgba(15,23,42,0.55);color:#fff;font-size:1.3rem;z-index:5}
+    .modal-body{padding:20px 24px 24px}
+    .modal-body h3{margin:18px 0 6px;font-size:1.05rem;color:#0f172a}
+    .modal-body p{margin:6px 0;color:#334155;font-size:0.96rem}
+    .story-art{height:175px;margin:-20px -24px 16px;overflow:hidden;background:#e8f1f8;border-bottom:1px solid #e2e8f0}
+    .diagram-art{height:150px;margin:10px 0 14px;border:1.5px solid #cbd5e1;border-radius:14px;overflow:hidden;background:#f8fafc}
+    .anecdote{margin:14px 0;padding:14px 16px;border-radius:12px;background:#fffbeb;border-left:4px solid #f59e0b}
+    .anecdote strong{display:block;margin-bottom:4px;color:#92400e;font-size:0.92rem}
+    .anecdote p{margin:0!important;color:#451a03!important;font-size:0.93rem!important}
+    .idea{padding:12px 15px;border-left:4px solid var(--teal);background:#ecfdf5;border-radius:0 12px 12px 0;color:#064e3b!important;font-weight:600}
+    .challenge{margin-top:14px;padding:15px;border:1.5px solid var(--line);border-radius:14px;background:#f8fafc}
+    .challenge label{display:block;font-weight:800;margin:10px 0 5px;color:#0f172a;font-size:0.9rem}
+    .challenge input{width:min(260px,100%);height:40px;border:1.5px solid #94a3b8;border-radius:9px;padding:0 11px;background:#fff;color:#0f172a;font-weight:700}
+    .actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+    .actions button{border:0;border-radius:9px;padding:8px 13px;font-weight:800;font-size:0.86rem}
+    .check{background:var(--blue);color:#fff}
+    .hint{background:#e2e8f0;color:#1e293b}
+    .feedback{min-height:1.4em;margin:8px 0 0!important;font-weight:800;font-size:0.9rem}
+    .feedback.good{color:#15803d}
+    .feedback.try{color:#b45309}
+    .source{font-size:.86rem;color:#64748b!important}
+    .source a{color:var(--blue);font-weight:700}
+    .modal-foot{display:flex;justify-content:space-between;gap:10px;align-items:center;border-top:1px solid var(--line);margin-top:16px;padding-top:12px;font-size:.84rem;color:var(--muted);flex-wrap:wrap}
+    .print{border:1px solid #cbd5e1;border-radius:9px;padding:7px 12px;background:#f1f5f9;color:var(--ink);font-weight:800;font-size:0.84rem}
+    @media(max-width:980px){.toolbar{grid-template-columns:1fr 1fr}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+    @media(max-width:600px){.grid,.toolbar{grid-template-columns:1fr}.card{min-height:0}.hero{border-radius:18px}}
+    @media print{.top,.toolbar,.results-line,.grid,.callout,.footer,.close,.modal-foot{display:none!important}dialog{position:static;display:block!important;max-height:none;width:100%;box-shadow:none;border:1px solid #aaa}dialog::backdrop{display:none}}
+  </style>
+</head>
+<body>
+  <header class="top">
+    <a class="brand" href="eleves.html">← Portail Élèves Maths 4<sup>e</sup></a>
+    <nav aria-label="Navigation principale">
+      <a href="eleves.html">⛵ Parcours Cap St-Pierre</a>
+      <a href="index.html">🖥️ Espace TBI / Prof</a>
+      <a href="eleves.html?tab=jeux">🕹️ Salle de Jeux</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero" aria-labelledby="page-title">
+      <div class="eyebrow">Histoire • Schémas • Anecdotes • Programme de 4<sup>e</sup></div>
+      <h1 id="page-title">Les maths ont une histoire</h1>
+      <p>Découvre comment les idées mathématiques ont germé au fil des siècles, avec des schémas illustrés, des anecdotes surprenantes et un repérage clair des figures liées au <strong>programme de 4<sup>e</sup></strong>.</p>
+      <div class="hero-pills">
+        <span class="hero-pill prog4">⭐ Repère Programme de 4<sup>e</sup></span>
+        <span class="hero-pill">🎨 Illustrations &amp; Schémas explicatifs</span>
+        <span class="hero-pill">💡 Anecdotes &amp; Défis guidés</span>
+      </div>
+    </section>
+
+    <section aria-label="Explorer les fiches">
+      <div class="toolbar">
+        <div class="field">
+          <label for="search">Rechercher un nom, une notion ou une anecdote</label>
+          <input id="search" type="search" placeholder="Ex. Thalès, Pythagore, algèbre, zéro, binaire..." autocomplete="off">
+        </div>
+        <div class="field">
+          <label for="prog4Filter">Lien Programme de 4<sup>e</sup></label>
+          <select id="prog4Filter">
+            <option value="">Toutes les fiches</option>
+            <option value="yes">⭐ En lien direct avec la 4e</option>
+            <option value="no">🔭 Ouverture / Cycle 4 &amp; Lycée</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="topic">Domaine / Notion</label>
+          <select id="topic"><option value="">Tous les domaines</option></select>
+        </div>
+        <div class="field">
+          <label for="period">Période historique</label>
+          <select id="period"><option value="">Toutes les périodes</option></select>
+        </div>
+      </div>
+
+      <div class="results-line">
+        <span id="count" aria-live="polite"></span>
+        <span>Clique sur une fiche pour voir le schéma, l’histoire, l’anecdote et tester le défi.</span>
+      </div>
+
+      <div id="cards" class="grid"></div>
+    </section>
+
+    <aside class="callout">
+      <h2>🎤 Préparer un exposé ou une fiche d’histoire des maths (4<sup>e</sup>)</h2>
+      <p>1) Présente l’époque et le lieu • 2) Explique l’idée ou le schéma avec tes mots • 3) Montre le lien avec un chapitre de 4<sup>e</sup> (fractions, relatifs, puissances, Pythagore, Thalès, vitesse, Scratch…) • 4) Pose le défi à la classe.</p>
+    </aside>
+  </main>
+
+  <footer class="footer">
+    Espace Maths 4<sup>e</sup> — Collège Paul Hermann (Saint-Pierre, La Réunion) • Histoire &amp; Culture Scientifique
+  </footer>
+
+  <dialog id="profile" aria-labelledby="modal-title">
+    <button class="close" type="button" aria-label="Fermer la fiche">×</button>
+    <div id="modal-content"></div>
+  </dialog>
+
+  <script>
+  (() => {
+    const PEOPLE = [
+      // --- 1. ANTIQUITÉ & LIENS FORTS 4e ---
+      {
+        id: 'thales', name: 'Thalès de Milet', dates: 'vers 625–vers 547 av. J.-C.', period: 'Antiquité',
+        place: 'Milet (Ionie / Asie Mineure)', emoji: '🔺', topic: 'Géométrie & Proportionnalité', color: '#2563eb',
+        is4e: true, link4e: '4e — Théorème de Thalès & proportionnalité',
+        teaser: 'Mesurer la hauteur d’une pyramide grâce à son ombre au sol !',
+        story: 'Voyageur, astronome et géomètre, Thalès aurait observé en Égypte que le rapport entre la taille d’un objet et la longueur de son ombre reste constant à un instant donné. Plutôt que d’escalader une pyramide pour la mesurer, il compare son ombre à celle d’un bâton planté verticalement.',
+        anecdote: 'Selon la tradition antique, Thalès choisit le moment de la journée où son ombre était égale à sa propre taille : la hauteur de la pyramide devenait alors égale à la longueur de son ombre (augmentée de la demi-base) !',
+        idea: 'En 4e, les triangles emboîtés à côtés parallèles reposent sur la proportionnalité des longueurs : AM/AB = AN/AC = MN/BC.',
+        challenge: 'Un bâton vertical de 1,5 m projette une ombre de 2 m. Au même moment, un arbre projette une ombre de 8 m. Quelle est la hauteur de l’arbre (en m) ?',
+        answer: ['6', '6 m', '6m'], hint: 'L’ombre passe de 2 m à 8 m (multipliée par 4) : multiplie aussi la hauteur par 4.',
+        solution: '8 ÷ 2 = 4, donc la hauteur de l’arbre vaut 1,5 × 4 = 6 m.',
+        source: 'MacTutor History of Mathematics', url: 'https://mathshistory.st-andrews.ac.uk/Biographies/Thales/'
+      },
+      {
+        id: 'pythagore', name: 'Pythagore de Samos', dates: 'vers 570–vers 495 av. J.-C.', period: 'Antiquité',
+        place: 'Samos & Crotone (Grande-Grèce)', emoji: '📐', topic: 'Géométrie & Triangles rectangles', color: '#1d4ed8',
+        is4e: true, link4e: '4e — Théorème de Pythagore & racines carrées',
+        teaser: 'L’égalité des aires des carrés construits sur les côtés d’un triangle rectangle.',
+        story: 'Autour de Pythagore se rassemble une communauté qui étudie les nombres, la géométrie et l’harmonie musicale. Bien que la propriété des triangles rectangles soit connue dès l’Antiquité chez les Babyloniens et en Inde (Sulba Sutras), elle est associée en Occident au nom de Pythagore et à sa démonstration géométrique.',
+        anecdote: 'Les cordes à 12 nœuds (espacés de 3, 4 et 5 unités) servaient déjà aux arpenteurs à tracer un angle droit parfait : 3² + 4² = 9 + 16 = 25 = 5² !',
+        idea: 'Dans un triangle rectangle, l’aire du carré construit sur l’hypoténuse est égale à la somme des aires des carrés construits sur les deux autres côtés.',
+        challenge: 'Un triangle rectangle a pour côtés de l’angle droit 6 cm et 8 cm. Quelle est la longueur de son hypoténuse (en cm) ?',
+        answer: ['10', '10 cm', '10cm'], hint: 'Calcule 6² + 8² = 36 + 64, puis cherche le nombre dont le carré vaut ce total.',
+        solution: '6² + 8² = 36 + 64 = 100, et √100 = 10 cm.',
+        source: 'MacTutor History of Mathematics', url: 'https://mathshistory.st-andrews.ac.uk/Biographies/Pythagoras/'
+      },
+      {
+        id: 'archimede', name: 'Archimède de Syracuse', dates: 'vers 287–212 av. J.-C.', period: 'Antiquité',
+        place: 'Syracuse (Sicile)', emoji: '⚖️', topic: 'Grandeurs, Aires & Volumes', color: '#087f8c',
+        is4e: true, link4e: '4e — Volumes (÷ 3), aires & proportionnalité',
+        teaser: 'Encadrer l’aire d’un disque avec des polygones et comparer volumes et leviers.',
+        story: 'Archimède multiplie les découvertes en géométrie, en mécanique et en hydrostatique. Pour approcher l’aire d’un cercle et la valeur de π, il inscrit et circonscrit des polygones réguliers à un nombre croissant de côtés, resserrant l’encadrement de plus en plus finement.',
+        anecdote: 'Archimède était tellement fier de sa relation entre le volume d’une sphère et celui du cylindre qui l’entoure qu’il aurait souhaité voir cette figure gravée sur son tombeau.',
+        idea: 'En 4e, on calcule le volume d’une pyramide ou d’un cône en prenant le tiers du volume du prisme ou du cylindre de même base et de même hauteur.',
+        challenge: 'Un cylindre a un volume de 90 cm³. Quel est le volume d’un cône de même base et de même hauteur (en cm³) ?',
+        answer: ['30', '30 cm³', '30 cm3', '30cm³'], hint: 'Le volume du cône vaut le tiers (÷ 3) de celui du cylindre.',
+        solution: '90 ÷ 3 = 30 cm³.',
+        source: 'MacTutor History of Mathematics', url: 'https://mathshistory.st-andrews.ac.uk/Biographies/Archimedes/'
+      },
+      {
+        id: 'euclide', name: 'Euclide d’Alexandrie', dates: 'vers 300 av. J.-C.', period: 'Antiquité',
+        place: 'Alexandrie (Égypte hellénistique)', emoji: '📏', topic: 'Géométrie & Démonstration', color: '#0284c7',
+        is4e: true, link4e: '4e — Raisonnement déductif & démonstration',
+        teaser: 'Organiser toute la géométrie à partir de définitions et de démonstrations.',
+        story: 'Dans ses « Éléments », Euclide rassemble et organise les savoirs géométriques et arithmétiques de son temps selon une démarche rigoureuse : partir d’énoncés admis pour démontrer logiquement de nouvelles propriétés.',
+        anecdote: 'Les « Éléments » d’Euclide ont servi de manuel de référence pendant plus de deux mille ans — c’est l’un des livres les plus copiés et commentés de l’histoire après les textes sacrés.',
+        idea: 'En 4e, rédiger une démonstration (pour Pythagore, sa réciproque ou Thalès), c’est indiquer ce que l’on sait et quelle propriété permet de conclure.',
+        challenge: 'Dans un triangle ABC, deux angles mesurent 65° et 45°. Combien mesure le troisième angle (en degrés) ?',
+        answer: ['70', '70°', '70 °'], hint: 'La somme des trois angles d’un triangle vaut toujours 180°.',
+        solution: '180 − (65 + 45) = 180 − 110 = 70°.',
+        source: 'MacTutor History of Mathematics', url: 'https://mathshistory.st-andrews.ac.uk/Biographies/Euclid/'
+      },
+      {
+        id: 'eratosthene', name: 'Ératosthène de Cyrène', dates: 'vers 276–vers 194 av. J.-C.', period: 'Antiquité',
+        place: 'Cyrène & Alexandrie', emoji: '🌍', topic: 'Arithmétique & Grandeurs', color: '#0d9488',
+        is4e: true, link4e: '4e — Nombres premiers & proportionnalité',
+        teaser: 'Trouver les nombres premiers avec un « crible » et estimer la circonférence de la Terre.',
+        story: 'Directeur de la bibliothèque d’Alexandrie, Ératosthène imagine une méthode astucieuse pour dresser la liste des nombres premiers en éliminant les multiples de 2, puis de 3, puis de 5… Il calcule aussi la circonférence terrestre en comparant les ombres à Syène et à Alexandrie au solstice d’été.',
+        anecdote: 'On surnommait Ératosthène « Beta » (la deuxième lettre de l’alphabet grec) parce que ses contemporains jugeaient qu’il excellait dans presque tous les domaines sans être toujours classé premier partout… sauf en géographie et en nombres !',
+        idea: 'En 4e, savoir repérer si un nombre est premier ou divisible par 2, 3 ou 5 est essentiel pour simplifier des fractions.',
+        challenge: 'Parmi 21, 23, 25 et 27, quel est le seul nombre premier ?',
+        answer: ['23'], hint: '21 est dans la table de 3, 25 dans celle de 5, 27 dans celle de 9.',
+        solution: '23 n’est divisible que par 1 et 23 : c’est un nombre premier.',
+        source: 'MacTutor History of Mathematics', url: 'https://mathshistory.st-andrews.ac.uk/Biographies/Eratosthenes/'
+      },
+      {
+        id: 'apollonius', name: 'Apollonius de Perga', dates: 'vers 262–vers 190 av. J.-C.', period: 'Antiquité',
+        place: 'Perga & Alexandrie', emoji: '⭕', topic: 'Géométrie & Cercles', color: '#4f46e5',
+        is4e: false, link4e: 'Cycle 4 — Cercles & lieux géométriques',
+        teaser: 'L’étude approfondie des courbes obtenues en coupant un cône (coniques).',
+        story: 'Surnommé « le Grand Géomètre » dans l’Antiquité, Apollonius rédige un traité majeur sur les sections coniques (cercles, ellipses, paraboles, hyperboles) obtenues en tranchant un cône par un plan.',
+        anecdote: 'C’est Apollonius qui a introduit les termes « ellipse », « parabole » et « hyperbole » dans le vocabulaire géométrique.',
+        idea: 'Observer comment une coupe ou un tracé modifie une figure aide à relier géométrie dans l’espace et géométrie plane.',
+        challenge: 'Si un cercle a un rayon de 7 cm, quel est son diamètre (en cm) ?',
+        answer: ['14', '14 cm', '14cm'], hint: 'Le diamètre vaut le double du rayon (2 × R).',
+        solution: '2 × 7 = 14 cm.',
+        source: 'MacTutor History of Mathematics', url: 'https://mathshistory.st-andrews.ac.uk/Biographies/Apollonius/'
+      },
+      {
+        id: 'diophante', name: 'Diophante d’Alexandrie', dates: 'IIIᵉ siècle apr. J.-C.', period: 'Antiquité',
+        place: 'Alexandrie', emoji: '🔣', topic: 'Calcul & Équations', color: '#7c3aed',
+        is4e: true, link4e: '4e — Calcul littéral & équations',
+        teaser: 'Des problèmes d’énigmes numériques et les premières abréviations symboliques.',
+        story: 'Dans ses « Arithmétiques », Diophante propose des centaines de problèmes cherchant des nombres rationnels ou entiers vérifiant des conditions, en utilisant des notations abrégées pour l’inconnue et ses puissances.',
+        anecdote: 'Une célèbre épigramme funéraire résume la vie de Diophante sous forme d’énigme fractionnaire : sa jeunesse dure 1/6 de sa vie, sa barbe pousse après 1/12, le mariage après 1/7…',
+        idea: 'En 4e, mettre un problème en équation avec une lettre x permet de traduire une énigme en calcul.',
+        challenge: 'Résous l’équation : 2x + 6 = 18. Quelle est la valeur de x ?',
+        answer: ['6', 'x = 6', 'x=6'], hint: 'Retire d’abord 6 à 18, puis divise par 2.',
+        solution: '2x = 18 − 6 = 12, donc x = 12 ÷ 2 = 6.',
+        source: 'MacTutor History of Mathematics', url: 'https://mathshistory.st-andrews.ac.uk/Biographies/Diophantus/'
+      },
+      {
+        id: 'liu-hui', name: 'Liu Hui', dates: 'IIIᵉ siècle apr. J.-C.', period: 'Antiquité',
+        place: 'Chine (royaume de Wei)', emoji: '🧮', topic: 'Grandeurs, Aires & Volumes', color: '#b45309',
+        is4e: true, link4e: '4e — Volumes, proportions & mesures',
+        teaser: 'Découper des solides en prismes et pyramides pour justifier les volumes.',
+        story: 'Commentateur des « Neuf Chapitres sur l’art mathématique », Liu Hui justifie les formules d’aires et de volumes par des découpages géométriques ingénieux et affine l’approximation de π à l’aide de polygones jusqu’à 192 côtés (puis davantage).',
+        anecdote: 'Pour expliquer le volume d’une pyramide à base rectangulaire (le « yangma »), Liu Hui montre comment assembler des solides de référence plutôt que d’accepter une formule sans preuve visuelle.',
+        idea: 'En 4e, décomposer une figure ou un solide en formes simples permet de calculer une aire ou un volume sans se tromper.',
+        challenge: 'Un pavé droit mesure 5 cm × 4 cm × 6 cm. Quel est son volume (en cm³) ?',
+        answer: ['120', '120 cm³', '120 cm3', '120cm³'], hint: 'Volume d’un pavé droit = longueur × largeur × hauteur.',
+        solution: '5 × 4 × 6 = 120 cm³.',
+        source: 'MacTutor History of Mathematics', url: 'https://mathshistory.st-andrews.ac.uk/Biographies/Liu_Hui/'
+      },
+      {
+        id: 'aryabhata', name: 'Aryabhata', dates: '476–vers 550', period: 'Moyen Âge',
+        place: 'Inde (Pataliputra)', emoji: '🪐', topic: 'Calcul, Racines & Astronomie', color: '#ea580c',
+        is4e: true, link4e: '4e — Racines carrées, puissances & vitesses',
+        teaser: 'Algorithmes d’extraction de racines carrées et mouvements célestes.',
+        story: 'À 23 ans, Aryabhata compose l’Aryabhatiya, un traité en vers regroupant arithmétique, algèbre, trigonométrie et astronomie, où il décrit la rotation apparente de la sphère céleste et des méthodes de calcul.',
+        anecdote: 'Parce que les textes scientifiques indiens étaient souvent écrits en vers pour être mémorisés facilement à voix haute, les nombres y étaient codés à l’aide de syllabes !',
+        idea: 'En 4e, les racines carrées et les calculs de mouvements relient l’arithmétique aux sciences.',
+        challenge: 'Quel nombre entier positif vérifie x² = 81 ?',
+        answer: ['9', '9.0'], hint: 'Quel nombre multiplié par lui-même donne 81 ?',
+        solution: '9 × 9 = 81, donc x = 9.',
+        source: 'MacTutor History of Mathematics', url: 'https://mathshistory.st-andrews.ac.uk/Biographies/Aryabhata/'
+      },
+      {
+        id: 'hypatie', name: 'Hypatie d’Alexandrie', dates: 'vers 355–415', period: 'Antiquité',
+        place: 'Alexandrie (Égypte romaine)', emoji: '🧭', topic: 'Géométrie & Transmission', color: '#8752a2',
+        is4e: true, link4e: '4e — Angles, géométrie & raisonnement',
+        teaser: 'Enseigner, commenter et transmettre les savoirs géométriques et astronomiques.',
+        story: 'Figure majeure de l’école d’Alexandrie, Hypatie enseigne les mathématiques et la philosophie. Des lettres de son élève Synésios évoquent son rôle dans la fabrication et l’usage d’instruments astronomiques comme l’astrolabe.',
+        anecdote: 'Synésios lui écrit avec respect en l’appelant « mère, sœur et professeur » : la transmission des savoirs par l’enseignement y apparaît au premier plan.',
+        idea: 'Expliquer une démonstration ou une méthode avec clarté fait pleinement partie du travail mathématique.',
+        challenge: 'Dans un triangle rectangle, l’angle droit vaut 90° et un angle aigu vaut 38°. Combien mesure l’autre angle aigu (en degrés) ?',
+        answer: ['52', '52°', '52 °'], hint: 'La somme des trois angles vaut 180° (ou les deux angles aigus sont complémentaires : 90° − 38°).',
+        solution: '90° − 38° = 52°.',
+        source: 'MacTutor History of Mathematics', url: 'https://mathshistory.st-andrews.ac.uk/Biographies/Hypatia/'
+      },
+      {
+        id: 'brahmagupta', name: 'Brahmagupta', dates: '598–vers 668', period: 'Moyen Âge',
+        place: 'Bhinmal (Inde)', emoji: '0️⃣', topic: 'Nombres Relatifs & Zéro', color: '#0f766e',
+        is4e: true, link4e: '4e — Nombres relatifs & règles des signes',
+        teaser: 'Donner des règles de calcul complètes avec le zéro et les nombres négatifs.',
+        story: 'Dans le Brahmasphutasiddhanta (628), Brahmagupta traite systématiquement le zéro comme un nombre à part entière et énonce des règles pour calculer avec des « biens » (positifs) et des « dettes » (négatifs).',
+        anecdote: 'En représentant les dettes et les avoirs, on comprend mieux pourquoi soustraire une dette revient à gagner un avoir !',
+        idea: 'En 4e, maîtriser les nombres relatifs (sommes, différences, produits et quotients) est un pilier du calcul.',
+        challenge: 'Calcule : (−8) + 5.',
+        answer: ['-3', '−3'], hint: 'Tu descends de 8 puis montes de 5 sur la droite graduée.',
+        solution: '(−8) + 5 = −3.',
+        source: 'MacTutor History of Mathematics', url: 'https://mathshistory.st-andrews.ac.uk/Biographies/Brahmagupta/'
+      },
+      {
+        id: 'al-khwarizmi', name: 'Al-Khwarizmi', dates: 'vers 780–vers 850', period: 'Moyen Âge',
+        place: 'Bagdad (Maison de la Sagesse)', emoji: '📜', topic: 'Calcul, Équations & Algorithmes', color: '#167987',
+        is4e: true, link4e: '4e — Équations, calcul littéral & algorithmes',
+        teaser: 'À l’origine des mots « algèbre » et « algorithme ».',
+        story: 'Savants de la Maison de la Sagesse à Bagdad, Al-Khwarizmi rédige des traités de calcul et de résolution d’équations (« al-jabr ») ainsi qu’un ouvrage sur le calcul indien qui fera connaître la numération décimale de position.',
+        anecdote: 'Le mot « algorithme » vient de la latinisation de son nom (« Algoritmi »), tandis que « calcul » rappelle les petits cailloux (« calculus ») utilisés pour compter.',
+        idea: 'En 4e, résoudre une équation ou écrire un programme Scratch consiste à suivre une suite d’étapes logiques.',
+        challenge: 'Un programme ajoute 4 à un nombre puis multiplie par 2. Si on part de 5, quel résultat obtient-on ?',
+        answer: ['18', '18.0'], hint: 'D’abord 5 + 4 = 9, puis 9 × 2 = 18.',
+        solution: '(5 + 4) × 2 = 9 × 2 = 18.',
+        source: 'MacTutor History of Mathematics', url: 'https://mathshistory.st-andrews.ac.uk/Biographies/Al-Khwarizmi/'
+      },
+      {
+        id: 'omar-khayyam', name: 'Omar Khayyam', dates: '1048–1131', period: 'Moyen Âge',
+        place: 'Nichapur / Perse', emoji: '🧭', topic: 'Calcul & Équations', color: '#9333ea',
+        is4e: true, link4e: '4e — Équations & géométrie',
+        teaser: 'Résoudre des équations en croisant algèbre et géométrie, et réformer le calendrier.',
+        story: 'Mathématicien, astronome et poète persan, Omar Khayyam étudie la résolution systématique d’équations et participe à la mise au point d’un calendrier solaire très précis.',
+        anecdote: 'Le calendrier julien accumulait un léger décalage au fil des siècles : les astronomes persans ont conçu des règles d’intercalation remarquablement stables.',
+        idea: 'Relier une relation numérique à une représentation géométrique aide souvent à mieux comprendre un problème.',
+        challenge: 'Si 4x − 3 = 13, quelle est la valeur de x ?',
+        answer: ['4', 'x = 4', 'x=4'], hint: 'Ajoute 3 à 13, puis divise le résultat par 4.',
+        solution: '4x = 16, donc x = 4.',
+        source: 'MacTutor History of Mathematics', url: 'https://mathshistory.st-andrews.ac.uk/Biographies/Omar/'
+      },
+      {
+        id: 'fibonacci', name: 'Fibonacci (Léonard de Pise)', dates: 'vers 1170–vers 1250', period: 'Moyen Âge',
+        place: 'Pise & Béjaïa', emoji: '🐇', topic: 'Calcul, Fractions & Suites', color: '#059669',
+        is4e: true, link4e: '4e — Fractions, calculs & suites de nombres',
+        teaser: 'Diffuser les chiffres indo-arabes en Europe et explorer la suite 1, 1, 2, 3, 5, 8, 13…',
+        story: 'Ayant appris les méthodes de calcul auprès de marchands et de maîtres en Méditerranée, Fibonacci publie en 1202 le « Liber abaci », qui montre l’efficacité des chiffres 0 à 9 pour le commerce et le calcul.',
+        anecdote: 'Dans la célèbre suite 1, 1, 2, 3, 5, 8, 13, 21…, chaque terme (à partir du troisième) est la somme des deux précédents : 5 + 8 = 13.',
+        idea: 'En 4e, repérer une règle de construction permet de prévoir les termes suivants d’un calcul ou d’un script.',
+        challenge: 'Dans la suite 1, 1, 2, 3, 5, 8, 13, 21, quel est le terme suivant ?',
+        answer: ['34'], hint: 'Additionne les deux derniers nombres : 13 + 21.',
+        solution: '13 + 21 = 34.',
+        source: 'MacTutor History of Mathematics', url: 'https://mathshistory.st-andrews.ac.uk/Biographies/Fibonacci/'
+      },
+
+      // --- 2. RENAISSANCE, XVIIe & XVIIIe SIÈCLES ---
+      {
+        id: 'cardano', name: 'Jérôme Cardan (Gerolamo Cardano)', dates: '1501–1576', period: 'XVIᵉ–XVIIᵉ siècles',
+        place: 'Pavie & Milan (Italie)', emoji: '🎲', topic: 'Calcul, Probabilités & Équations', color: '#be123c',
+        is4e: true, link4e: '4e — Équations, relatifs & probabilités',
+        teaser: 'Un médecin, joueur et savant qui écrit l’un des premiers textes sur les jeux de hasard.',
+        story: 'Personnage haut en couleur de la Renaissance, Cardan est médecin, astrologue, algébriste et joueur. Il rédige un traité sur les jeux de hasard (« Liber de ludo aleae ») où il compte les issues possibles d’un lancer de dés.',
+        anecdote: 'Pour savoir quelle somme a le plus de chances d’apparaître avec deux dés, Cardan dénombre toutes les combinaisons : obtenir 7 est plus fréquent que 2 ou 12 !',
+        idea: 'En 4e, calculer une probabilité consiste à comparer le nombre d’issues favorables au nombre total d’issues possibles.',
+        challenge: 'On lance un dé cubique équilibré à 6 faces. Quelle est la probabilité d’obtenir un nombre pair (écris 1/2 ou 0,5) ?',
+        answer: ['1/2', '0,5', '0.5', '3/6', '50%'], hint: 'Il y a 3 issues paires (2, 4, 6) sur 6 issues possibles.',
+        solution: '3/6 = 1/2 = 0,5.',
+        source: 'MacTutor History of Mathematics', url: 'https://mathshistory.st-andrews.ac.uk/Biographies/Cardan/'
+      },
+      {
+        id: 'mercator', name: 'Gérard Mercator', dates: '1512–1594', period: 'XVIᵉ–XVIIᵉ siècles',
+        place: 'Rupelmonde & Duisbourg', emoji: '🗺️', topic: 'Géométrie, Échelles & Repérage', color: '#0369a1',
+        is4e: true, link4e: '4e — Échelles, proportionnalité & repérage',
+        teaser: 'Cartographier le monde et aider la navigation maritime.',
+        story: 'Cartographe et graveur, Mercator conçoit en 1569 une projection célèbre pour les cartes marines : les méridiens et parallèles forment une grille rectangulaire où les lignes à cap constant (loxodromies) apparaissent comme des droites.',
+        anecdote: 'À l’époque des grandes traversées océaniques, garder un cap constant à la boussole était vital pour les navigateurs : la carte de Mercator facilitait ce tracé.',
+        idea: 'En 4e, lire une carte, utiliser une échelle ou se repérer avec des coordonnées mobilise la proportionnalité.',
+        challenge: 'Sur une carte à l’échelle 1 / 100 000, 4 cm représentent combien de kilomètres dans la réalité ?',
+        answer: ['4', '4 km', '4km'], hint: '4 cm × 100 000 = 400 000 cm = 4 000 m.',
+        solution: '400 000 cm = 4 km.',
+        source: 'MacTutor History of Mathematics', url: 'https://mathshistory.st-andrews.ac.uk/Biographies/Mercator/'
+      },
+      {
+        id: 'viete', name: 'François Viète', dates: '1540–1603', period: 'XVIᵉ–XVIIᵉ siècles',
+        place: 'Fontenay-le-Comte & Paris (France)', emoji: '🔤', topic: 'Calcul Littéral & Algèbre', color: '#4338ca',
+        is4e: true, link4e: '4e — Calcul littéral, développer & réduire',
+        teaser: 'Utiliser des lettres pour écrire des formules générales valables pour tous les nombres.',
+        story: 'Conseiller et mathématicien, Viète joue un rôle clé dans le développement de l’algèbre symbolique : en désignant les grandeurs connues et inconnues par des lettres, on peut raisonner sur une famille entière de problèmes en une seule fois.',
+        anecdote: 'Plutôt que de refaire le même calcul avec 10, puis 20, puis 50, la lettre permet d’écrire une règle générale valable pour tous les cas.',
+        idea: 'En 4e, développer k(a + b) = ka + kb ou réduire une expression permet de transformer une écriture littérale.',
+        challenge: 'Développe et réduis : 3(x + 4) (écris 3x + 12).',
+        answer: ['3x + 12', '3x+12', '12 + 3x'], hint: 'Multiplie 3 par x puis 3 par 4.',
+        solution: '3 × x + 3 × 4 = 3x + 12.',
+        source: 'MacTutor History of Mathematics', url: 'https://mathshistory.st-andrews.ac.uk/Biographies/Viete/'
+      },
+      {
+        id: 'descartes', name: 'René Descartes', dates: '1596–1650', period: 'XVIᵉ–XVIIᵉ siècles',
+        place: 'La Haye (Descartes) & Stockholm', emoji: '📈', topic: 'Repérage, Géométrie & Algèbre', color: '#1d4ed8',
+        is4e: true, link4e: '4e — Repérage, fonctions & équations',
+        teaser: 'Relier points du plan et couples de nombres dans un repère.',
+        story: 'Philosophe et mathématicien, Descartes associe figures géométriques et équations algébriques (géométrie analytique), ouvrant la voie à la représentation de courbes et de fonctions dans un repère.',
+        anecdote: 'La légende dit que l’idée de repérer un point par deux coordonnées lui serait venue en observant une mouche se déplacer au plafond près de deux murs !',
+        idea: 'En 4e, lire l’abscisse et l’ordonnée d’un point ou tracer une représentation graphique relie nombres et géométrie.',
+        challenge: 'Quel est le résultat de (−2)³ ?',
+        answer: ['-8', '−8'], hint: '(−2) × (−2) × (−2) : trois facteurs négatifs donnent un résultat négatif.',
+        solution: '(−2) × (−2) × (−2) = −8.',
+        source: 'MacTutor History of Mathematics', url: 'https://mathshistory.st-andrews.ac.uk/Biographies/Descartes/'
+      },
+      {
+        id: 'fermat', name: 'Pierre de Fermat', dates: '1607–1665', period: 'XVIᵉ–XVIIᵉ siècles',
+        place: 'Beaumont-de-Lomagne & Toulouse', emoji: '✍️', topic: 'Arithmétique & Nombres', color: '#b91c1c',
+        is4e: true, link4e: '4e — Diviseurs, multiples & nombres premiers',
+        teaser: 'Des défis sur les nombres entiers qui ont occupé les mathématiciens pendant des siècles.',
+        story: 'Magistrat et mathématicien passionné par la théorie des nombres, Fermat écrit de nombreuses lettres d’énigmes et d’observations sur les diviseurs, les nombres premiers et les sommes de carrés.',
+        anecdote: 'En marge d’un livre, Fermat note une remarque célèbre sur l’équation xⁿ + yⁿ = zⁿ (pour n > 2) qui restera l’un des problèmes les plus célèbres pendant plus de 350 ans.',
+        idea: 'En 4e, tester la divisibilité ou chercher des propriétés sur les entiers entraîne l’esprit de conjecture et de preuve.',
+        challenge: 'Quel est le plus grand diviseur commun de 18 et 24 ?',
+        answer: ['6'], hint: 'Liste les diviseurs de 18 (1, 2, 3, 6, 9, 18) et de 24 (1, 2, 3, 4, 6, 8, 12, 24).',
+        solution: 'Le plus grand diviseur commun à 18 et 24 est 6.',
+        source: 'MacTutor History of Mathematics', url: 'https://mathshistory.st-andrews.ac.uk/Biographies/Fermat/'
+      },
+      {
+        id: 'pascal', name: 'Blaise Pascal', dates: '1623–1662', period: 'XVIᵉ–XVIIᵉ siècles',
+        place: 'Clermont-Ferrand & Paris', emoji: '⚙️', topic: 'Calcul, Retenues & Hasard', color: '#ad6713',
+        is4e: true, link4e: '4e — Calculs, priorités & probabilités',
+        teaser: 'La Pascaline, première machine à calculer à roues dentées, et le calcul des chances.',
+        story: 'Dès l’adolescence, Pascal conçoit la Pascaline pour effectuer des additions et soustractions avec report automatique des retenues, et correspond avec Fermat sur le partage équitable d’une partie interrompue.',
+        anecdote: 'Les anciennes monnaies (livres, sous, deniers) n’étaient pas en base 10 : Pascal a dû adapter les roues de sa machine pour gérer différents changements d’unité.',
+        idea: 'En 4e, décomposer un calcul en étapes claires évite les erreurs de retenue ou de signe.',
+        challenge: 'Calcule : (8 − 3) × (−4).',
+        answer: ['-20', '−20'], hint: 'Calcule d’abord 8 − 3 = 5, puis multiplie par −4.',
+        solution: '5 × (−4) = −20.',
+        source: 'MacTutor History of Mathematics', url: 'https://mathshistory.st-andrews.ac.uk/Biographies/Pascal/'
+      },
+      {
+        id: 'newton', name: 'Isaac Newton', dates: '1643–1727', period: 'XVIIᵉ–XVIIIᵉ siècles',
+        place: 'Woolsthorpe & Cambridge', emoji: '🍎', topic: 'Mouvement, Vitesses & Sciences', color: '#0284c7',
+        is4e: true, link4e: '4e — Grandeurs composées (vitesse, distance, durée)',
+        teaser: 'Décrire le mouvement, la gravitation et la variation des grandeurs au cours du temps.',
+        story: 'Physicien et mathématicien, Newton étudie le mouvement des corps, la mécanique céleste et l’optique, montrant que les mêmes lois mathématiques régissent la chute des objets et le mouvement des astres.',
+        anecdote: 'La célèbre histoire de la pomme illustre l’idée que l’attraction qui fait tomber un fruit est liée à celle qui maintient la Lune en orbite.',
+        idea: 'En 4e, relier distance, vitesse et durée (v = d / t) permet de modéliser un déplacement.',
+        challenge: 'Une voiture roule à la vitesse moyenne de 80 km/h pendant 1,5 h. Quelle distance parcourt-elle (en km) ?',
+        answer: ['120', '120 km', '120km'], hint: 'Distance = vitesse × durée = 80 × 1,5.',
+        solution: '80 × 1,5 = 120 km.',
+        source: 'MacTutor History of Mathematics', url: 'https://mathshistory.st-andrews.ac.uk/Biographies/Newton/'
+      },
+      {
+        id: 'leibniz', name: 'Gottfried Wilhelm Leibniz', dates: '1646–1716', period: 'XVIIᵉ–XVIIIᵉ siècles',
+        place: 'Leipzig & Hanovre', emoji: '0️⃣1️⃣', topic: 'Notations & Numération Binaire', color: '#334155',
+        is4e: true, link4e: '4e — Puissances, notations & informatique',
+        teaser: 'Des symboles clairs et l’arithmétique binaire (avec uniquement 0 et 1).',
+        story: 'Grand amateur de notations efficaces, Leibniz introduit des symboles qui ont marqué l’écriture mathématique et explore le système binaire, où tout entier s’écrit à l’aide de puissances de 2 (0 et 1).',
+        anecdote: 'Leibniz voyait dans le système binaire une simplicité remarquable : avec seulement deux chiffres (0 et 1), on peut coder tous les nombres.',
+        idea: 'En 4e, les puissances (comme 2³ = 8 ou 10⁴ = 10 000) sont indispensables en calcul et en informatique.',
+        challenge: 'Combien vaut 2⁴ (soit 2 × 2 × 2 × 2) ?',
+        answer: ['16'], hint: '2 × 2 = 4, puis 4 × 2 = 8, puis 8 × 2 = 16.',
+        solution: '2⁴ = 16.',
+        source: 'MacTutor History of Mathematics', url: 'https://mathshistory.st-andrews.ac.uk/Biographies/Leibniz/'
+      },
+      {
+        id: 'chatelet', name: 'Émilie du Châtelet', dates: '1706–1749', period: 'XVIIIᵉ siècle',
+        place: 'Cirey-sur-Blaise & Lunéville', emoji: '✨', topic: 'Sciences, Énergie & Traduction', color: '#c026d3',
+        is4e: true, link4e: '4e — Puissances, carrés & grandeurs physiques',
+        teaser: 'Traduire, commenter et diffuser les grandes idées scientifiques et mathématiques.',
+        story: 'Mathématicienne et physicienne des Lumières, Émilie du Châtelet rédige des « Institutions de physique » et réalise la traduction française commentée des « Principia » de Newton, un travail majeur pour faire connaître ces idées.',
+        anecdote: 'Elle travaillait souvent tard la nuit dans son cabinet de travail à Cirey, entourée d’instruments de mesure et de traités scientifiques.',
+        idea: 'En 4e, les carrés et les puissances apparaissent fréquemment dans les formules de géométrie et de sciences.',
+        challenge: 'Calcule : 5² + 3².',
+        answer: ['34'], hint: '5² = 25 et 3² = 9.',
+        solution: '25 + 9 = 34.',
+        source: 'MacTutor History of Mathematics', url: 'https://mathshistory.st-andrews.ac.uk/Biographies/Chatelet/'
+      },
+      {
+        id: 'euler', name: 'Leonhard Euler', dates: '1707–1783', period: 'XVIIIᵉ siècle',
+        place: 'Bâle, Saint-Pétersbourg & Berlin', emoji: 'π', topic: 'Notations, Graphes & Fonctions', color: '#2563eb',
+        is4e: true, link4e: '4e — Notations, fonctions & géométrie',
+        teaser: 'Le mathématicien le plus prolifique de l’histoire, créateur de nombreuses notations.',
+        story: 'Euler écrit une œuvre immense couvrant l’analyse, la théorie des nombres, la géométrie et la mécanique, et popularise des notations aujourd’hui universelles comme f(x) pour une fonction ou π pour le nombre pi.',
+        anecdote: 'Même devenu presque aveugle à la fin de sa vie, Euler continuait à faire des calculs mentaux complexes et à dicter des articles à ses secrétaires !',
+        idea: 'En 4e, utiliser la notation f(x) ou lire un tableau de valeurs permet de relier un nombre de départ à son image.',
+        challenge: 'Si f(x) = 2x + 3, quelle est l’image de 5 par f ?',
+        answer: ['13'], hint: 'Remplace x par 5 dans 2x + 3.',
+        solution: 'f(5) = 2 × 5 + 3 = 13.',
+        source: 'MacTutor History of Mathematics', url: 'https://mathshistory.st-andrews.ac.uk/Biographies/Euler/'
+      },
+      {
+        id: 'lagrange', name: 'Joseph-Louis Lagrange', dates: '1736–1813', period: 'XVIIIᵉ–XIXᵉ siècles',
+        place: 'Turin, Berlin & Paris', emoji: '🧭', topic: 'Algèbre, Mécanique & Calcul', color: '#0f766e',
+        is4e: false, link4e: 'Cycle 4 — Algèbre & équations',
+        teaser: 'Unifier des méthodes de calcul et de mécanique avec élégance.',
+        story: 'Né à Turin, Lagrange apporte des contributions fondamentales à l’algèbre, à la théorie des nombres et à la mécanique analytique, et participe aussi aux travaux sur le système métrique.',
+        anecdote: 'Il a soutenu et encouragé Sophie Germain lorsque celle-ci correspondait sous le nom de M. LeBlanc.',
+        idea: 'Organiser les étapes d’un calcul rend la résolution plus claire et limite les erreurs.',
+        challenge: 'Si 5x = 35, combien vaut x ?',
+        answer: ['7', 'x = 7', 'x=7'], hint: 'Divise 35 par 5.',
+        solution: 'x = 35 ÷ 5 = 7.',
+        source: 'MacTutor History of Mathematics', url: 'https://mathshistory.st-andrews.ac.uk/Biographies/Lagrange/'
+      },
+      {
+        id: 'laplace', name: 'Pierre-Simon de Laplace', dates: '1749–1827', period: 'XVIIIᵉ–XIXᵉ siècles',
+        place: 'Beaumont-en-Auge & Paris', emoji: '🎲', topic: 'Probabilités & Astronomie', color: '#475569',
+        is4e: true, link4e: '4e — Probabilités & statistiques',
+        teaser: 'Développer le calcul des probabilités et l’étude des mouvements célestes.',
+        story: 'Laplace rassemble et développe les méthodes du calcul des probabilités dans sa « Théorie analytique des probabilités » et étudie la stabilité du système solaire.',
+        anecdote: 'Il aimait rappeler que le calcul des probabilités est au fond « le bon sens réduit au calcul » lorsque l’on dénombre soigneusement les cas possibles.',
+        idea: 'En 4e, une probabilité est toujours comprise entre 0 et 1, et la somme des probabilités des issues vaut 1.',
+        challenge: 'Un sac contient 3 billes rouges et 7 billes bleues. Quelle est la probabilité de tirer une bille rouge (écris 3/10 ou 0,3) ?',
+        answer: ['3/10', '0,3', '0.3', '30%'], hint: 'Il y a 3 billes rouges sur 3 + 7 = 10 billes au total.',
+        solution: '3/10 = 0,3.',
+        source: 'MacTutor History of Mathematics', url: 'https://mathshistory.st-andrews.ac.uk/Biographies/Laplace/'
+      },
+      {
+        id: 'agnesi', name: 'Maria Gaetana Agnesi', dates: '1718–1799', period: 'XVIIIᵉ siècle',
+        place: 'Milan (Italie)', emoji: '📚', topic: 'Courbes & Pédagogie', color: '#7e22ce',
+        is4e: false, link4e: 'Cycle 4 — Représentations & méthodes',
+        teaser: 'Rédiger un ouvrage pédagogique clair et étudier des courbes géométriques.',
+        story: 'Mathématicienne et linguiste italienne, Maria Gaetana Agnesi publie en 1748 les « Instituzioni analitiche », un traité réputé pour la clarté de sa progression pédagogique.',
+        anecdote: 'Une courbe géométrique étudiée dans son ouvrage a été appelée en français « versière » (par déformation d’un mot latin signifiant « virer / tourner »), puis « sorcière d’Agnesi » lors d’une traduction !',
+        idea: 'Une bonne explication étape par étape aide toujours à passer d’une idée difficile à une méthode maîtrisée.',
+        challenge: 'Calcule : 12 − 4 × 2.',
+        answer: ['4'], hint: 'La multiplication est prioritaire : 4 × 2 = 8, puis 12 − 8.',
+        solution: '12 − 8 = 4.',
+        source: 'MacTutor History of Mathematics', url: 'https://mathshistory.st-andrews.ac.uk/Biographies/Agnesi/'
+      },
+
+      // --- 3. XIXe SIÈCLE ---
+      {
+        id: 'germain', name: 'Sophie Germain', dates: '1776–1831', period: 'XIXᵉ siècle',
+        place: 'Paris (France)', emoji: '🔢', topic: 'Arithmétique & Nombres Premiers', color: '#a23e70',
+        is4e: true, link4e: '4e — Nombres premiers, multiples & diviseurs',
+        teaser: 'Étudier les nombres premiers et la théorie des surfaces malgré les obstacles de son époque.',
+        story: 'Passionnée de mathématiques dès l’enfance, Sophie Germain se forme seule à Paris, correspond avec de grands savants (comme Lagrange et Gauss) et obtient des résultats remarquables en théorie des nombres et en élasticité.',
+        anecdote: 'Pour correspondre avec Joseph-Louis Lagrange, elle signe « M. LeBlanc », le nom d’un ancien élève de l’École polytechnique.',
+        idea: 'En 4e, comprendre les nombres premiers aide à simplifier des fractions et à analyser des décompositions.',
+        challenge: 'Parmi 15, 19, 21 et 27, quel est le seul nombre premier ?',
+        answer: ['19'], hint: '19 n’a que deux diviseurs : 1 et lui-même.',
+        solution: '19 est un nombre premier.',
+        source: 'MacTutor History of Mathematics', url: 'https://mathshistory.st-andrews.ac.uk/Biographies/Germain/'
+      },
+      {
+        id: 'gauss', name: 'Carl Friedrich Gauss', dates: '1777–1855', period: 'XIXᵉ siècle',
+        place: 'Brunswick & Göttingen', emoji: '➕', topic: 'Calcul Rapide, Arithmétique & Stats', color: '#1d4ed8',
+        is4e: true, link4e: '4e — Calcul astucieux, relatifs & statistiques',
+        teaser: 'Regrouper astucieusement les termes pour calculer vite et découvrir des régularités.',
+        story: 'Surnommé le « prince des mathématiciens », Gauss marque l’arithmétique, l’algèbre, la géométrie, l’astronomie et les statistiques.',
+        anecdote: 'Selon une anecdote célèbre, à l’école primaire, il aurait trouvé très vite la somme des entiers de 1 à 100 en regroupant les paires (1 + 100 = 101, 2 + 99 = 101, 50 paires → 5 050).',
+        idea: 'En 4e, regrouper astucieusement les nombres (comme les opposés ou les compléments) rend le calcul mental beaucoup plus sûr.',
+        challenge: 'Calcule astucieusement : (−15) + 8 + 15.',
+        answer: ['8'], hint: '(−15) et +15 s’annulent (leur somme vaut 0).',
+        solution: '(−15) + 15 + 8 = 0 + 8 = 8.',
+        source: 'MacTutor History of Mathematics', url: 'https://mathshistory.st-andrews.ac.uk/Biographies/Gauss/'
+      },
+      {
+        id: 'galois', name: 'Évariste Galois', dates: '1811–1832', period: 'XIXᵉ siècle',
+        place: 'Bourg-la-Reine & Paris (France)', emoji: '🔐', topic: 'Algèbre & Structures', color: '#7c3aed',
+        is4e: false, link4e: 'Cycle 4 — Équations & raisonnement',
+        teaser: 'Comprendre la structure cachée des équations avant même de chercher leurs solutions.',
+        story: 'Malgré une vie très brève, Évariste Galois pose les fondations de la théorie des groupes en étudiant les symétries des solutions d’équations algébriques.',
+        anecdote: 'Ses manuscrits, d’abord jugés difficiles à lire, ont été conservés puis publiés et ont transformé l’algèbre moderne.',
+        idea: 'Chercher la structure d’un problème avant de se lancer dans de longs calculs est un réflexe précieux en mathématiques.',
+        challenge: 'Si x + 9 = 4, quelle est la valeur de x ?',
+        answer: ['-5', '−5'], hint: 'Enlève 9 des deux côtés : x = 4 − 9.',
+        solution: 'x = 4 − 9 = −5.',
+        source: 'MacTutor History of Mathematics', url: 'https://mathshistory.st-andrews.ac.uk/Biographies/Galois/'
+      },
+      {
+        id: 'lovelace', name: 'Ada Lovelace', dates: '1815–1852', period: 'XIXᵉ siècle',
+        place: 'Londres (Royaume-Uni)', emoji: '💻', topic: 'Algorithmes & Programmation', color: '#26734d',
+        is4e: true, link4e: '4e — Algorithmique & Scratch (variables, boucles)',
+        teaser: 'Écrire des suites d’instructions pour guider une machine au-delà du simple calcul.',
+        story: 'En 1843, Ada Lovelace rédige des notes détaillées sur la machine analytique de Charles Babbage et décrit un algorithme pour calculer des nombres de Bernoulli, percevant la portée générale de la programmation.',
+        anecdote: 'Elle envisage que des symboles et des règles peuvent coder d’autres univers que les seuls nombres bruts.',
+        idea: 'En 4e (Scratch), l’ordre des blocs et la mise à jour d’une variable déterminent le résultat final.',
+        challenge: 'Une variable vaut 3. On « ajoute 4 » puis on « met la variable à » son double. Quelle est sa valeur finale ?',
+        answer: ['14'], hint: '3 + 4 = 7, puis le double de 7 est 14.',
+        solution: '(3 + 4) × 2 = 14.',
+        source: 'MacTutor History of Mathematics', url: 'https://mathshistory.st-andrews.ac.uk/Biographies/Lovelace/'
+      },
+      {
+        id: 'boole', name: 'George Boole', dates: '1815–1864', period: 'XIXᵉ siècle',
+        place: 'Lincoln & Cork', emoji: '🔀', topic: 'Logique & Conditions', color: '#0f766e',
+        is4e: true, link4e: '4e — Conditions (et / ou / non) & Scratch',
+        teaser: 'Formaliser le raisonnement logique avec des valeurs vraies/fausses et des opérateurs (ET, OU, NON).',
+        story: 'George Boole développe une algèbre de la logique où les propositions suivent des règles précises, devenue l’un des piliers de l’électronique numérique et de la programmation.',
+        anecdote: 'Les conditions « si … alors … sinon » et les opérateurs « et / ou » de Scratch reposent directement sur la logique booléenne.',
+        idea: 'En 4e, lire attentivement une condition (« et » exige les deux conditions ; « ou » en demande au moins une) évite les erreurs en algo et en géométrie.',
+        challenge: 'Un nombre entier est à la fois pair ET supérieur à 10. Parmi 8, 12, 15 et 16, combien y en a-t-il ?',
+        answer: ['2'], hint: '12 et 16 sont pairs et > 10 (8 est < 10 ; 15 est impair).',
+        solution: '2 nombres conviennent : 12 et 16.',
+        source: 'MacTutor History of Mathematics', url: 'https://mathshistory.st-andrews.ac.uk/Biographies/Boole/'
+      },
+      {
+        id: 'riemann', name: 'Bernhard Riemann', dates: '1826–1866', period: 'XIXᵉ siècle',
+        place: 'Breselenz & Göttingen', emoji: '🌐', topic: 'Géométrie & Surfaces', color: '#2563eb',
+        is4e: false, link4e: 'Cycle 4 — Espace & géométrie',
+        teaser: 'Élargir la géométrie aux surfaces courbes et aux espaces de dimension supérieure.',
+        story: 'Bernhard Riemann renouvelle profondément la géométrie des surfaces et l’analyse, ouvrant des perspectives essentielles pour la physique moderne et la géométrie contemporaine.',
+        anecdote: 'Sur une sphère (comme la Terre), la somme des angles d’un grand triangle peut dépasser 180°, contrairement au plan euclidien !',
+        idea: 'En 4e, on travaille dans le plan et l’espace usuel en vérifiant toujours le cadre géométrique.',
+        challenge: 'La Terre a un rayon moyen d’environ 6 400 km. Quel est l’ordre de grandeur de son diamètre (en km) ?',
+        answer: ['12800', '12 800', '12800 km', '12 800 km'], hint: 'Diamètre = 2 × rayon.',
+        solution: '2 × 6 400 = 12 800 km.',
+        source: 'MacTutor History of Mathematics', url: 'https://mathshistory.st-andrews.ac.uk/Biographies/Riemann/'
+      },
+      {
+        id: 'cantor', name: 'Georg Cantor', dates: '1845–1918', period: 'XIXᵉ–XXᵉ siècles',
+        place: 'Saint-Pétersbourg & Halle', emoji: '∞', topic: 'Ensembles & Comparaison', color: '#6d28d9',
+        is4e: false, link4e: 'Cycle 4 — Ensembles de nombres',
+        teaser: 'Comparer des ensembles infinis et structurer le langage des ensembles.',
+        story: 'Georg Cantor fonde la théorie des ensembles et montre que tous les infinis n’ont pas la même taille, une idée audacieuse qui a bouleversé les mathématiques à la fin du XIXᵉ siècle.',
+        anecdote: 'Cantor a inventé le symbole de l’aleph (ℵ) de l’alphabet hébraïque pour désigner les cardinaux transfinis.',
+        idea: 'Classer et comparer des nombres ou des éléments selon des critères précis est un réflexe fondamental.',
+        challenge: 'Combien y a-t-il d’entiers relatifs strictement compris entre −3 et 2 ?',
+        answer: ['4'], hint: 'Liste les entiers entre −3 et 2 : −2, −1, 0, 1.',
+        solution: 'Il y a 4 entiers : −2, −1, 0 et 1.',
+        source: 'MacTutor History of Mathematics', url: 'https://mathshistory.st-andrews.ac.uk/Biographies/Cantor/'
+      },
+      {
+        id: 'poincare', name: 'Henri Poincaré', dates: '1854–1912', period: 'XIXᵉ–XXᵉ siècles',
+        place: 'Nancy & Paris (France)', emoji: '🌀', topic: 'Géométrie, Topologie & Sciences', color: '#0284c7',
+        is4e: true, link4e: '4e — Espace, transformations & raisonnement',
+        teaser: 'Étudier les formes déformables, la mécanique céleste et l’intuition créatrice.',
+        story: 'Henri Poincaré est l’un des derniers grands mathématiciens universels : il crée la topologie algébrique, étudie les systèmes dynamiques et réfléchit beaucoup à la façon dont naissent les idées mathématiques.',
+        anecdote: 'Poincaré racontait que la solution d’un problème lui venait parfois brusquement au détour d’une promenade après une longue phase de réflexion.',
+        idea: 'En 4e, observer ce qui est conservé (longueurs, angles, aires) lors d’une transformation géométrique est au cœur du chapitre.',
+        challenge: 'Une symétrie centrale ou une translation conserve-t-elle les longueurs (réponds « oui » ou « non ») ?',
+        answer: ['oui'], hint: 'La figure image a la même forme et la même taille.',
+        solution: 'Oui, la longueur d’un segment est conservée.',
+        source: 'MacTutor History of Mathematics', url: 'https://mathshistory.st-andrews.ac.uk/Biographies/Poincare/'
+      },
+      {
+        id: 'kovalevskaya', name: 'Sofia Kovalevskaya', dates: '1850–1891', period: 'XIXᵉ siècle',
+        place: 'Moscou, Berlin & Stockholm', emoji: '⚙️', topic: 'Équations & Mécanique', color: '#db2777',
+        is4e: false, link4e: 'Cycle 4 — Équations & sciences',
+        teaser: 'Résoudre des problèmes de rotation de solides et ouvrir la voie universitaire.',
+        story: 'Mathématicienne russe, Sofia Kovalevskaya obtient des résultats majeurs sur les équations différentielles et la rotation d’un corps solide autour d’un point fixe (la « toupie de Kovalevskaya »), et devient professeure d’université à Stockholm.',
+        anecdote: 'Enfant, les murs de sa chambre avaient été recouverts de pages de cours de calcul différentiel faute de papier peint disponible !',
+        idea: 'La persévérance et la curiosité permettent d’aborder des problèmes réputés difficiles.',
+        challenge: 'Calcule : (−3) × (−6).',
+        answer: ['18'], hint: 'Deux nombres négatifs multipliés donnent un résultat positif.',
+        solution: '(−3) × (−6) = +18.',
+        source: 'MacTutor History of Mathematics', url: 'https://mathshistory.st-andrews.ac.uk/Biographies/Kovalevskaya/'
+      },
+      {
+        id: 'hilbert', name: 'David Hilbert', dates: '1862–1943', period: 'XIXᵉ–XXᵉ siècles',
+        place: 'Königsberg & Göttingen', emoji: '📐', topic: 'Géométrie & Fondements', color: '#334155',
+        is4e: true, link4e: '4e — Rigueur géométrique & logique',
+        teaser: 'Clarifier les fondements de la géométrie et lancer 23 célèbres problèmes.',
+        story: 'David Hilbert publie en 1899 des « Fondements de la géométrie » qui réorganisent axiomatiquement la géométrie et prononce en 1900 une conférence proposant 23 grands problèmes pour le XXᵉ siècle.',
+        anecdote: 'Sa devise célèbre « Nous devons savoir, nous saurons » résume sa confiance dans la recherche et le raisonnement.',
+        idea: 'En 4e, vérifier les hypothèses d’une propriété (par exemple le parallélisme pour Thalès ou l’angle droit pour Pythagore) est indispensable.',
+        challenge: 'Dans un triangle rectangle, l’hypoténuse mesure 13 cm et un côté mesure 5 cm. Quel est le carré de l’autre côté ?',
+        answer: ['144'], hint: '13² − 5² = 169 − 25.',
+        solution: '169 − 25 = 144 (le côté vaut √144 = 12 cm).',
+        source: 'MacTutor History of Mathematics', url: 'https://mathshistory.st-andrews.ac.uk/Biographies/Hilbert/'
+      },
+
+      // --- 4. XXe & XXIe SIÈCLES ---
+      {
+        id: 'turing', name: 'Alan Turing', dates: '1912–1954', period: 'XXᵉ siècle',
+        place: 'Londres & Bletchley Park', emoji: '🖥️', topic: 'Algorithmes & Informatique', color: '#0f766e',
+        is4e: true, link4e: '4e — Algorithmique, logique & Scratch',
+        teaser: 'Modéliser ce qu’est un calcul et poser les bases de l’informatique moderne.',
+        story: 'En 1936, Alan Turing imagine la « machine de Turing », un modèle abstrait de calcul qui formalise la notion d’algorithme, puis participe au déchiffrement de messages pendant la Seconde Guerre mondiale.',
+        anecdote: 'Une machine de Turing lit un ruban symbole par symbole et suit une table de règles très simple : de petites instructions combinées peuvent réaliser des tâches complexes.',
+        idea: 'En 4e, décomposer un algorithme en instructions simples et tester des cas particuliers est la base du raisonnement informatique.',
+        challenge: 'Un algorithme commence avec compteur = 0, répète 4 fois « ajouter 3 », puis « soustraire 2 ». Quelle est la valeur finale ?',
+        answer: ['10'], hint: '4 × 3 = 12, puis 12 − 2 = 10.',
+        solution: '12 − 2 = 10.',
+        source: 'MacTutor History of Mathematics', url: 'https://mathshistory.st-andrews.ac.uk/Biographies/Turing/'
+      },
+      {
+        id: 'ramanujan', name: 'Srinivasa Ramanujan', dates: '1887–1920', period: 'XXᵉ siècle',
+        place: 'Erode, Madras & Cambridge', emoji: '🔢', topic: 'Arithmétique & Nombres', color: '#b45309',
+        is4e: true, link4e: '4e — Propriétés des nombres & calculs',
+        teaser: 'Une intuition fulgurante sur les nombres entiers et les identités numériques.',
+        story: 'Autodidacte génial en Inde, Srinivasa Ramanujan remplit des carnets d’identités et de formules sur les nombres entiers avant de collaborer avec G. H. Hardy à Cambridge.',
+        anecdote: 'Hardy évoquait le nombre 1729 d’un numéro de taxi comme un nombre « ennuyeux » : Ramanujan y vit aussitôt le plus petit entier positif pouvant s’écrire de deux façons comme somme de deux cubes (1³ + 12³ et 9³ + 10³) !',
+        idea: 'Observer attentivement les nombres révèle souvent des propriétés cachées.',
+        challenge: 'Calcule : 1³ + 2³ + 3³.',
+        answer: ['36'], hint: '1³ = 1, 2³ = 8, 3³ = 27.',
+        solution: '1 + 8 + 27 = 36.',
+        source: 'MacTutor History of Mathematics', url: 'https://mathshistory.st-andrews.ac.uk/Biographies/Ramanujan/'
+      },
+      {
+        id: 'godel', name: 'Kurt Gödel', dates: '1906–1978', period: 'XXᵉ siècle',
+        place: 'Brno, Vienne & Princeton', emoji: '🧠', topic: 'Logique & Preuves', color: '#475569',
+        is4e: false, link4e: 'Cycle 4 — Raisonnement & logique',
+        teaser: 'Explorer les limites de la démonstration formelle en logique mathématique.',
+        story: 'Logicien majeur du XXᵉ siècle, Kurt Gödel établit des théorèmes d’incomplétude qui montrent que, dans tout système assez riche pour l’arithmétique, certains énoncés vrais ne peuvent pas être démontrés à l’intérieur du seul système.',
+        anecdote: 'Gödel et Albert Einstein étaient collègues à Princeton et aimaient discuter ensemble lors de leurs promenades.',
+        idea: 'La logique distingue clairement ce qui est vrai, ce qui est faux et ce qui demande une preuve.',
+        challenge: 'Si x = 4, l’égalité 3x + 2 = 14 est-elle vraie (réponds « oui » ou « non ») ?',
+        answer: ['oui'], hint: '3 × 4 + 2 = 12 + 2 = 14.',
+        solution: 'Oui, 3 × 4 + 2 = 14.',
+        source: 'MacTutor History of Mathematics', url: 'https://mathshistory.st-andrews.ac.uk/Biographies/Godel/'
+      },
+      {
+        id: 'cartwright', name: 'Mary Cartwright', dates: '1900–1998', period: 'XXᵉ siècle',
+        place: 'Aynho & Cambridge', emoji: '📡', topic: 'Analyse & Systèmes Dynamiques', color: '#0284c7',
+        is4e: false, link4e: 'Cycle 4 — Fonctions & variations',
+        teaser: 'Étudier les variations complexes des systèmes et des signaux.',
+        story: 'Mary Cartwright réalise des travaux pionniers en analyse mathématique et sur les équations liées aux oscillateurs et aux systèmes non linéaires, et devient la première femme à présider la London Mathematical Society.',
+        anecdote: 'Ses recherches ont aidé à mieux comprendre le comportement de systèmes soumis à des oscillations répétées.',
+        idea: 'Suivre comment une grandeur évolue quand on change une donnée est essentiel en maths et en physique.',
+        challenge: 'Si f(x) = 3x − 2, que vaut f(4) ?',
+        answer: ['10'], hint: '3 × 4 − 2 = 12 − 2.',
+        solution: 'f(4) = 10.',
+        source: 'MacTutor History of Mathematics', url: 'https://mathshistory.st-andrews.ac.uk/Biographies/Cartwright/'
+      },
+      {
+        id: 'noether', name: 'Emmy Noether', dates: '1882–1935', period: 'XXᵉ siècle',
+        place: 'Erlangen, Göttingen & Bryn Mawr', emoji: '⚖️', topic: 'Algèbre & Symétries', color: '#be123c',
+        is4e: true, link4e: '4e — Calcul littéral, symétries & invariance',
+        teaser: 'Repérer les structures et les symétries qui restent invariantes.',
+        story: 'Emmy Noether révolutionne l’algèbre abstraite en mettant en valeur les structures et les invariants, et établit un lien fondamental en physique théorique entre symétries et lois de conservation.',
+        anecdote: 'Albert Einstein la décrivait comme le génie mathématique créatif le plus significatif depuis que l’enseignement supérieur a été ouvert aux femmes.',
+        idea: 'En 4e, repérer ce qui reste inchangé ou comment deux écritures représentent la même quantité est au cœur de l’algèbre.',
+        challenge: 'Réduis l’expression : 5a + 2b + 3a − b (écris 8a + b).',
+        answer: ['8a + b', '8a+b', 'b + 8a'], hint: 'Regroupe les termes en « a » ensemble (5a + 3a) et les termes en « b » ensemble (2b − b).',
+        solution: '5a + 3a = 8a et 2b − b = b, soit 8a + b.',
+        source: 'MacTutor History of Mathematics', url: 'https://mathshistory.st-andrews.ac.uk/Biographies/Noether/'
+      },
+      {
+        id: 'hopper', name: 'Grace Hopper', dates: '1906–1992', period: 'XXᵉ siècle',
+        place: 'New York & Arlington (États-Unis)', emoji: '💡', topic: 'Algorithmes & Langages', color: '#087f8c',
+        is4e: true, link4e: '4e — Algorithmique, instructions & clarté',
+        teaser: 'Rendre la programmation plus lisible grâce aux compilateurs et aux langages proches du français/anglais.',
+        story: 'Mathématicienne et contre-amirale, Grace Hopper joue un rôle décisif dans le développement des compilateurs, permettant d’écrire des programmes avec des mots et des instructions structurées plutôt qu’uniquement en code machine.',
+        anecdote: 'Elle aimait illustrer la longueur d’une nanoseconde (un milliardième de seconde) à l’aide d’un petit bout de fil électrique d’environ 30 cm (la distance parcourue par la lumière en 1 ns) !',
+        idea: 'En 4e, écrire des instructions claires et lisibles est indispensable pour que tout le monde comprenne un algorithme.',
+        challenge: 'Combien de zéros comporte un milliard (10⁹) ?',
+        answer: ['9'], hint: 'L’exposant 9 indique 9 zéros après le 1.',
+        solution: '1 000 000 000 comporte 9 zéros.',
+        source: 'MacTutor History of Mathematics', url: 'https://mathshistory.st-andrews.ac.uk/Biographies/Hopper/'
+      },
+      {
+        id: 'vaughan', name: 'Dorothy Vaughan', dates: '1910–2008', period: 'XXᵉ siècle',
+        place: 'Kansas City & Hampton (États-Unis)', emoji: '🚀', topic: 'Calcul, Tableurs & Informatique', color: '#1d4ed8',
+        is4e: true, link4e: '4e — Calcul numérique, organisation & tableur',
+        teaser: 'Maîtriser les calculs d’ingénierie puis apprendre la programmation informatique.',
+        story: 'Mathématicienne au NACA puis à la NASA, Dorothy Vaughan dirige un groupe de calculatrices humaines avant de se former à la programmation informatique et d’aider son équipe à passer aux ordinateurs.',
+        anecdote: 'Lorsque de nouveaux ordinateurs sont arrivés au centre de recherche, elle a pris l’initiative de se former et de former ses collègues au langage Fortran.',
+        idea: 'En 4e, organiser ses calculs méthodiquement prépare au travail sur tableur et à la programmation.',
+        challenge: 'Un avion parcourt 450 km en 0,75 h (45 min). Quelle est sa vitesse moyenne (en km/h) ?',
+        answer: ['600', '600 km/h', '600km/h'], hint: 'v = d ÷ t = 450 ÷ 0,75 (ou 450 × 4 ÷ 3).',
+        solution: '450 ÷ 0,75 = 600 km/h.',
+        source: 'NASA / MacTutor History of Mathematics', url: 'https://mathshistory.st-andrews.ac.uk/'
+      },
+      {
+        id: 'johnson', name: 'Katherine Johnson', dates: '1918–2020', period: 'XXᵉ–XXIᵉ siècles',
+        place: 'White Sulphur Springs & Hampton', emoji: '🛰️', topic: 'Calcul, Trajectoires & Proportionnalité', color: '#4338ca',
+        is4e: true, link4e: '4e — Calculs, vitesses & précision',
+        teaser: 'Vérifier les calculs de trajectoires spatiales avec une rigueur exemplaire.',
+        story: 'Mathématicienne à la NASA, Katherine Johnson calcule et vérifie des trajectoires orbitales et des fenêtres de retour pour des missions spatiales habitées.',
+        anecdote: 'Avant de faire confiance au résultat d’un nouvel ordinateur pour un vol orbital, l’équipage aurait demandé à Katherine Johnson de vérifier les chiffres à la main !',
+        idea: 'En 4e, vérifier un résultat par un ordre de grandeur ou un second calcul est une habitude essentielle.',
+        challenge: 'Calcule : 2,5 × 40.',
+        answer: ['100'], hint: '2,5 × 40 = 2,5 × 4 × 10 = 10 × 10.',
+        solution: '2,5 × 40 = 100.',
+        source: 'NASA / MacTutor History of Mathematics', url: 'https://mathshistory.st-andrews.ac.uk/'
+      },
+      {
+        id: 'mandelbrot', name: 'Benoît Mandelbrot', dates: '1924–2010', period: 'XXᵉ–XXIᵉ siècles',
+        place: 'Varsovie, Paris & New Haven', emoji: '❄️', topic: 'Géométrie, Fractales & Échelles', color: '#087f8c',
+        is4e: true, link4e: '4e — Agrandissements, réductions & échelles',
+        teaser: 'Observer des motifs qui se répètent à différentes échelles (les fractales).',
+        story: 'Benoît Mandelbrot étudie des formes irrégulières de la nature — côtes découpées, nuages, réseaux — où l’on retrouve des motifs semblables lorsqu’on zoome sur une partie.',
+        anecdote: 'Il a popularisé l’idée que la longueur d’un littoral dépend de la taille de l’instrument de mesure utilisé : plus on mesure avec une règle courte, plus on contourne les détails !',
+        idea: 'En 4e, changer d’échelle ou zoomer sur une figure modifie les longueurs selon un coefficient.',
+        challenge: 'On multiplie la longueur d’un segment de 6 cm par un coefficient d’agrandissement de 1,5. Quelle est la nouvelle longueur (en cm) ?',
+        answer: ['9', '9 cm', '9cm'], hint: '6 × 1,5 = 6 + 3.',
+        solution: '6 × 1,5 = 9 cm.',
+        source: 'MacTutor History of Mathematics', url: 'https://mathshistory.st-andrews.ac.uk/Biographies/Mandelbrot/'
+      },
+      {
+        id: 'nash', name: 'John Nash', dates: '1928–2015', period: 'XXᵉ–XXIᵉ siècles',
+        place: 'Bluefield & Princeton', emoji: '♟️', topic: 'Stratégie & Probabilités', color: '#2563eb',
+        is4e: false, link4e: 'Cycle 4 — Logique & stratégie',
+        teaser: 'Analyser les décisions quand plusieurs acteurs interagissent.',
+        story: 'Mathématicien américain, John Nash apporte des contributions majeures en théorie des jeux (avec la notion d’équilibre de Nash) ainsi qu’en géométrie différentielle et équations aux dérivées partielles.',
+        anecdote: 'La théorie des jeux modélise des situations où le choix de chacun dépend des décisions des autres.',
+        idea: 'Anticiper les conséquences d’un choix est utile aussi bien en stratégie qu’en résolution de problèmes.',
+        challenge: 'Dans un jeu, tu gagnes 7 points puis perds 12 points. Quel est ton bilan (en points) ?',
+        answer: ['-5', '−5'], hint: '7 − 12 = −5.',
+        solution: '7 − 12 = −5 points.',
+        source: 'MacTutor History of Mathematics', url: 'https://mathshistory.st-andrews.ac.uk/Biographies/Nash/'
+      },
+      {
+        id: 'grothendieck', name: 'Alexandre Grothendieck', dates: '1928–2014', period: 'XXᵉ–XXIᵉ siècles',
+        place: 'Berlin, Paris, Montpellier & Lasserre', emoji: '🌱', topic: 'Structures & Abstractions', color: '#15803d',
+        is4e: false, link4e: 'Cycle 4 — Raisonnement & généralisation',
+        teaser: 'Chercher la structure profonde d’un problème plutôt que de le traiter isolément.',
+        story: 'Figure majeure de la géométrie algébrique du XXᵉ siècle, Alexandre Grothendieck a profondément renouvelé l’approche des structures mathématiques en les reliant entre elles.',
+        anecdote: 'Il comparait souvent la recherche mathématique à la croissance d’une graine dans un terrain fertile : il faut laisser mûrir la vue d’ensemble.',
+        idea: 'Reconnaître qu’un problème ressemble à un modèle déjà connu aide à choisir la bonne méthode.',
+        challenge: 'Si 3x = 21, quelle est la valeur de x ?',
+        answer: ['7', 'x = 7', 'x=7'], hint: 'Divise 21 par 3.',
+        solution: 'x = 21 ÷ 3 = 7.',
+        source: 'MacTutor History of Mathematics', url: 'https://mathshistory.st-andrews.ac.uk/Biographies/Grothendieck/'
+      },
+      {
+        id: 'darden', name: 'Christine Darden', dates: 'née en 1942', period: 'XXᵉ–XXIᵉ siècles',
+        place: 'Monroe & Hampton (États-Unis)', emoji: '✈️', topic: 'Calcul Scientifique & Aérodynamique', color: '#0369a1',
+        is4e: true, link4e: '4e — Grandeurs, mesures & modélisation',
+        teaser: 'Utiliser les calculs et la simulation pour réduire l’impact sonore des avions.',
+        story: 'Mathématicienne et ingénieure aéronautique à la NASA, Christine Darden travaille sur l’aérodynamique supersonique et la modélisation des ondes de choc (« bang sonique ») afin de concevoir des formes plus efficaces.',
+        anecdote: 'Formée d’abord comme calculatrice à la NASA, elle a ensuite dirigé des équipes de recherche sur la réduction du bang sonique.',
+        idea: 'En 4e, les formules et les graphiques servent à modéliser des phénomènes réels.',
+        challenge: 'Un trajet dure 2 h 15 min. Combien cela fait-il en minutes ?',
+        answer: ['135', '135 min', '135 minutes'], hint: '2 × 60 + 15 = 120 + 15.',
+        solution: '2 × 60 + 15 = 135 minutes.',
+        source: 'NASA History', url: 'https://www.nasa.gov/'
+      },
+      {
+        id: 'uhlenbeck', name: 'Karen Uhlenbeck', dates: 'née en 1942', period: 'XXᵉ–XXIᵉ siècles',
+        place: 'Cleveland & Austin (États-Unis)', emoji: '🏆', topic: 'Géométrie & Analyse', color: '#7e22ce',
+        is4e: false, link4e: 'Cycle 4 — Géométrie & surfaces',
+        teaser: 'Première lauréate du prix Abel pour ses travaux en géométrie et analyse.',
+        story: 'Mathématicienne américaine, Karen Uhlenbeck reçoit le prix Abel en 2019 pour ses travaux fondamentaux en géométrie différentielle et équations aux dérivées partielles, influençant la géométrie et la physique théorique.',
+        anecdote: 'Le prix Abel, créé en Norvège en hommage à Niels Henrik Abel, est l’une des plus hautes distinctions internationales en mathématiques.',
+        idea: 'La recherche mathématique repose sur des questions précises et des démonstrations partagées par toute la communauté.',
+        challenge: 'Calcule : (−5) + (−7).',
+        answer: ['-12', '−12'], hint: 'Deux déplacements négatifs sur la droite graduée s’ajoutent.',
+        solution: '(−5) + (−7) = −12.',
+        source: 'The Abel Prize', url: 'https://abelprize.no/'
+      },
+      {
+        id: 'wiles', name: 'Andrew Wiles', dates: 'né en 1953', period: 'XXᵉ–XXIᵉ siècles',
+        place: 'Cambridge & Princeton', emoji: '🧩', topic: 'Arithmétique & Preuves', color: '#1d4ed8',
+        is4e: false, link4e: 'Cycle 4 — Nombres entiers & preuve',
+        teaser: 'Sept années de travail solitaire et obstiné pour démontrer le grand théorème de Fermat.',
+        story: 'Fasciné dès l’enfance par l’énoncé de Fermat, Andrew Wiles consacre plusieurs années à une démonstration complexe qui aboutit en 1994–1995.',
+        anecdote: 'Il avait gardé son projet secret pendant des années pour pouvoir réfléchir tranquillement avant de soumettre sa preuve.',
+        idea: 'En mathématiques, une affirmation n’est définitivement acquise qu’une fois démontrée.',
+        challenge: 'Quel est le carré de 11 ?',
+        answer: ['121'], hint: '11 × 11 = 121.',
+        solution: '11² = 121.',
+        source: 'MacTutor History of Mathematics', url: 'https://mathshistory.st-andrews.ac.uk/Biographies/Wiles/'
+      },
+      {
+        id: 'daubechies', name: 'Ingrid Daubechies', dates: 'née en 1954', period: 'XXᵉ–XXIᵉ siècles',
+        place: 'Houthalen & Princeton', emoji: '🌊', topic: 'Signaux, Images & Ondelettes', color: '#0d9488',
+        is4e: false, link4e: 'Cycle 4 — Applications numériques',
+        teaser: 'Des outils mathématiques qui aident à analyser et compresser les images et signaux.',
+        story: 'Mathématicienne et physicienne belge, Ingrid Daubechies est connue pour ses travaux sur les ondelettes, utilisées dans le traitement du signal, l’imagerie et la compression numérique.',
+        anecdote: 'Décomposer une image à différentes échelles permet de garder les détails importants tout en allégeant le fichier.',
+        idea: 'Les mathématiques sont au cœur des outils numériques que nous utilisons chaque jour.',
+        challenge: 'Si un fichier passe de 80 Mo à 20 Mo, par combien a-t-il été divisé ?',
+        answer: ['4'], hint: '80 ÷ 20 = 4.',
+        solution: '80 ÷ 20 = 4.',
+        source: 'MacTutor History of Mathematics', url: 'https://mathshistory.st-andrews.ac.uk/Biographies/Daubechies/'
+      },
+      {
+        id: 'villani', name: 'Cédric Villani', dates: 'né en 1973', period: 'XXᵉ–XXIᵉ siècles',
+        place: 'Brive-la-Gaillarde, Lyon & Paris', emoji: '🏅', topic: 'Analyse, Physique & Diffusion', color: '#b45309',
+        is4e: false, link4e: 'Cycle 4 — Grandeurs & raisonnement',
+        teaser: 'Médaille Fields 2010 pour ses travaux sur l’équation de Boltzmann et le transport optimal.',
+        story: 'Mathématicien français, Cédric Villani reçoit la médaille Fields en 2010 pour ses résultats sur la physique statistique et le transport optimal, et s’investit fortement dans la diffusion des mathématiques.',
+        anecdote: 'Le transport optimal cherche la manière la plus économique de déplacer une répartition d’objets ou de masse d’un endroit à un autre.',
+        idea: 'Raconter l’histoire des mathématiques aide à montrer qu’elles sont vivantes et créatives.',
+        challenge: 'Calcule : 4 × (−3) + 12.',
+        answer: ['0'], hint: '4 × (−3) = −12, puis −12 + 12.',
+        solution: '−12 + 12 = 0.',
+        source: 'International Mathematical Union', url: 'https://www.mathunion.org/'
+      },
+      {
+        id: 'tao', name: 'Terence Tao', dates: 'né en 1975', period: 'XXᵉ–XXIᵉ siècles',
+        place: 'Adélaïde & Los Angeles', emoji: '🔢', topic: 'Nombres Premiers & Analyse', color: '#2563eb',
+        is4e: true, link4e: '4e — Nombres premiers & régularités',
+        teaser: 'Médaille Fields 2006, connu pour sa clarté d’exposition et ses travaux sur les nombres premiers.',
+        story: 'Mathématicien australo-américain, Terence Tao a contribué à de nombreux domaines, dont les suites arithmétiques dans les nombres premiers et l’analyse harmonique.',
+        anecdote: 'Il tient un blog très lu où il partage des idées, des exercices et sa manière d’aborder des problèmes difficiles.',
+        idea: 'En 4e, chercher des régularités dans une suite de nombres est un excellent entraînement mathématique.',
+        challenge: 'Quel nombre vient juste après 13 dans la suite des nombres premiers (2, 3, 5, 7, 11, 13, …) ?',
+        answer: ['17'], hint: '14, 15 et 16 ne sont pas premiers.',
+        solution: '17 est le nombre premier suivant 13.',
+        source: 'International Mathematical Union', url: 'https://www.mathunion.org/'
+      },
+      {
+        id: 'mirzakhani', name: 'Maryam Mirzakhani', dates: '1977–2017', period: 'XXᵉ–XXIᵉ siècles',
+        place: 'Téhéran & Stanford', emoji: '🌀', topic: 'Géométrie, Surfaces & Formes', color: '#315da8',
+        is4e: true, link4e: '4e — Géométrie plane, périmètres & aires',
+        teaser: 'Première femme médaille Fields (2014), exploratrice des surfaces et des géodésiques.',
+        story: 'Née à Téhéran, Maryam Mirzakhani s’est d’abord passionnée pour la lecture avant de découvrir la joie des problèmes mathématiques et de devenir une spécialiste reconnue de la géométrie des surfaces.',
+        anecdote: 'Elle dessinait souvent de grands schémas sur de vastes feuilles posées au sol pour visualiser les courbes et les surfaces.',
+        idea: 'En 4e, faire un schéma clair est souvent le meilleur moyen de comprendre un problème de géométrie.',
+        challenge: 'Un carré a un côté de 7 cm. Quel est son périmètre (en cm) ?',
+        answer: ['28', '28 cm', '28cm'], hint: 'Un carré a 4 côtés égaux : 4 × 7.',
+        solution: '4 × 7 = 28 cm.',
+        source: 'International Mathematical Union', url: 'https://www.mathunion.org/imu-awards/fields-medal/fields-medals-2014'
+      },
+      {
+        id: 'viazovska', name: 'Maryna Viazovska', dates: 'née en 1984', period: 'XXᵉ–XXIᵉ siècles',
+        place: 'Kiev & Lausanne', emoji: '📦', topic: 'Empilements & Géométrie', color: '#087f8c',
+        is4e: false, link4e: 'Cycle 4 — Géométrie & organisation spatiale',
+        teaser: 'Médaille Fields 2022 pour la résolution du problème d’empilement de sphères en dimension 8 (et 24).',
+        story: 'Mathématicienne ukrainienne, Maryna Viazovska reçoit la médaille Fields en 2022 pour avoir démontré de façon remarquablement courte et élégante l’empilement optimal de sphères en dimension 8.',
+        anecdote: 'Empiler des sphères de manière compacte est un problème ancien qui rappelle l’organisation des fruits ou des boulets de canon.',
+        idea: 'L’organisation de l’espace et la recherche de la configuration la plus efficace relient géométrie et logique.',
+        challenge: 'Calcule : 2⁵.',
+        answer: ['32'], hint: '2 × 2 × 2 × 2 × 2 = 16 × 2.',
+        solution: '2⁵ = 32.',
+        source: 'International Mathematical Union', url: 'https://www.mathunion.org/'
+      },
+      {
+        id: 'duminil-copin', name: 'Hugo Duminil-Copin', dates: 'né en 1985', period: 'XXᵉ–XXIᵉ siècles',
+        place: 'Châtenay-Malabry & Bures-sur-Yvette', emoji: '🎲', topic: 'Probabilités & Physique Statistique', color: '#6d28d9',
+        is4e: true, link4e: '4e — Probabilités, hasard & fréquences',
+        teaser: 'Médaille Fields 2022 pour ses travaux sur les modèles aléatoires et les transitions de phase.',
+        story: 'Mathématicien français, Hugo Duminil-Copin reçoit la médaille Fields en 2022 pour ses travaux sur les modèles probabilistes liés à la physique statistique (comme la percolation et les marches aléatoires).',
+        anecdote: 'La percolation modélise par exemple le passage d’un liquide à travers un matériau poreux selon la probabilité que chaque passage soit ouvert.',
+        idea: 'En 4e, comprendre comment se comporte le hasard sur un grand nombre d’essais est au cœur du chapitre de probabilités.',
+        challenge: 'On tire au hasard une boule dans une urne contenant 2 boules rouges, 3 boules vertes et 5 boules bleues. Quelle est la probabilité de tirer une boule verte (écris 3/10 ou 0,3) ?',
+        answer: ['3/10', '0,3', '0.3'], hint: 'Il y a 2 + 3 + 5 = 10 boules au total, dont 3 vertes.',
+        solution: '3/10 = 0,3.',
+        source: 'International Mathematical Union', url: 'https://www.mathunion.org/'
+      }
+    ];
+
+    const cardsEl = document.querySelector('#cards');
+    const searchEl = document.querySelector('#search');
+    const prog4El = document.querySelector('#prog4Filter');
+    const topicEl = document.querySelector('#topic');
+    const periodEl = document.querySelector('#period');
+    const countEl = document.querySelector('#count');
+    const dialogEl = document.querySelector('#profile');
+    const modalEl = document.querySelector('#modal-content');
+
+    const norm = (s) => String(s || '').toLocaleLowerCase('fr').normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim();
+
+    [...new Set(PEOPLE.map(p => p.topic))].sort((a, b) => a.localeCompare(b, 'fr')).forEach(v => topicEl.add(new Option(v, v)));
+    [...new Set(PEOPLE.map(p => p.period))].forEach(v => periodEl.add(new Option(v, v)));
+
+    function artFor(p, detailed = false) {
+      const col = p.color || '#2563eb';
+      let scene = '';
+      if (p.id === 'thales') {
+        scene = `
+          <polygon points="90,175 215,52 215,175" fill="rgba(37,99,235,0.22)" stroke="#1d4ed8" stroke-width="3"/>
+          <line x1="215" y1="52" x2="365" y2="175" stroke="#f59e0b" stroke-width="3" stroke-dasharray="6,4"/>
+          <line x1="365" y1="120" x2="365" y2="175" stroke="#0f172a" stroke-width="4"/>
+          <line x1="365" y1="120" x2="430" y2="175" stroke="#f59e0b" stroke-width="2.5" stroke-dasharray="5,4"/>
+          <line x1="55" y1="175" x2="545" y2="175" stroke="#0f172a" stroke-width="3.5"/>
+          <circle cx="485" cy="46" r="24" fill="#fde047" stroke="#eab308" stroke-width="2.5"/>
+          <text x="152" y="135" font-size="16" font-weight="900" fill="#1e3a8a">Pyramide</text>
+          <text x="385" y="152" font-size="14" font-weight="800" fill="#0f172a">Bâton</text>`;
+      } else if (p.id === 'pythagore') {
+        scene = `
+          <polygon points="210,165 210,95 305,165" fill="#ffffff" stroke="#0f172a" stroke-width="3"/>
+          <rect x="140" y="95" width="70" height="70" fill="rgba(59,130,246,0.25)" stroke="#2563eb" stroke-width="2.5"/>
+          <rect x="210" y="165" width="95" height="95" fill="rgba(16,185,129,0.25)" stroke="#059669" stroke-width="2.5"/>
+          <polygon points="210,95 305,165 375,72 280,2" fill="rgba(245,158,11,0.28)" stroke="#d97706" stroke-width="2.5"/>
+          <text x="175" y="135" text-anchor="middle" font-size="15" font-weight="900" fill="#1e3a8a">a²</text>
+          <text x="257" y="216" text-anchor="middle" font-size="16" font-weight="900" fill="#065f46">b²</text>
+          <text x="292" y="88" text-anchor="middle" font-size="16" font-weight="900" fill="#92400e">c²</text>`;
+      } else if (p.id === 'archimede') {
+        scene = `
+          <circle cx="170" cy="112" r="68" fill="rgba(8,127,140,0.14)" stroke="#087f8c" stroke-width="3"/>
+          <polygon points="170,44 229,78 229,146 170,180 111,146 111,78" fill="none" stroke="#d97706" stroke-width="2.5"/>
+          <rect x="310" y="75" width="120" height="82" rx="6" fill="rgba(37,99,235,0.18)" stroke="#2563eb" stroke-width="2.5"/>
+          <polygon points="310,157 430,157 370,75" fill="rgba(245,158,11,0.32)" stroke="#b45309" stroke-width="2.5"/>
+          <text x="370" y="176" text-anchor="middle" font-size="14" font-weight="900" fill="#92400e">V_cône = V_cyl ÷ 3</text>`;
+      } else if (p.id === 'lovelace' || p.id === 'boole' || p.id === 'turing' || p.id === 'hopper') {
+        scene = `
+          <rect x="85" y="42" width="190" height="136" rx="12" fill="#ffffff" stroke="${col}" stroke-width="3"/>
+          <rect x="105" y="64" width="110" height="20" rx="6" fill="#2563eb"/>
+          <rect x="105" y="94" width="145" height="20" rx="6" fill="#059669"/>
+          <rect x="105" y="124" width="95" height="20" rx="6" fill="#d97706"/>
+          <text x="160" y="78" text-anchor="middle" font-size="11" font-weight="900" fill="#fff">ENTRÉE</text>
+          <text x="177" y="108" text-anchor="middle" font-size="11" font-weight="900" fill="#fff">TRAITEMENT</text>
+          <text x="152" y="138" text-anchor="middle" font-size="11" font-weight="900" fill="#fff">SORTIE</text>
+          <text x="410" y="100" text-anchor="middle" font-size="24" font-weight="900" font-family="monospace" fill="${col}">0 • 1</text>
+          <text x="410" y="132" text-anchor="middle" font-size="14" font-weight="800" fill="#334155">Algorithme &amp; Logique</text>`;
+      } else {
+        scene = `
+          <circle cx="150" cy="110" r="58" fill="rgba(255,255,255,0.75)" stroke="${col}" stroke-width="3"/>
+          <line x1="92" y1="110" x2="208" y2="110" stroke="${col}" stroke-width="2" stroke-dasharray="4,3"/>
+          <line x1="150" y1="52" x2="150" y2="168" stroke="${col}" stroke-width="2" stroke-dasharray="4,3"/>
+          <rect x="245" y="56" width="275" height="108" rx="14" fill="#ffffff" stroke="${col}" stroke-width="2.5"/>
+          <text x="382" y="98" text-anchor="middle" font-size="19" font-weight="900" fill="${col}">${p.emoji} ${p.name}</text>
+          <text x="382" y="128" text-anchor="middle" font-size="13" font-weight="700" fill="#475569">${p.link4e}</text>`;
+      }
+      return `
+        <svg viewBox="0 0 600 220" role="img" aria-label="Schéma : ${p.name}" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="bg_${p.id}_${detailed ? 'd' : 'c'}" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#f0f7ff"/>
+              <stop offset="100%" stop-color="#e2eef8"/>
+            </linearGradient>
+          </defs>
+          <rect width="600" height="220" fill="url(#bg_${p.id}_${detailed ? 'd' : 'c'})"/>
+          <circle cx="535" cy="36" r="76" fill="${col}" opacity="0.09"/>
+          ${scene}
+        </svg>`;
+    }
+
+    function render() {
+      const q = norm(searchEl.value);
+      const p4 = prog4El.value;
+      const t = topicEl.value;
+      const per = periodEl.value;
+
+      const matches = PEOPLE.filter(p => {
+        if (p4 === 'yes' && !p.is4e) return false;
+        if (p4 === 'no' && p.is4e) return false;
+        if (t && p.topic !== t) return false;
+        if (per && p.period !== per) return false;
+        if (q) {
+          const hay = norm([p.name, p.place, p.period, p.topic, p.teaser, p.story, p.anecdote, p.link4e].join(' '));
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      const nb4e = matches.filter(p => p.is4e).length;
+      countEl.innerHTML = `<strong>${matches.length}</strong> fiche${matches.length > 1 ? 's' : ''} affichée${matches.length > 1 ? 's' : ''} sur ${PEOPLE.length} • dont <strong style="color:#92400e;">${nb4e}</strong> en lien direct avec la 4<sup>e</sup>`;
+
+      cardsEl.innerHTML = matches.length ? matches.map(p => `
+        <article class="card" style="--accent:${p.color}">
+          <div class="card-art">${artFor(p, false)}</div>
+          <div class="card-top">
+            <span class="avatar" aria-hidden="true">${p.emoji}</span>
+            <span class="era">${p.period}</span>
+          </div>
+          <h2>${p.name}</h2>
+          <p class="place">${p.dates} • ${p.place}</p>
+          <div class="badges-row">
+            <span class="tag">${p.topic}</span>
+            ${p.is4e ? `<span class="tag tag-4e">⭐ Programme 4<sup>e</sup></span>` : `<span class="tag">🔭 Cycle 4 / Avancé</span>`}
+          </div>
+          <p class="teaser">${p.teaser}</p>
+          <button type="button" data-id="${p.id}">Ouvrir la fiche &amp; le défi →</button>
+        </article>
+      `).join('') : `<div class="empty">Aucune fiche ne correspond à ces filtres. Modifie la recherche ou réinitialise les menus.</div>`;
+    }
+
+    function openProfile(p) {
+      modalEl.innerHTML = `
+        <div class="modal-head">
+          <div class="eyebrow">${p.topic} • ${p.period} • ${p.is4e ? '⭐ ' + p.link4e : p.link4e}</div>
+          <h2 id="modal-title">${p.emoji} ${p.name}</h2>
+          <div style="font-size:0.9rem; opacity:0.9;">${p.dates} • ${p.place}</div>
+        </div>
+        <div class="modal-body">
+          <div class="story-art">${artFor(p, true)}</div>
+          <h3>📖 Son histoire</h3>
+          <p>${p.story}</p>
+          <aside class="anecdote">
+            <strong>💡 Le savais-tu ? (Anecdote)</strong>
+            <p>${p.anecdote}</p>
+          </aside>
+          <h3>🧭 Lien avec le cours de 4<sup>e</sup></h3>
+          <p class="idea">${p.idea}</p>
+          <section class="challenge" aria-labelledby="challenge-title">
+            <h3 id="challenge-title" style="margin-top:0;">🎯 À toi d’essayer (Mini-défi)</h3>
+            <p>${p.challenge}</p>
+            <label for="answer">Ta réponse :</label>
+            <input id="answer" type="text" autocomplete="off" placeholder="Écris ta réponse...">
+            <div class="actions">
+              <button class="check" id="check" type="button">Vérifier</button>
+              <button class="hint" id="show-hint" type="button">💡 Indice</button>
+            </div>
+            <p id="hint" class="feedback" aria-live="polite"></p>
+            <p id="feedback" class="feedback" aria-live="polite"></p>
+            <p id="solution" hidden style="background:#dcfce7; padding:8px 12px; border-radius:8px; color:#14532d; font-weight:800;">✅ Corrigé : ${p.solution}</p>
+          </section>
+          <h3>🔗 Pour aller plus loin</h3>
+          <p class="source">Référence : <a href="${p.url}" target="_blank" rel="noopener noreferrer">${p.source} ↗</a> • <a href="eleves.html">Retour au Portail Élèves ↗</a></p>
+          <div class="modal-foot">
+            <span>Collège Paul Hermann • Histoire des maths 4<sup>e</sup></span>
+            <button class="print" type="button" id="print">🖨️ Imprimer la fiche</button>
+          </div>
+        </div>`;
+
+      dialogEl.showModal();
+      document.querySelector('#show-hint').addEventListener('click', () => {
+        document.querySelector('#hint').textContent = '💡 ' + p.hint;
+      });
+      document.querySelector('#check').addEventListener('click', () => {
+        const val = norm(document.querySelector('#answer').value).replace(/\s+/g, ' ');
+        const accepted = p.answer.map(a => norm(a).replace(/\s+/g, ' '));
+        const fb = document.querySelector('#feedback');
+        const sol = document.querySelector('#solution');
+        if (!val) {
+          fb.textContent = 'Écris une réponse puis clique sur Vérifier.';
+          fb.className = 'feedback try';
+          return;
+        }
+        if (accepted.includes(val)) {
+          fb.textContent = '🎉 Bravo ! Réponse validée.';
+          fb.className = 'feedback good';
+          sol.hidden = false;
+        } else {
+          fb.textContent = 'Pas encore — essaie l’indice ou vérifie ton calcul.';
+          fb.className = 'feedback try';
+          sol.hidden = true;
+        }
+      });
+      document.querySelector('#answer').addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') document.querySelector('#check').click();
+      });
+      document.querySelector('#print').addEventListener('click', () => window.print());
+      document.querySelector('#answer').focus();
+    }
+
+    cardsEl.addEventListener('click', (e) => {
+      const btn = e.target.closest('button[data-id]');
+      if (!btn) return;
+      const p = PEOPLE.find(item => item.id === btn.dataset.id);
+      if (p) openProfile(p);
+    });
+    document.querySelector('.close').addEventListener('click', () => dialogEl.close());
+    dialogEl.addEventListener('click', (e) => { if (e.target === dialogEl) dialogEl.close(); });
+    searchEl.addEventListener('input', render);
+    prog4El.addEventListener('change', render);
+    topicEl.addEventListener('change', render);
+    periodEl.addEventListener('change', render);
+    render();
+  })();
+  </script>
+</body>
+</html>
