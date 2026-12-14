@@ -119,12 +119,12 @@
       link: 'S12 / S20 (Fractions)',
       gen() {
         const cases = [
-          { n1: 3, d1: 4, n2: 5, d2: 8, sign: '>', det: '3/4 = 6/8 > 5/8' },
-          { n1: 2, d1: 3, n2: 7, d2: 9, sign: '<', det: '2/3 = 6/9 < 7/9' },
-          { n1: 5, d1: 6, n2: 7, d2: 12, sign: '>', det: '5/6 = 10/12 > 7/12' },
-          { n1: 7, d1: 5, n2: 4, d2: 5, sign: '>', det: 'Même dénominateur : 7 > 4' },
-          { n1: 4, d1: 7, n2: 4, d2: 9, sign: '>', det: 'Même numérateur : 7 < 9 donc 4/7 > 4/9' },
-          { n1: 5, d1: 6, n2: 7, d2: 5, sign: '<', det: '5/6 < 1 < 7/5' }
+          { n1: 3, d1: 4, n2: 5, d2: 8, sign: '>', det: `${frac(3, 4)} = ${frac(6, 8)} &gt; ${frac(5, 8)}` },
+          { n1: 2, d1: 3, n2: 7, d2: 9, sign: '<', det: `${frac(2, 3)} = ${frac(6, 9)} &lt; ${frac(7, 9)}` },
+          { n1: 5, d1: 6, n2: 7, d2: 12, sign: '>', det: `${frac(5, 6)} = ${frac(10, 12)} &gt; ${frac(7, 12)}` },
+          { n1: 7, d1: 5, n2: 4, d2: 5, sign: '>', det: 'Même dénominateur : 7 &gt; 4' },
+          { n1: 4, d1: 7, n2: 4, d2: 9, sign: '>', det: `Même numérateur : 7 &lt; 9 donc ${frac(4, 7)} &gt; ${frac(4, 9)}` },
+          { n1: 5, d1: 6, n2: 7, d2: 5, sign: '<', det: `${frac(5, 6)} &lt; 1 &lt; ${frac(7, 5)}` }
         ];
         const c = pick(cases);
         return {
@@ -142,11 +142,11 @@
       link: 'S20 / S32 (Fractions)',
       gen() {
         const cases = [
-          { n1: 1, d1: 2, op: '+', n2: 1, d2: 4, rn: 3, rd: 4, det: '2/4 + 1/4 = 3/4' },
-          { n1: 2, d1: 3, op: '+', n2: 1, d2: 6, rn: 5, rd: 6, det: '4/6 + 1/6 = 5/6' },
-          { n1: 5, d1: 6, op: '−', n2: 1, d2: 3, rn: 1, rd: 2, det: '5/6 − 2/6 = 3/6 = 1/2' },
-          { n1: 3, d1: 4, op: '−', n2: 1, d2: 8, rn: 5, rd: 8, det: '6/8 − 1/8 = 5/8' },
-          { n1: 2, d1: 5, op: '+', n2: 3, d2: 10, rn: 7, rd: 10, det: '4/10 + 3/10 = 7/10' }
+          { n1: 1, d1: 2, op: '+', n2: 1, d2: 4, rn: 3, rd: 4, det: `${frac(2, 4)} + ${frac(1, 4)} = ${frac(3, 4)}` },
+          { n1: 2, d1: 3, op: '+', n2: 1, d2: 6, rn: 5, rd: 6, det: `${frac(4, 6)} + ${frac(1, 6)} = ${frac(5, 6)}` },
+          { n1: 5, d1: 6, op: '−', n2: 1, d2: 3, rn: 1, rd: 2, det: `${frac(5, 6)} − ${frac(2, 6)} = ${frac(3, 6)} = ${frac(1, 2)}` },
+          { n1: 3, d1: 4, op: '−', n2: 1, d2: 8, rn: 5, rd: 8, det: `${frac(6, 8)} − ${frac(1, 8)} = ${frac(5, 8)}` },
+          { n1: 2, d1: 5, op: '+', n2: 3, d2: 10, rn: 7, rd: 10, det: `${frac(4, 10)} + ${frac(3, 10)} = ${frac(7, 10)}` }
         ];
         const c = pick(cases);
         return {
