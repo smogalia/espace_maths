@@ -117,18 +117,75 @@
   /* ========================================================================
    * 2. 📏 RITUEL TBI « ESTIMATION & ORDRE DE GRANDEUR »
    * ======================================================================== */
+  const fmtMath = (s) => {
+    const mkF = (n, d) => (typeof window.frac === 'function' ? window.frac(n, d) : `${n}/${d}`);
+    let out = esc(s);
+    // Fractions composées entre parenthèses ex: (1+1)/(2+3) ou (2 + 3 + 5)/7
+    out = out.replace(/\(([^()]+)\)\/\(([^()]+)\)/g, (_, a, b) => mkF(a, b));
+    out = out.replace(/\(([^()]+)\)\/(\d+)/g, (_, a, b) => mkF(a, b));
+    // Rapports géométriques de Thalès (AM/AB, AN/AC, MN/BC, etc.)
+    out = out.replace(/\b([A-Z]{2})\/([A-Z]{2})\b/g, (_, a, b) => mkF(a, b));
+    // Fractions numériques collées (1/2, 5/6, 10/7, 1/100...) sans toucher aux scores '16 / 20' ni 'km/h'
+    out = out.replace(/(?<![\w/])(\d+)\/(\d+)(?![\w/])/g, (_, a, b) => mkF(a, b));
+    return out;
+  };
+
   const EST_ITEMS = [
-    { cat: '📏 Longueurs & Distances', q: 'Quelle est la distance approximative entre Saint-Pierre et Saint-Denis par la route du littoral (~80–85 km) ?', choices: ['≈ 25 km', '≈ 85 km', '≈ 350 km'], ok: 1, exp: 'Le trajet littoral relie le sud et le nord de l’île sur environ 80–85 km.' },
-    { cat: '🧊 Volumes & Contenances', q: 'Quel est l’ordre de grandeur du volume d’une canette de boisson (33 cL) ?', choices: ['≈ 330 cm³', '≈ 3,3 L', '≈ 33 m³'], ok: 0, exp: '33 cL = 330 mL = 330 cm³ (un peu plus d’un tiers de litre).' },
-    { cat: '⏱️ Durées & Vitesses', q: 'À 90 km/h en moyenne, combien de temps dure environ un trajet de 45 km ?', choices: ['≈ 15 min', '≈ 30 min', '≈ 2 h 30 min'], ok: 1, exp: '45 km est la moitié de 90 km : il faut environ 0,5 h, soit 30 minutes.' },
-    { cat: '🌋 Puissances & Grands Nombres', q: 'Quel est l’ordre de grandeur de 1,98 × 10⁴ + 3,05 × 10³ ?', choices: ['≈ 5 × 10⁴', '≈ 2,3 × 10⁴', '≈ 2,3 × 10⁷'], ok: 1, exp: '2 × 10⁴ + 0,3 × 10⁴ = 2,3 × 10⁴ (23 000).' },
-    { cat: '📐 Géométrie & Angles', q: 'Un triangle équilatéral a un côté de 6 cm. Quel est l’ordre de grandeur de son périmètre et de chacun de ses angles ?', choices: ['Périmètre = 18 cm • Angles = 60°', 'Périmètre = 36 cm • Angles = 90°', 'Périmètre = 12 cm • Angles = 45°'], ok: 0, exp: '3 × 6 = 18 cm et 180° ÷ 3 = 60°.' },
-    { cat: '🛍️ Budgets & Pourcentages', q: 'Une remise de 10 % sur un article à 79,90 € représente environ…', choices: ['≈ 80 €', '≈ 8 €', '≈ 1 €'], ok: 1, exp: '10 % de ≈ 80 € correspond au dixième, soit environ 8 €.' }
+    // 1. Longueurs & Distances (4 Q)
+    { cat: '📏 Longueurs & Distances', q: 'Quelle est la distance approximative entre Saint-Pierre et Saint-Denis par la route des Tamarins et du Littoral ?', choices: ['≈ 25 km', '≈ 85 km', '≈ 350 km'], ok: 1, exp: 'Le trajet littoral relie Saint-Pierre à Saint-Denis sur environ 80 à 85 km.' },
+    { cat: '📏 Longueurs & Distances', q: 'Quelle est l’altitude approximative du Piton des Neiges (point culminant de La Réunion) ?', choices: ['≈ 800 m', '≈ 3 070 m', '≈ 8 850 m'], ok: 1, exp: 'Le Piton des Neiges culmine à 3 070 m (8 850 m correspond à l’Everest).' },
+    { cat: '📏 Longueurs & Distances', q: 'Quelle est la longueur approximative d’une salle de classe de collège ?', choices: ['≈ 80 cm', '≈ 8 m', '≈ 80 m'], ok: 1, exp: 'Une salle de classe mesure généralement entre 7 m et 9 m de long.' },
+    { cat: '📏 Longueurs & Distances', q: 'Quelle est la longueur approximative du tour complet de l’île de La Réunion par la côte ?', choices: ['≈ 50 km', '≈ 210 km', '≈ 1 200 km'], ok: 1, exp: 'Le tour de l’île par les routes nationales fait environ 210 km.' },
+
+    // 2. Volumes, Masses & Contenances (4 Q)
+    { cat: '🧊 Volumes & Contenances', q: 'Quel est le volume approximatif d’une canette de boisson classique ?', choices: ['≈ 330 cm³', '≈ 3,3 L', '≈ 33 m³'], ok: 0, exp: 'Une canette standard contient 33 cL = 330 mL = 330 cm³ (environ un tiers de litre).' },
+    { cat: '🧊 Volumes & Contenances', q: 'Quelle est la contenance approximative du réservoir d’essence d’une voiture citadine ?', choices: ['≈ 5 L', '≈ 45 L', '≈ 450 L'], ok: 1, exp: 'Un réservoir de voiture contient généralement entre 40 L et 55 L.' },
+    { cat: '🧊 Volumes & Contenances', q: 'Quelle est la masse approximative d’un cartable de collégien bien rempli ?', choices: ['≈ 500 g', '≈ 6 kg', '≈ 60 kg'], ok: 1, exp: 'Un cartable plein pèse souvent entre 5 kg et 7 kg (60 kg est la masse d’un adulte).' },
+    { cat: '🧊 Volumes & Contenances', q: 'Quel est le volume d’eau approximatif d’une bouteille d’eau familiale standard ?', choices: ['≈ 150 cm³', '≈ 1 500 cm³', '≈ 15 m³'], ok: 1, exp: 'Une bouteille standard fait 1,5 L = 1,5 dm³ = 1 500 cm³.' },
+
+    // 3. Durées & Vitesses (4 Q)
+    { cat: '⏱️ Durées & Vitesses', q: 'À 90 km/h en moyenne, combien de temps dure environ un trajet de 45 km ?', choices: ['≈ 15 min', '≈ 30 min', '≈ 2 h 30 min'], ok: 1, exp: '45 km est la moitié de 90 km : il faut 0,5 h, soit 30 minutes.' },
+    { cat: '⏱️ Durées & Vitesses', q: 'Combien de temps faut-il à un piéton marchant d’un pas normal pour parcourir 1 km ?', choices: ['≈ 2 min', '≈ 12 min', '≈ 1 h 15 min'], ok: 1, exp: 'À environ 5 km/h, on parcourt 1 km en 60 ÷ 5 = 12 minutes.' },
+    { cat: '⏱️ Durées & Vitesses', q: 'Quelle est la durée approximative d’un vol direct en avion entre La Réunion et Paris ?', choices: ['≈ 3 h', '≈ 11 h', '≈ 36 h'], ok: 1, exp: 'Pour parcourir ≈ 9 350 km à ≈ 850 km/h, un vol direct dure environ 11 heures.' },
+    { cat: '⏱️ Durées & Vitesses', q: 'Quelle est la vitesse moyenne approximative d’un cycliste en balade sur terrain plat ?', choices: ['≈ 3 km/h', '≈ 18 km/h', '≈ 95 km/h'], ok: 1, exp: 'Un cycliste roule autour de 15 à 20 km/h (3 km/h est une marche lente, 95 km/h une voiture).' },
+
+    // 4. Puissances & Grands Nombres (4 Q)
+    { cat: '🌋 Puissances & Grands Nombres', q: 'Quel est l’ordre de grandeur de 1,98 × 10⁴ + 3,05 × 10³ ?', choices: ['≈ 5 × 10⁴', '≈ 2,3 × 10⁴', '≈ 2,3 × 10⁷'], ok: 1, exp: '2 × 10⁴ + 0,3 × 10⁴ = 2,3 × 10⁴ (soit ≈ 23 000).' },
+    { cat: '🌋 Puissances & Grands Nombres', q: 'Quel est l’ordre de grandeur du produit 49 × 201 ?', choices: ['≈ 1 000', '≈ 10 000', '≈ 100 000'], ok: 1, exp: '49 ≈ 50 et 201 ≈ 200 → 50 × 200 = 10 000.' },
+    { cat: '🌋 Puissances & Grands Nombres', q: 'Quel est l’ordre de grandeur de la population de l’île de La Réunion ?', choices: ['≈ 9 × 10⁴ hab.', '≈ 9 × 10⁵ hab.', '≈ 9 × 10⁶ hab.'], ok: 1, exp: 'La Réunion compte près de 900 000 habitants, soit ≈ 9 × 10⁵.' },
+    { cat: '🌋 Puissances & Grands Nombres', q: 'Quel est l’ordre de grandeur du quotient 5 980 ÷ 29 ?', choices: ['≈ 20', '≈ 200', '≈ 2 000'], ok: 1, exp: '6 000 ÷ 30 = 200.' },
+
+    // 5. Géométrie, Aires & Angles (4 Q)
+    { cat: '📐 Géométrie & Angles', q: 'Un triangle équilatéral a un côté de 6 cm. Que valent son périmètre et chacun de ses angles ?', choices: ['18 cm • 60°', '36 cm • 90°', '12 cm • 45°'], ok: 0, exp: 'Périmètre = 3 × 6 = 18 cm et chaque angle mesure 180° ÷ 3 = 60°.' },
+    { cat: '📐 Géométrie & Angles', q: 'Quelle est l’aire approximative d’un terrain de football réglementaire (≈ 100 m × 70 m) ?', choices: ['≈ 700 m²', '≈ 7 000 m²', '≈ 70 000 m²'], ok: 1, exp: '100 × 70 = 7 000 m² (un peu moins d’un hectare, qui vaut 10 000 m²).' },
+    { cat: '📐 Géométrie & Angles', q: 'Dans un carré de côté 10 cm, quelle est la longueur approximative de sa diagonale ?', choices: ['≈ 10 cm', '≈ 14 cm', '≈ 20 cm'], ok: 1, exp: 'Par Pythagore : d² = 10² + 10² = 200 → d = √200 ≈ 14,1 cm.' },
+    { cat: '📐 Géométrie & Angles', q: 'Quel est le périmètre approximatif d’un cercle de rayon 5 cm ?', choices: ['≈ 15 cm', '≈ 31 cm', '≈ 78 cm'], ok: 1, exp: 'P = 2 × π × 5 ≈ 10 × 3,14 ≈ 31,4 cm (78 cm² correspondrait à l’aire).' },
+
+    // 6. Budgets, Fractions & Pourcentages (4 Q)
+    { cat: '🛍️ Budgets & Pourcentages', q: 'Une remise de 10 % sur un article à 79,90 € représente environ…', choices: ['≈ 80 €', '≈ 8 €', '≈ 1 €'], ok: 1, exp: '10 % de ≈ 80 € correspond au dixième (÷ 10), soit environ 8 €.' },
+    { cat: '🛍️ Budgets & Pourcentages', q: 'Combien coûtent environ 4 mangas affichés à 7,45 € l’unité ?', choices: ['≈ 20 €', '≈ 30 €', '≈ 45 €'], ok: 1, exp: '4 × 7,50 € = 30 € (ordre de grandeur rapide).' },
+    { cat: '🛍️ Budgets & Pourcentages', q: 'Une réduction de 25 % sur un panier de 118 € fait payer environ…', choices: ['≈ 30 €', '≈ 90 €', '≈ 110 €'], ok: 1, exp: '25 % = 1/4 de ≈ 120 € = 30 € de remise → il reste ≈ 120 − 30 = 90 € à payer.' },
+    { cat: '🛍️ Budgets & Pourcentages', q: 'Quel est l’ordre de grandeur de 3/4 de 196 élèves ?', choices: ['≈ 50 élèves', '≈ 100 élèves', '≈ 150 élèves'], ok: 2, exp: '196 ≈ 200 ; le quart est 50, donc 3/4 × 200 = 150 élèves.' }
   ];
-  const estSt = { idx: 0, revealed: false };
+
+  const estSt = {
+    idx: 0,
+    revealed: false,
+    picked: null,
+    selectedThemes: [], // vide = tous les thèmes
+    score: 0,
+    tried: 0
+  };
+
+  function getEstFilteredItems() {
+    if (!estSt.selectedThemes.length) return EST_ITEMS;
+    const f = EST_ITEMS.filter(it => estSt.selectedThemes.includes(it.cat));
+    return f.length ? f : EST_ITEMS;
+  }
 
   function openEstimationModal() {
     estSt.revealed = false;
+    estSt.picked = null;
     let ov = document.getElementById('estimationOverlay');
     if (!ov) {
       ov = document.createElement('div');
@@ -149,38 +206,60 @@
   function renderEstimationModal() {
     const ov = document.getElementById('estimationOverlay');
     if (!ov || ov.style.display === 'none') return;
-    const it = EST_ITEMS[estSt.idx];
+    const allThemes = [...new Set(EST_ITEMS.map(x => x.cat))];
+    const list = getEstFilteredItems();
+    if (estSt.idx >= list.length) estSt.idx = 0;
+    const it = list[estSt.idx];
 
     ov.innerHTML = `
-      <div style="background:#ffffff; color:#0f172a; border-radius:20px; max-width:820px; width:100%; padding:20px 22px; box-shadow:0 24px 60px rgba(0,0,0,0.5); display:flex; flex-direction:column; gap:13px;">
-        <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1.5px solid #e2e8f0; padding-bottom:10px;">
-          <strong style="font-size:1.1rem; color:#1e3a8a;">📏 Rituel Estimation &amp; Ordre de Grandeur (${estSt.idx + 1} / ${EST_ITEMS.length})</strong>
-          <div style="display:flex; gap:6px;">
+      <div style="background:#ffffff; color:#0f172a; border-radius:20px; max-width:880px; width:100%; max-height:92vh; overflow-y:auto; padding:20px 22px; box-shadow:0 24px 60px rgba(0,0,0,0.5); display:flex; flex-direction:column; gap:12px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; border-bottom:1.5px solid #e2e8f0; padding-bottom:10px;">
+          <strong style="font-size:1.1rem; color:#1e3a8a;">📏 Rituel Estimation &amp; Ordre de Grandeur (${estSt.idx + 1} / ${list.length})</strong>
+          <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
+            ${estSt.tried ? `<span class="flash-cat-pill" style="background:#dcfce7; color:#166534;">Score : ${estSt.score}/${estSt.tried}</span>` : ''}
             <button type="button" class="btn btn-secondary" style="padding:4px 10px;" onclick="estNav(-1)">⬅️</button>
             <button type="button" class="btn btn-secondary" style="padding:4px 10px;" onclick="estNav(1)">➡️</button>
+            <button type="button" class="btn btn-secondary" style="padding:4px 10px;" onclick="estRand()">🎲 Aléatoire</button>
             <button type="button" class="btn btn-secondary" style="padding:4px 10px;" onclick="closeEstimationModal()">✕</button>
           </div>
         </div>
 
+        <div style="display:flex; flex-wrap:wrap; gap:6px; align-items:center;">
+          <span style="font-size:0.76rem; font-weight:900; color:#475569;">Thèmes :</span>
+          <button type="button" class="ritual-chip-btn ${estSt.selectedThemes.length === 0 ? 'is-on' : ''}" onclick="estToggleTheme('all')">🔀 Tous (${EST_ITEMS.length})</button>
+          ${allThemes.map(t => {
+            const on = estSt.selectedThemes.includes(t);
+            const cnt = EST_ITEMS.filter(x => x.cat === t).length;
+            return `<button type="button" class="ritual-chip-btn ${on ? 'is-on' : ''}" onclick="estToggleTheme('${esc(t)}')">${esc(t)} (${cnt})</button>`;
+          }).join('')}
+        </div>
+
         <span class="flash-cat-pill" style="align-self:flex-start;">${esc(it.cat)}</span>
-        <div style="font-size:clamp(1.15rem, 2.3vw, 1.5rem); font-weight:900; color:#0f172a; background:#f8fafc; border:1.8px solid #cbd5e1; border-radius:14px; padding:16px;">
-          ${esc(it.q)}
+        <div style="font-size:clamp(1.12rem, 2.3vw, 1.48rem); font-weight:900; color:#0f172a; background:#f8fafc; border:1.8px solid #cbd5e1; border-radius:14px; padding:16px; line-height:1.45;">
+          ${fmtMath(it.q)}
         </div>
 
         <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(190px, 1fr)); gap:10px;">
           ${it.choices.map((ch, i) => {
             const good = estSt.revealed && i === it.ok;
-            return `<div style="padding:12px; border-radius:12px; border:2.2px solid ${good ? '#16a34a' : '#94a3b8'}; background:${good ? '#dcfce7' : '#ffffff'}; font-weight:900; text-align:center; font-size:1rem;">${esc(ch)}</div>`;
+            const wrongPick = estSt.revealed && estSt.picked === i && i !== it.ok;
+            const bg = good ? '#dcfce7' : (wrongPick ? '#fee2e2' : '#ffffff');
+            const bd = good ? '#16a34a' : (wrongPick ? '#dc2626' : '#94a3b8');
+            return `<button type="button" onclick="estPick(${i})" style="padding:13px 12px; border-radius:12px; border:2.2px solid ${bd}; background:${bg}; color:#0f172a; font-weight:900; text-align:center; font-size:1rem; cursor:pointer; font-family:inherit;">${good ? '✅ ' : (wrongPick ? '❌ ' : '')}${fmtMath(ch)}</button>`;
           }).join('')}
         </div>
 
         ${estSt.revealed ? `
-          <div style="background:#f0fdf4; border:2px solid #16a34a; border-radius:12px; padding:11px 14px; font-weight:800; color:#14532d;">
-            💡 ${esc(it.exp)}
+          <div style="background:#f0fdf4; border:2px solid #16a34a; border-radius:12px; padding:11px 14px; font-weight:800; color:#14532d; line-height:1.45;">
+            💡 ${fmtMath(it.exp)}
           </div>` : ''}
 
-        <div style="display:flex; justify-content:flex-end;">
-          <button type="button" class="btn btn-primary" onclick="estToggle()">${estSt.revealed ? '🙈 Masquer l’ordre de grandeur' : '👀 Révéler l’ordre de grandeur'}</button>
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+          <span style="font-size:0.78rem; color:#64748b; font-weight:700;">Clique directement sur une proposition pour tester ou révèle la réponse.</span>
+          <div style="display:flex; gap:8px;">
+            <button type="button" class="btn btn-primary" onclick="estToggle()">${estSt.revealed ? '🙈 Masquer' : '👀 Révéler l’ordre de grandeur'}</button>
+            ${estSt.revealed ? `<button type="button" class="btn btn-success" onclick="estNav(1)">Question suivante →</button>` : ''}
+          </div>
         </div>
       </div>`;
   }
@@ -331,7 +410,7 @@
 
   if (typeof window.registerCmdTool === 'function') {
     window.registerCmdTool({ id: 'tool_scratch', cat: '🧩 Algo',   icon: '🧩', label: 'Labo Scratch & Variable pas-à-pas (Ch. 18)', kw: 'scratch variable mettre ajouter repeter algorithme', run: openScratchLabModal });
-    window.registerCmdTool({ id: 'tool_est',     cat: '📏 Rituel', icon: '📏', label: 'Rituel Estimation & Ordre de Grandeur (TBI)', kw: 'estimation ordre grandeur arrondi approximatif', run: openEstimationModal });
+    window.registerCmdTool({ id: 'tool_est',     cat: '📏 Rituel', icon: '📏', label: 'Rituel Estimation & Ordre de Grandeur (24 Q • Multi-thèmes TBI)', kw: 'estimation ordre grandeur arrondi approximatif', run: openEstimationModal });
     window.registerCmdTool({ id: 'pdf_revcib',   cat: '🖨️ PDF',    icon: '📊', label: 'Fiche de Révision Ciblée / Bilan de Compétences (PDF)', kw: 'revision ciblee bilan competences remediation fiche pdf', run: () => openTargetedRevisionModal() });
     window.registerCmdTool({ id: 'open_hist',    cat: '📜 Histoire', icon: '📜', label: 'Galerie « Les maths ont une histoire » (mathematiciens.html)', kw: 'histoire mathematiciens thales pythagore euler lovelace', run: () => window.open('mathematiciens.html', '_blank', 'noopener') });
   }
@@ -361,7 +440,27 @@
 
   window.openEstimationModal = openEstimationModal;
   window.closeEstimationModal = closeEstimationModal;
-  window.estNav = (d) => { estSt.idx = (estSt.idx + d + EST_ITEMS.length) % EST_ITEMS.length; estSt.revealed = false; renderEstimationModal(); };
+  window.estToggleTheme = (t) => {
+    if (t === 'all') { estSt.selectedThemes = []; }
+    else {
+      const idx = estSt.selectedThemes.indexOf(t);
+      if (idx !== -1) estSt.selectedThemes.splice(idx, 1);
+      else estSt.selectedThemes.push(t);
+    }
+    estSt.idx = 0; estSt.revealed = false; estSt.picked = null; renderEstimationModal();
+  };
+  window.estPick = (i) => {
+    if (estSt.revealed) return;
+    const list = getEstFilteredItems();
+    const it = list[estSt.idx];
+    estSt.picked = i;
+    estSt.revealed = true;
+    estSt.tried++;
+    if (it && i === it.ok) estSt.score++;
+    renderEstimationModal();
+  };
+  window.estNav = (d) => { const n = getEstFilteredItems().length; estSt.idx = (estSt.idx + d + n) % n; estSt.revealed = false; estSt.picked = null; renderEstimationModal(); };
+  window.estRand = () => { const n = getEstFilteredItems().length; estSt.idx = Math.floor(Math.random() * n); estSt.revealed = false; estSt.picked = null; renderEstimationModal(); };
   window.estToggle = () => { estSt.revealed = !estSt.revealed; renderEstimationModal(); };
 
   window.openTargetedRevisionModal = openTargetedRevisionModal;

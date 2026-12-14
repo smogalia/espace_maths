@@ -286,7 +286,26 @@
       ], ok: 1, why: 'Ambre a raison ! L’angle droit sert pour Pythagore et le Cosinus ; pour Thalès, la condition clé est le parallélisme de deux droites.' }
   ];
 
-  const debSt = { idx: 0, revealed: false };
+  const fmtMath = (s) => {
+    const mkF = (n, d) => (typeof window.frac === 'function' ? window.frac(n, d) : `${n}/${d}`);
+    let out = esc(s);
+    // Fractions composées entre parenthèses ex: (1+1)/(2+3) ou (2 + 3 + 5)/7
+    out = out.replace(/\(([^()]+)\)\/\(([^()]+)\)/g, (_, a, b) => mkF(a, b));
+    out = out.replace(/\(([^()]+)\)\/(\d+)/g, (_, a, b) => mkF(a, b));
+    // Rapports géométriques de Thalès (AM/AB, AN/AC, MN/BC, etc.)
+    out = out.replace(/\b([A-Z]{2})\/([A-Z]{2})\b/g, (_, a, b) => mkF(a, b));
+    // Fractions numériques collées (1/2, 5/6, 10/7, 1/100...) sans toucher aux scores '16 / 20' ni 'km/h'
+    out = out.replace(/(?<![\w/])(\d+)\/(\d+)(?![\w/])/g, (_, a, b) => mkF(a, b));
+    return out;
+  };
+
+  const debSt = { idx: 0, revealed: false, theme: 'all' };
+
+  function getFilteredDebateList() {
+    if (debSt.theme === 'all') return DEBATE_BANK_4E;
+    const f = DEBATE_BANK_4E.filter(x => x.theme === debSt.theme);
+    return f.length ? f : DEBATE_BANK_4E;
+  }
 
   function openDebateModal() {
     debSt.revealed = false;
@@ -310,15 +329,22 @@
   function renderDebateModal() {
     const ov = document.getElementById('debateQuiRaisonOverlay');
     if (!ov || ov.style.display === 'none') return;
-    const item = DEBATE_BANK_4E[debSt.idx];
+    const list = getFilteredDebateList();
+    if (debSt.idx >= list.length) debSt.idx = 0;
+    const item = list[debSt.idx];
+    const themes = [...new Set(DEBATE_BANK_4E.map(x => x.theme))];
     const colors = ['#2563eb', '#d97706', '#7c3aed'];
     const letters = ['A', 'B', 'C'];
 
     ov.innerHTML = `
       <div style="background:#ffffff; color:#0f172a; border-radius:18px; max-width:920px; width:100%; max-height:90vh; overflow-y:auto; padding:20px 22px; box-shadow:0 24px 60px rgba(0,0,0,0.45); display:flex; flex-direction:column; gap:13px;">
-        <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1.5px solid #e2e8f0; padding-bottom:10px;">
-          <strong style="font-size:1.12rem; color:#1e3a8a;">🗣️ Rituel Débat « Qui a raison ? » (${debSt.idx + 1} / ${DEBATE_BANK_4E.length})</strong>
-          <div style="display:flex; gap:6px; align-items:center;">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; border-bottom:1.5px solid #e2e8f0; padding-bottom:10px;">
+          <strong style="font-size:1.12rem; color:#1e3a8a;">🗣️ Rituel Débat « Qui a raison ? » (${debSt.idx + 1} / ${list.length})</strong>
+          <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
+            <select class="hub-select" style="font-size:0.78rem; padding:4px 8px;" onchange="debSetTheme(this.value)">
+              <option value="all" ${debSt.theme === 'all' ? 'selected' : ''}>🔀 Tous les thèmes (${DEBATE_BANK_4E.length})</option>
+              ${themes.map(t => `<option value="${esc(t)}" ${debSt.theme === t ? 'selected' : ''}>${esc(t)}</option>`).join('')}
+            </select>
             <button type="button" class="btn btn-secondary" style="padding:4px 10px;" onclick="debNav(-1)">⬅️</button>
             <button type="button" class="btn btn-secondary" style="padding:4px 10px;" onclick="debNav(1)">➡️</button>
             <button type="button" class="btn btn-secondary" style="padding:4px 10px;" onclick="debRand()">🎲 Aléatoire</button>
@@ -329,7 +355,7 @@
         <div style="background:linear-gradient(135deg,#0f172a,#1e3a8a); color:#ffffff; border-radius:14px; padding:16px 20px; display:flex; justify-content:space-between; align-items:center; gap:12px;">
           <div>
             <div style="font-size:0.78rem; font-weight:900; color:#fde047; text-transform:uppercase;">${esc(item.theme)} • Votez à l’ardoise (A, B ou C) et préparez votre argument !</div>
-            <div id="debatePromptTxt" style="font-size:clamp(1.2rem, 2.4vw, 1.55rem); font-weight:900; margin-top:4px;">${esc(item.prompt)}</div>
+            <div id="debatePromptTxt" style="font-size:clamp(1.2rem, 2.4vw, 1.55rem); font-weight:900; margin-top:4px; line-height:1.45;">${fmtMath(item.prompt)}</div>
           </div>
           <button type="button" class="btn btn-ghost" onclick="window.speakFrMath && window.speakFrMath(document.getElementById('debatePromptTxt'), this)">🔊 Lire</button>
         </div>
@@ -344,14 +370,14 @@
                   <span style="background:${isWin ? '#16a34a' : colors[i]}; color:#ffffff; font-weight:900; padding:3px 11px; border-radius:999px; font-size:0.84rem;">${letters[i]} • ${esc(c.name)}</span>
                   ${isWin ? '<span style="font-size:1.25rem;">✅</span>' : (isLose ? '<span style="font-size:1.1rem;">❌</span>' : '')}
                 </div>
-                <div style="font-size:1.02rem; font-weight:800; color:#0f172a; line-height:1.45;">${esc(c.text)}</div>
+                <div style="font-size:1.02rem; font-weight:800; color:#0f172a; line-height:1.5;">${fmtMath(c.text)}</div>
               </div>`;
           }).join('')}
         </div>
 
         ${debSt.revealed ? `
-          <div style="background:#dcfce7; border:2px solid #16a34a; border-radius:13px; padding:12px 16px; color:#14532d; font-weight:800; font-size:0.96rem; line-height:1.45;">
-            💡 <strong>Verdict &amp; Argumentation :</strong> ${esc(item.why)}
+          <div style="background:#dcfce7; border:2px solid #16a34a; border-radius:13px; padding:12px 16px; color:#14532d; font-weight:800; font-size:0.96rem; line-height:1.55;">
+            💡 <strong>Verdict &amp; Argumentation :</strong> ${fmtMath(item.why)}
           </div>` : ''}
 
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
@@ -657,8 +683,9 @@
 
   window.openDebateModal = openDebateModal;
   window.closeDebateModal = closeDebateModal;
-  window.debNav = (d) => { debSt.idx = (debSt.idx + d + DEBATE_BANK_4E.length) % DEBATE_BANK_4E.length; debSt.revealed = false; renderDebateModal(); };
-  window.debRand = () => { debSt.idx = Math.floor(Math.random() * DEBATE_BANK_4E.length); debSt.revealed = false; renderDebateModal(); };
+  window.debSetTheme = (t) => { debSt.theme = t; debSt.idx = 0; debSt.revealed = false; renderDebateModal(); };
+  window.debNav = (d) => { const n = getFilteredDebateList().length; debSt.idx = (debSt.idx + d + n) % n; debSt.revealed = false; renderDebateModal(); };
+  window.debRand = () => { const n = getFilteredDebateList().length; debSt.idx = Math.floor(Math.random() * n); debSt.revealed = false; renderDebateModal(); };
   window.debToggleReveal = () => { debSt.revealed = !debSt.revealed; renderDebateModal(); };
 
   window.openEscapePaperModal = openEscapePaperModal;

@@ -294,24 +294,48 @@
   /* ========================================================================
    * 3. 🧠 RITUEL TBI « PIÈGE OU ASTUCE ? » (12 SITUATIONS 4e)
    * ======================================================================== */
+  const fmtMath = (s) => {
+    const mkF = (n, d) => (typeof window.frac === 'function' ? window.frac(n, d) : `${n}/${d}`);
+    let out = esc(s);
+    // Fractions composées entre parenthèses ex: (1+1)/(2+3) ou (2 + 3 + 5)/7
+    out = out.replace(/\(([^()]+)\)\/\(([^()]+)\)/g, (_, a, b) => mkF(a, b));
+    out = out.replace(/\(([^()]+)\)\/(\d+)/g, (_, a, b) => mkF(a, b));
+    // Rapports géométriques de Thalès (AM/AB, AN/AC, MN/BC, etc.)
+    out = out.replace(/\b([A-Z]{2})\/([A-Z]{2})\b/g, (_, a, b) => mkF(a, b));
+    // Fractions numériques collées (1/2, 5/6, 10/7, 1/100...) sans toucher aux scores '16 / 20' ni 'km/h'
+    out = out.replace(/(?<![\w/])(\d+)\/(\d+)(?![\w/])/g, (_, a, b) => mkF(a, b));
+    return out;
+  };
+
   const PIEGE_ASTUCE_4E = [
-    { cat: '🍍 Fractions', expr: '2/7 + 3/7 + 5/7', isAstuce: true, exp: 'Astuce : mêmes dénominateurs ! (2 + 3 + 5)/7 = 10/7.' },
-    { cat: '🍍 Fractions', expr: '1/2 + 1/3 → « Je fais (1+1)/(2+3) = 2/5 »', isAstuce: false, exp: 'Piège ! On n’additionne jamais les dénominateurs : 3/6 + 2/6 = 5/6.' },
-    { cat: '± Relatifs', expr: '(−25) × 4 × (−3)', isAstuce: true, exp: 'Astuce : (−25) × 4 = −100, puis (−100) × (−3) = +300 !' },
-    { cat: '± Relatifs', expr: '−3 − 5 → « Moins par moins fait plus : +8 »', isAstuce: false, exp: 'Piège ! La règle des signes du produit ne s’applique pas à −3 − 5 = −8 (ascenseur).' },
-    { cat: '🛍️ Pourcentages', expr: 'Calculer 10 % de 65 € en faisant 65 ÷ 10', isAstuce: true, exp: 'Astuce : prendre 10 %, c’est diviser par 10 → 6,50 €.' },
-    { cat: '🛍️ Pourcentages', expr: 'Baisse de 20 % puis baisse de 10 % = baisse de 30 %', isAstuce: false, exp: 'Piège ! 0,80 × 0,90 = 0,72 → baisse réelle de 28 %.' },
-    { cat: '🌋 Puissances', expr: '10⁴ × 10² → additionner les exposants : 10⁶', isAstuce: true, exp: 'Astuce : 10⁴ × 10² = 10⁴⁺² = 10⁶.' },
-    { cat: '🌋 Puissances', expr: '2³ → « 2 × 3 = 6 »', isAstuce: false, exp: 'Piège ! 2³ = 2 × 2 × 2 = 8.' },
-    { cat: '⚖️ Calcul Littéral', expr: '7x + 4x → regrouper : 11x', isAstuce: true, exp: 'Astuce : 7 + 4 = 11 → 11x.' },
-    { cat: '⚖️ Calcul Littéral', expr: '3x + 5x → « 8x² »', isAstuce: false, exp: 'Piège ! 3x + 5x = 8x (la puissance x² apparaît pour un produit).' },
-    { cat: '⏱️ Durées', expr: '1 h 30 min = 1,5 h dans v = d ÷ t', isAstuce: true, exp: 'Astuce : 30 min = 0,5 h → 1,5 h.' },
-    { cat: '⏱️ Durées', expr: '1 h 45 min = 1,45 h', isAstuce: false, exp: 'Piège ! 45 min = 0,75 h → 1,75 h.' }
+    { cat: '🍍 Fractions', calc: 'Calculer : 2/7 + 3/7 + 5/7', proposal: '« Comme les dénominateurs sont tous égaux à 7, je fais (2 + 3 + 5)/7 = 10/7. »', isAstuce: true, exp: 'Astuce validée ! Quand les dénominateurs sont identiques, on garde le dénominateur commun et on additionne les numérateurs : (2 + 3 + 5)/7 = 10/7.' },
+    { cat: '🍍 Fractions', calc: 'Calculer : 1/2 + 1/3', proposal: '« J’additionne en haut et en bas : (1+1)/(2+3) = 2/5. »', isAstuce: false, exp: 'Piège ! On n’additionne JAMAIS les dénominateurs : il faut mettre sur 6 → 3/6 + 2/6 = 5/6.' },
+    { cat: '🍍 Fractions', calc: 'Calculer : 4/9 × 9/4', proposal: '« Ce sont deux fractions inverses, donc le produit vaut directement 1 sans poser le calcul. »', isAstuce: true, exp: 'Astuce validée ! 4/9 × 9/4 = 36/36 = 1.' },
+    { cat: '± Relatifs', calc: 'Calculer : (−25) × 4 × (−3)', proposal: '« Je regroupe d’abord (−25) × 4 = −100, puis je calcule (−100) × (−3) = +300. »', isAstuce: true, exp: 'Astuce validée ! Dans un produit, on peut changer l’ordre des facteurs pour faire apparaître −100 : (−25) × 4 = −100, puis × (−3) = +300.' },
+    { cat: '± Relatifs', calc: 'Calculer : −3 − 5', proposal: '« Il y a deux signes moins, et moins par moins fait plus, donc ça donne +8 ! »', isAstuce: false, exp: 'Piège ! La règle des signes « moins par moins = plus » concerne la MULTIPLICATION, pas une soustraction : −3 − 5 = −8.' },
+    { cat: '± Relatifs', calc: 'Calculer : (−2) × (−5) × (−7) × (−1)', proposal: '« Il y a 4 signes moins (nombre pair), donc le résultat est positif : 2 × 5 × 7 × 1 = +70. »', isAstuce: true, exp: 'Astuce validée ! On détermine d’abord le signe (4 facteurs négatifs = pair → +), puis on calcule 10 × 7 = 70.' },
+    { cat: '🛍️ Pourcentages', calc: 'Calculer 10 % de 65 €', proposal: '« Prendre 10 %, c’est diviser par 10 : je décale la virgule → 6,50 €. »', isAstuce: true, exp: 'Astuce validée ! 10 % = 10/100 = 1/10, donc il suffit de diviser par 10 → 6,50 €.' },
+    { cat: '🛍️ Pourcentages', calc: 'Un article baisse de 20 %, puis encore de 10 %.', proposal: '« En tout, il a baissé de 20 % + 10 % = 30 %. »', isAstuce: false, exp: 'Piège ! La deuxième remise s’applique sur le prix déjà réduit : 0,80 × 0,90 = 0,72 → baisse réelle de 28 %.' },
+    { cat: '🌋 Puissances', calc: 'Simplifier : 10⁴ × 10²', proposal: '« Pour multiplier deux puissances de 10, j’additionne les exposants : 10⁴⁺² = 10⁶. »', isAstuce: true, exp: 'Astuce validée ! 10⁴ × 10² = 10⁶ (6 facteurs égaux à 10).' },
+    { cat: '🌋 Puissances', calc: 'Calculer : 2³', proposal: '« Je multiplie 2 par 3, ça fait 6. »', isAstuce: false, exp: 'Piège ! L’exposant indique le nombre de facteurs égaux : 2³ = 2 × 2 × 2 = 8 (et non 2 × 3).' },
+    { cat: '⚖️ Calcul Littéral', calc: 'Réduire : 7x + 4x', proposal: '« Ce sont deux termes en x, je regroupe les coefficients : (7 + 4)x = 11x. »', isAstuce: true, exp: 'Astuce validée ! 7x + 4x = 11x.' },
+    { cat: '⚖️ Calcul Littéral', calc: 'Réduire : 3x + 5x', proposal: '« Comme il y a deux fois la lettre x, ça fait 8x². »', isAstuce: false, exp: 'Piège ! En addition, la puissance ne change pas : 3x + 5x = 8x (c’est 3x × 5x qui donne 15x²).' },
+    { cat: '⚖️ Calcul Littéral', calc: 'Développer : 4(x + 3)', proposal: '« Je multiplie 4 par x et j’ajoute 3 : ça fait 4x + 3. »', isAstuce: false, exp: 'Piège ! Il faut distribuer le 4 sur les DEUX termes : 4 × x + 4 × 3 = 4x + 12.' },
+    { cat: '⏱️ Durées', calc: 'Convertir 1 h 30 min en heures pour v = d ÷ t', proposal: '« 30 minutes c’est une demi-heure (0,5 h), donc j’écris 1,5 h. »', isAstuce: true, exp: 'Astuce validée ! 30/60 = 1/2 = 0,5 h → 1 h 30 min = 1,5 h.' },
+    { cat: '⏱️ Durées', calc: 'Convertir 1 h 45 min en heures décimales', proposal: '« Il suffit de remplacer le h par une virgule : 1,45 h. »', isAstuce: false, exp: 'Piège ! 1 heure = 60 min (pas 100) : 45/60 = 3/4 = 0,75 h → 1,75 h.' },
+    { cat: '📐 Pythagore', calc: 'Trouver BC sachant BC² = 36', proposal: '« Je divise 36 par 2 pour enlever le carré : BC = 18. »', isAstuce: false, exp: 'Piège ! L’opération inverse du carré est la RACINE CARRÉE : BC = √36 = 6 (car 6 × 6 = 36).' }
   ];
-  const paSt = { idx: 0, revealed: false };
+
+  const paSt = { idx: 0, picked: null, theme: 'all', score: 0, tried: 0 };
+
+  function getPaFiltered() {
+    if (paSt.theme === 'all') return PIEGE_ASTUCE_4E;
+    const f = PIEGE_ASTUCE_4E.filter(x => x.cat === paSt.theme);
+    return f.length ? f : PIEGE_ASTUCE_4E;
+  }
 
   function openPiegeAstuceModal() {
-    paSt.revealed = false;
+    paSt.picked = null;
     let ov = document.getElementById('piegeAstuceOverlay');
     if (!ov) {
       ov = document.createElement('div');
@@ -332,13 +356,23 @@
   function renderPiegeAstuceModal() {
     const ov = document.getElementById('piegeAstuceOverlay');
     if (!ov || ov.style.display === 'none') return;
-    const it = PIEGE_ASTUCE_4E[paSt.idx];
+    const list = getPaFiltered();
+    if (paSt.idx >= list.length) paSt.idx = 0;
+    const it = list[paSt.idx];
+    const themes = [...new Set(PIEGE_ASTUCE_4E.map(x => x.cat))];
+    const revealed = paSt.picked !== null;
+    const isRight = revealed && (paSt.picked === it.isAstuce);
 
     ov.innerHTML = `
-      <div style="background:#ffffff; color:#0f172a; border-radius:20px; max-width:820px; width:100%; padding:20px 22px; box-shadow:0 24px 60px rgba(0,0,0,0.5); display:flex; flex-direction:column; gap:13px;">
-        <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1.5px solid #e2e8f0; padding-bottom:10px;">
-          <strong style="font-size:1.1rem; color:#1e3a8a;">🧠 Rituel « Piège ou Astuce ? » (${paSt.idx + 1} / ${PIEGE_ASTUCE_4E.length})</strong>
-          <div style="display:flex; gap:6px;">
+      <div style="background:#ffffff; color:#0f172a; border-radius:20px; max-width:860px; width:100%; max-height:92vh; overflow-y:auto; padding:20px 22px; box-shadow:0 24px 60px rgba(0,0,0,0.5); display:flex; flex-direction:column; gap:13px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; border-bottom:1.5px solid #e2e8f0; padding-bottom:10px;">
+          <strong style="font-size:1.1rem; color:#1e3a8a;">🧠 Rituel « Piège ou Astuce ? » (${paSt.idx + 1} / ${list.length})</strong>
+          <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
+            ${paSt.tried ? `<span class="flash-cat-pill" style="background:#dcfce7; color:#166534;">Score : ${paSt.score}/${paSt.tried}</span>` : ''}
+            <select class="hub-select" style="font-size:0.78rem; padding:4px 8px;" onchange="paSetTheme(this.value)">
+              <option value="all" ${paSt.theme === 'all' ? 'selected' : ''}>🔀 Tous les thèmes (${PIEGE_ASTUCE_4E.length})</option>
+              ${themes.map(t => `<option value="${esc(t)}" ${paSt.theme === t ? 'selected' : ''}>${esc(t)}</option>`).join('')}
+            </select>
             <button type="button" class="btn btn-secondary" style="padding:4px 10px;" onclick="paNav(-1)">⬅️</button>
             <button type="button" class="btn btn-secondary" style="padding:4px 10px;" onclick="paNav(1)">➡️</button>
             <button type="button" class="btn btn-secondary" style="padding:4px 10px;" onclick="paRand()">🎲</button>
@@ -347,18 +381,34 @@
         </div>
 
         <span class="flash-cat-pill" style="align-self:flex-start;">${esc(it.cat)}</span>
-        <div style="font-size:clamp(1.2rem, 2.5vw, 1.65rem); font-weight:900; text-align:center; background:#0f172a; color:#ffffff; border-radius:16px; padding:22px;">
-          ${esc(it.expr)}
+
+        <div style="background:linear-gradient(135deg,#0f172a,#1e3a8a); color:#ffffff; border-radius:16px; padding:20px 22px; display:flex; flex-direction:column; gap:10px; text-align:center;">
+          <div style="font-size:0.78rem; font-weight:900; color:#7dd3fc; text-transform:uppercase; letter-spacing:0.5px;">📌 Situation / Calcul</div>
+          <div style="font-size:clamp(1.22rem, 2.5vw, 1.68rem); font-weight:900; line-height:1.45;">${fmtMath(it.calc)}</div>
+          <div style="background:rgba(255,255,255,0.12); border:1.5px solid rgba(253,224,71,0.55); border-radius:12px; padding:12px 16px; margin-top:4px;">
+            <div style="font-size:0.74rem; font-weight:900; color:#fde047; text-transform:uppercase; margin-bottom:4px;">💬 Démarche proposée par un élève :</div>
+            <div style="font-size:clamp(1.02rem, 2vw, 1.24rem); font-weight:800; color:#ffffff; line-height:1.48;">${fmtMath(it.proposal)}</div>
+          </div>
+        </div>
+
+        <div style="text-align:center; font-size:0.86rem; font-weight:800; color:#475569;">
+          Cette démarche est-elle une <strong>✨ ASTUCE valable</strong> ou un <strong>⚠️ PIÈGE</strong> ?
         </div>
 
         <div style="display:flex; justify-content:center; gap:12px; flex-wrap:wrap;">
-          <button type="button" class="btn btn-success" style="padding:9px 20px; font-size:0.96rem;" onclick="paReveal()">✨ C’est une ASTUCE !</button>
-          <button type="button" class="btn btn-secondary" style="border-color:#dc2626; color:#991b1b; font-weight:900; padding:9px 20px; font-size:0.96rem;" onclick="paReveal()">⚠️ C’est un PIÈGE !</button>
+          <button type="button" ${revealed ? 'disabled' : ''} class="btn btn-success" style="padding:10px 22px; font-size:0.98rem;" onclick="paPick(true)">✨ C’est une ASTUCE !</button>
+          <button type="button" ${revealed ? 'disabled' : ''} class="btn btn-danger" style="padding:10px 22px; font-size:0.98rem;" onclick="paPick(false)">⚠️ C’est un PIÈGE !</button>
         </div>
 
-        ${paSt.revealed ? `
-          <div style="background:${it.isAstuce ? '#dcfce7' : '#fee2e2'}; border:2px solid ${it.isAstuce ? '#16a34a' : '#dc2626'}; border-radius:13px; padding:12px 16px; font-weight:900; color:${it.isAstuce ? '#14532d' : '#991b1b'};">
-            ${it.isAstuce ? '✨ ASTUCE VALIDÉE : ' : '⚠️ PIÈGE DÉTECTÉ : '}${esc(it.exp)}
+        ${revealed ? `
+          <div style="background:${it.isAstuce ? '#dcfce7' : '#fee2e2'}; border:2px solid ${it.isAstuce ? '#16a34a' : '#dc2626'}; border-radius:13px; padding:13px 16px; color:${it.isAstuce ? '#14532d' : '#991b1b'}; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+            <div style="flex:1; font-weight:800; line-height:1.5;">
+              <div style="font-size:0.98rem; font-weight:900; margin-bottom:3px;">
+                ${isRight ? '🎉 Bien vu !' : '💡 Attention !'} — ${it.isAstuce ? '✨ C’est bien une ASTUCE valable' : '⚠️ C’est un PIÈGE classique'}
+              </div>
+              <div>${fmtMath(it.exp)}</div>
+            </div>
+            <button type="button" class="btn btn-primary" onclick="paNav(1)">Situation suivante →</button>
           </div>` : ''}
       </div>`;
   }
@@ -476,7 +526,7 @@
   if (typeof window.registerCmdTool === 'function') {
     window.registerCmdTool({ id: 'tool_pixart',  cat: '🎨 Atelier', icon: '🎨', label: 'Pixel Art & Motifs Géométriques (Ch. 12 & 19 + PDF)', kw: 'pixel art grille coloriage coordonnees motif pdf', run: openPixelArtModal });
     window.registerCmdTool({ id: 'tool_grpread', cat: '🧱 Manip',   icon: '📉', label: 'Lecture Graphique & Repérage (Ch. 16)', kw: 'graphique repere abscisse ordonnee image droite', run: () => window.openManipLab && window.openManipLab('graphread') });
-    window.registerCmdTool({ id: 'tool_piege',   cat: '🧠 Rituel',  icon: '🧠', label: 'Rituel « Piège ou Astuce ? » (12 situations 4e)', kw: 'piege astuce calcul mental methode vitesse', run: openPiegeAstuceModal });
+    window.registerCmdTool({ id: 'tool_piege',   cat: '🧠 Rituel',  icon: '🧠', label: 'Rituel « Piège ou Astuce ? » (16 situations 4e)', kw: 'piege astuce calcul mental methode vitesse', run: openPiegeAstuceModal });
     window.registerCmdTool({ id: 'pdf_short15',  cat: '🖨️ PDF',     icon: '📝', label: 'Fiche Courte 15 min (2 exemplaires / A4 PDF)', kw: 'fiche courte 15 minutes interro flash 2 par page pdf', run: () => openShort15Modal() });
   }
 
@@ -504,9 +554,19 @@
 
   window.openPiegeAstuceModal = openPiegeAstuceModal;
   window.closePiegeAstuceModal = closePiegeAstuceModal;
-  window.paNav = (d) => { paSt.idx = (paSt.idx + d + PIEGE_ASTUCE_4E.length) % PIEGE_ASTUCE_4E.length; paSt.revealed = false; renderPiegeAstuceModal(); };
-  window.paRand = () => { paSt.idx = Math.floor(Math.random() * PIEGE_ASTUCE_4E.length); paSt.revealed = false; renderPiegeAstuceModal(); };
-  window.paReveal = () => { paSt.revealed = !paSt.revealed; renderPiegeAstuceModal(); };
+  window.paSetTheme = (t) => { paSt.theme = t; paSt.idx = 0; paSt.picked = null; renderPiegeAstuceModal(); };
+  window.paPick = (isAstuceChoice) => {
+    if (paSt.picked !== null) return;
+    const list = getPaFiltered();
+    const it = list[paSt.idx];
+    paSt.picked = !!isAstuceChoice;
+    paSt.tried++;
+    if (it && paSt.picked === it.isAstuce) paSt.score++;
+    renderPiegeAstuceModal();
+  };
+  window.paNav = (d) => { const n = getPaFiltered().length; paSt.idx = (paSt.idx + d + n) % n; paSt.picked = null; renderPiegeAstuceModal(); };
+  window.paRand = () => { const n = getPaFiltered().length; paSt.idx = Math.floor(Math.random() * n); paSt.picked = null; renderPiegeAstuceModal(); };
+  window.paReveal = () => { const list = getPaFiltered(); const it = list[paSt.idx]; if (it) paSt.picked = it.isAstuce; renderPiegeAstuceModal(); };
 
   window.openShort15Modal = openShort15Modal;
   window.closeShort15Modal = closeShort15Modal;

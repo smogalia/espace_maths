@@ -25,58 +25,141 @@
   /* ========================================================================
    * 1. 🎤 ATELIER « JUSTIFICATION À L'ORAL / CARTES MÉTHODE » (TBI)
    * ======================================================================== */
+  const fmtMath = (s) => {
+    const mkF = (n, d) => (typeof window.frac === 'function' ? window.frac(n, d) : `${n}/${d}`);
+    let out = esc(s);
+    // Fractions composées entre parenthèses ex: (1+1)/(2+3) ou (2 + 3 + 5)/7
+    out = out.replace(/\(([^()]+)\)\/\(([^()]+)\)/g, (_, a, b) => mkF(a, b));
+    out = out.replace(/\(([^()]+)\)\/(\d+)/g, (_, a, b) => mkF(a, b));
+    // Rapports géométriques de Thalès (AM/AB, AN/AC, MN/BC, etc.)
+    out = out.replace(/\b([A-Z]{2})\/([A-Z]{2})\b/g, (_, a, b) => mkF(a, b));
+    // Fractions numériques collées (1/2, 5/6, 10/7, 1/100...) sans toucher aux scores '16 / 20' ni 'km/h'
+    out = out.replace(/(?<![\w/])(\d+)\/(\d+)(?![\w/])/g, (_, a, b) => mkF(a, b));
+    return out;
+  };
+
   const ORAL_CARDS_4E = [
     {
-      cat: '📐 Pythagore (Calculer)',
+      theme: '📐 Pythagore',
+      cat: '📐 Pythagore (Calculer l’hypoténuse)',
       prompt: 'Le triangle ABC est rectangle en A avec AB = 6 cm et AC = 8 cm. Explique à voix haute comment calculer BC.',
       connectors: ['On sait que…', 'Or, d’après le théorème de Pythagore…', 'Donc BC² = …', 'D’où BC = √… = … cm.'],
       model: '« On sait que le triangle ABC est rectangle en A et que son hypoténuse est [BC]. Or, d’après le théorème de Pythagore, BC² = AB² + AC² = 6² + 8² = 36 + 64 = 100. Donc BC = √100 = 10 cm. »'
     },
     {
+      theme: '📐 Pythagore',
       cat: '📐 Pythagore (Réciproque / Contraposée)',
       prompt: 'Un triangle DEF a des côtés de 5 cm, 6 cm et 8 cm. Justifie à l’oral s’il est rectangle ou non.',
       connectors: ['Le plus grand côté est…', 'D’une part…', 'D’autre part…', 'On constate que… donc d’après la contraposée…'],
       model: '« Le plus grand côté est [EF] = 8 cm. D’une part, EF² = 8² = 64. D’autre part, DE² + DF² = 5² + 6² = 25 + 36 = 61. On constate que 64 ≠ 61 : l’égalité de Pythagore n’est pas vérifiée, donc le triangle DEF n’est pas rectangle. »'
     },
     {
+      theme: '📐 Thalès',
       cat: '📐 Thalès (Triangles emboîtés)',
       prompt: 'Dans le triangle ABC, M ∈ [AB], N ∈ [AC] et (MN) // (BC). Explique comment écrire l’égalité des rapports.',
       connectors: ['Les points A, M, B et A, N, C sont alignés…', 'De plus, les droites (MN) et (BC) sont parallèles…', 'D’après le théorème de Thalès…', 'En utilisant le produit en croix…'],
       model: '« Dans le triangle ABC, M appartient à [AB], N appartient à [AC] et les droites (MN) et (BC) sont parallèles. D’après le théorème de Thalès, on a AM/AB = AN/AC = MN/BC, puis on calcule la longueur cherchée par produit en croix. »'
     },
     {
-      cat: '± Relatifs & Priorités',
+      theme: '📐 Cosinus',
+      cat: '📐 Cosinus d’un angle aigu',
+      prompt: 'Dans le triangle EFG rectangle en F, on connaît EG = 10 cm et l’angle Ê = 35°. Explique comment calculer EF.',
+      connectors: ['Dans le triangle EFG rectangle en F…', 'Le côté [EF] est le côté adjacent…', 'On utilise cos(Ê) = …', 'Donc EF = … × cos(35°).'],
+      model: '« Dans le triangle EFG rectangle en F, l’hypoténuse est [EG] = 10 cm et [EF] est le côté adjacent à l’angle Ê. On écrit cos(Ê) = EF/EG, donc cos(35°) = EF/10. Par produit en croix, EF = 10 × cos(35°) ≈ 8,2 cm. »'
+    },
+    {
+      theme: '± Relatifs',
+      cat: '± Relatifs & Priorités opératoires',
       prompt: 'Explique à l’oral comment calculer A = −3 + 5 × (−2) sans tomber dans le piège.',
       connectors: ['La multiplication est prioritaire sur…', 'Pour multiplier deux nombres de signes contraires…', 'Ensuite, pour additionner deux nombres négatifs…'],
       model: '« La multiplication est prioritaire sur l’addition : je calcule d’abord 5 × (−2) = −10 (signes contraires). Ensuite, j’additionne −3 + (−10) = −13. »'
     },
     {
+      theme: '🍍 Fractions',
       cat: '🍍 Fractions (Addition)',
       prompt: 'Explique pourquoi 1/2 + 1/3 ne vaut pas 2/5 et comment effectuer ce calcul.',
       connectors: ['On n’additionne jamais les dénominateurs…', 'Il faut d’abord mettre au même dénominateur…', 'Ensuite, on additionne uniquement les numérateurs…'],
       model: '« On n’additionne jamais les dénominateurs entre eux. Je mets les deux fractions sur 6 : 1/2 = 3/6 et 1/3 = 2/6, puis j’additionne les numérateurs : 3/6 + 2/6 = 5/6. »'
     },
     {
-      cat: '⚖️ Équations',
+      theme: '🍍 Fractions',
+      cat: '🍍 Fractions (Division)',
+      prompt: 'Explique à l’oral comment calculer 3/4 ÷ 2/5.',
+      connectors: ['Diviser par une fraction revient à…', 'L’inverse de 2/5 est…', 'Ensuite, on multiplie numérateurs et dénominateurs…'],
+      model: '« Diviser par une fraction revient à multiplier par son inverse. L’inverse de 2/5 est 5/2. Donc 3/4 ÷ 2/5 = 3/4 × 5/2 = 15/8. »'
+    },
+    {
+      theme: '⚖️ Calcul littéral & Équations',
+      cat: '⚖️ Résoudre une équation',
       prompt: 'Explique comment résoudre l’équation 3x + 4 = 19 en justifiant chaque étape.',
       connectors: ['Pour isoler le terme en x, je soustrais… des deux côtés', 'On obtient…', 'Enfin, je divise les deux membres par…'],
       model: '« Pour isoler 3x, je soustrais 4 des deux côtés de l’égalité : 3x = 19 − 4 = 15. Ensuite, je divise les deux membres par 3 : x = 15 ÷ 3 = 5. »'
     },
     {
+      theme: '⚖️ Calcul littéral & Équations',
+      cat: '🔤 Distributivité (Développer)',
+      prompt: 'Explique à l’oral comment développer et réduire B = −2(3x − 5).',
+      connectors: ['Je distribue −2 sur chacun des termes…', 'Attention à la règle des signes…', 'On obtient finalement…'],
+      model: '« Je distribue −2 sur 3x puis sur −5 : (−2) × 3x = −6x et (−2) × (−5) = +10. Donc B = −6x + 10. »'
+    },
+    {
+      theme: '🌋 Puissances',
+      cat: '🌋 Notation scientifique',
+      prompt: 'Explique comment écrire le nombre 45 000 en notation scientifique.',
+      connectors: ['Une notation scientifique s’écrit a × 10ⁿ avec…', 'Je place la virgule pour obtenir…', 'Je compte le nombre de rangs…'],
+      model: '« En notation scientifique, le nombre devant la puissance de 10 doit être compris entre 1 et 10 (exclu). Je prends 4,5 et je décale la virgule de 4 rangs vers la droite : 45 000 = 4,5 × 10⁴. »'
+    },
+    {
+      theme: '🛍️ Proportionnalité & %',
       cat: '🛍️ Proportionnalité & Graphique',
       prompt: 'Explique comment vérifier sur un graphique si deux grandeurs sont proportionnelles.',
       connectors: ['Pour qu’un graphique traduise une situation de proportionnalité…', 'Il faut deux conditions…', 'Alignés ET passant par…'],
       model: '« Un graphique représente une situation de proportionnalité si et seulement si tous les points sont alignés sur une droite passant par l’origine du repère (0 ; 0). »'
     },
     {
+      theme: '🛍️ Proportionnalité & %',
+      cat: '🏷️ Appliquer une remise (%)',
+      prompt: 'Une paire de baskets à 60 € est soldée à −20 %. Explique comment calculer le nouveau prix.',
+      connectors: ['On peut d’abord calculer le montant de la remise…', 'Ou multiplier directement par…', 'Le nouveau prix vaut donc…'],
+      model: '« 20 % de 60 € représente 12 € de remise, donc le nouveau prix est 60 − 12 = 48 €. On peut aussi multiplier directement par 0,80 : 60 × 0,80 = 48 €. »'
+    },
+    {
+      theme: '⏱️ Vitesse & Durées',
       cat: '⏱️ Vitesse & Durées',
       prompt: 'Un cycliste roule à 24 km/h pendant 1 h 30 min. Explique comment calculer la distance parcourue.',
       connectors: ['Attention à la conversion de la durée…', '30 minutes représentent…', 'On utilise ensuite la relation d = v × t…'],
       model: '« Attention : 1 h 30 min = 1,5 h (et non 1,3 h). On applique d = v × t = 24 × 1,5 = 36 km. »'
+    },
+    {
+      theme: '📊 Stats & Probas',
+      cat: '📊 Médiane d’une série statistique',
+      prompt: 'Explique la méthode pour trouver la médiane de la série : 14 ; 7 ; 19 ; 11 ; 12.',
+      connectors: ['Première étape obligatoire : ranger…', 'Comme il y a 5 valeurs…', 'La médiane est la valeur centrale…'],
+      model: '« Je commence toujours par ranger la série dans l’ordre croissant : 7 ; 11 ; 12 ; 14 ; 19. Comme il y a 5 valeurs, la médiane est la 3e valeur, soit 12. »'
+    },
+    {
+      theme: '📊 Stats & Probas',
+      cat: '🎲 Probabilité simple',
+      prompt: 'Un sac contient 3 boules rouges et 5 boules bleues. Explique comment calculer la probabilité de tirer une boule rouge.',
+      connectors: ['Il y a en tout… boules (issues possibles)', 'Parmi elles,… sont favorables', 'La probabilité vaut donc…'],
+      model: '« Il y a 3 + 5 = 8 boules au total et toutes ont la même chance d’être tirées. Il y a 3 boules rouges, donc la probabilité est 3/8 = 0,375 (soit 37,5 %). »'
+    },
+    {
+      theme: '🧊 Espace & Volumes',
+      cat: '🧊 Volume d’une pyramide / d’un cône',
+      prompt: 'Explique comment calculer le volume d’une pyramide à base carrée de côté 6 cm et de hauteur 10 cm.',
+      connectors: ['On calcule d’abord l’aire de la base…', 'On applique la formule V = …', 'On n’oublie surtout pas de diviser par…'],
+      model: '« L’aire de la base carrée vaut 6 × 6 = 36 cm². Pour une pyramide, V = (Aire de la base × hauteur) ÷ 3 = (36 × 10) ÷ 3 = 120 cm³. »'
     }
   ];
 
-  const oralSt = { idx: 0, showModel: false };
+  const oralSt = { idx: 0, showModel: false, selectedThemes: [] };
+
+  function getFilteredOralCards() {
+    if (!oralSt.selectedThemes.length) return ORAL_CARDS_4E;
+    const f = ORAL_CARDS_4E.filter(c => oralSt.selectedThemes.includes(c.theme));
+    return f.length ? f : ORAL_CARDS_4E;
+  }
 
   function openOralJustifModal() {
     oralSt.showModel = false;
@@ -100,37 +183,50 @@
   function renderOralJustifModal() {
     const ov = document.getElementById('oralJustifOverlay');
     if (!ov || ov.style.display === 'none') return;
-    const item = ORAL_CARDS_4E[oralSt.idx];
+    const allThemes = [...new Set(ORAL_CARDS_4E.map(c => c.theme))];
+    const list = getFilteredOralCards();
+    if (oralSt.idx >= list.length) oralSt.idx = 0;
+    const item = list[oralSt.idx];
 
     ov.innerHTML = `
-      <div style="background:#ffffff; color:#0f172a; border-radius:20px; max-width:860px; width:100%; max-height:90vh; overflow-y:auto; padding:20px 22px; box-shadow:0 24px 60px rgba(0,0,0,0.5); display:flex; flex-direction:column; gap:13px;">
-        <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1.5px solid #e2e8f0; padding-bottom:10px;">
-          <strong style="font-size:1.1rem; color:#1e3a8a;">🎤 Justification à l’Oral &amp; Connecteurs (${oralSt.idx + 1} / ${ORAL_CARDS_4E.length})</strong>
+      <div style="background:#ffffff; color:#0f172a; border-radius:20px; max-width:900px; width:100%; max-height:92vh; overflow-y:auto; padding:20px 22px; box-shadow:0 24px 60px rgba(0,0,0,0.5); display:flex; flex-direction:column; gap:13px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; border-bottom:1.5px solid #e2e8f0; padding-bottom:10px;">
+          <strong style="font-size:1.1rem; color:#1e3a8a;">🎤 Justification à l’Oral &amp; Connecteurs (${oralSt.idx + 1} / ${list.length})</strong>
           <div style="display:flex; gap:6px;">
             <button type="button" class="btn btn-secondary" style="padding:4px 10px;" onclick="ojNav(-1)">⬅️</button>
             <button type="button" class="btn btn-secondary" style="padding:4px 10px;" onclick="ojNav(1)">➡️</button>
-            <button type="button" class="btn btn-secondary" style="padding:4px 10px;" onclick="ojRand()">🎲</button>
+            <button type="button" class="btn btn-secondary" style="padding:4px 10px;" onclick="ojRand()">🎲 Aléatoire</button>
             <button type="button" class="btn btn-secondary" style="padding:4px 10px;" onclick="closeOralJustifModal()">✕</button>
           </div>
         </div>
 
+        <div style="display:flex; flex-wrap:wrap; gap:6px; align-items:center;">
+          <span style="font-size:0.76rem; font-weight:900; color:#475569;">Choisir thème(s) :</span>
+          <button type="button" class="ritual-chip-btn ${oralSt.selectedThemes.length === 0 ? 'is-on' : ''}" onclick="ojToggleTheme('all')">🔀 Tous (${ORAL_CARDS_4E.length})</button>
+          ${allThemes.map(t => {
+            const on = oralSt.selectedThemes.includes(t);
+            const cnt = ORAL_CARDS_4E.filter(x => x.theme === t).length;
+            return `<button type="button" class="ritual-chip-btn ${on ? 'is-on' : ''}" onclick="ojToggleTheme('${esc(t)}')">${esc(t)} (${cnt})</button>`;
+          }).join('')}
+        </div>
+
         <span class="flash-cat-pill" style="align-self:flex-start;">${esc(item.cat)}</span>
-        <div id="ojPromptTxt" style="background:linear-gradient(135deg,#0f172a,#1e3a8a); color:#ffffff; border-radius:15px; padding:18px 20px; font-size:clamp(1.1rem, 2.2vw, 1.42rem); font-weight:900; line-height:1.42; display:flex; justify-content:space-between; align-items:center; gap:12px;">
-          <span>${esc(item.prompt)}</span>
+        <div id="ojPromptTxt" style="background:linear-gradient(135deg,#0f172a,#1e3a8a); color:#ffffff; border-radius:15px; padding:18px 20px; font-size:clamp(1.1rem, 2.2vw, 1.42rem); font-weight:900; line-height:1.48; display:flex; justify-content:space-between; align-items:center; gap:12px;">
+          <span>${fmtMath(item.prompt)}</span>
           <button type="button" class="btn btn-ghost" onclick="window.speakFrMath && window.speakFrMath(document.getElementById('ojPromptTxt'), this)">🔊 Lire</button>
         </div>
 
         <div style="background:#f8fafc; border:1.8px solid #cbd5e1; border-radius:14px; padding:13px 15px;">
           <div style="font-size:0.78rem; font-weight:900; color:#4338ca; text-transform:uppercase; margin-bottom:8px;">🗣️ Boîte à mots &amp; connecteurs logiques à utiliser :</div>
           <div style="display:flex; gap:8px; flex-wrap:wrap;">
-            ${item.connectors.map(c => `<span style="background:#eef2ff; border:1.5px solid #818cf8; color:#1e1b4b; font-weight:800; padding:5px 11px; border-radius:999px; font-size:0.88rem;">« ${esc(c)} »</span>`).join('')}
+            ${item.connectors.map(c => `<span style="background:#eef2ff; border:1.5px solid #818cf8; color:#1e1b4b; font-weight:800; padding:5px 11px; border-radius:999px; font-size:0.88rem;">« ${fmtMath(c)} »</span>`).join('')}
           </div>
         </div>
 
         ${oralSt.showModel ? `
-          <div style="background:#f0fdf4; border:2px solid #16a34a; border-radius:14px; padding:13px 16px; color:#14532d; font-weight:800; font-size:0.95rem; line-height:1.5;">
+          <div style="background:#f0fdf4; border:2px solid #16a34a; border-radius:14px; padding:13px 16px; color:#14532d; font-weight:800; font-size:0.95rem; line-height:1.58;">
             ✅ <strong>Exemple de rédaction / justification attendue :</strong><br>
-            ${esc(item.model)}
+            ${fmtMath(item.model)}
           </div>` : ''}
 
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
@@ -430,7 +526,7 @@
   }
 
   if (typeof window.registerCmdTool === 'function') {
-    window.registerCmdTool({ id: 'tool_oraljust', cat: '🎤 Rituel', icon: '🎤', label: 'Justification à l’Oral & Connecteurs (8 cartes TBI)', kw: 'oral justification connecteurs redaction demonstration dnb', run: openOralJustifModal });
+    window.registerCmdTool({ id: 'tool_oraljust', cat: '🎤 Rituel', icon: '🎤', label: 'Justification à l’Oral & Connecteurs (16 cartes • Multi-thèmes TBI)', kw: 'oral justification connecteurs redaction demonstration dnb', run: openOralJustifModal });
     window.registerCmdTool({ id: 'pdf_homework',  cat: '🖨️ PDF',    icon: '🏠', label: 'Fiche Maison / Devoir Court Sans Écran (PDF A4)', kw: 'fiche maison devoir court sans ecran cahier pdf', run: () => openHomeworkNoScreenModal() });
     window.registerCmdTool({ id: 'tool_eqbal',    cat: '🧱 Manip',  icon: '⚖️', label: 'Simulateur Équations à Balance / Étapes Guidées (Ch. 5)', kw: 'equation balance isoler x egalite membres', run: () => window.openManipLab && window.openManipLab('eqbal') });
     window.registerCmdTool({ id: 'tool_bilansec', cat: '📊 TBI',    icon: '📊', label: 'Bilan de Séance Express (Fin d’heure & Copier Pronote)', kw: 'bilan seance fin heure cahier textes pronote', run: openSessionBilanModal });
@@ -447,8 +543,17 @@
   // Expose minimal clean API
   window.openOralJustifModal = openOralJustifModal;
   window.closeOralJustifModal = closeOralJustifModal;
-  window.ojNav = (d) => { oralSt.idx = (oralSt.idx + d + ORAL_CARDS_4E.length) % ORAL_CARDS_4E.length; oralSt.showModel = false; renderOralJustifModal(); };
-  window.ojRand = () => { oralSt.idx = Math.floor(Math.random() * ORAL_CARDS_4E.length); oralSt.showModel = false; renderOralJustifModal(); };
+  window.ojToggleTheme = (t) => {
+    if (t === 'all') { oralSt.selectedThemes = []; }
+    else {
+      const idx = oralSt.selectedThemes.indexOf(t);
+      if (idx !== -1) oralSt.selectedThemes.splice(idx, 1);
+      else oralSt.selectedThemes.push(t);
+    }
+    oralSt.idx = 0; oralSt.showModel = false; renderOralJustifModal();
+  };
+  window.ojNav = (d) => { const n = getFilteredOralCards().length; oralSt.idx = (oralSt.idx + d + n) % n; oralSt.showModel = false; renderOralJustifModal(); };
+  window.ojRand = () => { const n = getFilteredOralCards().length; oralSt.idx = Math.floor(Math.random() * n); oralSt.showModel = false; renderOralJustifModal(); };
   window.ojToggleModel = () => { oralSt.showModel = !oralSt.showModel; renderOralJustifModal(); };
 
   window.openHomeworkNoScreenModal = openHomeworkNoScreenModal;

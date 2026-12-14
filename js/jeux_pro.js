@@ -1898,7 +1898,9 @@ function renderCebUI() {
  * 9. 🏃‍♂️ MODULE « COURSE AUX NOMBRES » (30 QUESTIONS • 9 MIN — TBI + PDF A/B)
  * ========================================================================== */
 const canState = {
+  scopeMode: 'period', // 'period' | 'chapters'
   period: 'all',
+  selectedChIds: [],
   remSec: 540,
   running: false,
   timerHandle: null,
@@ -1906,16 +1908,132 @@ const canState = {
   subjectB: []
 };
 
+const CAN_CHAPTER_MAP = {
+  'produit-en-croix':           { auto: [17, 18, 19], duel: ['prop'] },
+  'pythagore':                  { auto: [10], duel: ['pythagore', 'carres'] },
+  'nombres-relatifs':           { auto: [3, 9, 14, 20], duel: ['relatifs'] },
+  'fractions':                  { auto: [4, 5, 6, 8], duel: ['fractions'] },
+  'calcul-litteral-equations':  { auto: [12, 13, 15, 16], duel: ['litteral', 'equations'] },
+  'puissances':                 { auto: [7], duel: ['puissances'] },
+  'thales':                     { auto: [23], duel: ['thales'] },
+  'statistiques':               { auto: [35, 36, 37, 38, 39], duel: ['stats'] },
+  'probabilites':               { auto: [34], duel: ['probas'] },
+  'espace-volumes':             { auto: [25, 26, 27, 28], duel: ['volumes'] },
+  'cosinus':                    { auto: [23], duel: ['cosinus'] },
+  'transformations':            { auto: [29, 30], duel: ['transformations'] },
+  'grandeurs-composees':        { auto: [24], duel: ['vitesses'] },
+  'arithmetique':               { auto: [2, 11], duel: ['arithmetique', 'tables'] },
+  'triangles-egaux':            { auto: [22, 23, 31, 32], duel: ['triangles_egaux'] },
+  'notion-fonction':            { auto: [21, 39], duel: ['fonctions'] },
+  'milieux-cercle-circonscrit': { auto: [31, 32, 33], duel: ['milieux_cercle'] },
+  'pensee-informatique-scratch':{ auto: [1], duel: ['scratch'] },
+  'modeles-en-barres':          { auto: [18, 19, 6], duel: ['prop', 'equations'] }
+};
+
 function stopCanTbiTimer() {
   if (canState.timerHandle) { clearInterval(canState.timerHandle); canState.timerHandle = null; }
   canState.running = false;
 }
 
+function setCanScopeMode(mode) {
+  canState.scopeMode = (mode === 'chapters') ? 'chapters' : 'period';
+  if (canState.scopeMode === 'chapters' && !canState.selectedChIds.length && typeof CHAPTERS !== 'undefined' && Array.isArray(CHAPTERS)) {
+    canState.selectedChIds = CHAPTERS.slice(0, 4).map(c => c.id);
+  }
+  regenerateCourseNombres();
+}
+
+function toggleCanChapter(chId) {
+  const idx = canState.selectedChIds.indexOf(chId);
+  if (idx !== -1) canState.selectedChIds.splice(idx, 1);
+  else canState.selectedChIds.push(chId);
+  regenerateCourseNombres();
+}
+
+function selectAllCanChapters(allOn) {
+  if (allOn && typeof CHAPTERS !== 'undefined' && Array.isArray(CHAPTERS)) {
+    canState.selectedChIds = CHAPTERS.map(c => c.id);
+  } else {
+    canState.selectedChIds = [];
+  }
+  regenerateCourseNombres();
+}
+
 function buildCan30Questions(period) {
   const out = [];
-  const autoPool = (typeof AUTOMATISMES_BANK !== 'undefined' && Array.isArray(AUTOMATISMES_BANK))
-    ? AUTOMATISMES_BANK.filter(it => period === 'all' || Number(it.period) <= Number(period))
-    : [];
+  const allAuto = (typeof AUTOMATISMES_BANK !== 'undefined' && Array.isArray(AUTOMATISMES_BANK)) ? AUTOMATISMES_BANK : [];
+  const allCh = (typeof CHAPTERS !== 'undefined' && Array.isArray(CHAPTERS)) ? CHAPTERS : [];
+
+  if (canState.scopeMode === 'chapters' && canState.selectedChIds.length > 0) {
+    const chGens = [];
+    const autoNums = new Set();
+    const duelSet = new Set();
+
+    canState.selectedChIds.forEach(id => {
+      const ch = allCh.find(c => c.id === id);
+      if (ch && Array.isArray(ch.flashGenerators)) {
+        ch.flashGenerators.forEach(fn => chGens.push(fn));
+      }
+      const m = CAN_CHAPTER_MAP[id];
+      if (m) {
+        (m.auto || []).forEach(n => autoNums.add(n));
+        (m.duel || []).forEach(t => duelSet.add(t));
+      }
+    });
+
+    const autoPool = allAuto.filter(it => autoNums.has(Number(it.n)));
+    const duelThemes = Array.from(duelSet);
+
+    for (let i = 0; i < 30; i++) {
+      const diff = i < 10 ? 1 : (i < 22 ? 2 : 3);
+      let pushed = false;
+      const bucket = i % 3;
+
+      if (bucket === 0 && chGens.length) {
+        try {
+          const it = chGens[(i + randInt(0, chGens.length - 1)) % chGens.length]();
+          if (it && it.question && it.answer) {
+            out.push({ q: it.question, a: String(it.answer) });
+            pushed = true;
+          }
+        } catch (e) {}
+      }
+      if (!pushed && bucket === 1 && autoPool.length) {
+        try {
+          const it = autoPool[(i * 3 + randInt(0, autoPool.length - 1)) % autoPool.length];
+          const q = it.gen();
+          out.push({ q: q.question, a: q.answer });
+          pushed = true;
+        } catch (e) {}
+      }
+      if (!pushed && duelThemes.length) {
+        const q = genDuelQuestion(duelThemes[i % duelThemes.length], diff);
+        out.push({ q: q.q, a: q.options[q.correctIdx] });
+        pushed = true;
+      }
+      if (!pushed && chGens.length) {
+        try {
+          const it = chGens[randInt(0, chGens.length - 1)]();
+          if (it && it.question && it.answer) {
+            out.push({ q: it.question, a: String(it.answer) });
+            pushed = true;
+          }
+        } catch (e) {}
+      }
+      if (!pushed && autoPool.length) {
+        const q = autoPool[randInt(0, autoPool.length - 1)].gen();
+        out.push({ q: q.question, a: q.answer });
+        pushed = true;
+      }
+      if (!pushed) {
+        const q = genDuelQuestion('tables', diff);
+        out.push({ q: q.q, a: q.options[q.correctIdx] });
+      }
+    }
+    return out;
+  }
+
+  const autoPool = allAuto.filter(it => period === 'all' || Number(it.period) <= Number(period));
   const duelThemes = ['tables', 'relatifs', 'fractions', 'prop', 'carres', 'equations', 'puissances', 'litteral', 'pythagore', 'vitesses', 'stats', 'probas', 'volumes', 'arithmetique', 'milieux_cercle', 'fonctions'];
   for (let i = 0; i < 30; i++) {
     const diff = i < 10 ? 1 : (i < 22 ? 2 : 3);
@@ -1979,10 +2097,20 @@ function resetCanTbiTimer() {
   renderCourseNombresModal();
 }
 
+function getCanScopeLabel() {
+  if (canState.scopeMode === 'chapters' && canState.selectedChIds.length > 0 && typeof CHAPTERS !== 'undefined') {
+    const tags = CHAPTERS.filter(c => canState.selectedChIds.includes(c.id)).map(c => c.tag.replace('Chapitre ', 'Ch. '));
+    return tags.length > 5 ? `${tags.slice(0, 5).join(', ')} + ${tags.length - 5} autre(s)` : tags.join(', ');
+  }
+  return canState.period === 'all' ? 'Toute l’année de 4e (P1 → P5)' : `Jusqu’à Période ${canState.period}`;
+}
+
 function renderCourseNombresModal() {
   const body = document.getElementById('courseNombresBody');
   if (!body) return;
   const pct = Math.round((canState.remSec / 540) * 100);
+  const allCh = (typeof CHAPTERS !== 'undefined' && Array.isArray(CHAPTERS)) ? CHAPTERS : [];
+
   body.innerHTML = `
     <div style="background:linear-gradient(135deg,#0f172a,#1e3a8a); color:#fff; border-radius:14px; padding:14px 18px; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px;">
       <div>
@@ -1998,34 +2126,52 @@ function renderCourseNombresModal() {
       </div>
     </div>
 
-    <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center; justify-content:space-between; background:#f8fafc; border:1.5px solid #cbd5e1; border-radius:10px; padding:9px 12px;">
-      <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
-        <strong style="font-size:0.84rem;">Périmètre :</strong>
-        <select id="canPeriodSel" class="hub-select" onchange="regenerateCourseNombres()">
-          <option value="all" ${canState.period === 'all' ? 'selected' : ''}>Toute l'année de 4e (P1 → P5)</option>
-          <option value="1" ${canState.period === '1' ? 'selected' : ''}>Jusqu'à Période 1</option>
-          <option value="2" ${canState.period === '2' ? 'selected' : ''}>Jusqu'à Période 2</option>
-          <option value="3" ${canState.period === '3' ? 'selected' : ''}>Jusqu'à Période 3</option>
-          <option value="4" ${canState.period === '4' ? 'selected' : ''}>Jusqu'à Période 4</option>
-        </select>
-        <button type="button" class="btn btn-secondary" onclick="regenerateCourseNombres()">🎲 Nouveau tirage A/B</button>
+    <div style="display:flex; flex-direction:column; gap:9px; background:var(--bg-subtle, #f8fafc); border:1.5px solid var(--border-color, #cbd5e1); border-radius:12px; padding:10px 12px;">
+      <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center; justify-content:space-between;">
+        <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
+          <strong style="font-size:0.84rem;">Périmètre :</strong>
+          <button type="button" class="btn ${canState.scopeMode === 'period' ? 'btn-primary' : 'btn-secondary'}" style="padding:5px 11px; font-size:0.8rem;" onclick="setCanScopeMode('period')">📅 Par période</button>
+          <button type="button" class="btn ${canState.scopeMode === 'chapters' ? 'btn-primary' : 'btn-secondary'}" style="padding:5px 11px; font-size:0.8rem;" onclick="setCanScopeMode('chapters')">📚 Par chapitres${canState.scopeMode === 'chapters' && canState.selectedChIds.length ? ` (${canState.selectedChIds.length})` : ''}</button>
+          ${canState.scopeMode === 'period' ? `
+            <select id="canPeriodSel" class="hub-select" onchange="regenerateCourseNombres()">
+              <option value="all" ${canState.period === 'all' ? 'selected' : ''}>Toute l'année de 4e (P1 → P5)</option>
+              <option value="1" ${canState.period === '1' ? 'selected' : ''}>Jusqu'à Période 1</option>
+              <option value="2" ${canState.period === '2' ? 'selected' : ''}>Jusqu'à Période 2</option>
+              <option value="3" ${canState.period === '3' ? 'selected' : ''}>Jusqu'à Période 3</option>
+              <option value="4" ${canState.period === '4' ? 'selected' : ''}>Jusqu'à Période 4</option>
+            </select>` : `
+            <button type="button" class="btn btn-secondary" style="padding:4px 9px; font-size:0.75rem;" onclick="selectAllCanChapters(true)">✓ Tout</button>
+            <button type="button" class="btn btn-secondary" style="padding:4px 9px; font-size:0.75rem;" onclick="selectAllCanChapters(false)">✕ Aucun</button>`}
+          <button type="button" class="btn btn-secondary" style="padding:5px 11px; font-size:0.8rem;" onclick="regenerateCourseNombres()">🎲 Nouveau tirage A/B</button>
+        </div>
+        <button type="button" class="btn btn-primary" onclick="printCourseNombresPdf()">🖨️ Imprimer Sujets A &amp; B + Corrigés (PDF)</button>
       </div>
-      <button type="button" class="btn btn-primary" onclick="printCourseNombresPdf()">🖨️ Imprimer Sujets A &amp; B + Corrigés (PDF)</button>
+
+      ${canState.scopeMode === 'chapters' ? `
+        <div style="display:grid; grid-template-columns:repeat(auto-fill, minmax(195px, 1fr)); gap:5px; max-height:132px; overflow-y:auto; padding:3px 2px;">
+          ${allCh.map(ch => {
+            const on = canState.selectedChIds.includes(ch.id);
+            return `<button type="button" class="ritual-chip-btn ${on ? 'is-on' : ''}" style="text-align:left; border-radius:8px; padding:5px 8px;" onclick="toggleCanChapter('${ch.id}')">${on ? '✅' : '⬜'} ${escapeHtml(ch.tag.replace('Chapitre ', 'Ch. '))} — ${escapeHtml(ch.title)}</button>`;
+          }).join('')}
+        </div>
+        <div style="font-size:0.74rem; color:var(--text-muted, #64748b); font-weight:700;">
+          ${canState.selectedChIds.length ? `🎯 Tirage ciblé sur : <strong>${escapeHtml(getCanScopeLabel())}</strong>` : 'ℹ️ Aucun chapitre coché : tirage automatique sur toute l’année.'}
+        </div>` : ''}
     </div>
 
     <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(290px, 1fr)); gap:10px; max-height:36vh; overflow:auto;">
-      <div style="background:#fff; border:1.5px solid #cbd5e1; border-radius:10px; padding:10px;">
-        <div style="font-weight:900; font-size:0.86rem; color:#1e3a8a; margin-bottom:6px;">📘 Aperçu Sujet A (30 questions)</div>
-        <ol style="margin:0; padding-left:20px; font-size:0.8rem; line-height:1.45;">
-          ${canState.subjectA.slice(0, 12).map(it => `<li>${it.q} <strong style="color:#15803d;">→ ${it.a}</strong></li>`).join('')}
-          <li style="list-style:none; color:#64748b; font-style:italic;">… + 18 autres questions incluses dans le PDF.</li>
+      <div class="can-preview-card">
+        <div class="can-preview-title-a">📘 Aperçu Sujet A (30 questions)</div>
+        <ol style="margin:0; padding-left:20px; font-size:0.8rem; line-height:1.48;">
+          ${canState.subjectA.slice(0, 12).map(it => `<li>${it.q} <strong class="can-preview-ans">→ ${it.a}</strong></li>`).join('')}
+          <li style="list-style:none; opacity:0.75; font-style:italic;">… + 18 autres questions incluses dans le PDF.</li>
         </ol>
       </div>
-      <div style="background:#f0fdf4; border:1.5px solid #86efac; border-radius:10px; padding:10px;">
-        <div style="font-weight:900; font-size:0.86rem; color:#166534; margin-bottom:6px;">📗 Aperçu Sujet B (30 questions)</div>
-        <ol style="margin:0; padding-left:20px; font-size:0.8rem; line-height:1.45;">
-          ${canState.subjectB.slice(0, 12).map(it => `<li>${it.q} <strong style="color:#15803d;">→ ${it.a}</strong></li>`).join('')}
-          <li style="list-style:none; color:#64748b; font-style:italic;">… + 18 autres questions incluses dans le PDF.</li>
+      <div class="can-preview-card can-preview-b">
+        <div class="can-preview-title-b">📗 Aperçu Sujet B (30 questions)</div>
+        <ol style="margin:0; padding-left:20px; font-size:0.8rem; line-height:1.48;">
+          ${canState.subjectB.slice(0, 12).map(it => `<li>${it.q} <strong class="can-preview-ans">→ ${it.a}</strong></li>`).join('')}
+          <li style="list-style:none; opacity:0.75; font-style:italic;">… + 18 autres questions incluses dans le PDF.</li>
         </ol>
       </div>
     </div>`;
@@ -2034,11 +2180,12 @@ function renderCourseNombresModal() {
 function printCourseNombresPdf() {
   if (!canState.subjectA.length) regenerateCourseNombres();
   const clsName = (typeof getActiveClass === 'function' && getActiveClass()) ? getActiveClass().name : '4e';
+  const scopeLbl = getCanScopeLabel();
   const mkPage = (tag, list) => `
     <div class="can-page">
       <div class="can-head">
         <div>
-          <div class="can-meta">COLLÈGE PAUL HERMANN • Mathématiques 4<sup>e</sup> (${escapeHtml(clsName)})</div>
+          <div class="can-meta">COLLÈGE PAUL HERMANN • Mathématiques 4<sup>e</sup> (${escapeHtml(clsName)}) • ${escapeHtml(scopeLbl)}</div>
           <div class="can-title">🏃‍♂️ Course aux Nombres — Sujet ${tag} (30 questions • 9 min • Sans calculatrice)</div>
         </div>
         <div class="can-id">Nom : ............................. &nbsp; <strong>Score : ...... / 30</strong></div>
@@ -2070,7 +2217,7 @@ function printCourseNombresPdf() {
     ${mkPage('A', canState.subjectA)}
     ${mkPage('B', canState.subjectB)}
     <div class="can-corr">
-      <h2 style="margin:0; font-size:12pt; color:#065f46;">✅ CORRIGÉS ENSEIGNANT — Course aux Nombres 4<sup>e</sup></h2>
+      <h2 style="margin:0; font-size:12pt; color:#065f46;">✅ CORRIGÉS ENSEIGNANT — Course aux Nombres 4<sup>e</sup> (${escapeHtml(scopeLbl)})</h2>
       <div class="can-corr-cols">
         <div><strong>📘 Sujet A :</strong><ol>${canState.subjectA.map(it => `<li>${it.a}</li>`).join('')}</ol></div>
         <div><strong>📗 Sujet B :</strong><ol>${canState.subjectB.map(it => `<li>${it.a}</li>`).join('')}</ol></div>

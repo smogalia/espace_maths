@@ -10,7 +10,7 @@ const dictState = {
   targetElId: 'dictationModalBody', // 'dictationModalBody' (TBI) | 'stuDictationWrap' (Élèves)
   isStudent: false,
   phase: 'setup', // 'setup' | 'playing' | 'summary'
-  theme: 'mix',
+  theme: 'mix_mental',
   diff: 0,
   count: 10,
   tempoSec: 10,
@@ -18,15 +18,216 @@ const dictState = {
   questions: [],
   idx: 0,
   remSec: 10,
+  speaking: false,
+  speechSeq: 0,
   paused: false,
   timer: null,
+  fallbackTimer: null,
   selfScore: null,
   valCode: ''
 };
 
+const DICT_THEMES = [
+  { id: 'mix_mental',     label: '🧠 Mix Calcul Mental 4e (100 % oral)' },
+  { id: 'tables',         label: '✖️ Tables, doubles, moitiés & compléments' },
+  { id: 'relatifs_add',   label: '± Relatifs (+ et − uniquement)' },
+  { id: 'relatifs_mul',   label: '± Relatifs (× et ÷ uniquement)' },
+  { id: 'relatifs',       label: '± Relatifs (Toutes opérations)' },
+  { id: 'mental_frac',    label: '🍰 Fractions simples & quotients mentaux' },
+  { id: 'carres',         label: '√ Carrés & Racines carrées exactes' },
+  { id: 'mental_pow10',   label: '🔟 Multiplier / Diviser par 10, 100, 1 000 & 10ⁿ' },
+  { id: 'mental_pct',     label: '🏷️ Pourcentages mentaux (10 %, 25 %, 50 %, 20 %)' },
+  { id: 'mental_eq',      label: '⚖️ Petites équations mentales (ax = b, x + a = b)' },
+  { id: 'mix_all',        label: '🔀 Mix élargi (tout le programme 4e)' }
+];
+
+function genOralMentalQuestion(theme, diff = 0) {
+  const rInt = (a, b) => Math.floor(Math.random() * (b - a + 1)) + a;
+  const pk = (arr) => arr[Math.floor(Math.random() * arr.length)];
+  const mkFrac = (n, d) => (typeof window.frac === 'function' ? window.frac(n, d) : `${n}/${d}`);
+  const fR = (n) => (n < 0 ? `−${Math.abs(n)}` : String(n));
+  const fP = (n) => (n < 0 ? `(−${Math.abs(n)})` : String(n));
+  const spR = (n) => (n < 0 ? `moins ${Math.abs(n)}` : String(n));
+
+  let t = theme;
+  if (t === 'mix_mental') {
+    t = pk(['tables', 'relatifs_add', 'relatifs_mul', 'mental_frac', 'carres', 'mental_pow10', 'mental_pct', 'mental_eq']);
+  }
+
+  if (t === 'mental_frac') {
+    const mode = pk(['sameDenAdd', 'fracOfNum', 'quotient']);
+    if (mode === 'sameDenAdd') {
+      const d = pk([4, 5, 6, 7, 8, 9, 10]);
+      const a = rInt(1, d - 1), b = rInt(1, d - 1);
+      const op = pk(['+', '−']);
+      const n1 = op === '−' ? Math.max(a, b) + 1 : a;
+      const n2 = op === '−' ? Math.min(a, b) : b;
+      const resN = op === '+' ? n1 + n2 : n1 - n2;
+      const g = ((x, y) => { while (y) { const z = y; y = x % y; x = z; } return x || 1; })(resN, d);
+      const ans = (d / g === 1) ? String(resN / g) : mkFrac(resN / g, d / g);
+      return {
+        q: `Calcule : ${mkFrac(n1, d)} ${op} ${mkFrac(n2, d)}`,
+        a: ans,
+        cat: '🍰 Fractions (oral)',
+        explain: `Même dénominateur ${d} : ${n1} ${op} ${n2} = ${resN}, soit ${ans}.`,
+        speech: `Combien font ${n1} sur ${d} ${op === '+' ? 'plus' : 'moins'} ${n2} sur ${d} ?`
+      };
+    }
+    if (mode === 'fracOfNum') {
+      const c = pk([
+        { label: 'la moitié', n: 1, d: 2, v: pk([18, 24, 34, 46, 54, 72, 86]) },
+        { label: 'le tiers', n: 1, d: 3, v: pk([15, 21, 27, 36, 45, 60]) },
+        { label: 'le quart', n: 1, d: 4, v: pk([16, 24, 32, 48, 60, 80, 100]) },
+        { label: 'les trois quarts', n: 3, d: 4, v: pk([12, 20, 24, 40, 80]) },
+        { label: 'les deux tiers', n: 2, d: 3, v: pk([12, 18, 24, 30, 45]) }
+      ]);
+      const ans = (c.v / c.d) * c.n;
+      return {
+        q: `Calcule ${c.label} de ${c.v} (${mkFrac(c.n, c.d)} × ${c.v})`,
+        a: String(ans),
+        cat: '🍰 Fractions (oral)',
+        explain: `(${c.v} ÷ ${c.d}) × ${c.n} = ${c.v / c.d} × ${c.n} = ${ans}.`,
+        speech: `Combien vaut ${c.label} de ${c.v} ?`
+      };
+    }
+    const d = pk([3, 4, 5, 7, 8, 9]);
+    let n = rInt(2, 11);
+    while (n % d === 0) n++;
+    return {
+      q: `Calcule : ${d} × ${mkFrac(n, d)}`,
+      a: String(n),
+      cat: '🍰 Fractions (oral)',
+      explain: `Par définition du quotient, ${d} × ${mkFrac(n, d)} = ${n}.`,
+      speech: `Combien font ${d} fois ${n} sur ${d} ?`
+    };
+  }
+
+  if (t === 'mental_pow10') {
+    const mode = pk(['mul10', 'div10', 'powProd']);
+    if (mode === 'mul10') {
+      const x = pk([2.4, 3.7, 0.45, 1.25, 0.08, 6.3, 12.5]);
+      const k = pk([10, 100, 1000]);
+      const ans = Math.round(x * k * 1000) / 1000;
+      const xFr = String(x).replace('.', ',');
+      const aFr = String(ans).replace('.', ',');
+      return {
+        q: `Calcule : ${xFr} × ${k}`,
+        a: aFr,
+        cat: '🔟 Puissances de 10',
+        explain: `Multiplier par ${k} décale la virgule vers la droite → ${aFr}.`,
+        speech: `Combien font ${xFr} fois ${k} ?`
+      };
+    }
+    if (mode === 'div10') {
+      const x = pk([45, 320, 7.5, 180, 64, 9]);
+      const k = pk([10, 100]);
+      const ans = Math.round((x / k) * 1000) / 1000;
+      const xFr = String(x).replace('.', ',');
+      const aFr = String(ans).replace('.', ',');
+      return {
+        q: `Calcule : ${xFr} ÷ ${k}`,
+        a: aFr,
+        cat: '🔟 Puissances de 10',
+        explain: `Diviser par ${k} décale la virgule vers la gauche → ${aFr}.`,
+        speech: `Combien font ${xFr} divisé par ${k} ?`
+      };
+    }
+    const a = rInt(2, 5), b = rInt(1, 4);
+    return {
+      q: `Écris sous la forme d’une puissance de 10 : 10<sup>${a}</sup> × 10<sup>${b}</sup>`,
+      a: `10<sup>${a + b}</sup>`,
+      cat: '🔟 Puissances de 10',
+      explain: `On additionne les exposants : ${a} + ${b} = ${a + b} → 10<sup>${a + b}</sup>.`,
+      speech: `Écris sous la forme d'une puissance de 10 : 10 puissance ${a} fois 10 puissance ${b}.`
+    };
+  }
+
+  if (t === 'mental_pct') {
+    const c = pk([
+      { p: 10, base: pk([30, 45, 60, 70, 85, 120, 250]) },
+      { p: 50, base: pk([18, 26, 44, 68, 90, 140]) },
+      { p: 25, base: pk([16, 24, 40, 60, 80, 120, 200]) },
+      { p: 20, base: pk([25, 30, 40, 50, 80, 150]) }
+    ]);
+    const ans = Math.round(((c.p * c.base) / 100) * 100) / 100;
+    const aFr = String(ans).replace('.', ',');
+    return {
+      q: `Calcule ${c.p} % de ${c.base} €`,
+      a: `${aFr} €`,
+      cat: '🏷️ Pourcentages (oral)',
+      explain: `${c.p} % de ${c.base} = ${aFr} €`,
+      speech: `Combien font ${c.p} pour cent de ${c.base} euros ?`
+    };
+  }
+
+  if (t === 'mental_eq') {
+    const mode = pk(['mul', 'add', 'sub']);
+    if (mode === 'mul') {
+      const a = pk([2, 3, 4, 5, 6, 7, 8, 9]);
+      const x = rInt(2, 9);
+      return {
+        q: `Résous mentalement : ${a}x = ${a * x}`,
+        a: `x = ${x}`,
+        cat: '⚖️ Équation mentale',
+        explain: `x = ${a * x} ÷ ${a} = ${x}.`,
+        speech: `Trouve le nombre x tel que ${a} fois x égale ${a * x}.`
+      };
+    }
+    if (mode === 'add') {
+      const a = rInt(3, 14), x = rInt(2, 15);
+      return {
+        q: `Résous mentalement : x + ${a} = ${x + a}`,
+        a: `x = ${x}`,
+        cat: '⚖️ Équation mentale',
+        explain: `x = ${x + a} − ${a} = ${x}.`,
+        speech: `Trouve le nombre x tel que x plus ${a} égale ${x + a}.`
+      };
+    }
+    const a = rInt(3, 12), x = rInt(8, 22);
+    return {
+      q: `Résous mentalement : x − ${a} = ${x - a}`,
+      a: `x = ${x}`,
+      cat: '⚖️ Équation mentale',
+      explain: `x = ${x - a} + ${a} = ${x}.`,
+      speech: `Trouve le nombre x tel que x moins ${a} égale ${x - a}.`
+    };
+  }
+
+  if (t === 'relatifs_add') {
+    const a = pk([-12, -9, -8, -7, -6, -5, -4, -3, 3, 4, 5, 6, 7, 8, 9]);
+    const b = pk([-9, -8, -7, -6, -5, -4, -3, 4, 5, 6, 7, 8, 9]);
+    const op = pk(['+', '−']);
+    const ans = op === '+' ? a + b : a - b;
+    return {
+      q: `Calcule : ${fR(a)} ${op} ${fP(b)}`,
+      a: fR(ans),
+      cat: '± Relatifs (+ / −)',
+      explain: `${fR(a)} ${op} ${fP(b)} = ${fR(ans)}.`,
+      speech: `Combien font ${spR(a)} ${op === '+' ? 'plus' : 'moins'} ${spR(b)} ?`
+    };
+  }
+
+  if (t === 'relatifs_mul') {
+    const a = pk([-9, -8, -7, -6, -5, -4, -3, -2, 3, 4, 5, 6, 7, 8]);
+    const b = pk([-8, -7, -6, -5, -4, -3, -2, 3, 4, 5, 6]);
+    const ans = a * b;
+    return {
+      q: `Calcule : ${fR(a)} × ${fP(b)}`,
+      a: fR(ans),
+      cat: '± Relatifs (×)',
+      explain: `${fR(a)} × ${fP(b)} = ${fR(ans)}.`,
+      speech: `Combien font ${spR(a)} fois ${spR(b)} ?`
+    };
+  }
+
+  // Fallback sur le moteur partagé (tables, carres, relatifs ou mix_all)
+  const duelKey = (t === 'mix_all') ? 'mix' : t;
+  const q = genDuelQuestion(duelKey, diff);
+  return { q: q.q, a: q.options[q.correctIdx], cat: q.cat, explain: q.explain || '', speech: mathHtmlToFrenchSpeech(q.q) };
+}
+
 function mathHtmlToFrenchSpeech(html) {
   let s = String(html || '');
-  // Fractions MathML ou HTML (.cfrac / mfrac)
   s = s.replace(/<mfrac>\s*<mn>([^<]+)<\/mn>\s*<mn>([^<]+)<\/mn>\s*<\/mfrac>/gi, (_, a, b) => `${a} sur ${b}`);
   s = s.replace(/<mfrac>\s*<mrow>([\s\S]*?)<\/mrow>\s*<mrow>([\s\S]*?)<\/mrow>\s*<\/mfrac>/gi, (_, a, b) => `${a} sur ${b}`);
   s = s.replace(/<sup>\s*2\s*<\/sup>/gi, ' au carré ');
@@ -45,13 +246,29 @@ function mathHtmlToFrenchSpeech(html) {
 }
 
 function stopDictationAudioAndTimer() {
+  dictState.speechSeq++;
+  dictState.speaking = false;
   if (dictState.timer) { clearInterval(dictState.timer); dictState.timer = null; }
+  if (dictState.fallbackTimer) { clearTimeout(dictState.fallbackTimer); dictState.fallbackTimer = null; }
   try { if (window.speechSynthesis) window.speechSynthesis.cancel(); } catch (e) {}
 }
 
-function speakDictationText(text) {
+function speakDictationText(text, onFinished) {
+  const seq = dictState.speechSeq;
+  let done = false;
+  const finish = () => {
+    if (done) return;
+    done = true;
+    if (dictState.fallbackTimer) { clearTimeout(dictState.fallbackTimer); dictState.fallbackTimer = null; }
+    if (seq !== dictState.speechSeq) return;
+    if (typeof onFinished === 'function') onFinished();
+  };
+
   try {
-    if (!window.speechSynthesis) return false;
+    if (!window.speechSynthesis) {
+      setTimeout(finish, 300);
+      return false;
+    }
     window.speechSynthesis.cancel();
     const u = new SpeechSynthesisUtterance(text);
     u.lang = 'fr-FR';
@@ -60,9 +277,15 @@ function speakDictationText(text) {
     const voices = window.speechSynthesis.getVoices ? window.speechSynthesis.getVoices() : [];
     const frVoice = voices.find(v => /fr[-_]?FR/i.test(v.lang)) || voices.find(v => /^fr/i.test(v.lang));
     if (frVoice) u.voice = frVoice;
+    u.onend = finish;
+    u.onerror = finish;
+    // Filet de sécurité si le moteur vocal ne déclenche pas onend
+    const estMs = Math.max(4500, Math.round(String(text || '').length * (dictState.slowRate ? 135 : 105)));
+    dictState.fallbackTimer = setTimeout(finish, estMs);
     window.speechSynthesis.speak(u);
     return true;
   } catch (e) {
+    setTimeout(finish, 300);
     return false;
   }
 }
@@ -87,10 +310,7 @@ function startDictationSession(isStu = false) {
   stopDictationAudioAndTimer();
   dictState.isStudent = !!isStu;
   dictState.targetElId = isStu ? 'stuDictationWrap' : 'dictationModalBody';
-  dictState.questions = Array.from({ length: dictState.count }, () => {
-    const q = genDuelQuestion(dictState.theme, dictState.diff);
-    return { q: q.q, a: q.options[q.correctIdx], cat: q.cat, explain: q.explain || '', speech: mathHtmlToFrenchSpeech(q.q) };
-  });
+  dictState.questions = Array.from({ length: dictState.count }, () => genOralMentalQuestion(dictState.theme, dictState.diff));
   dictState.idx = 0;
   dictState.paused = false;
   dictState.selfScore = null;
@@ -99,21 +319,21 @@ function startDictationSession(isStu = false) {
   runDictationStep();
 }
 
-function runDictationStep() {
-  stopDictationAudioAndTimer();
+function startDictationCountdownInterval() {
+  if (dictState.timer) { clearInterval(dictState.timer); dictState.timer = null; }
   if (dictState.phase !== 'playing') return;
-  dictState.remSec = dictState.tempoSec;
-  renderDictationUI();
-  const cur = dictState.questions[dictState.idx];
-  if (cur) {
-    speakDictationText(`Question ${dictState.idx + 1}. ${cur.speech}`);
-  }
+  dictState.speaking = false;
+  const stEl = document.getElementById('dictStatusBadge');
+  const cEl = document.getElementById('dictCountdownNum');
+  if (stEl) stEl.textContent = '✍️ À vos ardoises ! Décompte en cours…';
+  if (cEl) cEl.textContent = `${dictState.remSec} s`;
+
   dictState.timer = setInterval(() => {
-    if (dictState.paused) return;
+    if (dictState.paused || dictState.speaking) return;
     dictState.remSec--;
-    const cEl = document.getElementById('dictCountdownNum');
+    const numEl = document.getElementById('dictCountdownNum');
     const bEl = document.getElementById('dictCountdownBar');
-    if (cEl) cEl.textContent = `${dictState.remSec} s`;
+    if (numEl) numEl.textContent = `${dictState.remSec} s`;
     if (bEl) bEl.style.width = `${Math.max(0, Math.round((dictState.remSec / dictState.tempoSec) * 100))}%`;
     if (dictState.remSec <= 0) {
       nextDictationStep();
@@ -121,9 +341,35 @@ function runDictationStep() {
   }, 1000);
 }
 
+function runDictationStep() {
+  stopDictationAudioAndTimer();
+  if (dictState.phase !== 'playing') return;
+  dictState.remSec = dictState.tempoSec;
+  dictState.speaking = true;
+  renderDictationUI();
+  const cur = dictState.questions[dictState.idx];
+  if (cur) {
+    speakDictationText(`Question ${dictState.idx + 1}. ${cur.speech}`, () => {
+      if (dictState.phase !== 'playing') return;
+      startDictationCountdownInterval();
+    });
+  } else {
+    startDictationCountdownInterval();
+  }
+}
+
 function replayDictationCurrent() {
   const cur = dictState.questions[dictState.idx];
-  if (cur) speakDictationText(`Question ${dictState.idx + 1}. ${cur.speech}`);
+  if (!cur || dictState.phase !== 'playing') return;
+  if (dictState.timer) { clearInterval(dictState.timer); dictState.timer = null; }
+  dictState.speechSeq++;
+  dictState.speaking = true;
+  const stEl = document.getElementById('dictStatusBadge');
+  if (stEl) stEl.textContent = '🎙️ Relecture de l’énoncé en cours… (chrono en pause)';
+  speakDictationText(`Question ${dictState.idx + 1}. ${cur.speech}`, () => {
+    if (dictState.phase !== 'playing') return;
+    startDictationCountdownInterval();
+  });
 }
 
 function toggleDictationPause() {
@@ -166,7 +412,6 @@ function renderDictationUI() {
   const box = document.getElementById(dictState.targetElId);
   if (!box) return;
   const hasSpeech = typeof window !== 'undefined' && 'speechSynthesis' in window;
-  const themes = (typeof DUEL_THEMES !== 'undefined' && Array.isArray(DUEL_THEMES)) ? DUEL_THEMES : [{ id: 'mix', label: '🔀 Mix 4e' }];
   const selCls = dictState.isStudent ? 'auto-select' : 'hub-select';
 
   if (dictState.phase === 'setup') {
@@ -175,20 +420,20 @@ function renderDictationUI() {
         <div style="font-size:2.5rem;">🎙️</div>
         <div style="font-size:1.15rem; font-weight:900; color:#1e1b4b;">Calcul Mental Dicté — 100 % Audio (Ardoise / Cahier)</div>
         <div style="font-size:0.86rem; color:#475569; max-width:580px; font-weight:600; line-height:1.45;">
-          Les calculs sont <strong>dictés à voix haute</strong> sans s'afficher à l'écran pour entraîner la mémoire de travail. Toute la correction apparaît d'un coup à la fin !
+          Les calculs sont <strong>dictés à voix haute</strong> sans s'afficher à l'écran. Le <strong>chronomètre démarre automatiquement à la fin de l'énoncé</strong> pour laisser tout le temps de réflexion prévu !
         </div>
         ${!hasSpeech ? `<div style="background:#fef2f2; border:1.5px solid #fca5a5; border-radius:10px; padding:8px 12px; font-size:0.82rem; color:#991b1b; font-weight:700;">⚠️ Synthèse vocale non détectée sur ce navigateur (essaie Chrome / Edge / Safari).</div>` : ''}
         <div style="display:flex; flex-wrap:wrap; gap:8px; justify-content:center; align-items:center; background:#f8fafc; border:1.5px solid #cbd5e1; border-radius:12px; padding:12px 14px; width:100%;">
-          <select class="${selCls}" style="max-width:240px;" onchange="dictState.theme=this.value;">
-            ${themes.map(t => `<option value="${t.id}" ${dictState.theme === t.id ? 'selected' : ''}>${t.label}</option>`).join('')}
+          <select class="${selCls}" style="max-width:270px;" onchange="dictState.theme=this.value;">
+            ${DICT_THEMES.map(t => `<option value="${t.id}" ${dictState.theme === t.id ? 'selected' : ''}>${t.label}</option>`).join('')}
           </select>
           <select class="${selCls}" onchange="dictState.count=Number(this.value);">
             ${[5, 10, 15].map(n => `<option value="${n}" ${dictState.count === n ? 'selected' : ''}>${n} questions</option>`).join('')}
           </select>
           <select class="${selCls}" onchange="dictState.tempoSec=Number(this.value);">
-            <option value="6" ${dictState.tempoSec === 6 ? 'selected' : ''}>⚡ Rapide (6 s / Q)</option>
-            <option value="10" ${dictState.tempoSec === 10 ? 'selected' : ''}>⏱️ Standard (10 s / Q)</option>
-            <option value="15" ${dictState.tempoSec === 15 ? 'selected' : ''}>🐢 Confort (15 s / Q)</option>
+            <option value="6" ${dictState.tempoSec === 6 ? 'selected' : ''}>⚡ Rapide (6 s après lecture)</option>
+            <option value="10" ${dictState.tempoSec === 10 ? 'selected' : ''}>⏱️ Standard (10 s après lecture)</option>
+            <option value="15" ${dictState.tempoSec === 15 ? 'selected' : ''}>🐢 Confort (15 s après lecture)</option>
           </select>
           <label style="display:inline-flex; align-items:center; gap:5px; font-size:0.82rem; font-weight:800; cursor:pointer;">
             <input type="checkbox" ${dictState.slowRate ? 'checked' : ''} onchange="dictState.slowRate=this.checked;"> Voix lente
@@ -203,9 +448,11 @@ function renderDictationUI() {
     const pct = Math.max(0, Math.round((dictState.remSec / dictState.tempoSec) * 100));
     box.innerHTML = `
       <div class="dict-stage">
-        <div style="font-size:0.84rem; font-weight:900; color:#7dd3fc; text-transform:uppercase; letter-spacing:0.5px;">🎧 Écoute attentivement et écris uniquement le résultat</div>
+        <div id="dictStatusBadge" style="font-size:0.86rem; font-weight:900; color:#7dd3fc; text-transform:uppercase; letter-spacing:0.5px;">
+          ${dictState.speaking ? '🎙️ Lecture de l’énoncé en cours… (le chrono part juste après)' : '✍️ À vos ardoises ! Décompte en cours…'}
+        </div>
         <div style="font-size:2.4rem; font-weight:900; color:#ffffff;">Question ${dictState.idx + 1} / ${dictState.questions.length}</div>
-        <div id="dictCountdownNum" style="font-family:monospace; font-size:3.1rem; font-weight:900; color:#fde047;">${dictState.remSec} s</div>
+        <div id="dictCountdownNum" style="font-family:monospace; font-size:3.1rem; font-weight:900; color:#fde047;">${dictState.speaking ? '🔊 …' : `${dictState.remSec} s`}</div>
         <div style="width:100%; max-width:440px; height:12px; background:rgba(255,255,255,0.18); border-radius:999px; overflow:hidden;">
           <div id="dictCountdownBar" style="height:100%; width:${pct}%; background:linear-gradient(90deg,#38bdf8,#22c55e); transition:width 0.9s linear;"></div>
         </div>

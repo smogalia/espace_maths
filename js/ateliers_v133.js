@@ -63,11 +63,11 @@ function renderBeltsModalBody() {
   const body = document.getElementById('beltsModalBody');
   if (!body) return;
   const belt = CALC_BELTS.find(b => b.id === beltsTbiState.beltId) || CALC_BELTS[0];
-  const mkCol = (lbl, bg, list) => `
-    <div style="background:${bg}; border:1.5px solid #cbd5e1; border-radius:11px; padding:10px 12px;">
-      <div style="font-weight:900; font-size:0.86rem; color:#0f172a; margin-bottom:6px;">${lbl} (10 questions • 3 min • Seuil ≥ 8/10)</div>
-      <ol style="margin:0; padding-left:18px; font-size:0.8rem; line-height:1.5;">
-        ${list.map(it => `<li>${it.q} <strong style="color:#15803d;">→ ${it.a}</strong></li>`).join('')}
+  const mkCol = (lbl, extraCls, titleCls, list) => `
+    <div class="can-preview-card ${extraCls}">
+      <div class="${titleCls}">${lbl} (10 questions • 3 min • Seuil ≥ 8/10)</div>
+      <ol style="margin:0; padding-left:18px; font-size:0.8rem; line-height:1.55;">
+        ${list.map(it => `<li>${it.q} <strong class="can-preview-ans">→ ${it.a}</strong></li>`).join('')}
       </ol>
     </div>`;
 
@@ -89,8 +89,8 @@ function renderBeltsModalBody() {
       </div>
     </div>
     <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(280px, 1fr)); gap:10px; max-height:42vh; overflow:auto;">
-      ${mkCol('📘 Sujet A', '#f8fafc', beltsTbiState.subjectA)}
-      ${mkCol('📗 Sujet B', '#f0fdf4', beltsTbiState.subjectB)}
+      ${mkCol('📘 Sujet A', '', 'can-preview-title-a', beltsTbiState.subjectA)}
+      ${mkCol('📗 Sujet B', 'can-preview-b', 'can-preview-title-b', beltsTbiState.subjectB)}
     </div>`;
 }
 
