@@ -1,23 +1,24 @@
-ESPACE VIDÉOPROJECTION MATHS 4e — COLLÈGE PAUL HERMANN (v172)
-Pixel Art & Motifs, Lecture Graphique (Manip 18), Rituel Piège ou Astuce (12) & Fiche Courte 15 min (2/A4)
+ESPACE VIDÉOPROJECTION MATHS 4e — COLLÈGE PAUL HERMANN (v173)
+Justification à l'Oral (TBI), Fiche Maison Sans Écran (PDF), Équations à Balance (Manip 19) & Bilan de Séance
 =================================================================================================================
 
-1. NOUVEAUTÉS DE LA VERSION v172 (`js/v172_modules.js`, IIFE ISOLÉE)
+1. NOUVEAUTÉS DE LA VERSION v173 (`js/v173_modules.js`, IIFE ISOLÉE)
 --------------------------------------------------------------------
-1) 🎨 Atelier « Pixel Art & Motifs Géométriques » (Ch. 12 & 19 + PDF A4) :
-   * Grille interactive 8×8 avec palette de couleurs, indices (colonne ; ligne), vérification
-     du motif et export fiche élève A4 + corrigé en page 2.
-2) 📉 Simulateur « Lecture Graphique & Fonctions / Repérage » (Ch. 16 — `🧱 Manipulateurs (18)`) :
-   * Droites f(x) = 2x et g(x) = x + 1, curseur d'abscisse x, placement du point (x ; y) et
-     détection automatique de l'inversion abscisse/ordonnée.
-3) 🧠 Rituel TBI « Piège ou Astuce ? » (12 situations 4e) :
-   * 12 affirmations/calculs sur les fractions, relatifs, pourcentages, puissances, calcul littéral
-     et durées pour débattre avant révélation.
-4) 📝 Générateur « Fiche Courte 15 min (2/A4 PDF) » (`🖨️ PDF ▾` & `Ctrl+K`) :
-   * 2 fiches identiques de 3 questions par page A4 + corrigé en page 2.
-- Cache PWA v172 (`maths4e-paul-hermann-v172` + ajout `./js/v172_modules.js`).
+1) 🎤 Atelier « Justification à l'Oral / Cartes Méthode » (TBI) :
+   * 8 situations clés de 4e (Pythagore, réciproque, Thalès, relatifs, fractions, équations,
+     graphique, vitesse) avec étiquettes de connecteurs logiques et modèle de rédaction.
+2) 🏠 Générateur « Fiche Maison / Devoir Court Sans Écran » (`🖨️ PDF ▾` & `Ctrl+K`) :
+   * Fiche A4 autonome (coup de pouce méthode + 3 exercices progressifs + 1 énigme bonus)
+     avec corrigé en page 2, éditable et copiable vers Google Docs / Word.
+3) ⚖️ Simulateur « Équations à Balance / Étapes Guidées » (Ch. 5 — `🧱 Manipulateurs (19)`) :
+   * Balance visuelle SVG équilibrée permettant d'appliquer pas à pas la même opération des
+     deux côtés de l'égalité pour isoler x.
+4) 📊 Tableau de Bord Rapide « Bilan de Séance Express » (TBI & Pronote) :
+   * Récapitulatif rapide de fin d'heure (travail effectué, point de vigilance, prochaine étape)
+     avec copie directe pour Pronote.
+- Cache PWA v173 (`maths4e-paul-hermann-v173` + ajout `./js/v173_modules.js`).
 
-2. FICHIERS MODIFIÉS / AJOUTÉS DEPUIS LA v171 (5 fichiers)
+2. FICHIERS MODIFIÉS / AJOUTÉS DEPUIS LA v172 (5 fichiers)
 ----------------------------------------------------------
 - Racine : index.html, eleves.html, sw.js, LISEZMOI.txt
-- js/    : v172_modules.js (NOUVEAU)
+- js/    : v173_modules.js (NOUVEAU)
