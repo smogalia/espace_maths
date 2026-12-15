@@ -658,10 +658,178 @@ const COMPLEX_TASKS_4E = [
       'Il reste donc 1 − 2/5 − 1/5 = 2/5 du budget pour le goûter, et ces 2/5 valent 160 € !'
     ],
     solution: 'Reste après bus = 3/5. Musée = (1/3)×(3/5) = 1/5. Goûter = 1 − 2/5 − 1/5 = 2/5 du total. Puisque 2/5 = 160 €, 1/5 = 80 € et le budget total (5/5) = 5 × 80 = 400 €.'
+  },
+  {
+    id: 'tc13_thales_phare',
+    title: 'La hauteur du phare de Sainte-Suzanne',
+    ch: 'Thalès',
+    skills: ['Modéliser', 'Représenter', 'Calculer', 'Communiquer'],
+    context: 'Par temps ensoleillé, un élève de 1,60 m se place à 18 m du pied du phare. Son ombre mesure 2,40 m et le bout de son ombre coïncide exactement avec le bout de l’ombre du phare.',
+    question: 'Quelle est la hauteur réelle du phare (arrondie au décimètre près) ?',
+    hints: [
+      'Les rayons du soleil sont parallèles : on obtient une configuration de Thalès avec deux triangles rectangles emboîtés.',
+      'La distance totale entre le bout de l’ombre et le pied du phare est 2,40 + 18 = 20,40 m.',
+      'Écris l’égalité des rapports : 2,40 / 20,40 = 1,60 / H, puis fais un produit en croix.'
+    ],
+    solution: 'Distance totale = 20,40 m. D’après Thalès : 2,40 / 20,40 = 1,60 / H → H = (20,40 × 1,60) ÷ 2,40 = 13,6 m.'
+  },
+  {
+    id: 'tc14_cosinus_toit',
+    title: 'La pente du toit en tôle à Saint-Pierre',
+    ch: 'Cosinus',
+    skills: ['Modéliser', 'Calculer', 'Raisonner'],
+    context: 'Pour résister aux vents cycloniques, la charpente d’une maison a une demi-portée horizontale de 4,50 m et des chevrons (côté incliné) de longueur 5,20 m.',
+    question: 'Quel est l’angle d’inclinaison du toit par rapport à l’horizontale (au degré près) ? Est-il conforme à la norme locale (entre 25° et 35°) ?',
+    hints: [
+      'Schématise un triangle rectangle : le côté horizontal (4,50 m) est adjacent à l’angle cherché, et le chevron (5,20 m) est l’hypoténuse.',
+      'Calcule cos(α) = 4,50 ÷ 5,20 ≈ 0,8654.',
+      'Utilise la touche arccos (cos⁻¹) de la calculatrice en mode Degrés.'
+    ],
+    solution: 'cos(α) = 4,50 / 5,20 ≈ 0,8654 → α = arccos(4,50 / 5,20) ≈ 30°. Comme 25° ≤ 30° ≤ 35°, la pente est parfaitement conforme.'
+  },
+  {
+    id: 'tc15_relatifs_piton',
+    title: 'Expédition météo au Piton des Neiges',
+    ch: 'Nombres relatifs',
+    skills: ['Chercher', 'Calculer', 'Communiquer'],
+    context: 'À 16 h, au gîte de la Caverne Dufour (2 479 m), il fait +4 °C. Entre 16 h et 22 h, la température baisse de 1,5 °C par heure. Entre 22 h et 5 h, elle baisse encore de 0,5 °C par heure, puis remonte de 6,5 °C au lever du soleil à 8 h.',
+    question: 'Quelle température fera-t-il à 5 h du matin, puis à 8 h ? À quel moment aura-t-il gelé (< 0 °C) ?',
+    hints: [
+      'De 16 h à 22 h, il y a 6 heures : calcule 4 + 6 × (−1,5).',
+      'De 22 h à 5 h, il y a 7 heures : retranche encore 7 × 0,5 °C.',
+      'À 8 h, ajoute +6,5 °C à la température de 5 h.'
+    ],
+    solution: 'À 22 h : 4 + 6 × (−1,5) = 4 − 9 = −5 °C (il gèle dès 19 h). À 5 h : −5 + 7 × (−0,5) = −8,5 °C. À 8 h : −8,5 + 6,5 = −2 °C.'
+  },
+  {
+    id: 'tc16_puissances_stockage',
+    title: 'Le disque dur du club photo du collège',
+    ch: 'Puissances',
+    skills: ['Modéliser', 'Calculer', 'Raisonner'],
+    context: 'Le club photo stocke 2 400 photos de 4 Mo chacune et 35 vidéos de 120 Mo chacune sur une clé USB de 16 Go (1 Go = 10³ Mo).',
+    question: 'La clé USB est-elle suffisante ? Donne l’espace occupé en Mo puis en Go, en notation scientifique.',
+    hints: [
+      'Calcule la taille totale des photos (2 400 × 4 Mo) et celle des vidéos (35 × 120 Mo).',
+      'Additionne les deux tailles en Mo et compare avec 16 Go = 16 × 10³ Mo = 16 000 Mo.',
+      'Écris la taille totale sous la forme a × 10ⁿ avec 1 ≤ a < 10.'
+    ],
+    solution: 'Photos = 9 600 Mo ; Vidéos = 4 200 Mo ; Total = 13 800 Mo = 1,38 × 10⁴ Mo = 13,8 Go = 1,38 × 10¹ Go. Comme 13,8 Go < 16 Go, la clé suffit (il reste 2,2 Go).'
+  },
+  {
+    id: 'tc17_stats_bus',
+    title: 'Ponctualité de la ligne Car Jaune',
+    ch: 'Statistiques',
+    skills: ['Chercher', 'Calculer', 'Communiquer'],
+    context: 'Sur 7 trajets matinaux vers le collège, on relève les temps de parcours (en min) : 28 ; 35 ; 24 ; 42 ; 29 ; 31 ; 28.',
+    question: 'Calcule la moyenne, la médiane et l’étendue de cette série. Le transporteur affirme « moins de 30 min dans au moins la moitié des cas » : a-t-il raison ?',
+    hints: [
+      'Range d’abord les 7 durées dans l’ordre croissant : 24 ; 28 ; 28 ; 29 ; 31 ; 35 ; 42.',
+      'La médiane est la 4e valeur (le milieu) et l’étendue est Max − Min.',
+      'La moyenne est la somme des 7 valeurs divisée par 7.'
+    ],
+    solution: 'Moyenne = 217 ÷ 7 = 31 min. Médiane = 29 min (4e valeur). Étendue = 42 − 24 = 18 min. Comme la médiane est 29 min (< 30 min), au moins la moitié des trajets durent moins de 30 min : il a raison !'
+  },
+  {
+    id: 'tc18_probas_tombola',
+    title: 'La tombola du voyage Erasmus+',
+    ch: 'Probabilités',
+    skills: ['Modéliser', 'Calculer', 'Raisonner'],
+    context: 'Pour financer le voyage en Sicile, les 4e vendent 200 tickets : 1 gros lot, 9 paniers garnis, 30 lots surprise et le reste est perdant. Léa achète 1 ticket.',
+    question: 'Quelle est la probabilité que Léa gagne un lot ? Quelle est la probabilité qu’elle ne gagne rien ? Combien de tickets faut-il vendre à 2 € pour récolter 320 € net après 80 € de frais ?',
+    hints: [
+      'Additionne d’abord tous les tickets gagnants : 1 + 9 + 30 = 40 tickets.',
+      'P(gagner) = 40 / 200 (à simplifier), et P(perdre) = 1 − P(gagner).',
+      'Pour 320 € net + 80 € de frais = 400 € de recette totale, divise par 2 €.'
+    ],
+    solution: 'Gagnants = 40/200 = 1/5 = 0,20 (20 %). Perdants = 1 − 0,20 = 0,80 (80 %). Recette nécessaire = 320 + 80 = 400 €, soit 400 ÷ 2 = 200 tickets (tous les tickets !).'
+  },
+  {
+    id: 'tc19_arith_sachets',
+    title: 'Les sachets de bonbons piment & samoussas',
+    ch: 'Arithmétique',
+    skills: ['Chercher', 'Raisonner', 'Calculer'],
+    context: 'Pour la fête du collège, la cantine prépare 84 samoussas et 60 bonbons piment. On veut composer le plus grand nombre possible de barquettes identiques sans aucun reste.',
+    question: 'Combien de barquettes peut-on préparer au maximum, et que contiendra chaque barquette ?',
+    hints: [
+      'Décompose 84 et 60 en produits de facteurs premiers.',
+      'Repère les facteurs premiers communs pour trouver le plus grand diviseur commun (PGCD).',
+      'Divise 84 et 60 par ce nombre de barquettes pour connaître le contenu d’une barquette.'
+    ],
+    solution: '84 = 2² × 3 × 7 et 60 = 2² × 3 × 5. PGCD(84 ; 60) = 2² × 3 = 12 barquettes maximum. Chaque barquette contient 84 ÷ 12 = 7 samoussas et 60 ÷ 12 = 5 bonbons piment.'
+  },
+  {
+    id: 'tc20_fonctions_forfait',
+    title: 'Choisir le meilleur abonnement cinéma',
+    ch: 'Notion de fonction',
+    skills: ['Modéliser', 'Représenter', 'Calculer', 'Raisonner'],
+    context: 'Le cinéma Rex propose deux formules : Tarif A = 8,50 € la séance ; Tarif B = carte annuelle à 22 € puis 5,50 € la séance.',
+    question: 'Exprime le prix payé f(x) et g(x) en fonction du nombre x de séances. À partir de combien de séances par an le Tarif B devient-il plus avantageux ?',
+    hints: [
+      'Tarif A : f(x) = 8,5x. Tarif B : g(x) = 5,5x + 22.',
+      'Cherche pour quelle valeur de x on a 5,5x + 22 = 8,5x.',
+      'Teste avec x = 7 puis x = 8 séances pour conclure proprement.'
+    ],
+    solution: 'f(x) = 8,5x et g(x) = 5,5x + 22. Égalité : 3x = 22 → x ≈ 7,33. Pour 7 séances : A = 59,50 € < B = 60,50 €. Pour 8 séances : B = 66 € < A = 68 €. Le Tarif B est plus avantageux dès 8 séances.'
+  },
+  {
+    id: 'tc21_transformations_frise',
+    title: 'Créer une frise de lambrequins créoles',
+    ch: 'Transformations',
+    skills: ['Représenter', 'Raisonner', 'Communiquer'],
+    context: 'Un artisan découpe un motif de lambrequin en bois de largeur 15 cm et de hauteur 24 cm pour décorer une varangue de 4,80 m de long. Il répète le motif par translation horizontale, puis réalise un retour symétrique à l’angle.',
+    question: 'Combien de motifs entiers composent la frise de 4,80 m ? Quelle translation permet de passer du 1er motif au 10e motif ?',
+    hints: [
+      'Convertis 4,80 m en centimètres : 480 cm.',
+      'Divise 480 cm par la largeur d’un motif (15 cm).',
+      'Pour passer du 1er au 10e motif, il y a 9 décalages (pas 10 !).'
+    ],
+    solution: '480 ÷ 15 = 32 motifs exacts. Du 1er au 10e motif, on effectue 9 translations de 15 cm, soit une translation horizontale de 9 × 15 = 135 cm (1,35 m).'
+  },
+  {
+    id: 'tc22_triangles_egaux_pont',
+    title: 'La charpente symétrique d’une passerelle',
+    ch: 'Triangles égaux',
+    skills: ['Raisonner', 'Représenter', 'Communiquer'],
+    context: 'Sur le plan d’une passerelle, deux poutres [AB] et [CD] se coupent en leur milieu O. On sait que OA = OB = 2,6 m, OC = OD = 1,8 m et AC = 3,1 m.',
+    question: 'Sans mesurer, explique pourquoi les triangles OAC et OBD sont égaux et déduis-en la longueur de la poutre [BD].',
+    hints: [
+      'Repère les longueurs égales données par le milieu O : OA = OB et OC = OD.',
+      'Que peux-tu dire des angles AÔC et BÔD ? Ils sont opposés par le sommet !',
+      'Applique le cas d’égalité CAC (deux côtés égaux et l’angle compris entre eux égal).'
+    ],
+    solution: 'OA = OB, OC = OD et AÔC = BÔD (opposés par le sommet). D’après le cas CAC, les triangles OAC et OBD sont égaux. Leurs côtés homologues sont égaux, donc BD = AC = 3,1 m.'
+  },
+  {
+    id: 'tc23_cercle_antenne',
+    title: 'Installer une borne Wi-Fi équidistante',
+    ch: 'Milieux & Cercle circonscrit',
+    skills: ['Modéliser', 'Représenter', 'Raisonner'],
+    context: 'Trois salles informatiques A, B et C forment un triangle rectangle en A avec AB = 12 m et AC = 16 m. On veut poser une unique borne Wi-Fi à égale distance des trois salles.',
+    question: 'Où exactement doit-on placer la borne ? Quelle distance la séparera de chacune des trois salles ?',
+    hints: [
+      'Le point équidistant des 3 sommets d’un triangle est le centre de son cercle circonscrit.',
+      'Dans un triangle rectangle, le centre du cercle circonscrit est le MILIEU de l’hypoténuse [BC] !',
+      'Calcule BC par Pythagore (12² + 16²), puis divise par 2 pour obtenir le rayon.'
+    ],
+    solution: 'BC² = 12² + 16² = 144 + 256 = 400 → BC = 20 m. La borne doit être placée au milieu de [BC], à 20 ÷ 2 = 10 m de chacune des trois salles.'
+  },
+  {
+    id: 'tc24_scratch_polygone',
+    title: 'Le robot traceur de l’atelier Scratch',
+    ch: 'Scratch & Algo',
+    skills: ['Modéliser', 'Chercher', 'Calculer', 'Communiquer'],
+    context: 'Un script Scratch contient : « Répéter 6 fois : [Avancer de 45 pas ; Tourner à droite de ? degrés] ». L’élève souhaite tracer un hexagone régulier fermé, puis calculer son périmètre en cm (1 pas = 0,2 cm).',
+    question: 'Quel angle de rotation doit-il saisir ? Quel est le périmètre total en cm, et comment modifier le script pour tracer un octogone régulier de même périmètre ?',
+    hints: [
+      'Pour fermer un polygone régulier, le lutin effectue un tour complet de 360° réparti sur 6 sommets.',
+      'Calcule le périmètre en pas (6 × 45) puis convertis en cm (× 0,2).',
+      'Pour un octogone (8 côtés) de même périmètre (270 pas), calcule 270 ÷ 8 pas et 360° ÷ 8.'
+    ],
+    solution: 'Angle hexagone = 360 ÷ 6 = 60°. Périmètre = 6 × 45 = 270 pas = 54 cm. Pour un octogone : « Répéter 8 fois : Avancer de 33,75 pas ; Tourner de 45° ».'
   }
 ];
 
-const tcState = { idx: 0, hintsShown: 0, showSol: false, isStudent: false };
+const tcState = { idx: 0, themeFilter: 'all', hintsShown: 0, showSol: false, isStudent: false };
 
 function openComplexTasksModal() {
   tcState.isStudent = false;
@@ -674,6 +842,17 @@ function openComplexTasksModal() {
 function closeComplexTasksModal() {
   const m = document.getElementById('tachesComplexesModal');
   if (m) m.classList.remove('open');
+}
+
+function filterComplexTasks(themeVal, targetId) {
+  tcState.themeFilter = themeVal || 'all';
+  const filtered = tcState.themeFilter === 'all'
+    ? COMPLEX_TASKS_4E.map((item, i) => ({ item, i }))
+    : COMPLEX_TASKS_4E.map((item, i) => ({ item, i })).filter(x => x.item.ch === tcState.themeFilter);
+  if (filtered.length) tcState.idx = filtered[0].i;
+  tcState.hintsShown = 0;
+  tcState.showSol = false;
+  renderComplexTasksUI(targetId || 'tachesComplexesBody');
 }
 
 function selectComplexTask(idx, targetId) {
@@ -691,10 +870,14 @@ function renderComplexTasksUI(targetId = 'tachesComplexesBody') {
 
   box.innerHTML = `
     <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; background:#f8fafc; border:1.5px solid #cbd5e1; border-radius:12px; padding:9px 12px;">
-      <select class="${tcState.isStudent ? 'auto-select' : 'hub-select'}" style="flex:1; min-width:240px;" onchange="selectComplexTask(Number(this.value), '${targetId}')">
-        ${COMPLEX_TASKS_4E.map((item, i) => `<option value="${i}" ${i === tcState.idx ? 'selected' : ''}>${escapeHtml(item.title)} (${escapeHtml(item.ch)})</option>`).join('')}
+      <select class="${tcState.isStudent ? 'auto-select' : 'hub-select'}" style="max-width:210px; font-weight:800;" onchange="filterComplexTasks(this.value, '${targetId}')">
+        <option value="all" ${tcState.themeFilter === 'all' ? 'selected' : ''}>📚 Tous thèmes (${COMPLEX_TASKS_4E.length})</option>
+        ${Array.from(new Set(COMPLEX_TASKS_4E.map(x => x.ch))).map(ch => `<option value="${escapeHtml(ch)}" ${tcState.themeFilter === ch ? 'selected' : ''}>${escapeHtml(ch)}</option>`).join('')}
       </select>
-      ${!tcState.isStudent ? `<button type="button" class="btn btn-primary" style="padding:6px 12px; font-size:0.82rem;" onclick="printComplexTaskPdf()">🖨️ PDF (Sujet + 3 Cartes Coup de pouce + Corrigé)</button>` : ''}
+      <select class="${tcState.isStudent ? 'auto-select' : 'hub-select'}" style="flex:1; min-width:220px;" onchange="selectComplexTask(Number(this.value), '${targetId}')">
+        ${COMPLEX_TASKS_4E.map((item, i) => ({ item, i })).filter(x => tcState.themeFilter === 'all' || x.item.ch === tcState.themeFilter).map(({ item, i }) => `<option value="${i}" ${i === tcState.idx ? 'selected' : ''}>${escapeHtml(item.title)} (${escapeHtml(item.ch)})</option>`).join('')}
+      </select>
+      ${!tcState.isStudent ? `<button type="button" class="btn btn-primary" style="padding:6px 12px; font-size:0.82rem;" onclick="printComplexTaskPdf()">🖨️ PDF (Sujet + 3 Coups de pouce + Corrigé)</button>` : ''}
     </div>
 
     <div style="background:#ffffff; border:2px solid #6366f1; border-radius:16px; padding:18px; display:flex; flex-direction:column; gap:12px;">

@@ -262,8 +262,175 @@
     statuses: {}, // { nodeId: 'green' | 'orange' | 'red' | 'pending' }
     quizIdx: 0,
     drillInputs: {},
-    drillFb: {}
+    drillFb: {},
+    dynamicDrills: {}
   };
+  function fmtFracMl(n, d) {
+    return (typeof window.frac === 'function') ? window.frac(n, d) : `${n}/${d}`;
+  }
+  function ri(a, b) { return Math.floor(Math.random() * (b - a + 1)) + a; }
+  function pk(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+
+  function generateDrillsForNode(nodeId) {
+    const out = [];
+    if (nodeId === 'p_carre') {
+      const nums = [3, 4, 5, 6, 7, 8, 9, 10, 11, 12].sort(() => Math.random() - 0.5).slice(0, 5);
+      nums.forEach(n => out.push({ q: `Calcule ${n}² (${n} × ${n}) :`, exp: String(n * n), hint: `${n} × ${n} = ${n * n} (jamais ${n} × 2 !).` }));
+    } else if (nodeId === 'p_hyp') {
+      const tris = [
+        ['ABC', 'A', 'BC'], ['DEF', 'E', 'DF'], ['MNP', 'P', 'MN'],
+        ['RST', 'R', 'ST'], ['IJK', 'J', 'IK'], ['UVW', 'W', 'UV'], ['KLM', 'L', 'KM']
+      ].sort(() => Math.random() - 0.5).slice(0, 5);
+      tris.forEach(([t, r, h]) => out.push({
+        q: `Dans ${t} rectangle en ${r}, quelle est l’hypoténuse ? (écris 2 lettres)`,
+        exp: h.toLowerCase(), alt: [h[1].toLowerCase() + h[0].toLowerCase()],
+        hint: `Le côté en face de l’angle droit ${r} relie les 2 autres sommets → ${h}.`
+      }));
+    } else if (nodeId === 'p_rac') {
+      const vals = [4, 5, 6, 7, 8, 9, 10, 11, 12].sort(() => Math.random() - 0.5).slice(0, 5);
+      vals.forEach((v, i) => out.push({
+        q: i % 2 === 0 ? `Si AB² = ${v * v}, combien mesure AB ?` : `Calcule √${v * v} :`,
+        exp: String(v), hint: `${v} × ${v} = ${v * v}, donc √${v * v} = ${v}.`
+      }));
+    } else if (nodeId === 'p_form') {
+      const trips = [
+        [3, 4, 5], [6, 8, 10], [5, 12, 13], [9, 12, 15], [8, 15, 17], [12, 16, 20]
+      ].sort(() => Math.random() - 0.5).slice(0, 5);
+      trips.forEach(([a, b, c], i) => {
+        if (i < 3) out.push({ q: `Triangle rectangle de côtés droits ${a} cm et ${b} cm. Longueur de l’hypoténuse ?`, exp: String(c), alt: [`${c}cm`], hint: `${a}² + ${b}² = ${a*a} + ${b*b} = ${c*c} → √${c*c} = ${c}.` });
+        else out.push({ q: `Hypoténuse = ${c} cm et un côté droit = ${a} cm. Longueur de l’autre côté droit ?`, exp: String(b), alt: [`${b}cm`], hint: `${c}² − ${a}² = ${c*c} − ${a*a} = ${b*b} → √${b*b} = ${b}.` });
+      });
+    } else if (nodeId === 'r_asc') {
+      for (let i = 0; i < 5; i++) {
+        const a = -ri(2, 9), b = i % 2 === 0 ? -ri(2, 8) : ri(2, 12);
+        const s = b >= 0 ? `+ ${b}` : `− ${Math.abs(b)}`;
+        out.push({ q: `Calcule ${a} ${s} :`, exp: String(a + b), hint: `Tu pars de ${a} et tu ${b >= 0 ? 'montes' : 'descends'} de ${Math.abs(b)} → ${a + b}.` });
+      }
+    } else if (nodeId === 'r_prod') {
+      for (let i = 0; i < 5; i++) {
+        const s1 = i % 3 === 0 ? 1 : -1, s2 = i % 2 === 0 ? -1 : 1;
+        const a = s1 * ri(2, 9), b = s2 * ri(2, 8);
+        const fa = a < 0 ? `(${a})` : `${a}`, fb = b < 0 ? `(${b})` : `${b}`;
+        out.push({ q: `Calcule ${fa} × ${fb} :`, exp: String(a * b), hint: `${(a * b >= 0) ? 'Mêmes signes → POSITIF' : 'Signes contraires → NÉGATIF'} : ${a * b}.` });
+      }
+    } else if (nodeId === 'r_prio') {
+      for (let i = 0; i < 5; i++) {
+        const a = pk([-6, -5, -4, -3, -2, 3, 4, 5]), b = ri(2, 6), c = -ri(2, 5);
+        out.push({ q: `Calcule ${a} + ${b} × (${c}) :`, exp: String(a + b * c), hint: `D’abord ${b} × (${c}) = ${b * c}, puis ${a} + (${b * c}) = ${a + b * c}.` });
+      }
+    } else if (nodeId === 'r_inv') {
+      for (let i = 0; i < 5; i++) {
+        const k = pk([-5, -4, -3, -2, 3, 4]), x = pk([-6, -5, -4, -3, 2, 4, 5, 7]);
+        out.push({ q: `Un nombre multiplié par (${k}) donne ${k * x}. Quel est ce nombre ?`, exp: String(x), hint: `${k * x} ÷ (${k}) = ${x}.` });
+      }
+    } else if (nodeId === 'f_same') {
+      const dens = [5, 7, 9, 11, 13];
+      dens.forEach((d, i) => {
+        const a = ri(1, d - 2), b = ri(1, d - 1);
+        if (i % 2 === 0) out.push({ q: `Calcule ${fmtFracMl(a, d)} + ${fmtFracMl(b, d)} (ex: 7/5) :`, html: true, exp: `${a + b}/${d}`, hint: `On garde le dénominateur ${d} : (${a}+${b})/${d} = ${a + b}/${d}.` });
+        else {
+          const big = Math.max(a, b) + 1, sm = Math.min(a, b);
+          out.push({ q: `Calcule ${fmtFracMl(big, d)} − ${fmtFracMl(sm, d)} :`, html: true, exp: `${big - sm}/${d}`, hint: `On soustrait les numérateurs : (${big}−${sm})/${d} = ${big - sm}/${d}.` });
+        }
+      });
+    } else if (nodeId === 'f_mult') {
+      const cases = [
+        [1, 2, 1, 4, 3, 4], [1, 3, 1, 6, 3, 6], [2, 5, 1, 10, 5, 10],
+        [3, 4, 1, 8, 7, 8], [1, 2, 3, 8, 7, 8], [2, 3, 1, 9, 7, 9], [3, 5, 2, 15, 11, 15]
+      ].sort(() => Math.random() - 0.5).slice(0, 5);
+      cases.forEach(([n1, d1, n2, d2, rn, rd]) => {
+        const k = d2 / d1;
+        out.push({
+          q: `Calcule ${fmtFracMl(n1, d1)} + ${fmtFracMl(n2, d2)} (écris a/b) :`, html: true,
+          exp: `${rn}/${rd}`, alt: (rn % 3 === 0 && rd % 3 === 0) ? [`${rn/3}/${rd/3}`] : (rn % 5 === 0 && rd % 5 === 0 ? [`${rn/5}/${rd/5}`] : []),
+          hint: `${n1}/${d1} = ${n1*k}/${d2}, puis ${n1*k}/${d2} + ${n2}/${d2} = ${rn}/${rd}.`
+        });
+      });
+    } else if (nodeId === 'f_prod') {
+      const cases = [
+        [2, 3, 4, 5, 8, 15], [3, 4, 5, 7, 15, 28], [2, 5, 3, 7, 6, 35],
+        [3, 5, 4, 7, 12, 35], [5, 6, 1, 4, 5, 24], [2, 7, 4, 5, 8, 35]
+      ].sort(() => Math.random() - 0.5).slice(0, 5);
+      cases.forEach(([a, b, c, d, rn, rd]) => out.push({
+        q: `Calcule ${fmtFracMl(a, b)} × ${fmtFracMl(c, d)} :`, html: true,
+        exp: `${rn}/${rd}`, hint: `Num × Num et Dén × Dén : (${a}×${c})/(${b}×${d}) = ${rn}/${rd}.`
+      }));
+    } else if (nodeId === 'f_inv') {
+      const cases = [
+        [2, 3, 5, 7, 14, 15], [3, 4, 2, 5, 15, 8], [4, 5, 3, 7, 28, 15],
+        [1, 3, 2, 5, 5, 6], [2, 5, 3, 4, 8, 15], [5, 6, 7, 5, 25, 42]
+      ].sort(() => Math.random() - 0.5).slice(0, 5);
+      cases.forEach(([a, b, c, d, rn, rd]) => out.push({
+        q: `Calcule ${fmtFracMl(a, b)} ÷ ${fmtFracMl(c, d)} :`, html: true,
+        exp: `${rn}/${rd}`, hint: `On multiplie par l’inverse de la 2e : ${a}/${b} × ${d}/${c} = ${rn}/${rd}.`
+      }));
+    } else if (nodeId === 'pr_add') {
+      for (let i = 0; i < 5; i++) {
+        const u = ri(2, 6), n1 = ri(2, 4), k = ri(2, 4);
+        const n2 = n1 * k;
+        out.push({ q: `${n1} cahiers coûtent ${n1 * u} €. Combien coûtent ${n2} cahiers ?`, exp: String(n2 * u), alt: [`${n2*u}€`], hint: `${n2} c’est ${k} fois ${n1}, donc ${n1 * u} × ${k} = ${n2 * u} €.` });
+      }
+    } else if (nodeId === 'pr_unit') {
+      for (let i = 0; i < 5; i++) {
+        const u = ri(3, 8), n1 = ri(3, 5), n2 = n1 + ri(2, 4);
+        out.push({ q: `${n1} kg de mangues coûtent ${n1 * u} €. Prix de ${n2} kg ?`, exp: String(n2 * u), alt: [`${n2*u}€`], hint: `1 kg coûte ${n1*u} ÷ ${n1} = ${u} €, donc ${n2} × ${u} = ${n2 * u} €.` });
+      }
+    } else if (nodeId === 'pr_pct') {
+      const cases = [
+        [10, 80, 8], [25, 60, 15], [50, 74, 37], [20, 45, 9], [10, 130, 13], [25, 120, 30], [50, 92, 46]
+      ].sort(() => Math.random() - 0.5).slice(0, 5);
+      cases.forEach(([p, base, res]) => out.push({
+        q: `Calcule ${p} % de ${base} € :`, exp: String(res), alt: [`${res}€`],
+        hint: p === 10 ? `10 % = ÷ 10 → ${res} €.` : (p === 25 ? `25 % = ÷ 4 → ${res} €.` : (p === 50 ? `50 % = ÷ 2 → ${res} €.` : `10 % = ${base/10}, donc 20 % = ${res} €.`))
+      }));
+    } else if (nodeId === 'l_red') {
+      for (let i = 0; i < 5; i++) {
+        const a = ri(2, 8), b = ri(2, 7);
+        if (i % 2 === 0) out.push({ q: `Réduis ${a}x + ${b}x :`, exp: `${a + b}x`, hint: `Même famille (x) : (${a} + ${b})x = ${a + b}x (pas de x² !).` });
+        else {
+          const big = a + b;
+          out.push({ q: `Réduis ${big}x − ${a}x :`, exp: `${b}x`, hint: `(${big} − ${a})x = ${b}x.` });
+        }
+      }
+    } else if (nodeId === 'l_dist') {
+      for (let i = 0; i < 5; i++) {
+        const k = ri(2, 6), b = ri(2, 8);
+        if (i % 2 === 0) out.push({ q: `Développe ${k}(x + ${b}) :`, exp: `${k}x+${k * b}`, hint: `${k}×x + ${k}×${b} = ${k}x + ${k * b}.` });
+        else out.push({ q: `Développe ${k}(x − ${b}) :`, exp: `${k}x-${k * b}`, hint: `${k}×x − ${k}×${b} = ${k}x − ${k * b}.` });
+      }
+    } else if (nodeId === 'l_eq1') {
+      for (let i = 0; i < 5; i++) {
+        const a = ri(2, 7), x = ri(2, 9);
+        if (i < 3) out.push({ q: `Résous ${a}x = ${a * x} (donne la valeur de x) :`, exp: String(x), alt: [`x=${x}`], hint: `On divise par ${a} : x = ${a * x} ÷ ${a} = ${x}.` });
+        else {
+          const b = ri(2, 8);
+          out.push({ q: `Résous ${a}x + ${b} = ${a * x + b} (donne x) :`, exp: String(x), alt: [`x=${x}`], hint: `${a}x = ${a * x} puis x = ${a * x} ÷ ${a} = ${x}.` });
+        }
+      }
+    } else if (nodeId === 'pu_def') {
+      const cases = [[2, 3, 8], [2, 4, 16], [2, 5, 32], [3, 3, 27], [4, 3, 64], [5, 3, 125], [10, 4, 10000]].sort(() => Math.random() - 0.5).slice(0, 5);
+      cases.forEach(([b, e, r]) => out.push({ q: `Calcule ${b}^${e} :`, exp: String(r), hint: `${b} multiplié par lui-même ${e} fois = ${r}.` }));
+    } else if (nodeId === 'pu_neg') {
+      const cases = [[-1, '0.1'], [-2, '0.01'], [-3, '0.001'], [-4, '0.0001'], [-5, '0.00001']];
+      cases.forEach(([e, r]) => out.push({ q: `Écris 10^(${e}) en écriture décimale :`, exp: r, hint: `Exposant ${e} → ${Math.abs(e)} zéro(s) au total devant le 1 : ${r.replace('.', ',')}.` }));
+    } else if (nodeId === 'pu_prod') {
+      for (let i = 0; i < 5; i++) {
+        const a = ri(2, 7), b = pk([-3, -2, 2, 3, 4, 5]);
+        out.push({ q: `10^${a} × 10^(${b}) = 10^? (donne juste l’exposant) :`, exp: String(a + b), hint: `On additionne les exposants : ${a} + (${b}) = ${a + b}.` });
+      }
+    }
+    return out;
+  }
+
+  function getNodeDrills(node) {
+    if (!diffTreeSt.dynamicDrills) diffTreeSt.dynamicDrills = {};
+    if (!diffTreeSt.dynamicDrills[node.id] || !diffTreeSt.dynamicDrills[node.id].length) {
+      const gen = generateDrillsForNode(node.id);
+      diffTreeSt.dynamicDrills[node.id] = gen.length ? gen : node.drills;
+    }
+    return diffTreeSt.dynamicDrills[node.id];
+  }
+
 
   function getActiveDiffTree() {
     return DIFF_TREES_4E.find(t => t.id === diffTreeSt.treeId) || DIFF_TREES_4E[0];
@@ -323,24 +490,32 @@
         <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(290px, 1fr)); gap:10px;">
           ${targetNodes.map(node => {
             const st = diffTreeSt.statuses[node.id] || 'pending';
+            const drills = getNodeDrills(node);
+            const okCnt = drills.filter((_, di) => {
+              const k = `${node.id}_${di}`;
+              return diffTreeSt.drillFb[k] && diffTreeSt.drillFb[k].ok;
+            }).length;
             return `
               <div style="background:#fffbeb; border:2px solid ${st === 'green' ? '#16a34a' : '#f59e0b'}; border-radius:14px; padding:12px; display:flex; flex-direction:column; gap:8px;">
-                <div style="display:flex; justify-content:space-between; align-items:center;">
+                <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">
                   <strong style="font-size:0.9rem;">${stIcon(st)} ${esc(node.label)}</strong>
-                  <span style="font-size:0.72rem; font-weight:800; background:#ffffff; padding:2px 8px; border-radius:999px; border:1px solid #cbd5e1;">${esc(node.origin)}</span>
+                  <div style="display:flex; gap:5px; align-items:center;">
+                    <span style="font-size:0.72rem; font-weight:900; background:${okCnt === drills.length ? '#dcfce7' : '#ffffff'}; color:${okCnt === drills.length ? '#15803d' : '#334155'}; padding:2px 8px; border-radius:999px; border:1px solid #cbd5e1;">${okCnt}/${drills.length} ✓</span>
+                    <button type="button" class="btn btn-secondary" style="padding:3px 8px; font-size:0.74rem;" onclick="dtRegenNodeDrills('${node.id}')" title="Générer 5 nouveaux exercices d’application">🎲 Nouvelles valeurs</button>
+                  </div>
                 </div>
                 <div style="font-size:0.8rem; background:#eef2ff; border:1px solid #c7d2fe; border-radius:9px; padding:7px 9px; color:#1e1b4b; font-weight:700;">
                   💡 ${esc(node.memo)}
                 </div>
-                ${node.drills.map((dr, di) => {
+                ${drills.map((dr, di) => {
                   const key = `${node.id}_${di}`;
                   const fb = diffTreeSt.drillFb[key];
                   return `
-                    <div style="background:#ffffff; border:1.4px solid #cbd5e1; border-radius:9px; padding:8px; display:flex; flex-direction:column; gap:6px;">
-                      <div style="font-size:0.82rem; font-weight:800;">${esc(dr.q)}</div>
+                    <div style="background:#ffffff; border:1.4px solid ${fb && fb.ok ? '#86efac' : '#cbd5e1'}; border-radius:9px; padding:8px; display:flex; flex-direction:column; gap:6px;">
+                      <div style="font-size:0.83rem; font-weight:800;">${di + 1}. ${dr.html ? dr.q : esc(dr.q)}</div>
                       <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
-                        <input type="text" class="dt-drill-input" data-k="${key}" value="${esc(diffTreeSt.drillInputs[key] || '')}" placeholder="Réponse..." style="width:110px; padding:4px 8px; border:1.8px solid #94a3b8; border-radius:8px; font-weight:900;" oninput="dtSetDrill('${key}', this.value)" onkeydown="if(event.key==='Enter') dtCheckDrill('${node.id}', ${di})">
-                        <button type="button" class="btn btn-primary" style="padding:4px 10px; font-size:0.78rem;" onclick="dtCheckDrill('${node.id}', ${di})">Débloquer ✓</button>
+                        <input type="text" class="dt-drill-input" data-k="${key}" value="${esc(diffTreeSt.drillInputs[key] || '')}" placeholder="Réponse..." style="width:120px; padding:4px 8px; border:1.8px solid #94a3b8; border-radius:8px; font-weight:900;" oninput="dtSetDrill('${key}', this.value)" onkeydown="if(event.key==='Enter') dtCheckDrill('${node.id}', ${di})">
+                        <button type="button" class="btn btn-primary" style="padding:4px 10px; font-size:0.78rem;" onclick="dtCheckDrill('${node.id}', ${di})">Vérifier ✓</button>
                       </div>
                       ${fb ? `<div style="font-size:0.78rem; font-weight:800; color:${fb.ok ? '#15803d' : '#b91c1c'};">${esc(fb.msg)}</div>` : ''}
                     </div>`;
@@ -692,17 +867,28 @@
     renderDiffTreeModal();
   };
   window.dtSetDrill = (k, v) => { diffTreeSt.drillInputs[k] = v; };
+  window.dtRegenNodeDrills = (nodeId) => {
+    if (!diffTreeSt.dynamicDrills) diffTreeSt.dynamicDrills = {};
+    diffTreeSt.dynamicDrills[nodeId] = generateDrillsForNode(nodeId);
+    for (let i = 0; i < 8; i++) {
+      delete diffTreeSt.drillInputs[`${nodeId}_${i}`];
+      delete diffTreeSt.drillFb[`${nodeId}_${i}`];
+    }
+    renderDiffTreeModal();
+  };
   window.dtCheckDrill = (nodeId, di) => {
     const tree = getActiveDiffTree();
     const node = tree.nodes.find(n => n.id === nodeId);
-    if (!node || !node.drills[di]) return;
-    const dr = node.drills[di];
+    if (!node) return;
+    const drills = getNodeDrills(node);
+    if (!drills[di]) return;
+    const dr = drills[di];
     const key = `${nodeId}_${di}`;
     const u = normVal(diffTreeSt.drillInputs[key]);
     const okList = [normVal(dr.exp), ...(dr.alt || []).map(normVal)];
     if (u && okList.includes(u)) {
-      diffTreeSt.drillFb[key] = { ok: true, msg: '✅ Exact ! Prérequis débloqué !' };
-      const allOk = node.drills.every((_, i) => {
+      diffTreeSt.drillFb[key] = { ok: true, msg: '✅ Exact ! Bien joué !' };
+      const allOk = drills.every((_, i) => {
         const k2 = `${nodeId}_${i}`;
         return diffTreeSt.drillFb[k2] && diffTreeSt.drillFb[k2].ok;
       });

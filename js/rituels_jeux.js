@@ -1285,7 +1285,7 @@ function renderErrorRitualUI() {
         <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
           <span class="flash-qnum-pill">Copie ${errorRitualState.idx + 1} / ${total}</span>
           <span class="flash-cat-pill">📘 ${item.chapterLabel}</span>
-          <strong style="font-size:1.12rem; color:var(--text-main);">${item.title}</strong>
+          <strong style="font-size:1.12rem; color:var(--text-main);">${step >= 1 ? item.title : '🔎 Enquête sur une copie — À toi de trouver l’erreur !'}</strong>
         </div>
         <div style="display:flex; gap:6px; flex-wrap:wrap;">
           <button type="button" class="btn btn-regen" onclick="regenCurrentErrorCard()" title="Générer de nouvelles valeurs aléatoires sur ce même modèle d'erreur (R)">🎲 Nouvelles valeurs</button>
@@ -2185,7 +2185,7 @@ function openDuelModal(origin = 'session') {
   if (duelState.nextTimer) { clearTimeout(duelState.nextTimer); duelState.nextTimer = null; }
   stopTimer();
   const cls = getActiveClass();
-  document.getElementById('duelClassPill').textContent = cls.name;
+  const dp = document.getElementById('duelClassPill'); if (dp) dp.textContent = `👥 ${cls.name} ▾`;
   duelState.theme = origin === 'session' ? guessDuelThemeFromChapter() : 'mix';
   if (typeof p2pDuel !== 'undefined') p2pDuel.theme = duelState.theme;
   duelState.phase = 'setup';
@@ -3053,7 +3053,7 @@ const memState = {
 function openGamesModal(tab = 'morpion') {
   gamesActiveTab = tab;
   const pill = document.getElementById('gamesClassPill');
-  if (pill) pill.textContent = getActiveClass().name;
+  if (pill) pill.textContent = `👥 ${getActiveClass().name} ▾`;
   document.getElementById('gamesOverlay').classList.add('open');
   if (memState.cards.length === 0) initMemoryGame();
   switchGamesTab(tab);
@@ -5195,3 +5195,62 @@ function openVerifierForCurrentMission() {
   verifyStudentCodeBatch();
 }
 
+
+
+/* ==================== CHANGEMENT DE CLASSE DIRECT DANS LES JEUX & DUEL TBI (v188) ==================== */
+function closeGamesClassMenus() {
+  ['gamesClassPopover', 'duelClassPopover'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.classList.remove('open');
+  });
+}
+
+function toggleGamesClassMenu(popId, ev) {
+  if (ev) ev.stopPropagation();
+  const pop = document.getElementById(popId);
+  if (!pop) return;
+  const wasOpen = pop.classList.contains('open');
+  closeGamesClassMenus();
+  if (wasOpen) return;
+
+  const entries = Object.entries(appState.classes || {});
+  pop.innerHTML = `
+    <div class="class-popover-title">Changer de classe active</div>
+    ${entries.map(([cid, c]) => {
+      const active = cid === appState.activeClassId;
+      const nb = Array.isArray(c.students) ? c.students.length : 0;
+      return `<button type="button" class="class-popover-item ${active ? 'is-featured' : ''}" onclick="selectActiveClassFromGames('${cid}')">
+        <span>${active ? '✓ ' : ''}👥 ${escapeHtml(c.name)}</span>
+        <span style="font-size:0.72rem; opacity:0.78;">${nb} él.</span>
+      </button>`;
+    }).join('')}`;
+  pop.classList.add('open');
+}
+
+function selectActiveClassFromGames(classId) {
+  closeGamesClassMenus();
+  if (!classId || !appState.classes || !appState.classes[classId]) return;
+  appState.activeClassId = classId;
+  saveAppState();
+  const cls = getActiveClass();
+
+  const gp = document.getElementById('gamesClassPill');
+  if (gp) gp.textContent = `👥 ${cls.name} ▾`;
+  const dp = document.getElementById('duelClassPill');
+  if (dp) dp.textContent = `👥 ${cls.name} ▾`;
+
+  if (typeof updateSessionClassBadge === 'function') updateSessionClassBadge();
+  if (typeof renderHub === 'function') renderHub();
+  if (typeof renderScoreboard === 'function') renderScoreboard();
+
+  const gamesOpen = document.getElementById('gamesOverlay') && document.getElementById('gamesOverlay').classList.contains('open');
+  const duelOpen = document.getElementById('duelOverlay') && document.getElementById('duelOverlay').classList.contains('open');
+  if (gamesOpen && typeof switchGamesTab === 'function') switchGamesTab(gamesActiveTab || 'morpion');
+  if (duelOpen && typeof renderDuelUI === 'function') renderDuelUI();
+}
+
+document.addEventListener('click', (e) => {
+  if (!e.target.closest('#gamesClassWrap') && !e.target.closest('#duelClassWrap')) {
+    closeGamesClassMenus();
+  }
+});

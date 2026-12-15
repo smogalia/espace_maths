@@ -86,6 +86,10 @@
   }
 
   function openBalanceEqModal() {
+    if (typeof window.openManipLab === 'function') {
+      window.openManipLab('eqbal');
+      return;
+    }
     startBalanceEq(false, 'balanceEqModalBody');
     const m = document.getElementById('balanceEqModal');
     if (m) m.classList.add('open');
@@ -310,7 +314,7 @@
       correction: 'B = 8/12 + 3/12 = 11/12.'
     },
     {
-      id: 'err_dist', theme: '🔤 Distributivité', student: 'Copie de Lina (4e)',
+      id: 'err_dist', theme: '🔤 Calcul littéral', student: 'Copie de Lina (4e)',
       prompt: 'Développer C = 4(2x − 5).',
       lines: [
         'C = 4(2x − 5)',
@@ -364,7 +368,7 @@
       correction: '0,0045 = 4,5 × 10⁻³.'
     },
     {
-      id: 'err_pct', theme: '🏷️ Pourcentages', student: 'Copie de Lucas (4e)',
+      id: 'err_pct', theme: '🏷️ Pourcentages & Durées', student: 'Copie de Lucas (4e)',
       prompt: 'Un pull de 40 € augmente de 10 % puis baisse de 10 %. Quel est son prix final ?',
       lines: [
         'Le pull augmente de 10 % puis baisse de 10 %.',
@@ -382,7 +386,7 @@
       correction: '40 × 1,10 = 44 €, puis 44 × 0,90 = 39,60 € (baisse globale de 1 %).'
     },
     {
-      id: 'err_carre', theme: '± Relatifs & Carrés', student: 'Copie de Maëlys (4e)',
+      id: 'err_carre', theme: '± Relatifs', student: 'Copie de Maëlys (4e)',
       prompt: 'Calculer D = (−6)².',
       lines: [
         'D = (−6)²',
@@ -400,7 +404,7 @@
       correction: 'D = (−6) × (−6) = +36 (positif !).'
     },
     {
-      id: 'err_duree', theme: '⏱️ Durées', student: 'Copie de Noa (4e)',
+      id: 'err_duree', theme: '🏷️ Pourcentages & Durées', student: 'Copie de Noa (4e)',
       prompt: 'Convertir 2 h 30 min en heures décimales.',
       lines: [
         'Il y a 2 heures entières et 30 minutes.',
@@ -436,7 +440,7 @@
       correction: 'V = (9π × 5) ÷ 3 = 15π ≈ 47,1 cm³.'
     },
     {
-      id: 'err_cos', theme: '📐 Cosinus', student: 'Copie de Ethan (4e)',
+      id: 'err_cos', theme: '📐 Thalès & Cosinus', student: 'Copie de Ethan (4e)',
       prompt: 'Dans DEF rectangle en D, DE = 4 cm et EF = 5 cm. Calculer cos(Ê).',
       lines: [
         'Le triangle DEF est rectangle en D, son hypoténuse est [EF] = 5 cm.',
@@ -470,12 +474,415 @@
       ],
       okWhy: 0,
       correction: 'E = (3 + 4)x = 7x.'
+    },
+    {
+      id: 'err_pyth2', theme: '📐 Pythagore', student: 'Copie de Kylian (4e)',
+      prompt: 'Dans DEF rectangle en D, DF = 5 cm et EF = 13 cm. Calculer DE.',
+      lines: [
+        'DEF est rectangle en D, donc [EF] est l’hypoténuse.',
+        'D’après le théorème de Pythagore : DE² = EF² + DF².',
+        'DE² = 13² + 5² = 169 + 25 = 194.',
+        'DE = √194 ≈ 13,9 cm.'
+      ],
+      errLine: 1,
+      whyOpts: [
+        'On connaît l’hypoténuse EF : pour trouver un côté de l’angle droit, on doit SOUSTRAIRE (DE² = EF² − DF²).',
+        'L’hypoténuse est [DF].',
+        '13² vaut 26.'
+      ],
+      okWhy: 0,
+      correction: 'EF² = DE² + DF² donc DE² = 13² − 5² = 169 − 25 = 144, d’où DE = √144 = 12 cm.'
+    },
+    {
+      id: 'err_pyth3', theme: '📐 Pythagore', student: 'Copie de Jade (4e)',
+      prompt: 'Dans IJK, IJ = 6 cm, IK = 8 cm et JK = 10 cm. Le triangle IJK est-il rectangle ?',
+      lines: [
+        'Le plus grand côté est [JK].',
+        'D’après le théorème de Pythagore : JK² = IJ² + IK².',
+        'JK² = 10² = 100 et IJ² + IK² = 6² + 8² = 36 + 64 = 100.',
+        'Donc IJK est rectangle en I.'
+      ],
+      errLine: 1,
+      whyOpts: [
+        'On ne sait PAS encore que le triangle est rectangle : on doit calculer JK² et IJ² + IK² SÉPARÉMENT puis utiliser la réciproque.',
+        '6² + 8² vaut 28.',
+        'Le triangle est rectangle en J.'
+      ],
+      okWhy: 0,
+      correction: 'D’une part JK² = 10² = 100 ; d’autre part IJ² + IK² = 6² + 8² = 100. Comme JK² = IJ² + IK², d’après la réciproque de Pythagore, IJK est rectangle en I.'
+    },
+    {
+      id: 'err_rel2', theme: '± Relatifs', student: 'Copie de Gabriel (4e)',
+      prompt: 'Calculer B = −4 + 3 × (−5).',
+      lines: [
+        'B = −4 + 3 × (−5)',
+        'B = −1 × (−5)',
+        'B = +5'
+      ],
+      errLine: 1,
+      whyOpts: [
+        'La multiplication est PRIORITAIRE sur l’addition : il faut d’abord calculer 3 × (−5) = −15.',
+        '−4 + 3 vaut −7.',
+        '(−1) × (−5) vaut −5.'
+      ],
+      okWhy: 0,
+      correction: 'B = −4 + (−15) = −19.'
+    },
+    {
+      id: 'err_rel3', theme: '± Relatifs', student: 'Copie de Sofia (4e)',
+      prompt: 'Calculer C = (−2) × (−3) × (−4).',
+      lines: [
+        'Il n’y a que des nombres négatifs multipliés entre eux.',
+        'Moins par moins fait plus, donc le produit est positif.',
+        'C = +(2 × 3 × 4) = +24.'
+      ],
+      errLine: 1,
+      whyOpts: [
+        'Il y a 3 facteurs négatifs (nombre IMPAIR) : le produit final est donc NÉGATIF (−24).',
+        '2 × 3 × 4 vaut 18.',
+        'On doit additionner les nombres.'
+      ],
+      okWhy: 0,
+      correction: '3 facteurs négatifs (impair) → signe −. C = −(2 × 3 × 4) = −24.'
+    },
+    {
+      id: 'err_rel4', theme: '± Relatifs', student: 'Copie de Rayan (4e)',
+      prompt: 'Calculer D = 8 − (−5).',
+      lines: [
+        'D = 8 − (−5)',
+        'D = 8 − 5',
+        'D = 3'
+      ],
+      errLine: 1,
+      whyOpts: [
+        'Soustraire un nombre négatif revient à AJOUTER son opposé : 8 − (−5) = 8 + 5 = 13.',
+        '8 − 5 vaut −3.',
+        'Il faut multiplier 8 par −5.'
+      ],
+      okWhy: 0,
+      correction: 'D = 8 + (+5) = 13.'
+    },
+    {
+      id: 'err_frac2', theme: '🍰 Fractions', student: 'Copie de Aïcha (4e)',
+      prompt: 'Calculer F = 2/3 × 4/5.',
+      lines: [
+        'Je mets sur le même dénominateur (15) :',
+        'F = 10/15 × 12/15',
+        'F = 120/15 = 8'
+      ],
+      errLine: 2,
+      whyOpts: [
+        'Pour multiplier deux fractions, on multiplie numérateurs entre eux ET dénominateurs entre eux (pas besoin de dénominateur commun !).',
+        '10 × 12 vaut 22.',
+        '2/3 ne vaut pas 10/15.'
+      ],
+      okWhy: 0,
+      correction: 'F = (2 × 4)/(3 × 5) = 8/15.'
+    },
+    {
+      id: 'err_frac3', theme: '🍰 Fractions', student: 'Copie de Nolan (4e)',
+      prompt: 'Calculer G = 3/4 ÷ 2/5.',
+      lines: [
+        'Diviser par une fraction, c’est multiplier par son inverse.',
+        'G = 4/3 × 2/5',
+        'G = 8/15'
+      ],
+      errLine: 1,
+      whyOpts: [
+        'On doit prendre l’inverse de la DEUXIÈME fraction (2/5 → 5/2), jamais de la première !',
+        '4 × 2 vaut 6.',
+        'Il faut additionner 3/4 et 5/2.'
+      ],
+      okWhy: 0,
+      correction: 'G = 3/4 × 5/2 = 15/8.'
+    },
+    {
+      id: 'err_frac4', theme: '🍰 Fractions', student: 'Copie de Maël (4e)',
+      prompt: 'Calculer H = 1/2 + 1/3 × 3/5.',
+      lines: [
+        'H = (1/2 + 1/3) × 3/5',
+        'H = 5/6 × 3/5',
+        'H = 15/30 = 1/2'
+      ],
+      errLine: 0,
+      whyOpts: [
+        'La multiplication est PRIORITAIRE : on doit d’abord calculer 1/3 × 3/5 = 1/5, puis ajouter 1/2.',
+        '1/2 + 1/3 vaut 2/5.',
+        '15/30 ne se simplifie pas.'
+      ],
+      okWhy: 0,
+      correction: 'H = 1/2 + (1×3)/(3×5) = 1/2 + 1/5 = 5/10 + 2/10 = 7/10.'
+    },
+    {
+      id: 'err_dist2', theme: '🔤 Calcul littéral', student: 'Copie de Bastien (4e)',
+      prompt: 'Développer et réduire A = 3(x − 4) − 2(x − 5).',
+      lines: [
+        'A = 3x − 12 − 2x − 10',
+        'A = (3x − 2x) + (−12 − 10)',
+        'A = x − 22'
+      ],
+      errLine: 0,
+      whyOpts: [
+        'Attention au signe devant le 2e facteur : (−2) × (−5) = +10 (et non −10) !',
+        '3 × (−4) vaut +12.',
+        '3x − 2x vaut 1.'
+      ],
+      okWhy: 0,
+      correction: 'A = 3x − 12 − 2x + 10 = x − 2.'
+    },
+    {
+      id: 'err_lit2', theme: '🔤 Calcul littéral', student: 'Copie de Liam (4e)',
+      prompt: 'Réduire l’expression B = 5x + 3.',
+      lines: [
+        'B = 5x + 3',
+        'B = 8x'
+      ],
+      errLine: 1,
+      whyOpts: [
+        'On ne peut PAS additionner des termes en x et des nombres seuls : 5x + 3 est déjà réduit au maximum !',
+        '5 + 3 vaut 15.',
+        'Le résultat est 8x².'
+      ],
+      okWhy: 0,
+      correction: '5x et 3 ne sont pas de la même famille : B = 5x + 3 ne peut pas se réduire davantage.'
+    },
+    {
+      id: 'err_lit3', theme: '🔤 Calcul littéral', student: 'Copie de Chloé (4e)',
+      prompt: 'Factoriser C = 6x + 6.',
+      lines: [
+        'Le facteur commun est 6.',
+        'C = 6(x)',
+        'C = 6x'
+      ],
+      errLine: 1,
+      whyOpts: [
+        '6 tout seul s’écrit 6 × 1 : il faut garder le « + 1 » dans la parenthèse → 6(x + 1).',
+        'Le facteur commun est x.',
+        '6x + 6 vaut 12x.'
+      ],
+      okWhy: 0,
+      correction: 'C = 6 × x + 6 × 1 = 6(x + 1).'
+    },
+    {
+      id: 'err_eq2', theme: '⚖️ Équations', student: 'Copie de Victor (4e)',
+      prompt: 'Résoudre l’équation 4x = 12.',
+      lines: [
+        '4x = 12',
+        'x = 12 − 4',
+        'x = 8'
+      ],
+      errLine: 1,
+      whyOpts: [
+        'Entre 4 et x c’est une MULTIPLICATION : pour isoler x, on doit DIVISER par 4 (et non soustraire 4).',
+        '12 − 4 vaut 6.',
+        'Il faut multiplier par 4.'
+      ],
+      okWhy: 0,
+      correction: '4x = 12 → x = 12 ÷ 4 = 3.'
+    },
+    {
+      id: 'err_eq3', theme: '⚖️ Équations', student: 'Copie de Yanis (4e)',
+      prompt: 'Résoudre 5x − 3 = 2x + 9.',
+      lines: [
+        'Je regroupe les x à gauche : 5x + 2x − 3 = 9',
+        '7x = 12',
+        'x = 12/7'
+      ],
+      errLine: 0,
+      whyOpts: [
+        'Pour éliminer 2x à droite, on doit SOUSTRAIRE 2x des deux côtés : 5x − 2x = 3x (et non 5x + 2x).',
+        '9 + 3 vaut 6.',
+        'On ne peut pas regrouper les x.'
+      ],
+      okWhy: 0,
+      correction: '5x − 2x = 9 + 3 → 3x = 12 → x = 4.'
+    },
+    {
+      id: 'err_pui2', theme: '🔟 Puissances', student: 'Copie de Sarah (4e)',
+      prompt: 'Calculer P = 10³ × 10⁴.',
+      lines: [
+        'P = 10³ × 10⁴',
+        'P = 10^(3 × 4)',
+        'P = 10¹²'
+      ],
+      errLine: 1,
+      whyOpts: [
+        'Pour multiplier deux puissances de 10, on ADDITIONNE les exposants : 10^(3+4) = 10⁷ (on ne les multiplie pas !).',
+        'Il faut faire 10 × 10 = 100.',
+        '3 × 4 vaut 7.'
+      ],
+      okWhy: 0,
+      correction: 'P = 10^(3 + 4) = 10⁷.'
+    },
+    {
+      id: 'err_pui3', theme: '🔟 Puissances', student: 'Copie de Fatima (4e)',
+      prompt: 'Écrire 45 000 en notation scientifique.',
+      lines: [
+        'Je repère le nombre 45 suivi de trois zéros.',
+        '45 000 = 45 × 10³.',
+        'C’est donc la notation scientifique.'
+      ],
+      errLine: 1,
+      whyOpts: [
+        'En notation scientifique a × 10ⁿ, le nombre a doit être compris entre 1 et 10 (strictement inférieur à 10) : ici 4,5 × 10⁴.',
+        'Il y a quatre zéros dans 45 000.',
+        'L’exposant doit être négatif.'
+      ],
+      okWhy: 0,
+      correction: '45 000 = 4,5 × 10⁴ (car 1 ≤ 4,5 < 10).'
+    },
+    {
+      id: 'err_pui4', theme: '🔟 Puissances', student: 'Copie de Dylan (4e)',
+      prompt: 'Calculer Q = 10⁻².',
+      lines: [
+        'L’exposant est négatif (−2).',
+        'Donc 10⁻² = −100.'
+      ],
+      errLine: 1,
+      whyOpts: [
+        'Un exposant négatif ne rend PAS le nombre négatif : 10⁻² = 1/10² = 1/100 = 0,01.',
+        '10⁻² vaut −20.',
+        '10⁻² vaut 0,1.'
+      ],
+      okWhy: 0,
+      correction: '10⁻² = 1/100 = 0,01 (positif et inférieur à 1).'
+    },
+    {
+      id: 'err_pct2', theme: '🏷️ Pourcentages & Durées', student: 'Copie de Inès (4e)',
+      prompt: 'Une veste à 80 € est soldée à −25 %. Quel est son nouveau prix ?',
+      lines: [
+        'Réduction : 80 × 25 ÷ 100 = 20 €.',
+        'Le nouveau prix de la veste est donc 20 €.'
+      ],
+      errLine: 1,
+      whyOpts: [
+        '20 € est le montant de la RÉDUCTION : il faut ensuite la soustraire au prix initial (80 − 20 = 60 €).',
+        '25 % de 80 € vaut 25 €.',
+        'Il faut ajouter 20 €.'
+      ],
+      okWhy: 0,
+      correction: 'Réduction = 20 €, donc nouveau prix = 80 − 20 = 60 €.'
+    },
+    {
+      id: 'err_duree2', theme: '🏷️ Pourcentages & Durées', student: 'Copie de Enzo (4e)',
+      prompt: 'Un coureur parcourt 15 km en 1 h 30 min. Quelle est sa vitesse moyenne en km/h ?',
+      lines: [
+        '1 h 30 min s’écrit 1,30 h.',
+        'v = d ÷ t = 15 ÷ 1,30 ≈ 11,5 km/h.'
+      ],
+      errLine: 0,
+      whyOpts: [
+        'Une heure vaut 60 minutes (pas 100) ! 30 min = 0,5 h, donc 1 h 30 min = 1,5 h.',
+        'La formule de la vitesse est d × t.',
+        '15 ÷ 1,5 vaut 12.'
+      ],
+      okWhy: 0,
+      correction: '1 h 30 min = 1,5 h, donc v = 15 ÷ 1,5 = 10 km/h.'
+    },
+    {
+      id: 'err_cos2', theme: '📐 Thalès & Cosinus', student: 'Copie de Théo (4e)',
+      prompt: 'Dans ABC rectangle en A, AB = 5 cm et BC = 10 cm. Calculer cos(B̂).',
+      lines: [
+        'Le côté adjacent à B̂ est AB = 5 cm et l’hypoténuse est BC = 10 cm.',
+        'cos(B̂) = BC ÷ AB = 10 ÷ 5 = 2.'
+      ],
+      errLine: 1,
+      whyOpts: [
+        'CAH = Adjacent ÷ Hypoténuse (et un cosinus est TOUJOURS compris entre 0 et 1, jamais égal à 2 !).',
+        'L’hypoténuse est AB.',
+        '10 ÷ 5 vaut 0,5.'
+      ],
+      okWhy: 0,
+      correction: 'cos(B̂) = AB ÷ BC = 5 ÷ 10 = 0,5 (donc B̂ = 60°).'
+    },
+    {
+      id: 'err_thales1', theme: '📐 Thalès & Cosinus', student: 'Copie de Lina (4e)',
+      prompt: 'Dans ABC, M ∈ [AB], N ∈ [AC] et (MN) // (BC). AM = 3, AB = 6, MN = 4. Calculer BC.',
+      lines: [
+        'D’après le théorème de Thalès : AM / AB = BC / MN.',
+        '3 / 6 = BC / 4.',
+        'BC = (3 × 4) ÷ 6 = 2 cm.'
+      ],
+      errLine: 0,
+      whyOpts: [
+        'Le 3e rapport est inversé ! On doit garder Petit / Grand partout : AM / AB = MN / BC (et BC doit être plus grand que MN).',
+        '(3 × 4) ÷ 6 vaut 8.',
+        'Il faut utiliser Pythagore.'
+      ],
+      okWhy: 0,
+      correction: 'AM / AB = MN / BC → 3 / 6 = 4 / BC → BC = (6 × 4) ÷ 3 = 8 cm.'
+    },
+    {
+      id: 'err_vol2', theme: '🧊 Volumes', student: 'Copie de Yasmine (4e)',
+      prompt: 'Calculer le volume d’un cône de rayon 3 cm et de hauteur 10 cm (π ≈ 3,14).',
+      lines: [
+        'Aire de la base : π × r² = 3,14 × 3² = 28,26 cm².',
+        'Volume du cône : V = Aire base × hauteur = 28,26 × 10 = 282,6 cm³.'
+      ],
+      errLine: 1,
+      whyOpts: [
+        'Pour un CÔNE ou une PYRAMIDE, il faut toujours DIVISER PAR 3 : V = (Aire base × h) ÷ 3 !',
+        'L’aire du disque est 2 × π × r.',
+        '3² vaut 6.'
+      ],
+      okWhy: 0,
+      correction: 'V = (28,26 × 10) ÷ 3 = 94,2 cm³.'
+    },
+    {
+      id: 'err_vol3', theme: '🧊 Volumes', student: 'Copie de Lucas (4e)',
+      prompt: 'Convertir 2,5 m³ en litres.',
+      lines: [
+        'Je sais que 1 m = 100 cm.',
+        'Donc 2,5 m³ = 250 L.'
+      ],
+      errLine: 1,
+      whyOpts: [
+        '1 m³ = 1 000 dm³ = 1 000 L (en volume, on multiplie par 1 000 à chaque unité, pas par 100).',
+        '1 m³ = 10 L.',
+        '2,5 × 100 vaut 25.'
+      ],
+      okWhy: 0,
+      correction: '1 m³ = 1 000 L, donc 2,5 m³ = 2,5 × 1 000 = 2 500 L.'
+    },
+    {
+      id: 'err_stat1', theme: '📊 Stats & Probas', student: 'Copie de Maëlys (4e)',
+      prompt: 'Déterminer la médiane de la série : 14 ; 8 ; 19 ; 10 ; 12.',
+      lines: [
+        'Il y a 5 valeurs dans la série.',
+        'La valeur du milieu est la 3e valeur, donc la médiane est 19.'
+      ],
+      errLine: 1,
+      whyOpts: [
+        'Avant de chercher le milieu, il faut TOUJOURS ranger la série dans l’ordre croissant : 8 ; 10 ; 12 ; 14 ; 19 → médiane = 12.',
+        'Il faut faire la moyenne des 5 notes.',
+        'La médiane est 19 − 8 = 11.'
+      ],
+      okWhy: 0,
+      correction: 'Série rangée : 8 ; 10 ; 12 ; 14 ; 19. La valeur centrale (3e) est 12.'
+    },
+    {
+      id: 'err_proba1', theme: '📊 Stats & Probas', student: 'Copie de Noa (4e)',
+      prompt: 'Un sac contient 3 billes rouges et 5 billes bleues. Quelle est la probabilité de tirer une bille rouge ?',
+      lines: [
+        'Il y a 3 billes rouges et 5 billes bleues.',
+        'La probabilité de tirer une rouge est donc 3/5.'
+      ],
+      errLine: 1,
+      whyOpts: [
+        'Le dénominateur doit être le nombre TOTAL de billes (3 + 5 = 8), pas le nombre de billes bleues !',
+        'La probabilité est 5/3.',
+        'La probabilité est 3/15.'
+      ],
+      okWhy: 0,
+      correction: 'Total = 3 + 5 = 8 billes, donc P(rouge) = 3/8.'
     }
   ];
 
   const copyErrState = {
     isStudent: false,
     targetId: 'copyErrModalBody',
+    themeFilter: 'all',
+    activeList: [],
     idx: 0,
     phase: 'line', // line | why | done_item | summary
     pickedLine: -1,
@@ -484,9 +891,34 @@
     valCode: ''
   };
 
-  function startCopyErr(isStudent, targetId) {
+  function getCopyErrThemes() {
+    return Array.from(new Set(COPY_ERR_BANK_4E.map(it => it.theme)));
+  }
+
+  function buildCopyErrList(themeFilter, doShuffle) {
+    let list = (themeFilter && themeFilter !== 'all')
+      ? COPY_ERR_BANK_4E.filter(it => it.theme === themeFilter)
+      : COPY_ERR_BANK_4E.slice();
+    if (!list.length) list = COPY_ERR_BANK_4E.slice();
+    if (doShuffle) {
+      for (let i = list.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [list[i], list[j]] = [list[j], list[i]];
+      }
+    }
+    return list;
+  }
+
+  function fmtCopyErrMath(s) {
+    const safe = esc(s);
+    return (typeof window.formatFractionsInHtml === 'function') ? window.formatFractionsInHtml(safe) : safe;
+  }
+
+  function startCopyErr(isStudent, targetId, themeFilter, doShuffle) {
     copyErrState.isStudent = !!isStudent;
     copyErrState.targetId = targetId || (isStudent ? 'stuCopyErrWrap' : 'copyErrModalBody');
+    if (themeFilter !== undefined) copyErrState.themeFilter = themeFilter;
+    copyErrState.activeList = buildCopyErrList(copyErrState.themeFilter, !!doShuffle);
     copyErrState.idx = 0;
     copyErrState.phase = 'line';
     copyErrState.pickedLine = -1;
@@ -497,7 +929,7 @@
   }
 
   function openCopyErrModal() {
-    startCopyErr(false, 'copyErrModalBody');
+    startCopyErr(false, 'copyErrModalBody', copyErrState.themeFilter || 'all', false);
     const m = document.getElementById('copyErrModal');
     if (m) m.classList.add('open');
   }
@@ -506,9 +938,18 @@
     if (m) m.classList.remove('open');
   }
 
+  function setCopyErrTheme(themeVal) {
+    startCopyErr(copyErrState.isStudent, copyErrState.targetId, themeVal || 'all', false);
+  }
+
+  function shuffleCopyErrList() {
+    startCopyErr(copyErrState.isStudent, copyErrState.targetId, copyErrState.themeFilter || 'all', true);
+  }
+
   function pickCopyErrLine(lineIdx) {
     if (copyErrState.phase !== 'line') return;
-    const item = COPY_ERR_BANK_4E[copyErrState.idx];
+    const item = copyErrState.activeList[copyErrState.idx];
+    if (!item) return;
     copyErrState.pickedLine = lineIdx;
     if (lineIdx === item.errLine) {
       copyErrState.phase = 'why';
@@ -521,7 +962,8 @@
 
   function pickCopyErrWhy(whyIdx) {
     if (copyErrState.phase !== 'why') return;
-    const item = COPY_ERR_BANK_4E[copyErrState.idx];
+    const item = copyErrState.activeList[copyErrState.idx];
+    if (!item) return;
     copyErrState.pickedWhy = whyIdx;
     copyErrState.phase = 'done_item';
     if (whyIdx === item.okWhy) {
@@ -544,17 +986,18 @@
   }
 
   function nextCopyErrItem() {
-    if (copyErrState.idx < COPY_ERR_BANK_4E.length - 1) {
+    const total = copyErrState.activeList.length;
+    if (copyErrState.idx < total - 1) {
       copyErrState.idx++;
       copyErrState.phase = 'line';
       copyErrState.pickedLine = -1;
       copyErrState.pickedWhy = -1;
     } else {
       copyErrState.phase = 'summary';
-      if (copyErrState.isStudent) {
-        const pct = Math.round((copyErrState.score / COPY_ERR_BANK_4E.length) * 100);
+      if (copyErrState.isStudent && total > 0) {
+        const pct = Math.round((copyErrState.score / total) * 100);
         if (typeof window.saveLocalExStats === 'function') window.saveLocalExStats('ex_copie_eleve_4e', copyErrState.score * 6 + 15, pct);
-        if (typeof window.buildAutoValidationCode === 'function') copyErrState.valCode = window.buildAutoValidationCode(copyErrState.score, COPY_ERR_BANK_4E.length, 'ERR');
+        if (typeof window.buildAutoValidationCode === 'function') copyErrState.valCode = window.buildAutoValidationCode(copyErrState.score, total, 'ERR');
         if (typeof window.renderPassportBar === 'function') window.renderPassportBar();
         if (typeof window.renderStudentStaircase === 'function') window.renderStudentStaircase();
         if (typeof window.renderCoachRattrapage === 'function') window.renderCoachRattrapage();
@@ -565,7 +1008,8 @@
 
   function copyErrCode() {
     if (!copyErrState.valCode) return;
-    const txt = `🔍 Copie d’Élève 4e : ${copyErrState.score}/${COPY_ERR_BANK_4E.length} — Code : ${copyErrState.valCode}`;
+    const total = copyErrState.activeList.length || COPY_ERR_BANK_4E.length;
+    const txt = `🔍 Copie d’Élève 4e : ${copyErrState.score}/${total} — Code : ${copyErrState.valCode}`;
     if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).catch(() => {});
     const b = document.getElementById('btnCopyErrCode');
     if (b) { b.textContent = '✓ Copié !'; setTimeout(() => { b.textContent = '📋 Copier mon code (Pronote)'; }, 1800); }
@@ -574,32 +1018,52 @@
   function renderCopyErrUI() {
     const box = document.getElementById(copyErrState.targetId);
     if (!box) return;
+    if (!copyErrState.activeList.length) copyErrState.activeList = buildCopyErrList(copyErrState.themeFilter, false);
+    const total = copyErrState.activeList.length;
+    const themes = getCopyErrThemes();
+
+    const filterBarHtml = `
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; background:#f8fafc; border:1.5px solid #cbd5e1; border-radius:12px; padding:8px 12px;">
+        <div style="display:flex; align-items:center; gap:7px; flex-wrap:wrap; flex:1;">
+          <strong style="font-size:0.8rem; color:#334155;">🎯 Notion :</strong>
+          <select class="${copyErrState.isStudent ? 'auto-select' : 'hub-select'}" style="flex:1; min-width:190px; max-width:300px; font-weight:800;" onchange="setCopyErrTheme(this.value)">
+            <option value="all" ${copyErrState.themeFilter === 'all' ? 'selected' : ''}>📚 Tous les thèmes (${COPY_ERR_BANK_4E.length} copies)</option>
+            ${themes.map(th => {
+              const cnt = COPY_ERR_BANK_4E.filter(it => it.theme === th).length;
+              return `<option value="${esc(th)}" ${copyErrState.themeFilter === th ? 'selected' : ''}>${esc(th)} (${cnt})</option>`;
+            }).join('')}
+          </select>
+        </div>
+        <button type="button" class="btn btn-secondary" style="padding:5px 11px; font-size:0.8rem;" onclick="shuffleCopyErrList()" title="Mélanger l’ordre des copies">🔀 Mélanger</button>
+      </div>`;
 
     if (copyErrState.phase === 'summary') {
-      const pct = Math.round((copyErrState.score / COPY_ERR_BANK_4E.length) * 100);
+      const pct = total ? Math.round((copyErrState.score / total) * 100) : 0;
       box.innerHTML = `
+        ${filterBarHtml}
         <div style="background:linear-gradient(135deg,#eef2ff,#f0fdf4); border:2px solid #4f46e5; border-radius:16px; padding:22px; text-align:center; display:flex; flex-direction:column; align-items:center; gap:10px;">
           <div style="font-size:2.4rem;">🔍🏆</div>
-          <div style="font-size:1.3rem; font-weight:900; color:#1e1b4b;">Œil de Correcteur : ${copyErrState.score} / ${COPY_ERR_BANK_4E.length} (${pct} %)</div>
+          <div style="font-size:1.3rem; font-weight:900; color:#1e1b4b;">Œil de Correcteur : ${copyErrState.score} / ${total} (${pct} %)</div>
           ${copyErrState.valCode ? `
             <div class="auto-code-box" style="margin:0; padding:6px 14px;">${esc(copyErrState.valCode)}</div>
             <button type="button" class="btn btn-secondary" id="btnCopyErrCode" onclick="copyErrCode()">📋 Copier mon code (Pronote)</button>` : ''}
-          <button type="button" class="btn btn-primary" onclick="startCopyErr(${copyErrState.isStudent}, '${copyErrState.targetId}')">🔄 Recommencer les 12 copies</button>
+          <button type="button" class="btn btn-primary" onclick="startCopyErr(${copyErrState.isStudent}, '${copyErrState.targetId}', '${esc(copyErrState.themeFilter)}', true)">🔄 Recommencer (${total} copies)</button>
         </div>`;
       return;
     }
 
-    const item = COPY_ERR_BANK_4E[copyErrState.idx];
+    const item = copyErrState.activeList[copyErrState.idx];
     const wrongLineAlert = (copyErrState.phase === 'line' && copyErrState.pickedLine !== -1 && copyErrState.pickedLine !== item.errLine);
 
     box.innerHTML = `
+      ${filterBarHtml}
       <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
-        <span class="flash-cat-pill">🔍 Copie ${copyErrState.idx + 1} / ${COPY_ERR_BANK_4E.length} • ${esc(item.theme)}</span>
+        <span class="flash-cat-pill">🔍 Copie ${copyErrState.idx + 1} / ${total} • ${esc(item.theme)}</span>
         <span class="flash-cat-pill" style="background:#dcfce7; color:#166534;">Score : ${copyErrState.score}</span>
       </div>
 
       <div style="background:#fffbeb; border:1.5px solid #f59e0b; border-radius:12px; padding:10px 14px; font-weight:800; color:#78350f; font-size:0.94rem;">
-        📝 Énoncé : ${esc(item.prompt)}
+        📝 Énoncé : ${fmtCopyErrMath(item.prompt)}
       </div>
 
       <div style="background:#ffffff; border:2px solid #cbd5e1; border-radius:14px; padding:14px 16px; box-shadow:0 4px 14px rgba(15,23,42,0.06);">
@@ -615,7 +1079,7 @@
             return `
               <button type="button" ${copyErrState.phase !== 'line' ? 'disabled' : ''} onclick="pickCopyErrLine(${i})" style="text-align:left; padding:10px 13px; border-radius:10px; border:2px solid ${bd}; background:${bg}; color:#0f172a; font-weight:800; font-size:0.92rem; cursor:${copyErrState.phase === 'line' ? 'pointer' : 'default'}; font-family:inherit; display:flex; gap:10px; align-items:center;">
                 <span style="background:${isFoundErr ? '#dc2626' : '#334155'}; color:#ffffff; border-radius:6px; padding:2px 8px; font-size:0.76rem; flex-shrink:0;">L${i + 1}</span>
-                <span>${esc(ln)}</span>
+                <span>${fmtCopyErrMath(ln)}</span>
               </button>`;
           }).join('')}
         </div>
@@ -627,20 +1091,20 @@
           <div style="font-weight:900; color:#1e1b4b; font-size:0.92rem;">🧠 Étape 2 — Explique pourquoi la ligne L${item.errLine + 1} est fausse :</div>
           ${item.whyOpts.map((opt, j) => `
             <button type="button" onclick="pickCopyErrWhy(${j})" style="text-align:left; padding:9px 12px; border-radius:9px; border:1.5px solid #818cf8; background:#ffffff; color:#0f172a; font-weight:800; font-size:0.88rem; cursor:pointer; font-family:inherit;">
-              ${String.fromCharCode(65 + j)}. ${esc(opt)}
+              ${String.fromCharCode(65 + j)}. ${fmtCopyErrMath(opt)}
             </button>`).join('')}
         </div>` : ''}
 
       ${copyErrState.phase === 'done_item' ? `
         <div style="background:${copyErrState.pickedWhy === item.okWhy ? '#f0fdf4' : '#fef2f2'}; border:2px solid ${copyErrState.pickedWhy === item.okWhy ? '#16a34a' : '#dc2626'}; border-radius:14px; padding:13px 15px; display:flex; flex-direction:column; gap:8px;">
           <div style="font-weight:900; color:${copyErrState.pickedWhy === item.okWhy ? '#14532d' : '#991b1b'};">
-            ${copyErrState.pickedWhy === item.okWhy ? '🎉 Excellente analyse !' : '💡 Explication attendue :'} ${esc(item.whyOpts[item.okWhy])}
+            ${copyErrState.pickedWhy === item.okWhy ? '🎉 Excellente analyse !' : '💡 Explication attendue :'} ${fmtCopyErrMath(item.whyOpts[item.okWhy])}
           </div>
           <div style="background:#ffffff; border:1.5px solid #16a34a; border-radius:9px; padding:9px 12px; color:#14532d; font-weight:800; font-size:0.9rem;">
-            ✅ <strong>Rédaction corrigée :</strong> ${esc(item.correction)}
+            ✅ <strong>Rédaction corrigée :</strong> ${fmtCopyErrMath(item.correction)}
           </div>
           <div style="display:flex; justify-content:flex-end;">
-            <button type="button" class="btn btn-primary" onclick="nextCopyErrItem()">${copyErrState.idx < COPY_ERR_BANK_4E.length - 1 ? 'Copie suivante →' : 'Voir le bilan 🏆'}</button>
+            <button type="button" class="btn btn-primary" onclick="nextCopyErrItem()">${copyErrState.idx < total - 1 ? 'Copie suivante →' : 'Voir le bilan 🏆'}</button>
           </div>
         </div>` : ''}`;
   }
@@ -1016,7 +1480,7 @@
   // Auto-registration in Ctrl+K Command Palette (no more editing v145_modules.js in future!)
   if (typeof window.registerCmdTool === 'function') {
     window.registerCmdTool({ id: 'tool_bal',   cat: '⚖️ Atelier', icon: '⚖️', label: 'Balance d’Équations interactive (TBI)', kw: 'balance equation resoudre membre x', run: openBalanceEqModal });
-    window.registerCmdTool({ id: 'tool_cerr',  cat: '🔍 Rituel',  icon: '🔍', label: 'Copie d’Élève : Trouve la ligne fausse (12)', kw: 'copie eleve erreur ligne fausse corriger', run: openCopyErrModal });
+    window.registerCmdTool({ id: 'tool_cerr',  cat: '🔍 Rituel',  icon: '🔍', label: 'Copie d’Élève : Trouve la ligne fausse (36 • par thème)', kw: 'copie eleve erreur ligne fausse corriger', run: openCopyErrModal });
     window.registerCmdTool({ id: 'tool_fiveq', cat: '⏱️ Rituel',  icon: '⏱️', label: '5 Questions / 5 Minutes enchaînées (Plein écran TBI)', kw: '5 questions 5 minutes chrono auto debut heure', run: openFiveQSetupModal });
   }
 
@@ -1035,6 +1499,8 @@
   window.pickCopyErrWhy = pickCopyErrWhy;
   window.nextCopyErrItem = nextCopyErrItem;
   window.copyErrCode = copyErrCode;
+  window.setCopyErrTheme = setCopyErrTheme;
+  window.shuffleCopyErrList = shuffleCopyErrList;
 
   window.openFiveQSetupModal = openFiveQSetupModal;
   window.closeFiveQSetupModal = closeFiveQSetupModal;
