@@ -88,6 +88,7 @@ function renderBeltsModalBody() {
         ${(window.CALC_BELTS_UNIFIED && window.CALC_BELTS_UNIFIED.find(x => x.id === belt.id)?.skills) ? `<div style="display:flex; flex-wrap:wrap; gap:4px; margin-top:6px;">${window.CALC_BELTS_UNIFIED.find(x => x.id === belt.id).skills.map(s => `<span style="font-size:0.72rem; font-weight:800; padding:2px 8px; border-radius:999px; background:#ffffff; border:1px solid ${belt.border}; color:${belt.color};">✓ ${s}</span>`).join('')}</div>` : ''}
       </div>
       <div style="display:flex; gap:7px; flex-wrap:wrap;">
+        <button type="button" class="btn btn-success" onclick="openBeltTbiProjection('A')">📺 Projeter au TBI (3 min)</button>
         <button type="button" class="btn btn-secondary" onclick="regenerateBeltsPreview()">🎲 Régénérer</button>
         <button type="button" class="btn btn-primary" onclick="printBeltCoupons4Up()">🖨️ Imprimer (4 coupons / A4 + Corrigé)</button>
       </div>
@@ -1149,3 +1150,158 @@ function renderCalcPyrTbiUI() {
       </div>
     </div>`;
 }
+
+/* ==================== MODE PROJECTION TBI 3 MIN — CEINTURES DE CALCUL (v197) ==================== */
+const beltProjState = {
+  subject: 'A',
+  showAns: false,
+  revealedSet: new Set(),
+  remSec: 180,
+  running: false,
+  timer: null
+};
+
+function formatBeltClock(sec) {
+  const s = Math.max(0, Math.floor(sec));
+  const m = Math.floor(s / 60);
+  const r = s % 60;
+  return `${String(m).padStart(2, '0')}:${String(r).padStart(2, '0')}`;
+}
+
+function stopBeltTbiTimer() {
+  if (beltProjState.timer) {
+    clearInterval(beltProjState.timer);
+    beltProjState.timer = null;
+  }
+  beltProjState.running = false;
+}
+
+function toggleBeltTbiTimer() {
+  if (beltProjState.running) {
+    stopBeltTbiTimer();
+    renderBeltTbiProjection();
+    return;
+  }
+  if (beltProjState.remSec <= 0) beltProjState.remSec = 180;
+  beltProjState.running = true;
+  beltProjState.timer = setInterval(() => {
+    beltProjState.remSec = Math.max(0, beltProjState.remSec - 1);
+    const clk = document.getElementById('beltTbiClockDisplay');
+    if (clk) {
+      clk.textContent = formatBeltClock(beltProjState.remSec);
+      clk.style.color = beltProjState.remSec <= 30 ? '#fca5a5' : '#fde047';
+    }
+    if (beltProjState.remSec <= 0) {
+      stopBeltTbiTimer();
+      try { if (typeof playBip === 'function') playBip(880, 0.25); } catch (e) {}
+      renderBeltTbiProjection();
+    }
+  }, 1000);
+  renderBeltTbiProjection();
+}
+
+function resetBeltTbiTimer() {
+  stopBeltTbiTimer();
+  beltProjState.remSec = 180;
+  renderBeltTbiProjection();
+}
+
+function openBeltTbiProjection(subj) {
+  if (subj === 'A' || subj === 'B') beltProjState.subject = subj;
+  if (!beltsTbiState.subjectA.length) regenerateBeltsPreview();
+  stopBeltTbiTimer();
+  beltProjState.remSec = 180;
+  beltProjState.showAns = false;
+  beltProjState.revealedSet = new Set();
+
+  let ov = document.getElementById('beltTbiOverlay');
+  if (!ov) {
+    ov = document.createElement('div');
+    ov.id = 'beltTbiOverlay';
+    ov.className = 'flash-overlay';
+    ov.style.zIndex = '430';
+    document.body.appendChild(ov);
+  }
+  renderBeltTbiProjection();
+  ov.classList.add('open');
+}
+
+function closeBeltTbiProjection() {
+  stopBeltTbiTimer();
+  const ov = document.getElementById('beltTbiOverlay');
+  if (ov) ov.classList.remove('open');
+}
+
+function toggleBeltTbiItemAns(idx) {
+  if (beltProjState.revealedSet.has(idx)) beltProjState.revealedSet.delete(idx);
+  else beltProjState.revealedSet.add(idx);
+  renderBeltTbiProjection();
+}
+
+function regenBeltTbiProjection() {
+  stopBeltTbiTimer();
+  beltProjState.remSec = 180;
+  beltProjState.showAns = false;
+  beltProjState.revealedSet = new Set();
+  regenerateBeltsPreview();
+  renderBeltTbiProjection();
+}
+
+function renderBeltTbiProjection() {
+  const ov = document.getElementById('beltTbiOverlay');
+  if (!ov) return;
+  const belt = CALC_BELTS.find(b => b.id === beltsTbiState.beltId) || CALC_BELTS[0];
+  const uBelt = (window.CALC_BELTS_UNIFIED && window.CALC_BELTS_UNIFIED.find(x => x.id === belt.id)) || belt;
+  const list = beltProjState.subject === 'B' ? beltsTbiState.subjectB : beltsTbiState.subjectA;
+  const expired = beltProjState.remSec <= 0;
+
+  ov.innerHTML = `
+    <header class="flash-topbar" style="border-bottom:4px solid ${belt.border};">
+      <div class="flash-topbar-title" style="flex-wrap:wrap; gap:10px;">
+        <span>${belt.emoji} <strong>${belt.name}</strong> — Projection TBI</span>
+        <div style="display:inline-flex; background:rgba(255,255,255,0.14); padding:3px; border-radius:9px; gap:3px;">
+          <button type="button" onclick="beltProjState.subject='A'; beltProjState.revealedSet=new Set(); renderBeltTbiProjection();" style="border:none; border-radius:6px; padding:4px 10px; font-size:0.8rem; font-weight:800; cursor:pointer; background:${beltProjState.subject === 'A' ? '#ffffff' : 'transparent'}; color:${beltProjState.subject === 'A' ? '#0f172a' : '#e2e8f0'};">📘 Sujet A</button>
+          <button type="button" onclick="beltProjState.subject='B'; beltProjState.revealedSet=new Set(); renderBeltTbiProjection();" style="border:none; border-radius:6px; padding:4px 10px; font-size:0.8rem; font-weight:800; cursor:pointer; background:${beltProjState.subject === 'B' ? '#ffffff' : 'transparent'}; color:${beltProjState.subject === 'B' ? '#0f172a' : '#e2e8f0'};">📗 Sujet B</button>
+        </div>
+        <span style="display:inline-flex; align-items:center; gap:6px; background:rgba(15,23,42,0.55); border:1.5px solid rgba(255,255,255,0.28); padding:4px 12px; border-radius:999px; font-family:monospace; font-size:1.25rem; font-weight:900; color:${beltProjState.remSec <= 30 ? '#fca5a5' : '#fde047'};">
+          ⏳ <span id="beltTbiClockDisplay">${formatBeltClock(beltProjState.remSec)}</span>
+        </span>
+      </div>
+      <div style="display:flex; align-items:center; gap:7px; flex-wrap:wrap;">
+        <button type="button" class="btn ${beltProjState.running ? 'btn-secondary' : 'btn-success'}" onclick="toggleBeltTbiTimer()">${beltProjState.running ? '⏸ Pause' : '▶ Démarrer 3 min'}</button>
+        <button type="button" class="btn btn-ghost" onclick="resetBeltTbiTimer()" title="Remettre le chrono à 03:00">↺ 3:00</button>
+        <button type="button" class="btn btn-primary" onclick="beltProjState.showAns=!beltProjState.showAns; renderBeltTbiProjection();">${beltProjState.showAns ? '🙈 Masquer corrigé' : '👁️ Corrigé TBI'}</button>
+        <button type="button" class="btn btn-ghost" onclick="regenBeltTbiProjection()" title="Tirer 10 nouvelles questions">🎲 Nouveau</button>
+        <button type="button" class="btn btn-pdf" onclick="closeBeltTbiProjection()">✕ Fermer</button>
+      </div>
+    </header>
+    <div class="flash-body" style="padding:18px 22px 28px; width:100%;">
+      <div style="width:100%; max-width:1180px; display:flex; flex-direction:column; gap:14px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; background:var(--bg-card, #ffffff); border:2px solid ${belt.border}; border-radius:14px; padding:10px 16px;">
+          <div style="font-size:0.96rem; font-weight:800; color:var(--text-main, #0f172a);">${uBelt.desc}</div>
+          <div style="font-size:0.86rem; font-weight:900; color:${belt.color};">🚫 Sans calculatrice • 🎯 Validée dès 8 / 10</div>
+        </div>
+        ${expired ? `<div style="background:#dc2626; color:#ffffff; padding:12px 18px; border-radius:14px; font-size:1.15rem; font-weight:900; text-align:center;">⏰ TEMPS ÉCOULÉ ! Posez les stylos, on passe à la correction.</div>` : ''}
+        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(380px, 1fr)); gap:12px;">
+          ${list.map((it, idx) => {
+            const show = beltProjState.showAns || beltProjState.revealedSet.has(idx);
+            return `
+              <div onclick="toggleBeltTbiItemAns(${idx})" title="Cliquer pour révéler/masquer cette réponse" style="cursor:pointer; background:var(--bg-card, #ffffff); border:2px solid ${show ? '#16a34a' : 'var(--border-color, #cbd5e1)'}; border-radius:14px; padding:14px 16px; display:flex; align-items:center; justify-content:space-between; gap:12px; box-shadow:var(--shadow-sm);">
+                <div style="display:flex; align-items:center; gap:12px; font-size:1.28rem; font-weight:700; color:var(--text-main, #0f172a); line-height:1.45;">
+                  <span style="min-width:34px; height:34px; border-radius:50%; background:${belt.color}; color:#ffffff; display:inline-flex; align-items:center; justify-content:center; font-size:0.95rem; font-weight:900; flex-shrink:0;">${idx + 1}</span>
+                  <span>${it.q}</span>
+                </div>
+                ${show ? `<span style="background:#dcfce7; color:#14532d; border:1.5px solid #16a34a; border-radius:10px; padding:5px 12px; font-size:1.15rem; font-weight:900; white-space:nowrap;">${it.a}</span>` : `<span style="font-size:0.78rem; color:var(--text-muted, #94a3b8); font-weight:800; white-space:nowrap;">👁️</span>`}
+              </div>`;
+          }).join('')}
+        </div>
+      </div>
+    </div>`;
+}
+
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') {
+    const ov = document.getElementById('beltTbiOverlay');
+    if (ov && ov.classList.contains('open')) closeBeltTbiProjection();
+  }
+});
