@@ -1,28 +1,37 @@
-ESPACE VIDÉOPROJECTION MATHS 4e — COLLÈGE PAUL HERMANN (v187)
-Pack Ergonomie Mobile & Tablette (Portail Élèves sur smartphone + Interface Prof / Télécommande tablette)
+ESPACE VIDÉOPROJECTION MATHS 4e — COLLÈGE PAUL HERMANN (v188)
+Balance d'Équations unifiée, Partir d'une difficulté enrichi, 36 Copies d'Élève, 77 Trouve l'erreur (sans spoiler), 24 Tâches Complexes & Sélecteur de classe dans les Jeux
 ====================================================================================================
 
-1. AMÉLIORATIONS DE LA VERSION v187 (100 % NON-DESTRUCTIF SUR GRAND ÉCRAN TBI)
-------------------------------------------------------------------------------
-1) 📱 Portail Élèves optimisé Smartphone & Tablette (`eleves.html`) :
-   * Barre du haut et barre d'onglets principale transformées en rubans défilants horizontaux
-     fluides (1 seule ligne, zones tactiles ≥ 44 px, fini l'empilement sur 3–4 lignes).
-   * Anti-zoom automatique iOS/Android (`font-size: 16px` sur tous les champs de saisie) et
-     mini-clavier maths agrandi au pouce pour le mode « ✍️ Réponse libre ».
-   * Grilles de jeux (Morpion, Puissance 4, Bataille Navale, Pixel Art) centrées et contenues
-     dans la largeur de l'écran sans aucun débordement horizontal.
-   * Modales et Manipulateurs Visuels en plein écran mobile (1 colonne propre + curseurs tactiles
-     plus larges) et calculatrice flottante bornée à la largeur du téléphone.
-2) 📲 Interface Prof optimisée Tablette & Téléphone (`css/app.css`) :
-   * Popovers et méga-menus (Rituels & Jeux, Classes, Chapitres, Minuteur, Outils) ancrés dans
-     l'écran sur mobile/tablette compacte pour ne plus jamais être coupés sur les bords.
-   * Vue Séance en mode « télécommande prof » : barre Précédent / Suivant collée en bas d'écran
-     avec gros boutons tactiles, barre d'annotation scrollable et masquage des raccourcis clavier.
-   * Modales et overlays dynamiques (Vrai/Faux, Estimation, Piège/Astuce, Plausible, Manipulateurs)
-     passant automatiquement en 1 colonne plein écran sous 767 px.
-- Cache PWA v187 (`maths4e-paul-hermann-v187`).
-
-2. FICHIERS MODIFIÉS DEPUIS LA v186 (5 fichiers)
+1. NOUVEAUTÉS & AMÉLIORATIONS DE LA VERSION v188
 ------------------------------------------------
-- Racine : index.html, eleves.html, sw.js, LISEZMOI.txt
-- css/   : app.css
+1) ⚖️ Fusion Balance d'Équations & Nettoyage des menus (`js/v173_modules.js`, `js/v158_modules.js`, `index.html`) :
+   * L'onglet « ⚖️ Balance d'Équations » dans 🧱 Manipulateurs Visuels combine désormais les deux outils :
+     - 🧭 Mode Guidé (Pas-à-Pas sur banque d'équations)
+     - 🎛️ Mode Libre + Générateur (Niv. 1 ax+b=d et Niv. 2 ax+b=cx+d + opérations libres ±c, ±x, ÷a).
+   * Retrait des doublons « Animation Moyenne (Verres / Miel) » et « Balance d'Équations » des menus
+     déroulants (Hub & Séance) : tout est désormais regroupé dans 🧱 Manipulateurs Visuels et Ctrl+K.
+2) 🎯 Partir d'une difficulté enrichi (`js/v167_modules.js`) :
+   * Chaque prérequis (Étape 0) propose désormais 5 exercices d'application progressifs + un bouton
+     « 🎲 Nouvelles valeurs » pour régénérer des séries infinies sur le prérequis bloquant, avec
+     compteur X/5 et fractions en MathML vertical.
+3) 🔍 Copie d'Élève : Trouve la ligne fausse (`js/v158_modules.js`, `index.html`) :
+   * Banque triplée : de 12 à 36 copies d'élèves couvrant 10 thèmes de 4e.
+   * Ajout d'un sélecteur de notion/thème + bouton « 🔀 Mélanger » + fractions en MathML vertical.
+4) 🕵️ Trouve l'erreur ! — Zéro spoiler & 77 modèles (`chapitres/trouve_erreur_4e.js`, `js/rituels_jeux.js`, `eleves.html`) :
+   * Le titre diagnostic est masqué tant que l'erreur n'est pas révélée (TBI & Portail Élèves),
+     pour ne plus donner la réponse à l'avance.
+   * Ajout de 33 nouveaux modèles génératifs : minimum 4 modèles par chapitre sur les 19 chapitres
+     (77 modèles génératifs au total).
+5) 🧩 Tâches Complexes doublées (`js/v137_modules.js`, `index.html`) :
+   * Passage de 12 à 24 tâches complexes contextualisées (La Réunion) couvrant tout le programme de 4e,
+     avec filtre par chapitre/thème.
+6) 👥 Changement de classe direct dans les Jeux TBI (`index.html`, `js/rituels_jeux.js`) :
+   * Le badge classe en haut du Coin Jeux TBI et du Duel TBI est désormais cliquable (« 👥 4e A ▾ »)
+     pour basculer de classe sans quitter la partie (met à jour élèves et compteur d'îlots).
+- Cache PWA v188 (`maths4e-paul-hermann-v188`).
+
+2. FICHIERS MODIFIÉS DEPUIS LA v187 (10 fichiers)
+-------------------------------------------------
+- Racine     : index.html, eleves.html, sw.js, LISEZMOI.txt
+- chapitres/ : trouve_erreur_4e.js
+- js/        : rituels_jeux.js, v137_modules.js, v158_modules.js, v167_modules.js, v173_modules.js
