@@ -866,3 +866,310 @@ function genDuelQuestion(theme, diff = 0) {
   const { options, correctIdx } = makeUniqueChoices(ans, [frac(String(n1 + n2), String(d * 2)), frac(String(n1 * n2), String(d)), frac(String(n1 + n2 + 1), String(d))]);
   return { cat: 'Fractions (+)', q: `${frac(String(n1), String(d))} + ${frac(String(n2), String(d))} = ?`, options, correctIdx, explain: `Même dénominateur : (${n1} + ${n2})/${d} = ${ans}.` };
 }
+
+
+/* ==========================================================================
+ * CEINTURES DE CALCUL MENTAL 4e — GÉNÉRATEUR UNIFIÉ TBI / PDF & PORTAIL ÉLÈVES (v196)
+ * Parité 100 % : toutes les notions PDF + Portail Élèves conservées sans perte.
+ * ========================================================================== */
+const CALC_BELTS_UNIFIED = [
+  {
+    id: 'blanche', name: 'Ceinture Blanche', shortName: 'Blanche', emoji: '⬜',
+    color: '#475569', bg: '#f8fafc', border: '#94a3b8',
+    desc: 'Tables, divisions exactes, doubles/moitiés/quarts & compléments à 100',
+    skills: ['Tables (×)', 'Divisions exactes (÷)', 'Double / Moitié', 'Quart (÷ 4)', 'Compléments à 100']
+  },
+  {
+    id: 'jaune', name: 'Ceinture Jaune', shortName: 'Jaune', emoji: '🟨',
+    color: '#a16207', bg: '#fefce8', border: '#eab308',
+    desc: 'Nombres relatifs : additions, soustractions & soustraction d’un négatif',
+    skills: ['Additions (a + b)', 'Soustractions (a − b)', 'Soustraire un négatif : a − (−b)']
+  },
+  {
+    id: 'orange', name: 'Ceinture Orange', shortName: 'Orange', emoji: '🟧',
+    color: '#c2410c', bg: '#fff7ed', border: '#f97316',
+    desc: 'Relatifs : ×, ÷, soustraction d’un négatif, priorités & piège (−a)² vs −a²',
+    skills: ['Produit (×)', 'Quotient (÷)', 'a − (−b)', 'Priorités (a + b × c)', 'Piège (−a)² vs −a²']
+  },
+  {
+    id: 'verte', name: 'Ceinture Verte', shortName: 'Verte', emoji: '🟩',
+    color: '#15803d', bg: '#f0fdf4', border: '#22c55e',
+    desc: 'Fractions : +, −, ×, ÷, simplifications, fraction d’une quantité & décimales',
+    skills: ['+ / − même dénom.', '+ / − dénom. multiples', 'Simplification', 'Fraction d’une quantité', 'a/b × multiple', 'Écriture décimale', 'Multiplication (×)', 'Division (÷)']
+  },
+  {
+    id: 'bleue', name: 'Ceinture Bleue', shortName: 'Bleue', emoji: '🟦',
+    color: '#1d4ed8', bg: '#eff6ff', border: '#3b82f6',
+    desc: 'Puissances de 10, petites puissances, préfixes scientifiques & carrés/racines',
+    skills: ['Carrés parfaits (n²)', 'Racines carrées (√)', '10ᵃ × 10ᵇ', '10ᵃ ÷ 10ᵇ', 'Écritures décimales (10ⁿ, 2³, 3³)', 'Préfixes (kilo, méga, milli…)']
+  },
+  {
+    id: 'marron', name: 'Ceinture Marron', shortName: 'Marron', emoji: '🟫',
+    color: '#78350f', bg: '#fef3c7', border: '#92400e',
+    desc: 'Calcul littéral (réduire, développer, substituer) & équations (dont ax+b = cx+d, test)',
+    skills: ['Réduire ax+bx & ax×bx', 'Développer k(x+b)', 'Substitution', 'Équations ax=b / x+b=c', 'Équations ax+b=c', 'Équations ax+b=cx+d', 'Tester une solution']
+  },
+  {
+    id: 'noire', name: 'Ceinture Noire', shortName: 'Noire', emoji: '⬛',
+    color: '#0f172a', bg: '#e2e8f0', border: '#0f172a',
+    desc: 'Grand Mix Défi 4e : tout le programme (relatifs, fractions, puissances, littéral, équations, prop., Pythagore, vitesses)',
+    skills: ['Relatifs avancés & signes', 'Fractions (× / ÷)', 'Puissances & notation sci.', 'Littéral & factorisation', 'Équations avancées', 'Proportionnalité / Ratios / %', 'Pythagore & réciproque', 'Vitesses & durées']
+  }
+];
+
+function _beltWrapDuelQ(theme, diff) {
+  const qObj = genDuelQuestion(theme, diff);
+  const ans = qObj.options[qObj.correctIdx];
+  const eligible = (typeof window.isFreeAnswerEligible === 'function') ? window.isFreeAnswerEligible(ans) : true;
+  return {
+    q: qObj.q,
+    a: ans,
+    explain: qObj.explain || '',
+    quickChoices: eligible ? null : qObj.options.slice()
+  };
+}
+
+function genUnifiedBeltItemByMode(beltId, mode) {
+  const fR = (n) => (n < 0 ? `−${Math.abs(n)}` : String(n));
+  const f2 = (n) => (n < 0 ? `(−${Math.abs(n)})` : String(n));
+  const mkFrac = (n, d) => (typeof frac === 'function' ? frac(String(n), String(d)) : `${n}/${d}`);
+  const gcd2 = (a, b) => (b === 0 ? Math.abs(a) : gcd2(b, a % b));
+  const simFrac = (n, d) => {
+    const g = gcd2(n, d);
+    const rn = n / g, rd = d / g;
+    return rd === 1 ? String(rn) : mkFrac(rn, rd);
+  };
+
+  /* --- ⬜ BLANCHE --- */
+  if (beltId === 'blanche') {
+    if (mode === 'mul') {
+      const a = pick([6, 7, 8, 9, 12]), b = pick([4, 5, 6, 7, 8, 9]);
+      return { q: `<strong>${a} × ${b}</strong> = ?`, a: String(a * b), explain: `${a} × ${b} = ${a * b}.` };
+    }
+    if (mode === 'div') {
+      const b = pick([4, 6, 7, 8, 9]), qv = pick([4, 5, 6, 7, 8, 9]);
+      return { q: `<strong>${b * qv} ÷ ${b}</strong> = ?`, a: String(qv), explain: `${b} × ${qv} = ${b * qv}.` };
+    }
+    if (mode === 'double_half') {
+      if (Math.random() < 0.5) {
+        const n = pick([14, 17, 23, 28, 35, 46, 55, 65]);
+        return { q: `Quel est le <strong>double</strong> de <strong>${n}</strong> ?`, a: String(n * 2), explain: `2 × ${n} = ${n * 2}.` };
+      }
+      const n = pick([26, 34, 48, 54, 68, 76, 84, 92]);
+      return { q: `Quelle est la <strong>moitié</strong> de <strong>${n}</strong> ?`, a: String(n / 2), explain: `${n} ÷ 2 = ${n / 2}.` };
+    }
+    if (mode === 'quarter') {
+      const n = pick([24, 36, 48, 60, 72, 84, 96]);
+      return { q: `Quel est le <strong>quart</strong> de <strong>${n}</strong> (÷ 4) ?`, a: String(n / 4), explain: `${n} ÷ 4 = ${n / 4}.` };
+    }
+    const a = pick([27, 34, 38, 46, 53, 67, 72, 84]);
+    return { q: `<strong>100 − ${a}</strong> = ?`, a: String(100 - a), explain: `${a} + ${100 - a} = 100.` };
+  }
+
+  /* --- 🟨 JAUNE --- */
+  if (beltId === 'jaune') {
+    if (mode === 'subNeg') {
+      const a = pick([-7, -4, -2, 3, 5, 8]), b = -pick([3, 4, 5, 6, 7]);
+      return { q: `<strong>${fR(a)} − ${f2(b)}</strong> = ?`, a: fR(a - b), explain: `Soustraire ${f2(b)}, c’est ajouter ${Math.abs(b)} : ${fR(a - b)}.` };
+    }
+    if (mode === 'sub') {
+      const a = pick([-8, -5, -3, 2, 4]), b = pick([5, 6, 7, 8, 9]);
+      return { q: `<strong>${fR(a)} − ${b}</strong> = ?`, a: fR(a - b), explain: `${fR(a)} − ${b} = ${fR(a - b)}.` };
+    }
+    const a = pick([-11, -8, -6, -4, 5, 7]), b = pick([-9, -7, -5, 4, 6]);
+    return { q: `<strong>${fR(a)} + ${f2(b)}</strong> = ?`, a: fR(a + b), explain: `${fR(a)} + ${f2(b)} = ${fR(a + b)}.` };
+  }
+
+  /* --- 🟧 ORANGE --- */
+  if (beltId === 'orange') {
+    if (mode === 'mul') {
+      const a = pick([-8, -6, -5, -4, 3, 7]), b = -pick([2, 3, 4, 5, 6]);
+      return { q: `<strong>${fR(a)} × ${f2(b)}</strong> = ?`, a: fR(a * b), explain: `Règle des signes : ${fR(a * b)}.` };
+    }
+    if (mode === 'div') {
+      const d = -pick([3, 4, 5, 6, 7]), qv = pick([-7, -5, -3, 4, 6]);
+      return { q: `<strong>${fR(d * qv)} ÷ ${f2(d)}</strong> = ?`, a: fR(qv), explain: `${fR(d * qv)} ÷ ${f2(d)} = ${fR(qv)}.` };
+    }
+    if (mode === 'subNeg') {
+      const a = pick([-9, -6, -3, 4, 7]), b = -pick([4, 5, 6, 8]);
+      return { q: `<strong>${fR(a)} − ${f2(b)}</strong> = ?`, a: fR(a - b), explain: `Soustraire un négatif = ajouter son opposé : ${fR(a - b)}.` };
+    }
+    if (mode === 'sqTrap') {
+      const a = pick([3, 4, 5, 6, 7, 8]);
+      const par = Math.random() < 0.5;
+      return {
+        q: par ? `<strong>(−${a})²</strong> = ?` : `<strong>−${a}²</strong> = ?`,
+        a: fR(par ? a * a : -(a * a)),
+        explain: par ? `(−${a}) × (−${a}) = ${a * a}.` : `Le carré ne porte que sur ${a} : −(${a} × ${a}) = −${a * a}.`
+      };
+    }
+    const a = pick([-5, -3, 2, 4]), b = pick([-3, -2, 3]), c = pick([-4, -2, 3]);
+    return { q: `<strong>${fR(a)} + ${f2(b)} × ${f2(c)}</strong> = ?`, a: fR(a + b * c), explain: `Priorité à la multiplication : ${fR(a)} + ${f2(b * c)} = ${fR(a + b * c)}.` };
+  }
+
+  /* --- 🟩 VERTE --- */
+  if (beltId === 'verte') {
+    if (mode === 'sameAdd') {
+      const d = pick([5, 7, 8, 9]), a = randInt(1, d - 2), b = randInt(1, d - a);
+      const ans = simFrac(a + b, d);
+      return { q: `${mkFrac(a, d)} + ${mkFrac(b, d)} = ?`, a: ans, explain: `Même dénominateur : (${a} + ${b})/${d} = ${ans}.` };
+    }
+    if (mode === 'sameSub') {
+      const d = pick([5, 7, 8, 9]), n1 = randInt(3, d + 2), n2 = randInt(1, n1 - 1);
+      const ans = simFrac(n1 - n2, d);
+      return { q: `${mkFrac(n1, d)} − ${mkFrac(n2, d)} = ?`, a: ans, explain: `Même dénominateur : (${n1} − ${n2})/${d} = ${ans}.` };
+    }
+    if (mode === 'multDen') {
+      const cfg = pick([
+        { a: 1, b: 2, c: 1, d: 4, op: '+', rn: 3, rd: 4 },
+        { a: 1, b: 2, c: 1, d: 6, op: '+', rn: 2, rd: 3 },
+        { a: 1, b: 3, c: 1, d: 6, op: '+', rn: 1, rd: 2 },
+        { a: 2, b: 3, c: 1, d: 6, op: '+', rn: 5, rd: 6 },
+        { a: 3, b: 4, c: 1, d: 8, op: '+', rn: 7, rd: 8 },
+        { a: 3, b: 4, c: 1, d: 8, op: '−', rn: 5, rd: 8 },
+        { a: 5, b: 6, c: 1, d: 3, op: '−', rn: 1, rd: 2 }
+      ]);
+      const ans = mkFrac(cfg.rn, cfg.rd);
+      return { q: `${mkFrac(cfg.a, cfg.b)} ${cfg.op} ${mkFrac(cfg.c, cfg.d)} = ?`, a: ans, explain: `On met au même dénominateur puis on simplifie : ${cfg.rn}/${cfg.rd}.` };
+    }
+    if (mode === 'simp') {
+      const cfg = pick([[6, 8, 3, 4], [10, 15, 2, 3], [12, 18, 2, 3], [14, 21, 2, 3], [9, 12, 3, 4], [15, 20, 3, 4], [8, 12, 2, 3]]);
+      return { q: `Forme irréductible de <strong>${mkFrac(cfg[0], cfg[1])}</strong> ?`, a: mkFrac(cfg[2], cfg[3]), explain: `En simplifiant : ${cfg[2]}/${cfg[3]}.` };
+    }
+    if (mode === 'ofQty') {
+      const d = pick([3, 4, 5, 6]), n = randInt(1, d - 1), k = pick([4, 5, 6, 8]);
+      return { q: `Les <strong>${mkFrac(n, d)}</strong> de <strong>${d * k}</strong> = ?`, a: String(n * k), explain: `${d * k} ÷ ${d} = ${k}, puis ${k} × ${n} = ${n * k}.` };
+    }
+    if (mode === 'mulInt') {
+      const a = pick([2, 3, 4]), b = pick([3, 5]), c = pick([2, 3]);
+      return { q: `${mkFrac(a, b)} × ${b * c} = ?`, a: String(a * c), explain: `(${b * c} ÷ ${b}) × ${a} = ${a * c}.` };
+    }
+    if (mode === 'dec') {
+      const it = pick([['1', '2', '0,5'], ['1', '4', '0,25'], ['3', '4', '0,75'], ['3', '2', '1,5'], ['2', '5', '0,4'], ['4', '5', '0,8']]);
+      return { q: `Écriture décimale de <strong>${mkFrac(it[0], it[1])}</strong> = ?`, a: it[2], explain: `${it[0]} ÷ ${it[1]} = ${it[2]}.` };
+    }
+    if (mode === 'mulFrac') {
+      const a = pick([2, 3, 4]), b = pick([3, 5, 7]), c = pick([2, 3, 5]), d = pick([5, 7, 8]);
+      const ans = simFrac(a * c, b * d);
+      return { q: `${mkFrac(a, b)} × ${mkFrac(c, d)} = ?`, a: ans, explain: `On multiplie numérateurs et dénominateurs : ${ans}.` };
+    }
+    const a = pick([2, 3, 4]), b = pick([3, 5, 7]), c = pick([2, 3, 5]), d = pick([3, 4, 5]);
+    const ans = simFrac(a * d, b * c);
+    return { q: `${mkFrac(a, b)} ÷ ${mkFrac(c, d)} = ?`, a: ans, explain: `Diviser = multiplier par l’inverse : ${a}/${b} × ${d}/${c} = ${ans}.` };
+  }
+
+  /* --- 🟦 BLEUE --- */
+  if (beltId === 'bleue') {
+    if (mode === 'sq') {
+      const n = pick([6, 7, 8, 9, 11, 12, 13, 15]);
+      return { q: `<strong>${n}²</strong> = ?`, a: String(n * n), explain: `${n} × ${n} = ${n * n}.` };
+    }
+    if (mode === 'sqrt') {
+      const n = pick([4, 5, 6, 7, 8, 9, 10, 11, 12, 13]);
+      return { q: `<strong>√${n * n}</strong> = ?`, a: String(n), explain: `${n}² = ${n * n}.` };
+    }
+    if (mode === 'p10_mul') {
+      const a = pick([-3, -2, 2, 3, 4]), b = pick([-2, 2, 3, 5]);
+      const s = a + b;
+      return { q: `<strong>10<sup>${fR(a)}</sup> × 10<sup>${fR(b)}</sup></strong> = ?`, a: `10<sup>${fR(s)}</sup>`, explain: `On additionne les exposants : 10^(${a} + ${b}) = 10^${s}.` };
+    }
+    if (mode === 'p10_div') {
+      const a = pick([5, 6, 7, 8]), b = pick([2, 3, 4]);
+      const s = a - b;
+      return { q: `<strong>${mkFrac(`10<sup>${a}</sup>`, `10<sup>${b}</sup>`)}</strong> = ?`, a: `10<sup>${s}</sup>`, explain: `On soustrait les exposants : 10^(${a} − ${b}) = 10^${s}.` };
+    }
+    if (mode === 'p_dec') {
+      const it = pick([['10³', '1000'], ['10⁴', '10000'], ['10⁻¹', '0,1'], ['10⁻²', '0,01'], ['10⁰', '1'], ['2³', '8'], ['2⁴', '16'], ['3³', '27']]);
+      return { q: `Valeur décimale de <strong>${it[0]}</strong> = ?`, a: it[1], explain: `${it[0]} = ${it[1]}.` };
+    }
+    const it = pick([
+      { name: 'kilo (k)', exp: '3' }, { name: 'méga (M)', exp: '6' }, { name: 'giga (G)', exp: '9' },
+      { name: 'milli (m)', exp: '−3' }, { name: 'micro (µ)', exp: '−6' }, { name: 'nano (n)', exp: '−9' }
+    ]);
+    return {
+      q: `Quelle puissance de 10 correspond au préfixe <strong>${it.name}</strong> ?`,
+      a: `10<sup>${it.exp}</sup>`,
+      explain: `${it.name} correspond à 10^${it.exp}.`
+    };
+  }
+
+  /* --- 🟫 MARRON --- */
+  if (beltId === 'marron') {
+    if (mode === 'red_add') {
+      const a = pick([2, 3, 4, 5, 6]), b = pick([2, 3, 4, 5, 7]);
+      return { q: `Réduis : <strong>${a}x + ${b}x</strong>`, a: `${a + b}x`, explain: `(${a} + ${b})x = ${a + b}x.` };
+    }
+    if (mode === 'red_mul') {
+      const a = pick([2, 3, 4, 5]), b = pick([2, 3, 4]);
+      return { q: `Réduis : <strong>${a}x × ${b}x</strong>`, a: `${a * b}x²`, explain: `${a}×${b} = ${a * b} et x×x = x².` };
+    }
+    if (mode === 'dev') {
+      const k = pick([2, 3, 4, 5]), b = pick([2, 3, 4, 5, 6]);
+      return { q: `Développe : <strong>${k}(x + ${b})</strong>`, a: `${k}x + ${k * b}`, explain: `${k}×x + ${k}×${b} = ${k}x + ${k * b}.` };
+    }
+    if (mode === 'subst') {
+      const a = pick([2, 3, 4]), b = randInt(1, 6), x = randInt(2, 5);
+      return { q: `Calcule <strong>${a}x + ${b}</strong> pour <strong>x = ${x}</strong>`, a: String(a * x + b), explain: `${a}×${x} + ${b} = ${a * x + b}.` };
+    }
+    if (mode === 'eq1') {
+      if (Math.random() < 0.5) {
+        const a = pick([3, 4, 5, 6, 7]), x = randInt(2, 9);
+        return { q: `Résous : <strong>${a}x = ${a * x}</strong>`, a: `x = ${x}`, explain: `x = ${a * x} ÷ ${a} = ${x}.` };
+      }
+      const b = randInt(3, 9), x = randInt(2, 11);
+      return { q: `Résous : <strong>x + ${b} = ${x + b}</strong>`, a: `x = ${x}`, explain: `x = ${x + b} − ${b} = ${x}.` };
+    }
+    if (mode === 'eq2') {
+      const a = pick([2, 3, 4]), x = randInt(2, 7), b = randInt(2, 8);
+      return { q: `Résous : <strong>${a}x + ${b} = ${a * x + b}</strong>`, a: `x = ${x}`, explain: `${a}x = ${a * x} donc x = ${x}.` };
+    }
+    if (mode === 'eq3') {
+      const c = pick([2, 3]), dA = pick([2, 3]), x = randInt(2, 6), b = randInt(1, 5);
+      return { q: `Résous : <strong>${c + dA}x + ${b} = ${c}x + ${dA * x + b}</strong>`, a: `x = ${x}`, explain: `${dA}x = ${dA * x} donc x = ${x}.` };
+    }
+    // test solution (Oui / Non)
+    const a = pick([2, 3, 4]), b = randInt(1, 6), x = randInt(2, 5);
+    const isYes = Math.random() < 0.5;
+    const rhs = isYes ? a * x + b : a * x + b + pick([2, 3, -2]);
+    return {
+      q: `<strong>${x}</strong> est-il solution de <strong>${a}x + ${b} = ${rhs}</strong> ?`,
+      a: isYes ? 'Oui' : 'Non',
+      explain: `${a}×${x} + ${b} = ${a * x + b} ${isYes ? '=' : '≠'} ${rhs}.`,
+      quickChoices: ['Oui', 'Non']
+    };
+  }
+
+  /* --- ⬛ NOIRE (Grand Mix Défi 4e — 100 % du programme) --- */
+  if (mode === 'rel_adv') return _beltWrapDuelQ('relatifs', 3);
+  if (mode === 'frac_adv') return _beltWrapDuelQ('fractions', 3);
+  if (mode === 'pow_adv') return _beltWrapDuelQ('puissances', 3);
+  if (mode === 'lit_adv') return _beltWrapDuelQ('litteral', 3);
+  if (mode === 'eq_adv') return _beltWrapDuelQ('equations', 3);
+  if (mode === 'prop_adv') return _beltWrapDuelQ('prop', 3);
+  if (mode === 'pyth_adv') return _beltWrapDuelQ('pythagore', 3);
+  if (mode === 'vit_adv') return _beltWrapDuelQ('vitesses', 3);
+  if (mode === 'mix_orange') return genUnifiedBeltItemByMode('orange', pick(['sqTrap', 'prio', 'div']));
+  return genUnifiedBeltItemByMode('marron', pick(['eq3', 'dev', 'red_mul']));
+}
+
+function genUnifiedBelt10Questions(beltId) {
+  const modePools = {
+    blanche: ['mul', 'div', 'double_half', 'quarter', 'comp100', 'mul', 'div', 'double_half', 'quarter', 'comp100'],
+    jaune:   ['add', 'sub', 'subNeg', 'add', 'sub', 'subNeg', 'add', 'sub', 'subNeg', 'subNeg'],
+    orange:  ['mul', 'div', 'subNeg', 'sqTrap', 'prio', 'mul', 'div', 'sqTrap', 'prio', 'subNeg'],
+    verte:   ['sameAdd', 'sameSub', 'multDen', 'simp', 'ofQty', 'mulInt', 'dec', 'mulFrac', 'divFrac', pick(['multDen', 'mulFrac', 'divFrac', 'simp'])],
+    bleue:   ['sq', 'sqrt', 'p10_mul', 'p10_div', 'p_dec', 'prefix', 'sq', 'sqrt', 'p10_mul', 'p_dec'],
+    marron:  ['red_add', 'red_mul', 'dev', 'subst', 'eq1', 'eq2', 'eq3', 'test', 'dev', 'eq2'],
+    noire:   ['rel_adv', 'frac_adv', 'pow_adv', 'lit_adv', 'eq_adv', 'prop_adv', 'pyth_adv', 'vit_adv', 'mix_orange', 'mix_marron']
+  };
+  const base = (modePools[beltId] || modePools.blanche).slice();
+  // Shuffle Fisher-Yates pour varier l'ordre tout en garantissant 100 % des notions
+  for (let i = base.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [base[i], base[j]] = [base[j], base[i]];
+  }
+  return base.map(m => genUnifiedBeltItemByMode(beltId, m));
+}
+
+window.CALC_BELTS_UNIFIED = CALC_BELTS_UNIFIED;
+window.genUnifiedBelt10Questions = genUnifiedBelt10Questions;

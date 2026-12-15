@@ -27,6 +27,9 @@ const beltsTbiState = {
 
 function buildBelt10Questions(beltObj) {
   const b = beltObj || CALC_BELTS[0];
+  if (typeof window.genUnifiedBelt10Questions === 'function') {
+    return window.genUnifiedBelt10Questions(b.id);
+  }
   return Array.from({ length: 10 }, (_, i) => {
     const th = b.themes[i % b.themes.length];
     const d = b.id === 'noire' ? 3 : (i < 4 ? Math.max(1, b.diff - 1) : b.diff);
@@ -80,8 +83,9 @@ function renderBeltsModalBody() {
     </div>
     <div class="belt-banner-box" data-belt="${belt.id}" style="background:${belt.bg}; border-color:${belt.border};">
       <div>
-        <div class="belt-banner-title" style="color:${belt.color};">${belt.emoji} ${belt.name} — ${belt.desc}</div>
-        <div class="belt-banner-sub">4 coupons par feuille A4 (2 Sujets A + 2 Sujets B) + corrigé enseignant compact. Les élèves peuvent aussi passer cette ceinture sur le Portail Élèves (code <code>PH-CEI-...</code>).</div>
+        <div class="belt-banner-title" style="color:${belt.color};">${belt.emoji} ${belt.name} — ${(window.CALC_BELTS_UNIFIED && window.CALC_BELTS_UNIFIED.find(x => x.id === belt.id)?.desc) || belt.desc}</div>
+        <div class="belt-banner-sub">4 coupons par feuille A4 (2 Sujets A + 2 Sujets B) + corrigé enseignant compact — <strong>100 % aligné sur le Portail Élèves</strong> (code <code>PH-CEI-...</code>).</div>
+        ${(window.CALC_BELTS_UNIFIED && window.CALC_BELTS_UNIFIED.find(x => x.id === belt.id)?.skills) ? `<div style="display:flex; flex-wrap:wrap; gap:4px; margin-top:6px;">${window.CALC_BELTS_UNIFIED.find(x => x.id === belt.id).skills.map(s => `<span style="font-size:0.72rem; font-weight:800; padding:2px 8px; border-radius:999px; background:#ffffff; border:1px solid ${belt.border}; color:${belt.color};">✓ ${s}</span>`).join('')}</div>` : ''}
       </div>
       <div style="display:flex; gap:7px; flex-wrap:wrap;">
         <button type="button" class="btn btn-secondary" onclick="regenerateBeltsPreview()">🎲 Régénérer</button>
