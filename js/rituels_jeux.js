@@ -1358,6 +1358,7 @@ const EX_CODE_LABELS = {
   SCR: '🐱 Blocs Scratch dans l\'ordre',
   DIA: '🎯 Pièges Classiques 4e (Diagnostic)',
   DSB: '📝 DS Blanc Express 4e (/20)',
+  REV: '🎯 Parcours Préparer mon contrôle (3 étapes)',
   VFX: '⚡ Défi Vrai ou Faux Éclair 4e',
   TCX: '🧩 Atelier Tâche Complexe Guidée 4e',
   BAL: '⚖️ Balance d’Équations interactive 4e',
