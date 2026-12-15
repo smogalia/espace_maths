@@ -1,25 +1,27 @@
-ESPACE VIDÉOPROJECTION MATHS 4e — COLLÈGE PAUL HERMANN (v193)
-Correctif mobile : partie gauche restaurée + bandeau intelligent auto-hide au scroll
+ESPACE VIDÉOPROJECTION MATHS 4e — COLLÈGE PAUL HERMANN (v195)
+Favoris Hub Prof, Parcours « Préparer mon contrôle » Élèves, Fusion Rituels & Finition Mode Sombre
 ====================================================================================================
 
-1. AMÉLIORATIONS DE LA VERSION v193 (MOBILE ≤ 820px — AUCUN CHANGEMENT SUR TBI)
--------------------------------------------------------------------------------
-1) 🔧 Correction de la partie gauche coupée & du blocage fixe (`css/app.css`) :
-   * Exclusion de `.flash-overlay` (Coin Jeux TBI, Duel, Flash, Trouve l'erreur) de la règle
-     générique `div[id$="Overlay"]` qui appliquait `align-items: flex-end` (coupant la gauche)
-     et `max-height: 94dvh` (bloquant le scroll interne).
-   * Alignement strict à gauche (`justify-content: flex-start`) sur les rubans de catégories et
-     d'onglets de jeux.
-2) 📱 Bandeau intelligent auto-hide au scroll (`js/core.js`, `css/app.css`, `eleves.html`) :
-   * Tout en haut de la page : le bandeau reste visible en permanence.
-   * Scroll vers le bas : le bandeau glisse hors écran pour laisser 100 % de place au jeu.
-   * Scroll vers le haut : le bandeau réapparaît immédiatement pendant ~3,2 s (prolongé si on
-     touche un bouton ou ouvre un menu), puis se replie tout seul si on n'est pas remonté tout en haut.
-   * Actif sur Coin Jeux TBI, Duel, Flash, Trouve l'erreur, Hub/Séance et Portail Élèves.
-- Cache PWA v193 (`maths4e-paul-hermann-v193`).
+1. NOUVEAUTÉS DE LA VERSION v195
+--------------------------------
+1) 📌 Barre de Favoris Épinglés sur le Hub Prof (`js/v195_modules.js`, `css/app.css`) :
+   * Accès en 1 clic dès l'ouverture à tes 5 outils favoris (personnalisable jusqu'à 8 outils via
+     « ⚙️ Épingler », mémorisé sur l'appareil).
+2) 🎯 Parcours « Préparer mon contrôle » côté Élèves (`js/v195_modules.js`, `eleves.html`, `js/rituels_jeux.js`) :
+   * Accessible dans Défis > Quotidiens & Évals : l'élève coche 1 à 3 chapitres de son prochain DS
+     et enchaîne 5 automatismes → 2 copies Trouve l'erreur → 3 questions bilan, avec XP et code
+     Pronote unique `PH-REV-...` vérifiable côté professeur.
+3) 🧩 Fusion des rituels TBI très proches (`js/v195_modules.js`, `index.html`) :
+   * Onglet « 🗣️ Oral & Critique » ramené de 9 à 4 entrées grâce aux 2 lanceurs unifiés :
+     « ⚡ Esprit Critique & Vrai/Faux (4 modes) » et « 🎤 Rituels Oral & Débat (4 modes) » (zéro perte).
+4) 🌙 Audit & finition du Mode Sombre (`css/app.css`, `eleves.html`) :
+   * Harmonisation des fonds blancs inline dans les modales dynamiques, rituels et cartes
+     (TBI & Portail Élèves) pour un contraste homogène et reposant.
+5) 🔧 Correctif bonus : rétablissement du nom exact `js/v189_games_parity.js` dans les balises script & sw.js.
+- Cache PWA v195 (`maths4e-paul-hermann-v195`).
 
-2. FICHIERS MODIFIÉS DEPUIS LA v192 (6 fichiers)
-------------------------------------------------
+2. FICHIERS MODIFIÉS / AJOUTÉS DEPUIS LA v194 (7 fichiers)
+----------------------------------------------------------
 - Racine : index.html, eleves.html, sw.js, LISEZMOI.txt
 - css/   : app.css
-- js/    : core.js
+- js/    : v195_modules.js (NOUVEAU), rituels_jeux.js
