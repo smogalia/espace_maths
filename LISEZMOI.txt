@@ -1,24 +1,22 @@
-ESPACE VIDÉOPROJECTION MATHS 4e — COLLÈGE PAUL HERMANN (v197)
-Mode Projection TBI 3 min pour les Ceintures de Calcul + Zéro doublon dans les menus Prof
+ESPACE VIDÉOPROJECTION MATHS 4e — COLLÈGE PAUL HERMANN (v199)
+Ceintures & 3 DAN : +3 micro-compétences (divisibilité, nombres premiers, fraction égale) + Fiches 💡 Astuces
 ====================================================================================================
 
-1. AMÉLIORATIONS DE LA VERSION v197
------------------------------------
-1) 📺 Mode Projection TBI 3 min pour les Ceintures de Calcul (`js/ateliers_v133.js`) :
-   * Nouveau bouton « 📺 Projeter au TBI (3 min) » dans la fenêtre des Ceintures.
-   * Affichage grand format des 10 questions (Sujet A ou Sujet B au choix), chrono 03:00
-     interactif (Démarrer / Pause / Remise à zéro + alerte fin de temps), bouton « 👁️ Corrigé TBI »
-     global ET clic individuel sur chaque question pour révéler la réponse une par une.
-2) 🧼 Zéro doublon dans les menus Prof (`index.html`) :
-   * Les 3 outils hybrides (TBI + export PDF intégré) sont désormais regroupés uniquement dans
-     « 🎯 Rituels & Labo » (et « 🎯 Activités » en séance) avec des libellés explicites :
-     - 🥋 Ceintures de Calcul (TBI 3’ + PDF A/B)
-     - 🏃‍♂️ Course aux Nombres (TBI 9’ + PDF A/B)
-     - 🧩 Tâches Complexes (24 • TBI + PDF)
-   * Le menu « 🖨️ PDF » est réservé aux générateurs 100 % papier, sans doublon.
-- Cache PWA v197 (`maths4e-paul-hermann-v197`).
+1. NOUVEAUTÉS DE LA VERSION v199 (INCLUT TOUTE LA v198)
+-------------------------------------------------------
+1) 🎯 +3 micro-compétences intégrées dans le parcours unique (`js/questions_jeux.js`) :
+   * 🟨 Jaune  : Critères de divisibilité par 2, 3, 5, 9 et 10 (`div_crit`).
+   * 🟧 Orange : Reconnaître un nombre premier < 30 (`is_prime`).
+   * 🟩 Verte  : Trouver la fraction égale en notation empilée (`eq_frac`).
+   * Également reprises dans les 1er et 2e DAN de confirmation, sans aucune perte.
+2) 💡 Fiches « Astuces & Mémo » sur chaque Ceinture & DAN (`js/questions_jeux.js`, `js/ateliers_v133.js`, `eleves.html`) :
+   * Bouton « 💡 Astuces » accessible sur chaque carte côté Portail Élèves (et sur l'écran bilan
+     pour réviser avant de retenter) ainsi que dans la fenêtre Prof/TBI.
+   * Rappels courts et illustrés de toutes les méthodes de la ceinture (compatibles Mode Sombre),
+     avec lancement direct du chrono côté Élèves.
+- Cache PWA v199 (`maths4e-paul-hermann-v199`).
 
-2. FICHIERS MODIFIÉS DEPUIS LA v196 (5 fichiers)
-------------------------------------------------
+2. FICHIERS MODIFIÉS DEPUIS LA v197 (6 fichiers — tu peux déployer directement la v199 sans passer par v198)
+-------------------------------------------------------------------------------------------------------------
 - Racine : index.html, eleves.html, sw.js, LISEZMOI.txt
-- js/    : ateliers_v133.js
+- js/    : questions_jeux.js, ateliers_v133.js
