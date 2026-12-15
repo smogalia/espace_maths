@@ -6793,7 +6793,7 @@ body:not(.dark-mode) .hub-view {
   }
 }
 
-/* ==================== RÉPONSE LIBRE, MODALE RÉGLAGES & ICAL/CSV (v185) ==================== */
+/* ==================== RÉPONSE LIBRE, MODALE RÉGLAGES & CSV (v185-v186) ==================== */
 
 .free-ans-wrap {
   display: flex;
@@ -6866,7 +6866,7 @@ body.dark-mode .free-key-btn.is-del { background: #7f1d1d !important; color: #fe
 body.dark-mode .unit-reminder-pill { background: #78350f !important; border-color: #fbbf24 !important; color: #fef3c7 !important; }
 body.dark-mode .free-auto-qcm-badge { background: #312e81 !important; color: #c7d2fe !important; border-color: #818cf8 !important; }
 
-.ical-sync-card, .csv-import-card {
+.csv-import-card {
   background: var(--bg-subtle, #f8fafc);
   border: 1.5px solid var(--border-color, #cbd5e1);
   border-radius: 12px;
@@ -6875,34 +6875,6 @@ body.dark-mode .free-auto-qcm-badge { background: #312e81 !important; color: #c7
   flex-direction: column;
   gap: 9px;
 }
-.ical-cls-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(225px, 1fr));
-  gap: 7px;
-  max-height: 175px;
-  overflow-y: auto;
-  padding: 3px 1px;
-}
-.ical-cls-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 6px;
-  padding: 6px 8px;
-  border-radius: 9px;
-  border: 1.5px solid var(--border-color, #cbd5e1);
-  background: var(--bg-card, #ffffff);
-  font-size: 0.79rem;
-  font-weight: 800;
-}
-.sched-source-pill { font-size: 0.68rem; font-weight: 900; padding: 2px 7px; border-radius: 999px; }
-.sched-source-pill.is-ical { background: #e0f2fe; color: #0369a1; border: 1px solid #7dd3fc; }
-.sched-source-pill.is-manual { background: #ede9fe; color: #5b21b6; border: 1px solid #c4b5fd; }
-.sched-room-pill { font-size: 0.72rem; font-weight: 800; padding: 2px 7px; border-radius: 7px; background: #f1f5f9; color: #334155; border: 1px solid #cbd5e1; }
 @media screen {
-  body.dark-mode .ical-sync-card, body.dark-mode .csv-import-card { background: #0f172a !important; border-color: #475569 !important; color: #f1f5f9 !important; }
-  body.dark-mode .ical-cls-row { background: #1e293b !important; border-color: #475569 !important; color: #f1f5f9 !important; }
-  body.dark-mode .sched-source-pill.is-ical { background: #0c4a6e !important; color: #7dd3fc !important; border-color: #38bdf8 !important; }
-  body.dark-mode .sched-source-pill.is-manual { background: #4c1d95 !important; color: #ddd6fe !important; border-color: #a78bfa !important; }
-  body.dark-mode .sched-room-pill { background: #334155 !important; color: #e2e8f0 !important; border-color: #64748b !important; }
+  body.dark-mode .csv-import-card { background: #0f172a !important; border-color: #475569 !important; color: #f1f5f9 !important; }
 }
