@@ -1,37 +1,24 @@
-ESPACE VIDÉOPROJECTION MATHS 4e — COLLÈGE PAUL HERMANN (v188)
-Balance d'Équations unifiée, Partir d'une difficulté enrichi, 36 Copies d'Élève, 77 Trouve l'erreur (sans spoiler), 24 Tâches Complexes & Sélecteur de classe dans les Jeux
+ESPACE VIDÉOPROJECTION MATHS 4e — COLLÈGE PAUL HERMANN (v189)
+Parité complète des 19 jeux entre le Coin Jeux TBI et le Portail Élèves
 ====================================================================================================
 
-1. NOUVEAUTÉS & AMÉLIORATIONS DE LA VERSION v188
-------------------------------------------------
-1) ⚖️ Fusion Balance d'Équations & Nettoyage des menus (`js/v173_modules.js`, `js/v158_modules.js`, `index.html`) :
-   * L'onglet « ⚖️ Balance d'Équations » dans 🧱 Manipulateurs Visuels combine désormais les deux outils :
-     - 🧭 Mode Guidé (Pas-à-Pas sur banque d'équations)
-     - 🎛️ Mode Libre + Générateur (Niv. 1 ax+b=d et Niv. 2 ax+b=cx+d + opérations libres ±c, ±x, ÷a).
-   * Retrait des doublons « Animation Moyenne (Verres / Miel) » et « Balance d'Équations » des menus
-     déroulants (Hub & Séance) : tout est désormais regroupé dans 🧱 Manipulateurs Visuels et Ctrl+K.
-2) 🎯 Partir d'une difficulté enrichi (`js/v167_modules.js`) :
-   * Chaque prérequis (Étape 0) propose désormais 5 exercices d'application progressifs + un bouton
-     « 🎲 Nouvelles valeurs » pour régénérer des séries infinies sur le prérequis bloquant, avec
-     compteur X/5 et fractions en MathML vertical.
-3) 🔍 Copie d'Élève : Trouve la ligne fausse (`js/v158_modules.js`, `index.html`) :
-   * Banque triplée : de 12 à 36 copies d'élèves couvrant 10 thèmes de 4e.
-   * Ajout d'un sélecteur de notion/thème + bouton « 🔀 Mélanger » + fractions en MathML vertical.
-4) 🕵️ Trouve l'erreur ! — Zéro spoiler & 77 modèles (`chapitres/trouve_erreur_4e.js`, `js/rituels_jeux.js`, `eleves.html`) :
-   * Le titre diagnostic est masqué tant que l'erreur n'est pas révélée (TBI & Portail Élèves),
-     pour ne plus donner la réponse à l'avance.
-   * Ajout de 33 nouveaux modèles génératifs : minimum 4 modèles par chapitre sur les 19 chapitres
-     (77 modèles génératifs au total).
-5) 🧩 Tâches Complexes doublées (`js/v137_modules.js`, `index.html`) :
-   * Passage de 12 à 24 tâches complexes contextualisées (La Réunion) couvrant tout le programme de 4e,
-     avec filtre par chapitre/thème.
-6) 👥 Changement de classe direct dans les Jeux TBI (`index.html`, `js/rituels_jeux.js`) :
-   * Le badge classe en haut du Coin Jeux TBI et du Duel TBI est désormais cliquable (« 👥 4e A ▾ »)
-     pour basculer de classe sans quitter la partie (met à jour élèves et compteur d'îlots).
-- Cache PWA v188 (`maths4e-paul-hermann-v188`).
+1. NOUVEAUTÉS DE LA VERSION v189
+--------------------------------
+1) 🎮 Coin Jeux TBI complété (+4 jeux interactifs dans `js/v189_games_parity.js`, `index.html`, `js/rituels_jeux.js`) :
+   * 🎨 Pixel Art Mystère (8×8, 5 motifs dont Piton de la Fournaise & Tortue du Lagon, QCM / Réponse libre).
+   * 🌀 Labyrinthe 4×4 interactif (3 cœurs, QCM / Réponse libre).
+   * 🔤 Mots Mêlés Vocabulaire 4e (grille 11×11 cliquable, 3 thèmes, corrigé intégré).
+   * 🔺 Tarsia interactif (puzzle d'association 8 paires, 4 thèmes).
+2) 🕹️ Portail Élèves complété (+5 jeux dans `js/v189_games_parity.js`, `js/jeux_eleves.js`, `eleves.html`) :
+   * 🗣️ Taboo Maths (chrono 60 s, solo ou à 2, XP + code Pronote).
+   * 🎱 Bingo Maths Solo (grille 3×3 interactive à compléter, XP + code Pronote).
+   * ⚡ Quiz Express (10 questions, combos, QCM / Réponse libre, XP + code).
+   * 🏁 Relais Chrono (5 étapes progressives ⭐→⭐⭐⭐ contre la montre, QCM / Réponse libre).
+   * 🏆 Tournoi Coupe vs IA (Quart → Demi → Finale, 3 questions/match, QCM / Réponse libre).
+- Les 19 jeux sont désormais tous accessibles dans les deux versions !
+- Cache PWA v189 (`maths4e-paul-hermann-v189`).
 
-2. FICHIERS MODIFIÉS DEPUIS LA v187 (10 fichiers)
--------------------------------------------------
-- Racine     : index.html, eleves.html, sw.js, LISEZMOI.txt
-- chapitres/ : trouve_erreur_4e.js
-- js/        : rituels_jeux.js, v137_modules.js, v158_modules.js, v167_modules.js, v173_modules.js
+2. FICHIERS MODIFIÉS / AJOUTÉS DEPUIS LA v188 (7 fichiers)
+----------------------------------------------------------
+- Racine : index.html, eleves.html, sw.js, LISEZMOI.txt
+- js/    : v189_games_parity.js (NOUVEAU), rituels_jeux.js, jeux_eleves.js
