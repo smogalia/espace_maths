@@ -2152,6 +2152,11 @@ function renderStudentGamesPanel() {
   else if (g === 'wordsearch' && typeof renderStudentWordSearchHtml === 'function') bodyHtml = renderStudentWordSearchHtml();
   else if (g === 'tarsia' && typeof renderStuTarsiaHtml === 'function') bodyHtml = renderStuTarsiaHtml();
   else if (g === 'magicsudo' && typeof renderStuMagicSudoHtml === 'function') bodyHtml = renderStuMagicSudoHtml();
+  else if (g === 'taboo' && typeof renderStuTabooHtml === 'function') bodyHtml = renderStuTabooHtml();
+  else if (g === 'bingo' && typeof renderStuBingoHtml === 'function') bodyHtml = renderStuBingoHtml();
+  else if (g === 'rally' && typeof renderStuRallyHtml === 'function') bodyHtml = renderStuRallyHtml();
+  else if (g === 'relay' && typeof renderStuRelayHtml === 'function') bodyHtml = renderStuRelayHtml();
+  else if (g === 'tournament' && typeof renderStuTourneyHtml === 'function') bodyHtml = renderStuTourneyHtml();
   else bodyHtml = renderStuMemAiHtml();
 
   panel.innerHTML = `
@@ -2180,6 +2185,11 @@ function renderStudentGamesPanel() {
         <button type="button" class="defis-subbtn ${g === 'wordsearch' ? 'active' : ''}" onclick="switchStuGame('wordsearch')">🔤 Mots Mêlés</button>
         <button type="button" class="defis-subbtn ${g === 'tarsia' ? 'active' : ''}" onclick="switchStuGame('tarsia')">🔺 Tarsia</button>
         <button type="button" class="defis-subbtn ${g === 'magicsudo' ? 'active' : ''}" onclick="switchStuGame('magicsudo')">🔢 Magique / Sudo</button>
+        <button type="button" class="defis-subbtn ${g === 'taboo' ? 'active' : ''}" onclick="switchStuGame('taboo')">🗣️ Taboo Maths</button>
+        <button type="button" class="defis-subbtn ${g === 'bingo' ? 'active' : ''}" onclick="switchStuGame('bingo')">🎱 Bingo Maths</button>
+        <button type="button" class="defis-subbtn ${g === 'rally' ? 'active' : ''}" onclick="switchStuGame('rally')">⚡ Quiz Express</button>
+        <button type="button" class="defis-subbtn ${g === 'relay' ? 'active' : ''}" onclick="switchStuGame('relay')">🏁 Relais Chrono</button>
+        <button type="button" class="defis-subbtn ${g === 'tournament' ? 'active' : ''}" onclick="switchStuGame('tournament')">🏆 Tournoi Coupe</button>
         <button type="button" class="defis-subbtn" style="background:#f8fafc;" onclick="defisSubTab='ceb'; switchStudentTab('defis');">🔢 Compte est Bon ↗</button>
         <button type="button" class="defis-subbtn" style="background:#f8fafc;" onclick="defisSubTab='padlock'; switchStudentTab('defis');">🔐 Cadenas Escape ↗</button>
       </div>

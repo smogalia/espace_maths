@@ -3094,7 +3094,11 @@ function switchGamesTab(tab) {
     ['btnGameTabBattleship', 'battleship'],
     ['btnGameTabCalcPyr', 'calcpyr'],
     ['btnGameTabMagicSudo', 'magicsudo'],
-    ['btnGameTabTaboo', 'taboo']
+    ['btnGameTabTaboo', 'taboo'],
+    ['btnGameTabPixelArt', 'pixelart'],
+    ['btnGameTabMaze', 'maze'],
+    ['btnGameTabWordSearch', 'wordsearch'],
+    ['btnGameTabTarsia', 'tarsia']
   ];
   map.forEach(([id, key]) => {
     const b = document.getElementById(id);
@@ -3135,6 +3139,14 @@ function switchGamesTab(tab) {
   } else if (tab === 'taboo' && typeof renderTabooTbiUI === 'function') {
     if (!tabooState.deck.length) initTabooTbi();
     else renderTabooTbiUI();
+  } else if (tab === 'pixelart' && typeof renderTbiPixelArtUI === 'function') {
+    renderTbiPixelArtUI();
+  } else if (tab === 'maze' && typeof renderTbiMazeUI === 'function') {
+    renderTbiMazeUI();
+  } else if (tab === 'wordsearch' && typeof renderTbiWordSearchUI === 'function') {
+    renderTbiWordSearchUI();
+  } else if (tab === 'tarsia' && typeof renderTbiTarsiaUI === 'function') {
+    renderTbiTarsiaUI();
   } else {
     renderRallyUI();
   }
