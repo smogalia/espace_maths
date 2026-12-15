@@ -1,42 +1,28 @@
-ESPACE VIDÉOPROJECTION MATHS 4e — COLLÈGE PAUL HERMANN (v185)
-Mode « Réponse libre » (+ Rappel Unités/Préfixes), Réglages dans ⚙️ ▾, Synchro iCal Pronote & CSV
+ESPACE VIDÉOPROJECTION MATHS 4e — COLLÈGE PAUL HERMANN (v187)
+Pack Ergonomie Mobile & Tablette (Portail Élèves sur smartphone + Interface Prof / Télécommande tablette)
 ====================================================================================================
 
-1. NOUVEAUTÉS & AMÉLIORATIONS DE LA VERSION v185
-------------------------------------------------
-1) ✍️ Mode « Réponse libre » sur TOUS les jeux QCM (TBI & Portail Élèves) :
-   * Moteur unifié (`js/math_helpers.js`) : tolérance mathématique intelligente (virgule/point,
-     signes −/-, fractions MathML 3/4 = 0,75 = 6/8, puissances 10^5, commutativité algébrique).
-   * Rappel bienveillant sans sanction sur les unités et préfixes : une valeur numérique juste est
-     toujours validée, accompagnée d'une remarque ambre si l'unité (cm, cm², €, %, km/h, °…) ou
-     le préfixe (x =) manque ou est erroné.
-   * Mini-clavier maths tactile (−, ,, /, ², ^, x, =, cm, %, €, °, ⌫) + bascule QCM auto sur les
-     questions purement verbales.
-   * Intégré dans les 5 jeux TBI (`js/rituels_jeux.js`, `js/jeux_pro.js`, `js/ateliers_v133.js`) :
-     Morpion Maths, Puissance 4, Bataille Navale, Pyramide 4e et Duel TBI Split-Screen.
-   * Intégré dans les 6 jeux du Portail Élèves (`js/jeux_eleves.js`, `eleves.html`) :
-     Morpion, Puissance 4, Bataille Navale, Duel Chrono vs IA, Pyramide des 4e et Pixel Art.
-2) ⚙️ Allègement du Hub (`index.html`, `js/core.js`, `js/tbi_tools.js`) :
-   * La section « ⚙️ 3. Réglages de la séance » est déplacée dans une modale dédiée à 2 onglets
-     ouverte depuis le bouton « ⚙️ ▾ » (Outils & Sauvegarde) en haut à droite.
-3) 👥 Gestion des Classes & Import CSV Pronote (`index.html`, `js/core.js`) :
-   * Import 100 % local (conforme RGPD), détection auto encodage UTF-8 / Windows-1252 et séparateur,
-     support mono-classe et multi-classes sans jamais écraser l'avancement des chapitres.
-   * Format d'affichage TBI au choix (Prénom avec initiale auto sur homonymes, Prénom N., NOM Prénom),
-     aperçu avant validation + édition manuelle complète (créer, renommer, supprimer, absents).
-4) 📡 Emploi du temps dynamique iCal Pronote + Retouches manuelles (`index.html`, `js/tbi_tools.js`, `js/init.js`) :
-   * Connexion à ton URL relais Google Apps Script (stockée uniquement en local dans ton navigateur,
-     jamais publiée sur GitHub) + import de fichier .ics local en secours + cache hors-ligne.
-   * Parseur iCal RFC 5545 calibré sur Pronote (lignes repliées, conversion UTC → heure locale,
-     extraction Classe & Salle, filtrage des cours annulés).
-   * Filtrage des classes détectées (pré-sélection auto des classes de 4e), liaison en 1 clic avec
-     tes classes et création auto des classes manquantes.
-   * Mode hybride : tes créneaux et modifications manuels restent toujours prioritaires sur Pronote.
-- Cache PWA v185 (`maths4e-paul-hermann-v185`).
+1. AMÉLIORATIONS DE LA VERSION v187 (100 % NON-DESTRUCTIF SUR GRAND ÉCRAN TBI)
+------------------------------------------------------------------------------
+1) 📱 Portail Élèves optimisé Smartphone & Tablette (`eleves.html`) :
+   * Barre du haut et barre d'onglets principale transformées en rubans défilants horizontaux
+     fluides (1 seule ligne, zones tactiles ≥ 44 px, fini l'empilement sur 3–4 lignes).
+   * Anti-zoom automatique iOS/Android (`font-size: 16px` sur tous les champs de saisie) et
+     mini-clavier maths agrandi au pouce pour le mode « ✍️ Réponse libre ».
+   * Grilles de jeux (Morpion, Puissance 4, Bataille Navale, Pixel Art) centrées et contenues
+     dans la largeur de l'écran sans aucun débordement horizontal.
+   * Modales et Manipulateurs Visuels en plein écran mobile (1 colonne propre + curseurs tactiles
+     plus larges) et calculatrice flottante bornée à la largeur du téléphone.
+2) 📲 Interface Prof optimisée Tablette & Téléphone (`css/app.css`) :
+   * Popovers et méga-menus (Rituels & Jeux, Classes, Chapitres, Minuteur, Outils) ancrés dans
+     l'écran sur mobile/tablette compacte pour ne plus jamais être coupés sur les bords.
+   * Vue Séance en mode « télécommande prof » : barre Précédent / Suivant collée en bas d'écran
+     avec gros boutons tactiles, barre d'annotation scrollable et masquage des raccourcis clavier.
+   * Modales et overlays dynamiques (Vrai/Faux, Estimation, Piège/Astuce, Plausible, Manipulateurs)
+     passant automatiquement en 1 colonne plein écran sous 767 px.
+- Cache PWA v187 (`maths4e-paul-hermann-v187`).
 
-2. FICHIERS MODIFIÉS DEPUIS LA v184 (12 fichiers)
--------------------------------------------------
+2. FICHIERS MODIFIÉS DEPUIS LA v186 (5 fichiers)
+------------------------------------------------
 - Racine : index.html, eleves.html, sw.js, LISEZMOI.txt
 - css/   : app.css
-- js/    : ateliers_v133.js, core.js, init.js, jeux_eleves.js, jeux_pro.js,
-           math_helpers.js, rituels_jeux.js, tbi_tools.js

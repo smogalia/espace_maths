@@ -10,8 +10,8 @@
   <link rel="manifest" href="manifest.json">
   <link rel="icon" type="image/svg+xml" href="assets/icon.svg">
   <link rel="apple-touch-icon" href="assets/icon-192.png">
-  <link rel="stylesheet" href="css/app.css?v=185">
-  <link rel="stylesheet" href="css/calc_college.css?v=185">
+  <link rel="stylesheet" href="css/app.css?v=187">
+  <link rel="stylesheet" href="css/calc_college.css?v=187">
 </head>
 <body>
 
@@ -27,7 +27,7 @@
       <button type="button" class="btn btn-ghost btn-hub-icon" onclick="openCmdPalette()" title="Recherche rapide d'outil, jeu ou chapitre (Ctrl+K)">🔍</button>
       <button type="button" class="btn btn-flash" onclick="launchAutomatismesFlash()" title="Lancer des Questions Flash sur les 39 automatismes officiels de 4e">⚡ Automatismes</button>
 
-      <!-- Menu 1 : Rituels, Ateliers & Jeux TBI (Réorganisé par moment de séance — v185) -->
+      <!-- Menu 1 : Rituels, Ateliers & Jeux TBI (Réorganisé par moment de séance — v187) -->
       <div class="class-dropdown-wrap" id="hubRituelsWrap">
         <button type="button" class="btn btn-anim-lab" onclick="toggleHubMenu('hubRituelsPopover', event)" title="Rituels d'entrée, Oral, Manipulateurs, Ateliers &amp; Jeux TBI">🎯 Rituels &amp; Jeux ▾</button>
         <div class="class-popover mega-popover mega-popover-wide" id="hubRituelsPopover">
@@ -103,7 +103,7 @@
         </div>
       </div>
 
-      <!-- Menu 2 : Documents, Évaluations & Ateliers PDF (Réorganisé — v185) -->
+      <!-- Menu 2 : Documents, Évaluations & Ateliers PDF (Réorganisé — v187) -->
       <div class="class-dropdown-wrap" id="hubDocsWrap">
         <button type="button" class="btn btn-eval" onclick="toggleHubMenu('hubDocsPopover', event)" title="Évaluations, DM, Révisions, Mémos &amp; Ateliers Autonomie PDF">🖨️ PDF ▾</button>
         <div class="class-popover mega-popover" id="hubDocsPopover">
@@ -152,7 +152,7 @@
         </div>
       </div>
 
-      <!-- Menu 3 : Classe, Pilotage de Séance, Fin d'heure & Portail Élèves (v185) -->
+      <!-- Menu 3 : Classe, Pilotage de Séance, Fin d'heure & Portail Élèves (v187) -->
       <div class="class-dropdown-wrap" id="hubClassToolsWrap">
         <button type="button" class="btn btn-ilots" onclick="toggleHubMenu('hubClassToolsPopover', event)" title="Pilotage de séance, Îlots, Fin d'heure, Suivi Classe &amp; Portail Élèves">👥 Classe ▾</button>
         <div class="class-popover mega-popover" id="hubClassToolsPopover">
@@ -202,7 +202,7 @@
           <div class="class-popover-title">Réglages, Classes &amp; EDT</div>
           <button type="button" class="class-popover-item" onclick="closeAllHubMenus(); openSettingsModal('classes');"><span>👥 Classes &amp; Élèves (CSV / Manuel)</span></button>
           <button type="button" class="class-popover-item" onclick="closeAllHubMenus(); openSettingsModal('prefs');"><span>⚙️ Réglages affichage &amp; sons</span></button>
-          <button type="button" class="class-popover-item" onclick="closeAllHubMenus(); openScheduleModal();"><span>📅 Emploi du temps (iCal / Manuel)</span></button>
+          <button type="button" class="class-popover-item" onclick="closeAllHubMenus(); openScheduleModal();"><span>📅 Emploi du temps (Semaines A / B)</span></button>
           <div class="class-popover-title" style="margin-top:6px;">Outils &amp; Sauvegarde</div>
           <button type="button" class="class-popover-item" onclick="closeAllHubMenus(); openCalcGuideModal();"><span>📱 Guide Casio / TI</span></button>
           <button type="button" class="class-popover-item" onclick="closeAllHubMenus(); openRgpdModal();"><span>🔒 Infos RGPD</span></button>
@@ -280,7 +280,7 @@
 
       <!-- PIED DE PAGE VERSION -->
       <footer style="text-align:center; font-size:0.78rem; color:var(--text-muted); padding:8px 0 4px 0; border-top:1px solid var(--border-color);">
-        Espace Vidéoprojection Maths 4<sup>e</sup> — Collège Paul Hermann • <span style="font-family:monospace; font-weight:800; color:var(--text-secondary);">v185</span>
+        Espace Vidéoprojection Maths 4<sup>e</sup> — Collège Paul Hermann • <span style="font-family:monospace; font-weight:800; color:var(--text-secondary);">v187</span>
       </footer>
     </div>
   </div>
@@ -2721,7 +2721,7 @@
   </div>
 </div>
 
-<!-- ==================== MODALE RÉGLAGES SÉANCE, CLASSES & CSV PRONOTE (v185) ==================== -->
+<!-- ==================== MODALE RÉGLAGES SÉANCE, CLASSES & CSV PRONOTE (v187) ==================== -->
 <div class="modal-overlay" id="hubSettingsModal" role="dialog" aria-modal="true" aria-labelledby="hubSettingsModalTitle">
   <div class="modal" style="max-width:860px;">
     <div class="modal-header">
@@ -2866,7 +2866,7 @@
           </div>
 
           <div style="font-size:0.82rem; color:var(--text-muted); background:var(--bg-subtle); padding:10px; border-radius:8px; border:1px solid var(--border-color);">
-            💡 Tous tes réglages, tes listes de classes, ton URL iCal Pronote et l'avancement de chaque classe par chapitre sont sauvegardés <strong>uniquement dans ce navigateur</strong> (rien n'est publié sur GitHub).
+            💡 Tous tes réglages, tes listes de classes, ton emploi du temps et l'avancement de chaque classe par chapitre sont sauvegardés <strong>uniquement dans ce navigateur</strong> (rien n'est publié sur GitHub).
           </div>
         </div>
       </div>
@@ -2881,9 +2881,7 @@
       <h2 id="scheduleModalTitle">📅 Emploi du temps de la semaine &amp; Rappels de fin de cours</h2>
       <button class="modal-close" onclick="closeScheduleModal()" aria-label="Fermer">✕</button>
     </div>
-    <div class="modal-body" style="display:flex; flex-direction:column; gap:12px;">
-      <div class="ical-sync-card" id="schedIcalPanel"></div>
-
+    <div class="modal-body" style="display:flex; flex-direction:column; gap:14px;">
       <div class="pdf-options-box" style="margin-bottom:0;">
         <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px; padding-bottom:8px; border-bottom:1px solid #e2e8f0;">
           <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
@@ -2952,75 +2950,75 @@
 <div id="print-area"></div>
 
 <!-- ==================== SOCLE MATHÉMATIQUE & QR SVG LOCAL ==================== -->
-<script src="js/math_helpers.js?v=185" defer></script>
-<script src="js/qr_svg.js?v=185" defer></script>
+<script src="js/math_helpers.js?v=187" defer></script>
+<script src="js/qr_svg.js?v=187" defer></script>
 
 <!-- ==================== CHAPITRES CHARGÉS ==================== -->
 <!-- Pour ajouter un chapitre : place son fichier .js dans chapitres/ puis ajoute une ligne <script> ici -->
-<script src="chapitres/ch01_produit_en_croix.js?v=185" defer></script>
-<script src="chapitres/ch02_pythagore.js?v=185" defer></script>
-<script src="chapitres/ch03_relatifs.js?v=185" defer></script>
-<script src="chapitres/ch04_fractions.js?v=185" defer></script>
-<script src="chapitres/ch05_calcul_litteral_equations.js?v=185" defer></script>
-<script src="chapitres/ch06_puissances.js?v=185" defer></script>
-<script src="chapitres/ch07_thales.js?v=185" defer></script>
-<script src="chapitres/ch08_statistiques.js?v=185" defer></script>
-<script src="chapitres/ch09_probabilites.js?v=185" defer></script>
-<script src="chapitres/ch10_espace_volumes.js?v=185" defer></script>
-<script src="chapitres/ch11_cosinus.js?v=185" defer></script>
-<script src="chapitres/ch12_transformations.js?v=185" defer></script>
-<script src="chapitres/ch13_grandeurs_composees.js?v=185" defer></script>
-<script src="chapitres/ch14_arithmetique.js?v=185" defer></script>
-<script src="chapitres/ch15_triangles_egaux.js?v=185" defer></script>
-<script src="chapitres/ch16_notion_fonction.js?v=185" defer></script>
-<script src="chapitres/ch17_milieux_cercle_circonscrit.js?v=185" defer></script>
-<script src="chapitres/ch18_pensee_informatique_scratch.js?v=185" defer></script>
-<script src="chapitres/ch19_modeles_en_barres.js?v=185" defer></script>
-<script src="chapitres/progression_spiralee.js?v=185" defer></script>
-<script src="chapitres/automatismes_4e_flash.js?v=185" defer></script>
-<script src="chapitres/trouve_erreur_4e.js?v=185" defer></script>
-<script src="chapitres/objectifs_4e.js?v=185" defer></script>
-<script src="exerciceurs/registre_exerciceurs.js?v=185" defer></script>
+<script src="chapitres/ch01_produit_en_croix.js?v=187" defer></script>
+<script src="chapitres/ch02_pythagore.js?v=187" defer></script>
+<script src="chapitres/ch03_relatifs.js?v=187" defer></script>
+<script src="chapitres/ch04_fractions.js?v=187" defer></script>
+<script src="chapitres/ch05_calcul_litteral_equations.js?v=187" defer></script>
+<script src="chapitres/ch06_puissances.js?v=187" defer></script>
+<script src="chapitres/ch07_thales.js?v=187" defer></script>
+<script src="chapitres/ch08_statistiques.js?v=187" defer></script>
+<script src="chapitres/ch09_probabilites.js?v=187" defer></script>
+<script src="chapitres/ch10_espace_volumes.js?v=187" defer></script>
+<script src="chapitres/ch11_cosinus.js?v=187" defer></script>
+<script src="chapitres/ch12_transformations.js?v=187" defer></script>
+<script src="chapitres/ch13_grandeurs_composees.js?v=187" defer></script>
+<script src="chapitres/ch14_arithmetique.js?v=187" defer></script>
+<script src="chapitres/ch15_triangles_egaux.js?v=187" defer></script>
+<script src="chapitres/ch16_notion_fonction.js?v=187" defer></script>
+<script src="chapitres/ch17_milieux_cercle_circonscrit.js?v=187" defer></script>
+<script src="chapitres/ch18_pensee_informatique_scratch.js?v=187" defer></script>
+<script src="chapitres/ch19_modeles_en_barres.js?v=187" defer></script>
+<script src="chapitres/progression_spiralee.js?v=187" defer></script>
+<script src="chapitres/automatismes_4e_flash.js?v=187" defer></script>
+<script src="chapitres/trouve_erreur_4e.js?v=187" defer></script>
+<script src="chapitres/objectifs_4e.js?v=187" defer></script>
+<script src="exerciceurs/registre_exerciceurs.js?v=187" defer></script>
 
-<!-- ==================== MODULES APPLICATIFS (v185) ==================== -->
-<script src="js/core.js?v=185" defer></script>
-<script src="js/calc_college.js?v=185" defer></script>
-<script src="js/tbi_tools.js?v=185" defer></script>
-<script src="js/exports.js?v=185" defer></script>
-<script src="js/cartes_mentales_fc.js?v=185" defer></script>
-<script src="js/questions_jeux.js?v=185" defer></script>
-<script src="js/visual_lab.js?v=185" defer></script>
-<script src="js/rituels_jeux.js?v=185" defer></script>
-<script src="js/v136_addons.js?v=185" defer></script>
-<script src="js/v137_modules.js?v=185" defer></script>
-<script src="js/v138_modules.js?v=185" defer></script>
-<script src="js/v139_modules.js?v=185" defer></script>
-<script src="js/v143_modules.js?v=185" defer></script>
-<script src="js/v145_modules.js?v=185" defer></script>
-<script src="js/v150_modules.js?v=185" defer></script>
-<script src="js/v154_modules.js?v=185" defer></script>
-<script src="js/v155_modules.js?v=185" defer></script>
-<script src="js/v156_modules.js?v=185" defer></script>
-<script src="js/v158_modules.js?v=185" defer></script>
-<script src="js/v161_modules.js?v=185" defer></script>
-<script src="js/v162_modules.js?v=185" defer></script>
-<script src="js/v164_modules.js?v=185" defer></script>
-<script src="js/v165_modules.js?v=185" defer></script>
-<script src="js/v166_modules.js?v=185" defer></script>
-<script src="js/v167_modules.js?v=185" defer></script>
-<script src="js/v168_modules.js?v=185" defer></script>
-<script src="js/v169_modules.js?v=185" defer></script>
-<script src="js/v171_modules.js?v=185" defer></script>
-<script src="js/v172_modules.js?v=185" defer></script>
-<script src="js/v173_modules.js?v=185" defer></script>
-<script src="js/v174_modules.js?v=185" defer></script>
-<script src="js/v175_modules.js?v=185" defer></script>
-<script src="js/v176_modules.js?v=185" defer></script>
-<script src="js/ph_core_utils.js?v=185" defer></script>
-<script src="js/v177_modules.js?v=185" defer></script>
-<script src="js/v179_modules.js?v=185" defer></script>
-<script src="js/jeux_pro.js?v=185" defer></script>
-<script src="js/ateliers_v133.js?v=185" defer></script>
-<script src="js/init.js?v=185" defer></script>
+<!-- ==================== MODULES APPLICATIFS (v187) ==================== -->
+<script src="js/core.js?v=187" defer></script>
+<script src="js/calc_college.js?v=187" defer></script>
+<script src="js/tbi_tools.js?v=187" defer></script>
+<script src="js/exports.js?v=187" defer></script>
+<script src="js/cartes_mentales_fc.js?v=187" defer></script>
+<script src="js/questions_jeux.js?v=187" defer></script>
+<script src="js/visual_lab.js?v=187" defer></script>
+<script src="js/rituels_jeux.js?v=187" defer></script>
+<script src="js/v136_addons.js?v=187" defer></script>
+<script src="js/v137_modules.js?v=187" defer></script>
+<script src="js/v138_modules.js?v=187" defer></script>
+<script src="js/v139_modules.js?v=187" defer></script>
+<script src="js/v143_modules.js?v=187" defer></script>
+<script src="js/v145_modules.js?v=187" defer></script>
+<script src="js/v150_modules.js?v=187" defer></script>
+<script src="js/v154_modules.js?v=187" defer></script>
+<script src="js/v155_modules.js?v=187" defer></script>
+<script src="js/v156_modules.js?v=187" defer></script>
+<script src="js/v158_modules.js?v=187" defer></script>
+<script src="js/v161_modules.js?v=187" defer></script>
+<script src="js/v162_modules.js?v=187" defer></script>
+<script src="js/v164_modules.js?v=187" defer></script>
+<script src="js/v165_modules.js?v=187" defer></script>
+<script src="js/v166_modules.js?v=187" defer></script>
+<script src="js/v167_modules.js?v=187" defer></script>
+<script src="js/v168_modules.js?v=187" defer></script>
+<script src="js/v169_modules.js?v=187" defer></script>
+<script src="js/v171_modules.js?v=187" defer></script>
+<script src="js/v172_modules.js?v=187" defer></script>
+<script src="js/v173_modules.js?v=187" defer></script>
+<script src="js/v174_modules.js?v=187" defer></script>
+<script src="js/v175_modules.js?v=187" defer></script>
+<script src="js/v176_modules.js?v=187" defer></script>
+<script src="js/ph_core_utils.js?v=187" defer></script>
+<script src="js/v177_modules.js?v=187" defer></script>
+<script src="js/v179_modules.js?v=187" defer></script>
+<script src="js/jeux_pro.js?v=187" defer></script>
+<script src="js/ateliers_v133.js?v=187" defer></script>
+<script src="js/init.js?v=187" defer></script>
 </body>
 </html>
