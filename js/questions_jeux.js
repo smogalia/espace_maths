@@ -869,51 +869,79 @@ function genDuelQuestion(theme, diff = 0) {
 
 
 /* ==========================================================================
- * CEINTURES DE CALCUL MENTAL 4e — GÉNÉRATEUR UNIFIÉ TBI / PDF & PORTAIL ÉLÈVES (v196)
- * Parité 100 % : toutes les notions PDF + Portail Élèves conservées sans perte.
+ * CEINTURES DE CALCUL MENTAL 4e + 3 DAN — GÉNÉRATEUR UNIFIÉ TBI / PDF & PORTAIL ÉLÈVES (v198)
+ * 100 % des notions v197 conservées + apports du Livret CM 4e + 3 DAN de confirmation.
  * ========================================================================== */
 const CALC_BELTS_UNIFIED = [
   {
     id: 'blanche', name: 'Ceinture Blanche', shortName: 'Blanche', emoji: '⬜',
     color: '#475569', bg: '#f8fafc', border: '#94a3b8',
-    desc: 'Tables, divisions exactes, doubles/moitiés/quarts & compléments à 100',
-    skills: ['Tables (×)', 'Divisions exactes (÷)', 'Double / Moitié', 'Quart (÷ 4)', 'Compléments à 100']
+    nbQ: 10, durationSec: 180, passScore: 8, isDan: false,
+    desc: 'Tables, divisions, double/moitié/quart, compléments à 100, multiple/diviseur & 10 % / 50 %',
+    skills: ['Tables (×)', 'Divisions exactes', 'Double / Moitié / Quart', 'Compléments à 100', 'Multiple / Diviseur', '10 % et 50 %']
   },
   {
     id: 'jaune', name: 'Ceinture Jaune', shortName: 'Jaune', emoji: '🟨',
     color: '#a16207', bg: '#fefce8', border: '#eab308',
-    desc: 'Nombres relatifs : additions, soustractions & soustraction d’un négatif',
-    skills: ['Additions (a + b)', 'Soustractions (a − b)', 'Soustraire un négatif : a − (−b)']
+    nbQ: 10, durationSec: 180, passScore: 8, isDan: false,
+    desc: 'Relatifs (+, −, somme de 3 termes), 20 % / 30 % / 40 %, produits, multiples, diviseurs & critères (2, 3, 5, 9, 10)',
+    skills: ['Relatifs (+ / − / a−(−b))', 'Somme de 3 relatifs', '20 %, 30 %, 40 %', 'Trouver un produit', 'Multiples & Diviseurs', 'Critères (2, 3, 5, 9, 10)']
   },
   {
     id: 'orange', name: 'Ceinture Orange', shortName: 'Orange', emoji: '🟧',
     color: '#c2410c', bg: '#fff7ed', border: '#f97316',
-    desc: 'Relatifs : ×, ÷, soustraction d’un négatif, priorités & piège (−a)² vs −a²',
-    skills: ['Produit (×)', 'Quotient (÷)', 'a − (−b)', 'Priorités (a + b × c)', 'Piège (−a)² vs −a²']
+    nbQ: 10, durationSec: 180, passScore: 8, isDan: false,
+    desc: 'Relatifs (×, ÷, produit de 3 termes, priorités, (−a)²), ×/÷ 10, 100, 1000, nombres premiers & facteurs premiers',
+    skills: ['Relatifs (× / ÷ / 3 facteurs)', 'Priorités & (−a)² vs −a²', '× / ÷ 10, 100, 1000', 'Nombres premiers (< 30)', 'Facteurs premiers']
   },
   {
     id: 'verte', name: 'Ceinture Verte', shortName: 'Verte', emoji: '🟩',
     color: '#15803d', bg: '#f0fdf4', border: '#22c55e',
-    desc: 'Fractions : +, −, ×, ÷, simplifications, fraction d’une quantité & décimales',
-    skills: ['+ / − même dénom.', '+ / − dénom. multiples', 'Simplification', 'Fraction d’une quantité', 'a/b × multiple', 'Écriture décimale', 'Multiplication (×)', 'Division (÷)']
+    nbQ: 10, durationSec: 180, passScore: 8, isDan: false,
+    desc: 'Fractions (+, −, ×, ÷, égale, simplification, quantité, décimales), ×0,1/0,01/0,001, conversions L/m/g & 25 % / 75 %',
+    skills: ['Fractions (+ / − / × / ÷)', 'Fraction égale', 'Simplification & quantité', 'Écriture décimale', '× 0,1 / 0,01 / 0,001', 'Conversions L, m, g', '25 % et 75 %']
   },
   {
     id: 'bleue', name: 'Ceinture Bleue', shortName: 'Bleue', emoji: '🟦',
     color: '#1d4ed8', bg: '#eff6ff', border: '#3b82f6',
-    desc: 'Puissances de 10, petites puissances, préfixes scientifiques & carrés/racines',
-    skills: ['Carrés parfaits (n²)', 'Racines carrées (√)', '10ᵃ × 10ᵇ', '10ᵃ ÷ 10ᵇ', 'Écritures décimales (10ⁿ, 2³, 3³)', 'Préfixes (kilo, méga, milli…)']
+    nbQ: 10, durationSec: 180, passScore: 8, isDan: false,
+    desc: 'Carrés jusqu’à 20², racines & encadrements, puissances de 10 & préfixes, périmètres & conversions d’aires',
+    skills: ['Carrés (jusqu’à 20²) & √', 'Encadrer une racine', 'Puissances de 10 & préfixes', 'Périmètres', 'Conversions d’aires']
   },
   {
     id: 'marron', name: 'Ceinture Marron', shortName: 'Marron', emoji: '🟫',
     color: '#78350f', bg: '#fef3c7', border: '#92400e',
-    desc: 'Calcul littéral (réduire, développer, substituer) & équations (dont ax+b = cx+d, test)',
-    skills: ['Réduire ax+bx & ax×bx', 'Développer k(x+b)', 'Substitution', 'Équations ax=b / x+b=c', 'Équations ax+b=c', 'Équations ax+b=cx+d', 'Tester une solution']
+    nbQ: 10, durationSec: 180, passScore: 8, isDan: false,
+    desc: 'Calcul littéral, équations (dont ax+b = cx+d), écriture scientifique ↔ décimale, aires & volumes (conversions)',
+    skills: ['Réduire & Développer', 'Substitution', 'Équations & Test', 'Écriture scientifique', 'Aires simples', 'Conversions de volumes']
   },
   {
     id: 'noire', name: 'Ceinture Noire', shortName: 'Noire', emoji: '⬛',
     color: '#0f172a', bg: '#e2e8f0', border: '#0f172a',
-    desc: 'Grand Mix Défi 4e : tout le programme (relatifs, fractions, puissances, littéral, équations, prop., Pythagore, vitesses)',
-    skills: ['Relatifs avancés & signes', 'Fractions (× / ÷)', 'Puissances & notation sci.', 'Littéral & factorisation', 'Équations avancées', 'Proportionnalité / Ratios / %', 'Pythagore & réciproque', 'Vitesses & durées']
+    nbQ: 10, durationSec: 180, passScore: 8, isDan: false,
+    desc: 'Grand Mix 4e : div. euclidienne, PGCD, volumes (pavé, prisme, pyramide), heures décimales, stats, Pythagore, fractions & équations',
+    skills: ['Div. euclidienne & PGCD', 'Volumes (pavé/prisme/pyr.)', 'Heures décimales ↔ h min', 'Étendue / Médiane / Moyenne', 'Pythagore & Prop.', 'Mix 4e avancé']
+  },
+  {
+    id: 'dan1', name: '1er DAN', shortName: '1er DAN', emoji: '🥋',
+    color: '#991b1b', bg: '#fef2f2', border: '#dc2626',
+    nbQ: 15, durationSec: 240, passScore: 12, isDan: true,
+    desc: 'Confirmation Niveau 1 (15 Q • 4 min) : mélange Blanche + Jaune + Orange',
+    skills: ['Tables & Pourcentages', 'Relatifs (+, −, ×, ÷, priorités)', 'Multiples, diviseurs & facteurs premiers', '× / ÷ 10, 100, 1000']
+  },
+  {
+    id: 'dan2', name: '2e DAN', shortName: '2e DAN', emoji: '🔥',
+    color: '#6d28d9', bg: '#f5f3ff', border: '#7c3aed',
+    nbQ: 15, durationSec: 240, passScore: 12, isDan: true,
+    desc: 'Confirmation Niveau 2 (15 Q • 4 min) : mélange Orange + Verte + Bleue',
+    skills: ['Fractions (+, −, ×, ÷)', 'Carrés jusqu’à 20² & Racines', 'Puissances de 10 & ×0,1/0,01', 'Conversions (L/m/g & aires) & Périmètres']
+  },
+  {
+    id: 'dan3', name: '3e DAN', shortName: '3e DAN', emoji: '🏆',
+    color: '#b45309', bg: '#fffbeb', border: '#f59e0b',
+    nbQ: 20, durationSec: 300, passScore: 16, isDan: true,
+    desc: 'Confirmation Ultime 4e (20 Q • 5 min) : Marron + Noire + tout le programme 4e',
+    skills: ['Littéral, Équations & Écriture sci.', 'Volumes, Aires & Conversions', 'Div. euclidienne, PGCD & Stats', 'Heures décimales, Pythagore & Mix 4e']
   }
 ];
 
@@ -932,6 +960,7 @@ function _beltWrapDuelQ(theme, diff) {
 function genUnifiedBeltItemByMode(beltId, mode) {
   const fR = (n) => (n < 0 ? `−${Math.abs(n)}` : String(n));
   const f2 = (n) => (n < 0 ? `(−${Math.abs(n)})` : String(n));
+  const fmtDec = (n) => String(Math.round(n * 100000) / 100000).replace('.', ',');
   const mkFrac = (n, d) => (typeof frac === 'function' ? frac(String(n), String(d)) : `${n}/${d}`);
   const gcd2 = (a, b) => (b === 0 ? Math.abs(a) : gcd2(b, a % b));
   const simFrac = (n, d) => {
@@ -962,22 +991,89 @@ function genUnifiedBeltItemByMode(beltId, mode) {
       const n = pick([24, 36, 48, 60, 72, 84, 96]);
       return { q: `Quel est le <strong>quart</strong> de <strong>${n}</strong> (÷ 4) ?`, a: String(n / 4), explain: `${n} ÷ 4 = ${n / 4}.` };
     }
-    const a = pick([27, 34, 38, 46, 53, 67, 72, 84]);
-    return { q: `<strong>100 − ${a}</strong> = ?`, a: String(100 - a), explain: `${a} + ${100 - a} = 100.` };
+    if (mode === 'comp100') {
+      const a = pick([27, 34, 38, 46, 53, 67, 72, 84]);
+      return { q: `<strong>100 − ${a}</strong> = ?`, a: String(100 - a), explain: `${a} + ${100 - a} = 100.` };
+    }
+    if (mode === 'vocab_md') {
+      const d = pick([3, 4, 5, 6, 7, 8, 9]), k = pick([2, 3, 4, 5, 6]);
+      const m = d * k;
+      const askMult = Math.random() < 0.5;
+      return {
+        q: askMult ? `<strong>${m}</strong> est un ……… de <strong>${d}</strong>` : `<strong>${d}</strong> est un ……… de <strong>${m}</strong>`,
+        a: askMult ? 'multiple' : 'diviseur',
+        explain: `${m} = ${d} × ${k} donc ${m} est un multiple de ${d} et ${d} est un diviseur de ${m}.`,
+        quickChoices: ['multiple', 'diviseur']
+      };
+    }
+    // pct10_50
+    if (Math.random() < 0.5) {
+      const n = pick([14, 25, 33, 45.7, 21.3, 18.1, 29.5, 44.3]);
+      return { q: `<strong>10 %</strong> de <strong>${fmtDec(n)}</strong> = ?`, a: fmtDec(n / 10), explain: `Prendre 10 %, c’est diviser par 10 : ${fmtDec(n / 10)}.` };
+    }
+    const n = pick([10, 16, 24, 34, 38, 46, 50, 9, 25]);
+    return { q: `<strong>50 %</strong> de <strong>${n}</strong> = ?`, a: fmtDec(n / 2), explain: `Prendre 50 %, c’est prendre la moitié : ${fmtDec(n / 2)}.` };
   }
 
   /* --- 🟨 JAUNE --- */
   if (beltId === 'jaune') {
-    if (mode === 'subNeg') {
-      const a = pick([-7, -4, -2, 3, 5, 8]), b = -pick([3, 4, 5, 6, 7]);
-      return { q: `<strong>${fR(a)} − ${f2(b)}</strong> = ?`, a: fR(a - b), explain: `Soustraire ${f2(b)}, c’est ajouter ${Math.abs(b)} : ${fR(a - b)}.` };
+    if (mode === 'add') {
+      const a = pick([-11, -8, -6, -4, 5, 7]), b = pick([-9, -7, -5, 4, 6]);
+      return { q: `<strong>${fR(a)} + ${f2(b)}</strong> = ?`, a: fR(a + b), explain: `${fR(a)} + ${f2(b)} = ${fR(a + b)}.` };
     }
     if (mode === 'sub') {
       const a = pick([-8, -5, -3, 2, 4]), b = pick([5, 6, 7, 8, 9]);
       return { q: `<strong>${fR(a)} − ${b}</strong> = ?`, a: fR(a - b), explain: `${fR(a)} − ${b} = ${fR(a - b)}.` };
     }
-    const a = pick([-11, -8, -6, -4, 5, 7]), b = pick([-9, -7, -5, 4, 6]);
-    return { q: `<strong>${fR(a)} + ${f2(b)}</strong> = ?`, a: fR(a + b), explain: `${fR(a)} + ${f2(b)} = ${fR(a + b)}.` };
+    if (mode === 'subNeg') {
+      const a = pick([-7, -4, -2, 3, 5, 8]), b = -pick([3, 4, 5, 6, 7]);
+      return { q: `<strong>${fR(a)} − ${f2(b)}</strong> = ?`, a: fR(a - b), explain: `Soustraire ${f2(b)}, c’est ajouter ${Math.abs(b)} : ${fR(a - b)}.` };
+    }
+    if (mode === 'sum3') {
+      const a = pick([-12, -9, -6, 5, 8, 14]), b = pick([-15, -8, -4, 6, 11]), c = pick([-10, -5, 4, 9, 13]);
+      const fmtT = (x) => (x >= 0 ? `+ ${x}` : `− ${Math.abs(x)}`);
+      return { q: `<strong>${fR(a)} ${fmtT(b)} ${fmtT(c)}</strong> = ?`, a: fR(a + b + c), explain: `Somme algébrique : ${fR(a + b + c)}.` };
+    }
+    if (mode === 'pct20_40') {
+      const p = pick([20, 30, 40]), base = pick([60, 80, 120, 150, 200, 250, 300]);
+      const res = (p * base) / 100;
+      return { q: `<strong>${p} %</strong> de <strong>${base}</strong> = ?`, a: fmtDec(res), explain: `10 % de ${base} = ${base / 10}, donc ${p} % = ${p / 10} × ${base / 10} = ${fmtDec(res)}.` };
+    }
+    if (mode === 'find_prod') {
+      const pair = pick([[7, 8, 56], [6, 9, 54], [7, 9, 63], [8, 9, 72], [6, 7, 42], [7, 7, 49], [5, 7, 35]]);
+      return { q: `Complète : <strong>${pair[2]} = ${pair[0]} × ?</strong>`, a: String(pair[1]), explain: `${pair[0]} × ${pair[1]} = ${pair[2]}.` };
+    }
+    if (mode === 'div_crit') {
+      const it = pick([
+        { n: 723, d: 3, ok: true, ex: '7 + 2 + 3 = 12 (dans la table de 3), donc 723 est divisible par 3.' },
+        { n: 723, d: 9, ok: false, ex: '7 + 2 + 3 = 12 (pas dans la table de 9), donc 723 n’est pas divisible par 9.' },
+        { n: 435, d: 5, ok: true, ex: '435 se termine par 5, donc il est divisible par 5.' },
+        { n: 435, d: 3, ok: true, ex: '4 + 3 + 5 = 12 (table de 3), donc 435 est divisible par 3.' },
+        { n: 846, d: 9, ok: true, ex: '8 + 4 + 6 = 18 (table de 9), donc 846 est divisible par 9.' },
+        { n: 514, d: 2, ok: true, ex: '514 est pair (se termine par 4), donc il est divisible par 2.' },
+        { n: 355, d: 10, ok: false, ex: 'Un nombre divisible par 10 doit se terminer par 0.' },
+        { n: 642, d: 9, ok: false, ex: '6 + 4 + 2 = 12 (pas dans la table de 9).' },
+        { n: 930, d: 10, ok: true, ex: '930 se termine par 0, donc il est divisible par 10.' }
+      ]);
+      return {
+        q: `<strong>${it.n}</strong> est-il divisible par <strong>${it.d}</strong> ?`,
+        a: it.ok ? 'Oui' : 'Non',
+        explain: it.ex,
+        quickChoices: ['Oui', 'Non']
+      };
+    }
+    // mult_div_choice
+    if (Math.random() < 0.5) {
+      const d = pick([6, 7, 8, 9, 11, 12, 13]), good = d * pick([3, 4, 5]);
+      const opts = shuffle([String(good), String(good + 2), String(good - 1), String(good + d - 2)]);
+      return { q: `Lequel de ces nombres est un <strong>multiple de ${d}</strong> ?`, a: String(good), explain: `${good} = ${d} × ${good / d}.`, quickChoices: opts };
+    }
+    const n = pick([36, 48, 60, 72, 90]);
+    const divs = [2, 3, 4, 5, 6, 8, 9, 10, 12, 15].filter(x => n % x === 0);
+    const nonDivs = [4, 5, 7, 8, 11, 13, 14, 16].filter(x => n % x !== 0);
+    const good = pick(divs);
+    const opts = shuffle([String(good), ...shuffle(nonDivs).slice(0, 3).map(String)]);
+    return { q: `Lequel de ces nombres est un <strong>diviseur de ${n}</strong> ?`, a: String(good), explain: `${n} ÷ ${good} = ${n / good} (reste 0).`, quickChoices: opts };
   }
 
   /* --- 🟧 ORANGE --- */
@@ -1003,8 +1099,54 @@ function genUnifiedBeltItemByMode(beltId, mode) {
         explain: par ? `(−${a}) × (−${a}) = ${a * a}.` : `Le carré ne porte que sur ${a} : −(${a} × ${a}) = −${a * a}.`
       };
     }
-    const a = pick([-5, -3, 2, 4]), b = pick([-3, -2, 3]), c = pick([-4, -2, 3]);
-    return { q: `<strong>${fR(a)} + ${f2(b)} × ${f2(c)}</strong> = ?`, a: fR(a + b * c), explain: `Priorité à la multiplication : ${fR(a)} + ${f2(b * c)} = ${fR(a + b * c)}.` };
+    if (mode === 'prio') {
+      const a = pick([-5, -3, 2, 4]), b = pick([-3, -2, 3]), c = pick([-4, -2, 3]);
+      return { q: `<strong>${fR(a)} + ${f2(b)} × ${f2(c)}</strong> = ?`, a: fR(a + b * c), explain: `Priorité à la multiplication : ${fR(a)} + ${f2(b * c)} = ${fR(a + b * c)}.` };
+    }
+    if (mode === 'mul3') {
+      const a = pick([-5, -4, -3, -2, 3, 4]), b = pick([-5, -3, -2, 2, 5]), c = pick([-4, -2, 2, 3, 5]);
+      const res = a * b * c;
+      return { q: `<strong>${fR(a)} × ${f2(b)} × ${f2(c)}</strong> = ?`, a: fR(res), explain: `Produit de 3 relatifs : ${fR(res)}.` };
+    }
+    if (mode === 'mul_div_10') {
+      const isMul = Math.random() < 0.5;
+      const k = pick([10, 100, 1000]);
+      if (isMul) {
+        const x = pick([3.58, 42.7, 9.52, 1.73, 0.45, 12.4, 7.05]);
+        return { q: `<strong>${fmtDec(x)} × ${k}</strong> = ?`, a: fmtDec(x * k), explain: `On décale la virgule vers la droite : ${fmtDec(x * k)}.` };
+      }
+      const x = pick([120, 695.2, 31.3, 480, 15.4, 503, 72]);
+      return { q: `<strong>${fmtDec(x)} ÷ ${k}</strong> = ?`, a: fmtDec(x / k), explain: `On décale la virgule vers la gauche : ${fmtDec(x / k)}.` };
+    }
+    if (mode === 'is_prime') {
+      const primes = [2, 3, 5, 7, 11, 13, 17, 19, 23, 29];
+      const comps = [9, 12, 15, 18, 21, 25, 27, 28, 33, 39];
+      const good = pick(primes);
+      const decoys = shuffle(comps).slice(0, 3);
+      return {
+        q: `Lequel de ces nombres est un <strong>nombre premier</strong> ?`,
+        a: String(good),
+        explain: `${good} n’est divisible que par 1 et par lui-même (2 diviseurs exactement).`,
+        quickChoices: shuffle([String(good), ...decoys.map(String)])
+      };
+    }
+    // prime_decomp
+    const it = pick([
+      { n: 12, a: '2² × 3', w: ['2 × 6', '2 × 3²', '4 × 3'] },
+      { n: 18, a: '2 × 3²', w: ['2² × 3', '3 × 6', '2 × 9'] },
+      { n: 24, a: '2³ × 3', w: ['2² × 6', '4 × 6', '2² × 3²'] },
+      { n: 30, a: '2 × 3 × 5', w: ['5 × 6', '2 × 15', '2² × 3 × 5'] },
+      { n: 36, a: '2² × 3²', w: ['4 × 9', '2³ × 3', '6²'] },
+      { n: 45, a: '3² × 5', w: ['9 × 5', '3 × 5²', '3 × 15'] },
+      { n: 60, a: '2² × 3 × 5', w: ['4 × 15', '2 × 3 × 10', '2 × 3² × 5'] },
+      { n: 72, a: '2³ × 3²', w: ['8 × 9', '2² × 3³', '2⁴ × 3'] }
+    ]);
+    return {
+      q: `Décomposition en <strong>facteurs premiers</strong> de <strong>${it.n}</strong> :`,
+      a: it.a,
+      explain: `${it.n} = ${it.a} (uniquement des nombres premiers).`,
+      quickChoices: shuffle([it.a, ...it.w])
+    };
   }
 
   /* --- 🟩 VERTE --- */
@@ -1053,20 +1195,73 @@ function genUnifiedBeltItemByMode(beltId, mode) {
       const ans = simFrac(a * c, b * d);
       return { q: `${mkFrac(a, b)} × ${mkFrac(c, d)} = ?`, a: ans, explain: `On multiplie numérateurs et dénominateurs : ${ans}.` };
     }
-    const a = pick([2, 3, 4]), b = pick([3, 5, 7]), c = pick([2, 3, 5]), d = pick([3, 4, 5]);
-    const ans = simFrac(a * d, b * c);
-    return { q: `${mkFrac(a, b)} ÷ ${mkFrac(c, d)} = ?`, a: ans, explain: `Diviser = multiplier par l’inverse : ${a}/${b} × ${d}/${c} = ${ans}.` };
+    if (mode === 'divFrac') {
+      const a = pick([2, 3, 4]), b = pick([3, 5, 7]), c = pick([2, 3, 5]), d = pick([3, 4, 5]);
+      const ans = simFrac(a * d, b * c);
+      return { q: `${mkFrac(a, b)} ÷ ${mkFrac(c, d)} = ?`, a: ans, explain: `Diviser = multiplier par l’inverse : ${a}/${b} × ${d}/${c} = ${ans}.` };
+    }
+    if (mode === 'eq_frac') {
+      const cfg = pick([
+        { a: 6, b: 5, k: 7, askNum: true }, { a: 3, b: 4, k: 5, askNum: true },
+        { a: 2, b: 3, k: 6, askNum: true }, { a: 5, b: 6, k: 4, askNum: true },
+        { a: 4, b: 7, k: 3, askNum: true }, { a: 3, b: 5, k: 8, askNum: false },
+        { a: 2, b: 7, k: 4, askNum: false }, { a: 5, b: 8, k: 3, askNum: false }
+      ]);
+      if (cfg.askNum) {
+        return {
+          q: `Complète : ${mkFrac(cfg.a, cfg.b)} = ${mkFrac('?', cfg.b * cfg.k)}`,
+          a: String(cfg.a * cfg.k),
+          explain: `${cfg.b} × ${cfg.k} = ${cfg.b * cfg.k}, donc ${cfg.a} × ${cfg.k} = ${cfg.a * cfg.k}.`
+        };
+      }
+      return {
+        q: `Complète : ${mkFrac(cfg.a, cfg.b)} = ${mkFrac(cfg.a * cfg.k, '?')}`,
+        a: String(cfg.b * cfg.k),
+        explain: `${cfg.a} × ${cfg.k} = ${cfg.a * cfg.k}, donc ${cfg.b} × ${cfg.k} = ${cfg.b * cfg.k}.`
+      };
+    }
+    if (mode === 'mul_01') {
+      const k = pick([0.1, 0.01, 0.001]), x = pick([24.7, 97.2, 6.8, 30.1, 527, 45.1, 89.9]);
+      return { q: `<strong>${fmtDec(x)} × ${fmtDec(k)}</strong> = ?`, a: fmtDec(x * k), explain: `Multiplier par ${fmtDec(k)} revient à diviser par ${Math.round(1 / k)} : ${fmtDec(x * k)}.` };
+    }
+    if (mode === 'conv_lmg') {
+      const it = pick([
+        { q: '2,5 km = ? m', a: '2500 m', ex: '1 km = 1 000 m.' },
+        { q: '450 cm = ? m', a: '4,5 m', ex: '1 m = 100 cm.' },
+        { q: '3,2 kg = ? g', a: '3200 g', ex: '1 kg = 1 000 g.' },
+        { q: '250 cL = ? L', a: '2,5 L', ex: '1 L = 100 cL.' },
+        { q: '750 mL = ? L', a: '0,75 L', ex: '1 L = 1 000 mL.' },
+        { q: '64 dag = ? g', a: '640 g', ex: '1 dag = 10 g.' },
+        { q: '85 mm = ? m', a: '0,085 m', ex: '1 m = 1 000 mm.' }
+      ]);
+      return { q: `Conversion : <strong>${it.q}</strong>`, a: it.a, explain: it.ex };
+    }
+    // pct25_75
+    const p = pick([25, 75]), k = pick([4, 6, 8, 10, 12, 16, 18, 20]), base = k * 4;
+    const res = (p === 25) ? k : k * 3;
+    return { q: `<strong>${p} %</strong> de <strong>${base}</strong> = ?`, a: String(res), explain: `${p} % = ${p === 25 ? 'le quart' : 'les trois quarts'} de ${base} = ${res}.` };
   }
 
   /* --- 🟦 BLEUE --- */
   if (beltId === 'bleue') {
     if (mode === 'sq') {
-      const n = pick([6, 7, 8, 9, 11, 12, 13, 15]);
+      const n = pick([6, 7, 8, 9, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20]);
       return { q: `<strong>${n}²</strong> = ?`, a: String(n * n), explain: `${n} × ${n} = ${n * n}.` };
     }
     if (mode === 'sqrt') {
-      const n = pick([4, 5, 6, 7, 8, 9, 10, 11, 12, 13]);
+      const n = pick([4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]);
       return { q: `<strong>√${n * n}</strong> = ?`, a: String(n), explain: `${n}² = ${n * n}.` };
+    }
+    if (mode === 'enc_sqrt') {
+      const k = pick([4, 5, 6, 7, 8, 9, 10, 11, 12, 13]);
+      const val = k * k + randInt(2, 2 * k - 1);
+      const ans = `${k} et ${k + 1}`;
+      return {
+        q: `Entre quels entiers consécutifs est <strong>√${val}</strong> ?`,
+        a: ans,
+        explain: `${k}² = ${k * k} < ${val} < ${(k + 1) * (k + 1)} = ${k + 1}², donc entre ${k} et ${k + 1}.`,
+        quickChoices: shuffle([ans, `${k - 1} et ${k}`, `${k + 1} et ${k + 2}`, `${k - 2} et ${k - 1}`])
+      };
     }
     if (mode === 'p10_mul') {
       const a = pick([-3, -2, 2, 3, 4]), b = pick([-2, 2, 3, 5]);
@@ -1082,15 +1277,40 @@ function genUnifiedBeltItemByMode(beltId, mode) {
       const it = pick([['10³', '1000'], ['10⁴', '10000'], ['10⁻¹', '0,1'], ['10⁻²', '0,01'], ['10⁰', '1'], ['2³', '8'], ['2⁴', '16'], ['3³', '27']]);
       return { q: `Valeur décimale de <strong>${it[0]}</strong> = ?`, a: it[1], explain: `${it[0]} = ${it[1]}.` };
     }
+    if (mode === 'prefix') {
+      const it = pick([
+        { name: 'kilo (k)', exp: '3' }, { name: 'méga (M)', exp: '6' }, { name: 'giga (G)', exp: '9' },
+        { name: 'milli (m)', exp: '−3' }, { name: 'micro (µ)', exp: '−6' }, { name: 'nano (n)', exp: '−9' }
+      ]);
+      return { q: `Puissance de 10 du préfixe <strong>${it.name}</strong> ?`, a: `10<sup>${it.exp}</sup>`, explain: `${it.name} = 10^${it.exp}.` };
+    }
+    if (mode === 'perim') {
+      const kind = pick(['rect', 'sq', 'eq', 'iso']);
+      if (kind === 'rect') {
+        const L = pick([8, 12, 15, 25]), l = pick([4, 6, 7, 10]);
+        return { q: `Périmètre d’un <strong>rectangle</strong> (${L} cm × ${l} cm) ?`, a: `${2 * (L + l)} cm`, explain: `2 × (${L} + ${l}) = ${2 * (L + l)} cm.` };
+      }
+      if (kind === 'sq') {
+        const c = pick([6.5, 9, 12, 15, 25]);
+        return { q: `Périmètre d’un <strong>carré</strong> de côté ${fmtDec(c)} cm ?`, a: `${fmtDec(4 * c)} cm`, explain: `4 × ${fmtDec(c)} = ${fmtDec(4 * c)} cm.` };
+      }
+      if (kind === 'eq') {
+        const c = pick([7, 8.5, 12, 15]);
+        return { q: `Périmètre d’un <strong>triangle équilatéral</strong> de côté ${fmtDec(c)} cm ?`, a: `${fmtDec(3 * c)} cm`, explain: `3 × ${fmtDec(c)} = ${fmtDec(3 * c)} cm.` };
+      }
+      const a = pick([5, 6, 8]), b = pick([7, 9, 11]);
+      return { q: `Périmètre d’un <strong>triangle isocèle</strong> (base ${a} cm, côtés ${b} cm) ?`, a: `${a + 2 * b} cm`, explain: `${a} + ${b} + ${b} = ${a + 2 * b} cm.` };
+    }
+    // conv_aire
     const it = pick([
-      { name: 'kilo (k)', exp: '3' }, { name: 'méga (M)', exp: '6' }, { name: 'giga (G)', exp: '9' },
-      { name: 'milli (m)', exp: '−3' }, { name: 'micro (µ)', exp: '−6' }, { name: 'nano (n)', exp: '−9' }
+      { q: '3,5 m² = ? dm²', a: '350 dm²', ex: '1 m² = 100 dm² (2 rangs par unité d’aire).' },
+      { q: '450 dm² = ? m²', a: '4,5 m²', ex: 'On divise par 100 : 4,5 m².' },
+      { q: '2,4 dm² = ? cm²', a: '240 cm²', ex: '1 dm² = 100 cm².' },
+      { q: '10 000 cm² = ? m²', a: '1 m²', ex: '1 m² = 10 000 cm².' },
+      { q: '5 dam² = ? m²', a: '500 m²', ex: '1 dam² = 100 m².' },
+      { q: '2 hm² = ? m²', a: '20000 m²', ex: '1 hm² = 10 000 m².' }
     ]);
-    return {
-      q: `Quelle puissance de 10 correspond au préfixe <strong>${it.name}</strong> ?`,
-      a: `10<sup>${it.exp}</sup>`,
-      explain: `${it.name} correspond à 10^${it.exp}.`
-    };
+    return { q: `Conversion d’aire : <strong>${it.q}</strong>`, a: it.a, explain: it.ex };
   }
 
   /* --- 🟫 MARRON --- */
@@ -1108,8 +1328,12 @@ function genUnifiedBeltItemByMode(beltId, mode) {
       return { q: `Développe : <strong>${k}(x + ${b})</strong>`, a: `${k}x + ${k * b}`, explain: `${k}×x + ${k}×${b} = ${k}x + ${k * b}.` };
     }
     if (mode === 'subst') {
-      const a = pick([2, 3, 4]), b = randInt(1, 6), x = randInt(2, 5);
-      return { q: `Calcule <strong>${a}x + ${b}</strong> pour <strong>x = ${x}</strong>`, a: String(a * x + b), explain: `${a}×${x} + ${b} = ${a * x + b}.` };
+      if (Math.random() < 0.5) {
+        const a = pick([2, 3, 4]), b = randInt(1, 6), x = randInt(2, 5);
+        return { q: `Calcule <strong>${a}x + ${b}</strong> pour <strong>x = ${x}</strong>`, a: String(a * x + b), explain: `${a}×${x} + ${b} = ${a * x + b}.` };
+      }
+      const c = randInt(1, 5), x = pick([2, 3, 4]);
+      return { q: `Calcule <strong>x² + x + ${c}</strong> pour <strong>x = ${x}</strong>`, a: String(x * x + x + c), explain: `${x}² + ${x} + ${c} = ${x * x + x + c}.` };
     }
     if (mode === 'eq1') {
       if (Math.random() < 0.5) {
@@ -1127,49 +1351,277 @@ function genUnifiedBeltItemByMode(beltId, mode) {
       const c = pick([2, 3]), dA = pick([2, 3]), x = randInt(2, 6), b = randInt(1, 5);
       return { q: `Résous : <strong>${c + dA}x + ${b} = ${c}x + ${dA * x + b}</strong>`, a: `x = ${x}`, explain: `${dA}x = ${dA * x} donc x = ${x}.` };
     }
-    // test solution (Oui / Non)
-    const a = pick([2, 3, 4]), b = randInt(1, 6), x = randInt(2, 5);
-    const isYes = Math.random() < 0.5;
-    const rhs = isYes ? a * x + b : a * x + b + pick([2, 3, -2]);
-    return {
-      q: `<strong>${x}</strong> est-il solution de <strong>${a}x + ${b} = ${rhs}</strong> ?`,
-      a: isYes ? 'Oui' : 'Non',
-      explain: `${a}×${x} + ${b} = ${a * x + b} ${isYes ? '=' : '≠'} ${rhs}.`,
-      quickChoices: ['Oui', 'Non']
-    };
+    if (mode === 'test') {
+      const a = pick([2, 3, 4]), b = randInt(1, 6), x = randInt(2, 5);
+      const isYes = Math.random() < 0.5;
+      const rhs = isYes ? a * x + b : a * x + b + pick([2, 3, -2]);
+      return {
+        q: `<strong>${x}</strong> est-il solution de <strong>${a}x + ${b} = ${rhs}</strong> ?`,
+        a: isYes ? 'Oui' : 'Non',
+        explain: `${a}×${x} + ${b} = ${a * x + b} ${isYes ? '=' : '≠'} ${rhs}.`,
+        quickChoices: ['Oui', 'Non']
+      };
+    }
+    if (mode === 'sci_dec') {
+      if (Math.random() < 0.5) {
+        const it = pick([
+          { q: '3,4 × 10⁴', a: '34000' }, { q: '2,5 × 10⁻²', a: '0,025' },
+          { q: '9,8 × 10²', a: '980' }, { q: '6,7 × 10⁻³', a: '0,0067' },
+          { q: '5,1 × 10³', a: '5100' }, { q: '4,9 × 10⁻¹', a: '0,49' }
+        ]);
+        return { q: `Écriture décimale de <strong>${it.q}</strong> = ?`, a: it.a, explain: `${it.q} = ${it.a}.` };
+      }
+      const it = pick([
+        { q: '45 000', a: '4,5 × 10⁴', w: ['45 × 10³', '4,5 × 10³', '4,5 × 10⁵'] },
+        { q: '0,0032', a: '3,2 × 10⁻³', w: ['3,2 × 10⁻²', '32 × 10⁻⁴', '3,2 × 10³'] },
+        { q: '720 000', a: '7,2 × 10⁵', w: ['7,2 × 10⁴', '72 × 10⁴', '7,2 × 10⁶'] },
+        { q: '0,085', a: '8,5 × 10⁻²', w: ['8,5 × 10⁻¹', '85 × 10⁻³', '8,5 × 10⁻³'] }
+      ]);
+      return { q: `Écriture scientifique de <strong>${it.q}</strong> ?`, a: it.a, explain: `${it.q} = ${it.a}.`, quickChoices: shuffle([it.a, ...it.w]) };
+    }
+    if (mode === 'aire_simple') {
+      const kind = pick(['sq', 'rect', 'tri']);
+      if (kind === 'sq') {
+        const c = pick([6, 8, 9, 11, 12]);
+        return { q: `Aire d’un <strong>carré</strong> de côté ${c} cm ?`, a: `${c * c} cm²`, explain: `${c} × ${c} = ${c * c} cm².` };
+      }
+      if (kind === 'rect') {
+        const L = pick([7, 8, 9, 11, 12]), l = pick([3, 4, 5, 6]);
+        return { q: `Aire d’un <strong>rectangle</strong> (${L} cm × ${l} cm) ?`, a: `${L * l} cm²`, explain: `${L} × ${l} = ${L * l} cm².` };
+      }
+      const b = pick([6, 8, 10, 12]), h = pick([4, 5, 6, 7]);
+      return { q: `Aire d’un <strong>triangle</strong> (base ${b} cm, hauteur ${h} cm) ?`, a: `${(b * h) / 2} cm²`, explain: `(${b} × ${h}) ÷ 2 = ${(b * h) / 2} cm².` };
+    }
+    // conv_vol
+    const it = pick([
+      { q: '2,5 m³ = ? L', a: '2500 L', ex: '1 m³ = 1 000 dm³ = 1 000 L.' },
+      { q: '400 L = ? m³', a: '0,4 m³', ex: '1 000 L = 1 m³.' },
+      { q: '3,5 dm³ = ? L', a: '3,5 L', ex: '1 dm³ = 1 L.' },
+      { q: '500 cm³ = ? dm³', a: '0,5 dm³', ex: '1 dm³ = 1 000 cm³.' },
+      { q: '1,2 L = ? cm³', a: '1200 cm³', ex: '1 L = 1 000 cm³.' },
+      { q: '90 dm³ = ? m³', a: '0,09 m³', ex: 'On divise par 1 000 : 0,09 m³.' }
+    ]);
+    return { q: `Conversion de volume : <strong>${it.q}</strong>`, a: it.a, explain: it.ex };
   }
 
-  /* --- ⬛ NOIRE (Grand Mix Défi 4e — 100 % du programme) --- */
-  if (mode === 'rel_adv') return _beltWrapDuelQ('relatifs', 3);
-  if (mode === 'frac_adv') return _beltWrapDuelQ('fractions', 3);
-  if (mode === 'pow_adv') return _beltWrapDuelQ('puissances', 3);
-  if (mode === 'lit_adv') return _beltWrapDuelQ('litteral', 3);
-  if (mode === 'eq_adv') return _beltWrapDuelQ('equations', 3);
-  if (mode === 'prop_adv') return _beltWrapDuelQ('prop', 3);
-  if (mode === 'pyth_adv') return _beltWrapDuelQ('pythagore', 3);
-  if (mode === 'vit_adv') return _beltWrapDuelQ('vitesses', 3);
-  if (mode === 'mix_orange') return genUnifiedBeltItemByMode('orange', pick(['sqTrap', 'prio', 'div']));
-  return genUnifiedBeltItemByMode('marron', pick(['eq3', 'dev', 'red_mul']));
+  /* --- ⬛ NOIRE (Grand Mix Défi 4e — 100 % programme + Livret Noire 1 & 2) --- */
+  if (beltId === 'noire') {
+    if (mode === 'div_eucl') {
+      const d = pick([4, 5, 6, 7, 8, 9]), qv = randInt(2, 7), rem = randInt(1, d - 1), a = d * qv + rem;
+      const ans = `Q = ${qv} ; R = ${rem}`;
+      return {
+        q: `Division euclidienne de <strong>${a} par ${d}</strong> (quotient Q et reste R) :`,
+        a: ans,
+        explain: `${a} = ${d} × ${qv} + ${rem} (avec ${rem} < ${d}).`,
+        quickChoices: shuffle([ans, `Q = ${qv} ; R = ${(rem + 1) % d}`, `Q = ${qv + 1} ; R = ${rem}`, `Q = ${Math.max(1, qv - 1)} ; R = ${rem + d}`])
+      };
+    }
+    if (mode === 'pgcd') {
+      const it = pick([
+        [18, 24, 6], [20, 30, 10], [24, 36, 12], [15, 25, 5], [32, 40, 8],
+        [45, 60, 15], [12, 16, 4], [28, 42, 14], [18, 30, 6], [24, 40, 8]
+      ]);
+      return { q: `<strong>PGCD</strong> de <strong>${it[0]}</strong> et <strong>${it[1]}</strong> = ?`, a: String(it[2]), explain: `Le plus grand diviseur commun de ${it[0]} et ${it[1]} est ${it[2]}.` };
+    }
+    if (mode === 'vol_solid') {
+      const kind = pick(['pave', 'prisme', 'pyr']);
+      if (kind === 'pave') {
+        const L = pick([4, 5, 6]), l = pick([2, 3, 4]), h = pick([2, 3, 5]);
+        return { q: `Volume d’un <strong>pavé droit</strong> (${L} cm × ${l} cm × ${h} cm) ?`, a: `${L * l * h} cm³`, explain: `${L} × ${l} × ${h} = ${L * l * h} cm³.` };
+      }
+      if (kind === 'prisme') {
+        const B = pick([6, 8, 12, 15]), h = pick([4, 5, 7, 10]);
+        return { q: `Volume d’un <strong>prisme droit</strong> (base ${B} cm², hauteur ${h} cm) ?`, a: `${B * h} cm³`, explain: `V = B × h = ${B} × ${h} = ${B * h} cm³.` };
+      }
+      const B = pick([6, 9, 12, 15, 18, 21]), h = pick([4, 5, 6, 7, 8]);
+      return { q: `Volume d’une <strong>pyramide</strong> (base ${B} cm², hauteur ${h} cm) ?`, a: `${(B * h) / 3} cm³`, explain: `V = (B × h) ÷ 3 = (${B} × ${h}) ÷ 3 = ${(B * h) / 3} cm³.` };
+    }
+    if (mode === 'heures_dec') {
+      if (Math.random() < 0.5) {
+        const it = pick([
+          { q: '2 h 30 min = ? h', a: '2,5 h', ex: '30 min = 0,5 h.' },
+          { q: '1 h 15 min = ? h', a: '1,25 h', ex: '15 min = 0,25 h.' },
+          { q: '3 h 45 min = ? h', a: '3,75 h', ex: '45 min = 0,75 h.' },
+          { q: '4 h 12 min = ? h', a: '4,2 h', ex: '12 ÷ 60 = 0,2 h.' },
+          { q: '2 h 36 min = ? h', a: '2,6 h', ex: '36 ÷ 60 = 0,6 h.' }
+        ]);
+        return { q: `Convertis en heures décimales : <strong>${it.q}</strong>`, a: it.a, explain: it.ex };
+      }
+      const it = pick([
+        { q: '1,5 h', a: '1 h 30 min', w: ['1 h 50 min', '1 h 05 min', '1 h 15 min'] },
+        { q: '2,25 h', a: '2 h 15 min', w: ['2 h 25 min', '2 h 20 min', '2 h 45 min'] },
+        { q: '3,5 h', a: '3 h 30 min', w: ['3 h 50 min', '3 h 05 min', '3 h 15 min'] },
+        { q: '1,4 h', a: '1 h 24 min', w: ['1 h 40 min', '1 h 14 min', '1 h 36 min'] },
+        { q: '2,75 h', a: '2 h 45 min', w: ['2 h 75 min', '2 h 35 min', '2 h 15 min'] }
+      ]);
+      return { q: `Convertis <strong>${it.q}</strong> en heures et minutes :`, a: it.a, explain: `On multiplie la partie décimale par 60 : ${it.a}.`, quickChoices: shuffle([it.a, ...it.w]) };
+    }
+    if (mode === 'stats') return _beltWrapDuelQ('stats', 2);
+    if (mode === 'rel_adv') return _beltWrapDuelQ('relatifs', 3);
+    if (mode === 'frac_adv') return _beltWrapDuelQ('fractions', 3);
+    if (mode === 'pow_adv') return _beltWrapDuelQ('puissances', 3);
+    if (mode === 'lit_adv') return _beltWrapDuelQ('litteral', 3);
+    if (mode === 'eq_adv') return _beltWrapDuelQ('equations', 3);
+    if (mode === 'prop_adv') return _beltWrapDuelQ('prop', 3);
+    if (mode === 'pyth_adv') return _beltWrapDuelQ('pythagore', 3);
+    return _beltWrapDuelQ('vitesses', 3);
+  }
+
+  return genUnifiedBeltItemByMode('blanche', 'mul');
 }
 
 function genUnifiedBelt10Questions(beltId) {
   const modePools = {
-    blanche: ['mul', 'div', 'double_half', 'quarter', 'comp100', 'mul', 'div', 'double_half', 'quarter', 'comp100'],
-    jaune:   ['add', 'sub', 'subNeg', 'add', 'sub', 'subNeg', 'add', 'sub', 'subNeg', 'subNeg'],
-    orange:  ['mul', 'div', 'subNeg', 'sqTrap', 'prio', 'mul', 'div', 'sqTrap', 'prio', 'subNeg'],
-    verte:   ['sameAdd', 'sameSub', 'multDen', 'simp', 'ofQty', 'mulInt', 'dec', 'mulFrac', 'divFrac', pick(['multDen', 'mulFrac', 'divFrac', 'simp'])],
-    bleue:   ['sq', 'sqrt', 'p10_mul', 'p10_div', 'p_dec', 'prefix', 'sq', 'sqrt', 'p10_mul', 'p_dec'],
-    marron:  ['red_add', 'red_mul', 'dev', 'subst', 'eq1', 'eq2', 'eq3', 'test', 'dev', 'eq2'],
-    noire:   ['rel_adv', 'frac_adv', 'pow_adv', 'lit_adv', 'eq_adv', 'prop_adv', 'pyth_adv', 'vit_adv', 'mix_orange', 'mix_marron']
+    blanche: ['mul', 'div', 'double_half', 'quarter', 'comp100', 'vocab_md', 'pct10_50', 'mul', 'vocab_md', 'pct10_50'],
+    jaune:   ['add', 'sub', 'subNeg', 'sum3', 'pct20_40', 'find_prod', 'mult_div_choice', 'div_crit', 'subNeg', 'sum3'],
+    orange:  ['mul', 'div', 'subNeg', 'sqTrap', 'prio', 'mul3', 'mul_div_10', 'is_prime', 'prime_decomp', 'sqTrap'],
+    verte:   ['sameAdd', 'sameSub', 'multDen', 'simp', 'ofQty', 'mulInt', 'dec', 'mulFrac', 'divFrac', pick(['mul_01', 'conv_lmg', 'pct25_75'])],
+    bleue:   ['sq', 'sqrt', 'enc_sqrt', 'p10_mul', 'p10_div', 'p_dec', 'prefix', 'perim', 'conv_aire', pick(['sq', 'enc_sqrt', 'conv_aire'])],
+    marron:  ['red_add', 'red_mul', 'dev', 'subst', 'eq1', 'eq2', 'eq3', 'test', 'sci_dec', pick(['aire_simple', 'conv_vol'])],
+    noire:   ['div_eucl', 'pgcd', 'vol_solid', 'heures_dec', 'stats', 'rel_adv', 'frac_adv', 'lit_adv', 'pyth_adv', pick(['pow_adv', 'eq_adv', 'prop_adv', 'vit_adv'])]
   };
-  const base = (modePools[beltId] || modePools.blanche).slice();
-  // Shuffle Fisher-Yates pour varier l'ordre tout en garantissant 100 % des notions
-  for (let i = base.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [base[i], base[j]] = [base[j], base[i]];
+
+  // 3 DAN de confirmation (mélanges progressifs issus des ceintures précédentes)
+  if (beltId === 'dan1') {
+    const plan = [
+      ['blanche', 'mul'], ['blanche', 'vocab_md'], ['blanche', 'pct10_50'], ['blanche', 'comp100'], ['blanche', 'div'],
+      ['jaune', 'subNeg'], ['jaune', 'sum3'], ['jaune', 'pct20_40'], ['jaune', 'div_crit'], ['jaune', 'mult_div_choice'],
+      ['orange', 'mul'], ['orange', 'div'], ['orange', 'sqTrap'], ['orange', 'is_prime'], ['orange', 'prime_decomp']
+    ];
+    return shuffle(plan).map(([b, m]) => genUnifiedBeltItemByMode(b, m));
   }
-  return base.map(m => genUnifiedBeltItemByMode(beltId, m));
+  if (beltId === 'dan2') {
+    const plan = [
+      ['orange', 'prio'], ['orange', 'mul3'], ['orange', 'mul_div_10'], ['orange', 'prime_decomp'],
+      ['verte', 'multDen'], ['verte', 'eq_frac'], ['verte', 'simp'], ['verte', 'mulFrac'], ['verte', 'divFrac'], ['verte', 'conv_lmg'], ['verte', 'pct25_75'],
+      ['bleue', 'sq'], ['bleue', 'enc_sqrt'], ['bleue', 'perim'], ['bleue', 'conv_aire']
+    ];
+    return shuffle(plan).map(([b, m]) => genUnifiedBeltItemByMode(b, m));
+  }
+  if (beltId === 'dan3') {
+    const plan = [
+      ['blanche', 'pct10_50'], ['jaune', 'sum3'], ['orange', 'sqTrap'], ['orange', 'mul3'],
+      ['verte', 'mulFrac'], ['verte', 'divFrac'], ['verte', 'pct25_75'],
+      ['bleue', 'sq'], ['bleue', 'enc_sqrt'], ['bleue', 'conv_aire'],
+      ['marron', 'dev'], ['marron', 'eq3'], ['marron', 'sci_dec'], ['marron', 'aire_simple'], ['marron', 'conv_vol'],
+      ['noire', 'div_eucl'], ['noire', 'pgcd'], ['noire', 'vol_solid'], ['noire', 'heures_dec'], ['noire', 'stats']
+    ];
+    return shuffle(plan).map(([b, m]) => genUnifiedBeltItemByMode(b, m));
+  }
+
+  // Pour la Verte, garantir aussi les 3 ajouts du livret régulièrement en tournant les modes
+  if (beltId === 'verte') {
+    const pool = ['sameAdd', 'multDen', 'eq_frac', 'simp', 'ofQty', 'mulFrac', 'divFrac', 'mul_01', 'conv_lmg', pick(['dec', 'pct25_75', 'sameSub'])];
+    return shuffle(pool).map(m => genUnifiedBeltItemByMode('verte', m));
+  }
+
+  const base = (modePools[beltId] || modePools.blanche).slice();
+  return shuffle(base).map(m => genUnifiedBeltItemByMode(beltId, m));
 }
 
 window.CALC_BELTS_UNIFIED = CALC_BELTS_UNIFIED;
 window.genUnifiedBelt10Questions = genUnifiedBelt10Questions;
+
+
+/* ==========================================================================
+ * FICHES « 💡 ASTUCES & MÉMO » DES CEINTURES & 3 DAN (TBI + PORTAIL ÉLÈVES — v199)
+ * ========================================================================== */
+const CALC_BELTS_TIPS = {
+  blanche: [
+    { t: '✖️ Tables de multiplication & divisions', r: 'Retiens les produits clés (6 à 12). La division exacte est l’opération inverse : 56 ÷ 7 = 8 car 7 × 8 = 56.' },
+    { t: '½ Double, moitié, quart & complément à 100', r: 'Moitié = ÷ 2 • Quart = ÷ 4 (la moitié de la moitié). Pour 100 − 38 : va à la dizaine supérieure (38 → 40 : +2), puis à 100 (+60) → 62.' },
+    { t: '🏷️ Vocabulaire : multiple / diviseur', r: 'Le <strong>multiple</strong> est plus grand (dans la table) : 16 est un multiple de 8. Le <strong>diviseur</strong> est plus petit : 4 est un diviseur de 12.' },
+    { t: '💯 Calculer 10 % ou 50 %', r: '<strong>10 %</strong> = diviser par 10 (décaler la virgule d’1 rang) : 10 % de 45,7 = 4,57.<br><strong>50 %</strong> = prendre la moitié (÷ 2) : 50 % de 38 = 19.' }
+  ],
+  jaune: [
+    { t: '± Additionner & soustraire deux relatifs', r: 'Même signe → on additionne les distances à 0 et on garde le signe : (−4) + (−2) = −6. Signes contraires → on soustrait et on garde le signe du plus grand : 3 + (−5) = −2.' },
+    { t: '🔄 Soustraire un nombre négatif', r: 'Soustraire un négatif revient à <strong>ajouter son opposé</strong> : 5 − (−3) = 5 + 3 = 8.' },
+    { t: '➕ Somme de 3 relatifs', r: 'Regroupe les positifs entre eux et les négatifs entre eux, puis conclus : −5 + 12 − 4 = 12 − 9 = 3.' },
+    { t: '💯 Calculer 20 %, 30 %, 40 %', r: 'Calcule d’abord <strong>10 %</strong> (÷ 10), puis multiplie par 2, 3 ou 4 : 30 % de 120 → 10 % = 12 → 3 × 12 = 36.' },
+    { t: '🔎 Critères de divisibilité (2, 3, 5, 9, 10)', r: '• Par <strong>2</strong> : pair (0,2,4,6,8) • Par <strong>5</strong> : finit par 0 ou 5 • Par <strong>10</strong> : finit par 0.<br>• Par <strong>3 ou 9</strong> : la somme des chiffres est dans la table de 3 (ou de 9). Ex : 723 → 7+2+3 = 12 (divisible par 3, pas par 9).' }
+  ],
+  orange: [
+    { t: '✖️➗ Règle des signes (× et ÷)', r: 'Même signe → <strong>+</strong> • Signes contraires → <strong>−</strong>. Pour 3 facteurs : compte les signes « − » (pair → +, impair → −).' },
+    { t: '⚠️ Piège (−a)² vs −a² & Priorités', r: '<strong>(−5)² = (−5)×(−5) = +25</strong>, mais <strong>−5² = −(5×5) = −25</strong> ! Toujours calculer la multiplication avant l’addition.' },
+    { t: '🔟 Multiplier ou diviser par 10, 100, 1000', r: '× 10 / 100 / 1000 : la virgule avance de 1, 2 ou 3 rangs vers la <strong>droite</strong> (42,6 × 100 = 4 260). ÷ : vers la <strong>gauche</strong>.' },
+    { t: '🔢 Nombres premiers (< 30) & Décomposition', r: 'Un nombre premier n’a que 2 diviseurs (1 et lui-même) : <strong>2 ; 3 ; 5 ; 7 ; 11 ; 13 ; 17 ; 19 ; 23 ; 29</strong>. Décomposer : 18 = 2 × 9 = 2 × 3².' }
+  ],
+  verte: [
+    { t: '⚖️ Fraction égale & Simplification', r: 'On multiplie (ou divise) le numérateur et le dénominateur par le <strong>même nombre</strong> : 6/5 = ?/35 → 5×7 = 35 donc 6×7 = 42.' },
+    { t: '➕➖ Additionner / soustraire des fractions', r: 'Même dénominateur : on ajoute/soustrait uniquement les numérateurs. Dénominateurs multiples : on met d’abord au plus grand dénominateur (1/4 + 5/12 = 3/12 + 5/12 = 8/12 = 2/3).' },
+    { t: '✖️➗ Multiplier / diviser & Fraction d’une quantité', r: '<strong>×</strong> : numérateurs entre eux, dénominateurs entre eux. <strong>÷</strong> : multiplier par l’inverse.<br><strong>Fraction d’une quantité</strong> : 5/8 de 56 = (56 ÷ 8) × 5 = 35.' },
+    { t: '📏 × 0,1 / 0,01 / 0,001 • Conversions • 25 % / 75 %', r: '× 0,1 = ÷ 10 • 1 km = 1 000 m, 1 kg = 1 000 g, 1 L = 100 cL = 1 000 mL.<br><strong>25 %</strong> = le quart (÷ 4) • <strong>75 %</strong> = 3 × le quart.' }
+  ],
+  bleue: [
+    { t: '🟦 Carrés jusqu’à 20² & Racines carrées', r: 'Connais 11²=121, 12²=144, 13²=169, 14²=196, 15²=225, 16²=256, 17²=289, 18²=324, 19²=361, 20²=400. Pour encadrer √89 : 81 < 89 < 100 → entre 9 et 10.' },
+    { t: '🚀 Puissances de 10 & Préfixes', r: '10ᵃ × 10ᵇ = 10ᵃ⁺ᵇ • 10ᵃ ÷ 10ᵇ = 10ᵃ⁻ᵇ • 10⁰ = 1 • 10⁻³ = 0,001.<br>Préfixes : kilo (10³), méga (10⁶), giga (10⁹), milli (10⁻³), micro (10⁻⁶), nano (10⁻⁹).' },
+    { t: '📐 Périmètres & Conversions d’aires', r: 'Rectangle : 2×(L + l) • Carré : 4×c • Triangle équilatéral : 3×c.<br><strong>Aires</strong> : <strong>2 rangs par unité</strong> ! 1 m² = 100 dm² = 10 000 cm².' }
+  ],
+  marron: [
+    { t: '🔤 Calcul littéral : réduire, développer, substituer', r: '3x + 5x = 8x • 3x × 5x = 15x² • k(x + b) = kx + kb.<br>Pour substituer x = 3 dans 2x + 5 : remplace x par 3 → 2×3 + 5 = 11.' },
+    { t: '⚖️ Résoudre & tester une équation', r: 'Opérations inverses des deux côtés : 3x + 4 = 19 → 3x = 15 → x = 5. Si x est des deux côtés (5x + 2 = 2x + 11), regroupe les x ensemble (3x = 9 → x = 3).' },
+    { t: '🔬 Écriture scientifique ↔ décimale', r: 'Un seul chiffre non nul avant la virgule : 45 000 = 4,5 × 10⁴ ; 0,0032 = 3,2 × 10⁻³.' },
+    { t: '📦 Aires simples & Conversions de volumes', r: 'Carré = c² • Rectangle = L × l • Triangle = (b × h) ÷ 2.<br><strong>Volumes</strong> : <strong>3 rangs par unité</strong> et <strong>1 dm³ = 1 L</strong>, <strong>1 m³ = 1 000 L</strong>.' }
+  ],
+  noire: [
+    { t: '➗ Division euclidienne & PGCD', r: 'Dividende = Diviseur × Q + R (avec R < Diviseur). Ex : 31 ÷ 7 → Q = 4 ; R = 3. PGCD = plus grand diviseur commun aux deux nombres.' },
+    { t: '🧊 Volumes (pavé, prisme, pyramide)', r: 'Pavé : L × l × h • Prisme droit : B × h • <strong>Pyramide : (B × h) ÷ 3</strong>.' },
+    { t: '⏱️ Heures décimales ↔ h min & Stats', r: '× 60 pour passer en minutes (0,25 h = 15 min ; 0,5 h = 30 min ; 0,4 h = 24 min). Étendue = max − min • Médiane = valeur du milieu (série rangée).' },
+    { t: '📐 Grand Mix 4e (Pythagore, Ratios, Vitesses)', r: 'Triplets de Pythagore : 3-4-5, 6-8-10, 5-12-13. Vitesse : v = d ÷ t et 1 m/s = 3,6 km/h.' }
+  ],
+  dan1: [
+    { t: '🥋 Objectif 1er DAN (15 Q • 4 min • Seuil 12/15)', r: 'Mélange rapide des ceintures <strong>Blanche + Jaune + Orange</strong> : tables, multiples/diviseurs, critères (2,3,5,9,10), pourcentages, relatifs (+, −, ×, ÷, (−a)²), ×/÷ 10/100/1000 et nombres premiers.' }
+  ],
+  dan2: [
+    { t: '🔥 Objectif 2e DAN (15 Q • 4 min • Seuil 12/15)', r: 'Mélange des ceintures <strong>Orange + Verte + Bleue</strong> : priorités relatifs, fractions (+, −, ×, ÷, égale, simplification), carrés jusqu’à 20², encadrements de racines, conversions L/m/g & aires, périmètres.' }
+  ],
+  dan3: [
+    { t: '🏆 Objectif 3e DAN (20 Q • 5 min • Seuil 16/20)', r: 'Épreuve ultime 4e : <strong>Marron + Noire + tout le programme</strong> (littéral, équations, écriture scientifique, aires/volumes, division euclidienne, PGCD, heures décimales, statistiques et Pythagore).' }
+  ]
+};
+
+function openBeltTipsModal(beltId, withStartBtn) {
+  const b = (CALC_BELTS_UNIFIED || []).find(x => x.id === beltId) || CALC_BELTS_UNIFIED[0];
+  const tips = CALC_BELTS_TIPS[b.id] || [];
+  let ov = document.getElementById('beltTipsModalOverlay');
+  if (!ov) {
+    ov = document.createElement('div');
+    ov.id = 'beltTipsModalOverlay';
+    ov.style.cssText = 'display:none; position:fixed; inset:0; z-index:460; background:rgba(15,23,42,0.78); align-items:center; justify-content:center; padding:14px;';
+    ov.addEventListener('click', (e) => { if (e.target === ov) ov.style.display = 'none'; });
+    document.body.appendChild(ov);
+  }
+  const canStart = !!withStartBtn && typeof window.startStudentBelt === 'function';
+  ov.innerHTML = `
+    <div class="v195-modal-card" style="background:#ffffff; color:#0f172a; border-radius:18px; max-width:680px; width:100%; max-height:88vh; overflow-y:auto; padding:18px 20px; border-top:5px solid ${b.border}; box-shadow:0 24px 60px rgba(0,0,0,0.48); display:flex; flex-direction:column; gap:12px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; border-bottom:1.5px solid #e2e8f0; padding-bottom:8px;">
+        <div>
+          <strong style="font-size:1.08rem; color:${b.color};">💡 Astuces &amp; Mémo — ${b.emoji} ${b.name}</strong>
+          <div style="font-size:0.8rem; color:#475569; font-weight:700; margin-top:2px;">Relis ces méthodes en 30 s avant de lancer le chrono (${b.nbQ} questions • ${Math.round((b.durationSec || 180) / 60)} min).</div>
+        </div>
+        <button type="button" class="btn btn-secondary" style="padding:5px 11px;" onclick="document.getElementById('beltTipsModalOverlay').style.display='none'">✕</button>
+      </div>
+      <div style="display:flex; flex-direction:column; gap:8px;">
+        ${tips.map(it => `
+          <div style="background:#f8fafc; border:1.5px solid #e2e8f0; border-left:4px solid ${b.border}; border-radius:12px; padding:10px 13px;">
+            <div style="font-size:0.9rem; font-weight:900; color:#0f172a; margin-bottom:3px;">${it.t}</div>
+            <div style="font-size:0.84rem; color:#334155; font-weight:600; line-height:1.45;">${it.r}</div>
+          </div>`).join('')}
+      </div>
+      <div style="display:flex; justify-content:flex-end; gap:8px; flex-wrap:wrap; padding-top:4px;">
+        <button type="button" class="btn btn-secondary" onclick="document.getElementById('beltTipsModalOverlay').style.display='none'">Fermer</button>
+        ${canStart ? `<button type="button" class="btn btn-primary" onclick="document.getElementById('beltTipsModalOverlay').style.display='none'; startStudentBelt('${b.id}');">🚀 Lancer le chrono (${Math.round((b.durationSec || 180) / 60)} min)</button>` : ''}
+      </div>
+    </div>`;
+  ov.style.display = 'flex';
+}
+
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') {
+    const ov = document.getElementById('beltTipsModalOverlay');
+    if (ov && ov.style.display !== 'none') ov.style.display = 'none';
+  }
+});
+
+window.CALC_BELTS_TIPS = CALC_BELTS_TIPS;
+window.openBeltTipsModal = openBeltTipsModal;

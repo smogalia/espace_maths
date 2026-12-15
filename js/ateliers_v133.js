@@ -16,7 +16,10 @@ const CALC_BELTS = [
   { id: 'verte',   name: 'Ceinture Verte',   emoji: '🟩', color: '#15803d', bg: '#f0fdf4', border: '#22c55e', desc: 'Fractions : +, −, ×, ÷ & simplifications', themes: ['fractions'], diff: 2 },
   { id: 'bleue',   name: 'Ceinture Bleue',   emoji: '🟦', color: '#1d4ed8', bg: '#eff6ff', border: '#3b82f6', desc: 'Puissances de 10, préfixes & carrés/racines', themes: ['puissances', 'carres'], diff: 2 },
   { id: 'marron',  name: 'Ceinture Marron',  emoji: '🟫', color: '#78350f', bg: '#fef3c7', border: '#92400e', desc: 'Calcul littéral (réduire, développer, factoriser) & équations', themes: ['litteral', 'equations'], diff: 2 },
-  { id: 'noire',   name: 'Ceinture Noire',   emoji: '⬛', color: '#0f172a', bg: '#e2e8f0', border: '#0f172a', desc: 'Grand Mix Défi 4e (tout le programme)', themes: ['relatifs', 'fractions', 'puissances', 'litteral', 'equations', 'prop', 'pythagore', 'vitesses'], diff: 3 }
+  { id: 'noire',   name: 'Ceinture Noire',   emoji: '⬛', color: '#0f172a', bg: '#e2e8f0', border: '#0f172a', desc: 'Grand Mix Défi 4e (tout le programme)', themes: ['relatifs', 'fractions', 'puissances', 'litteral', 'equations', 'prop', 'pythagore', 'vitesses'], diff: 3 },
+  { id: 'dan1',    name: '1er DAN',          emoji: '🥋', color: '#991b1b', bg: '#fef2f2', border: '#dc2626', desc: 'Confirmation Niveau 1 (15 Q • 4 min) : Blanche + Jaune + Orange', themes: ['tables', 'relatifs'], diff: 2, nbQ: 15, durationSec: 240, passScore: 12, isDan: true },
+  { id: 'dan2',    name: '2e DAN',           emoji: '🔥', color: '#6d28d9', bg: '#f5f3ff', border: '#7c3aed', desc: 'Confirmation Niveau 2 (15 Q • 4 min) : Orange + Verte + Bleue', themes: ['fractions', 'puissances'], diff: 2, nbQ: 15, durationSec: 240, passScore: 12, isDan: true },
+  { id: 'dan3',    name: '3e DAN',           emoji: '🏆', color: '#b45309', bg: '#fffbeb', border: '#f59e0b', desc: 'Confirmation Ultime 4e (20 Q • 5 min) : Marron + Noire + Mix 4e', themes: ['litteral', 'equations'], diff: 3, nbQ: 20, durationSec: 300, passScore: 16, isDan: true }
 ];
 
 const beltsTbiState = {
@@ -66,9 +69,13 @@ function renderBeltsModalBody() {
   const body = document.getElementById('beltsModalBody');
   if (!body) return;
   const belt = CALC_BELTS.find(b => b.id === beltsTbiState.beltId) || CALC_BELTS[0];
+  const uMeta = (window.CALC_BELTS_UNIFIED && window.CALC_BELTS_UNIFIED.find(x => x.id === belt.id)) || belt;
+  const nbQ = uMeta.nbQ || 10;
+  const durMin = Math.round((uMeta.durationSec || 180) / 60);
+  const passS = uMeta.passScore || 8;
   const mkCol = (lbl, extraCls, titleCls, list) => `
     <div class="can-preview-card ${extraCls}">
-      <div class="${titleCls}">${lbl} (10 questions • 3 min • Seuil ≥ 8/10)</div>
+      <div class="${titleCls}">${lbl} (${nbQ} questions • ${durMin} min • Seuil ≥ ${passS}/${nbQ})</div>
       <ol style="margin:0; padding-left:18px; font-size:0.8rem; line-height:1.55;">
         ${list.map(it => `<li>${it.q} <strong class="can-preview-ans">→ ${it.a}</strong></li>`).join('')}
       </ol>
@@ -88,9 +95,10 @@ function renderBeltsModalBody() {
         ${(window.CALC_BELTS_UNIFIED && window.CALC_BELTS_UNIFIED.find(x => x.id === belt.id)?.skills) ? `<div style="display:flex; flex-wrap:wrap; gap:4px; margin-top:6px;">${window.CALC_BELTS_UNIFIED.find(x => x.id === belt.id).skills.map(s => `<span style="font-size:0.72rem; font-weight:800; padding:2px 8px; border-radius:999px; background:#ffffff; border:1px solid ${belt.border}; color:${belt.color};">✓ ${s}</span>`).join('')}</div>` : ''}
       </div>
       <div style="display:flex; gap:7px; flex-wrap:wrap;">
-        <button type="button" class="btn btn-success" onclick="openBeltTbiProjection('A')">📺 Projeter au TBI (3 min)</button>
+        <button type="button" class="btn btn-secondary" onclick="window.openBeltTipsModal && window.openBeltTipsModal('${belt.id}', false)">💡 Astuces</button>
+        <button type="button" class="btn btn-success" onclick="openBeltTbiProjection('A')">📺 Projeter au TBI (${durMin} min)</button>
         <button type="button" class="btn btn-secondary" onclick="regenerateBeltsPreview()">🎲 Régénérer</button>
-        <button type="button" class="btn btn-primary" onclick="printBeltCoupons4Up()">🖨️ Imprimer (4 coupons / A4 + Corrigé)</button>
+        <button type="button" class="btn btn-primary" onclick="printBeltCoupons4Up()">🖨️ Imprimer (${nbQ > 10 ? '2 coupons / A4' : '4 coupons / A4'} + Corrigé)</button>
       </div>
     </div>
     <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(280px, 1fr)); gap:10px; max-height:42vh; overflow:auto;">
@@ -101,6 +109,10 @@ function renderBeltsModalBody() {
 
 function printBeltCoupons4Up() {
   const belt = CALC_BELTS.find(b => b.id === beltsTbiState.beltId) || CALC_BELTS[0];
+  const uMeta = (window.CALC_BELTS_UNIFIED && window.CALC_BELTS_UNIFIED.find(x => x.id === belt.id)) || belt;
+  const nbQ = uMeta.nbQ || 10;
+  const durMin = Math.round((uMeta.durationSec || 180) / 60);
+  const passS = uMeta.passScore || 8;
   if (!beltsTbiState.subjectA.length) regenerateBeltsPreview();
   const clsName = (typeof getActiveClass === 'function' && getActiveClass()) ? getActiveClass().name : '4e';
   const mkCoupon = (tag, list) => `
@@ -109,16 +121,17 @@ function printBeltCoupons4Up() {
         <span><strong>${belt.emoji} ${belt.name} — Sujet ${tag}</strong> (${escapeHtml(clsName)})</span>
         <span>Nom : ........................</span>
       </div>
-      <div class="bt-sub">${belt.desc} • 3 min • Sans calculatrice • <strong>Validée si ≥ 8/10</strong></div>
-      <ol class="bt-list">
-        ${list.map(it => `<li><span class="bt-q">${it.q}</span><span class="bt-ans">= ...............</span></li>`).join('')}
+      <div class="bt-sub">${uMeta.desc || belt.desc} • ${durMin} min • Sans calculatrice • <strong>Validée si ≥ ${passS}/${nbQ}</strong></div>
+      <ol class="bt-list ${nbQ > 10 ? 'is-dan' : ''}">
+        ${list.map(it => `<li><span class="bt-q">${it.q}</span><span class="bt-ans">= .............</span></li>`).join('')}
       </ol>
-      <div class="bt-foot">Score : ...... / 10 &nbsp;•&nbsp; ☐ Validée ! &nbsp; ☐ À retenter</div>
+      <div class="bt-foot">Score : ...... / ${nbQ} &nbsp;•&nbsp; ☐ Validée ! &nbsp; ☐ À retenter</div>
     </div>`;
   const css = `
     @page { size: A4 portrait; margin: 6mm; }
     body { font-family: Arial, sans-serif; color: #0f172a; margin: 0; font-size: 8.2pt; }
-    .bt-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 5mm; page-break-after: always; }
+    .bt-grid { display: grid; grid-template-columns: ${nbQ > 10 ? '1fr' : '1fr 1fr'}; gap: 5mm; page-break-after: always; }
+    .bt-list.is-dan { display: grid; grid-template-columns: 1fr 1fr; column-gap: 8mm; row-gap: 4px; }
     .bt-coupon { border: 1.5px dashed #475569; border-radius: 8px; padding: 7px 9px; min-height: 132mm; display: flex; flex-direction: column; }
     .bt-head { display: flex; justify-content: space-between; font-size: 8.4pt; border-bottom: 1.4px solid #cbd5e1; padding-bottom: 4px; margin-bottom: 3px; }
     .bt-sub { font-size: 7pt; color: #475569; margin-bottom: 5px; }
@@ -134,8 +147,7 @@ function printBeltCoupons4Up() {
     <div class="bt-grid">
       ${mkCoupon('A', beltsTbiState.subjectA)}
       ${mkCoupon('B', beltsTbiState.subjectB)}
-      ${mkCoupon('A', beltsTbiState.subjectA)}
-      ${mkCoupon('B', beltsTbiState.subjectB)}
+      ${nbQ > 10 ? '' : mkCoupon('A', beltsTbiState.subjectA) + mkCoupon('B', beltsTbiState.subjectB)}
     </div>
     <div class="bt-corr">
       <h2 style="margin:0; font-size:12pt; color:#065f46;">✅ CORRIGÉ — ${belt.emoji} ${belt.name} (${escapeHtml(clsName)})</h2>
@@ -1161,6 +1173,9 @@ const beltProjState = {
   timer: null
 };
 
+function getActiveBeltMeta() { const b = CALC_BELTS.find(x => x.id === beltsTbiState.beltId) || CALC_BELTS[0]; return (window.CALC_BELTS_UNIFIED && window.CALC_BELTS_UNIFIED.find(x => x.id === b.id)) || b; }
+function getActiveBeltDurSec() { return getActiveBeltMeta().durationSec || 180; }
+
 function formatBeltClock(sec) {
   const s = Math.max(0, Math.floor(sec));
   const m = Math.floor(s / 60);
@@ -1182,7 +1197,7 @@ function toggleBeltTbiTimer() {
     renderBeltTbiProjection();
     return;
   }
-  if (beltProjState.remSec <= 0) beltProjState.remSec = 180;
+  if (beltProjState.remSec <= 0) beltProjState.remSec = getActiveBeltDurSec();
   beltProjState.running = true;
   beltProjState.timer = setInterval(() => {
     beltProjState.remSec = Math.max(0, beltProjState.remSec - 1);
@@ -1202,7 +1217,7 @@ function toggleBeltTbiTimer() {
 
 function resetBeltTbiTimer() {
   stopBeltTbiTimer();
-  beltProjState.remSec = 180;
+  beltProjState.remSec = getActiveBeltDurSec();
   renderBeltTbiProjection();
 }
 
@@ -1210,7 +1225,7 @@ function openBeltTbiProjection(subj) {
   if (subj === 'A' || subj === 'B') beltProjState.subject = subj;
   if (!beltsTbiState.subjectA.length) regenerateBeltsPreview();
   stopBeltTbiTimer();
-  beltProjState.remSec = 180;
+  beltProjState.remSec = getActiveBeltDurSec();
   beltProjState.showAns = false;
   beltProjState.revealedSet = new Set();
 
@@ -1240,7 +1255,7 @@ function toggleBeltTbiItemAns(idx) {
 
 function regenBeltTbiProjection() {
   stopBeltTbiTimer();
-  beltProjState.remSec = 180;
+  beltProjState.remSec = getActiveBeltDurSec();
   beltProjState.showAns = false;
   beltProjState.revealedSet = new Set();
   regenerateBeltsPreview();
@@ -1268,8 +1283,8 @@ function renderBeltTbiProjection() {
         </span>
       </div>
       <div style="display:flex; align-items:center; gap:7px; flex-wrap:wrap;">
-        <button type="button" class="btn ${beltProjState.running ? 'btn-secondary' : 'btn-success'}" onclick="toggleBeltTbiTimer()">${beltProjState.running ? '⏸ Pause' : '▶ Démarrer 3 min'}</button>
-        <button type="button" class="btn btn-ghost" onclick="resetBeltTbiTimer()" title="Remettre le chrono à 03:00">↺ 3:00</button>
+        <button type="button" class="btn ${beltProjState.running ? 'btn-secondary' : 'btn-success'}" onclick="toggleBeltTbiTimer()">${beltProjState.running ? '⏸ Pause' : `▶ Démarrer ${Math.round(getActiveBeltDurSec() / 60)} min`}</button>
+        <button type="button" class="btn btn-ghost" onclick="resetBeltTbiTimer()" title="Remettre le chrono à 03:00">↺ ${Math.round(getActiveBeltDurSec() / 60)}:00</button>
         <button type="button" class="btn btn-primary" onclick="beltProjState.showAns=!beltProjState.showAns; renderBeltTbiProjection();">${beltProjState.showAns ? '🙈 Masquer corrigé' : '👁️ Corrigé TBI'}</button>
         <button type="button" class="btn btn-ghost" onclick="regenBeltTbiProjection()" title="Tirer 10 nouvelles questions">🎲 Nouveau</button>
         <button type="button" class="btn btn-pdf" onclick="closeBeltTbiProjection()">✕ Fermer</button>
@@ -1279,7 +1294,7 @@ function renderBeltTbiProjection() {
       <div style="width:100%; max-width:1180px; display:flex; flex-direction:column; gap:14px;">
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; background:var(--bg-card, #ffffff); border:2px solid ${belt.border}; border-radius:14px; padding:10px 16px;">
           <div style="font-size:0.96rem; font-weight:800; color:var(--text-main, #0f172a);">${uBelt.desc}</div>
-          <div style="font-size:0.86rem; font-weight:900; color:${belt.color};">🚫 Sans calculatrice • 🎯 Validée dès 8 / 10</div>
+          <div style="font-size:0.86rem; font-weight:900; color:${belt.color};">🚫 Sans calculatrice • 🎯 Validée dès ${uBelt.passScore || 8} / ${uBelt.nbQ || 10}</div>
         </div>
         ${expired ? `<div style="background:#dc2626; color:#ffffff; padding:12px 18px; border-radius:14px; font-size:1.15rem; font-weight:900; text-align:center;">⏰ TEMPS ÉCOULÉ ! Posez les stylos, on passe à la correction.</div>` : ''}
         <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(380px, 1fr)); gap:12px;">
