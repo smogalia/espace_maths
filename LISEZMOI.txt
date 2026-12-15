@@ -1,28 +1,22 @@
-ESPACE VIDÉOPROJECTION MATHS 4e — COLLÈGE PAUL HERMANN (v191)
-Simplification & Ergonomie complète de l'Interface Prof / TBI (zéro perte de fonctionnalités)
+ESPACE VIDÉOPROJECTION MATHS 4e — COLLÈGE PAUL HERMANN (v192)
+Correctif ergonomique mobile : bandeaux plein écran non figés au scroll & rubans compacts
 ====================================================================================================
 
-1. AMÉLIORATIONS DE LA VERSION v191 (INTERFACE PROF / TBI)
-----------------------------------------------------------
-1) 🧼 Menus du Hub restructurés en onglets courts + accès direct « 🎮 Jeux TBI » (`index.html`, `js/core.js`, `css/app.css`) :
-   * « 🎯 Rituels & Labo ▾ » : 4 onglets propres (⚡ Entrée • 🗣️ Oral & Critique • 🧱 Labo • 🎯 Ateliers)
-     avec filtre instantané multi-onglets (fini le mur de 52 boutons !).
-   * « 🎮 Jeux TBI » : bouton d'accès direct en 1 clic vers la Salle de Jeux TBI.
-   * « 🖨️ PDF ▾ » : 3 onglets propres (📝 Évals • 📘 Fiches & DM • 🎨 Jeux Papier) + recherche rapide.
-   * « 👥 Classe ▾ » : 2 onglets propres (🧭 Séance & Îlots • 🎓 Suivi, Pronote & QR).
-2) 📺 Barre de Séance TBI épurée (`index.html`) :
-   * Ligne 1 réduite de 13 boutons à 5 essentiels (🕒, 🧘 Focus, 🔍, 🌙 Sombre, ⛶) + un menu « ⋯ Plus ▾ »
-     regroupant Rythme 55', Climat, Diapo, Instruments, Devoirs, Dys et Zoom A−/A+.
-   * Ligne 2 : menus « 🎯 Activités ▾ » et « 🖨️ PDF ▾ » passés en onglets compacts + bouton direct « 🎮 Jeux ».
-3) 🎮 Coin Jeux TBI classé en 3 catégories (`index.html`, `js/rituels_jeux.js`) :
-   * 🧠 Stratégie & Plateau (5) • ⚡ Rapidité & Quiz (5) • 🧩 Puzzles & Logique (8) + raccourcis
-     directs (⚔️ Duel TBI, 🐝 La Ruche, 🎡 Roue, 🏆 Coupe).
-4) 🔧 Correctif bonus (`js/v162_modules.js`) :
-   * Sur le Portail Élèves, le dernier onglet mémorisé n'est plus écrasé au rechargement par le Parcours.
-- Cache PWA v191 (`maths4e-paul-hermann-v191`).
+1. AMÉLIORATIONS DE LA VERSION v192 (MOBILE ≤ 820px — AUCUN CHANGEMENT SUR TBI)
+-------------------------------------------------------------------------------
+1) 📱 Bandeaux plein écran libérés au scroll (`css/app.css`, `index.html`) :
+   * Dans Coin Jeux TBI, Duel TBI, Questions Flash et Trouve l'erreur (.flash-overlay), le bandeau
+     du haut défile désormais naturellement avec la page sur téléphone et ne recouvre plus le jeu.
+   * Catégories et onglets de jeux placés sur 1 seule ligne défilante horizontalement au doigt
+     (au lieu de s'empiler sur plusieurs lignes) + marges compactes.
+   * Passage automatique en 1 colonne des nouveaux jeux TBI (Pixel Art, Labyrinthe, Mots Mêlés)
+     sur écran étroit.
+2) 📱 Portail Élèves (`eleves.html`) :
+   * Barre de sous-onglets des Jeux et Défis (.defis-subtabs) passée en ruban horizontal 1 ligne
+     sur smartphone pour libérer immédiatement l'espace du jeu.
+- Cache PWA v192 (`maths4e-paul-hermann-v192`).
 
-2. FICHIERS MODIFIÉS DEPUIS LA v190 (8 fichiers)
+2. FICHIERS MODIFIÉS DEPUIS LA v191 (5 fichiers)
 ------------------------------------------------
 - Racine : index.html, eleves.html, sw.js, LISEZMOI.txt
 - css/   : app.css
-- js/    : core.js, rituels_jeux.js, v162_modules.js
