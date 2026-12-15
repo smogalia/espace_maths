@@ -1524,65 +1524,241 @@ window.genUnifiedBelt10Questions = genUnifiedBelt10Questions;
 
 
 /* ==========================================================================
- * FICHES « 💡 ASTUCES & MÉMO » DES CEINTURES & 3 DAN (TBI + PORTAIL ÉLÈVES — v199)
+ * FICHES « 💡 ASTUCES & MÉMO » COMPLÈTES DES CEINTURES & 3 DAN (TBI + PORTAIL ÉLÈVES — v199)
+ * Intégralité des 28 astuces illustrées + méthodes 4e (fractions empilées, tableau carrés, tableaux).
  * ========================================================================== */
-const CALC_BELTS_TIPS = {
-  blanche: [
-    { t: '✖️ Tables de multiplication & divisions', r: 'Retiens les produits clés (6 à 12). La division exacte est l’opération inverse : 56 ÷ 7 = 8 car 7 × 8 = 56.' },
-    { t: '½ Double, moitié, quart & complément à 100', r: 'Moitié = ÷ 2 • Quart = ÷ 4 (la moitié de la moitié). Pour 100 − 38 : va à la dizaine supérieure (38 → 40 : +2), puis à 100 (+60) → 62.' },
-    { t: '🏷️ Vocabulaire : multiple / diviseur', r: 'Le <strong>multiple</strong> est plus grand (dans la table) : 16 est un multiple de 8. Le <strong>diviseur</strong> est plus petit : 4 est un diviseur de 12.' },
-    { t: '💯 Calculer 10 % ou 50 %', r: '<strong>10 %</strong> = diviser par 10 (décaler la virgule d’1 rang) : 10 % de 45,7 = 4,57.<br><strong>50 %</strong> = prendre la moitié (÷ 2) : 50 % de 38 = 19.' }
-  ],
-  jaune: [
-    { t: '± Additionner & soustraire deux relatifs', r: 'Même signe → on additionne les distances à 0 et on garde le signe : (−4) + (−2) = −6. Signes contraires → on soustrait et on garde le signe du plus grand : 3 + (−5) = −2.' },
-    { t: '🔄 Soustraire un nombre négatif', r: 'Soustraire un négatif revient à <strong>ajouter son opposé</strong> : 5 − (−3) = 5 + 3 = 8.' },
-    { t: '➕ Somme de 3 relatifs', r: 'Regroupe les positifs entre eux et les négatifs entre eux, puis conclus : −5 + 12 − 4 = 12 − 9 = 3.' },
-    { t: '💯 Calculer 20 %, 30 %, 40 %', r: 'Calcule d’abord <strong>10 %</strong> (÷ 10), puis multiplie par 2, 3 ou 4 : 30 % de 120 → 10 % = 12 → 3 × 12 = 36.' },
-    { t: '🔎 Critères de divisibilité (2, 3, 5, 9, 10)', r: '• Par <strong>2</strong> : pair (0,2,4,6,8) • Par <strong>5</strong> : finit par 0 ou 5 • Par <strong>10</strong> : finit par 0.<br>• Par <strong>3 ou 9</strong> : la somme des chiffres est dans la table de 3 (ou de 9). Ex : 723 → 7+2+3 = 12 (divisible par 3, pas par 9).' }
-  ],
-  orange: [
-    { t: '✖️➗ Règle des signes (× et ÷)', r: 'Même signe → <strong>+</strong> • Signes contraires → <strong>−</strong>. Pour 3 facteurs : compte les signes « − » (pair → +, impair → −).' },
-    { t: '⚠️ Piège (−a)² vs −a² & Priorités', r: '<strong>(−5)² = (−5)×(−5) = +25</strong>, mais <strong>−5² = −(5×5) = −25</strong> ! Toujours calculer la multiplication avant l’addition.' },
-    { t: '🔟 Multiplier ou diviser par 10, 100, 1000', r: '× 10 / 100 / 1000 : la virgule avance de 1, 2 ou 3 rangs vers la <strong>droite</strong> (42,6 × 100 = 4 260). ÷ : vers la <strong>gauche</strong>.' },
-    { t: '🔢 Nombres premiers (< 30) & Décomposition', r: 'Un nombre premier n’a que 2 diviseurs (1 et lui-même) : <strong>2 ; 3 ; 5 ; 7 ; 11 ; 13 ; 17 ; 19 ; 23 ; 29</strong>. Décomposer : 18 = 2 × 9 = 2 × 3².' }
-  ],
-  verte: [
-    { t: '⚖️ Fraction égale & Simplification', r: 'On multiplie (ou divise) le numérateur et le dénominateur par le <strong>même nombre</strong> : 6/5 = ?/35 → 5×7 = 35 donc 6×7 = 42.' },
-    { t: '➕➖ Additionner / soustraire des fractions', r: 'Même dénominateur : on ajoute/soustrait uniquement les numérateurs. Dénominateurs multiples : on met d’abord au plus grand dénominateur (1/4 + 5/12 = 3/12 + 5/12 = 8/12 = 2/3).' },
-    { t: '✖️➗ Multiplier / diviser & Fraction d’une quantité', r: '<strong>×</strong> : numérateurs entre eux, dénominateurs entre eux. <strong>÷</strong> : multiplier par l’inverse.<br><strong>Fraction d’une quantité</strong> : 5/8 de 56 = (56 ÷ 8) × 5 = 35.' },
-    { t: '📏 × 0,1 / 0,01 / 0,001 • Conversions • 25 % / 75 %', r: '× 0,1 = ÷ 10 • 1 km = 1 000 m, 1 kg = 1 000 g, 1 L = 100 cL = 1 000 mL.<br><strong>25 %</strong> = le quart (÷ 4) • <strong>75 %</strong> = 3 × le quart.' }
-  ],
-  bleue: [
-    { t: '🟦 Carrés jusqu’à 20² & Racines carrées', r: 'Connais 11²=121, 12²=144, 13²=169, 14²=196, 15²=225, 16²=256, 17²=289, 18²=324, 19²=361, 20²=400. Pour encadrer √89 : 81 < 89 < 100 → entre 9 et 10.' },
-    { t: '🚀 Puissances de 10 & Préfixes', r: '10ᵃ × 10ᵇ = 10ᵃ⁺ᵇ • 10ᵃ ÷ 10ᵇ = 10ᵃ⁻ᵇ • 10⁰ = 1 • 10⁻³ = 0,001.<br>Préfixes : kilo (10³), méga (10⁶), giga (10⁹), milli (10⁻³), micro (10⁻⁶), nano (10⁻⁹).' },
-    { t: '📐 Périmètres & Conversions d’aires', r: 'Rectangle : 2×(L + l) • Carré : 4×c • Triangle équilatéral : 3×c.<br><strong>Aires</strong> : <strong>2 rangs par unité</strong> ! 1 m² = 100 dm² = 10 000 cm².' }
-  ],
-  marron: [
-    { t: '🔤 Calcul littéral : réduire, développer, substituer', r: '3x + 5x = 8x • 3x × 5x = 15x² • k(x + b) = kx + kb.<br>Pour substituer x = 3 dans 2x + 5 : remplace x par 3 → 2×3 + 5 = 11.' },
-    { t: '⚖️ Résoudre & tester une équation', r: 'Opérations inverses des deux côtés : 3x + 4 = 19 → 3x = 15 → x = 5. Si x est des deux côtés (5x + 2 = 2x + 11), regroupe les x ensemble (3x = 9 → x = 3).' },
-    { t: '🔬 Écriture scientifique ↔ décimale', r: 'Un seul chiffre non nul avant la virgule : 45 000 = 4,5 × 10⁴ ; 0,0032 = 3,2 × 10⁻³.' },
-    { t: '📦 Aires simples & Conversions de volumes', r: 'Carré = c² • Rectangle = L × l • Triangle = (b × h) ÷ 2.<br><strong>Volumes</strong> : <strong>3 rangs par unité</strong> et <strong>1 dm³ = 1 L</strong>, <strong>1 m³ = 1 000 L</strong>.' }
-  ],
-  noire: [
-    { t: '➗ Division euclidienne & PGCD', r: 'Dividende = Diviseur × Q + R (avec R < Diviseur). Ex : 31 ÷ 7 → Q = 4 ; R = 3. PGCD = plus grand diviseur commun aux deux nombres.' },
-    { t: '🧊 Volumes (pavé, prisme, pyramide)', r: 'Pavé : L × l × h • Prisme droit : B × h • <strong>Pyramide : (B × h) ÷ 3</strong>.' },
-    { t: '⏱️ Heures décimales ↔ h min & Stats', r: '× 60 pour passer en minutes (0,25 h = 15 min ; 0,5 h = 30 min ; 0,4 h = 24 min). Étendue = max − min • Médiane = valeur du milieu (série rangée).' },
-    { t: '📐 Grand Mix 4e (Pythagore, Ratios, Vitesses)', r: 'Triplets de Pythagore : 3-4-5, 6-8-10, 5-12-13. Vitesse : v = d ÷ t et 1 m/s = 3,6 km/h.' }
-  ],
-  dan1: [
-    { t: '🥋 Objectif 1er DAN (15 Q • 4 min • Seuil 12/15)', r: 'Mélange rapide des ceintures <strong>Blanche + Jaune + Orange</strong> : tables, multiples/diviseurs, critères (2,3,5,9,10), pourcentages, relatifs (+, −, ×, ÷, (−a)²), ×/÷ 10/100/1000 et nombres premiers.' }
-  ],
-  dan2: [
-    { t: '🔥 Objectif 2e DAN (15 Q • 4 min • Seuil 12/15)', r: 'Mélange des ceintures <strong>Orange + Verte + Bleue</strong> : priorités relatifs, fractions (+, −, ×, ÷, égale, simplification), carrés jusqu’à 20², encadrements de racines, conversions L/m/g & aires, périmètres.' }
-  ],
-  dan3: [
-    { t: '🏆 Objectif 3e DAN (20 Q • 5 min • Seuil 16/20)', r: 'Épreuve ultime 4e : <strong>Marron + Noire + tout le programme</strong> (littéral, équations, écriture scientifique, aires/volumes, division euclidienne, PGCD, heures décimales, statistiques et Pythagore).' }
-  ]
-};
+function _tipFrac(n, d) {
+  return `<span class="frac" style="font-size:0.95em;"><span class="num">${n}</span><span class="den">${d}</span></span>`;
+}
+
+function getCalcBeltsTipsMap() {
+  const F = _tipFrac;
+  const sqTable = `
+    <table style="width:100%; border-collapse:collapse; margin:6px 0; font-size:0.78rem; text-align:center;">
+      <tr style="background:rgba(59,130,246,0.12); font-weight:900;">
+        <td style="border:1px solid #94a3b8; padding:3px;">a</td>
+        ${[1,2,3,4,5,6,7,8,9,10,11,12].map(n => `<td style="border:1px solid #94a3b8; padding:3px;">${n}</td>`).join('')}
+      </tr>
+      <tr style="font-weight:700;">
+        <td style="border:1px solid #94a3b8; padding:3px; font-weight:900;">a²</td>
+        ${[1,2,3,4,5,6,7,8,9,10,11,12].map(n => `<td style="border:1px solid #94a3b8; padding:3px;">${n*n}</td>`).join('')}
+      </tr>
+    </table>
+    <div style="font-size:0.8rem; margin-top:4px;">À connaître aussi jusqu’à 20² : <strong>13² = 169 • 14² = 196 • 15² = 225 • 16² = 256 • 17² = 289 • 18² = 324 • 19² = 361 • 20² = 400</strong>.</div>`;
+
+  const propTable = `
+    <table style="border-collapse:collapse; margin:6px 0; font-size:0.8rem; text-align:center;">
+      <tr>
+        <td style="border:1px solid #94a3b8; padding:3px 10px; font-weight:800;">3</td>
+        <td style="border:1px solid #94a3b8; padding:3px 10px; font-weight:800;">5</td>
+        <td style="border:1px solid #94a3b8; padding:3px 10px; font-weight:800;">4</td>
+      </tr>
+      <tr>
+        <td style="border:1px solid #94a3b8; padding:3px 10px;">18</td>
+        <td style="border:1px solid #94a3b8; padding:3px 10px; font-weight:900; color:#dc2626;">?</td>
+        <td style="border:1px solid #94a3b8; padding:3px 10px;">24</td>
+      </tr>
+    </table>`;
+
+  return {
+    blanche: [
+      {
+        t: '✖️ Tables de multiplication de 2 à 10 (+ divisions exactes)',
+        r: 'Mémorise les résultats des tables pour gagner en vitesse. La division exacte est l’opération inverse de la multiplication : <strong>56 ÷ 7 = 8</strong> car <strong>7 × 8 = 56</strong>.'
+      },
+      {
+        t: '🏷️ Trouver le multiple (vocabulaire multiple / diviseur)',
+        r: 'Le <strong>multiple</strong> d’un nombre donné est un nombre qui se trouve dans sa table de multiplication.<br><em>Ex :</em> <strong>16 est un multiple de 8</strong> car 16 est dans la table de 8.<br><strong>Remarque :</strong> Le multiple est toujours <strong>plus grand ou égal</strong> au nombre donné (à l’inverse du diviseur, qui est plus petit ou égal).'
+      },
+      {
+        t: '½ Double, moitié, quart & complément à 100',
+        r: '<strong>Double</strong> = × 2 • <strong>Moitié</strong> = ÷ 2 • <strong>Quart</strong> = ÷ 4 (la moitié de la moitié).<br><em>Complément à 100 :</em> pour 100 − 38, va à la dizaine supérieure (38 → 40 : +2), puis à 100 (+60) → <strong>62</strong>.'
+      },
+      {
+        t: '💯 Calculer 10 % ou 50 % d’un nombre',
+        r: `<strong>10 %</strong>, c’est un dixième : 10 % = ${F('1', '10')} → <strong>diviser par 10</strong> (décaler la virgule d’1 rang à gauche). <em>Ex :</em> 10 % de 45,7 = <strong>4,57</strong>.<br><strong>50 %</strong>, c’est un demi : 50 % = ${F('1', '2')} → <strong>diviser par 2</strong> (prendre la moitié). <em>Ex :</em> 50 % de 38 = <strong>19</strong>.`
+      }
+    ],
+
+    jaune: [
+      {
+        t: '🎯 Trouver le produit donnant un entier',
+        r: 'Il faut écrire le nombre donné sous la forme d’un produit de deux entiers compris entre 1 et 10.<br><em>Ex :</em> <strong>18 = 2 × 9 = 3 × 6</strong> &nbsp;•&nbsp; <strong>80 = 8 × 10</strong> &nbsp;•&nbsp; <strong>72 = 8 × 9</strong>.'
+      },
+      {
+        t: '🔍 Trouver le diviseur',
+        r: 'Le <strong>diviseur</strong> d’un nombre donné est le nombre entier qui a le nombre donné dans sa table de multiplication.<br><em>Ex :</em> <strong>4 est un diviseur de 12</strong> car 12 est dans la table de 4.<br><strong>Remarque :</strong> Le diviseur est toujours <strong>plus petit ou égal</strong> au nombre donné.'
+      },
+      {
+        t: '🔎 Critères de divisibilité parmi 2 ; 3 ; 5 ; 9 et 10',
+        r: 'Être divisible par un nombre signifie être dans sa table :<br>• Par <strong>2</strong> : nombre pair (se termine par 0, 2, 4, 6 ou 8).<br>• Par <strong>3</strong> (ou <strong>9</strong>) : la somme de ses chiffres est divisible par 3 (ou par 9). <em>Ex :</em> <strong>723</strong> → 7 + 2 + 3 = 12 → divisible par 3, mais pas par 9.<br>• Par <strong>5</strong> : se termine par 0 ou 5 &nbsp;•&nbsp; Par <strong>10</strong> : se termine par 0.'
+      },
+      {
+        t: '± Calculer la somme de deux entiers relatifs',
+        r: 'Il y a <strong>deux cas</strong> :<br>• <strong>Même signe :</strong> on additionne les distances à 0 et on garde le signe commun : <strong>(+3) + (+5) = +8</strong> ; <strong>(−4) + (−2) = −6</strong>.<br>• <strong>Signes contraires :</strong> on soustrait les distances à 0 et on garde le signe du plus grand : <strong>(+3) + (−5) = −2</strong> ; <strong>(+4) + (−2) = +2</strong>.'
+      },
+      {
+        t: '🔄 Somme algébrique sans parenthèses & soustraire un négatif',
+        r: 'Une somme algébrique est une addition entre relatifs écrits sans parenthèses :<br><strong>6 + 2 = 8</strong> ; <strong>6 − 2 = 4</strong> ; <strong>2 − 6 = 2 + (−6) = −4</strong> ; <strong>−2 − 6 = −2 + (−6) = −8</strong> ; <strong>−2 + 6 = 4</strong>.<br><strong>Soustraire un négatif</strong> revient à ajouter son opposé : <strong>5 − (−3) = 5 + 3 = 8</strong>.<br><em>Somme de 3 termes :</em> regroupe les positifs entre eux et les négatifs entre eux.'
+      },
+      {
+        t: '💯 Calculer 20 %, 30 % ou 40 % d’un nombre',
+        r: '<strong>20 %</strong> = double de 10 % (× 2 puis ÷ 10) • <strong>30 %</strong> = triple de 10 % (× 3 puis ÷ 10) • <strong>40 %</strong> = quadruple de 10 % (× 4 puis ÷ 10).<br><em>Ex :</em> 30 % de 120 → 10 % = 12 → 3 × 12 = <strong>36</strong>.'
+      }
+    ],
+
+    orange: [
+      {
+        t: '✖️➗ Produit & quotient de deux (ou trois) entiers relatifs',
+        r: 'On détermine d’abord le <strong>signe</strong>, puis on calcule sans les signes :<br>• Produit/quotient d’un positif et d’un négatif → <strong>négatif (−)</strong>.<br>• Produit/quotient de deux négatifs (ou deux positifs) → <strong>positif (+)</strong>.<br>• <em>Produit de 3 facteurs :</em> compte le nombre de signes « − » (pair → +, impair → −).'
+      },
+      {
+        t: '⚠️ Piège (−a)² vs −a² & Priorités opératoires',
+        r: '<strong>(−5)² = (−5) × (−5) = +25</strong>, mais <strong>−5² = −(5 × 5) = −25</strong> (le carré ne porte que sur 5) !<br><strong>Priorités :</strong> toujours effectuer la multiplication avant l’addition ou la soustraction.'
+      },
+      {
+        t: '🔟 Multiplier par 10 ; 100 ; 1000',
+        r: 'Chaque chiffre <strong>gagne</strong> 1, 2 ou 3 rangs dans l’écriture décimale (la virgule avance vers la droite).<br><em>Ex :</em> <strong>42,6 × 100 = 4 260</strong> (le chiffre 2 des unités devient celui des centaines).'
+      },
+      {
+        t: '🔟 Diviser par 10 ; 100 ; 1000',
+        r: 'Chaque chiffre <strong>perd</strong> 1, 2 ou 3 rangs dans l’écriture décimale (la virgule recule vers la gauche).<br><em>Ex :</em> <strong>7 413 ÷ 100 = 74,13</strong> (le chiffre 3 des unités devient celui des centièmes).'
+      },
+      {
+        t: '🔢 Reconnaître un nombre premier',
+        r: 'Un <strong>nombre premier</strong> est un entier qui n’est divisible que par 1 et par lui-même (il a <strong>exactement deux diviseurs</strong> ; attention, 1 n’est pas premier).<br>Les nombres premiers inférieurs à 30 : <strong>2 ; 3 ; 5 ; 7 ; 11 ; 13 ; 17 ; 19 ; 23 ; 29</strong>.'
+      },
+      {
+        t: '🧩 Décomposer un entier en produit de facteurs premiers',
+        r: 'C’est l’écrire comme résultat d’une multiplication contenant <strong>uniquement des nombres premiers</strong> (2 ; 3 ; 5 ; 7 ; 11 ; 13…).<br><em>Ex :</em> <strong>18 = 2 × 9 = 2 × 3 × 3 = 2 × 3²</strong>.'
+      }
+    ],
+
+    verte: [
+      {
+        t: '⚖️ Trouver la fraction égale',
+        r: `On cherche par quel nombre on a multiplié le numérateur (ou le dénominateur) de l’une pour obtenir l’autre, puis on multiplie l’autre terme par ce <strong>même nombre</strong>.<br><em>Ex :</em> ${F('6', '5')} = ${F('?', '35')} → 5 × 7 = 35, donc 6 × 7 = <strong>42</strong>.`
+      },
+      {
+        t: '✂️ Simplifier une fraction (forme irréductible)',
+        r: `On cherche le <strong>plus grand diviseur commun</strong> au numérateur et au dénominateur pour obtenir une fraction irréductible (qu’on ne peut plus simplifier).<br><em>Ex :</em> ${F('16', '10')} = ${F('2 × 8', '2 × 5')} = ${F('8', '5')} &nbsp;•&nbsp; ${F('9', '27')} = ${F('1 × 9', '3 × 9')} = ${F('1', '3')}.`
+      },
+      {
+        t: '➕ Ajouter / soustraire des fractions (même dénominateur)',
+        r: 'On additionne (ou soustrait) uniquement les <strong>numérateurs</strong> (en haut) et on garde le <strong>même dénominateur</strong> (en bas).'
+      },
+      {
+        t: '➕ Ajouter / soustraire des fractions (dénominateurs multiples)',
+        r: `On repère la fraction au plus petit dénominateur et on l’écrit avec le plus grand dénominateur avant d’ajouter.<br><em>Ex :</em> ${F('1', '4')} + ${F('5', '12')} = ${F('3', '12')} + ${F('5', '12')} = ${F('8', '12')} = ${F('2', '3')}.`
+      },
+      {
+        t: '✖️➗ Multiplier et diviser deux fractions',
+        r: `<strong>Multiplication :</strong> on multiplie les numérateurs entre eux et les dénominateurs entre eux.<br><strong>Division :</strong> diviser par une fraction, c’est <strong>multiplier par son inverse</strong>.`
+      },
+      {
+        t: '🍰 Fraction d’une quantité & écritures décimales usuelles',
+        r: `Pour calculer les ${F('5', '8')} de 56, on divise 56 par 8 (pour trouver ${F('1', '8')}), puis on multiplie par 5 :<br>${F('5', '8')} × 56 = (56 ÷ 8) × 5 = 7 × 5 = <strong>35</strong>.<br><em>Usuelles :</em> ${F('1', '2')} = 0,5 • ${F('1', '4')} = 0,25 • ${F('3', '4')} = 0,75 • ${F('2', '5')} = 0,4.`
+      },
+      {
+        t: '📏 × 0,1 / 0,01 / 0,001 • Conversions L, m, g • 25 % et 75 %',
+        r: '• <strong>× 0,1 = ÷ 10</strong> • <strong>× 0,01 = ÷ 100</strong> • <strong>× 0,001 = ÷ 1 000</strong>.<br>• 1 km = 1 000 m • 1 kg = 1 000 g • 1 L = 100 cL = 1 000 mL.<br>• <strong>25 %</strong> = le quart (÷ 4) • <strong>75 %</strong> = trois quarts (÷ 4 puis × 3).'
+      }
+    ],
+
+    bleue: [
+      {
+        t: '🟦 Carrés parfaits (de 1² à 20²)',
+        r: `Le carré d’un nombre a, noté <strong>a²</strong>, est le produit <strong>a × a</strong>. Il faut connaître par cœur les carrés de 1 à 144 :${sqTable}`
+      },
+      {
+        t: '√ Racine carrée d’un carré parfait & encadrement',
+        r: 'La racine carrée est l’<strong>opération inverse du carré</strong> : √144 = 12 car 12² = 144.<br><em>Encadrer une racine :</em> pour √89, on cherche les deux carrés parfaits qui l’entourent : 81 < 89 < 100 donc <strong>9 < √89 < 10</strong>.'
+      },
+      {
+        t: '🚀 Écriture décimale d’une puissance de 10 (exposant positif & négatif)',
+        r: `• <strong>Exposant positif :</strong> l’exposant indique le nombre de zéros <strong>après le 1</strong> : <strong>10³ = 10 × 10 × 10 = 1 000</strong>. Par convention : <strong>10⁰ = 1</strong>.<br>• <strong>Exposant négatif :</strong> 10⁻³ est l’inverse de 10³, soit ${F('1', '1000')} = <strong>0,001</strong>. L’exposant indique le nombre de zéros <strong>avant le 1</strong> (en comptant celui avant la virgule).`
+      },
+      {
+        t: '⚡ Multiplier par une puissance de 10, opérations & préfixes',
+        r: '• Multiplier par <strong>10ⁿ</strong> (exposant positif) revient à multiplier par 10 ; 100 ; 1 000…<br>• Multiplier par <strong>10⁻ⁿ</strong> (exposant négatif) revient à diviser par 10 ; 100 ; 1 000…<br>• <strong>10ᵃ × 10ᵇ = 10ᵃ⁺ᵇ</strong> • <strong>10ᵃ ÷ 10ᵇ = 10ᵃ⁻ᵇ</strong>.<br>• Préfixes : kilo (10³), méga (10⁶), giga (10⁹), milli (10⁻³), micro (10⁻⁶), nano (10⁻⁹).'
+      },
+      {
+        t: '📐 Périmètres & Conversions d’aires',
+        r: 'Rectangle : 2 × (L + l) • Carré / Losange : 4 × c • Triangle équilatéral : 3 × c.<br><strong>Aires :</strong> attention, <strong>2 rangs par unité</strong> ! <strong>1 m² = 100 dm² = 10 000 cm²</strong> • 1 dam² = 100 m² • 1 hm² = 10 000 m².'
+      }
+    ],
+
+    marron: [
+      {
+        t: '🔤 Calcul littéral : réduire, développer & substituer',
+        r: '• <strong>Réduire :</strong> 3x + 5x = 8x &nbsp;•&nbsp; 3x × 5x = 15x².<br>• <strong>Développer :</strong> k(x + b) = kx + kb.<br>• <strong>Substituer :</strong> remplacer x par la valeur donnée (ex : 2x + 5 pour x = 3 → 2 × 3 + 5 = 11).'
+      },
+      {
+        t: '⚖️ Résoudre des équations du type x + a = b ou x − a = b',
+        r: 'Il faut <strong>remonter le calcul</strong> en partant du résultat et en utilisant l’<strong>opération contraire</strong> :<br>• <strong>x + 30 = −72</strong> → x = −72 − 30 → <strong>x = −102</strong>.<br>• <strong>y − 16 = −5</strong> → y = −5 + 16 → <strong>y = 11</strong>.'
+      },
+      {
+        t: '⚖️ Résoudre des équations du type ax = b, ax + b = c & ax + b = cx + d',
+        r: 'On remonte le calcul avec l’<strong>opération inverse</strong> (−8x veut dire −8 × x) :<br>• <strong>−8x = −48</strong> → x = −48 ÷ (−8) → <strong>x = 6</strong>.<br>• <strong>ax + b = cx + d</strong> : regroupe les termes en x d’un côté et les nombres de l’autre. Pour <em>tester</em> une solution, remplace x et compare les deux membres.'
+      },
+      {
+        t: '🔬 Écriture scientifique ↔ écriture décimale',
+        r: 'Un seul chiffre non nul avant la virgule, multiplié par une puissance de 10 :<br><em>Ex :</em> <strong>45 000 = 4,5 × 10⁴</strong> &nbsp;•&nbsp; <strong>0,0032 = 3,2 × 10⁻³</strong>.'
+      },
+      {
+        t: '📦 Aires simples & Conversions de volumes',
+        r: `Carré = c² • Rectangle = L × l • Triangle = ${F('b × h', '2')}.<br><strong>Volumes :</strong> <strong>3 rangs par unité</strong> et <strong>1 dm³ = 1 L</strong>, <strong>1 m³ = 1 000 L</strong>, <strong>1 L = 1 000 cm³</strong>.`
+      }
+    ],
+
+    noire: [
+      {
+        t: '📊 Tableaux de proportionnalité & Ratios',
+        r: `On cherche le <strong>coefficient de proportionnalité</strong> (nombre qui multiplie la 1re ligne pour donner la 2e) :${propTable}Ici 18 ÷ 3 = 24 ÷ 4 = <strong>6</strong>, donc <strong>? = 5 × 6 = 30</strong>.`
+      },
+      {
+        t: '➗ Division euclidienne & PGCD',
+        r: '<strong>Dividende = Diviseur × Q + R</strong> (avec toujours <strong>R < Diviseur</strong>). <em>Ex :</em> 31 ÷ 7 → <strong>Q = 4 ; R = 3</strong>.<br><strong>PGCD :</strong> le plus grand diviseur commun aux deux nombres.'
+      },
+      {
+        t: '🧊 Volumes (pavé droit, prisme droit, pyramide)',
+        r: `• Pavé droit : <strong>L × l × h</strong> &nbsp;•&nbsp; Prisme droit : <strong>B × h</strong> &nbsp;•&nbsp; Pyramide : <strong>${F('B × h', '3')}</strong>.`
+      },
+      {
+        t: '⏱️ Heures décimales ↔ h min & Statistiques',
+        r: '• <strong>Heures → min :</strong> multiplier la partie décimale par 60 (0,25 h = 15 min ; 0,5 h = 30 min ; 0,4 h = 24 min).<br>• <strong>Étendue</strong> = max − min • <strong>Médiane</strong> = valeur centrale (série rangée) • <strong>Moyenne</strong> = somme ÷ effectif.'
+      },
+      {
+        t: '📐 Pythagore & Vitesses (Grand Mix 4e)',
+        r: `• Triplets de Pythagore : <strong>3-4-5</strong>, <strong>6-8-10</strong>, <strong>5-12-13</strong>.<br>• Vitesse : <strong>v = ${F('d', 't')}</strong> et <strong>1 m/s = 3,6 km/h</strong>.`
+      }
+    ],
+
+    dan1: [
+      {
+        t: '🥋 Objectif 1er DAN (15 Q • 4 min • Seuil 12/15)',
+        r: 'Mélange rapide des ceintures <strong>Blanche + Jaune + Orange</strong> : tables, multiples/diviseurs, critères (2,3,5,9,10), pourcentages (10 à 50 %), relatifs (+, −, ×, ÷, (−a)²), ×/÷ 10/100/1000 et nombres premiers.'
+      }
+    ],
+    dan2: [
+      {
+        t: '🔥 Objectif 2e DAN (15 Q • 4 min • Seuil 12/15)',
+        r: 'Mélange des ceintures <strong>Orange + Verte + Bleue</strong> : priorités relatifs, fractions (+, −, ×, ÷, égale, simplification), carrés jusqu’à 20², racines & encadrements, puissances de 10, conversions L/m/g & aires, périmètres.'
+      }
+    ],
+    dan3: [
+      {
+        t: '🏆 Objectif 3e DAN (20 Q • 5 min • Seuil 16/20)',
+        r: 'Épreuve ultime 4e : <strong>Marron + Noire + tout le programme</strong> (littéral, équations, écriture scientifique, aires/volumes, proportionnalité, division euclidienne, PGCD, heures décimales, statistiques et Pythagore).'
+      }
+    ]
+  };
+}
 
 function openBeltTipsModal(beltId, withStartBtn) {
   const b = (CALC_BELTS_UNIFIED || []).find(x => x.id === beltId) || CALC_BELTS_UNIFIED[0];
-  const tips = CALC_BELTS_TIPS[b.id] || [];
+  const tipsMap = getCalcBeltsTipsMap();
+  const tips = tipsMap[b.id] || [];
   let ov = document.getElementById('beltTipsModalOverlay');
   if (!ov) {
     ov = document.createElement('div');
@@ -1592,22 +1768,36 @@ function openBeltTipsModal(beltId, withStartBtn) {
     document.body.appendChild(ov);
   }
   const canStart = !!withStartBtn && typeof window.startStudentBelt === 'function';
+  const danShortcuts = {
+    dan1: ['blanche', 'jaune', 'orange'],
+    dan2: ['orange', 'verte', 'bleue'],
+    dan3: ['marron', 'noire']
+  }[b.id] || [];
+
   ov.innerHTML = `
-    <div class="v195-modal-card" style="background:#ffffff; color:#0f172a; border-radius:18px; max-width:680px; width:100%; max-height:88vh; overflow-y:auto; padding:18px 20px; border-top:5px solid ${b.border}; box-shadow:0 24px 60px rgba(0,0,0,0.48); display:flex; flex-direction:column; gap:12px;">
+    <div class="v195-modal-card" style="background:#ffffff; color:#0f172a; border-radius:18px; max-width:720px; width:100%; max-height:90vh; overflow-y:auto; padding:18px 20px; border-top:5px solid ${b.border}; box-shadow:0 24px 60px rgba(0,0,0,0.48); display:flex; flex-direction:column; gap:12px;">
       <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; border-bottom:1.5px solid #e2e8f0; padding-bottom:8px;">
         <div>
           <strong style="font-size:1.08rem; color:${b.color};">💡 Astuces &amp; Mémo — ${b.emoji} ${b.name}</strong>
-          <div style="font-size:0.8rem; color:#475569; font-weight:700; margin-top:2px;">Relis ces méthodes en 30 s avant de lancer le chrono (${b.nbQ} questions • ${Math.round((b.durationSec || 180) / 60)} min).</div>
+          <div style="font-size:0.8rem; color:#475569; font-weight:700; margin-top:2px;">Relis ces méthodes avant de lancer le chrono (${b.nbQ} questions • ${Math.round((b.durationSec || 180) / 60)} min).</div>
         </div>
         <button type="button" class="btn btn-secondary" style="padding:5px 11px;" onclick="document.getElementById('beltTipsModalOverlay').style.display='none'">✕</button>
       </div>
       <div style="display:flex; flex-direction:column; gap:8px;">
         ${tips.map(it => `
           <div style="background:#f8fafc; border:1.5px solid #e2e8f0; border-left:4px solid ${b.border}; border-radius:12px; padding:10px 13px;">
-            <div style="font-size:0.9rem; font-weight:900; color:#0f172a; margin-bottom:3px;">${it.t}</div>
-            <div style="font-size:0.84rem; color:#334155; font-weight:600; line-height:1.45;">${it.r}</div>
+            <div style="font-size:0.9rem; font-weight:900; color:#0f172a; margin-bottom:4px;">${it.t}</div>
+            <div style="font-size:0.84rem; color:#334155; font-weight:600; line-height:1.5;">${it.r}</div>
           </div>`).join('')}
       </div>
+      ${danShortcuts.length ? `
+        <div style="display:flex; flex-wrap:wrap; align-items:center; gap:6px; padding-top:4px;">
+          <span style="font-size:0.78rem; font-weight:800; color:#475569;">Revoir les fiches détaillées :</span>
+          ${danShortcuts.map(id => {
+            const sb = CALC_BELTS_UNIFIED.find(x => x.id === id);
+            return sb ? `<button type="button" class="btn btn-secondary" style="padding:4px 10px; font-size:0.76rem;" onclick="openBeltTipsModal('${sb.id}', ${!!withStartBtn})">${sb.emoji} ${sb.name}</button>` : '';
+          }).join('')}
+        </div>` : ''}
       <div style="display:flex; justify-content:flex-end; gap:8px; flex-wrap:wrap; padding-top:4px;">
         <button type="button" class="btn btn-secondary" onclick="document.getElementById('beltTipsModalOverlay').style.display='none'">Fermer</button>
         ${canStart ? `<button type="button" class="btn btn-primary" onclick="document.getElementById('beltTipsModalOverlay').style.display='none'; startStudentBelt('${b.id}');">🚀 Lancer le chrono (${Math.round((b.durationSec || 180) / 60)} min)</button>` : ''}
@@ -1623,5 +1813,5 @@ document.addEventListener('keydown', (e) => {
   }
 });
 
-window.CALC_BELTS_TIPS = CALC_BELTS_TIPS;
+window.getCalcBeltsTipsMap = getCalcBeltsTipsMap;
 window.openBeltTipsModal = openBeltTipsModal;
