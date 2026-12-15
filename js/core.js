@@ -2507,3 +2507,116 @@ function toggleSessionMoreMenu(ev) {
 document.addEventListener('click', (e) => {
   if (!e.target.closest('#sessionMoreWrap')) closeSessionMoreMenu();
 });
+
+
+/* ==================== BANDEAUX AUTO-HIDE AU SCROLL SUR MOBILE (v193) ==================== */
+(function initMobileAutoHideHeaders() {
+  const MOBILE_MAX_W = 820;
+  const HIDE_DELAY_MS = 3200;
+
+  function hasOpenPopoverInside(el) {
+    if (!el) return false;
+    return !!el.querySelector('.class-popover.open, .chapter-popover.open, .timer-popover.open');
+  }
+
+  function bindAutoHide(scroller, headerGetter, isWindow) {
+    if (!scroller) return;
+    let lastY = 0;
+    let hideTimer = null;
+
+    function getY() {
+      return isWindow ? (window.scrollY || document.documentElement.scrollTop || 0) : (scroller.scrollTop || 0);
+    }
+
+    function clearHideTimer() {
+      if (hideTimer) { clearTimeout(hideTimer); hideTimer = null; }
+    }
+
+    function scheduleAutoHide(hdr) {
+      clearHideTimer();
+      hideTimer = setTimeout(() => {
+        if (window.innerWidth > MOBILE_MAX_W) return;
+        const h = headerGetter();
+        if (!h || hasOpenPopoverInside(h)) return;
+        if (getY() > 48) h.classList.add('is-scroll-hidden');
+      }, HIDE_DELAY_MS);
+    }
+
+    scroller.addEventListener('scroll', () => {
+      const hdr = headerGetter();
+      if (!hdr) return;
+      if (window.innerWidth > MOBILE_MAX_W) {
+        clearHideTimer();
+        hdr.classList.remove('is-scroll-hidden');
+        return;
+      }
+      const y = getY();
+      const delta = y - lastY;
+      lastY = y;
+
+      // Tout en haut : toujours visible
+      if (y <= 16) {
+        clearHideTimer();
+        hdr.classList.remove('is-scroll-hidden');
+        return;
+      }
+
+      // Ne jamais cacher tant qu'un menu déroulant du bandeau est ouvert
+      if (hasOpenPopoverInside(hdr)) {
+        clearHideTimer();
+        hdr.classList.remove('is-scroll-hidden');
+        return;
+      }
+
+      if (delta > 5 && y > 48) {
+        // Scroll vers le bas : disparaît immédiatement
+        clearHideTimer();
+        hdr.classList.add('is-scroll-hidden');
+      } else if (delta < -5) {
+        // Scroll vers le haut : réapparaît quelques instants puis se replie
+        hdr.classList.remove('is-scroll-hidden');
+        scheduleAutoHide(hdr);
+      }
+    }, { passive: true });
+
+    // Si l'utilisateur interagit dans le bandeau (clic/toucher), on prolonge l'affichage
+    const keepAlive = () => {
+      if (window.innerWidth > MOBILE_MAX_W) return;
+      const hdr = headerGetter();
+      if (!hdr || hdr.classList.contains('is-scroll-hidden')) return;
+      if (getY() > 48) scheduleAutoHide(hdr);
+    };
+    if (!isWindow) {
+      scroller.addEventListener('touchstart', (e) => {
+        const hdr = headerGetter();
+        if (hdr && hdr.contains(e.target)) keepAlive();
+      }, { passive: true });
+      scroller.addEventListener('click', (e) => {
+        const hdr = headerGetter();
+        if (hdr && hdr.contains(e.target)) keepAlive();
+      });
+    }
+  }
+
+  function setupAll() {
+    // 1. Tous les overlays plein écran (.flash-overlay : Coin Jeux TBI, Duel, Flash, Trouve l'erreur...)
+    document.querySelectorAll('.flash-overlay').forEach(ov => {
+      if (ov.__v193AutoHideBound) return;
+      ov.__v193AutoHideBound = true;
+      bindAutoHide(ov, () => ov.querySelector('.flash-topbar'), false);
+    });
+
+    // 2. En-tête principal du Hub / Barre de séance sur mobile
+    bindAutoHide(window, () => {
+      const ses = document.getElementById('viewSession');
+      if (ses && ses.classList.contains('active')) return document.getElementById('topbar');
+      return document.querySelector('#viewHub .hub-header');
+    }, true);
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', setupAll);
+  } else {
+    setupAll();
+  }
+})();
