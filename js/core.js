@@ -70,14 +70,6 @@ function loadAppState() {
     if (!c.objectifsToday || typeof c.objectifsToday !== 'object') c.objectifsToday = {};
   });
   if (!Array.isArray(appState.schedule)) appState.schedule = [];
-  if (!appState.ical || typeof appState.ical !== 'object') {
-    appState.ical = { url: '', autoSync: true, lastSyncAt: 0, lastError: '', calName: '', detectedClasses: [], selectedClasses: [], classMap: {}, hiddenUids: [], events: [] };
-  }
-  if (!Array.isArray(appState.ical.detectedClasses)) appState.ical.detectedClasses = [];
-  if (!Array.isArray(appState.ical.selectedClasses)) appState.ical.selectedClasses = [];
-  if (!appState.ical.classMap || typeof appState.ical.classMap !== 'object') appState.ical.classMap = {};
-  if (!Array.isArray(appState.ical.hiddenUids)) appState.ical.hiddenUids = [];
-  if (!Array.isArray(appState.ical.events)) appState.ical.events = [];
   // Nettoyer d'éventuels créneaux pointant vers une classe supprimée et normaliser la semaine
   appState.schedule.forEach(s => {
     if (s && s.classId && !appState.classes[s.classId]) s.classId = '';

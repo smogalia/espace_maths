@@ -1876,7 +1876,6 @@ function openScheduleModal() {
   if (msgEl) msgEl.textContent = '';
   updateScheduleWeekButtons();
   resetScheduleFormUI();
-  renderScheduleModalIcalPanel();
   renderScheduleList();
   document.getElementById('scheduleModal').classList.add('open');
 }
@@ -2028,76 +2027,19 @@ function deleteScheduleSlot(slotId) {
 function renderScheduleList() {
   const box = document.getElementById('scheduleListContainer');
   if (!box) return;
-  const hasIcal = (appState.ical && Array.isArray(appState.ical.events) && appState.ical.events.length > 0);
+  const list = appState.schedule || [];
+  if (list.length === 0) {
+    box.innerHTML = `<div style="text-align:center; padding:18px; color:#64748b; font-size:0.9rem; font-weight:600; background:#f8fafc; border-radius:10px; border:1.5px dashed #cbd5e1;">
+      Aucun créneau enregistré pour le moment.<br>Ajoute tes heures de cours ci-dessus (Semaine A, B ou toutes semaines) : l'application affichera le temps restant et te proposera le <strong>Ticket de sortie</strong> avant la sonnerie.
+    </div>`;
+    return;
+  }
   const now = new Date();
   const curDay = now.getDay();
   const curMin = now.getHours() * 60 + now.getMinutes();
   const actWk = getActiveScheduleWeek();
-  const monday = getMondayOfWeek(now);
 
-  const tabsBar = hasIcal ? `
-    <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center; justify-content:space-between;">
-      <div style="display:flex; gap:6px;">
-        <button type="button" class="btn ${scheduleViewMode === 'week' ? 'btn-primary' : 'btn-secondary'}" style="padding:4px 11px; font-size:0.78rem;" onclick="setScheduleViewMode('week')">📆 Semaine en cours (Pronote + Manuel)</button>
-        <button type="button" class="btn ${scheduleViewMode === 'manual' ? 'btn-primary' : 'btn-secondary'}" style="padding:4px 11px; font-size:0.78rem;" onclick="setScheduleViewMode('manual')">🔁 Créneaux manuels récurrents (${(appState.schedule || []).length})</button>
-      </div>
-      ${(appState.ical.hiddenUids && appState.ical.hiddenUids.length) ? `<button type="button" class="btn btn-secondary" style="padding:3px 9px; font-size:0.74rem;" onclick="appState.ical.hiddenUids=[]; saveAppState(); renderScheduleList(); updateClockAndSchedule();">↺ Réafficher ${appState.ical.hiddenUids.length} séance(s) masquée(s)</button>` : ''}
-    </div>` : '';
-
-  if (hasIcal && scheduleViewMode === 'week') {
-    let html = tabsBar;
-    let totalShown = 0;
-    [1, 2, 3, 4, 5, 6].forEach((d, idx) => {
-      const dayDt = new Date(monday.getFullYear(), monday.getMonth(), monday.getDate() + idx);
-      const daySlots = getMergedSlotsForDate(dayDt);
-      if (!daySlots.length) return;
-      totalShown += daySlots.length;
-      const dateLbl = dayDt.toLocaleDateString('fr-FR', { day: '2-digit', month: '2-digit' });
-      html += `<div class="sched-day-group">
-        <div class="sched-day-head">
-          <span>${SCHED_DAYS[d]} ${dateLbl} (${daySlots.length} cours)</span>
-        </div>
-        ${daySlots.map(s => {
-          const isNow = (d === curDay && curMin >= timeToMin(s.start) && curMin < timeToMin(s.end));
-          const isIcal = s.source === 'ical';
-          const clsLabel = s.classId ? getClassNameById(s.classId) : (s.clsRaw || 'Toutes classes');
-          return `<div class="sched-slot-row ${isNow ? 'is-now' : ''}">
-            <div style="display:flex; align-items:center; gap:7px; flex-wrap:wrap;">
-              <span style="font-family:monospace; font-size:0.94rem; color:#0f172a;">${s.start} → ${s.end}</span>
-              <span class="badge badge-route" style="font-size:0.74rem;">${escapeHtml(clsLabel)}</span>
-              ${s.room ? `<span class="sched-room-pill">🚪 ${escapeHtml(s.room)}</span>` : ''}
-              <span class="sched-source-pill ${isIcal ? 'is-ical' : 'is-manual'}">${isIcal ? '📡 Pronote' : '✏️ Manuel'}</span>
-              ${isNow ? '<span class="badge badge-action" style="font-size:0.72rem;">● En cours</span>' : ''}
-            </div>
-            <div style="display:flex; gap:5px;">
-              ${isIcal
-                ? `<button type="button" class="btn btn-secondary" style="padding:3px 8px; font-size:0.75rem;" onclick="overrideIcalEventManually(${d},'${s.start}','${s.end}','${s.classId || ''}')" title="Modifier manuellement ce créneau">✏️</button>
-                   <button type="button" class="btn btn-danger-soft" style="padding:3px 8px; font-size:0.75rem;" onclick="hideIcalEventUid('${escapeHtml(s.uid)}')" title="Masquer cette séance Pronote">🗑️</button>`
-                : `<button type="button" class="btn btn-secondary" style="padding:3px 8px; font-size:0.75rem;" onclick="startEditScheduleSlot('${s.id}')" title="Modifier ce créneau manuel">✏️</button>
-                   <button type="button" class="btn btn-danger-soft" style="padding:3px 8px; font-size:0.75rem;" onclick="deleteScheduleSlot('${s.id}')" title="Supprimer ce créneau manuel">🗑️</button>`}
-            </div>
-          </div>`;
-        }).join('')}
-      </div>`;
-    });
-    if (totalShown === 0) {
-      html += `<div style="text-align:center; padding:16px; color:#64748b; font-size:0.88rem; font-weight:600; background:#f8fafc; border-radius:10px; border:1.5px dashed #cbd5e1;">
-        Aucun cours trouvé sur cette semaine (vérifie les classes cochées dans Pronote ci-dessus, ou ajoute un créneau manuel).
-      </div>`;
-    }
-    box.innerHTML = html;
-    return;
-  }
-
-  const list = appState.schedule || [];
-  if (list.length === 0) {
-    box.innerHTML = `${tabsBar}<div style="text-align:center; padding:18px; color:#64748b; font-size:0.9rem; font-weight:600; background:#f8fafc; border-radius:10px; border:1.5px dashed #cbd5e1;">
-      Aucun créneau manuel enregistré pour le moment.<br>Synchronise ton <strong>iCal Pronote</strong> ci-dessus ou ajoute tes créneaux manuellement.
-    </div>`;
-    return;
-  }
-
-  let html = tabsBar;
+  let html = '';
   [1, 2, 3, 4, 5, 6].forEach(d => {
     const daySlots = list.filter(s => s.day === d);
     if (daySlots.length === 0) return;
@@ -2121,7 +2063,6 @@ function renderScheduleList() {
             <span style="font-family:monospace; font-size:0.94rem; color:#0f172a;">${s.start} → ${s.end}</span>
             <span class="badge badge-route" style="font-size:0.74rem;">${escapeHtml(getClassNameById(s.classId))}</span>
             <span class="sched-week-pill wk-${wk}">${wkLabel}</span>
-            <span class="sched-source-pill is-manual">✏️ Manuel</span>
             ${isNow ? '<span class="badge badge-action" style="font-size:0.72rem;">● En cours</span>' : ''}
           </div>
           <div style="display:flex; gap:5px;">
@@ -2136,9 +2077,11 @@ function renderScheduleList() {
 }
 
 function findNextScheduledSlot(now = new Date(), afterMin = null) {
+  const curDay = now.getDay();
   const minRef = afterMin !== null ? afterMin : (now.getHours() * 60 + now.getMinutes());
-  const list = getMergedSlotsForDate(now)
-    .filter(s => timeToMin(s.start) >= minRef)
+  const actWk = getActiveScheduleWeek();
+  const list = (appState.schedule || [])
+    .filter(s => s.day === curDay && slotMatchesWeek(s, actWk) && timeToMin(s.start) >= minRef)
     .sort((a, b) => timeToMin(a.start) - timeToMin(b.start));
   return list[0] || null;
 }
@@ -2148,8 +2091,8 @@ function showSlotReminder(remMin, endStr, clsName, nextSlot = null) {
   if (!banner) return;
   pendingNextSlot = nextSlot;
   document.getElementById('slotReminderTitle').textContent = `Il reste ${remMin} min avant la fin du cours (${endStr})${clsName ? ' — ' + clsName : ''} !`;
-  document.getElementById('slotReminderSub').textContent = nextSlot && (nextSlot.classId || nextSlot.clsRaw)
-    ? `Cours suivant : ${nextSlot.classId ? getClassNameById(nextSlot.classId) : nextSlot.clsRaw} à ${nextSlot.start}${nextSlot.room ? ` (${nextSlot.room})` : ''}. Lance le Ticket de sortie ou prépare déjà la classe suivante.`
+  document.getElementById('slotReminderSub').textContent = nextSlot && nextSlot.classId
+    ? `Cours suivant : ${getClassNameById(nextSlot.classId)} à ${nextSlot.start}. Lance le Ticket de sortie ou prépare déjà la classe suivante.`
     : `C'est le bon moment pour lancer le Ticket de sortie ou faire le bilan Pronote.`;
 
   const nextBtn = document.getElementById('slotReminderNextBtn');
@@ -2202,33 +2145,38 @@ function updateClockAndSchedule() {
   const hh = String(now.getHours()).padStart(2, '0');
   const mm = String(now.getMinutes()).padStart(2, '0');
   const timeStr = `${hh}:${mm}`;
+  const curDay = now.getDay();
   const curMin = now.getHours() * 60 + now.getMinutes();
   const actWk = getActiveScheduleWeek();
-  const hasIcal = (appState.ical && Array.isArray(appState.ical.events) && appState.ical.events.length > 0);
-  const wkTag = (!hasIcal && hasAnyABSpecificSlot()) ? ` • Sem.${actWk}` : '';
+  const wkTag = hasAnyABSpecificSlot() ? ` • Sem.${actWk}` : '';
 
   const showClock = appState.prefs.showClock !== false;
   const sessBtn = document.getElementById('sessionClockBtn');
   const sessTxt = document.getElementById('sessionClockText');
   const hubTxt = document.getElementById('hubClockText');
 
-  const todaySlots = getMergedSlotsForDate(now);
-  const activeSlot = todaySlots.find(s => curMin >= timeToMin(s.start) && curMin < timeToMin(s.end));
-  const remindMin = Number(appState.prefs.slotRemindMin !== undefined ? appState.prefs.slotRemindMin : 5);
-
+  if (hubTxt) hubTxt.textContent = `${timeStr}${wkTag}`;
   if (sessBtn) sessBtn.style.display = showClock ? 'inline-flex' : 'none';
+
+  // Chercher un créneau actif compatible avec la semaine A/B en cours
+  const list = appState.schedule || [];
+  const activeSlot = list.find(s =>
+    s.day === curDay &&
+    slotMatchesWeek(s, actWk) &&
+    curMin >= timeToMin(s.start) &&
+    curMin < timeToMin(s.end)
+  );
+  const remindMin = Number(appState.prefs.slotRemindMin !== undefined ? appState.prefs.slotRemindMin : 5);
 
   if (activeSlot) {
     const remMin = timeToMin(activeSlot.end) - curMin;
     const isSoon = remindMin > 0 && remMin <= remindMin;
-    const roomTag = activeSlot.room ? ` • ${activeSlot.room}` : '';
-    const slotClsShort = activeSlot.classId ? getClassNameById(activeSlot.classId) : (activeSlot.clsRaw || '');
-    if (hubTxt) hubTxt.textContent = `${timeStr}${slotClsShort ? ' • ' + slotClsShort : ''}${roomTag}`;
-    if (sessTxt) sessTxt.textContent = `${timeStr}${wkTag}${roomTag} • −${remMin} min`;
+    if (sessTxt) sessTxt.textContent = `${timeStr}${wkTag} • −${remMin} min`;
     if (sessBtn) sessBtn.classList.toggle('clock-pill-soon', isSoon);
 
     const inSession = document.getElementById('viewSession').classList.contains('active-view');
-    const todayKey = `${formatLocalDateKey(now)}_${actWk}_${activeSlot.id}`;
+    const todayKey = `${now.getFullYear()}-${now.getMonth()+1}-${now.getDate()}_${actWk}_${activeSlot.id}`;
+    // Bascule automatique sur la classe du créneau (1 seule fois par créneau et par jour)
     if (appState.prefs.autoSwitchClass !== false && activeSlot.classId && appState.classes[activeSlot.classId] && !autoSwitchedSlotKeys.has(todayKey)) {
       autoSwitchedSlotKeys.add(todayKey);
       if (appState.activeClassId !== activeSlot.classId) {
@@ -2246,12 +2194,11 @@ function updateClockAndSchedule() {
     }
     if (isSoon && inSession && !remindedSlotKeys.has(todayKey)) {
       remindedSlotKeys.add(todayKey);
-      const clsLabel = activeSlot.classId ? getClassNameById(activeSlot.classId) : (activeSlot.clsRaw || '');
+      const clsLabel = activeSlot.classId ? getClassNameById(activeSlot.classId) : '';
       const nextSlot = findNextScheduledSlot(now, timeToMin(activeSlot.end));
       showSlotReminder(remMin, activeSlot.end, clsLabel, nextSlot);
     }
   } else {
-    if (hubTxt) hubTxt.textContent = `${timeStr}${wkTag}`;
     if (sessTxt) sessTxt.textContent = `${timeStr}${wkTag}`;
     if (sessBtn) sessBtn.classList.remove('clock-pill-soon');
   }
@@ -2384,427 +2331,4 @@ function renderSessionPacer() {
       <button type="button" class="btn btn-ghost" style="padding:4px 8px; font-size:0.77rem; color:#e2e8f0;" onclick="customizePacerDurations()" title="Modifier les durées">⚙️</button>
       <button type="button" class="btn btn-ghost" style="padding:4px 8px; font-size:0.77rem; color:#94a3b8;" onclick="toggleSessionPacer(false)" title="Masquer le séquenceur">✕</button>
     </div>`;
-}
-
-
-/* ==================== SYNCHRONISATION DYNAMIQUE ICAL PRONOTE + RETOUCHES MANUELLES (v185) ==================== */
-let scheduleViewMode = 'week'; // 'week' (semaine réelle Pronote + Manuel) | 'manual' (créneaux manuels récurrents)
-
-function formatLocalDateKey(d) {
-  const dt = d || new Date();
-  return `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`;
-}
-
-function getMondayOfWeek(refDate) {
-  const d = new Date(refDate.getFullYear(), refDate.getMonth(), refDate.getDate());
-  const day = d.getDay();
-  const diff = (day === 0 ? -6 : 1 - day);
-  d.setDate(d.getDate() + diff);
-  return d;
-}
-
-function parseIcalDateTimeToLocal(rawVal) {
-  const v = String(rawVal || '').trim();
-  // Format UTC: 20260820T054000Z
-  let m = v.match(/^(\d{4})(\d{2})(\d{2})T(\d{2})(\d{2})(\d{2})Z$/);
-  if (m) {
-    return new Date(Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3]), Number(m[4]), Number(m[5]), Number(m[6])));
-  }
-  // Format local / TZID: 20260820T094000
-  m = v.match(/^(\d{4})(\d{2})(\d{2})T(\d{2})(\d{2})(\d{2})$/);
-  if (m) {
-    return new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]), Number(m[4]), Number(m[5]), Number(m[6]));
-  }
-  return null;
-}
-
-function unescapeIcalText(s) {
-  return String(s || '')
-    .replace(/\\n/gi, '\n')
-    .replace(/\\,/g, ',')
-    .replace(/\\;/g, ';')
-    .replace(/\\\\/g, '\\')
-    .trim();
-}
-
-function parsePronoteIcalText(icsText) {
-  // 1. Déplier les lignes repliées RFC 5545 (CRLF ou LF suivi d'un espace ou tab)
-  const unfolded = String(icsText || '').replace(/\r\n/g, '\n').replace(/\r/g, '\n').replace(/\n[ \t]/g, '');
-  const lines = unfolded.split('\n');
-
-  let calName = '';
-  const events = [];
-  let inEv = false;
-  let cur = null;
-
-  for (const rawLine of lines) {
-    const line = rawLine.trim();
-    if (!line) continue;
-    if (line === 'BEGIN:VEVENT') { inEv = true; cur = {}; continue; }
-    if (line === 'END:VEVENT') {
-      if (inEv && cur) events.push(cur);
-      inEv = false; cur = null;
-      continue;
-    }
-    const colon = line.indexOf(':');
-    if (colon === -1) continue;
-    const propKey = line.slice(0, colon).split(';')[0].toUpperCase();
-    const propVal = line.slice(colon + 1);
-
-    if (!inEv) {
-      if (propKey === 'X-WR-CALNAME') calName = unescapeIcalText(propVal);
-    } else if (cur) {
-      cur[propKey] = propVal;
-    }
-  }
-
-  const parsed = [];
-  const clsSet = new Set();
-
-  events.forEach((ev, idx) => {
-    const status = String(ev.STATUS || '').toUpperCase();
-    const summary = unescapeIcalText(ev.SUMMARY || '');
-    const desc = unescapeIcalText(ev.DESCRIPTION || '');
-    const location = unescapeIcalText(ev.LOCATION || '');
-    // Ignorer les séances explicitement annulées
-    if (status === 'CANCELLED' || /cours annul[eé]|prof\.?\s*absent|absence/i.test(summary)) return;
-
-    const dtS = parseIcalDateTimeToLocal(ev.DTSTART);
-    const dtE = parseIcalDateTimeToLocal(ev.DTEND);
-    if (!dtS || !dtE) return;
-
-    const hhS = `${String(dtS.getHours()).padStart(2, '0')}:${String(dtS.getMinutes()).padStart(2, '0')}`;
-    const hhE = `${String(dtE.getHours()).padStart(2, '0')}:${String(dtE.getMinutes()).padStart(2, '0')}`;
-    const dateStr = formatLocalDateKey(dtS);
-    const day = dtS.getDay();
-
-    // Extraire la classe depuis DESCRIPTION ("Classe : 304", "Classes : 401, 402") ou SUMMARY ("MATHEMATIQUES - 304")
-    let clsRaw = '';
-    const mDesc = desc.match(/Classe(?:s)?\s*:\s*([^\n]+)/i);
-    if (mDesc) {
-      clsRaw = mDesc[1].trim();
-    } else {
-      const mSum = summary.match(/[-–]\s*([A-Za-z0-9À-ÿ°\s_]+)$/);
-      if (mSum) clsRaw = mSum[1].trim();
-    }
-    if (!clsRaw) clsRaw = summary.slice(0, 24) || 'Cours';
-
-    // Extraire la salle depuis LOCATION ou DESCRIPTION
-    let room = location;
-    if (!room) {
-      const mRoom = desc.match(/Salle(?:s)?\s*:\s*([^\n]+)/i);
-      if (mRoom) room = mRoom[1].trim();
-    }
-
-    clsSet.add(clsRaw);
-    parsed.push({
-      uid: String(ev.UID || `ical_${dateStr}_${hhS}_${idx}`),
-      dateStr,
-      day,
-      start: hhS,
-      end: hhE,
-      clsRaw,
-      room,
-      summary
-    });
-  });
-
-  parsed.sort((a, b) => a.dateStr.localeCompare(b.dateStr) || (timeToMin(a.start) - timeToMin(b.start)));
-  return { calName, events: parsed, detectedClasses: Array.from(clsSet).sort((a, b) => a.localeCompare(b, 'fr')) };
-}
-
-function autoLinkIcalClasses(detected) {
-  const ical = appState.ical;
-  const appClsEntries = Object.entries(appState.classes || {});
-  const norm = (s) => String(s || '').toLowerCase().replace(/[^a-z0-9]/g, '');
-
-  // Si aucune sélection précédente : pré-cocher automatiquement les classes de 4e (ex: 401, 402, 4eA, 4B...)
-  if (!ical.selectedClasses || ical.selectedClasses.length === 0) {
-    const only4e = detected.filter(c => /(^|\b)4(?:[0-9]{2}|e|ème|eme|[a-z]\b)/i.test(c.trim()));
-    ical.selectedClasses = only4e.length ? only4e : [...detected];
-  } else {
-    // Garder uniquement les classes toujours présentes + ajouter les nouvelles 4e
-    const detSet = new Set(detected);
-    ical.selectedClasses = ical.selectedClasses.filter(c => detSet.has(c));
-  }
-
-  detected.forEach(rawCls => {
-    const mapped = ical.classMap[rawCls];
-    if (mapped && appState.classes[mapped]) return;
-    const nRaw = norm(rawCls);
-    const match = appClsEntries.find(([, c]) => norm(c.name) === nRaw || norm(c.name).includes(nRaw) || nRaw.includes(norm(c.name)));
-    if (match) ical.classMap[rawCls] = match[0];
-  });
-}
-
-function applyParsedIcalPayload(icsText, sourceLabel = 'iCal') {
-  if (!String(icsText || '').includes('BEGIN:VCALENDAR')) {
-    throw new Error('Le flux reçu ne contient pas de calendrier iCal valide (BEGIN:VCALENDAR introuvable). Vérifie ton URL ou ton mot de passe ?token=...');
-  }
-  const { calName, events, detectedClasses } = parsePronoteIcalText(icsText);
-  appState.ical.calName = calName || sourceLabel;
-  appState.ical.events = events;
-  appState.ical.detectedClasses = detectedClasses;
-  appState.ical.lastSyncAt = Date.now();
-  appState.ical.lastError = '';
-  autoLinkIcalClasses(detectedClasses);
-  autoSwitchedSlotKeys.clear();
-  saveAppState();
-  renderScheduleModalIcalPanel();
-  renderScheduleList();
-  updateClockAndSchedule();
-  return { count: events.length, classes: detectedClasses.length };
-}
-
-async function syncPronoteIcal(silent = false) {
-  const urlInput = document.getElementById('schedIcalUrlInput');
-  if (urlInput) {
-    appState.ical.url = urlInput.value.trim();
-    saveAppState();
-  }
-  const url = (appState.ical && appState.ical.url || '').trim();
-  const statusEl = document.getElementById('schedIcalStatus');
-  if (!url) {
-    if (!silent && statusEl) {
-      statusEl.style.color = '#b91c1c';
-      statusEl.textContent = '⚠️ Colle d’abord ton URL relais Google Apps Script (…/exec?token=…).';
-    }
-    return;
-  }
-
-  if (!silent && statusEl) {
-    statusEl.style.color = '#4338ca';
-    statusEl.textContent = '⏳ Synchronisation Pronote en cours…';
-  }
-  try {
-    const resp = await fetch(url, { method: 'GET', cache: 'no-store' });
-    if (!resp.ok) throw new Error(`Erreur HTTP ${resp.status}`);
-    const text = await resp.text();
-    const res = applyParsedIcalPayload(text, 'Pronote (Temps réel)');
-    if (statusEl) {
-      statusEl.style.color = '#15803d';
-      statusEl.textContent = `✅ Synchronisé (${res.count} séances • ${res.classes} classe(s) détectée(s)).`;
-    }
-  } catch (err) {
-    appState.ical.lastError = err.message || 'Erreur réseau';
-    saveAppState();
-    if (!silent && statusEl) {
-      statusEl.style.color = '#b91c1c';
-      statusEl.textContent = `⚠️ Échec synchro (${appState.ical.lastError}). Le cache local reste actif hors-ligne.`;
-    }
-  }
-}
-
-function handleIcalFileImport(event) {
-  const file = event && event.target && event.target.files && event.target.files[0];
-  if (!file) return;
-  const reader = new FileReader();
-  reader.onload = () => {
-    const statusEl = document.getElementById('schedIcalStatus');
-    try {
-      const res = applyParsedIcalPayload(String(reader.result || ''), file.name);
-      if (statusEl) {
-        statusEl.style.color = '#15803d';
-        statusEl.textContent = `✅ Fichier « ${file.name} » importé (${res.count} séances • ${res.classes} classe(s)).`;
-      }
-    } catch (err) {
-      if (statusEl) {
-        statusEl.style.color = '#b91c1c';
-        statusEl.textContent = `⚠️ ${err.message}`;
-      }
-    } finally {
-      if (event && event.target) event.target.value = '';
-    }
-  };
-  reader.readAsText(file, 'UTF-8');
-}
-
-function toggleIcalClassSelection(rawCls, checked) {
-  const list = appState.ical.selectedClasses || [];
-  if (checked && !list.includes(rawCls)) list.push(rawCls);
-  else if (!checked) appState.ical.selectedClasses = list.filter(c => c !== rawCls);
-  saveAppState();
-  renderScheduleModalIcalPanel();
-  renderScheduleList();
-  updateClockAndSchedule();
-}
-
-function setIcalClassMapping(rawCls, appClassId) {
-  appState.ical.classMap[rawCls] = appClassId || '';
-  saveAppState();
-  renderScheduleList();
-  updateClockAndSchedule();
-}
-
-function createMissingClassesFromIcal() {
-  const selected = appState.ical.selectedClasses || [];
-  let created = 0;
-  selected.forEach(rawCls => {
-    const mapped = appState.ical.classMap[rawCls];
-    if (mapped && appState.classes[mapped]) return;
-    const newId = 'cls_' + Date.now() + '_' + Math.floor(Math.random() * 1000);
-    appState.classes[newId] = {
-      name: rawCls,
-      students: [],
-      absent: [],
-      passed: [],
-      progress: buildEmptyProgress(),
-      automatismes: {},
-      sessionLog: [],
-      lastSession: null,
-      lastExitTicket: null,
-      exRecords: {},
-      objectifsDone: {},
-      objectifsToday: {}
-    };
-    appState.ical.classMap[rawCls] = newId;
-    created++;
-  });
-  saveAppState();
-  renderHub();
-  // Rafraîchir le select du formulaire manuel
-  const selCls = document.getElementById('schedAddClass');
-  if (selCls) {
-    selCls.innerHTML = `<option value="">Toutes classes</option>` +
-      Object.entries(appState.classes).map(([id, c]) => `<option value="${id}" ${id === appState.activeClassId ? 'selected' : ''}>${escapeHtml(c.name)}</option>`).join('');
-  }
-  renderScheduleModalIcalPanel();
-  renderScheduleList();
-  updateClockAndSchedule();
-  const statusEl = document.getElementById('schedIcalStatus');
-  if (statusEl) {
-    statusEl.style.color = '#15803d';
-    statusEl.textContent = created > 0 ? `✨ ${created} classe(s) créée(s) et liée(s) automatiquement !` : '✓ Toutes les classes cochées sont déjà liées.';
-  }
-}
-
-function hideIcalEventUid(uid) {
-  if (!uid) return;
-  if (!appState.ical.hiddenUids.includes(uid)) appState.ical.hiddenUids.push(uid);
-  saveAppState();
-  renderScheduleList();
-  updateClockAndSchedule();
-}
-
-function overrideIcalEventManually(day, start, end, classId) {
-  editingScheduleSlotId = null;
-  const dEl = document.getElementById('schedAddDay');
-  const sEl = document.getElementById('schedAddStart');
-  const eEl = document.getElementById('schedAddEnd');
-  const cEl = document.getElementById('schedAddClass');
-  const wEl = document.getElementById('schedAddWeek');
-  if (dEl) dEl.value = String(day);
-  if (sEl) sEl.value = start;
-  if (eEl) eEl.value = end;
-  if (cEl) cEl.value = classId || '';
-  if (wEl) wEl.value = 'AB';
-  const titleEl = document.getElementById('schedFormTitle');
-  if (titleEl) titleEl.textContent = `✏️ Surcharger manuellement ce créneau (${SCHED_DAYS[day]} ${start} → ${end})`;
-  const msgEl = document.getElementById('schedStatusMsg');
-  if (msgEl) { msgEl.style.color = '#4338ca'; msgEl.textContent = 'Ajuste l’horaire ou la classe puis clique sur « + Ajouter » : le créneau manuel sera prioritaire sur Pronote.'; }
-}
-
-function setScheduleViewMode(mode) {
-  scheduleViewMode = (mode === 'manual') ? 'manual' : 'week';
-  renderScheduleList();
-}
-
-function getMergedSlotsForDate(dateObj) {
-  const dt = dateObj || new Date();
-  const dateStr = formatLocalDateKey(dt);
-  const day = dt.getDay();
-  const actWk = getActiveScheduleWeek();
-
-  // 1. Créneaux manuels récurrents (toujours prioritaires)
-  const manualSlots = (appState.schedule || [])
-    .filter(s => s && s.day === day && slotMatchesWeek(s, actWk))
-    .map(s => ({ ...s, source: 'manual', room: s.room || '' }));
-
-  // 2. Séances iCal Pronote de cette date exacte (filtrées par classes cochées et non masquées)
-  const ical = appState.ical || {};
-  const selSet = new Set(ical.selectedClasses || []);
-  const hiddenSet = new Set(ical.hiddenUids || []);
-  const icalSlots = (ical.events || [])
-    .filter(ev => ev.dateStr === dateStr && selSet.has(ev.clsRaw) && !hiddenSet.has(ev.uid))
-    .filter(ev => {
-      // Si un créneau manuel chevauche cet horaire, le manuel gagne !
-      const sMin = timeToMin(ev.start), eMin = timeToMin(ev.end);
-      return !manualSlots.some(m => sMin < timeToMin(m.end) && eMin > timeToMin(m.start));
-    })
-    .map(ev => ({
-      id: `ical_${ev.uid}`,
-      uid: ev.uid,
-      day: ev.day,
-      start: ev.start,
-      end: ev.end,
-      classId: (ical.classMap && ical.classMap[ev.clsRaw]) || '',
-      clsRaw: ev.clsRaw,
-      room: ev.room || '',
-      week: 'ICAL',
-      source: 'ical'
-    }));
-
-  return [...manualSlots, ...icalSlots].sort((a, b) => timeToMin(a.start) - timeToMin(b.start));
-}
-
-function renderScheduleModalIcalPanel() {
-  const box = document.getElementById('schedIcalPanel');
-  if (!box) return;
-  const ical = appState.ical || {};
-  const detected = ical.detectedClasses || [];
-  const selSet = new Set(ical.selectedClasses || []);
-  const syncDateTxt = ical.lastSyncAt
-    ? new Date(ical.lastSyncAt).toLocaleString('fr-FR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })
-    : 'Jamais synchronisé';
-  const appClsList = Object.entries(appState.classes || {});
-  const unmappedCount = (ical.selectedClasses || []).filter(c => !(ical.classMap && ical.classMap[c] && appState.classes[ical.classMap[c]])).length;
-
-  box.innerHTML = `
-    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
-      <strong style="font-size:0.86rem; color:#0369a1;">📡 Synchronisation Pronote (iCal dynamique &amp; .ics)</strong>
-      <span style="font-size:0.74rem; font-weight:700; color:var(--text-muted);">Dernière synchro : ${escapeHtml(syncDateTxt)} • ${(ical.events || []).length} séance(s) en cache</span>
-    </div>
-    <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
-      <input type="url" id="schedIcalUrlInput" class="hub-input" style="flex:1 1 260px; font-size:0.8rem; padding:6px 9px;"
-        placeholder="https://script.google.com/macros/s/…/exec?token=…"
-        value="${escapeHtml(ical.url || '')}"
-        onchange="appState.ical.url=this.value.trim(); saveAppState();">
-      <button type="button" class="btn btn-primary" style="padding:6px 12px; font-size:0.8rem;" onclick="syncPronoteIcal(false)">🔄 Synchroniser</button>
-      <button type="button" class="btn btn-secondary" style="padding:6px 10px; font-size:0.8rem;" onclick="document.getElementById('schedIcalFileInput').click()">📂 .ics local</button>
-      <input type="file" id="schedIcalFileInput" accept=".ics,text/calendar" style="display:none;" onchange="handleIcalFileImport(event)">
-    </div>
-    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
-      <label style="display:inline-flex; align-items:center; gap:6px; font-size:0.78rem; font-weight:700; cursor:pointer;">
-        <input type="checkbox" ${ical.autoSync !== false ? 'checked' : ''} onchange="appState.ical.autoSync=this.checked; saveAppState();">
-        Synchroniser automatiquement au démarrage (cache local conservé hors-ligne)
-      </label>
-      <span id="schedIcalStatus" style="font-size:0.78rem; font-weight:800; color:#15803d;">${ical.lastError ? `⚠️ ${escapeHtml(ical.lastError)}` : ''}</span>
-    </div>
-    ${detected.length ? `
-      <div style="border-top:1px solid var(--border-color); padding-top:8px; display:flex; flex-direction:column; gap:6px;">
-        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">
-          <span style="font-size:0.76rem; font-weight:900; color:var(--text-secondary);">🎯 Classes détectées dans Pronote (coche celles à afficher &amp; lie-les à tes classes) :</span>
-          ${unmappedCount > 0 ? `<button type="button" class="btn btn-success" style="padding:3px 9px; font-size:0.74rem;" onclick="createMissingClassesFromIcal()">✨ Créer ${unmappedCount} classe(s) manquante(s)</button>` : ''}
-        </div>
-        <div class="ical-cls-grid">
-          ${detected.map(rawCls => {
-            const on = selSet.has(rawCls);
-            const mappedId = (ical.classMap && ical.classMap[rawCls]) || '';
-            const safeRaw = rawCls.replace(/\\/g, '\\\\').replace(/'/g, "\\'");
-            return `
-              <div class="ical-cls-row" style="${on ? 'border-color:#6366f1;' : 'opacity:0.65;'}">
-                <label style="display:inline-flex; align-items:center; gap:5px; cursor:pointer;">
-                  <input type="checkbox" ${on ? 'checked' : ''} onchange="toggleIcalClassSelection('${safeRaw}', this.checked)">
-                  <span>${escapeHtml(rawCls)}</span>
-                </label>
-                ${on ? `
-                  <select class="hub-select" style="padding:2px 5px; font-size:0.74rem; max-width:120px;" onchange="setIcalClassMapping('${safeRaw}', this.value)">
-                    <option value="">— Sans lien —</option>
-                    ${appClsList.map(([cid, c]) => `<option value="${cid}" ${cid === mappedId ? 'selected' : ''}>${escapeHtml(c.name)}</option>`).join('')}
-                  </select>` : '<span style="font-size:0.7rem; color:var(--text-muted);">Masquée</span>'}
-              </div>`;
-          }).join('')}
-        </div>
-      </div>` : ''}
-  `;
 }

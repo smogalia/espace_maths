@@ -4,9 +4,6 @@ applyPrefsToUI();
 renderHub();
 updateClockAndSchedule();
 setInterval(updateClockAndSchedule, 10000);
-if (typeof syncPronoteIcal === 'function' && appState.ical && appState.ical.url && appState.ical.autoSync !== false) {
-  setTimeout(() => { syncPronoteIcal(true); }, 900);
-}
 
 /* ==================== PWA (SERVICE WORKER & INSTALLATION HORS-LIGNE) ==================== */
 let deferredPwaPrompt = null;
