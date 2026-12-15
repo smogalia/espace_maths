@@ -7124,3 +7124,108 @@ body.dark-mode .free-auto-qcm-badge { background: #312e81 !important; color: #c7
     font-size: 0.82rem !important;
   }
 }
+
+
+/* ==================== SIMPLIFICATION INTERFACE PROF & TBI (v191) ==================== */
+.class-popover.mega-popover-tabs {
+  width: min(460px, calc(100vw - 24px)) !important;
+  padding: 10px 12px !important;
+}
+.mega-tab-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  padding-bottom: 8px;
+  margin-bottom: 8px;
+  border-bottom: 1px solid rgba(148, 163, 184, 0.28);
+}
+.mega-tab-btn {
+  border: 1px solid rgba(148, 163, 184, 0.35);
+  background: rgba(255, 255, 255, 0.08);
+  color: #e2e8f0;
+  border-radius: 999px;
+  padding: 5px 10px;
+  font-size: 0.76rem;
+  font-weight: 800;
+  cursor: pointer;
+  font-family: inherit;
+  transition: all 0.14s ease;
+}
+.mega-tab-btn:hover {
+  background: rgba(255, 255, 255, 0.16);
+}
+.mega-tab-btn.active {
+  background: #4f46e5;
+  border-color: #818cf8;
+  color: #ffffff;
+  box-shadow: 0 3px 10px rgba(79, 70, 229, 0.35);
+}
+.mega-tab-pane {
+  display: none;
+  flex-direction: column;
+  gap: 2px;
+  max-height: 56vh;
+  overflow-y: auto;
+  padding-right: 2px;
+}
+.mega-tab-pane.active {
+  display: flex;
+}
+.mega-popover-tabs.is-filtering .mega-tab-pane {
+  display: flex !important;
+}
+
+.tbi-games-bar-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  margin-left: 6px;
+}
+.tbi-game-cats {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  align-items: center;
+}
+.tbi-game-cat-btn {
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  background: rgba(255, 255, 255, 0.1);
+  color: #e2e8f0;
+  border-radius: 999px;
+  padding: 3px 10px;
+  font-size: 0.74rem;
+  font-weight: 800;
+  cursor: pointer;
+  font-family: inherit;
+}
+.tbi-game-cat-btn.active {
+  background: #fde047;
+  border-color: #facc15;
+  color: #0f172a;
+}
+.tbi-game-quick-btn {
+  border: 1px solid rgba(165, 180, 252, 0.45);
+  background: rgba(99, 102, 241, 0.28);
+  color: #ffffff;
+  border-radius: 999px;
+  padding: 3px 9px;
+  font-size: 0.72rem;
+  font-weight: 800;
+  cursor: pointer;
+  font-family: inherit;
+}
+.tbi-game-quick-btn:hover {
+  background: rgba(99, 102, 241, 0.48);
+}
+
+@media screen and (max-width: 767px) {
+  .mega-tab-bar {
+    flex-wrap: nowrap !important;
+    overflow-x: auto !important;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+  .mega-tab-bar::-webkit-scrollbar { display: none; }
+  .mega-tab-btn { flex-shrink: 0 !important; white-space: nowrap !important; min-height: 36px; }
+  .tbi-games-bar-wrap { margin-left: 0; width: 100%; }
+}
