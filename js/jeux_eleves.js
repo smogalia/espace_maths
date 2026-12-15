@@ -2134,11 +2134,72 @@ function applyStuGameUrlParams(game, theme, ai) {
 /* ==========================================================================
  * RENDU PRINCIPAL DE LA SALLE DE JEUX ÉLÈVES (#jeuxPanel)
  * ========================================================================== */
+const STU_GAME_CATS = [
+  {
+    id: 'strategy', label: '🧠 Stratégie & Plateau (5)',
+    items: [
+      { id: 'morpion', label: '⭕ Morpion vs IA', desc: 'Aligne 3 ou 4 symboles contre l’IA ou à 2' },
+      { id: 'connect4', label: '🔴 Puissance 4 vs IA', desc: 'Aligne 4 jetons avec gravité' },
+      { id: 'battleship', label: '🚢 Bataille Navale', desc: 'Coule la flotte dans le repère (−3..+3)' },
+      { id: 'memory', label: '🃏 Memory Équivalences', desc: 'Associe les paires mathématiques' },
+      { id: 'bingo', label: '🎱 Bingo Maths', desc: 'Complète une ligne sur ta grille 3×3' }
+    ]
+  },
+  {
+    id: 'speed', label: '⚡ Rapidité & Quiz (6)',
+    items: [
+      { id: 'duel', label: '⚔️ Duel Chrono vs IA', desc: 'Réponds plus vite que l’ordinateur' },
+      { id: 'pyramid', label: '🏔️ Pyramide 4e', desc: '10 paliers de difficulté + 3 jokers' },
+      { id: 'rally', label: '⚡ Quiz Express', desc: '10 questions enchaînées avec combos' },
+      { id: 'relay', label: '🏁 Relais Chrono', desc: '5 étapes progressives contre la montre' },
+      { id: 'tournament', label: '🏆 Tournoi Coupe', desc: 'Quart, Demi et Finale contre l’IA' },
+      { id: 'taboo', label: '🗣️ Taboo Maths', desc: 'Fais deviner le vocabulaire en 60 s' }
+    ]
+  },
+  {
+    id: 'puzzle', label: '🧩 Puzzles & Logique (8)',
+    items: [
+      { id: 'pixelart', label: '🎨 Pixel Art', desc: 'Dévoile un dessin caché calcul par calcul' },
+      { id: 'maze', label: '🌀 Labyrinthe', desc: 'Trouve la sortie avec 3 cœurs' },
+      { id: 'calcpyr', label: '🧱 Pyramides Calcul', desc: 'Complète les briques jusqu’au sommet' },
+      { id: 'wordsearch', label: '🔤 Mots Mêlés', desc: 'Repère le vocabulaire 4e dans la grille' },
+      { id: 'tarsia', label: '🔺 Tarsia', desc: 'Assemble les paires d’expressions' },
+      { id: 'magicsudo', label: '🔢 Magique / Sudo', desc: 'Carrés magiques et mini-sudokus maths' },
+      { id: 'ceb', label: '🔢 Compte est Bon', desc: 'Atteins le nombre cible avec 6 plaques', jumpDefis: 'ceb' },
+      { id: 'padlock', label: '🔐 Cadenas Escape', desc: 'Déverrouille les 19 cadenas de 4e', jumpDefis: 'padlock' }
+    ]
+  }
+];
+
+function getStuGameCatFor(gameId) {
+  const found = STU_GAME_CATS.find(c => c.items.some(it => it.id === gameId));
+  return found ? found.id : 'strategy';
+}
+
+function selectStuGameCat(catId) {
+  stuGameRoom.activeCat = catId;
+  const cat = STU_GAME_CATS.find(c => c.id === catId) || STU_GAME_CATS[0];
+  if (!cat.items.some(it => it.id === stuGameRoom.activeGame && !it.jumpDefis)) {
+    const first = cat.items.find(it => !it.jumpDefis);
+    if (first) switchStuGame(first.id);
+    else renderStudentGamesPanel();
+  } else {
+    renderStudentGamesPanel();
+  }
+}
+
 function renderStudentGamesPanel() {
   const panel = document.getElementById('jeuxPanel');
   if (!panel) return;
   const stats = loadStuAiGamesStats();
   const g = stuGameRoom.activeGame;
+  const activeCatId = stuGameRoom.activeCat || getStuGameCatFor(g);
+  const activeCat = STU_GAME_CATS.find(c => c.id === activeCatId) || STU_GAME_CATS[0];
+  const curItem = STU_GAME_CATS.flatMap(c => c.items).find(it => it.id === g);
+
+  if (typeof window.saveLastStudentActivity === 'function' && curItem) {
+    window.saveLastStudentActivity('jeux', '', g, curItem.label);
+  }
 
   let bodyHtml = '';
   if (g === 'morpion') bodyHtml = renderStuMorpHtml();
@@ -2160,11 +2221,11 @@ function renderStudentGamesPanel() {
   else bodyHtml = renderStuMemAiHtml();
 
   panel.innerHTML = `
-    <div class="boss-card" style="gap:14px;">
+    <div class="boss-card" style="gap:12px;">
       <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
         <div>
-          <div style="font-size:1.1rem; font-weight:900; color:#1e1b4b;">🕹️ Salle de Jeux Maths 4<sup>e</sup> — Joue contre l’Ordinateur (IA) ou à 2 !</div>
-          <div style="font-size:0.82rem; color:#475569; font-weight:600;">Choisis ton jeu, ton thème et le niveau de l’IA (🟢 Facile • 🟠 Moyen • 🔴 Expert) pour gagner des XP et tes codes Pronote <code>PH-JEU-...</code>.</div>
+          <div style="font-size:1.08rem; font-weight:900; color:#1e1b4b;">🕹️ Salle de Jeux Maths 4<sup>e</sup> (19 jeux)</div>
+          <div style="font-size:0.82rem; color:#475569; font-weight:600;">${curItem ? `${curItem.label} — ${curItem.desc}` : 'Choisis une catégorie puis ton jeu pour gagner des XP et tes codes Pronote.'}</div>
         </div>
         <div style="display:flex; gap:6px; align-items:center;">
           <span class="passport-pill" style="background:#fef3c7; color:#92400e;">🏆 ${stats.wins || 0} victoire${(stats.wins || 0) > 1 ? 's' : ''}</span>
@@ -2172,26 +2233,16 @@ function renderStudentGamesPanel() {
         </div>
       </div>
 
+      <!-- 3 Catégories claires (v190) -->
+      <div class="stu-cat-pills">
+        ${STU_GAME_CATS.map(cat => `<button type="button" class="stu-cat-pill ${cat.id === activeCat.id ? 'active' : ''}" onclick="selectStuGameCat('${cat.id}')">${cat.label}</button>`).join('')}
+      </div>
+
       <div class="defis-subtabs">
-        <button type="button" class="defis-subbtn ${g === 'morpion' ? 'active' : ''}" onclick="switchStuGame('morpion')">⭕ Morpion vs IA</button>
-        <button type="button" class="defis-subbtn ${g === 'connect4' ? 'active' : ''}" onclick="switchStuGame('connect4')">🔴 Puissance 4 vs IA</button>
-        <button type="button" class="defis-subbtn ${g === 'battleship' ? 'active' : ''}" onclick="switchStuGame('battleship')">🚢 Bataille Navale vs IA</button>
-        <button type="button" class="defis-subbtn ${g === 'duel' ? 'active' : ''}" onclick="switchStuGame('duel')">⚔️ Duel Chrono vs IA</button>
-        <button type="button" class="defis-subbtn ${g === 'pyramid' ? 'active' : ''}" onclick="switchStuGame('pyramid')">🏔️ Pyramide 4e</button>
-        <button type="button" class="defis-subbtn ${g === 'memory' ? 'active' : ''}" onclick="switchStuGame('memory')">🃏 Memory vs IA</button>
-        <button type="button" class="defis-subbtn ${g === 'pixelart' ? 'active' : ''}" onclick="switchStuGame('pixelart')">🎨 Pixel Art</button>
-        <button type="button" class="defis-subbtn ${g === 'maze' ? 'active' : ''}" onclick="switchStuGame('maze')">🌀 Labyrinthe</button>
-        <button type="button" class="defis-subbtn ${g === 'calcpyr' ? 'active' : ''}" onclick="switchStuGame('calcpyr')">🧱 Pyramides</button>
-        <button type="button" class="defis-subbtn ${g === 'wordsearch' ? 'active' : ''}" onclick="switchStuGame('wordsearch')">🔤 Mots Mêlés</button>
-        <button type="button" class="defis-subbtn ${g === 'tarsia' ? 'active' : ''}" onclick="switchStuGame('tarsia')">🔺 Tarsia</button>
-        <button type="button" class="defis-subbtn ${g === 'magicsudo' ? 'active' : ''}" onclick="switchStuGame('magicsudo')">🔢 Magique / Sudo</button>
-        <button type="button" class="defis-subbtn ${g === 'taboo' ? 'active' : ''}" onclick="switchStuGame('taboo')">🗣️ Taboo Maths</button>
-        <button type="button" class="defis-subbtn ${g === 'bingo' ? 'active' : ''}" onclick="switchStuGame('bingo')">🎱 Bingo Maths</button>
-        <button type="button" class="defis-subbtn ${g === 'rally' ? 'active' : ''}" onclick="switchStuGame('rally')">⚡ Quiz Express</button>
-        <button type="button" class="defis-subbtn ${g === 'relay' ? 'active' : ''}" onclick="switchStuGame('relay')">🏁 Relais Chrono</button>
-        <button type="button" class="defis-subbtn ${g === 'tournament' ? 'active' : ''}" onclick="switchStuGame('tournament')">🏆 Tournoi Coupe</button>
-        <button type="button" class="defis-subbtn" style="background:#f8fafc;" onclick="defisSubTab='ceb'; switchStudentTab('defis');">🔢 Compte est Bon ↗</button>
-        <button type="button" class="defis-subbtn" style="background:#f8fafc;" onclick="defisSubTab='padlock'; switchStudentTab('defis');">🔐 Cadenas Escape ↗</button>
+        ${activeCat.items.map(it => it.jumpDefis
+          ? `<button type="button" class="defis-subbtn" title="${it.desc}" onclick="defisSubTab='${it.jumpDefis}'; switchStudentTab('defis');">${it.label}</button>`
+          : `<button type="button" class="defis-subbtn ${g === it.id ? 'active' : ''}" title="${it.desc}" onclick="stuGameRoom.activeCat='${activeCat.id}'; switchStuGame('${it.id}')">${it.label}</button>`
+        ).join('')}
       </div>
 
       ${bodyHtml}
