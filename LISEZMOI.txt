@@ -1,24 +1,30 @@
-ESPACE VIDÉOPROJECTION MATHS 4e — COLLÈGE PAUL HERMANN (v189)
-Parité complète des 19 jeux entre le Coin Jeux TBI et le Portail Élèves
+ESPACE VIDÉOPROJECTION MATHS 4e — COLLÈGE PAUL HERMANN (v190)
+Simplification & Ergonomie complète du Portail Élèves (zéro perte de fonctionnalités)
 ====================================================================================================
 
-1. NOUVEAUTÉS DE LA VERSION v189
---------------------------------
-1) 🎮 Coin Jeux TBI complété (+4 jeux interactifs dans `js/v189_games_parity.js`, `index.html`, `js/rituels_jeux.js`) :
-   * 🎨 Pixel Art Mystère (8×8, 5 motifs dont Piton de la Fournaise & Tortue du Lagon, QCM / Réponse libre).
-   * 🌀 Labyrinthe 4×4 interactif (3 cœurs, QCM / Réponse libre).
-   * 🔤 Mots Mêlés Vocabulaire 4e (grille 11×11 cliquable, 3 thèmes, corrigé intégré).
-   * 🔺 Tarsia interactif (puzzle d'association 8 paires, 4 thèmes).
-2) 🕹️ Portail Élèves complété (+5 jeux dans `js/v189_games_parity.js`, `js/jeux_eleves.js`, `eleves.html`) :
-   * 🗣️ Taboo Maths (chrono 60 s, solo ou à 2, XP + code Pronote).
-   * 🎱 Bingo Maths Solo (grille 3×3 interactive à compléter, XP + code Pronote).
-   * ⚡ Quiz Express (10 questions, combos, QCM / Réponse libre, XP + code).
-   * 🏁 Relais Chrono (5 étapes progressives ⭐→⭐⭐⭐ contre la montre, QCM / Réponse libre).
-   * 🏆 Tournoi Coupe vs IA (Quart → Demi → Finale, 3 questions/match, QCM / Réponse libre).
-- Les 19 jeux sont désormais tous accessibles dans les deux versions !
-- Cache PWA v189 (`maths4e-paul-hermann-v189`).
+1. AMÉLIORATIONS DE LA VERSION v190 (PORTAIL ÉLÈVES)
+----------------------------------------------------
+1) 🧼 En-tête épuré (9 boutons → 4 boutons clairs dans `eleves.html`) :
+   * « 🧱 Labo & Manip ▾ » (Manipulateurs Visuels 23 + Labo Animations 22).
+   * « 🧮 Calculatrice », « 🌙 Sombre », et « ⚙️ Options ▾ » (Confort/Dys, Son, Mode Zen,
+     Mode Classe, Mon Bilan imprimable, Transférer mon parcours).
+2) 📊 Haut de page allégé + Tiroir « Mon suivi ▾ » + Bouton « ▶️ Reprendre » :
+   * Le Passeport reste compact en 1 ligne, et les stats détaillées + Escalier + Coach sont
+     rangés dans un tiroir dépliable « 📊 Mon suivi ▾ » : les onglets apparaissent tout de suite !
+   * Mémorisation automatique du dernier onglet ouvert et bouton « ▶️ Reprendre » en 1 clic.
+3) 🕹️ Salle de Jeux classée en 3 catégories (`js/jeux_eleves.js`) :
+   * 🧠 Stratégie & Plateau (5) • ⚡ Rapidité & Quiz (6) • 🧩 Puzzles & Logique (8) — les 19 jeux
+     avec mini-description pour choisir en 2 secondes.
+4) 👑 Défis & Badges regroupés en 4 catégories + 2 fusions sans perte (`eleves.html`) :
+   * 🔥 Quotidiens & Évals (6) • 🕵️ Erreurs & Problèmes (5) • 🛠️ Ateliers & Révisions (5) • 🏅 Suivi (2).
+   * Fusion « 🧩 Tâches Complexes (30) » : Parcours interactifs (6 • XP/Code) + Banque complète (24).
+   * Fusion « 🕵️ Analyser une Copie (113) » : Trouve l'erreur (77) + Ligne fausse (36 • par thème).
+   * Renommage clair « 🧮 Défi Calculatrice (Casio/TI) » et retrait des seuls vrais doublons
+     (Salle de Jeux ↗, Cadenas, Compte est Bon, déjà accessibles dans 🕹️ Jeux).
+5) 📱 Confort tactile mobile : bouton discret « ⬆️ » au scroll + fondu visuel sur les onglets horizontaux.
+- Cache PWA v190 (`maths4e-paul-hermann-v190`).
 
-2. FICHIERS MODIFIÉS / AJOUTÉS DEPUIS LA v188 (7 fichiers)
-----------------------------------------------------------
-- Racine : index.html, eleves.html, sw.js, LISEZMOI.txt
-- js/    : v189_games_parity.js (NOUVEAU), rituels_jeux.js, jeux_eleves.js
+2. FICHIERS MODIFIÉS DEPUIS LA v189 (5 fichiers)
+------------------------------------------------
+- Racine : eleves.html, index.html, sw.js, LISEZMOI.txt
+- js/    : jeux_eleves.js

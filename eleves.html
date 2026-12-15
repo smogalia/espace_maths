@@ -9,7 +9,7 @@
   <link rel="manifest" href="manifest.json">
   <link rel="icon" type="image/svg+xml" href="assets/icon.svg">
   <link rel="apple-touch-icon" href="assets/icon-192.png">
-  <link rel="stylesheet" href="css/calc_college.css?v=189">
+  <link rel="stylesheet" href="css/calc_college.css?v=190">
   <style>
     :root {
       --bg: #f1f5f9;
@@ -1655,7 +1655,7 @@ body.dark-mode .free-auto-qcm-badge { background: #312e81 !important; color: #c7
       gap: 12px; box-shadow: 0 12px 30px rgba(15, 23, 42, 0.35); font-size: 0.88rem; font-weight: 700; max-width: 92vw;
     }
 
-    /* ==================== ERGONOMIE SMARTPHONE & TABLETTE — PORTAIL ÉLÈVES (v189) ==================== */
+    /* ==================== ERGONOMIE SMARTPHONE & TABLETTE — PORTAIL ÉLÈVES (v190) ==================== */
     html, body {
       overflow-x: hidden;
       overscroll-behavior-x: none;
@@ -1869,6 +1869,156 @@ body.dark-mode .free-auto-qcm-badge { background: #312e81 !important; color: #c7
       .sg-bn-cell { font-size: 0.72rem !important; }
     }
 
+
+    /* ==================== SIMPLIFICATION & ERGONOMIE PORTAIL ÉLÈVES (v190) ==================== */
+    .stu-menu-wrap { position: relative; display: inline-flex; }
+    .stu-dropdown {
+      display: none;
+      position: absolute;
+      top: calc(100% + 8px);
+      right: 0;
+      min-width: 235px;
+      background: #0f172a;
+      color: #f8fafc;
+      border: 1.5px solid rgba(148, 163, 184, 0.45);
+      border-radius: 14px;
+      padding: 8px;
+      box-shadow: 0 18px 40px rgba(15, 23, 42, 0.42);
+      z-index: 960;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .stu-dropdown.open { display: flex; }
+    .stu-dropdown-title {
+      font-size: 0.72rem;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      color: #94a3b8;
+      padding: 4px 8px 2px;
+    }
+    .stu-dropdown-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      width: 100%;
+      text-align: left;
+      border: none;
+      border-radius: 9px;
+      background: transparent;
+      color: #f8fafc;
+      padding: 9px 10px;
+      font-size: 0.86rem;
+      font-weight: 800;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .stu-dropdown-item:hover { background: rgba(255, 255, 255, 0.12); }
+    .stu-dropdown-item.active { background: #fde68a; color: #78350f; }
+
+    .stu-cat-pills {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      padding-bottom: 6px;
+      border-bottom: 1.5px solid #e2e8f0;
+    }
+    .stu-cat-pill {
+      border: 1.5px solid #cbd5e1;
+      background: #f8fafc;
+      color: #334155;
+      border-radius: 999px;
+      padding: 6px 13px;
+      font-size: 0.82rem;
+      font-weight: 900;
+      cursor: pointer;
+      font-family: inherit;
+      transition: all 0.14s ease;
+    }
+    .stu-cat-pill.active {
+      background: #4f46e5;
+      border-color: #4f46e5;
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(79, 70, 229, 0.28);
+    }
+
+    .stu-suivi-drawer {
+      display: none;
+      flex-direction: column;
+      gap: 10px;
+      background: var(--surface, #ffffff);
+      border: 1.5px solid #c7d2fe;
+      border-radius: 16px;
+      padding: 12px 14px;
+      margin-bottom: 14px;
+      box-shadow: 0 6px 18px rgba(15, 23, 42, 0.06);
+    }
+    .stu-suivi-drawer.open { display: flex; }
+
+    .stu-merge-switch {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      background: #eef2ff;
+      border: 1.5px solid #a5b4fc;
+      border-radius: 12px;
+      padding: 8px 12px;
+      margin-bottom: 10px;
+    }
+
+    .stu-back-top {
+      position: fixed;
+      right: 14px;
+      bottom: 18px;
+      z-index: 820;
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      border: 2px solid #818cf8;
+      background: #1e293b;
+      color: #ffffff;
+      font-size: 1.15rem;
+      font-weight: 900;
+      cursor: pointer;
+      box-shadow: 0 8px 22px rgba(15, 23, 42, 0.32);
+      display: none;
+      align-items: center;
+      justify-content: center;
+    }
+    .stu-back-top.visible { display: flex; }
+
+    body.dark-mode .stu-cat-pill { background: #1e293b !important; color: #cbd5e1 !important; border-color: #475569 !important; }
+    body.dark-mode .stu-cat-pill.active { background: #6366f1 !important; color: #ffffff !important; border-color: #818cf8 !important; }
+    body.dark-mode .stu-suivi-drawer { background: #1e293b !important; border-color: #475569 !important; }
+    body.dark-mode .stu-merge-switch { background: #1e1b4b !important; border-color: #6366f1 !important; }
+
+    @media screen and (max-width: 767px) {
+      .stu-dropdown {
+        position: fixed !important;
+        top: 62px !important;
+        left: 10px !important;
+        right: 10px !important;
+        width: auto !important;
+        min-width: 0 !important;
+      }
+      .stu-cat-pills {
+        flex-wrap: nowrap !important;
+        overflow-x: auto !important;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: none;
+      }
+      .stu-cat-pills::-webkit-scrollbar { display: none; }
+      .stu-cat-pill { flex-shrink: 0 !important; white-space: nowrap !important; min-height: 38px; }
+      .tabs {
+        -webkit-mask-image: linear-gradient(to right, #000 90%, transparent 100%);
+        mask-image: linear-gradient(to right, #000 90%, transparent 100%);
+        padding-right: 22px !important;
+      }
+    }
+
     @media print {
       body > *:not(#printZone) { display: none !important; }
       #printZone { display: block !important; }
@@ -1884,15 +2034,29 @@ body.dark-mode .free-auto-qcm-badge { background: #312e81 !important; color: #c7
         <p>Collège Paul Hermann • Exerciseurs, 39 Automatismes, Mes Objectifs &amp; Fiches Méthodes (100 % hors-ligne)</p>
       </div>
       <div class="portal-controls">
-        <button type="button" class="btn btn-ghost-dark" onclick="openVisualLab()" title="Manipuler les 22 animations visuelles, Tableur DNB, Conversions, Droite &amp; Diagrammes">🎬 Labo (22)</button>
-        <button type="button" class="btn btn-ghost-dark" onclick="window.openManipLab && window.openManipLab('splat')" title="23 Manipulateurs Visuels : SPLAT!, Tuiles, Jetons, Fractions/Puissances, Diviseurs/PGCD, Glisse-Nombres, Probas, Pythagore, Thalès, Cosinus, Fonctions, Transformations, Stats, Volumes, Vitesse, Cercle Circonscrit, Modèles en Barres, Lecture Graphique, Équations à Balance, Cosinus (Ch. 11), Proportionnalité/Repère, Animation Moyenne (Verres) & Médiane/Étendue">🧱 Manipulateurs (23)</button>
+        <div class="stu-menu-wrap" id="stuLabWrap">
+          <button type="button" class="btn btn-ghost-dark" onclick="toggleStuHeaderMenu('stuLabMenu', event)" title="Manipulateurs Visuels (23) &amp; Labo Animations (22)">🧱 Labo &amp; Manip ▾</button>
+          <div class="stu-dropdown" id="stuLabMenu">
+            <div class="stu-dropdown-title">Outils Visuels Interactifs</div>
+            <button type="button" class="stu-dropdown-item" onclick="closeStuHeaderMenus(); window.openManipLab && window.openManipLab('splat')"><span>🧱 Manipulateurs Visuels</span><span style="opacity:0.75; font-size:0.76rem;">23 outils</span></button>
+            <button type="button" class="stu-dropdown-item" onclick="closeStuHeaderMenus(); openVisualLab()"><span>🎬 Labo Animations</span><span style="opacity:0.75; font-size:0.76rem;">22 modules</span></button>
+          </div>
+        </div>
         <button type="button" class="btn btn-ghost-dark" id="btnStudentCalc" onclick="toggleCalc()" title="Ouvrir la calculatrice Collège Plus Solaire">🧮 Calculatrice</button>
-        <button type="button" class="btn btn-ghost-dark" onclick="openPortalTransferModal()" title="Sauvegarder ou transférer tout ton parcours (Leitner, Boss, Badges, Objectifs) vers un autre appareil">🔄 Transférer</button>
-        <button type="button" class="btn btn-ghost-dark" id="btnDysToggle" onclick="toggleStudentDys()">👁️ Confort / Dys</button>
-        <button type="button" class="btn btn-ghost-dark" id="btnStudentClassMode" onclick="window.toggleStudentClassMode && window.toggleStudentClassMode()" title="Mode Classe TBI (agrandit le texte et masque les stats personnelles)">📺 Mode Classe</button>
-        <button type="button" class="btn btn-ghost-dark" id="btnStudentZen" onclick="window.toggleStudentZenMode && window.toggleStudentZenMode()" title="Mode Zen simplifié (zéro surcharge visuelle)">🧭 Mode Zen</button>
-        <button type="button" class="btn btn-ghost-dark" id="btnStudentMute" onclick="window.toggleStudentMute && window.toggleStudentMute()" title="Couper ou réactiver les sons du portail">🔊 Son</button>
         <button type="button" class="btn btn-ghost-dark" id="btnStudentDark" onclick="toggleDarkMode()" title="Mode sombre confort">🌙 Sombre</button>
+        <div class="stu-menu-wrap" id="stuOptsWrap">
+          <button type="button" class="btn btn-ghost-dark" onclick="toggleStuHeaderMenu('stuOptsMenu', event)" title="Confort, Son, Modes d’affichage &amp; Transfert">⚙️ Options ▾</button>
+          <div class="stu-dropdown" id="stuOptsMenu">
+            <div class="stu-dropdown-title">Confort &amp; Accessibilité</div>
+            <button type="button" class="stu-dropdown-item" id="btnDysToggle" onclick="toggleStudentDys()"><span>👁️ Confort / Dys</span></button>
+            <button type="button" class="stu-dropdown-item" id="btnStudentMute" onclick="window.toggleStudentMute && window.toggleStudentMute()"><span>🔊 Son</span></button>
+            <button type="button" class="stu-dropdown-item" id="btnStudentZen" onclick="window.toggleStudentZenMode && window.toggleStudentZenMode()"><span>🧭 Mode Zen</span></button>
+            <button type="button" class="stu-dropdown-item" id="btnStudentClassMode" onclick="window.toggleStudentClassMode && window.toggleStudentClassMode()"><span>📺 Mode Classe</span></button>
+            <div class="stu-dropdown-title" style="margin-top:4px;">Parcours &amp; Bilan</div>
+            <button type="button" class="stu-dropdown-item" onclick="closeStuHeaderMenus(); window.openStudentProgressReport && window.openStudentProgressReport()"><span>📈 Mon Bilan imprimable</span></button>
+            <button type="button" class="stu-dropdown-item" onclick="closeStuHeaderMenus(); openPortalTransferModal()"><span>🔄 Transférer mon parcours</span></button>
+          </div>
+        </div>
       </div>
     </div>
   </header>
@@ -1900,8 +2064,11 @@ body.dark-mode .free-auto-qcm-badge { background: #312e81 !important; color: #c7
   <main class="portal-main">
     <!-- PASSEPORT DE PROGRESSION LOCAL (100 % RGPD) -->
     <section class="passport-bar" id="passportBar" aria-label="Passeport de progression"></section>
-  <div id="studentStaircaseBar" style="max-width:1280px; margin:0 auto; padding:0 18px;"></div>
-  <div id="studentCoachBar" style="max-width:1280px; margin:0 auto; padding:0 18px;"></div>
+    <section class="stu-suivi-drawer" id="studentSuiviDrawer" aria-label="Suivi détaillé (Escalier, Coach &amp; Stats)">
+      <div id="studentSuiviExtraStats" style="display:flex; flex-wrap:wrap; gap:7px; align-items:center;"></div>
+      <div id="studentStaircaseBar" style="width:100%;"></div>
+      <div id="studentCoachBar" style="width:100%;"></div>
+    </section>
 
     <!-- PACK RÉVISION CONTRÔLE ÉPINGLÉ (v129) -->
     <section class="rev-pack-banner" id="revisionPackBanner" aria-label="Pack révision contrôle"></section>
@@ -1934,7 +2101,7 @@ body.dark-mode .free-auto-qcm-badge { background: #312e81 !important; color: #c7
   </main>
 
   <footer class="portal-footer">
-    Portail Élèves Maths 4<sup>e</sup> — Collège Paul Hermann • <strong style="font-family:monospace;">v189</strong> • Progression enregistrée uniquement sur cet appareil (RGPD)
+    Portail Élèves Maths 4<sup>e</sup> — Collège Paul Hermann • <strong style="font-family:monospace;">v190</strong> • Progression enregistrée uniquement sur cet appareil (RGPD)
     <button type="button" class="parents-footer-btn" onclick="window.openParentsModal && window.openParentsModal()">👨‍👩‍👧‍👦 Espace Parents</button>
   </footer>
 
@@ -2057,67 +2224,67 @@ body.dark-mode .free-auto-qcm-badge { background: #312e81 !important; color: #c7
     </div>
   </div>
 
-  <script src="js/math_helpers.js?v=189"></script>
-  <script src="js/visual_lab.js?v=189"></script>
-  <script src="js/v136_addons.js?v=189"></script>
-  <script src="js/v137_modules.js?v=189"></script>
-  <script src="js/v138_modules.js?v=189"></script>
-  <script src="js/v139_modules.js?v=189"></script>
-  <script src="js/v143_modules.js?v=189"></script>
-  <script src="js/v146_modules.js?v=189" defer></script>
-  <script src="js/v150_modules.js?v=189" defer></script>
-  <script src="js/v154_modules.js?v=189" defer></script>
-  <script src="js/v155_modules.js?v=189" defer></script>
-  <script src="js/v156_modules.js?v=189" defer></script>
-  <script src="js/v158_modules.js?v=189" defer></script>
-  <script src="js/v159_modules.js?v=189" defer></script>
-  <script src="js/v160_modules.js?v=189" defer></script>
-  <script src="js/v161_modules.js?v=189" defer></script>
-  <script src="js/v162_modules.js?v=189" defer></script>
-  <script src="js/v164_modules.js?v=189" defer></script>
-  <script src="js/v165_modules.js?v=189" defer></script>
-  <script src="js/v166_modules.js?v=189" defer></script>
-  <script src="js/v167_modules.js?v=189" defer></script>
-  <script src="js/v168_modules.js?v=189" defer></script>
-  <script src="js/v169_modules.js?v=189" defer></script>
-  <script src="js/v171_modules.js?v=189" defer></script>
-  <script src="js/v172_modules.js?v=189" defer></script>
-  <script src="js/v173_modules.js?v=189" defer></script>
-  <script src="js/v174_modules.js?v=189" defer></script>
-  <script src="js/v175_modules.js?v=189" defer></script>
-  <script src="js/v176_modules.js?v=189" defer></script>
-  <script src="js/ph_core_utils.js?v=189" defer></script>
-  <script src="js/v177_modules.js?v=189" defer></script>
-  <script src="js/v179_modules.js?v=189" defer></script>
-  <script src="js/cartes_mentales_fc.js?v=189"></script>
-  <script src="js/questions_jeux.js?v=189"></script>
-  <script src="js/jeux_eleves.js?v=189"></script>
-<script src="js/v189_games_parity.js?v=189"></script>
-  <script src="js/qr_svg.js?v=189"></script>
-  <script src="js/calc_college.js?v=189" defer></script>
-  <script src="chapitres/ch01_produit_en_croix.js?v=189"></script>
-  <script src="chapitres/ch02_pythagore.js?v=189"></script>
-  <script src="chapitres/ch03_relatifs.js?v=189"></script>
-  <script src="chapitres/ch04_fractions.js?v=189"></script>
-  <script src="chapitres/ch05_calcul_litteral_equations.js?v=189"></script>
-  <script src="chapitres/ch06_puissances.js?v=189"></script>
-  <script src="chapitres/ch07_thales.js?v=189"></script>
-  <script src="chapitres/ch08_statistiques.js?v=189"></script>
-  <script src="chapitres/ch09_probabilites.js?v=189"></script>
-  <script src="chapitres/ch10_espace_volumes.js?v=189"></script>
-  <script src="chapitres/ch11_cosinus.js?v=189"></script>
-  <script src="chapitres/ch12_transformations.js?v=189"></script>
-  <script src="chapitres/ch13_grandeurs_composees.js?v=189"></script>
-  <script src="chapitres/ch14_arithmetique.js?v=189"></script>
-  <script src="chapitres/ch15_triangles_egaux.js?v=189"></script>
-  <script src="chapitres/ch16_notion_fonction.js?v=189"></script>
-  <script src="chapitres/ch17_milieux_cercle_circonscrit.js?v=189"></script>
-  <script src="chapitres/ch18_pensee_informatique_scratch.js?v=189"></script>
-  <script src="chapitres/ch19_modeles_en_barres.js?v=189"></script>
-  <script src="chapitres/automatismes_4e_flash.js?v=189"></script>
-  <script src="chapitres/trouve_erreur_4e.js?v=189"></script>
-  <script src="chapitres/objectifs_4e.js?v=189"></script>
-  <script src="exerciceurs/registre_exerciceurs.js?v=189"></script>
+  <script src="js/math_helpers.js?v=190"></script>
+  <script src="js/visual_lab.js?v=190"></script>
+  <script src="js/v136_addons.js?v=190"></script>
+  <script src="js/v137_modules.js?v=190"></script>
+  <script src="js/v138_modules.js?v=190"></script>
+  <script src="js/v139_modules.js?v=190"></script>
+  <script src="js/v143_modules.js?v=190"></script>
+  <script src="js/v146_modules.js?v=190" defer></script>
+  <script src="js/v150_modules.js?v=190" defer></script>
+  <script src="js/v154_modules.js?v=190" defer></script>
+  <script src="js/v155_modules.js?v=190" defer></script>
+  <script src="js/v156_modules.js?v=190" defer></script>
+  <script src="js/v158_modules.js?v=190" defer></script>
+  <script src="js/v159_modules.js?v=190" defer></script>
+  <script src="js/v160_modules.js?v=190" defer></script>
+  <script src="js/v161_modules.js?v=190" defer></script>
+  <script src="js/v162_modules.js?v=190" defer></script>
+  <script src="js/v164_modules.js?v=190" defer></script>
+  <script src="js/v165_modules.js?v=190" defer></script>
+  <script src="js/v166_modules.js?v=190" defer></script>
+  <script src="js/v167_modules.js?v=190" defer></script>
+  <script src="js/v168_modules.js?v=190" defer></script>
+  <script src="js/v169_modules.js?v=190" defer></script>
+  <script src="js/v171_modules.js?v=190" defer></script>
+  <script src="js/v172_modules.js?v=190" defer></script>
+  <script src="js/v173_modules.js?v=190" defer></script>
+  <script src="js/v174_modules.js?v=190" defer></script>
+  <script src="js/v175_modules.js?v=190" defer></script>
+  <script src="js/v176_modules.js?v=190" defer></script>
+  <script src="js/ph_core_utils.js?v=190" defer></script>
+  <script src="js/v177_modules.js?v=190" defer></script>
+  <script src="js/v179_modules.js?v=190" defer></script>
+  <script src="js/cartes_mentales_fc.js?v=190"></script>
+  <script src="js/questions_jeux.js?v=190"></script>
+  <script src="js/jeux_eleves.js?v=190"></script>
+<script src="js/v190_games_parity.js?v=190"></script>
+  <script src="js/qr_svg.js?v=190"></script>
+  <script src="js/calc_college.js?v=190" defer></script>
+  <script src="chapitres/ch01_produit_en_croix.js?v=190"></script>
+  <script src="chapitres/ch02_pythagore.js?v=190"></script>
+  <script src="chapitres/ch03_relatifs.js?v=190"></script>
+  <script src="chapitres/ch04_fractions.js?v=190"></script>
+  <script src="chapitres/ch05_calcul_litteral_equations.js?v=190"></script>
+  <script src="chapitres/ch06_puissances.js?v=190"></script>
+  <script src="chapitres/ch07_thales.js?v=190"></script>
+  <script src="chapitres/ch08_statistiques.js?v=190"></script>
+  <script src="chapitres/ch09_probabilites.js?v=190"></script>
+  <script src="chapitres/ch10_espace_volumes.js?v=190"></script>
+  <script src="chapitres/ch11_cosinus.js?v=190"></script>
+  <script src="chapitres/ch12_transformations.js?v=190"></script>
+  <script src="chapitres/ch13_grandeurs_composees.js?v=190"></script>
+  <script src="chapitres/ch14_arithmetique.js?v=190"></script>
+  <script src="chapitres/ch15_triangles_egaux.js?v=190"></script>
+  <script src="chapitres/ch16_notion_fonction.js?v=190"></script>
+  <script src="chapitres/ch17_milieux_cercle_circonscrit.js?v=190"></script>
+  <script src="chapitres/ch18_pensee_informatique_scratch.js?v=190"></script>
+  <script src="chapitres/ch19_modeles_en_barres.js?v=190"></script>
+  <script src="chapitres/automatismes_4e_flash.js?v=190"></script>
+  <script src="chapitres/trouve_erreur_4e.js?v=190"></script>
+  <script src="chapitres/objectifs_4e.js?v=190"></script>
+  <script src="exerciceurs/registre_exerciceurs.js?v=190"></script>
 
   <script>
     const EX_STORAGE_PREFIX = 'paul_hermann_exerciceur_v1_';
@@ -2339,22 +2506,31 @@ body.dark-mode .free-auto-qcm-badge { background: #312e81 !important; color: #c7
       const dnbBestStr = dnbStats.bestScore ? `${((dnbStats.bestScore / 100) * 6).toFixed(1).replace('.', ',')} / 6` : 'À tester';
       const objCounts = getStudentObjectifsSummary();
 
+      const lastAct = typeof loadLastStudentActivity === 'function' ? loadLastStudentActivity() : null;
+      const suiviOpen = document.getElementById('studentSuiviDrawer') && document.getElementById('studentSuiviDrawer').classList.contains('open');
       bar.innerHTML = `
         <div class="passport-left">
           <span class="passport-rank-badge">${rank}</span>
           <div class="passport-stats">
-            <span class="passport-pill">⭐ ${totalXp} XP cumulés</span>
-            <span class="passport-pill">🎮 ${activeModules} / ${list.length} exerciseurs</span>
-            <span class="passport-pill" style="background:#ecfdf5; color:#047857; border-color:#a7f3d0; cursor:pointer;" onclick="switchStudentTab('objectifs')" title="Ouvrir mes objectifs d'apprentissage">🎯 Objectifs : ${objCounts.mastered} / ${objCounts.total}</span>
-            <span class="passport-pill" style="background:#eef2ff; color:#312e81; border-color:#c7d2fe;">🎓 DNB /6 : ${dnbBestStr}</span>
-            <span class="passport-pill" style="background:#fef3c7; color:#92400e; border-color:#fcd34d; cursor:pointer;" onclick="defisSubTab='boss'; switchStudentTab('defis')" title="Ouvrir les Boss de chapitre">👑 Boss : ${Object.keys(loadBossProgress().beaten || {}).length} / ${(CHAPTERS || []).length}</span>
-            <span class="passport-pill" style="background:#ede9fe; color:#5b21b6; border-color:#c4b5fd; cursor:pointer;" onclick="switchStudentTab('jeux')" title="Ouvrir la Salle de Jeux contre l'Ordinateur">🕹️ Victoires IA : ${typeof loadStuAiGamesStats === 'function' ? (loadStuAiGamesStats().wins || 0) : 0}</span>
-            <span class="passport-pill" style="background:#fef9c3; color:#713f12; border-color:#facc15; cursor:pointer;" onclick="defisSubTab='belts'; switchStudentTab('defis')" title="Parcours Ceintures de Calcul (Blanche → Noire)">🥋 ${getStudentHighestBeltLabel()}</span>
-            <span class="passport-pill" style="background:#dbeafe; color:#1e3a8a; border-color:#60a5fa; cursor:pointer; font-weight:900;" onclick="window.openStudentProgressReport && window.openStudentProgressReport()" title="Voir et imprimer mon bilan de progrès (cahier / parents)">📈 Mon Bilan</span>
-            <span class="passport-pill" style="background:#ecfdf5; color:#065f46; border-color:#6ee7b7; cursor:pointer;" onclick="defisSubTab='padlock'; switchStudentTab('defis')" title="Cadenas Escape Game ouverts">🔓 Cadenas : ${Object.keys(loadPadlockProgress()).length} / ${(CHAPTERS || []).length}</span>
-            <span class="passport-pill" style="background:#fef2f2; color:#991b1b; border-color:#fca5a5; cursor:pointer;" onclick="defisSubTab='errors'; switchStudentTab('defis')" title="Nettoyer les erreurs enregistrées (2 réussites de suite par notion)">🧹 Carnet erreurs : ${loadErrorNotebook().length}</span>
+            <span class="passport-pill">⭐ ${totalXp} XP</span>
+            <span class="passport-pill">🎮 ${activeModules}/${list.length} ex.</span>
+            <span class="passport-pill" style="background:#ecfdf5; color:#047857; border-color:#a7f3d0; cursor:pointer;" onclick="switchStudentTab('objectifs')" title="Ouvrir mes objectifs">🎯 ${objCounts.mastered}/${objCounts.total}</span>
+            ${lastAct ? `<button type="button" class="passport-pill" style="background:#4f46e5; color:#ffffff; border-color:#4f46e5; cursor:pointer; font-weight:900;" onclick="resumeLastStudentActivity()" title="Reprendre ta dernière activité">▶️ ${escapeHtml(lastAct.label.slice(0, 24))}</button>` : ''}
+            <button type="button" class="passport-pill" id="btnToggleSuiviDrawer" style="background:#f1f5f9; color:#1e293b; border-color:#94a3b8; cursor:pointer; font-weight:900;" onclick="toggleStudentSuiviDrawer()">📊 Mon suivi ${suiviOpen ? '▴' : '▾'}</button>
           </div>
-        </div>
+        </div>`;
+      const extraBox = document.getElementById('studentSuiviExtraStats');
+      if (extraBox) {
+        extraBox.innerHTML = `
+          <span class="passport-pill" style="background:#eef2ff; color:#312e81; border-color:#c7d2fe;">🎓 DNB /6 : ${dnbBestStr}</span>
+          <span class="passport-pill" style="background:#fef3c7; color:#92400e; border-color:#fcd34d; cursor:pointer;" onclick="defisSubTab='boss'; switchStudentTab('defis')">👑 Boss : ${Object.keys(loadBossProgress().beaten || {}).length}/${(CHAPTERS || []).length}</span>
+          <span class="passport-pill" style="background:#ede9fe; color:#5b21b6; border-color:#c4b5fd; cursor:pointer;" onclick="switchStudentTab('jeux')">🕹️ Victoires IA : ${typeof loadStuAiGamesStats === 'function' ? (loadStuAiGamesStats().wins || 0) : 0}</span>
+          <span class="passport-pill" style="background:#fef9c3; color:#713f12; border-color:#facc15; cursor:pointer;" onclick="defisSubTab='belts'; switchStudentTab('defis')">🥋 ${getStudentHighestBeltLabel()}</span>
+          <span class="passport-pill" style="background:#ecfdf5; color:#065f46; border-color:#6ee7b7; cursor:pointer;" onclick="defisSubTab='padlock'; switchStudentTab('defis')">🔓 Cadenas : ${Object.keys(loadPadlockProgress()).length}/${(CHAPTERS || []).length}</span>
+          <span class="passport-pill" style="background:#fef2f2; color:#991b1b; border-color:#fca5a5; cursor:pointer;" onclick="defisSubTab='errors'; switchStudentTab('defis')">🧹 Carnet erreurs : ${loadErrorNotebook().length}</span>
+          <span class="passport-pill" style="background:#dbeafe; color:#1e3a8a; border-color:#60a5fa; cursor:pointer; font-weight:900;" onclick="window.openStudentProgressReport && window.openStudentProgressReport()">📈 Mon Bilan</span>`;
+      }
+      bar.innerHTML += `
         <div class="passport-progress-wrap">
           <div style="display:flex; justify-content:space-between; font-size:0.74rem; font-weight:800; color:#475569;">
             <span>Passeport 4<sup>e</sup></span>
@@ -2384,6 +2560,7 @@ body.dark-mode .free-auto-qcm-badge { background: #312e81 !important; color: #c7
 
     function switchStudentTab(tab) {
       currentTab = tab;
+      if (typeof saveLastStudentTab === 'function') saveLastStudentTab(tab);
       const tabsMap = [
         ['tabBtnAdv', 'aventure'],
         ['tabBtnEx', 'exerciceurs'],
@@ -5578,32 +5755,80 @@ body.dark-mode .free-auto-qcm-badge { background: #312e81 !important; color: #c7
           </div>`;
       }
 
-      panel.innerHTML = `
-        <div class="defis-subtabs">
+      const defisCatMap = {
+        daily: 'evals', boss: 'evals', belts: 'evals', can: 'evals', dsblanc: 'evals', dictation: 'evals',
+        trouve_erreur: 'erreurs', copieerr: 'erreurs', taches: 'erreurs', tachecomp: 'erreurs', pieges: 'erreurs', vraifaux: 'erreurs', enigma: 'erreurs',
+        flashcards: 'ateliers', scratch: 'ateliers', dnl: 'ateliers', balance: 'ateliers', calc: 'ateliers', padlock: 'ateliers', ceb: 'ateliers',
+        errors: 'suivi', badges: 'suivi'
+      };
+      const curDefisCat = defisCatMap[defisSubTab] || 'evals';
+      const isTachesMerged = (defisSubTab === 'taches' || defisSubTab === 'tachecomp');
+      const isCopiesMerged = (defisSubTab === 'trouve_erreur' || defisSubTab === 'copieerr');
+
+      const mergedBanner = isTachesMerged ? `
+        <div class="stu-merge-switch">
+          <strong style="font-size:0.84rem; color:#312e81;">🧩 Tâches Complexes (2 modes complémentaires) :</strong>
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <button type="button" class="btn ${defisSubTab === 'tachecomp' ? 'btn-primary' : 'btn-secondary'}" style="padding:5px 11px; font-size:0.8rem;" onclick="defisSubTab='tachecomp'; renderDefisPanel();">⚡ Parcours interactifs (6 • XP &amp; Code)</button>
+            <button type="button" class="btn ${defisSubTab === 'taches' ? 'btn-primary' : 'btn-secondary'}" style="padding:5px 11px; font-size:0.8rem;" onclick="defisSubTab='taches'; renderDefisPanel();">📚 Banque complète (24 • Coups de pouce)</button>
+          </div>
+        </div>` : (isCopiesMerged ? `
+        <div class="stu-merge-switch">
+          <strong style="font-size:0.84rem; color:#312e81;">🕵️ Analyser une Copie d’Élève (113 situations) :</strong>
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <button type="button" class="btn ${defisSubTab === 'trouve_erreur' ? 'btn-primary' : 'btn-secondary'}" style="padding:5px 11px; font-size:0.8rem;" onclick="defisSubTab='trouve_erreur'; if(!stuErrGame.cur) nextStuErrCopy(); else renderDefisPanel();">🕵️ Trouve l’erreur (77 modèles)</button>
+            <button type="button" class="btn ${defisSubTab === 'copieerr' ? 'btn-primary' : 'btn-secondary'}" style="padding:5px 11px; font-size:0.8rem;" onclick="defisSubTab='copieerr'; renderDefisPanel();">🔍 Ligne fausse (36 copies • par thème)</button>
+          </div>
+        </div>` : '');
+
+      const catBtns = {
+        evals: `
           <button type="button" class="defis-subbtn ${defisSubTab === 'daily' ? 'active' : ''}" onclick="openStudentDailyChallenge()">📅 Défi du jour (3 Q.)</button>
           <button type="button" class="defis-subbtn ${defisSubTab === 'boss' ? 'active' : ''}" onclick="defisSubTab='boss'; renderDefisPanel();">👑 Boss (${beatenCount}/19)</button>
           <button type="button" class="defis-subbtn ${defisSubTab === 'belts' ? 'active' : ''}" onclick="defisSubTab='belts'; renderDefisPanel();">🥋 Ceintures (${Object.keys(loadStudentBelts()).length}/7)</button>
           <button type="button" class="defis-subbtn ${defisSubTab === 'can' ? 'active' : ''}" onclick="openStudentCourseNombres()">🏃‍♂️ Course aux Nombres (/30)</button>
-          <button type="button" class="defis-subbtn ${defisSubTab === 'dictation' ? 'active' : ''}" onclick="defisSubTab='dictation'; renderDefisPanel();">🎙️ Calcul Dicté (Audio)</button>
-          <button type="button" class="defis-subbtn ${defisSubTab === 'taches' ? 'active' : ''}" onclick="defisSubTab='taches'; renderDefisPanel();">🧩 Tâches Complexes (12)</button>
-          <button type="button" class="defis-subbtn ${defisSubTab === 'enigma' ? 'active' : ''}" onclick="defisSubTab='enigma'; renderDefisPanel();">💡 Énigme semaine</button>
-          <button type="button" class="defis-subbtn ${defisSubTab === 'dnl' ? 'active' : ''}" onclick="defisSubTab='dnl'; renderDefisPanel();">🇬🇧 Maths in English</button>
-          <button type="button" class="defis-subbtn ${defisSubTab === 'scratch' ? 'active' : ''}" onclick="defisSubTab='scratch'; renderDefisPanel();">🐱 Blocs Scratch (10)</button>
-          <button type="button" class="defis-subbtn ${defisSubTab === 'pieges' ? 'active' : ''}" onclick="defisSubTab='pieges'; renderDefisPanel();">🎯 Pièges 4e (12)</button>
           <button type="button" class="defis-subbtn ${defisSubTab === 'dsblanc' ? 'active' : ''}" onclick="defisSubTab='dsblanc'; renderDefisPanel();">📝 DS Blanc (/20)</button>
-          <button type="button" class="defis-subbtn ${defisSubTab === 'vraifaux' ? 'active' : ''}" onclick="defisSubTab='vraifaux'; renderDefisPanel();">⚡ Vrai/Faux (30)</button>
-          <button type="button" class="defis-subbtn ${defisSubTab === 'tachecomp' ? 'active' : ''}" onclick="defisSubTab='tachecomp'; renderDefisPanel();">🧩 Tâches Complexes (6)</button>
-          <button type="button" class="defis-subbtn ${defisSubTab === 'balance' ? 'active' : ''}" onclick="defisSubTab='balance'; renderDefisPanel();">⚖️ Balance Équations</button>
-          <button type="button" class="defis-subbtn ${defisSubTab === 'copieerr' ? 'active' : ''}" onclick="defisSubTab='copieerr'; renderDefisPanel();">🔍 Copie d’Élève (12)</button>
-          <button type="button" class="defis-subbtn ${defisSubTab === 'padlock' ? 'active' : ''}" onclick="defisSubTab='padlock'; renderDefisPanel();">🔐 Cadenas (${Object.keys(loadPadlockProgress()).length}/19)</button>
-          <button type="button" class="defis-subbtn ${defisSubTab === 'ceb' ? 'active' : ''}" onclick="defisSubTab='ceb'; renderDefisPanel();">🔢 Compte est Bon</button>
+          <button type="button" class="defis-subbtn ${defisSubTab === 'dictation' ? 'active' : ''}" onclick="defisSubTab='dictation'; renderDefisPanel();">🎙️ Calcul Dicté (Audio)</button>`,
+        erreurs: `
+          <button type="button" class="defis-subbtn ${isCopiesMerged ? 'active' : ''}" onclick="defisSubTab='trouve_erreur'; if(!stuErrGame.cur) nextStuErrCopy(); else renderDefisPanel();">🕵️ Analyser une Copie (113)</button>
+          <button type="button" class="defis-subbtn ${isTachesMerged ? 'active' : ''}" onclick="defisSubTab='tachecomp'; renderDefisPanel();">🧩 Tâches Complexes (30)</button>
+          <button type="button" class="defis-subbtn ${defisSubTab === 'pieges' ? 'active' : ''}" onclick="defisSubTab='pieges'; renderDefisPanel();">🎯 Pièges 4e (12)</button>
+          <button type="button" class="defis-subbtn ${defisSubTab === 'vraifaux' ? 'active' : ''}" onclick="defisSubTab='vraifaux'; renderDefisPanel();">⚡ Vrai / Faux (30)</button>
+          <button type="button" class="defis-subbtn ${defisSubTab === 'enigma' ? 'active' : ''}" onclick="defisSubTab='enigma'; renderDefisPanel();">💡 Énigme semaine</button>`,
+        ateliers: `
           <button type="button" class="defis-subbtn ${defisSubTab === 'flashcards' ? 'active' : ''}" onclick="defisSubTab='flashcards'; if(!stuFc.total) initStuFlashcards(); else renderDefisPanel();">🃏 Flashcards 3D (76)</button>
-          <button type="button" class="defis-subbtn ${defisSubTab === 'trouve_erreur' ? 'active' : ''}" onclick="defisSubTab='trouve_erreur'; if(!stuErrGame.cur) nextStuErrCopy(); else renderDefisPanel();">🕵️ Trouve l'erreur (44)</button>
+          <button type="button" class="defis-subbtn ${defisSubTab === 'scratch' ? 'active' : ''}" onclick="defisSubTab='scratch'; renderDefisPanel();">🐱 Blocs Scratch (10)</button>
+          <button type="button" class="defis-subbtn ${defisSubTab === 'dnl' ? 'active' : ''}" onclick="defisSubTab='dnl'; renderDefisPanel();">🇬🇧 Maths in English</button>
+          <button type="button" class="defis-subbtn ${defisSubTab === 'balance' ? 'active' : ''}" onclick="defisSubTab='balance'; renderDefisPanel();">⚖️ Balance Équations (XP)</button>
+          <button type="button" class="defis-subbtn ${defisSubTab === 'calc' ? 'active' : ''}" onclick="defisSubTab='calc'; renderDefisPanel();">🧮 Défi Calculatrice (Casio/TI)</button>`,
+        suivi: `
           <button type="button" class="defis-subbtn ${defisSubTab === 'errors' ? 'active' : ''}" onclick="defisSubTab='errors'; prepareErrCleanItem(); renderDefisPanel();">🧹 Carnet erreurs (${loadErrorNotebook().length})</button>
-          <button type="button" class="defis-subbtn ${defisSubTab === 'calc' ? 'active' : ''}" onclick="defisSubTab='calc'; renderDefisPanel();">🧮 Calculatrice</button>
-          <button type="button" class="defis-subbtn" style="background:#ede9fe; color:#5b21b6; border-color:#c4b5fd;" onclick="openStudentGamesTab('morpion')">🕹️ Salle de Jeux (vs IA) ↗</button>
-          <button type="button" class="defis-subbtn ${defisSubTab === 'badges' ? 'active' : ''}" onclick="defisSubTab='badges'; renderDefisPanel();">🏔️ Badges &amp; Piton</button>
+          <button type="button" class="defis-subbtn ${defisSubTab === 'badges' ? 'active' : ''}" onclick="defisSubTab='badges'; renderDefisPanel();">🏔️ Badges &amp; Piton</button>`
+      };
+
+      const defisLabels = {
+        daily: '📅 Défi du jour', boss: '👑 Boss 4e', belts: '🥋 Ceintures', can: '🏃‍♂️ Course aux Nombres',
+        dsblanc: '📝 DS Blanc', dictation: '🎙️ Calcul Dicté', trouve_erreur: '🕵️ Trouve l’erreur',
+        copieerr: '🔍 Copie Ligne fausse', taches: '🧩 Tâches Complexes', tachecomp: '🧩 Tâches Interactives',
+        pieges: '🎯 Pièges 4e', vraifaux: '⚡ Vrai/Faux', enigma: '💡 Énigme', flashcards: '🃏 Flashcards',
+        scratch: '🐱 Blocs Scratch', dnl: '🇬🇧 Maths in English', balance: '⚖️ Balance Équations',
+        calc: '🧮 Défi Calculatrice', errors: '🧹 Carnet erreurs', badges: '🏔️ Badges', padlock: '🔐 Cadenas', ceb: '🔢 Compte est Bon'
+      };
+      if (typeof saveLastStudentActivity === 'function') {
+        saveLastStudentActivity('defis', defisSubTab, '', defisLabels[defisSubTab] || '👑 Défis');
+      }
+
+      panel.innerHTML = `
+        <div class="stu-cat-pills" style="margin-bottom:8px;">
+          <button type="button" class="stu-cat-pill ${curDefisCat === 'evals' ? 'active' : ''}" onclick="defisSubTab='daily'; openStudentDailyChallenge();">🔥 Quotidiens &amp; Évals</button>
+          <button type="button" class="stu-cat-pill ${curDefisCat === 'erreurs' ? 'active' : ''}" onclick="defisSubTab='trouve_erreur'; if(!stuErrGame.cur) nextStuErrCopy(); else renderDefisPanel();">🕵️ Erreurs &amp; Problèmes</button>
+          <button type="button" class="stu-cat-pill ${curDefisCat === 'ateliers' ? 'active' : ''}" onclick="defisSubTab='flashcards'; if(!stuFc.total) initStuFlashcards(); else renderDefisPanel();">🛠️ Ateliers &amp; Révisions</button>
+          <button type="button" class="stu-cat-pill ${curDefisCat === 'suivi' ? 'active' : ''}" onclick="defisSubTab='errors'; prepareErrCleanItem(); renderDefisPanel();">🏅 Suivi &amp; Badges</button>
         </div>
+        <div class="defis-subtabs">
+          ${catBtns[curDefisCat] || catBtns.evals}
+        </div>
+        ${mergedBanner}
         ${inner}`;
     }
 
@@ -5830,7 +6055,12 @@ body.dark-mode .free-auto-qcm-badge { background: #312e81 !important; color: #c7
         switchStudentTab('methodes');
         if (chParam) openStudentMethod(chParam);
       } else {
-        renderStudentPortal();
+        const savedTab = typeof loadLastStudentTab === 'function' ? loadLastStudentTab() : '';
+        if (savedTab && ['aventure', 'exerciceurs', 'automatismes', 'methodes', 'objectifs', 'jeux', 'defis'].includes(savedTab) && savedTab !== 'exerciceurs') {
+          switchStudentTab(savedTab);
+        } else {
+          renderStudentPortal();
+        }
       }
       renderRitualHeroBar();
     })();
@@ -5853,6 +6083,89 @@ body.dark-mode .free-auto-qcm-badge { background: #312e81 !important; color: #c7
         if (typeof toggleCalc === 'function') toggleCalc(false);
       }
     });
+
+
+    /* ==================== ERGONOMIE PORTAIL ÉLÈVES (v190) ==================== */
+    const STU_LAST_TAB_KEY = 'ph_maths4e_stu_last_tab_v1';
+    const STU_LAST_ACT_KEY = 'ph_maths4e_stu_last_act_v1';
+
+    function closeStuHeaderMenus() {
+      ['stuLabMenu', 'stuOptsMenu'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.classList.remove('open');
+      });
+    }
+
+    function toggleStuHeaderMenu(menuId, ev) {
+      if (ev) ev.stopPropagation();
+      const el = document.getElementById(menuId);
+      if (!el) return;
+      const wasOpen = el.classList.contains('open');
+      closeStuHeaderMenus();
+      if (!wasOpen) el.classList.add('open');
+    }
+
+    document.addEventListener('click', (e) => {
+      if (!e.target.closest('.stu-menu-wrap')) closeStuHeaderMenus();
+    });
+
+    function toggleStudentSuiviDrawer() {
+      const dr = document.getElementById('studentSuiviDrawer');
+      const btn = document.getElementById('btnToggleSuiviDrawer');
+      if (!dr) return;
+      const open = dr.classList.toggle('open');
+      if (btn) btn.textContent = `📊 Mon suivi ${open ? '▴' : '▾'}`;
+    }
+
+    function saveLastStudentTab(tab) {
+      try { localStorage.setItem(STU_LAST_TAB_KEY, String(tab || 'exerciceurs')); } catch (e) {}
+    }
+
+    function loadLastStudentTab() {
+      try { return localStorage.getItem(STU_LAST_TAB_KEY) || ''; } catch (e) { return ''; }
+    }
+
+    function saveLastStudentActivity(tab, sub, game, label) {
+      try {
+        localStorage.setItem(STU_LAST_ACT_KEY, JSON.stringify({ tab, sub: sub || '', game: game || '', label: label || 'Reprendre' }));
+      } catch (e) {}
+    }
+    window.saveLastStudentActivity = saveLastStudentActivity;
+
+    function loadLastStudentActivity() {
+      try {
+        const raw = localStorage.getItem(STU_LAST_ACT_KEY);
+        return raw ? JSON.parse(raw) : null;
+      } catch (e) { return null; }
+    }
+
+    function resumeLastStudentActivity() {
+      const act = loadLastStudentActivity();
+      if (!act || !act.tab) return;
+      if (act.tab === 'jeux' && act.game && typeof openStudentGamesTab === 'function') {
+        openStudentGamesTab(act.game);
+      } else if (act.tab === 'defis') {
+        if (act.sub) defisSubTab = act.sub;
+        switchStudentTab('defis');
+      } else {
+        switchStudentTab(act.tab);
+      }
+    }
+
+    // Bouton retour en haut discret sur mobile/longues listes
+    (function initStuBackToTop() {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'stu-back-top';
+      btn.setAttribute('aria-label', 'Retour en haut');
+      btn.title = 'Retour en haut';
+      btn.textContent = '⬆️';
+      btn.onclick = () => window.scrollTo({ top: 0, behavior: 'smooth' });
+      document.body.appendChild(btn);
+      window.addEventListener('scroll', () => {
+        btn.classList.toggle('visible', window.scrollY > 320);
+      }, { passive: true });
+    })();
 
     function showPortalUpdateBanner(worker) {
       if (document.getElementById('pwaUpdateBanner')) return;
