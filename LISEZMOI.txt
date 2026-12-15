@@ -1,27 +1,32 @@
-ESPACE VIDÉOPROJECTION MATHS 4e — COLLÈGE PAUL HERMANN (v195)
-Favoris Hub Prof, Parcours « Préparer mon contrôle » Élèves, Fusion Rituels & Finition Mode Sombre
+ESPACE VIDÉOPROJECTION MATHS 4e — COLLÈGE PAUL HERMANN (v196)
+Unification 100 % des Ceintures de Calcul Mental (TBI / PDF = Portail Élèves) sans aucune perte
 ====================================================================================================
 
-1. NOUVEAUTÉS DE LA VERSION v195
---------------------------------
-1) 📌 Barre de Favoris Épinglés sur le Hub Prof (`js/v195_modules.js`, `css/app.css`) :
-   * Accès en 1 clic dès l'ouverture à tes 5 outils favoris (personnalisable jusqu'à 8 outils via
-     « ⚙️ Épingler », mémorisé sur l'appareil).
-2) 🎯 Parcours « Préparer mon contrôle » côté Élèves (`js/v195_modules.js`, `eleves.html`, `js/rituels_jeux.js`) :
-   * Accessible dans Défis > Quotidiens & Évals : l'élève coche 1 à 3 chapitres de son prochain DS
-     et enchaîne 5 automatismes → 2 copies Trouve l'erreur → 3 questions bilan, avec XP et code
-     Pronote unique `PH-REV-...` vérifiable côté professeur.
-3) 🧩 Fusion des rituels TBI très proches (`js/v195_modules.js`, `index.html`) :
-   * Onglet « 🗣️ Oral & Critique » ramené de 9 à 4 entrées grâce aux 2 lanceurs unifiés :
-     « ⚡ Esprit Critique & Vrai/Faux (4 modes) » et « 🎤 Rituels Oral & Débat (4 modes) » (zéro perte).
-4) 🌙 Audit & finition du Mode Sombre (`css/app.css`, `eleves.html`) :
-   * Harmonisation des fonds blancs inline dans les modales dynamiques, rituels et cartes
-     (TBI & Portail Élèves) pour un contraste homogène et reposant.
-5) 🔧 Correctif bonus : rétablissement du nom exact `js/v189_games_parity.js` dans les balises script & sw.js.
-- Cache PWA v195 (`maths4e-paul-hermann-v195`).
+1. AMÉLIORATIONS DE LA VERSION v196
+-----------------------------------
+1) 🥋 Générateur unique des 7 Ceintures de Calcul Mental (`js/questions_jeux.js`) :
+   * Un seul moteur partagé (`CALC_BELTS_UNIFIED` + `genUnifiedBelt10Questions`) alimente désormais
+     à la fois les coupons A/B imprimables côté Prof/TBI (`js/ateliers_v133.js`) et l'entraînement
+     chronométré côté Portail Élèves (`eleves.html`).
+   * Zéro perte de compétences : l'intégralité des notions des deux versions est conservée et alignée :
+     - ⬜ Blanche : tables, divisions exactes, double/moitié, quart, compléments à 100.
+     - 🟨 Jaune : relatifs (+, −, a − (−b)).
+     - 🟧 Orange : relatifs (×, ÷, a − (−b), priorités a + b × c, piège (−a)² vs −a²).
+     - 🟩 Verte : fractions (+/− même dénom. & multiples, simplification, fraction d'une quantité,
+       a/b × multiple, écriture décimale, multiplication × et division ÷) en fractions empilées.
+     - 🟦 Bleue : carrés parfaits, racines carrées, 10ᵃ×10ᵇ, 10ᵃ÷10ᵇ, écritures décimales & préfixes.
+     - 🟫 Marron : réduire (ax+bx, ax×bx), développer k(x+b), substitution, équations (ax=b, x+b=c,
+       ax+b=c, ax+b=cx+d) et tester une solution.
+     - ⬛ Noire : Grand Mix 4e complet (relatifs avancés, fractions ×/÷, puissances/notation sci.,
+       littéral/factorisation, équations avancées, proportionnalité/ratios/%, Pythagore, vitesses).
+2) 📱 Confort élève sur smartphone (`eleves.html`) :
+   * Mini-clavier d'aide (`−`, `,`, `/`, `^`, `²`, `x`, `=`, `⌫`) sous le champ de saisie.
+   * Boutons rapides pour les questions verbales / Oui-Non.
+   * Validation intelligente (`checkFreeMathAnswer`) avec rappel bienveillant des unités sans pénalité.
+   * Badges « Ce qui est évalué » affichés sur chaque carte de ceinture (Prof & Élèves).
+- Cache PWA v196 (`maths4e-paul-hermann-v196`).
 
-2. FICHIERS MODIFIÉS / AJOUTÉS DEPUIS LA v194 (7 fichiers)
-----------------------------------------------------------
+2. FICHIERS MODIFIÉS DEPUIS LA v195 (6 fichiers)
+------------------------------------------------
 - Racine : index.html, eleves.html, sw.js, LISEZMOI.txt
-- css/   : app.css
-- js/    : v195_modules.js (NOUVEAU), rituels_jeux.js
+- js/    : questions_jeux.js, ateliers_v133.js
