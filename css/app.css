@@ -7356,3 +7356,110 @@ body.dark-mode .free-auto-qcm-badge { background: #312e81 !important; color: #c7
     grid-template-columns: 1fr !important;
   }
 }
+
+
+/* ==================== PARAMÈTRES DE JEU REPLIABLES UNE FOIS LANCÉ (v194) ==================== */
+.games-bar.is-params-collapsed {
+  padding: 6px 12px !important;
+  gap: 8px !important;
+}
+.games-bar.is-params-collapsed > :not(.game-params-toggle-row) {
+  display: none !important;
+}
+.game-params-toggle-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  flex-wrap: wrap;
+}
+.games-bar:not(.is-params-collapsed) .game-params-toggle-row {
+  padding-top: 6px;
+  margin-top: 2px;
+  border-top: 1px dashed var(--border-color, #cbd5e1);
+  justify-content: flex-end;
+}
+.game-params-chip {
+  font-size: 0.78rem;
+  font-weight: 800;
+  color: var(--text-muted, #475569);
+}
+
+
+/* ==================== FAVORIS HUB & FINITION MODE SOMBRE (v195) ==================== */
+.hub-fav-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  background: var(--bg-card, #ffffff);
+  border: 1.5px solid var(--border-color, #cbd5e1);
+  border-radius: 14px;
+  padding: 8px 12px;
+  margin-bottom: 14px;
+  box-shadow: var(--shadow-sm);
+}
+.hub-fav-label {
+  font-size: 0.78rem;
+  font-weight: 900;
+  color: var(--text-muted, #475569);
+  text-transform: uppercase;
+  letter-spacing: 0.3px;
+}
+.hub-fav-list { display: flex; flex-wrap: wrap; gap: 6px; flex: 1; }
+.hub-fav-chip {
+  border: 1.5px solid #c7d2fe;
+  background: #eef2ff;
+  color: #1e1b4b;
+  border-radius: 999px;
+  padding: 5px 11px;
+  font-size: 0.8rem;
+  font-weight: 800;
+  cursor: pointer;
+  font-family: inherit;
+  transition: transform 0.12s ease, background 0.12s ease;
+}
+.hub-fav-chip:hover { background: #e0e7ff; transform: translateY(-1px); }
+.hub-fav-edit-btn {
+  border: 1.5px dashed var(--border-color, #94a3b8);
+  background: transparent;
+  color: var(--text-muted, #475569);
+  border-radius: 999px;
+  padding: 4px 10px;
+  font-size: 0.76rem;
+  font-weight: 800;
+  cursor: pointer;
+  font-family: inherit;
+}
+
+body.dark-mode .hub-fav-bar { background: #1e293b !important; border-color: #334155 !important; }
+body.dark-mode .hub-fav-chip { background: #312e81 !important; border-color: #6366f1 !important; color: #e0e7ff !important; }
+body.dark-mode .v195-modal-card,
+body.dark-mode div[id$="Overlay"]:not(.flash-overlay) > div[style*="background:#ffffff"],
+body.dark-mode div[id$="Overlay"]:not(.flash-overlay) > div[style*="background: #ffffff"] {
+  background: #1e293b !important; color: #f1f5f9 !important; border: 1.5px solid #475569 !important;
+}
+body.dark-mode div[id$="Overlay"]:not(.flash-overlay) [style*="background:#f8fafc"],
+body.dark-mode div[id$="Overlay"]:not(.flash-overlay) [style*="background:#ffffff"],
+body.dark-mode .modal [style*="background:#f8fafc"],
+body.dark-mode .modal [style*="background:#ffffff"] {
+  background: #0f172a !important; color: #f1f5f9 !important; border-color: #334155 !important;
+}
+body.dark-mode div[id$="Overlay"]:not(.flash-overlay) [style*="background:#eef2ff"],
+body.dark-mode .modal [style*="background:#eef2ff"] {
+  background: #1e1b4b !important; color: #e0e7ff !important; border-color: #4f46e5 !important;
+}
+body.dark-mode div[id$="Overlay"]:not(.flash-overlay) [style*="background:#fffbeb"],
+body.dark-mode .modal [style*="background:#fffbeb"] {
+  background: #422006 !important; color: #fef3c7 !important; border-color: #b45309 !important;
+}
+body.dark-mode div[id$="Overlay"]:not(.flash-overlay) [style*="color:#0f172a"],
+body.dark-mode div[id$="Overlay"]:not(.flash-overlay) [style*="color:#1e293b"],
+body.dark-mode div[id$="Overlay"]:not(.flash-overlay) [style*="color:#334155"],
+body.dark-mode div[id$="Overlay"]:not(.flash-overlay) [style*="color:#1e1b4b"] { color: #f1f5f9 !important; }
+body.dark-mode div[id$="Overlay"]:not(.flash-overlay) [style*="color:#475569"],
+body.dark-mode div[id$="Overlay"]:not(.flash-overlay) [style*="color:#64748b"] { color: #cbd5e1 !important; }
+body.dark-mode div[id$="Overlay"] input,
+body.dark-mode div[id$="Overlay"] textarea,
+body.dark-mode div[id$="Overlay"] select { background: #0f172a !important; color: #f8fafc !important; border-color: #475569 !important; }
