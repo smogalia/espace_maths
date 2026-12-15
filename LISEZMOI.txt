@@ -1,30 +1,28 @@
-ESPACE VIDÉOPROJECTION MATHS 4e — COLLÈGE PAUL HERMANN (v190)
-Simplification & Ergonomie complète du Portail Élèves (zéro perte de fonctionnalités)
+ESPACE VIDÉOPROJECTION MATHS 4e — COLLÈGE PAUL HERMANN (v191)
+Simplification & Ergonomie complète de l'Interface Prof / TBI (zéro perte de fonctionnalités)
 ====================================================================================================
 
-1. AMÉLIORATIONS DE LA VERSION v190 (PORTAIL ÉLÈVES)
-----------------------------------------------------
-1) 🧼 En-tête épuré (9 boutons → 4 boutons clairs dans `eleves.html`) :
-   * « 🧱 Labo & Manip ▾ » (Manipulateurs Visuels 23 + Labo Animations 22).
-   * « 🧮 Calculatrice », « 🌙 Sombre », et « ⚙️ Options ▾ » (Confort/Dys, Son, Mode Zen,
-     Mode Classe, Mon Bilan imprimable, Transférer mon parcours).
-2) 📊 Haut de page allégé + Tiroir « Mon suivi ▾ » + Bouton « ▶️ Reprendre » :
-   * Le Passeport reste compact en 1 ligne, et les stats détaillées + Escalier + Coach sont
-     rangés dans un tiroir dépliable « 📊 Mon suivi ▾ » : les onglets apparaissent tout de suite !
-   * Mémorisation automatique du dernier onglet ouvert et bouton « ▶️ Reprendre » en 1 clic.
-3) 🕹️ Salle de Jeux classée en 3 catégories (`js/jeux_eleves.js`) :
-   * 🧠 Stratégie & Plateau (5) • ⚡ Rapidité & Quiz (6) • 🧩 Puzzles & Logique (8) — les 19 jeux
-     avec mini-description pour choisir en 2 secondes.
-4) 👑 Défis & Badges regroupés en 4 catégories + 2 fusions sans perte (`eleves.html`) :
-   * 🔥 Quotidiens & Évals (6) • 🕵️ Erreurs & Problèmes (5) • 🛠️ Ateliers & Révisions (5) • 🏅 Suivi (2).
-   * Fusion « 🧩 Tâches Complexes (30) » : Parcours interactifs (6 • XP/Code) + Banque complète (24).
-   * Fusion « 🕵️ Analyser une Copie (113) » : Trouve l'erreur (77) + Ligne fausse (36 • par thème).
-   * Renommage clair « 🧮 Défi Calculatrice (Casio/TI) » et retrait des seuls vrais doublons
-     (Salle de Jeux ↗, Cadenas, Compte est Bon, déjà accessibles dans 🕹️ Jeux).
-5) 📱 Confort tactile mobile : bouton discret « ⬆️ » au scroll + fondu visuel sur les onglets horizontaux.
-- Cache PWA v190 (`maths4e-paul-hermann-v190`).
+1. AMÉLIORATIONS DE LA VERSION v191 (INTERFACE PROF / TBI)
+----------------------------------------------------------
+1) 🧼 Menus du Hub restructurés en onglets courts + accès direct « 🎮 Jeux TBI » (`index.html`, `js/core.js`, `css/app.css`) :
+   * « 🎯 Rituels & Labo ▾ » : 4 onglets propres (⚡ Entrée • 🗣️ Oral & Critique • 🧱 Labo • 🎯 Ateliers)
+     avec filtre instantané multi-onglets (fini le mur de 52 boutons !).
+   * « 🎮 Jeux TBI » : bouton d'accès direct en 1 clic vers la Salle de Jeux TBI.
+   * « 🖨️ PDF ▾ » : 3 onglets propres (📝 Évals • 📘 Fiches & DM • 🎨 Jeux Papier) + recherche rapide.
+   * « 👥 Classe ▾ » : 2 onglets propres (🧭 Séance & Îlots • 🎓 Suivi, Pronote & QR).
+2) 📺 Barre de Séance TBI épurée (`index.html`) :
+   * Ligne 1 réduite de 13 boutons à 5 essentiels (🕒, 🧘 Focus, 🔍, 🌙 Sombre, ⛶) + un menu « ⋯ Plus ▾ »
+     regroupant Rythme 55', Climat, Diapo, Instruments, Devoirs, Dys et Zoom A−/A+.
+   * Ligne 2 : menus « 🎯 Activités ▾ » et « 🖨️ PDF ▾ » passés en onglets compacts + bouton direct « 🎮 Jeux ».
+3) 🎮 Coin Jeux TBI classé en 3 catégories (`index.html`, `js/rituels_jeux.js`) :
+   * 🧠 Stratégie & Plateau (5) • ⚡ Rapidité & Quiz (5) • 🧩 Puzzles & Logique (8) + raccourcis
+     directs (⚔️ Duel TBI, 🐝 La Ruche, 🎡 Roue, 🏆 Coupe).
+4) 🔧 Correctif bonus (`js/v162_modules.js`) :
+   * Sur le Portail Élèves, le dernier onglet mémorisé n'est plus écrasé au rechargement par le Parcours.
+- Cache PWA v191 (`maths4e-paul-hermann-v191`).
 
-2. FICHIERS MODIFIÉS DEPUIS LA v189 (5 fichiers)
+2. FICHIERS MODIFIÉS DEPUIS LA v190 (8 fichiers)
 ------------------------------------------------
-- Racine : eleves.html, index.html, sw.js, LISEZMOI.txt
-- js/    : jeux_eleves.js
+- Racine : index.html, eleves.html, sw.js, LISEZMOI.txt
+- css/   : app.css
+- js/    : core.js, rituels_jeux.js, v162_modules.js
