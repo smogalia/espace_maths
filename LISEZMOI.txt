@@ -1,22 +1,25 @@
-ESPACE VIDÉOPROJECTION MATHS 4e — COLLÈGE PAUL HERMANN (v192)
-Correctif ergonomique mobile : bandeaux plein écran non figés au scroll & rubans compacts
+ESPACE VIDÉOPROJECTION MATHS 4e — COLLÈGE PAUL HERMANN (v193)
+Correctif mobile : partie gauche restaurée + bandeau intelligent auto-hide au scroll
 ====================================================================================================
 
-1. AMÉLIORATIONS DE LA VERSION v192 (MOBILE ≤ 820px — AUCUN CHANGEMENT SUR TBI)
+1. AMÉLIORATIONS DE LA VERSION v193 (MOBILE ≤ 820px — AUCUN CHANGEMENT SUR TBI)
 -------------------------------------------------------------------------------
-1) 📱 Bandeaux plein écran libérés au scroll (`css/app.css`, `index.html`) :
-   * Dans Coin Jeux TBI, Duel TBI, Questions Flash et Trouve l'erreur (.flash-overlay), le bandeau
-     du haut défile désormais naturellement avec la page sur téléphone et ne recouvre plus le jeu.
-   * Catégories et onglets de jeux placés sur 1 seule ligne défilante horizontalement au doigt
-     (au lieu de s'empiler sur plusieurs lignes) + marges compactes.
-   * Passage automatique en 1 colonne des nouveaux jeux TBI (Pixel Art, Labyrinthe, Mots Mêlés)
-     sur écran étroit.
-2) 📱 Portail Élèves (`eleves.html`) :
-   * Barre de sous-onglets des Jeux et Défis (.defis-subtabs) passée en ruban horizontal 1 ligne
-     sur smartphone pour libérer immédiatement l'espace du jeu.
-- Cache PWA v192 (`maths4e-paul-hermann-v192`).
+1) 🔧 Correction de la partie gauche coupée & du blocage fixe (`css/app.css`) :
+   * Exclusion de `.flash-overlay` (Coin Jeux TBI, Duel, Flash, Trouve l'erreur) de la règle
+     générique `div[id$="Overlay"]` qui appliquait `align-items: flex-end` (coupant la gauche)
+     et `max-height: 94dvh` (bloquant le scroll interne).
+   * Alignement strict à gauche (`justify-content: flex-start`) sur les rubans de catégories et
+     d'onglets de jeux.
+2) 📱 Bandeau intelligent auto-hide au scroll (`js/core.js`, `css/app.css`, `eleves.html`) :
+   * Tout en haut de la page : le bandeau reste visible en permanence.
+   * Scroll vers le bas : le bandeau glisse hors écran pour laisser 100 % de place au jeu.
+   * Scroll vers le haut : le bandeau réapparaît immédiatement pendant ~3,2 s (prolongé si on
+     touche un bouton ou ouvre un menu), puis se replie tout seul si on n'est pas remonté tout en haut.
+   * Actif sur Coin Jeux TBI, Duel, Flash, Trouve l'erreur, Hub/Séance et Portail Élèves.
+- Cache PWA v193 (`maths4e-paul-hermann-v193`).
 
-2. FICHIERS MODIFIÉS DEPUIS LA v191 (5 fichiers)
+2. FICHIERS MODIFIÉS DEPUIS LA v192 (6 fichiers)
 ------------------------------------------------
 - Racine : index.html, eleves.html, sw.js, LISEZMOI.txt
 - css/   : app.css
+- js/    : core.js
