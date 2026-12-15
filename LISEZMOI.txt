@@ -1,32 +1,24 @@
-ESPACE VIDÉOPROJECTION MATHS 4e — COLLÈGE PAUL HERMANN (v196)
-Unification 100 % des Ceintures de Calcul Mental (TBI / PDF = Portail Élèves) sans aucune perte
+ESPACE VIDÉOPROJECTION MATHS 4e — COLLÈGE PAUL HERMANN (v197)
+Mode Projection TBI 3 min pour les Ceintures de Calcul + Zéro doublon dans les menus Prof
 ====================================================================================================
 
-1. AMÉLIORATIONS DE LA VERSION v196
+1. AMÉLIORATIONS DE LA VERSION v197
 -----------------------------------
-1) 🥋 Générateur unique des 7 Ceintures de Calcul Mental (`js/questions_jeux.js`) :
-   * Un seul moteur partagé (`CALC_BELTS_UNIFIED` + `genUnifiedBelt10Questions`) alimente désormais
-     à la fois les coupons A/B imprimables côté Prof/TBI (`js/ateliers_v133.js`) et l'entraînement
-     chronométré côté Portail Élèves (`eleves.html`).
-   * Zéro perte de compétences : l'intégralité des notions des deux versions est conservée et alignée :
-     - ⬜ Blanche : tables, divisions exactes, double/moitié, quart, compléments à 100.
-     - 🟨 Jaune : relatifs (+, −, a − (−b)).
-     - 🟧 Orange : relatifs (×, ÷, a − (−b), priorités a + b × c, piège (−a)² vs −a²).
-     - 🟩 Verte : fractions (+/− même dénom. & multiples, simplification, fraction d'une quantité,
-       a/b × multiple, écriture décimale, multiplication × et division ÷) en fractions empilées.
-     - 🟦 Bleue : carrés parfaits, racines carrées, 10ᵃ×10ᵇ, 10ᵃ÷10ᵇ, écritures décimales & préfixes.
-     - 🟫 Marron : réduire (ax+bx, ax×bx), développer k(x+b), substitution, équations (ax=b, x+b=c,
-       ax+b=c, ax+b=cx+d) et tester une solution.
-     - ⬛ Noire : Grand Mix 4e complet (relatifs avancés, fractions ×/÷, puissances/notation sci.,
-       littéral/factorisation, équations avancées, proportionnalité/ratios/%, Pythagore, vitesses).
-2) 📱 Confort élève sur smartphone (`eleves.html`) :
-   * Mini-clavier d'aide (`−`, `,`, `/`, `^`, `²`, `x`, `=`, `⌫`) sous le champ de saisie.
-   * Boutons rapides pour les questions verbales / Oui-Non.
-   * Validation intelligente (`checkFreeMathAnswer`) avec rappel bienveillant des unités sans pénalité.
-   * Badges « Ce qui est évalué » affichés sur chaque carte de ceinture (Prof & Élèves).
-- Cache PWA v196 (`maths4e-paul-hermann-v196`).
+1) 📺 Mode Projection TBI 3 min pour les Ceintures de Calcul (`js/ateliers_v133.js`) :
+   * Nouveau bouton « 📺 Projeter au TBI (3 min) » dans la fenêtre des Ceintures.
+   * Affichage grand format des 10 questions (Sujet A ou Sujet B au choix), chrono 03:00
+     interactif (Démarrer / Pause / Remise à zéro + alerte fin de temps), bouton « 👁️ Corrigé TBI »
+     global ET clic individuel sur chaque question pour révéler la réponse une par une.
+2) 🧼 Zéro doublon dans les menus Prof (`index.html`) :
+   * Les 3 outils hybrides (TBI + export PDF intégré) sont désormais regroupés uniquement dans
+     « 🎯 Rituels & Labo » (et « 🎯 Activités » en séance) avec des libellés explicites :
+     - 🥋 Ceintures de Calcul (TBI 3’ + PDF A/B)
+     - 🏃‍♂️ Course aux Nombres (TBI 9’ + PDF A/B)
+     - 🧩 Tâches Complexes (24 • TBI + PDF)
+   * Le menu « 🖨️ PDF » est réservé aux générateurs 100 % papier, sans doublon.
+- Cache PWA v197 (`maths4e-paul-hermann-v197`).
 
-2. FICHIERS MODIFIÉS DEPUIS LA v195 (6 fichiers)
+2. FICHIERS MODIFIÉS DEPUIS LA v196 (5 fichiers)
 ------------------------------------------------
 - Racine : index.html, eleves.html, sw.js, LISEZMOI.txt
-- js/    : questions_jeux.js, ateliers_v133.js
+- js/    : ateliers_v133.js

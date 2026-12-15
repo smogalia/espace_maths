@@ -10,8 +10,8 @@
   <link rel="manifest" href="manifest.json">
   <link rel="icon" type="image/svg+xml" href="assets/icon.svg">
   <link rel="apple-touch-icon" href="assets/icon-192.png">
-  <link rel="stylesheet" href="css/app.css?v=196">
-  <link rel="stylesheet" href="css/calc_college.css?v=196">
+  <link rel="stylesheet" href="css/app.css?v=197">
+  <link rel="stylesheet" href="css/calc_college.css?v=197">
 </head>
 <body>
 
@@ -27,7 +27,7 @@
       <button type="button" class="btn btn-ghost btn-hub-icon" onclick="openCmdPalette()" title="Recherche rapide d'outil, jeu ou chapitre (Ctrl+K)">🔍</button>
       <button type="button" class="btn btn-flash" onclick="launchAutomatismesFlash()" title="Lancer des Questions Flash sur les 39 automatismes officiels de 4e">⚡ Automatismes</button>
 
-      <!-- Menu 1 : Rituels, Oral, Labo & Remédiation (Organisé en 4 onglets — v196) -->
+      <!-- Menu 1 : Rituels, Oral, Labo & Remédiation (Organisé en 4 onglets — v197) -->
       <div class="class-dropdown-wrap" id="hubRituelsWrap">
         <button type="button" class="btn btn-anim-lab" onclick="toggleHubMenu('hubRituelsPopover', event)" title="Rituels d’entrée, Oral, Manipulateurs &amp; Remédiation">🎯 Rituels &amp; Labo ▾</button>
         <div class="class-popover mega-popover mega-popover-tabs" id="hubRituelsPopover">
@@ -47,8 +47,8 @@
             <button type="button" class="class-popover-item" onclick="closeAllHubMenus(); openPoll4Modal();"><span>🖐️ Sondage 4 Doigts (24 Q)</span></button>
             <button type="button" class="class-popover-item" onclick="closeAllHubMenus(); openDictationModal();"><span>🎙️ Calcul Mental Dicté (Audio)</span></button>
             <button type="button" class="class-popover-item" onclick="closeAllHubMenus(); openDailyChallengeTbiModal(0);"><span>📅 Corriger le Défi du jour</span></button>
-            <button type="button" class="class-popover-item" onclick="closeAllHubMenus(); openCourseNombresModal();"><span>🏃‍♂️ Course aux Nombres (9 min)</span></button>
-            <button type="button" class="class-popover-item" onclick="closeAllHubMenus(); openBeltsModal();"><span>🥋 Ceintures de Calcul (7 niv.)</span></button>
+            <button type="button" class="class-popover-item" onclick="closeAllHubMenus(); openCourseNombresModal();"><span>🏃‍♂️ Course aux Nombres (TBI 9’ + PDF A/B)</span></button>
+            <button type="button" class="class-popover-item" onclick="closeAllHubMenus(); openBeltsModal();"><span>🥋 Ceintures de Calcul (TBI 3’ + PDF A/B)</span></button>
           </div>
           <div class="mega-tab-pane" data-ptab="oral">
             <button type="button" class="class-popover-item is-featured" onclick="closeAllHubMenus(); openEspritCritiqueHub();"><span>⚡ Esprit Critique &amp; Vrai/Faux (4 modes)</span></button>
@@ -67,7 +67,7 @@
             <button type="button" class="class-popover-item" onclick="closeAllHubMenus(); openErrorRitual('all');"><span>🕵️ Trouve l'erreur ! (77 copies)</span></button>
             <button type="button" class="class-popover-item" onclick="closeAllHubMenus(); openCopyErrModal();"><span>🔍 Copie d’Élève : Ligne fausse (36 • par thème)</span></button>
             <button type="button" class="class-popover-item" onclick="closeAllHubMenus(); openTwinStudioModal();"><span>🔁 Exercices Jumeaux &amp; Variantes</span></button>
-            <button type="button" class="class-popover-item" onclick="closeAllHubMenus(); openComplexTasksModal();"><span>🧩 Tâches Complexes (24 + Indices)</span></button>
+            <button type="button" class="class-popover-item" onclick="closeAllHubMenus(); openComplexTasksModal();"><span>🧩 Tâches Complexes (24 • TBI + PDF)</span></button>
             <button type="button" class="class-popover-item" onclick="closeAllHubMenus(); openEnigmaModal();"><span>💡 Énigme de la Semaine (36)</span></button>
             <button type="button" class="class-popover-item" onclick="closeAllHubMenus(); openDnbModal();"><span>🎓 Épreuve DNB (/6 • 20 min)</span></button>
             <button type="button" class="class-popover-item" onclick="closeAllHubMenus(); openDnlModal();"><span>🇬🇧 Maths in English (DNL)</span></button>
@@ -76,10 +76,10 @@
         </div>
       </div>
 
-      <!-- Accès direct Coin Jeux TBI (19 jeux classés en 3 familles — v196) -->
+      <!-- Accès direct Coin Jeux TBI (19 jeux classés en 3 familles — v197) -->
       <button type="button" class="btn btn-duel" onclick="closeAllHubMenus(); openGamesModal('morpion');" title="Ouvrir le Coin Jeux TBI (19 jeux classés en 3 catégories + Duel, Ruche &amp; Roue)">🎮 Jeux TBI</button>
 
-      <!-- Menu 2 : Documents, Évaluations & Ateliers PDF (Organisé en 3 onglets — v196) -->
+      <!-- Menu 2 : Documents, Évaluations & Ateliers PDF (Organisé en 3 onglets — v197) -->
       <div class="class-dropdown-wrap" id="hubDocsWrap">
         <button type="button" class="btn btn-eval" onclick="toggleHubMenu('hubDocsPopover', event)" title="Évaluations, DM, Révisions, Mémos &amp; Ateliers Autonomie PDF">🖨️ PDF ▾</button>
         <div class="class-popover mega-popover mega-popover-tabs" id="hubDocsPopover">
@@ -88,15 +88,13 @@
             <input type="search" placeholder="Filtrer une fiche ou un PDF..." oninput="filterTabbedPopover('hubDocsPopover', this.value)" onclick="event.stopPropagation()">
           </div>
           <div class="mega-tab-bar">
-            <button type="button" class="mega-tab-btn active" data-ptab="evals" onclick="switchPopoverTab('hubDocsPopover','evals',event)">📝 Évals (7)</button>
+            <button type="button" class="mega-tab-btn active" data-ptab="evals" onclick="switchPopoverTab('hubDocsPopover','evals',event)">📝 Évals (5)</button>
             <button type="button" class="mega-tab-btn" data-ptab="rep" onclick="switchPopoverTab('hubDocsPopover','rep',event)">📘 Fiches &amp; DM (15)</button>
-            <button type="button" class="mega-tab-btn" data-ptab="jeuxpdf" onclick="switchPopoverTab('hubDocsPopover','jeuxpdf',event)">🎨 Jeux Papier (10)</button>
+            <button type="button" class="mega-tab-btn" data-ptab="jeuxpdf" onclick="switchPopoverTab('hubDocsPopover','jeuxpdf',event)">🎨 Jeux Papier (9)</button>
           </div>
           <div class="mega-tab-pane active" data-ptab="evals">
             <button type="button" class="class-popover-item" onclick="closeAllHubMenus(); openInterroFlashModal();"><span>⚡ Interro Flash 5 min A/B (4/A4)</span></button>
             <button type="button" class="class-popover-item" onclick="closeAllHubMenus(); openShort15Modal();"><span>📝 Fiche Courte 15 min (2/A4)</span></button>
-            <button type="button" class="class-popover-item" onclick="closeAllHubMenus(); openBeltsModal();"><span>🥋 Ceintures de Calcul A/B (4/A4)</span></button>
-            <button type="button" class="class-popover-item" onclick="closeAllHubMenus(); openCourseNombresModal();"><span>🏃‍♂️ Course aux Nombres A/B (30 Q)</span></button>
             <button type="button" class="class-popover-item" onclick="closeAllHubMenus(); openCmChronoModal();"><span>🧮 Fiche Calcul Mental Chrono (2/A4)</span></button>
             <button type="button" class="class-popover-item" onclick="closeAllHubMenus(); openControleCommunModal();"><span>📄 Contrôle Commun / Mini-Brevet (/20)</span></button>
             <button type="button" class="class-popover-item" onclick="closeAllHubMenus(); openEvalModal('hub');"><span>📝 Éval / Révision multi-chapitres</span></button>
@@ -127,13 +125,12 @@
             <button type="button" class="class-popover-item" onclick="closeAllHubMenus(); openDominoModal();"><span>🧩 Dominos Maths 12/16 pièces (PDF)</span></button>
             <button type="button" class="class-popover-item" onclick="closeAllHubMenus(); openDominosPdfModal();"><span>🃏 Dominos &amp; Cartes Flash à Découper</span></button>
             <button type="button" class="class-popover-item" onclick="closeAllHubMenus(); openEscapePaperModal();"><span>🔐 Mini-Enquête / Escape Paper (A4)</span></button>
-            <button type="button" class="class-popover-item" onclick="closeAllHubMenus(); openComplexTasksModal();"><span>🧩 Tâches Complexes + Coups de pouce</span></button>
             <button type="button" class="class-popover-item" onclick="closeAllHubMenus(); openFlashcardsModal('hub');"><span>🃏 Flashcards PDF recto-verso</span></button>
           </div>
         </div>
       </div>
 
-      <!-- Menu 3 : Classe, Pilotage de Séance, Fin d'heure & Portail Élèves (2 onglets — v196) -->
+      <!-- Menu 3 : Classe, Pilotage de Séance, Fin d'heure & Portail Élèves (2 onglets — v197) -->
       <div class="class-dropdown-wrap" id="hubClassToolsWrap">
         <button type="button" class="btn btn-ilots" onclick="toggleHubMenu('hubClassToolsPopover', event)" title="Pilotage de séance, Îlots, Fin d'heure, Suivi Classe &amp; Portail Élèves">👥 Classe ▾</button>
         <div class="class-popover mega-popover mega-popover-tabs" id="hubClassToolsPopover">
@@ -260,7 +257,7 @@
 
       <!-- PIED DE PAGE VERSION -->
       <footer style="text-align:center; font-size:0.78rem; color:var(--text-muted); padding:8px 0 4px 0; border-top:1px solid var(--border-color);">
-        Espace Vidéoprojection Maths 4<sup>e</sup> — Collège Paul Hermann • <span style="font-family:monospace; font-weight:800; color:var(--text-secondary);">v196</span>
+        Espace Vidéoprojection Maths 4<sup>e</sup> — Collège Paul Hermann • <span style="font-family:monospace; font-weight:800; color:var(--text-secondary);">v197</span>
       </footer>
     </div>
   </div>
@@ -374,7 +371,8 @@
               <button type="button" class="class-popover-item" onclick="closeSessionActMenu(); openPoll4Modal();"><span>🖐️ Sondage 4 Doigts (24 Q)</span></button>
               <button type="button" class="class-popover-item" onclick="closeSessionActMenu(); openDictationModal();"><span>🎙️ Calcul Mental Dicté (Audio)</span></button>
               <button type="button" class="class-popover-item" onclick="closeSessionActMenu(); openDailyChallengeTbiModal(0);"><span>📅 Corriger le Défi du jour</span></button>
-              <button type="button" class="class-popover-item" onclick="closeSessionActMenu(); openCourseNombresModal();"><span>🏃‍♂️ Course aux Nombres (9 min)</span></button>
+              <button type="button" class="class-popover-item" onclick="closeSessionActMenu(); openCourseNombresModal();"><span>🏃‍♂️ Course aux Nombres (TBI 9’ + PDF A/B)</span></button>
+              <button type="button" class="class-popover-item" onclick="closeSessionActMenu(); openBeltsModal();"><span>🥋 Ceintures de Calcul (TBI 3’ + PDF A/B)</span></button>
             </div>
             <div class="mega-tab-pane" data-ptab="oral">
               <button type="button" class="class-popover-item is-featured" onclick="closeSessionActMenu(); openEspritCritiqueHub();"><span>⚡ Esprit Critique &amp; Vrai/Faux (4 modes)</span></button>
@@ -391,7 +389,7 @@
               <button type="button" class="class-popover-item" onclick="closeSessionActMenu(); openErrorRitual('chapter');"><span>🕵️ Trouve l'erreur ! (77)</span><span class="class-popover-meta">L</span></button>
               <button type="button" class="class-popover-item" onclick="closeSessionActMenu(); openCopyErrModal();"><span>🔍 Copie d’Élève (36)</span></button>
               <button type="button" class="class-popover-item" onclick="closeSessionActMenu(); openTwinStudioModal();"><span>🔁 Exercices Jumeaux</span></button>
-              <button type="button" class="class-popover-item" onclick="closeSessionActMenu(); openComplexTasksModal();"><span>🧩 Tâches Complexes (24)</span></button>
+              <button type="button" class="class-popover-item" onclick="closeSessionActMenu(); openComplexTasksModal();"><span>🧩 Tâches Complexes (24 • TBI + PDF)</span></button>
               <button type="button" class="class-popover-item" onclick="closeSessionActMenu(); openEnigmaModal();"><span>💡 Énigme de la Semaine</span></button>
               <button type="button" class="class-popover-item" onclick="closeSessionActMenu(); openExpressPromptModal();"><span>✍️ Énoncé Express TBI / PDF</span></button>
               <button type="button" class="class-popover-item" onclick="closeSessionActMenu(); openDnlModal();"><span>🇬🇧 Maths in English (DNL)</span></button>
@@ -432,8 +430,8 @@
               <input type="search" placeholder="Filtrer un PDF..." oninput="filterTabbedPopover('sessionExpPopover', this.value)" onclick="event.stopPropagation()">
             </div>
             <div class="mega-tab-bar">
-              <button type="button" class="mega-tab-btn active" data-ptab="evals" onclick="switchPopoverTab('sessionExpPopover','evals',event)">📝 Évals &amp; Fiches (16)</button>
-              <button type="button" class="mega-tab-btn" data-ptab="jeuxpdf" onclick="switchPopoverTab('sessionExpPopover','jeuxpdf',event)">🎨 Jeux Papier (9)</button>
+              <button type="button" class="mega-tab-btn active" data-ptab="evals" onclick="switchPopoverTab('sessionExpPopover','evals',event)">📝 Évals &amp; Fiches (15)</button>
+              <button type="button" class="mega-tab-btn" data-ptab="jeuxpdf" onclick="switchPopoverTab('sessionExpPopover','jeuxpdf',event)">🎨 Jeux Papier (8)</button>
             </div>
             <div class="mega-tab-pane active" data-ptab="evals">
               <button type="button" class="class-popover-item" onclick="closeSessionExpMenu(); openPdfModal();"><span>📄 Fiche &amp; Corrigé PDF</span></button>
@@ -441,7 +439,6 @@
               <button type="button" class="class-popover-item" onclick="closeSessionExpMenu(); openChapterBilanRepModal(activeChapterId);"><span>🏁 Fiche Bilan de Chapitre REP+</span></button>
               <button type="button" class="class-popover-item" onclick="closeSessionExpMenu(); openInterroFlashModal();"><span>⚡ Interro Flash A/B (4/A4)</span></button>
               <button type="button" class="class-popover-item" onclick="closeSessionExpMenu(); openShort15Modal(activeChapterId);"><span>📝 Fiche Courte 15 min (2/A4)</span></button>
-              <button type="button" class="class-popover-item" onclick="closeSessionExpMenu(); openBeltsModal();"><span>🥋 Ceintures Calcul A/B</span></button>
               <button type="button" class="class-popover-item" onclick="closeSessionExpMenu(); openControleCommunModal();"><span>📄 Contrôle Commun (/20)</span></button>
               <button type="button" class="class-popover-item" onclick="closeSessionExpMenu(); openEvalModal('session');"><span>📝 Évaluation / Révision</span><span class="class-popover-meta">E</span></button>
               <button type="button" class="class-popover-item" onclick="closeSessionExpMenu(); openDmGeneratorModal();"><span>📄 Devoir Maison (DM) PDF</span></button>
@@ -460,7 +457,6 @@
               <button type="button" class="class-popover-item" onclick="closeSessionExpMenu(); openGlossaryModal('wordsearch', false);"><span>🔤 Mots Mêlés Vocab. (PDF)</span></button>
               <button type="button" class="class-popover-item" onclick="closeSessionExpMenu(); openTarsiaModal();"><span>🔺 Puzzles Tarsia (PDF)</span></button>
               <button type="button" class="class-popover-item" onclick="closeSessionExpMenu(); openDominoModal();"><span>🧩 Dominos Maths (PDF)</span></button>
-              <button type="button" class="class-popover-item" onclick="closeSessionExpMenu(); openCourseNombresModal();"><span>🏃‍♂️ Course aux Nombres A/B</span></button>
               <button type="button" class="class-popover-item" onclick="closeSessionExpMenu(); openFlashcardsModal('session');"><span>🃏 Flashcards recto-verso</span></button>
               <button type="button" class="class-popover-item" onclick="closeSessionExpMenu(); openObjectifsModal(activeChapterId, 'contract');"><span>🎯 Contrat d'objectifs A5</span></button>
             </div>
@@ -2711,7 +2707,7 @@
   </div>
 </div>
 
-<!-- ==================== MODALE RÉGLAGES SÉANCE, CLASSES & CSV PRONOTE (v196) ==================== -->
+<!-- ==================== MODALE RÉGLAGES SÉANCE, CLASSES & CSV PRONOTE (v197) ==================== -->
 <div class="modal-overlay" id="hubSettingsModal" role="dialog" aria-modal="true" aria-labelledby="hubSettingsModalTitle">
   <div class="modal" style="max-width:860px;">
     <div class="modal-header">
@@ -2940,77 +2936,77 @@
 <div id="print-area"></div>
 
 <!-- ==================== SOCLE MATHÉMATIQUE & QR SVG LOCAL ==================== -->
-<script src="js/math_helpers.js?v=196" defer></script>
-<script src="js/qr_svg.js?v=196" defer></script>
+<script src="js/math_helpers.js?v=197" defer></script>
+<script src="js/qr_svg.js?v=197" defer></script>
 
 <!-- ==================== CHAPITRES CHARGÉS ==================== -->
 <!-- Pour ajouter un chapitre : place son fichier .js dans chapitres/ puis ajoute une ligne <script> ici -->
-<script src="chapitres/ch01_produit_en_croix.js?v=196" defer></script>
-<script src="chapitres/ch02_pythagore.js?v=196" defer></script>
-<script src="chapitres/ch03_relatifs.js?v=196" defer></script>
-<script src="chapitres/ch04_fractions.js?v=196" defer></script>
-<script src="chapitres/ch05_calcul_litteral_equations.js?v=196" defer></script>
-<script src="chapitres/ch06_puissances.js?v=196" defer></script>
-<script src="chapitres/ch07_thales.js?v=196" defer></script>
-<script src="chapitres/ch08_statistiques.js?v=196" defer></script>
-<script src="chapitres/ch09_probabilites.js?v=196" defer></script>
-<script src="chapitres/ch10_espace_volumes.js?v=196" defer></script>
-<script src="chapitres/ch11_cosinus.js?v=196" defer></script>
-<script src="chapitres/ch12_transformations.js?v=196" defer></script>
-<script src="chapitres/ch13_grandeurs_composees.js?v=196" defer></script>
-<script src="chapitres/ch14_arithmetique.js?v=196" defer></script>
-<script src="chapitres/ch15_triangles_egaux.js?v=196" defer></script>
-<script src="chapitres/ch16_notion_fonction.js?v=196" defer></script>
-<script src="chapitres/ch17_milieux_cercle_circonscrit.js?v=196" defer></script>
-<script src="chapitres/ch18_pensee_informatique_scratch.js?v=196" defer></script>
-<script src="chapitres/ch19_modeles_en_barres.js?v=196" defer></script>
-<script src="chapitres/progression_spiralee.js?v=196" defer></script>
-<script src="chapitres/automatismes_4e_flash.js?v=196" defer></script>
-<script src="chapitres/trouve_erreur_4e.js?v=196" defer></script>
-<script src="chapitres/objectifs_4e.js?v=196" defer></script>
-<script src="exerciceurs/registre_exerciceurs.js?v=196" defer></script>
+<script src="chapitres/ch01_produit_en_croix.js?v=197" defer></script>
+<script src="chapitres/ch02_pythagore.js?v=197" defer></script>
+<script src="chapitres/ch03_relatifs.js?v=197" defer></script>
+<script src="chapitres/ch04_fractions.js?v=197" defer></script>
+<script src="chapitres/ch05_calcul_litteral_equations.js?v=197" defer></script>
+<script src="chapitres/ch06_puissances.js?v=197" defer></script>
+<script src="chapitres/ch07_thales.js?v=197" defer></script>
+<script src="chapitres/ch08_statistiques.js?v=197" defer></script>
+<script src="chapitres/ch09_probabilites.js?v=197" defer></script>
+<script src="chapitres/ch10_espace_volumes.js?v=197" defer></script>
+<script src="chapitres/ch11_cosinus.js?v=197" defer></script>
+<script src="chapitres/ch12_transformations.js?v=197" defer></script>
+<script src="chapitres/ch13_grandeurs_composees.js?v=197" defer></script>
+<script src="chapitres/ch14_arithmetique.js?v=197" defer></script>
+<script src="chapitres/ch15_triangles_egaux.js?v=197" defer></script>
+<script src="chapitres/ch16_notion_fonction.js?v=197" defer></script>
+<script src="chapitres/ch17_milieux_cercle_circonscrit.js?v=197" defer></script>
+<script src="chapitres/ch18_pensee_informatique_scratch.js?v=197" defer></script>
+<script src="chapitres/ch19_modeles_en_barres.js?v=197" defer></script>
+<script src="chapitres/progression_spiralee.js?v=197" defer></script>
+<script src="chapitres/automatismes_4e_flash.js?v=197" defer></script>
+<script src="chapitres/trouve_erreur_4e.js?v=197" defer></script>
+<script src="chapitres/objectifs_4e.js?v=197" defer></script>
+<script src="exerciceurs/registre_exerciceurs.js?v=197" defer></script>
 
-<!-- ==================== MODULES APPLICATIFS (v196) ==================== -->
-<script src="js/core.js?v=196" defer></script>
-<script src="js/calc_college.js?v=196" defer></script>
-<script src="js/tbi_tools.js?v=196" defer></script>
-<script src="js/exports.js?v=196" defer></script>
-<script src="js/cartes_mentales_fc.js?v=196" defer></script>
-<script src="js/questions_jeux.js?v=196" defer></script>
-<script src="js/visual_lab.js?v=196" defer></script>
-<script src="js/rituels_jeux.js?v=196" defer></script>
-<script src="js/v136_addons.js?v=196" defer></script>
-<script src="js/v137_modules.js?v=196" defer></script>
-<script src="js/v138_modules.js?v=196" defer></script>
-<script src="js/v139_modules.js?v=196" defer></script>
-<script src="js/v143_modules.js?v=196" defer></script>
-<script src="js/v145_modules.js?v=196" defer></script>
-<script src="js/v150_modules.js?v=196" defer></script>
-<script src="js/v154_modules.js?v=196" defer></script>
-<script src="js/v155_modules.js?v=196" defer></script>
-<script src="js/v156_modules.js?v=196" defer></script>
-<script src="js/v158_modules.js?v=196" defer></script>
-<script src="js/v161_modules.js?v=196" defer></script>
-<script src="js/v162_modules.js?v=196" defer></script>
-<script src="js/v164_modules.js?v=196" defer></script>
-<script src="js/v165_modules.js?v=196" defer></script>
-<script src="js/v166_modules.js?v=196" defer></script>
-<script src="js/v167_modules.js?v=196" defer></script>
-<script src="js/v168_modules.js?v=196" defer></script>
-<script src="js/v169_modules.js?v=196" defer></script>
-<script src="js/v171_modules.js?v=196" defer></script>
-<script src="js/v172_modules.js?v=196" defer></script>
-<script src="js/v173_modules.js?v=196" defer></script>
-<script src="js/v174_modules.js?v=196" defer></script>
-<script src="js/v175_modules.js?v=196" defer></script>
-<script src="js/v176_modules.js?v=196" defer></script>
-<script src="js/ph_core_utils.js?v=196" defer></script>
-<script src="js/v177_modules.js?v=196" defer></script>
-<script src="js/v179_modules.js?v=196" defer></script>
-<script src="js/jeux_pro.js?v=196" defer></script>
-<script src="js/ateliers_v133.js?v=196" defer></script>
-<script src="js/v189_games_parity.js?v=196" defer></script>
-<script src="js/v195_modules.js?v=196" defer></script>
-<script src="js/init.js?v=196" defer></script>
+<!-- ==================== MODULES APPLICATIFS (v197) ==================== -->
+<script src="js/core.js?v=197" defer></script>
+<script src="js/calc_college.js?v=197" defer></script>
+<script src="js/tbi_tools.js?v=197" defer></script>
+<script src="js/exports.js?v=197" defer></script>
+<script src="js/cartes_mentales_fc.js?v=197" defer></script>
+<script src="js/questions_jeux.js?v=197" defer></script>
+<script src="js/visual_lab.js?v=197" defer></script>
+<script src="js/rituels_jeux.js?v=197" defer></script>
+<script src="js/v136_addons.js?v=197" defer></script>
+<script src="js/v137_modules.js?v=197" defer></script>
+<script src="js/v138_modules.js?v=197" defer></script>
+<script src="js/v139_modules.js?v=197" defer></script>
+<script src="js/v143_modules.js?v=197" defer></script>
+<script src="js/v145_modules.js?v=197" defer></script>
+<script src="js/v150_modules.js?v=197" defer></script>
+<script src="js/v154_modules.js?v=197" defer></script>
+<script src="js/v155_modules.js?v=197" defer></script>
+<script src="js/v156_modules.js?v=197" defer></script>
+<script src="js/v158_modules.js?v=197" defer></script>
+<script src="js/v161_modules.js?v=197" defer></script>
+<script src="js/v162_modules.js?v=197" defer></script>
+<script src="js/v164_modules.js?v=197" defer></script>
+<script src="js/v165_modules.js?v=197" defer></script>
+<script src="js/v166_modules.js?v=197" defer></script>
+<script src="js/v167_modules.js?v=197" defer></script>
+<script src="js/v168_modules.js?v=197" defer></script>
+<script src="js/v169_modules.js?v=197" defer></script>
+<script src="js/v171_modules.js?v=197" defer></script>
+<script src="js/v172_modules.js?v=197" defer></script>
+<script src="js/v173_modules.js?v=197" defer></script>
+<script src="js/v174_modules.js?v=197" defer></script>
+<script src="js/v175_modules.js?v=197" defer></script>
+<script src="js/v176_modules.js?v=197" defer></script>
+<script src="js/ph_core_utils.js?v=197" defer></script>
+<script src="js/v177_modules.js?v=197" defer></script>
+<script src="js/v179_modules.js?v=197" defer></script>
+<script src="js/jeux_pro.js?v=197" defer></script>
+<script src="js/ateliers_v133.js?v=197" defer></script>
+<script src="js/v189_games_parity.js?v=197" defer></script>
+<script src="js/v195_modules.js?v=197" defer></script>
+<script src="js/init.js?v=197" defer></script>
 </body>
 </html>
