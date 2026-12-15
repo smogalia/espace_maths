@@ -2003,6 +2003,7 @@ function closeHubMoreMenu() {
 function toggleSessionActMenu(ev) {
   if (ev) ev.stopPropagation();
   closeSessionExpMenu();
+  if (typeof closeSessionMoreMenu === 'function') closeSessionMoreMenu();
   const pop = document.getElementById('sessionActPopover');
   if (pop) {
     pop.classList.toggle('open');
@@ -2016,6 +2017,7 @@ function closeSessionActMenu() {
 function toggleSessionExpMenu(ev) {
   if (ev) ev.stopPropagation();
   closeSessionActMenu();
+  if (typeof closeSessionMoreMenu === 'function') closeSessionMoreMenu();
   const pop = document.getElementById('sessionExpPopover');
   if (pop) {
     pop.classList.toggle('open');
@@ -2446,3 +2448,62 @@ function applyPronoteCsvImport() {
     msg.textContent = `✓ Import CSV réussi : ${totalStu} élève(s) (${created ? `${created} classe(s) créée(s)` : ''}${created && updated ? ', ' : ''}${updated ? `${updated} mise(s) à jour` : ''}).`;
   }
 }
+
+
+/* ==================== POPOVERS À ONGLETS & MENU PLUS SÉANCE (v191) ==================== */
+function switchPopoverTab(popId, tabId, ev) {
+  if (ev) ev.stopPropagation();
+  const pop = document.getElementById(popId);
+  if (!pop) return;
+  pop.classList.remove('is-filtering');
+  const searchInp = pop.querySelector('.mega-search-bar input');
+  if (searchInp && searchInp.value) {
+    searchInp.value = '';
+    pop.querySelectorAll('.class-popover-item').forEach(b => { b.style.display = ''; });
+  }
+  pop.querySelectorAll('.mega-tab-btn').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.ptab === tabId);
+  });
+  pop.querySelectorAll('.mega-tab-pane').forEach(pane => {
+    pane.classList.toggle('active', pane.dataset.ptab === tabId);
+  });
+}
+
+function filterTabbedPopover(popId, query) {
+  const pop = document.getElementById(popId);
+  if (!pop) return;
+  const q = String(query || '').trim().toLowerCase();
+  pop.classList.toggle('is-filtering', !!q);
+  pop.querySelectorAll('.class-popover-item, .mega-game-tile').forEach(btn => {
+    const txt = (btn.textContent || '').toLowerCase();
+    btn.style.display = (!q || txt.includes(q)) ? '' : 'none';
+  });
+  pop.querySelectorAll('.mega-tab-pane').forEach(pane => {
+    if (!q) {
+      pane.style.display = '';
+    } else {
+      const hasVisible = Array.from(pane.querySelectorAll('.class-popover-item')).some(b => b.style.display !== 'none');
+      pane.style.display = hasVisible ? 'flex' : 'none';
+    }
+  });
+}
+
+function closeSessionMoreMenu() {
+  const pop = document.getElementById('sessionMorePopover');
+  if (pop) pop.classList.remove('open');
+}
+
+function toggleSessionMoreMenu(ev) {
+  if (ev) ev.stopPropagation();
+  closeSessionActMenu();
+  closeSessionExpMenu();
+  const pop = document.getElementById('sessionMorePopover');
+  if (pop) {
+    pop.classList.toggle('open');
+    if (pop.classList.contains('open')) fitPopoverInViewport(pop);
+  }
+}
+
+document.addEventListener('click', (e) => {
+  if (!e.target.closest('#sessionMoreWrap')) closeSessionMoreMenu();
+});

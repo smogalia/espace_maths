@@ -541,6 +541,10 @@
    * 5. FILTRE INSTANTANÉ DU MEGA-MENU RITUELS + CARTE AVENTURE PAR DÉFAUT
    * ======================================================================== */
   function filterRituelsMenu(query) {
+    if (typeof window.filterTabbedPopover === 'function') {
+      window.filterTabbedPopover('hubRituelsPopover', query);
+      return;
+    }
     const pop = document.getElementById('hubRituelsPopover');
     if (!pop) return;
     const q = String(query || '').trim().toLowerCase();
@@ -569,7 +573,9 @@
   function bootAdventureDefault() {
     if (!document.getElementById('aventurePanel')) return;
     const params = new URLSearchParams(window.location.search || '');
-    if (!params.get('tab') && !params.get('ch') && typeof window.switchStudentTab === 'function') {
+    let savedTab = '';
+    try { savedTab = localStorage.getItem('ph_maths4e_stu_last_tab_v1') || ''; } catch (e) {}
+    if (!params.get('tab') && !params.get('ch') && !savedTab && typeof window.switchStudentTab === 'function') {
       window.switchStudentTab('aventure');
     }
   }

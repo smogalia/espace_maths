@@ -3100,9 +3100,20 @@ function switchGamesTab(tab) {
     ['btnGameTabWordSearch', 'wordsearch'],
     ['btnGameTabTarsia', 'tarsia']
   ];
+  const tbiGameCatMap = {
+    morpion: 'strategy', connect4: 'strategy', battleship: 'strategy', memory: 'strategy', bingo: 'strategy',
+    rally: 'speed', pyramid: 'speed', relay: 'speed', tournament: 'speed', taboo: 'speed',
+    pixelart: 'puzzle', maze: 'puzzle', calcpyr: 'puzzle', wordsearch: 'puzzle', tarsia: 'puzzle', magicsudo: 'puzzle', ceb: 'puzzle', padlock: 'puzzle'
+  };
+  const activeCat = tbiGameCatMap[tab] || 'strategy';
+  window._tbiGameActiveCat = activeCat;
+  document.querySelectorAll('#tbiGameCatBar .tbi-game-cat-btn').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.gcat === activeCat);
+  });
   map.forEach(([id, key]) => {
     const b = document.getElementById(id);
     if (b) {
+      b.style.display = (tbiGameCatMap[key] === activeCat) ? '' : 'none';
       b.style.background = tab === key ? '#ffffff' : 'transparent';
       b.style.color = tab === key ? '#0f172a' : '#e2e8f0';
     }
@@ -5266,3 +5277,9 @@ document.addEventListener('click', (e) => {
     closeGamesClassMenus();
   }
 });
+
+function selectTbiGameCat(catId) {
+  const firstByCat = { strategy: 'morpion', speed: 'rally', puzzle: 'pixelart' };
+  const target = firstByCat[catId] || 'morpion';
+  switchGamesTab(target);
+}
