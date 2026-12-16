@@ -1759,6 +1759,7 @@ function getCalcBeltsTipsMap() {
 
 function openBeltTipsModal(beltId, withStartBtn) {
   const b = (CALC_BELTS_UNIFIED || []).find(x => x.id === beltId) || CALC_BELTS_UNIFIED[0];
+  try { if (typeof window.markBeltTipRead === 'function') window.markBeltTipRead(b.id); } catch (e) {}
   const tipsMap = getCalcBeltsTipsMap();
   const tips = tipsMap[b.id] || [];
   let ov = document.getElementById('beltTipsModalOverlay');
