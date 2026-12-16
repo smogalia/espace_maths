@@ -1,32 +1,29 @@
-ESPACE VIDÉOPROJECTION MATHS 4e — COLLÈGE PAUL HERMANN (v206)
-Compte Élève Cloud Intégral (Parcours, 12 Exerciseurs, Ceintures, Boss, Objectifs, Prénom chiffré)
-====================================================================================================
+ESPACE VIDÉOPROJECTION MATHS 4e — COLLÈGE PAUL HERMANN (v207)
+Configuration Cloud isolée (js/cloud_config.js) + Compte Élève Intégral & Reset Synchronisé
+===========================================================================================
 
-1. NOUVEAUTÉS DE LA VERSION v206 (consolidation complète v205b → v206)
-----------------------------------------------------------------------
-1) ☁️ Sauvegarde intégrale automatique du compte élève (`js/cloud_sync.js`, `exerciceurs/exerciceur_core.js`) :
-   * Intercepteur localStorage automatique : toute progression sur le Portail Élèves ET les 12
-     Exerciseurs autonomes (XP, records Chrono, Parcours 4e, Ceintures & 3 DAN, Boss, Cadenas,
-     Objectifs 4e, Flashcards 3D, boîtes Leitner, Défi du jour & flamme, Jeux vs IA, Carnet
-     d'erreurs, Énigmes, thèmes & préférences Dys/voix) est synchronisée automatiquement.
-   * Envoi sécurisé `keepalive` à la fermeture d'onglet (`pagehide` / `visibilitychange`).
-   * Pastille de compte élève directement affichée dans l'en-tête des 12 exerciseurs.
-2) 👋 Accueil personnalisé par prénom chiffré + Isolation tablettes partagées (`js/cloud_sync.js`) :
-   * Prénom élève chiffré côté client par son code anonyme (illisible dans Supabase / Drive) :
-     pastille « 👋 Bonjour Prénom » dans le Passeport + pré-remplissage des diplômes.
-   * Nettoyage automatique de la session locale lors d'un changement de code ou à la déconnexion
-     (tablettes partagées) + bouton individuel « ↺ 0 » côté Prof.
-   * Tableau de bord Prof enrichi : filtre par classe, colonnes Exerciseurs (/12), Boss (/19),
-     Objectifs, et modale « 👁️ » Fiche détaillée par élève (détail des 12 exerciseurs).
-3) 🌙 Correctifs Portail Élèves (`eleves.html`) & Webhook n8n Plan B (`cloud_setup/`) :
-   * Contraste Mode Sombre corrigé sur la barre d'onglets (`.tabs`, `.tab-btn`), sous-onglets,
-     pastilles Passeport et pied de page.
-   * Correctif balise `<script>` en fin de page `eleves.html`.
-   * Correctif CORS sans preflight OPTIONS (`text/plain`) pour le Plan B Webhook n8n.
-- Cache PWA v206 (`maths4e-paul-hermann-v206`).
+1. NOUVEAUTÉS DE LA VERSION v207
+--------------------------------
+1) ⚙️ Configuration Cloud séparée et permanente (`js/cloud_config.js`) :
+   * Le bloc public `window.PH_CLOUD_DEFAULTS` (Supabase EU + Double écriture Webhook n8n)
+     est désormais isolé dans `js/cloud_config.js`.
+   * Une fois déposé sur GitHub, tu n'as plus jamais besoin de rééditer `js/cloud_sync.js`
+     lors des futures mises à jour.
+   * Chargement automatique de `js/cloud_config.js` dans `index.html`, `eleves.html`,
+     les 12 exerciseurs (`exerciceurs/exerciceur_core.js`) et le cache PWA (`sw.js`).
+2) 🔄 Remise à zéro synchronisée avec la grille locale Ceintures & TBI (`js/cloud_sync.js`) :
+   * Le bouton individuel « ↺ 0 » nettoie à la fois le profil cloud ET la ligne de l'élève
+     dans la grille locale « 🏅 Suivi classe » (tout en gardant son prénom chiffré).
+   * Le bouton « 🗑️ Purge fin d'année » nettoie la base cloud ET toutes les coches de la
+     grille locale Ceintures & TBI (tout en conservant l'objectif collectif et la récompense).
+3) ☁️ Toutes les nouveautés v206 incluses :
+   * Sauvegarde intégrale automatique du compte élève (12 exerciseurs, Parcours, Ceintures & 3 DAN,
+     Boss, Cadenas, Objectifs, Flashcards 3D, Leitner, Défi du jour, Jeux IA, confort Dys/voix),
+     prénom élève chiffré par code, isolation tablettes partagées, filtre classe et fiche détail « 👁️ ».
+- Cache PWA v207 (`maths4e-paul-hermann-v207`).
 
-2. FICHIERS POUR GITHUB (6 fichiers en 3 dossiers — NE PAS uploader cloud_setup/)
+2. FICHIERS POUR GITHUB (7 fichiers en 3 dossiers — NE PAS uploader cloud_setup/)
 ---------------------------------------------------------------------------------
+- js/          : cloud_config.js (à déposer 1 seule fois !), cloud_sync.js
 - exerciceurs/ : exerciceur_core.js
-- js/          : cloud_sync.js  (⚠️ puis recoller ton bloc PH_CLOUD_DEFAULTS en haut du fichier)
 - Racine /     : index.html, eleves.html, sw.js, LISEZMOI.txt

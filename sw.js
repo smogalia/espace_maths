@@ -1,11 +1,11 @@
 /* ==========================================================================
- * SERVICE WORKER PWA — Espace Maths 4e (Collège Paul Hermann) — v206
+ * SERVICE WORKER PWA — Espace Maths 4e (Collège Paul Hermann) — v207
  * Stratégie hybride anti-désynchronisation :
  *   - HTML / JS / CSS / JSON : Network-First (toujours à jour en ligne,
  *     bascule instantanée sur le cache si hors-ligne au collège).
  *   - Images & icônes statiques : Cache-First avec rafraîchissement en arrière-plan.
  * ========================================================================== */
-const CACHE_NAME = 'maths4e-paul-hermann-v206';
+const CACHE_NAME = 'maths4e-paul-hermann-v207';
 const PRECACHE_URLS = [
   './',
   './index.html',
@@ -104,6 +104,7 @@ const PRECACHE_URLS = [
   './js/visual_lab.js',
   './js/v189_games_parity.js',
   './js/v195_modules.js',
+  './js/cloud_config.js',
   './js/cloud_sync.js'
 ];
 
