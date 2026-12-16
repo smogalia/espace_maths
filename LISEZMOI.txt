@@ -1,22 +1,17 @@
-ESPACE VIDÉOPROJECTION MATHS 4e — COLLÈGE PAUL HERMANN (v199)
-Ceintures & 3 DAN : +3 micro-compétences (divisibilité, nombres premiers, fraction égale) + Fiches 💡 Astuces
+ESPACE VIDÉOPROJECTION MATHS 4e — COLLÈGE PAUL HERMANN (v200)
+Mode TBI anti-spoiler sur les Ceintures de Calcul & 3 DAN (questions et corrigés masqués par défaut)
 ====================================================================================================
 
-1. NOUVEAUTÉS DE LA VERSION v199 (INCLUT TOUTE LA v198)
--------------------------------------------------------
-1) 🎯 +3 micro-compétences intégrées dans le parcours unique (`js/questions_jeux.js`) :
-   * 🟨 Jaune  : Critères de divisibilité par 2, 3, 5, 9 et 10 (`div_crit`).
-   * 🟧 Orange : Reconnaître un nombre premier < 30 (`is_prime`).
-   * 🟩 Verte  : Trouver la fraction égale en notation empilée (`eq_frac`).
-   * Également reprises dans les 1er et 2e DAN de confirmation, sans aucune perte.
-2) 💡 Fiches « Astuces & Mémo » sur chaque Ceinture & DAN (`js/questions_jeux.js`, `js/ateliers_v133.js`, `eleves.html`) :
-   * Bouton « 💡 Astuces » accessible sur chaque carte côté Portail Élèves (et sur l'écran bilan
-     pour réviser avant de retenter) ainsi que dans la fenêtre Prof/TBI.
-   * Rappels courts et illustrés de toutes les méthodes de la ceinture (compatibles Mode Sombre),
-     avec lancement direct du chrono côté Élèves.
-- Cache PWA v199 (`maths4e-paul-hermann-v199`).
+1. CORRECTIF DE LA VERSION v200
+-------------------------------
+- 🔒 Ceintures de Calcul & 3 DAN (`js/ateliers_v133.js`) :
+  * Les sujets A/B et leurs corrigés sont désormais masqués par défaut à l'ouverture de la
+    fenêtre, afin de ne rien dévoiler aux élèves avant de cliquer sur « 📺 Projeter au TBI ».
+  * Nouveau bouton « 👁️ Aperçu prof (Sujets A/B) » pour afficher/masquer la prévisualisation
+    et les réponses à la demande (réinitialisé automatiquement en mode masqué à chaque ouverture).
+- Cache PWA v200 (`maths4e-paul-hermann-v200`).
 
-2. FICHIERS MODIFIÉS DEPUIS LA v197 (6 fichiers — tu peux déployer directement la v199 sans passer par v198)
--------------------------------------------------------------------------------------------------------------
+2. FICHIERS MODIFIÉS DEPUIS LA v199-v2 (5 fichiers)
+---------------------------------------------------
 - Racine : index.html, eleves.html, sw.js, LISEZMOI.txt
-- js/    : questions_jeux.js, ateliers_v133.js
+- js/    : ateliers_v133.js

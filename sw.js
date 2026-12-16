@@ -5,7 +5,7 @@
  *     bascule instantanée sur le cache si hors-ligne au collège).
  *   - Images & icônes statiques : Cache-First avec rafraîchissement en arrière-plan.
  * ========================================================================== */
-const CACHE_NAME = 'maths4e-paul-hermann-v199';
+const CACHE_NAME = 'maths4e-paul-hermann-v200';
 const PRECACHE_URLS = [
   './',
   './index.html',
