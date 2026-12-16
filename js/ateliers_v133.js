@@ -1415,9 +1415,18 @@ function renderBeltsClassTracker() {
           <div style="font-size:0.78rem; color:#475569; font-weight:700;">${students.length} élève(s) • Moyenne : <strong>${avg} / ${belts.length}</strong> paliers validés • Clique sur une case pour valider/retirer une ceinture.</div>
         </div>
         <div style="display:flex; gap:6px; flex-wrap:wrap;">
+          <button type="button" class="btn btn-success" style="font-size:0.8rem;" onclick="openCollectiveBeltGaugeTbi()">🤝 Projeter la Jauge Collective TBI</button>
           <button type="button" class="btn btn-primary" style="font-size:0.8rem;" onclick="printBeltsClassTrackerPdf()">🖨️ Imprimer la grille</button>
           <button type="button" class="btn btn-secondary" style="padding:5px 11px;" onclick="document.getElementById('beltsTrackerOverlay').style.display='none'">✕</button>
         </div>
+      </div>
+
+      <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap; background:#fffbeb; border:1.5px solid #fcd34d; border-radius:10px; padding:8px 11px;">
+        <strong style="font-size:0.8rem; color:#92400e;">🤝 Objectif collectif :</strong>
+        <input type="number" id="beltCollectiveGoalInp" class="hub-input" style="width:72px; padding:4px 7px; font-size:0.82rem; font-weight:800;" min="5" max="500" value="${Math.max(5, Number(clsMap._collectiveGoal) || Math.max(20, students.length * 3))}" onchange="updateCollectiveBeltSettings()">
+        <span style="font-size:0.78rem; font-weight:700; color:#78350f;">ceintures → Récompense :</span>
+        <input type="text" id="beltCollectiveRewardInp" class="hub-input" style="flex:1; min-width:180px; padding:4px 8px; font-size:0.82rem;" value="${escapeHtml(clsMap._collectiveReward || 'Séance Jeux Maths / Défi Escape Game')}" onchange="updateCollectiveBeltSettings()">
+        <span style="font-size:0.78rem; font-weight:900; color:#15803d;">(${totalValid} / ${Math.max(5, Number(clsMap._collectiveGoal) || Math.max(20, students.length * 3))})</span>
       </div>
 
       <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
@@ -1504,3 +1513,124 @@ window.openBeltsClassTrackerModal = openBeltsClassTrackerModal;
 window.toggleStudentBeltTrack = toggleStudentBeltTrack;
 window.addQuickStudentToBeltTracker = addQuickStudentToBeltTracker;
 window.printBeltsClassTrackerPdf = printBeltsClassTrackerPdf;
+
+
+/* ==================== JAUGE COLLECTIVE DE CLASSE AU TBI (v204) ==================== */
+function updateCollectiveBeltSettings() {
+  const { cid, data } = getTrackerClassAndStudents();
+  if (!data[cid]) data[cid] = {};
+  const gInp = document.getElementById('beltCollectiveGoalInp');
+  const rInp = document.getElementById('beltCollectiveRewardInp');
+  if (gInp) data[cid]._collectiveGoal = Math.max(5, Math.min(500, parseInt(gInp.value, 10) || 40));
+  if (rInp) data[cid]._collectiveReward = rInp.value.trim() || 'Séance Jeux Maths / Défi Escape Game';
+  saveBeltsClassTracker(data);
+  renderBeltsClassTracker();
+}
+
+function openCollectiveBeltGaugeTbi() {
+  let ov = document.getElementById('collectiveBeltGaugeOverlay');
+  if (!ov) {
+    ov = document.createElement('div');
+    ov.id = 'collectiveBeltGaugeOverlay';
+    ov.className = 'flash-overlay';
+    ov.style.zIndex = '465';
+    document.body.appendChild(ov);
+  }
+  renderCollectiveBeltGaugeTbi();
+  ov.classList.add('open');
+}
+
+function closeCollectiveBeltGaugeTbi() {
+  const ov = document.getElementById('collectiveBeltGaugeOverlay');
+  if (ov) ov.classList.remove('open');
+}
+
+function renderCollectiveBeltGaugeTbi() {
+  const ov = document.getElementById('collectiveBeltGaugeOverlay');
+  if (!ov) return;
+  const { cls, cid, students, data } = getTrackerClassAndStudents();
+  const belts = (window.CALC_BELTS_UNIFIED && window.CALC_BELTS_UNIFIED.length) ? window.CALC_BELTS_UNIFIED : CALC_BELTS;
+  const clsMap = data[cid] || {};
+  const goal = Math.max(5, Number(clsMap._collectiveGoal) || Math.max(20, students.length * 3));
+  const reward = clsMap._collectiveReward || 'Séance Jeux Maths / Défi Escape Game';
+
+  let totalValid = 0;
+  const beltCounts = {};
+  belts.forEach(b => { beltCounts[b.id] = 0; });
+  students.forEach(st => {
+    const m = clsMap[st] || {};
+    belts.forEach(b => {
+      if (m[b.id]) {
+        totalValid++;
+        beltCounts[b.id] = (beltCounts[b.id] || 0) + 1;
+      }
+    });
+  });
+
+  const pct = Math.min(100, Math.round((totalValid / goal) * 100));
+  const remaining = Math.max(0, goal - totalValid);
+  const steps = [
+    { p: 25, label: '25 % • Échauffement' },
+    { p: 50, label: '50 % • Mi-parcours' },
+    { p: 75, label: '75 % • Sprint final' },
+    { p: 100, label: '100 % • Récompense !' }
+  ];
+
+  ov.innerHTML = `
+    <header class="flash-topbar" style="border-bottom:4px solid #f59e0b;">
+      <div class="flash-topbar-title">
+        <span>🤝 <strong>Objectif Collectif de Classe</strong> — ${escapeHtml(cls.name || '4e')}</span>
+      </div>
+      <div style="display:flex; gap:8px; align-items:center;">
+        <button type="button" class="btn btn-secondary" onclick="closeCollectiveBeltGaugeTbi(); openBeltsClassTrackerModal();">🏅 Modifier la grille</button>
+        <button type="button" class="btn btn-pdf" onclick="closeCollectiveBeltGaugeTbi()">✕ Fermer</button>
+      </div>
+    </header>
+    <div class="flash-body" style="padding:22px 26px; width:100%;">
+      <div style="width:100%; max-width:1060px; display:flex; flex-direction:column; gap:18px;">
+        <div style="background:var(--bg-card, #ffffff); border:2.5px solid #f59e0b; border-radius:20px; padding:22px 26px; box-shadow:0 16px 40px rgba(0,0,0,0.25); display:flex; flex-direction:column; gap:14px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
+            <div>
+              <div style="font-size:0.86rem; font-weight:900; text-transform:uppercase; letter-spacing:0.06em; color:#b45309;">🎁 Récompense collective à débloquer</div>
+              <div style="font-size:1.55rem; font-weight:900; color:var(--text-main, #0f172a); margin-top:2px;">${escapeHtml(reward)}</div>
+            </div>
+            <div style="text-align:right;">
+              <div style="font-size:2.4rem; font-weight:900; color:#15803d; line-height:1;">${totalValid} <span style="font-size:1.25rem; color:#64748b;">/ ${goal}</span></div>
+              <div style="font-size:0.86rem; font-weight:800; color:#475569; margin-top:3px;">${remaining === 0 ? '🎉 OBJECTIF ATTEINT ENSEMBLE !' : `Plus que <strong>${remaining}</strong> ceinture${remaining > 1 ? 's' : ''} ensemble !`}</div>
+            </div>
+          </div>
+
+          <div style="position:relative; height:34px; background:#e2e8f0; border-radius:999px; overflow:hidden; border:2px solid #cbd5e1;">
+            <div style="height:100%; width:${pct}%; background:linear-gradient(90deg, #22c55e 0%, #3b82f6 55%, #f59e0b 100%); transition:width 0.5s ease; display:flex; align-items:center; justify-content:flex-end; padding-right:12px; color:#ffffff; font-weight:900; font-size:1rem;">
+              ${pct >= 12 ? `${pct} %` : ''}
+            </div>
+          </div>
+
+          <div style="display:grid; grid-template-columns:repeat(4, 1fr); gap:8px;">
+            ${steps.map(st => {
+              const reached = pct >= st.p;
+              return `<div style="padding:8px 10px; border-radius:10px; text-align:center; font-size:0.82rem; font-weight:900; border:1.5px solid ${reached ? '#16a34a' : '#cbd5e1'}; background:${reached ? '#dcfce7' : '#f8fafc'}; color:${reached ? '#14532d' : '#64748b'};">
+                ${reached ? '✅' : '🔒'} ${st.label}
+              </div>`;
+            }).join('')}
+          </div>
+        </div>
+
+        <div style="background:var(--bg-card, #ffffff); border:1.5px solid var(--border-color, #cbd5e1); border-radius:16px; padding:16px 20px;">
+          <div style="font-size:0.92rem; font-weight:900; color:var(--text-main, #0f172a); margin-bottom:10px;">🥋 Répartition des ceintures validées par la classe (${students.length} élèves)</div>
+          <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(110px, 1fr)); gap:8px;">
+            ${belts.map(b => `
+              <div style="border:1.5px solid ${b.border}; background:${b.bg}; border-radius:12px; padding:8px 10px; text-align:center;">
+                <div style="font-size:1.25rem;">${b.emoji}</div>
+                <div style="font-size:0.75rem; font-weight:900; color:${b.color};">${escapeHtml((b.shortName || b.name).replace('Ceinture ', ''))}</div>
+                <div style="font-size:1.15rem; font-weight:900; color:#0f172a; margin-top:2px;">${beltCounts[b.id] || 0}</div>
+              </div>`).join('')}
+          </div>
+        </div>
+      </div>
+    </div>`;
+}
+
+window.updateCollectiveBeltSettings = updateCollectiveBeltSettings;
+window.openCollectiveBeltGaugeTbi = openCollectiveBeltGaugeTbi;
+window.closeCollectiveBeltGaugeTbi = closeCollectiveBeltGaugeTbi;
