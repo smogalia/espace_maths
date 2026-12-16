@@ -1,29 +1,30 @@
-ESPACE VIDÉOPROJECTION MATHS 4e — COLLÈGE PAUL HERMANN (v201)
-Correctif Racines MathML, Anti-Spoiler Course aux Nombres, Suivi Ceintures (Prof & Élèves), Livret Astuces PDF & Historique Pronote
+ESPACE VIDÉOPROJECTION MATHS 4e — COLLÈGE PAUL HERMANN (v202)
+Gamification intelligente des Ceintures & 3 DAN (Badges de démarche, Combo, Entraînement libre, Thèmes, Quêtes & Diplômes)
 ====================================================================================================
 
-1. NOUVEAUTÉS & CORRECTIFS DE LA VERSION v201
----------------------------------------------
-1) √ Correctif affichage des racines carrées (`js/questions_jeux.js`) :
-   * Remplacement des symboles texte `√` par le rendu MathML natif `sqrt(...)` (avec barre
-     horizontale au-dessus du nombre) dans les Ceintures (Bleue, DAN) et les fiches Astuces.
-2) 🔒 Mode TBI anti-spoiler sur la Course aux Nombres (`js/jeux_pro.js`) :
-   * Aperçu des 30 questions et corrigés A/B masqué par défaut à l'ouverture, avec bouton
-     « 👁️ Aperçu prof (Sujets A/B) » pour ne rien dévoiler avant le top départ.
-3) 🖨️ Export PDF « Livret Astuces & Mémo » (`js/questions_jeux.js`) :
-   * Boutons « 🖨️ Imprimer cette fiche » et « 🖨️ Livret complet (Blanche → Noire) » dans la
-     fenêtre 💡 Astuces pour impression A4 prête à coller dans le cahier.
-4) 🏅 Suivi visuel des Ceintures & 3 DAN (`js/ateliers_v133.js`, `eleves.html`) :
-   * Côté Prof : bouton « 🏅 Suivi classe » ouvrant une grille interactive par classe (validation
-     en 1 clic, moyenne de classe, impression A4 paysage).
-   * Côté Élèves : frise de progression visuelle des 10 paliers (Blanche → 3e DAN) avec barre de
-     pourcentage et accès direct à la prochaine ceinture à passer.
-5) 📋 Historique dans le vérificateur de codes Pronote (`js/rituels_jeux.js`, `index.html`) :
-   * Mémorisation locale des codes vérifiés (classe, exerciseur, score, date) pour faciliter le
-     report sur Pronote et éviter les doubles vérifications.
-- Cache PWA v201 (`maths4e-paul-hermann-v201`).
+1. NOUVEAUTÉS DE LA VERSION v202
+--------------------------------
+1) 🏅 6 Badges de démarche (anti-bachotage) sur le Portail Élèves (`eleves.html`, `js/questions_jeux.js`) :
+   * 🎯 Sniper (sans-faute 100 %), 🧠 Stratège (lecture de la fiche 💡 Astuces avant validation),
+     🔥 Phénix (+3 pts après un essai raté), ⚡ Éclair (validée en < 50 % du temps),
+     📏 Rigoureux (aucun rappel d'unité/préfixe oublié) et 🥇 1er Coup (validée dès le 1er essai).
+2) 🔥 Système de Combo + Mode « Entraînement libre » vs « Passage officiel » (`eleves.html`) :
+   * Jauge de série en direct (🔥 Série ×3, ×5, ×10 avec bonus XP) qui retombe à 0 en cas d'erreur.
+   * Bouton « 🎯 Entraîner » (sans chrono, correction et explication immédiates après chaque calcul)
+     distinct du bouton « 🏆 Passer » (chrono officiel, code Pronote, badges & diplôme).
+3) 🎨 Grades évolutifs & 5 Thèmes de couleur déblocables (`eleves.html`) :
+   * Grades affichés sur le Passeport : Recrue 4e → Apprenti Calculateur → Maître des Fractions
+     → Sensei Maths → Maître DAN → Légende 3e DAN.
+   * 5 thèmes visuels débloqués au fil des ceintures : Classique (0), Lagon (2), Néon (4),
+     Volcan (6) et Or (8).
+4) 🎯 3 Mini-quêtes de progression variées (+25 XP chacune) :
+   * Lire 1 fiche Astuces puis valider une ceinture • Trouver l'erreur sur 2 copies • Réussir un Combo ×5.
+5) 🏆 Valorisation en classe (Prof ↔ Élève) :
+   * Mention automatique des exploits décrochés dans le texte copié pour Pronote (`PH-CEI-...`).
+   * Générateur de « 🏅 Diplôme de Ceinture » nominatif et imprimable (A5 paysage) sur chaque ceinture validée.
+- Cache PWA v202 (`maths4e-paul-hermann-v202`).
 
-2. FICHIERS MODIFIÉS DEPUIS LA v200 (8 fichiers)
+2. FICHIERS MODIFIÉS DEPUIS LA v201 (5 fichiers)
 ------------------------------------------------
 - Racine : index.html, eleves.html, sw.js, LISEZMOI.txt
-- js/    : questions_jeux.js, ateliers_v133.js, jeux_pro.js, rituels_jeux.js
+- js/    : questions_jeux.js

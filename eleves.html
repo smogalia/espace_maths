@@ -9,7 +9,7 @@
   <link rel="manifest" href="manifest.json">
   <link rel="icon" type="image/svg+xml" href="assets/icon.svg">
   <link rel="apple-touch-icon" href="assets/icon-192.png">
-  <link rel="stylesheet" href="css/calc_college.css?v=201">
+  <link rel="stylesheet" href="css/calc_college.css?v=202">
   <style>
     :root {
       --bg: #f1f5f9;
@@ -47,6 +47,53 @@
       background: #fdfbf7;
     }
     body.dys-mode .card, body.dys-mode .modal-box, body.dys-mode .passport-bar, body.dys-mode .auto-panel { background: #fffdf8; }
+
+
+    /* ==================== THÈMES DÉBLOCABLES & GAMIFICATION CEINTURES (v202) ==================== */
+    html[data-stu-theme="lagon"] .portal-header { background: linear-gradient(135deg, #064e3b 0%, #0f766e 55%, #0284c7 100%); }
+    html[data-stu-theme="lagon"] .passport-progress-fill { background: linear-gradient(90deg, #14b8a6, #0ea5e9); }
+    html[data-stu-theme="neon"] .portal-header { background: linear-gradient(135deg, #1e1b4b 0%, #5b21b6 55%, #db2777 100%); }
+    html[data-stu-theme="neon"] .passport-progress-fill { background: linear-gradient(90deg, #a855f7, #ec4899); }
+    html[data-stu-theme="volcan"] .portal-header { background: linear-gradient(135deg, #450a0a 0%, #b91c1c 55%, #ea580c 100%); }
+    html[data-stu-theme="volcan"] .passport-progress-fill { background: linear-gradient(90deg, #ef4444, #f59e0b); }
+    html[data-stu-theme="or"] .portal-header { background: linear-gradient(135deg, #1c1917 0%, #78350f 55%, #d97706 100%); }
+    html[data-stu-theme="or"] .passport-progress-fill { background: linear-gradient(90deg, #f59e0b, #fde047); }
+
+    .combo-pill {
+      display: inline-flex; align-items: center; gap: 4px;
+      padding: 3px 10px; border-radius: 999px; font-size: 0.78rem; font-weight: 900;
+      background: linear-gradient(135deg, #f97316, #ef4444); color: #ffffff;
+      box-shadow: 0 2px 8px rgba(239, 68, 68, 0.35);
+    }
+    .gamif-panel {
+      background: var(--surface, #ffffff); border: 1.5px solid var(--border, #cbd5e1);
+      border-radius: 14px; padding: 12px 14px; display: flex; flex-direction: column; gap: 10px;
+    }
+    .gamif-badge-chip {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 4px 10px; border-radius: 999px; font-size: 0.74rem; font-weight: 800;
+      border: 1.5px solid #cbd5e1; background: #f8fafc; color: #64748b;
+    }
+    .gamif-badge-chip.is-unlocked {
+      border-color: #f59e0b; background: #fffbeb; color: #92400e;
+      box-shadow: 0 2px 6px rgba(245, 158, 11, 0.18);
+    }
+    .quest-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+      padding: 7px 10px; border-radius: 10px; border: 1px solid #e2e8f0; background: #f8fafc;
+      font-size: 0.8rem; font-weight: 700; color: #1e293b;
+    }
+    .quest-row.is-done { background: #f0fdf4; border-color: #86efac; color: #166534; }
+    .theme-chip-btn {
+      padding: 4px 10px; border-radius: 999px; font-size: 0.74rem; font-weight: 800;
+      border: 1.5px solid #cbd5e1; background: #ffffff; color: #334155; cursor: pointer;
+    }
+    .theme-chip-btn.is-active { border-color: #4f46e5; background: #eef2ff; color: #312e81; }
+    .theme-chip-btn.is-locked { opacity: 0.55; cursor: not-allowed; }
+    .train-fb-box {
+      width: 100%; max-width: 580px; border-radius: 12px; padding: 12px 14px;
+      text-align: left; display: flex; flex-direction: column; gap: 6px; font-size: 0.88rem;
+    }
 
     .portal-header {
       background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 60%, #312e81 100%);
@@ -2184,7 +2231,7 @@ body.dark-mode .free-auto-qcm-badge { background: #312e81 !important; color: #c7
   </main>
 
   <footer class="portal-footer">
-    Portail Élèves Maths 4<sup>e</sup> — Collège Paul Hermann • <strong style="font-family:monospace;">v201</strong> • Progression enregistrée uniquement sur cet appareil (RGPD)
+    Portail Élèves Maths 4<sup>e</sup> — Collège Paul Hermann • <strong style="font-family:monospace;">v202</strong> • Progression enregistrée uniquement sur cet appareil (RGPD)
     <button type="button" class="parents-footer-btn" onclick="window.openParentsModal && window.openParentsModal()">👨‍👩‍👧‍👦 Espace Parents</button>
   </footer>
 
@@ -2307,68 +2354,68 @@ body.dark-mode .free-auto-qcm-badge { background: #312e81 !important; color: #c7
     </div>
   </div>
 
-  <script src="js/math_helpers.js?v=201"></script>
-  <script src="js/visual_lab.js?v=201"></script>
-  <script src="js/v136_addons.js?v=201"></script>
-  <script src="js/v137_modules.js?v=201"></script>
-  <script src="js/v138_modules.js?v=201"></script>
-  <script src="js/v139_modules.js?v=201"></script>
-  <script src="js/v143_modules.js?v=201"></script>
-  <script src="js/v146_modules.js?v=201" defer></script>
-  <script src="js/v150_modules.js?v=201" defer></script>
-  <script src="js/v154_modules.js?v=201" defer></script>
-  <script src="js/v155_modules.js?v=201" defer></script>
-  <script src="js/v156_modules.js?v=201" defer></script>
-  <script src="js/v158_modules.js?v=201" defer></script>
-  <script src="js/v159_modules.js?v=201" defer></script>
-  <script src="js/v160_modules.js?v=201" defer></script>
-  <script src="js/v161_modules.js?v=201" defer></script>
-  <script src="js/v162_modules.js?v=201" defer></script>
-  <script src="js/v164_modules.js?v=201" defer></script>
-  <script src="js/v165_modules.js?v=201" defer></script>
-  <script src="js/v166_modules.js?v=201" defer></script>
-  <script src="js/v167_modules.js?v=201" defer></script>
-  <script src="js/v168_modules.js?v=201" defer></script>
-  <script src="js/v169_modules.js?v=201" defer></script>
-  <script src="js/v171_modules.js?v=201" defer></script>
-  <script src="js/v172_modules.js?v=201" defer></script>
-  <script src="js/v173_modules.js?v=201" defer></script>
-  <script src="js/v174_modules.js?v=201" defer></script>
-  <script src="js/v175_modules.js?v=201" defer></script>
-  <script src="js/v176_modules.js?v=201" defer></script>
-  <script src="js/ph_core_utils.js?v=201" defer></script>
-  <script src="js/v177_modules.js?v=201" defer></script>
-  <script src="js/v179_modules.js?v=201" defer></script>
-  <script src="js/cartes_mentales_fc.js?v=201"></script>
-  <script src="js/questions_jeux.js?v=201"></script>
-  <script src="js/jeux_eleves.js?v=201"></script>
-<script src="js/v189_games_parity.js?v=201"></script>
-  <script src="js/v195_modules.js?v=201"></script>
-  <script src="js/qr_svg.js?v=201"></script>
-  <script src="js/calc_college.js?v=201" defer></script>
-  <script src="chapitres/ch01_produit_en_croix.js?v=201"></script>
-  <script src="chapitres/ch02_pythagore.js?v=201"></script>
-  <script src="chapitres/ch03_relatifs.js?v=201"></script>
-  <script src="chapitres/ch04_fractions.js?v=201"></script>
-  <script src="chapitres/ch05_calcul_litteral_equations.js?v=201"></script>
-  <script src="chapitres/ch06_puissances.js?v=201"></script>
-  <script src="chapitres/ch07_thales.js?v=201"></script>
-  <script src="chapitres/ch08_statistiques.js?v=201"></script>
-  <script src="chapitres/ch09_probabilites.js?v=201"></script>
-  <script src="chapitres/ch10_espace_volumes.js?v=201"></script>
-  <script src="chapitres/ch11_cosinus.js?v=201"></script>
-  <script src="chapitres/ch12_transformations.js?v=201"></script>
-  <script src="chapitres/ch13_grandeurs_composees.js?v=201"></script>
-  <script src="chapitres/ch14_arithmetique.js?v=201"></script>
-  <script src="chapitres/ch15_triangles_egaux.js?v=201"></script>
-  <script src="chapitres/ch16_notion_fonction.js?v=201"></script>
-  <script src="chapitres/ch17_milieux_cercle_circonscrit.js?v=201"></script>
-  <script src="chapitres/ch18_pensee_informatique_scratch.js?v=201"></script>
-  <script src="chapitres/ch19_modeles_en_barres.js?v=201"></script>
-  <script src="chapitres/automatismes_4e_flash.js?v=201"></script>
-  <script src="chapitres/trouve_erreur_4e.js?v=201"></script>
-  <script src="chapitres/objectifs_4e.js?v=201"></script>
-  <script src="exerciceurs/registre_exerciceurs.js?v=201"></script>
+  <script src="js/math_helpers.js?v=202"></script>
+  <script src="js/visual_lab.js?v=202"></script>
+  <script src="js/v136_addons.js?v=202"></script>
+  <script src="js/v137_modules.js?v=202"></script>
+  <script src="js/v138_modules.js?v=202"></script>
+  <script src="js/v139_modules.js?v=202"></script>
+  <script src="js/v143_modules.js?v=202"></script>
+  <script src="js/v146_modules.js?v=202" defer></script>
+  <script src="js/v150_modules.js?v=202" defer></script>
+  <script src="js/v154_modules.js?v=202" defer></script>
+  <script src="js/v155_modules.js?v=202" defer></script>
+  <script src="js/v156_modules.js?v=202" defer></script>
+  <script src="js/v158_modules.js?v=202" defer></script>
+  <script src="js/v159_modules.js?v=202" defer></script>
+  <script src="js/v160_modules.js?v=202" defer></script>
+  <script src="js/v161_modules.js?v=202" defer></script>
+  <script src="js/v162_modules.js?v=202" defer></script>
+  <script src="js/v164_modules.js?v=202" defer></script>
+  <script src="js/v165_modules.js?v=202" defer></script>
+  <script src="js/v166_modules.js?v=202" defer></script>
+  <script src="js/v167_modules.js?v=202" defer></script>
+  <script src="js/v168_modules.js?v=202" defer></script>
+  <script src="js/v169_modules.js?v=202" defer></script>
+  <script src="js/v171_modules.js?v=202" defer></script>
+  <script src="js/v172_modules.js?v=202" defer></script>
+  <script src="js/v173_modules.js?v=202" defer></script>
+  <script src="js/v174_modules.js?v=202" defer></script>
+  <script src="js/v175_modules.js?v=202" defer></script>
+  <script src="js/v176_modules.js?v=202" defer></script>
+  <script src="js/ph_core_utils.js?v=202" defer></script>
+  <script src="js/v177_modules.js?v=202" defer></script>
+  <script src="js/v179_modules.js?v=202" defer></script>
+  <script src="js/cartes_mentales_fc.js?v=202"></script>
+  <script src="js/questions_jeux.js?v=202"></script>
+  <script src="js/jeux_eleves.js?v=202"></script>
+<script src="js/v189_games_parity.js?v=202"></script>
+  <script src="js/v195_modules.js?v=202"></script>
+  <script src="js/qr_svg.js?v=202"></script>
+  <script src="js/calc_college.js?v=202" defer></script>
+  <script src="chapitres/ch01_produit_en_croix.js?v=202"></script>
+  <script src="chapitres/ch02_pythagore.js?v=202"></script>
+  <script src="chapitres/ch03_relatifs.js?v=202"></script>
+  <script src="chapitres/ch04_fractions.js?v=202"></script>
+  <script src="chapitres/ch05_calcul_litteral_equations.js?v=202"></script>
+  <script src="chapitres/ch06_puissances.js?v=202"></script>
+  <script src="chapitres/ch07_thales.js?v=202"></script>
+  <script src="chapitres/ch08_statistiques.js?v=202"></script>
+  <script src="chapitres/ch09_probabilites.js?v=202"></script>
+  <script src="chapitres/ch10_espace_volumes.js?v=202"></script>
+  <script src="chapitres/ch11_cosinus.js?v=202"></script>
+  <script src="chapitres/ch12_transformations.js?v=202"></script>
+  <script src="chapitres/ch13_grandeurs_composees.js?v=202"></script>
+  <script src="chapitres/ch14_arithmetique.js?v=202"></script>
+  <script src="chapitres/ch15_triangles_egaux.js?v=202"></script>
+  <script src="chapitres/ch16_notion_fonction.js?v=202"></script>
+  <script src="chapitres/ch17_milieux_cercle_circonscrit.js?v=202"></script>
+  <script src="chapitres/ch18_pensee_informatique_scratch.js?v=202"></script>
+  <script src="chapitres/ch19_modeles_en_barres.js?v=202"></script>
+  <script src="chapitres/automatismes_4e_flash.js?v=202"></script>
+  <script src="chapitres/trouve_erreur_4e.js?v=202"></script>
+  <script src="chapitres/objectifs_4e.js?v=202"></script>
+  <script src="exerciceurs/registre_exerciceurs.js?v=202"></script>
 
   <script>
     const EX_STORAGE_PREFIX = 'paul_hermann_exerciceur_v1_';
@@ -2609,7 +2656,7 @@ body.dark-mode .free-auto-qcm-badge { background: #312e81 !important; color: #c7
           <span class="passport-pill" style="background:#eef2ff; color:#312e81; border-color:#c7d2fe;">🎓 DNB /6 : ${dnbBestStr}</span>
           <span class="passport-pill" style="background:#fef3c7; color:#92400e; border-color:#fcd34d; cursor:pointer;" onclick="defisSubTab='boss'; switchStudentTab('defis')">👑 Boss : ${Object.keys(loadBossProgress().beaten || {}).length}/${(CHAPTERS || []).length}</span>
           <span class="passport-pill" style="background:#ede9fe; color:#5b21b6; border-color:#c4b5fd; cursor:pointer;" onclick="switchStudentTab('jeux')">🕹️ Victoires IA : ${typeof loadStuAiGamesStats === 'function' ? (loadStuAiGamesStats().wins || 0) : 0}</span>
-          <span class="passport-pill" style="background:#fef9c3; color:#713f12; border-color:#facc15; cursor:pointer;" onclick="defisSubTab='belts'; switchStudentTab('defis')">🥋 ${getStudentHighestBeltLabel()}</span>
+          <span class="passport-pill" style="background:#fef9c3; color:#713f12; border-color:#facc15; cursor:pointer;" onclick="defisSubTab='belts'; switchStudentTab('defis')">🥋 ${getStudentHighestBeltLabel()} • ${getBeltTitleFromCount(Object.keys(loadStudentBelts()).length)}</span>
           <span class="passport-pill" style="background:#ecfdf5; color:#065f46; border-color:#6ee7b7; cursor:pointer;" onclick="defisSubTab='padlock'; switchStudentTab('defis')">🔓 Cadenas : ${Object.keys(loadPadlockProgress()).length}/${(CHAPTERS || []).length}</span>
           <span class="passport-pill" style="background:#fef2f2; color:#991b1b; border-color:#fca5a5; cursor:pointer;" onclick="defisSubTab='errors'; switchStudentTab('defis')">🧹 Carnet erreurs : ${loadErrorNotebook().length}</span>
           <span class="passport-pill" style="background:#dbeafe; color:#1e3a8a; border-color:#60a5fa; cursor:pointer; font-weight:900;" onclick="window.openStudentProgressReport && window.openStudentProgressReport()">📈 Mon Bilan</span>`;
@@ -3792,15 +3839,183 @@ body.dark-mode .free-auto-qcm-badge { background: #312e81 !important; color: #c7
       const a = pk([2,3,4]), b = r(1, 6), x = r(2, 5); return { q: `Calcule ${a}x + ${b} pour x = ${x}`, a: String(a * x + b) };
     }
 
-    const stuBelt = { phase: 'list', beltId: 'blanche', questions: [], idx: 0, ok: 0, remSec: 180, startTs: 0, timer: null, history: [], code: '', passed: false };
+
+    /* ==================== GAMIFICATION CEINTURES : BADGES, COMBO, THÈMES, QUÊTES & DIPLÔME (v202) ==================== */
+    const BELT_GAMIF_KEY = 'ph_maths4e_belt_gamif_v1';
+    const STU_THEME_KEY = 'ph_maths4e_stu_theme_v1';
+    const STU_NAME_KEY = 'ph_maths4e_student_name_v1';
+
+    const BELT_BADGES_DEF = [
+      { id: 'sniper',    emoji: '🎯', name: 'Sniper',    desc: 'Sans-faute (100 % de bonnes réponses)' },
+      { id: 'stratege',  emoji: '🧠', name: 'Stratège',  desc: 'Lire la fiche 💡 Astuces avant de valider' },
+      { id: 'phenix',    emoji: '🔥', name: 'Phénix',    desc: 'Progresser de +3 pts après un essai raté' },
+      { id: 'eclair',    emoji: '⚡', name: 'Éclair',    desc: 'Valider en moins de la moitié du temps' },
+      { id: 'rigoureux', emoji: '📏', name: 'Rigoureux', desc: 'Valider sans aucun oubli d’unité/préfixe' },
+      { id: 'first_try', emoji: '🥇', name: '1er Coup',  desc: 'Valider une ceinture dès le 1er essai' }
+    ];
+
+    const STU_THEMES = [
+      { id: 'classic', emoji: '🌊', name: 'Classique', req: 0 },
+      { id: 'lagon',   emoji: '🏝️', name: 'Lagon',     req: 2 },
+      { id: 'neon',    emoji: '⚡', name: 'Néon',      req: 4 },
+      { id: 'volcan',  emoji: '🌋', name: 'Volcan',    req: 6 },
+      { id: 'or',      emoji: '👑', name: 'Or',        req: 8 }
+    ];
+
+    function getBeltTitleFromCount(n) {
+      if (n >= 10) return '👑 Légende 3e DAN';
+      if (n >= 8)  return '🔥 Maître DAN';
+      if (n >= 6)  return '🥷 Sensei Maths';
+      if (n >= 4)  return '⚡ Maître des Fractions';
+      if (n >= 2)  return '🧮 Apprenti Calculateur';
+      return '🥋 Recrue 4e';
+    }
+
+    function loadBeltGamif() {
+      const def = { badges: {}, tipsRead: {}, attempts: {}, bestCombo: 0, errSolved: 0, questsDone: {} };
+      try {
+        const raw = localStorage.getItem(BELT_GAMIF_KEY);
+        if (raw) {
+          const p = JSON.parse(raw);
+          if (p && typeof p === 'object') return { ...def, ...p };
+        }
+      } catch (e) {}
+      return def;
+    }
+
+    function saveBeltGamif(g) {
+      try { localStorage.setItem(BELT_GAMIF_KEY, JSON.stringify(g)); } catch (e) {}
+    }
+
+    window.markBeltTipRead = function (beltId) {
+      if (!beltId) return;
+      const g = loadBeltGamif();
+      g.tipsRead[beltId] = Date.now();
+      saveBeltGamif(g);
+    };
+
+    function applySavedStudentTheme() {
+      let tid = 'classic';
+      try { tid = localStorage.getItem(STU_THEME_KEY) || 'classic'; } catch (e) {}
+      document.documentElement.setAttribute('data-stu-theme', tid);
+      return tid;
+    }
+
+    function selectStudentTheme(themeId) {
+      const doneN = Object.keys(loadStudentBelts()).length;
+      const th = STU_THEMES.find(t => t.id === themeId);
+      if (!th || doneN < th.req) return;
+      try { localStorage.setItem(STU_THEME_KEY, th.id); } catch (e) {}
+      document.documentElement.setAttribute('data-stu-theme', th.id);
+      renderDefisPanel();
+    }
+
+    function getStudentQuestsList(g) {
+      const bMap = loadStudentBelts();
+      const q1Done = !!(g.questsDone.q_tip_belt || Object.keys(bMap).some(id => !!g.tipsRead[id]));
+      const q2Done = !!(g.questsDone.q_err2 || (g.errSolved || 0) >= 2);
+      const q3Done = !!(g.questsDone.q_combo5 || (g.bestCombo || 0) >= 5);
+      let changed = false;
+      [['q_tip_belt', q1Done], ['q_err2', q2Done], ['q_combo5', q3Done]].forEach(([qid, done]) => {
+        if (done && !g.questsDone[qid]) {
+          g.questsDone[qid] = true;
+          changed = true;
+          saveLocalExStats(BELTS_STAT_ID, 25, 100);
+        }
+      });
+      if (changed) saveBeltGamif(g);
+      return [
+        { id: 'q_tip_belt', emoji: '🧠', label: 'Lire 1 fiche 💡 Astuces puis valider une ceinture', done: q1Done, prog: q1Done ? '1/1' : '0/1', xp: '+25 XP' },
+        { id: 'q_err2',     emoji: '🕵️', label: 'Trouver l’erreur sur 2 copies (« Trouve l’erreur »)', done: q2Done, prog: `${Math.min(2, g.errSolved || 0)}/2`, xp: '+25 XP' },
+        { id: 'q_combo5',   emoji: '🔥', label: 'Réussir 5 bonnes réponses d’affilée (Combo ×5)', done: q3Done, prog: `${Math.min(5, g.bestCombo || 0)}/5`, xp: '+25 XP' }
+      ];
+    }
+
+    function openBeltDiplomaModal(beltId) {
+      const bObj = STU_BELTS.find(b => b.id === beltId) || STU_BELTS[0];
+      const bMap = loadStudentBelts();
+      const info = bMap[beltId];
+      if (!info) return;
+      const doneN = Object.keys(bMap).length;
+      const titleLbl = getBeltTitleFromCount(doneN);
+      let savedName = '';
+      try { savedName = localStorage.getItem(STU_NAME_KEY) || ''; } catch (e) {}
+      const badges = Array.isArray(info.badges) ? info.badges : [];
+      const bTags = badges.map(id => {
+        const d = BELT_BADGES_DEF.find(x => x.id === id);
+        return d ? `${d.emoji} ${d.name}` : '';
+      }).filter(Boolean);
+
+      let ov = document.getElementById('beltDiplomaOverlay');
+      if (!ov) {
+        ov = document.createElement('div');
+        ov.id = 'beltDiplomaOverlay';
+        ov.style.cssText = 'display:none; position:fixed; inset:0; z-index:470; background:rgba(15,23,42,0.82); align-items:center; justify-content:center; padding:14px;';
+        ov.addEventListener('click', (e) => { if (e.target === ov) ov.style.display = 'none'; });
+        document.body.appendChild(ov);
+      }
+
+      const renderCard = () => {
+        const stuName = savedName || 'Élève de 4e';
+        ov.innerHTML = `
+          <div style="background:#ffffff; color:#0f172a; border-radius:20px; max-width:560px; width:100%; padding:18px 20px; box-shadow:0 24px 60px rgba(0,0,0,0.5); display:flex; flex-direction:column; gap:12px;">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <strong style="font-size:1rem;">🏅 Diplôme de Ceinture — Collège Paul Hermann</strong>
+              <button type="button" class="btn btn-secondary" style="padding:4px 10px;" onclick="document.getElementById('beltDiplomaOverlay').style.display='none'">✕</button>
+            </div>
+            <div style="display:flex; gap:6px; align-items:center;">
+              <input type="text" id="dipStuNameInp" class="auto-draft-input" style="flex:1; padding:6px 10px; font-size:0.88rem;" value="${escapeHtml(savedName)}" placeholder="Ton prénom et nom (pour le diplôme)">
+              <button type="button" class="btn btn-secondary" style="padding:6px 11px; font-size:0.8rem;" onclick="const v=document.getElementById('dipStuNameInp').value.trim(); try{localStorage.setItem('${STU_NAME_KEY}',v);}catch(e){} openBeltDiplomaModal('${beltId}');">✓ Appliquer</button>
+            </div>
+            <div id="beltDiplomaPrintCard" style="border:4px double ${bObj.border}; background:linear-gradient(135deg, ${bObj.bg}, #ffffff); border-radius:16px; padding:22px 20px; text-align:center; display:flex; flex-direction:column; gap:8px;">
+              <div style="font-size:0.74rem; font-weight:900; letter-spacing:0.12em; text-transform:uppercase; color:#64748b;">Collège Paul Hermann • Mathématiques 4e</div>
+              <div style="font-size:2.4rem; line-height:1;">${bObj.emoji}</div>
+              <div style="font-size:1.35rem; font-weight:900; color:${bObj.color};">DIPLÔME — ${bObj.isDan ? bObj.name.toUpperCase() : 'CEINTURE ' + bObj.name.toUpperCase()}</div>
+              <div style="font-size:0.88rem; color:#475569; font-weight:700;">Décerné officiellement à</div>
+              <div style="font-size:1.45rem; font-weight:900; color:#0f172a; border-bottom:2px solid ${bObj.border}; display:inline-block; margin:0 auto; padding:2px 18px;">${escapeHtml(stuName)}</div>
+              <div style="font-size:0.9rem; font-weight:800; color:#15803d; margin-top:4px;">Score validé : ${info.score} / ${bObj.nbQ || 10} &nbsp;•&nbsp; Grade : ${titleLbl}</div>
+              ${bTags.length ? `<div style="display:flex; justify-content:center; flex-wrap:wrap; gap:6px; margin-top:4px;">${bTags.map(t => `<span style="background:#fffbeb; border:1px solid #f59e0b; color:#92400e; padding:3px 9px; border-radius:999px; font-size:0.76rem; font-weight:900;">${t}</span>`).join('')}</div>` : ''}
+              <div style="font-size:0.76rem; color:#64748b; font-weight:700; margin-top:6px;">Validée le ${escapeHtml(info.date || '')}</div>
+            </div>
+            <div style="display:flex; justify-content:flex-end; gap:8px;">
+              <button type="button" class="btn btn-secondary" onclick="document.getElementById('beltDiplomaOverlay').style.display='none'">Fermer</button>
+              <button type="button" class="btn btn-primary" onclick="printBeltDiplomaCard()">🖨️ Imprimer / PDF</button>
+            </div>
+          </div>`;
+      };
+      renderCard();
+      ov.style.display = 'flex';
+    }
+
+    function printBeltDiplomaCard() {
+      const card = document.getElementById('beltDiplomaPrintCard');
+      if (!card) return;
+      const win = window.open('', '_blank', 'width=760,height=560');
+      if (!win) return;
+      win.document.open();
+      win.document.write(`<!DOCTYPE html><html lang="fr"><head><meta charset="UTF-8"><title>Diplôme Ceinture Maths 4e</title><style>@page{size:A5 landscape;margin:10mm;}body{font-family:Arial,sans-serif;margin:0;display:flex;align-items:center;justify-content:center;min-height:100vh;}</style></head><body>${card.outerHTML}</body></html>`);
+      win.document.close();
+      win.focus();
+      setTimeout(() => win.print(), 250);
+    }
+
+    applySavedStudentTheme();
+
+    const stuBelt = {
+      phase: 'list', mode: 'exam', beltId: 'blanche', questions: [], idx: 0, ok: 0,
+      combo: 0, maxCombo: 0, comboBonusXp: 0, lastTrainFeedback: null,
+      remSec: 180, durationSec: 180, passScore: 8, startTs: 0, elapsedSec: 0,
+      timer: null, history: [], code: '', passed: false, earnedBadges: []
+    };
 
     function stopStuBeltTimer() {
       if (stuBelt.timer) { clearInterval(stuBelt.timer); stuBelt.timer = null; }
     }
 
-    function startStudentBelt(beltId) {
+    function startStudentBelt(beltId, mode = 'exam') {
       stopStuBeltTimer();
       stuBelt.beltId = beltId;
+      stuBelt.mode = (mode === 'train') ? 'train' : 'exam';
       stuBelt.questions = (typeof window.genUnifiedBelt10Questions === 'function')
         ? window.genUnifiedBelt10Questions(beltId)
         : Array.from({ length: 10 }, () => genStudentBeltQuestion(beltId));
@@ -3810,25 +4025,42 @@ body.dark-mode .free-auto-qcm-badge { background: #312e81 !important; color: #c7
       stuBelt.passScore = bMeta.passScore || 8;
       stuBelt.idx = 0;
       stuBelt.ok = 0;
+      stuBelt.combo = 0;
+      stuBelt.maxCombo = 0;
+      stuBelt.comboBonusXp = 0;
+      stuBelt.lastTrainFeedback = null;
       stuBelt.remSec = durSec;
       stuBelt.startTs = Date.now();
+      stuBelt.elapsedSec = 0;
       stuBelt.history = [];
       stuBelt.code = '';
       stuBelt.passed = false;
+      stuBelt.earnedBadges = [];
       stuBelt.phase = 'playing';
       syncStudentCalcLock();
-      stuBelt.timer = setInterval(() => {
-        const elap = Math.floor((Date.now() - stuBelt.startTs) / 1000);
-        stuBelt.remSec = Math.max(0, durSec - elap);
-        const clk = document.getElementById('stuBeltClock');
-        if (clk) clk.textContent = formatChrono(stuBelt.remSec);
-        if (stuBelt.remSec <= 0) finishStudentBelt();
-      }, 500);
+      if (stuBelt.mode === 'exam') {
+        stuBelt.timer = setInterval(() => {
+          const elap = Math.floor((Date.now() - stuBelt.startTs) / 1000);
+          stuBelt.remSec = Math.max(0, durSec - elap);
+          const clk = document.getElementById('stuBeltClock');
+          if (clk) clk.textContent = formatChrono(stuBelt.remSec);
+          if (stuBelt.remSec <= 0) finishStudentBelt();
+        }, 500);
+      }
+      renderDefisPanel();
+    }
+
+    function nextStuBeltTrainStep() {
+      if (stuBelt.phase !== 'playing' || !stuBelt.lastTrainFeedback) return;
+      stuBelt.lastTrainFeedback = null;
+      stuBelt.idx++;
+      if (stuBelt.idx >= stuBelt.questions.length) { finishStudentBelt(); return; }
       renderDefisPanel();
     }
 
     function submitStuBeltAnswer(skip = false, directChoice = null) {
       if (stuBelt.phase !== 'playing') return;
+      if (stuBelt.mode === 'train' && stuBelt.lastTrainFeedback) { nextStuBeltTrainStep(); return; }
       const inp = document.getElementById('stuBeltInput');
       const uVal = skip ? '' : (directChoice !== null ? String(directChoice).trim() : (inp ? inp.value.trim() : ''));
       const cur = stuBelt.questions[stuBelt.idx];
@@ -3845,8 +4077,25 @@ body.dark-mode .free-auto-qcm-badge { background: #312e81 !important; color: #c7
           isOk = !!(nu && ne && (nu === ne || (ne.startsWith('x=') && nu === ne.slice(2))));
         }
       }
-      if (isOk) stuBelt.ok++;
-      stuBelt.history.push({ ...cur, userVal: uVal || 'Passée', ok: isOk, missingNote });
+      if (isOk) {
+        stuBelt.ok++;
+        stuBelt.combo++;
+        if (stuBelt.combo > stuBelt.maxCombo) stuBelt.maxCombo = stuBelt.combo;
+        if (stuBelt.combo === 3) stuBelt.comboBonusXp += 5;
+        else if (stuBelt.combo === 5) stuBelt.comboBonusXp += 10;
+        else if (stuBelt.combo === 10) stuBelt.comboBonusXp += 20;
+      } else {
+        stuBelt.combo = 0;
+      }
+      const entry = { ...cur, userVal: uVal || 'Passée', ok: isOk, missingNote };
+      stuBelt.history.push(entry);
+
+      if (stuBelt.mode === 'train') {
+        stuBelt.lastTrainFeedback = entry;
+        renderDefisPanel();
+        return;
+      }
+
       stuBelt.idx++;
       if (stuBelt.idx >= stuBelt.questions.length) { finishStudentBelt(); return; }
       renderDefisPanel();
@@ -3854,6 +4103,7 @@ body.dark-mode .free-auto-qcm-badge { background: #312e81 !important; color: #c7
 
     function finishStudentBelt() {
       stopStuBeltTimer();
+      stuBelt.elapsedSec = Math.max(1, Math.floor((Date.now() - stuBelt.startTs) / 1000));
       while (stuBelt.history.length < stuBelt.questions.length) {
         const q = stuBelt.questions[stuBelt.history.length];
         stuBelt.history.push({ ...q, userVal: 'Temps écoulé', ok: false });
@@ -3861,17 +4111,57 @@ body.dark-mode .free-auto-qcm-badge { background: #312e81 !important; color: #c7
       const totQ = stuBelt.questions.length || 10;
       const passS = stuBelt.passScore || 8;
       stuBelt.phase = 'summary';
-      stuBelt.passed = stuBelt.ok >= passS;
       const pct = Math.round((stuBelt.ok / totQ) * 100);
-      stuBelt.code = buildAutoValidationCode(stuBelt.ok, totQ, 'CEI');
-      if (stuBelt.passed) {
-        const m = loadStudentBelts();
-        m[stuBelt.beltId] = { score: stuBelt.ok, date: getLocalDateKey(0) };
-        saveStudentBelts(m);
-        saveLocalExStats(BELTS_STAT_ID, 40, pct);
-      } else {
+      const g = loadBeltGamif();
+      if (stuBelt.maxCombo > (g.bestCombo || 0)) g.bestCombo = stuBelt.maxCombo;
+
+      if (stuBelt.mode === 'train') {
+        stuBelt.passed = false;
+        stuBelt.code = '';
+        stuBelt.earnedBadges = [];
         saveLocalExStats(BELTS_STAT_ID, stuBelt.ok * 2, pct);
+        saveBeltGamif(g);
+        getStudentQuestsList(g);
+        syncStudentCalcLock();
+        renderPassportBar();
+        renderDefisPanel();
+        return;
       }
+
+      stuBelt.passed = stuBelt.ok >= passS;
+      stuBelt.code = buildAutoValidationCode(stuBelt.ok, totQ, 'CEI');
+
+      const att = g.attempts[stuBelt.beltId] || { count: 0, lastFailScore: null };
+      att.count++;
+      const earned = [];
+
+      if (stuBelt.passed) {
+        if (stuBelt.ok === totQ) earned.push('sniper');
+        if (g.tipsRead[stuBelt.beltId]) earned.push('stratege');
+        if (att.lastFailScore !== null && stuBelt.ok >= att.lastFailScore + 3) earned.push('phenix');
+        if (stuBelt.elapsedSec <= Math.floor((stuBelt.durationSec || 180) / 2)) earned.push('eclair');
+        if (!stuBelt.history.some(h => !!h.missingNote)) earned.push('rigoureux');
+        if (att.count === 1) earned.push('first_try');
+
+        earned.forEach(bid => { g.badges[bid] = (g.badges[bid] || 0) + 1; });
+        const m = loadStudentBelts();
+        const prevBadges = (m[stuBelt.beltId] && Array.isArray(m[stuBelt.beltId].badges)) ? m[stuBelt.beltId].badges : [];
+        m[stuBelt.beltId] = {
+          score: Math.max(stuBelt.ok, (m[stuBelt.beltId] && m[stuBelt.beltId].score) || 0),
+          date: getLocalDateKey(0),
+          badges: Array.from(new Set([...prevBadges, ...earned]))
+        };
+        saveStudentBelts(m);
+        saveLocalExStats(BELTS_STAT_ID, 40 + stuBelt.comboBonusXp + earned.length * 10, pct);
+      } else {
+        att.lastFailScore = stuBelt.ok;
+        saveLocalExStats(BELTS_STAT_ID, stuBelt.ok * 2 + stuBelt.comboBonusXp, pct);
+      }
+
+      g.attempts[stuBelt.beltId] = att;
+      stuBelt.earnedBadges = earned;
+      saveBeltGamif(g);
+      getStudentQuestsList(g);
       syncStudentCalcLock();
       renderPassportBar();
       renderDefisPanel();
@@ -3880,7 +4170,12 @@ body.dark-mode .free-auto-qcm-badge { background: #312e81 !important; color: #c7
     function copyStuBeltCode() {
       if (!stuBelt.code) return;
       const bObj = STU_BELTS.find(b => b.id === stuBelt.beltId) || STU_BELTS[0];
-      const txt = `🥋 ${bObj.isDan ? bObj.name : 'Ceinture ' + bObj.name} (${stuBelt.passed ? 'VALIDÉE' : 'Essai'}) : ${stuBelt.ok}/${stuBelt.questions.length || 10} — Code : ${stuBelt.code}`;
+      const exploits = (stuBelt.earnedBadges || []).map(id => {
+        const d = BELT_BADGES_DEF.find(x => x.id === id);
+        return d ? `${d.emoji} ${d.name}` : '';
+      }).filter(Boolean);
+      const expStr = exploits.length ? ` — Exploits : ${exploits.join(', ')}` : '';
+      const txt = `🥋 ${bObj.isDan ? bObj.name : 'Ceinture ' + bObj.name} (${stuBelt.passed ? 'VALIDÉE' : 'Essai'}) : ${stuBelt.ok}/${stuBelt.questions.length || 10}${expStr} — Code : ${stuBelt.code}`;
       if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).catch(() => {});
       const b = document.getElementById('btnCopyBeltCode');
       if (b) { b.textContent = '✓ Copié !'; setTimeout(() => { b.textContent = '📋 Copier mon code (Pronote)'; }, 1800); }
@@ -3978,6 +4273,7 @@ body.dark-mode .free-auto-qcm-badge { background: #312e81 !important; color: #c7
       stuErrGame.tries++;
       if (found) {
         stuErrGame.solved++;
+        try { const _g = loadBeltGamif(); _g.errSolved = (_g.errSolved || 0) + 1; saveBeltGamif(_g); getStudentQuestsList(_g); } catch (e) {}
         saveLocalExStats(ERR_GAME_STAT_ID, 15, Math.round((stuErrGame.solved / stuErrGame.tries) * 100));
         stuErrGame.code = buildAutoValidationCode(stuErrGame.solved, stuErrGame.tries, 'ERR');
         renderPassportBar();
@@ -5606,19 +5902,34 @@ body.dark-mode .free-auto-qcm-badge { background: #312e81 !important; color: #c7
       } else if (defisSubTab === 'belts') {
         const bMap = loadStudentBelts();
         const bObj = STU_BELTS.find(b => b.id === stuBelt.beltId) || STU_BELTS[0];
+        const gamif = loadBeltGamif();
         if (stuBelt.phase === 'playing') {
           const cq = stuBelt.questions[stuBelt.idx];
+          const isTrain = stuBelt.mode === 'train';
+          const fb = stuBelt.lastTrainFeedback;
           inner = `
             <div class="auto-stage" style="border-top:5px solid ${bObj.border};">
               <div class="auto-meta-bar">
-                <span>${bObj.emoji} <strong>${bObj.isDan ? bObj.name : 'Ceinture ' + bObj.name}</strong> • Question <strong>${stuBelt.idx + 1} / ${stuBelt.questions.length || 10}</strong></span>
-                <span>⏳ <strong id="stuBeltClock" style="font-family:monospace; font-size:1.05rem;">${formatChrono(stuBelt.remSec)}</strong></span>
-                <button type="button" class="btn btn-secondary" style="padding:4px 9px; font-size:0.78rem;" onclick="stopStuBeltTimer(); stuBelt.phase='list'; syncStudentCalcLock(); renderDefisPanel();">✕ Quitter</button>
+                <span>${bObj.emoji} <strong>${bObj.isDan ? bObj.name : 'Ceinture ' + bObj.name}</strong> ${isTrain ? '<span class="passport-pill" style="background:#e0f2fe; color:#0369a1;">🎯 Entraînement libre</span>' : '<span class="passport-pill" style="background:#fef3c7; color:#92400e;">🏆 Passage officiel</span>'} • Q <strong>${stuBelt.idx + 1} / ${stuBelt.questions.length || 10}</strong></span>
+                <div style="display:flex; align-items:center; gap:8px;">
+                  ${stuBelt.combo >= 3 ? `<span class="combo-pill">🔥 Série ×${stuBelt.combo}</span>` : ''}
+                  ${isTrain ? `<span style="font-size:0.84rem; font-weight:800; color:#0369a1;">Sans chrono</span>` : `<span>⏳ <strong id="stuBeltClock" style="font-family:monospace; font-size:1.05rem;">${formatChrono(stuBelt.remSec)}</strong></span>`}
+                  <button type="button" class="btn btn-secondary" style="padding:4px 9px; font-size:0.78rem;" onclick="stopStuBeltTimer(); stuBelt.phase='list'; syncStudentCalcLock(); renderDefisPanel();">✕ Quitter</button>
+                </div>
               </div>
               <div class="auto-progress-bar"><div class="auto-progress-fill" style="width:${Math.round((stuBelt.idx / (stuBelt.questions.length || 10)) * 100)}%;"></div></div>
-              <div style="font-size:0.8rem; font-weight:800; color:${bObj.color};">Sans calculatrice • Seuil de validation : ${stuBelt.passScore || 8} / ${stuBelt.questions.length || 10}</div>
+              <div style="font-size:0.8rem; font-weight:800; color:${bObj.color};">${isTrain ? 'Mode Entraînement : correction immédiate après chaque calcul pour bien comprendre' : `Sans calculatrice • Seuil de validation : ${stuBelt.passScore || 8} / ${stuBelt.questions.length || 10}`}</div>
               <div class="auto-question-box">${cq.q}</div>
-              ${cq.quickChoices && cq.quickChoices.length ? `
+              ${fb ? `
+                <div class="train-fb-box" style="background:${fb.ok ? '#f0fdf4' : '#fef2f2'}; border:2px solid ${fb.ok ? '#22c55e' : '#ef4444'}; color:${fb.ok ? '#14532d' : '#991b1b'};">
+                  <div style="font-weight:900; font-size:1rem;">${fb.ok ? '✅ Bravo, bonne réponse !' : `❌ Pas tout à fait — Réponse attendue : ${fb.a}`}</div>
+                  ${fb.explain ? `<div style="font-size:0.84rem; font-weight:700; color:#334155;">💡 ${fb.explain}</div>` : ''}
+                  ${fb.missingNote ? `<div class="unit-reminder-pill">${escapeHtml(fb.missingNote)}</div>` : ''}
+                  <div style="display:flex; justify-content:flex-end; margin-top:4px;">
+                    <button type="button" class="btn btn-primary" onclick="nextStuBeltTrainStep()">Question suivante →</button>
+                  </div>
+                </div>
+              ` : (cq.quickChoices && cq.quickChoices.length ? `
                 <div class="duel-opts-grid" style="width:100%; max-width:560px;">
                   ${cq.quickChoices.map(opt => `<button type="button" class="duel-opt" onclick="submitStuBeltAnswer(false, this.dataset.val)" data-val="${escapeHtml(typeof extractMathPlainText === 'function' ? extractMathPlainText(opt) : opt)}">${opt}</button>`).join('')}
                 </div>
@@ -5633,22 +5944,34 @@ body.dark-mode .free-auto-qcm-badge { background: #312e81 !important; color: #c7
                   ${['−', ',', '/', '^', '²', 'x', '='].map(k => `<button type="button" class="free-key-btn" onclick="window.freeKeyInsert && window.freeKeyInsert('stuBeltInput','${k}')">${k}</button>`).join('')}
                   <button type="button" class="free-key-btn is-del" onclick="window.freeKeyBackspace && window.freeKeyBackspace('stuBeltInput')">⌫</button>
                 </div>
-              `}
+              `)}
             </div>`;
-          setTimeout(() => { const inp = document.getElementById('stuBeltInput'); if (inp) inp.focus(); }, 25);
+          if (!fb) setTimeout(() => { const inp = document.getElementById('stuBeltInput'); if (inp) inp.focus(); }, 25);
         } else if (stuBelt.phase === 'summary') {
+          const isTrain = stuBelt.mode === 'train';
+          const earnedObjs = (stuBelt.earnedBadges || []).map(id => BELT_BADGES_DEF.find(x => x.id === id)).filter(Boolean);
           inner = `
-            <div class="auto-stage" style="background:${stuBelt.passed ? 'linear-gradient(135deg,#f0fdf4,#fef9c3)' : '#fef2f2'}; border:2px solid ${stuBelt.passed ? '#16a34a' : '#fca5a5'};">
-              <div style="font-size:1.45rem; font-weight:900; color:${stuBelt.passed ? '#14532d' : '#991b1b'};">
-                ${stuBelt.passed ? `🎉 ${bObj.emoji} Ceinture ${bObj.name} VALIDÉE !` : `💪 Ceinture ${bObj.name} : encore un petit effort !`}
+            <div class="auto-stage" style="background:${isTrain ? '#f0f9ff' : (stuBelt.passed ? 'linear-gradient(135deg,#f0fdf4,#fef9c3)' : '#fef2f2')}; border:2px solid ${isTrain ? '#0284c7' : (stuBelt.passed ? '#16a34a' : '#fca5a5')};">
+              <div style="font-size:1.42rem; font-weight:900; color:${isTrain ? '#0369a1' : (stuBelt.passed ? '#14532d' : '#991b1b')};">
+                ${isTrain ? `🎯 Entraînement terminé — ${bObj.emoji} ${bObj.isDan ? bObj.name : 'Ceinture ' + bObj.name}` : (stuBelt.passed ? `🎉 ${bObj.emoji} ${bObj.isDan ? bObj.name : 'Ceinture ' + bObj.name} VALIDÉE !` : `💪 ${bObj.isDan ? bObj.name : 'Ceinture ' + bObj.name} : encore un petit effort !`)}
               </div>
-              <div style="font-size:1rem; font-weight:800;">Score : <strong>${stuBelt.ok} / ${stuBelt.questions.length || 10}</strong> (seuil : ${stuBelt.passScore || 8}/${stuBelt.questions.length || 10})</div>
-              <div class="auto-code-box">${escapeHtml(stuBelt.code)}</div>
+              <div style="font-size:1rem; font-weight:800;">
+                Score : <strong>${stuBelt.ok} / ${stuBelt.questions.length || 10}</strong>
+                ${stuBelt.maxCombo >= 3 ? ` &nbsp;•&nbsp; <span class="combo-pill">🔥 Meilleur combo ×${stuBelt.maxCombo}</span>` : ''}
+                ${!isTrain ? ` &nbsp;•&nbsp; Temps : ${formatChrono(stuBelt.elapsedSec)}` : ''}
+              </div>
+              ${earnedObjs.length ? `
+                <div style="display:flex; flex-wrap:wrap; gap:6px; justify-content:center;">
+                  ${earnedObjs.map(bd => `<span class="gamif-badge-chip is-unlocked" title="${escapeHtml(bd.desc)}">${bd.emoji} <strong>${bd.name}</strong></span>`).join('')}
+                </div>` : ''}
+              ${!isTrain && stuBelt.code ? `<div class="auto-code-box">${escapeHtml(stuBelt.code)}</div>` : ''}
               <div style="display:flex; gap:8px; flex-wrap:wrap; justify-content:center;">
-                <button type="button" class="btn btn-primary" id="btnCopyBeltCode" onclick="copyStuBeltCode()">📋 Copier mon code (Pronote)</button>
+                ${!isTrain && stuBelt.code ? `<button type="button" class="btn btn-primary" id="btnCopyBeltCode" onclick="copyStuBeltCode()">📋 Copier mon code (Pronote)</button>` : ''}
+                ${stuBelt.passed ? `<button type="button" class="btn btn-success" onclick="openBeltDiplomaModal('${bObj.id}')">🏅 Voir mon Diplôme</button>` : ''}
+                ${isTrain ? `<button type="button" class="btn btn-primary" onclick="startStudentBelt('${bObj.id}', 'exam')">🏆 Passer l’officiel maintenant</button>` : ''}
                 <button type="button" class="btn btn-secondary" onclick="window.openBeltTipsModal && window.openBeltTipsModal('${bObj.id}', true)">💡 Revoir les astuces</button>
-                <button type="button" class="btn btn-success" onclick="startStudentBelt('${bObj.id}')">🔄 Retenter</button>
-                <button type="button" class="btn btn-secondary" onclick="stuBelt.phase='list'; renderDefisPanel();">🥋 Voir toutes les ceintures</button>
+                <button type="button" class="btn btn-secondary" onclick="startStudentBelt('${bObj.id}', '${isTrain ? 'train' : 'exam'}')">🔄 Recommencer</button>
+                <button type="button" class="btn btn-secondary" onclick="stuBelt.phase='list'; renderDefisPanel();">🥋 Toutes les ceintures</button>
               </div>
               <div style="width:100%; max-width:640px; text-align:left; background:#fff; border:1px solid #cbd5e1; border-radius:10px; padding:10px 12px; font-size:0.82rem;">
                 ${stuBelt.history.map((h, i) => `<div style="padding:4px 0; border-bottom:1px solid #f1f5f9;">${h.ok ? '✅' : '❌'} <strong>${i + 1}.</strong> ${h.q} → <strong>${h.a}</strong> ${!h.ok ? `<span style="color:#b91c1c;">(toi : ${escapeHtml(h.userVal)})</span>` : ''}${h.missingNote ? `<div class="unit-reminder-pill" style="margin-top:3px;">${escapeHtml(h.missingNote)}</div>` : ''}</div>`).join('')}
@@ -5656,14 +5979,20 @@ body.dark-mode .free-auto-qcm-badge { background: #312e81 !important; color: #c7
             </div>`;
         } else {
           const doneN = Object.keys(bMap).length;
+          const quests = getStudentQuestsList(gamif);
+          const curTheme = applySavedStudentTheme();
+          const beltTitle = getBeltTitleFromCount(doneN);
           inner = `
             <div class="boss-card">
               <div>
                 <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
                   <div style="font-size:1.08rem; font-weight:900; color:#1e1b4b;">🥋 Parcours Ceintures &amp; DAN de Calcul 4<sup>e</sup> (${doneN} / 10 validés)</div>
-                  <span class="passport-pill" style="background:#eef2ff; color:#312e81; font-weight:900;">📈 Progression : ${Math.round((doneN / 10) * 100)} %</span>
+                  <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                    <span class="passport-pill" style="background:#fef3c7; color:#92400e; font-weight:900;">${beltTitle}</span>
+                    <span class="passport-pill" style="background:#eef2ff; color:#312e81; font-weight:900;">📈 ${Math.round((doneN / 10) * 100)} %</span>
+                  </div>
                 </div>
-                <div style="font-size:0.86rem; color:#475569; font-weight:600; margin-top:2px;">7 Ceintures (10 Q / 3 min, seuil 8/10) + <strong>3 DAN de confirmation</strong> (15 à 20 Q / 4 à 5 min, seuil 80 %) — sans calculatrice (+40 XP &amp; code Pronote <code>PH-CEI-...</code>) !</div>
+                <div style="font-size:0.84rem; color:#475569; font-weight:600; margin-top:2px;">Entraîne-toi librement avec explications, puis lance le <strong>Passage officiel</strong> (chrono + code Pronote + badges + diplôme) !</div>
                 <div style="margin-top:10px; background:var(--bg-body, #f8fafc); border:1.5px solid #cbd5e1; border-radius:12px; padding:10px 12px;">
                   <div style="height:8px; background:#e2e8f0; border-radius:999px; overflow:hidden; margin-bottom:10px;">
                     <div style="height:100%; width:${Math.round((doneN / 10) * 100)}%; background:linear-gradient(90deg,#22c55e,#3b82f6,#f59e0b); transition:width 0.3s ease;"></div>
@@ -5672,7 +6001,7 @@ body.dark-mode .free-auto-qcm-badge { background: #312e81 !important; color: #c7
                     ${STU_BELTS.map((b, idx) => {
                       const ok = !!bMap[b.id];
                       const isNext = !ok && (idx === 0 || !!bMap[STU_BELTS[idx - 1].id]);
-                      return `<button type="button" onclick="startStudentBelt('${b.id}')" title="${b.isDan ? b.name : 'Ceinture ' + b.name}${ok ? ' — Validée (' + bMap[b.id].score + '/' + (b.nbQ || 10) + ')' : ''}" style="flex:1; min-width:56px; border:2px solid ${ok ? '#16a34a' : (isNext ? '#4f46e5' : b.border)}; background:${ok ? '#dcfce7' : (isNext ? '#eef2ff' : b.bg)}; border-radius:10px; padding:5px 4px; cursor:pointer; display:flex; flex-direction:column; align-items:center; gap:2px; font-family:inherit;">
+                      return `<button type="button" onclick="startStudentBelt('${b.id}', 'exam')" title="${b.isDan ? b.name : 'Ceinture ' + b.name}${ok ? ' — Validée (' + bMap[b.id].score + '/' + (b.nbQ || 10) + ')' : ''}" style="flex:1; min-width:56px; border:2px solid ${ok ? '#16a34a' : (isNext ? '#4f46e5' : b.border)}; background:${ok ? '#dcfce7' : (isNext ? '#eef2ff' : b.bg)}; border-radius:10px; padding:5px 4px; cursor:pointer; display:flex; flex-direction:column; align-items:center; gap:2px; font-family:inherit;">
                         <span style="font-size:1rem;">${ok ? '✅' : b.emoji}</span>
                         <span style="font-size:0.65rem; font-weight:900; color:${ok ? '#166534' : b.color}; white-space:nowrap;">${b.name}</span>
                       </button>`;
@@ -5680,21 +6009,54 @@ body.dark-mode .free-auto-qcm-badge { background: #312e81 !important; color: #c7
                   </div>
                 </div>
               </div>
+
+              <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(290px, 1fr)); gap:10px;">
+                <div class="gamif-panel">
+                  <div style="font-size:0.86rem; font-weight:900; color:#1e1b4b;">🏅 Mes Badges de démarche (${Object.keys(gamif.badges || {}).length}/${BELT_BADGES_DEF.length})</div>
+                  <div style="display:flex; flex-wrap:wrap; gap:5px;">
+                    ${BELT_BADGES_DEF.map(bd => {
+                      const cnt = (gamif.badges && gamif.badges[bd.id]) || 0;
+                      return `<span class="gamif-badge-chip ${cnt > 0 ? 'is-unlocked' : ''}" title="${escapeHtml(bd.desc)}">${bd.emoji} ${bd.name}${cnt > 1 ? ` ×${cnt}` : ''}</span>`;
+                    }).join('')}
+                  </div>
+                  <div style="font-size:0.8rem; font-weight:900; color:#1e1b4b; margin-top:4px;">🎨 Thèmes du Portail (débloqués par tes ceintures) :</div>
+                  <div style="display:flex; flex-wrap:wrap; gap:5px;">
+                    ${STU_THEMES.map(th => {
+                      const unlocked = doneN >= th.req;
+                      return `<button type="button" class="theme-chip-btn ${curTheme === th.id ? 'is-active' : ''} ${!unlocked ? 'is-locked' : ''}" onclick="selectStudentTheme('${th.id}')" title="${unlocked ? 'Activer le thème ' + th.name : 'Débloqué dès ' + th.req + ' ceintures validées'}">${th.emoji} ${th.name}${!unlocked ? ` (🔒 ${th.req})` : ''}</button>`;
+                    }).join('')}
+                  </div>
+                </div>
+
+                <div class="gamif-panel">
+                  <div style="font-size:0.86rem; font-weight:900; color:#1e1b4b;">🎯 Mini-quêtes de progression</div>
+                  <div style="display:flex; flex-direction:column; gap:6px;">
+                    ${quests.map(q => `
+                      <div class="quest-row ${q.done ? 'is-done' : ''}">
+                        <span>${q.done ? '✅' : q.emoji} ${q.label}</span>
+                        <span style="font-size:0.74rem; font-weight:900; white-space:nowrap;">${q.done ? 'Terminée !' : `${q.prog} • ${q.xp}`}</span>
+                      </div>`).join('')}
+                  </div>
+                </div>
+              </div>
+
               <div class="boss-grid">
                 ${STU_BELTS.map((b, i) => {
                   const okInfo = bMap[b.id];
                   const prevOk = i === 0 || !!bMap[STU_BELTS[i - 1].id];
                   return `
-                    <div class="boss-ch-tile ${okInfo ? 'beaten' : ''}" style="border-left:5px solid ${b.border}; background:${okInfo ? '#f0fdf4' : b.bg}; cursor:pointer;" onclick="startStudentBelt('${b.id}')">
+                    <div class="boss-ch-tile ${okInfo ? 'beaten' : ''}" style="border-left:5px solid ${b.border}; background:${okInfo ? '#f0fdf4' : b.bg};">
                       <div style="display:flex; justify-content:space-between; width:100%; align-items:center; gap:6px;">
                         <strong style="font-size:0.94rem; color:${b.color};">${b.emoji} ${b.isDan ? b.name : 'Ceinture ' + b.name}</strong>
-                        <span style="font-size:0.74rem; font-weight:900; color:${okInfo ? '#15803d' : (prevOk ? '#4338ca' : '#64748b')};">${okInfo ? `✅ ${okInfo.score}/${b.nbQ || 10}` : (prevOk ? '▶ Passer' : '🔓 Libre')}</span>
+                        <span style="font-size:0.74rem; font-weight:900; color:${okInfo ? '#15803d' : (prevOk ? '#4338ca' : '#64748b')};">${okInfo ? `✅ ${okInfo.score}/${b.nbQ || 10}` : (prevOk ? '▶ Prêt' : '🔓 Libre')}</span>
                       </div>
                       <div style="font-size:0.78rem; color:#475569; font-weight:600; text-align:left;">${(window.CALC_BELTS_UNIFIED && window.CALC_BELTS_UNIFIED.find(x => x.id === b.id)?.desc) || b.desc}</div>
                       ${(window.CALC_BELTS_UNIFIED && window.CALC_BELTS_UNIFIED.find(x => x.id === b.id)?.skills) ? `<div style="display:flex; flex-wrap:wrap; gap:4px; margin-top:4px; text-align:left;">${window.CALC_BELTS_UNIFIED.find(x => x.id === b.id).skills.map(s => `<span style="font-size:0.68rem; font-weight:800; padding:2px 6px; border-radius:999px; background:rgba(255,255,255,0.85); border:1px solid ${b.border}; color:${b.color};">${s}</span>`).join('')}</div>` : ''}
-                      <div style="display:flex; justify-content:space-between; align-items:center; width:100%; margin-top:6px; padding-top:6px; border-top:1px dashed rgba(148,163,184,0.45); gap:6px;">
-                        <button type="button" class="btn btn-secondary" style="padding:3px 9px; font-size:0.74rem;" onclick="event.stopPropagation(); window.openBeltTipsModal && window.openBeltTipsModal('${b.id}', true);">💡 Astuces</button>
-                        <button type="button" class="btn btn-primary" style="padding:3px 10px; font-size:0.74rem;" onclick="event.stopPropagation(); startStudentBelt('${b.id}');">▶ Passer</button>
+                      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; width:100%; margin-top:6px; padding-top:6px; border-top:1px dashed rgba(148,163,184,0.45); gap:5px;">
+                        <button type="button" class="btn btn-secondary" style="padding:3px 8px; font-size:0.72rem;" onclick="window.openBeltTipsModal && window.openBeltTipsModal('${b.id}', true);">💡 Astuces</button>
+                        <button type="button" class="btn btn-secondary" style="padding:3px 8px; font-size:0.72rem; background:#e0f2fe; color:#0369a1; border-color:#7dd3fc;" onclick="startStudentBelt('${b.id}', 'train');">🎯 Entraîner</button>
+                        ${okInfo ? `<button type="button" class="btn btn-secondary" style="padding:3px 8px; font-size:0.72rem; background:#fef9c3; color:#854d0e; border-color:#facc15;" onclick="openBeltDiplomaModal('${b.id}');">🏅 Diplôme</button>` : ''}
+                        <button type="button" class="btn btn-primary" style="padding:3px 9px; font-size:0.72rem;" onclick="startStudentBelt('${b.id}', 'exam');">🏆 Passer</button>
                       </div>
                     </div>`;
                 }).join('')}
