@@ -1,17 +1,29 @@
-ESPACE VIDÉOPROJECTION MATHS 4e — COLLÈGE PAUL HERMANN (v200)
-Mode TBI anti-spoiler sur les Ceintures de Calcul & 3 DAN (questions et corrigés masqués par défaut)
+ESPACE VIDÉOPROJECTION MATHS 4e — COLLÈGE PAUL HERMANN (v201)
+Correctif Racines MathML, Anti-Spoiler Course aux Nombres, Suivi Ceintures (Prof & Élèves), Livret Astuces PDF & Historique Pronote
 ====================================================================================================
 
-1. CORRECTIF DE LA VERSION v200
--------------------------------
-- 🔒 Ceintures de Calcul & 3 DAN (`js/ateliers_v133.js`) :
-  * Les sujets A/B et leurs corrigés sont désormais masqués par défaut à l'ouverture de la
-    fenêtre, afin de ne rien dévoiler aux élèves avant de cliquer sur « 📺 Projeter au TBI ».
-  * Nouveau bouton « 👁️ Aperçu prof (Sujets A/B) » pour afficher/masquer la prévisualisation
-    et les réponses à la demande (réinitialisé automatiquement en mode masqué à chaque ouverture).
-- Cache PWA v200 (`maths4e-paul-hermann-v200`).
+1. NOUVEAUTÉS & CORRECTIFS DE LA VERSION v201
+---------------------------------------------
+1) √ Correctif affichage des racines carrées (`js/questions_jeux.js`) :
+   * Remplacement des symboles texte `√` par le rendu MathML natif `sqrt(...)` (avec barre
+     horizontale au-dessus du nombre) dans les Ceintures (Bleue, DAN) et les fiches Astuces.
+2) 🔒 Mode TBI anti-spoiler sur la Course aux Nombres (`js/jeux_pro.js`) :
+   * Aperçu des 30 questions et corrigés A/B masqué par défaut à l'ouverture, avec bouton
+     « 👁️ Aperçu prof (Sujets A/B) » pour ne rien dévoiler avant le top départ.
+3) 🖨️ Export PDF « Livret Astuces & Mémo » (`js/questions_jeux.js`) :
+   * Boutons « 🖨️ Imprimer cette fiche » et « 🖨️ Livret complet (Blanche → Noire) » dans la
+     fenêtre 💡 Astuces pour impression A4 prête à coller dans le cahier.
+4) 🏅 Suivi visuel des Ceintures & 3 DAN (`js/ateliers_v133.js`, `eleves.html`) :
+   * Côté Prof : bouton « 🏅 Suivi classe » ouvrant une grille interactive par classe (validation
+     en 1 clic, moyenne de classe, impression A4 paysage).
+   * Côté Élèves : frise de progression visuelle des 10 paliers (Blanche → 3e DAN) avec barre de
+     pourcentage et accès direct à la prochaine ceinture à passer.
+5) 📋 Historique dans le vérificateur de codes Pronote (`js/rituels_jeux.js`, `index.html`) :
+   * Mémorisation locale des codes vérifiés (classe, exerciseur, score, date) pour faciliter le
+     report sur Pronote et éviter les doubles vérifications.
+- Cache PWA v201 (`maths4e-paul-hermann-v201`).
 
-2. FICHIERS MODIFIÉS DEPUIS LA v199-v2 (5 fichiers)
----------------------------------------------------
+2. FICHIERS MODIFIÉS DEPUIS LA v200 (8 fichiers)
+------------------------------------------------
 - Racine : index.html, eleves.html, sw.js, LISEZMOI.txt
-- js/    : ateliers_v133.js
+- js/    : questions_jeux.js, ateliers_v133.js, jeux_pro.js, rituels_jeux.js
