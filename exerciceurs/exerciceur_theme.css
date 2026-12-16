@@ -728,3 +728,70 @@ math.math-native mi.math-x {
   font-weight: 700;
 }
 
+
+
+/* ==================== MODE SOMBRE CONFORT DES 12 EXERCISEURS & ACCESSIBILITÉ (v208) ==================== */
+body.ex-dark-mode {
+  --bg-app: #0b1120;
+  --bg-card: #111827;
+  --bg-subtle: #1e293b;
+  --text-main: #f1f5f9;
+  --text-secondary: #cbd5e1;
+  --text-muted: #94a3b8;
+  --border-color: #334155;
+  --border-strong: #475569;
+  background: #0b1120 !important;
+  color: #f1f5f9 !important;
+}
+body.ex-dark-mode #app-shell,
+body.ex-dark-mode main {
+  background: #0b1120 !important;
+  color: #f1f5f9 !important;
+}
+body.ex-dark-mode .bg-white,
+body.ex-dark-mode .bg-slate-50,
+body.ex-dark-mode .bg-slate-100,
+body.ex-dark-mode section > div[class*="rounded"] {
+  background-color: #111827 !important;
+  border-color: #334155 !important;
+  color: #f1f5f9 !important;
+}
+body.ex-dark-mode .text-slate-900,
+body.ex-dark-mode .text-slate-800,
+body.ex-dark-mode .text-slate-700 {
+  color: #f1f5f9 !important;
+}
+body.ex-dark-mode .text-slate-600,
+body.ex-dark-mode .text-slate-500 {
+  color: #cbd5e1 !important;
+}
+body.ex-dark-mode input[type="text"],
+body.ex-dark-mode input[type="number"],
+body.ex-dark-mode select {
+  background-color: #1e293b !important;
+  color: #f8fafc !important;
+  border-color: #475569 !important;
+}
+body.ex-dark-mode nav {
+  background-color: #0f172a !important;
+  border-bottom-color: #334155 !important;
+}
+body.ex-dark-mode .tab-btn:not(.bg-indigo-600) {
+  background-color: #1e293b !important;
+  color: #e2e8f0 !important;
+  border-color: #334155 !important;
+}
+:focus-visible {
+  outline: 3px solid #6366f1 !important;
+  outline-offset: 2px !important;
+}
+body.ex-dark-mode :focus-visible {
+  outline-color: #facc15 !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

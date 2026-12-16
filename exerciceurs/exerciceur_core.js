@@ -1039,6 +1039,7 @@
   }
 
   function launchMiniConfetti() {
+    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     const c = document.createElement('canvas');
     c.style.cssText = 'position:fixed; inset:0; width:100vw; height:100vh; pointer-events:none; z-index:9600;';
     c.width = window.innerWidth; c.height = window.innerHeight;
@@ -1822,6 +1823,7 @@
     function bootCore() {
     injectCoreStyles();
     applyDysUI(getHubDysPref());
+    applyExDarkModeFromStorage();
     injectReturnButton();
     injectPickerDOM();
     initDraggableKeypad();
@@ -1865,6 +1867,31 @@
     rightGroup.insertBefore(pill, rightGroup.firstChild);
   }
 
+  function applyExDarkModeFromStorage() {
+    try {
+      const isDark = localStorage.getItem('ph_maths4e_dark_mode_v1') === '1';
+      document.body.classList.toggle('ex-dark-mode', isDark);
+      const header = document.querySelector('header');
+      const rightGroup = header && (header.querySelector('.flex.items-center.gap-1\.5') || header.lastElementChild);
+      let btn = document.getElementById('ph-core-dark-btn');
+      if (rightGroup && !btn) {
+        btn = document.createElement('button');
+        btn.type = 'button';
+        btn.id = 'ph-core-dark-btn';
+        btn.className = 'bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-100 px-2 py-1.5 rounded-xl text-xs font-bold transition';
+        btn.title = 'Basculer Mode Clair / Mode Sombre';
+        btn.onclick = () => {
+          const next = !document.body.classList.contains('ex-dark-mode');
+          document.body.classList.toggle('ex-dark-mode', next);
+          try { localStorage.setItem('ph_maths4e_dark_mode_v1', next ? '1' : '0'); } catch (e) {}
+          btn.textContent = next ? '☀️' : '🌙';
+        };
+        rightGroup.appendChild(btn);
+      }
+      if (btn) btn.textContent = isDark ? '☀️' : '🌙';
+    } catch (e) {}
+  }
+
   function initExerciseurCloudSync() {
     const flushSessionOnExit = () => {
       try {
@@ -1901,7 +1928,7 @@
     }
     const loadSyncScript = () => {
       const scr = document.createElement('script');
-      scr.src = '../js/cloud_sync.js?v=207';
+      scr.src = '../js/cloud_sync.js?v=208';
       scr.onload = onCloudReady;
       document.head.appendChild(scr);
     };
@@ -1909,7 +1936,7 @@
       loadSyncScript();
     } else {
       const cfgScr = document.createElement('script');
-      cfgScr.src = '../js/cloud_config.js?v=207';
+      cfgScr.src = '../js/cloud_config.js?v=208';
       cfgScr.onload = loadSyncScript;
       cfgScr.onerror = loadSyncScript;
       document.head.appendChild(cfgScr);
