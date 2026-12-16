@@ -7479,3 +7479,21 @@ body.dark-mode div[id$="Overlay"] select { background: #0f172a !important; color
 @media (max-width: 760px) {
   .hub-school-logo { display: none; }
 }
+
+
+/* ==================== ACCESSIBILITÉ RGAA / WCAG (v208) ==================== */
+:focus-visible {
+  outline: 3px solid #6366f1 !important;
+  outline-offset: 2px !important;
+}
+body.dark-mode :focus-visible {
+  outline-color: #facc15 !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
