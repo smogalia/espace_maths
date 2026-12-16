@@ -78,3 +78,13 @@ if ('serviceWorker' in navigator && (window.location.protocol === 'https:' || wi
     }).catch(() => {});
   });
 }
+
+// Restaurer l'état replié du bandeau Essentiels de séance (v209)
+try {
+  if (localStorage.getItem('ph_maths4e_hub_ess_min_v1') === '1') {
+    const g = document.getElementById('hubEssentialsGrid');
+    const b = document.getElementById('btnToggleHubEss');
+    if (g) g.style.display = 'none';
+    if (b) b.textContent = 'Afficher ▾';
+  }
+} catch (e) {}

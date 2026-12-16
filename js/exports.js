@@ -1,3 +1,26 @@
+/* ==================== CHARGEMENT À LA DEMANDE DE html2pdf (ZERO-CDN AU DÉMARRAGE — v209) ==================== */
+let _phHtml2PdfPromise = null;
+function ensureHtml2PdfReady(statusBar, statusText) {
+  if (typeof html2pdf !== 'undefined') return Promise.resolve(true);
+  if (!navigator.onLine) return Promise.resolve(false);
+  if (_phHtml2PdfPromise) return _phHtml2PdfPromise;
+  if (statusBar) statusBar.classList.add('show');
+  if (statusText) statusText.textContent = '⏳ Chargement du moteur PDF (1re utilisation)…';
+  _phHtml2PdfPromise = new Promise((resolve) => {
+    let settled = false;
+    const finish = (ok) => { if (!settled) { settled = true; resolve(ok); } };
+    const timer = setTimeout(() => finish(typeof html2pdf !== 'undefined'), 4500);
+    const s = document.createElement('script');
+    s.src = 'https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js';
+    s.crossOrigin = 'anonymous';
+    s.referrerPolicy = 'no-referrer';
+    s.onload = () => { clearTimeout(timer); finish(typeof html2pdf !== 'undefined'); };
+    s.onerror = () => { clearTimeout(timer); _phHtml2PdfPromise = null; finish(false); };
+    document.head.appendChild(s);
+  });
+  return _phHtml2PdfPromise;
+}
+
 /* ==================== MODALE PRONOTE ==================== */
 function openPronoteModal(markUpToHere) {
   if (markUpToHere) {
@@ -531,7 +554,7 @@ async function downloadFullPdf() {
   const statusText = document.getElementById('pdfStatusText');
   const btn = document.getElementById('btnDownloadFullPdf');
 
-  if (typeof html2pdf === 'undefined') {
+  if (!(await ensureHtml2PdfReady(statusBar, statusText))) {
     statusBar.classList.add('show');
     statusText.textContent = '⚠️ Mode hors ligne : ouverture de la fenêtre d’impression PDF native...';
     setTimeout(openPdfPrintWindow, 400);
@@ -1073,7 +1096,7 @@ async function downloadCarnetPdf() {
     statusText.textContent = '⚠️ Coche au moins un chapitre avant de télécharger le carnet.';
     return;
   }
-  if (typeof html2pdf === 'undefined') {
+  if (!(await ensureHtml2PdfReady(statusBar, statusText))) {
     statusBar.classList.add('show');
     statusText.textContent = '⚠️ Mode hors ligne : ouverture de l’impression PDF native...';
     setTimeout(openCarnetPrintWindow, 400);
@@ -1947,7 +1970,7 @@ async function downloadEvalPdf() {
     statusText.textContent = '⚠️ Sélectionne au moins un exercice pour générer le document.';
     return;
   }
-  if (typeof html2pdf === 'undefined') {
+  if (!(await ensureHtml2PdfReady(statusBar, statusText))) {
     statusBar.classList.add('show');
     statusText.textContent = '⚠️ Mode hors ligne : ouverture de l’impression PDF native...';
     setTimeout(openEvalPrintWindow, 400);
@@ -2385,7 +2408,7 @@ async function downloadPdtPdf() {
     statusText.textContent = '⚠️ Sélectionne au moins un exercice pour générer le plan de travail.';
     return;
   }
-  if (typeof html2pdf === 'undefined') {
+  if (!(await ensureHtml2PdfReady(statusBar, statusText))) {
     statusBar.classList.add('show');
     statusText.textContent = '⚠️ Mode hors ligne : ouverture de l’impression PDF native...';
     setTimeout(openPdtPrintWindow, 400);
@@ -2700,7 +2723,7 @@ async function downloadFcPdf() {
   const statusText = document.getElementById('fcStatusText');
   const btn = document.getElementById('btnDownloadFcPdf');
 
-  if (typeof html2pdf === 'undefined') {
+  if (!(await ensureHtml2PdfReady(statusBar, statusText))) {
     statusBar.classList.add('show');
     statusText.textContent = '⚠️ Mode hors ligne : ouverture de l’impression PDF native...';
     setTimeout(openFcPrintWindow, 400);
@@ -3045,7 +3068,7 @@ async function downloadDnbPdf() {
   const statusBar = document.getElementById('dnbStatusBar');
   const statusText = document.getElementById('dnbStatusText');
   const btn = document.getElementById('btnDownloadDnbPdf');
-  if (typeof html2pdf === 'undefined') {
+  if (!(await ensureHtml2PdfReady(statusBar, statusText))) {
     statusBar.classList.add('show');
     statusText.textContent = '⚠️ Mode hors ligne : ouverture de l’impression PDF native...';
     setTimeout(openDnbPrintWindow, 400);
@@ -3567,7 +3590,7 @@ async function downloadObjContractPdf() {
     if (statusText) statusText.textContent = "⚠️ Aucun objectif dans ce filtre : choisis « Tout le chapitre » ou sélectionne des objectifs dans l'onglet 1.";
     return;
   }
-  if (typeof html2pdf === 'undefined') {
+  if (!(await ensureHtml2PdfReady(statusBar, statusText))) {
     if (statusBar) statusBar.classList.add('show');
     if (statusText) statusText.textContent = '⚠️ Mode hors ligne : ouverture de l’impression PDF native...';
     setTimeout(openObjContractPrintWindow, 350);
