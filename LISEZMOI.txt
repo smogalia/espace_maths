@@ -1,29 +1,47 @@
-ESPACE VIDÉOPROJECTION MATHS 4e — COLLÈGE PAUL HERMANN (v207)
-Configuration Cloud isolée (js/cloud_config.js) + Compte Élève Intégral & Reset Synchronisé
-===========================================================================================
+ESPACE VIDÉOPROJECTION MATHS 4e — COLLÈGE PAUL HERMANN (v208)
+Édition « Excellence, Didactique Adaptative, Ergonomie & Sécurité Renforcée »
+=============================================================================
 
-1. NOUVEAUTÉS DE LA VERSION v207
---------------------------------
-1) ⚙️ Configuration Cloud séparée et permanente (`js/cloud_config.js`) :
-   * Le bloc public `window.PH_CLOUD_DEFAULTS` (Supabase EU + Double écriture Webhook n8n)
-     est désormais isolé dans `js/cloud_config.js`.
-   * Une fois déposé sur GitHub, tu n'as plus jamais besoin de rééditer `js/cloud_sync.js`
-     lors des futures mises à jour.
-   * Chargement automatique de `js/cloud_config.js` dans `index.html`, `eleves.html`,
-     les 12 exerciseurs (`exerciceurs/exerciceur_core.js`) et le cache PWA (`sw.js`).
-2) 🔄 Remise à zéro synchronisée avec la grille locale Ceintures & TBI (`js/cloud_sync.js`) :
-   * Le bouton individuel « ↺ 0 » nettoie à la fois le profil cloud ET la ligne de l'élève
-     dans la grille locale « 🏅 Suivi classe » (tout en gardant son prénom chiffré).
-   * Le bouton « 🗑️ Purge fin d'année » nettoie la base cloud ET toutes les coches de la
-     grille locale Ceintures & TBI (tout en conservant l'objectif collectif et la récompense).
-3) ☁️ Toutes les nouveautés v206 incluses :
-   * Sauvegarde intégrale automatique du compte élève (12 exerciseurs, Parcours, Ceintures & 3 DAN,
-     Boss, Cadenas, Objectifs, Flashcards 3D, Leitner, Défi du jour, Jeux IA, confort Dys/voix),
-     prénom élève chiffré par code, isolation tablettes partagées, filtre classe et fiche détail « 👁️ ».
-- Cache PWA v207 (`maths4e-paul-hermann-v207`).
+1. NOUVEAUTÉS MAJEURES DE LA VERSION v208
+-----------------------------------------
+1) 🔒 SÉCURITÉ, INTÉGRITÉ & RGPD :
+   * Durcissement SQL Supabase (`cloud_setup/supabase_upgrade_v208.sql` & `supabase_setup.sql`) :
+     - Hash SHA-256 natif du Secret Prof + délai anti-brute-force (1,5 s) sur échec.
+     - Plafond strict JSONB à 64 Ko sur `ph_push_profile` (anti-saturation).
+     - Enregistrement en lot `ph_teacher_register_codes` (1 seule requête pour toute la classe)
+       et verrouillage activable par liste blanche (`strict_codes`) contre les faux comptes.
+   * Sanitisation XSS stricte (`phSanitizeMathHtml`) sur le Carnet d'erreurs synchronisé.
+   * Option « 🔒 PC de salle partagé » (Secret Prof gardé en sessionStorage temporaire).
+   * Détecteur discret d'anomalies (`⚠️`) croisant les ceintures du profil avec `activity_logs`.
+   * Modale « 🔒 Mentions RGPD » accessible aux familles dans le pied de page de `eleves.html`.
 
-2. FICHIERS POUR GITHUB (7 fichiers en 3 dossiers — NE PAS uploader cloud_setup/)
----------------------------------------------------------------------------------
-- js/          : cloud_config.js (à déposer 1 seule fois !), cloud_sync.js
-- exerciceurs/ : exerciceur_core.js
+2) 📊 TABLEAU DE BORD PROF AUGMENTÉ & JAUGE COLLECTIVE TBI :
+   * Radar « 🔎 Top 3 des blocages de la classe » agrégé depuis les Carnets d'erreurs anonymes
+     avec lancement direct d'un Flash TBI de remédiation.
+   * Export CSV (`📥 Exporter CSV`) compatible Excel / LibreOffice / Pronote (UTF-8 BOM, `;`).
+   * Bonus d'effort collectif (Défis du jour + bugs réparés) reporté dans la Jauge Collective TBI.
+
+3) 🧠 DIDACTIQUE ADAPTATIVE & LUDO-PÉDAGOGIE (`js/v208_pedago.js`) :
+   * Auto-vérification mathématique réelle (`checkFreeMathAnswer`) sur Automatismes, Défi du jour
+     et Boss de chapitres (fin du biais d'auto-déclaration sur les réponses numériques/algébriques).
+   * Détecteur d'erreurs diagnostiques (5 chapitres clés 4e : Relatifs, Fractions, Pythagore,
+     Calcul littéral / Équations, Puissances) affichant immédiatement l'obstacle identifié.
+   * Indices gradués en 3 paliers (Méthode -> Démarrage -> Exemple analogue) avant la solution.
+   * Pastille de cohérence métacognitive dans « 🎯 Mes Objectifs » (croisée avec les Boss).
+   * Vitrine unifiée « 🏆 Salle des Trophées » (3 familles : Régularité, Méthode, Maîtrise).
+
+4) ✨ ERGONOMIE, PERFORMANCE & ACCESSIBILITÉ (WCAG / RGAA) :
+   * Bandeau d'accueil guidé « 🧭 Par quoi commencer ? » (3 cartes d'action rapides, repliable).
+   * Extraction des 95 Ko de CSS de `eleves.html` vers `css/eleves.css` (cache PWA dédié).
+   * Mode Sombre synchronisé (`🌙 / ☀️`) intégré dans les 12 exerciseurs autonomes.
+   * Remplacement de tous les alert()/confirm()/prompt() natifs par des toasts & modales propres.
+   * Contours clavier `:focus-visible` et respect de `@media (prefers-reduced-motion: reduce)`.
+- Cache PWA v208 (`maths4e-paul-hermann-v208`).
+
+2. DÉPLOIEMENT SUR GITHUB (NE PAS uploader cloud_setup/ ni js/cloud_config.js déjà en place)
+---------------------------------------------------------------------------------------------
+- css/         : app.css, eleves.css (nouveau)
+- js/          : cloud_sync.js, ateliers_v133.js, v208_pedago.js (nouveau)
+- exerciceurs/ : exerciceur_core.js, exerciceur_theme.css
 - Racine /     : index.html, eleves.html, sw.js, LISEZMOI.txt
+(Et dans Supabase SQL Editor : exécuter 1 fois `cloud_setup/supabase_upgrade_v208.sql`.)
