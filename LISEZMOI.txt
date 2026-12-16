@@ -1,33 +1,32 @@
-ESPACE VIDÉOPROJECTION MATHS 4e — COLLÈGE PAUL HERMANN (v205)
-Suivi Cloud Pseudonymisé (Supabase EU + Sauvegarde / Plan B Webhook n8n) & Cartes Codes Élèves
+ESPACE VIDÉOPROJECTION MATHS 4e — COLLÈGE PAUL HERMANN (v206)
+Compte Élève Cloud Intégral (Parcours, 12 Exerciseurs, Ceintures, Boss, Objectifs, Prénom chiffré)
 ====================================================================================================
 
-1. NOUVEAUTÉS DE LA VERSION v205
---------------------------------
-1) ☁️ Module de synchronisation découplé (`js/cloud_sync.js`) :
-   * 3 modes sélectionnables : Supabase EU (principal), Double écriture (Supabase + copie n8n),
-     ou Webhook n8n autonome (Plan B si Supabase tombe ou devient payant).
-   * Zéro donnée nominative dans le cloud : codes anonymes (ex. 4A-7K2) ; la table
-     Code <-> Prénom Nom reste 100 % locale sur l'ordinateur du professeur.
-   * File d'attente hors-ligne (offline queue) : si le Wi-Fi coupe, tout se synchronise dès
-     le retour de la connexion.
-2) 👩‍🏫 Fenêtre Prof « ☁️ Suivi Cloud & Codes Élèves » (`index.html`, `js/ateliers_v133.js`) :
-   * Accessible depuis ⚙️ ▾ → ☁️ Suivi Cloud & Codes Élèves (et depuis 🏅 Suivi classe).
-   * Onglet 1 : Configuration + Test de connexion + copie en 1 clic du bloc config pour GitHub.
-   * Onglet 2 : Générateur de codes anonymes + impression A4 des cartes élèves à coller dans le carnet.
-   * Onglet 3 : Tableau de bord temps réel (ceintures, XP, flamme, bugs, flux d'activités) +
-     bouton « ⬇️ Reporter dans la grille Ceintures & TBI » en 1 clic + purge fin d'année.
-3) 🎓 Côté Élèves (`eleves.html`) :
-   * Bouton « 🔑 Mon code classe » dans le Passeport (visible dès que le cloud est configuré)
-     pour synchroniser sa progression sur tous ses appareils.
-4) 📁 Dossier `cloud_setup/` prêt à l'emploi (ne pas uploader sur GitHub, à garder sur ton PC) :
-   * `supabase_setup.sql` : script SQL complet à coller dans Supabase SQL Editor.
-   * `n8n_backup_supabase_to_drive.json` : workflow n8n de sauvegarde nocturne (22h) sur Google
-     Drive qui empêche aussi la mise en veille des 7 jours de Supabase.
-   * `n8n_plan_b_webhook.json` : workflow n8n de secours (Double écriture ou Plan B autonome).
-- Cache PWA v205 (`maths4e-paul-hermann-v205`).
+1. NOUVEAUTÉS DE LA VERSION v206 (consolidation complète v205b → v206)
+----------------------------------------------------------------------
+1) ☁️ Sauvegarde intégrale automatique du compte élève (`js/cloud_sync.js`, `exerciceurs/exerciceur_core.js`) :
+   * Intercepteur localStorage automatique : toute progression sur le Portail Élèves ET les 12
+     Exerciseurs autonomes (XP, records Chrono, Parcours 4e, Ceintures & 3 DAN, Boss, Cadenas,
+     Objectifs 4e, Flashcards 3D, boîtes Leitner, Défi du jour & flamme, Jeux vs IA, Carnet
+     d'erreurs, Énigmes, thèmes & préférences Dys/voix) est synchronisée automatiquement.
+   * Envoi sécurisé `keepalive` à la fermeture d'onglet (`pagehide` / `visibilitychange`).
+   * Pastille de compte élève directement affichée dans l'en-tête des 12 exerciseurs.
+2) 👋 Accueil personnalisé par prénom chiffré + Isolation tablettes partagées (`js/cloud_sync.js`) :
+   * Prénom élève chiffré côté client par son code anonyme (illisible dans Supabase / Drive) :
+     pastille « 👋 Bonjour Prénom » dans le Passeport + pré-remplissage des diplômes.
+   * Nettoyage automatique de la session locale lors d'un changement de code ou à la déconnexion
+     (tablettes partagées) + bouton individuel « ↺ 0 » côté Prof.
+   * Tableau de bord Prof enrichi : filtre par classe, colonnes Exerciseurs (/12), Boss (/19),
+     Objectifs, et modale « 👁️ » Fiche détaillée par élève (détail des 12 exerciseurs).
+3) 🌙 Correctifs Portail Élèves (`eleves.html`) & Webhook n8n Plan B (`cloud_setup/`) :
+   * Contraste Mode Sombre corrigé sur la barre d'onglets (`.tabs`, `.tab-btn`), sous-onglets,
+     pastilles Passeport et pied de page.
+   * Correctif balise `<script>` en fin de page `eleves.html`.
+   * Correctif CORS sans preflight OPTIONS (`text/plain`) pour le Plan B Webhook n8n.
+- Cache PWA v206 (`maths4e-paul-hermann-v206`).
 
-2. FICHIERS POUR GITHUB (6 fichiers — NE PAS uploader le dossier cloud_setup/)
-------------------------------------------------------------------------------
-- js/    : cloud_sync.js (NOUVEAU), ateliers_v133.js
-- Racine : index.html, eleves.html, sw.js, LISEZMOI.txt
+2. FICHIERS POUR GITHUB (6 fichiers en 3 dossiers — NE PAS uploader cloud_setup/)
+---------------------------------------------------------------------------------
+- exerciceurs/ : exerciceur_core.js
+- js/          : cloud_sync.js  (⚠️ puis recoller ton bloc PH_CLOUD_DEFAULTS en haut du fichier)
+- Racine /     : index.html, eleves.html, sw.js, LISEZMOI.txt
