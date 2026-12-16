@@ -7463,3 +7463,19 @@ body.dark-mode div[id$="Overlay"]:not(.flash-overlay) [style*="color:#64748b"] {
 body.dark-mode div[id$="Overlay"] input,
 body.dark-mode div[id$="Overlay"] textarea,
 body.dark-mode div[id$="Overlay"] select { background: #0f172a !important; color: #f8fafc !important; border-color: #475569 !important; }
+
+/* ==================== BANNIÈRE LOGO COLLÈGE PAUL HERMANN (v203) ==================== */
+.hub-brand { display: flex; align-items: center; gap: 10px; }
+.hub-school-logo {
+  height: 38px;
+  width: auto;
+  border-radius: 7px;
+  border: 1.5px solid rgba(255, 255, 255, 0.85);
+  background: #ffffff;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.22);
+  flex-shrink: 0;
+  object-fit: contain;
+}
+@media (max-width: 760px) {
+  .hub-school-logo { display: none; }
+}
