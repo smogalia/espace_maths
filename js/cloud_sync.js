@@ -4,12 +4,16 @@
  * Zéro donnée nominative dans le cloud (correspondance Code <-> Nom 100% locale)
  * ========================================================================== */
 
+/* --- CONFIGURATION PUBLIQUE PAR DÉFAUT (à coller ici après création Supabase) ---
+ * Important : la clé "anon" Supabase est conçue pour être publique côté client
+ * (protégée par RLS + fonctions SQL RPC). Ne JAMAIS mettre le secret Prof ici !
+ */
 const PH_CLOUD_DEFAULTS = {
-  mode: 'supabase',
-  supabaseUrl: 'https://tdzxyyiciiowdqjzwcio.supabase.co',
-  supabaseAnonKey: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InRkenh5eWljaWlvd2Rxanp3Y2lvIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc0MDk4MDEsImV4cCI6MjExMjk4NTgwMX0.vUPwIeuvSzEOdukfADrQQ6ooOZilPDXL4kXPNyG-M5s',
-  webhookUrl: 'https://n8n.srv812211.hstgr.cloud/webhook-test/maths4e-sync',
-  webhookPublicToken: 'ph4e_public_2026'
+  mode: 'supabase',       // 'supabase' | 'dual' | 'webhook'
+  supabaseUrl: '',        // ex: 'https://xxxxxxxxxxxx.supabase.co'
+  supabaseAnonKey: '',    // clé publique "anon / publishable" de Supabase
+  webhookUrl: '',         // optionnel : URL webhook n8n (sauvegarde temps réel ou Plan B)
+  webhookPublicToken: ''  // optionnel : jeton public léger envoyé dans X-PH-Token
 };
 
 const PH_CLOUD_CFG_KEY       = 'ph_maths4e_cloud_cfg_v1';
@@ -280,13 +284,17 @@ async function callSupabaseRpc(cfg, rpcName, payload) {
 
 async function callN8nWebhook(cfg, action, payload, teacherSecret) {
   if (!cfg.webhookUrl) throw new Error('URL Webhook n8n non renseignée.');
-  const headers = { 'Content-Type': 'application/json' };
-  if (cfg.webhookPublicToken) headers['X-PH-Token'] = cfg.webhookPublicToken;
-  if (teacherSecret) headers['X-PH-Teacher-Secret'] = teacherSecret;
+  // Requête CORS simple (text/plain sans en-tête personnalisé) : évite le blocage preflight OPTIONS sur n8n
   const resp = await fetch(cfg.webhookUrl, {
     method: 'POST',
-    headers,
-    body: JSON.stringify({ action, payload, ts: new Date().toISOString() })
+    headers: { 'Content-Type': 'text/plain;charset=UTF-8' },
+    body: JSON.stringify({
+      action,
+      payload,
+      publicToken: cfg.webhookPublicToken || '',
+      teacherSecret: teacherSecret || '',
+      ts: new Date().toISOString()
+    })
   });
   if (!resp.ok) {
     const txt = await resp.text().catch(() => '');
