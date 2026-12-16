@@ -9,18 +9,20 @@
  * (protégée par RLS + fonctions SQL RPC). Ne JAMAIS mettre le secret Prof ici !
  */
 const PH_CLOUD_DEFAULTS = {
-  mode: 'dual',
-  supabaseUrl: 'https://tdzxyyiciiowdqjzwcio.supabase.co',
-  supabaseAnonKey: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InRkenh5eWljaWlvd2Rxanp3Y2lvIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc0MDk4MDEsImV4cCI6MjExMjk4NTgwMX0.vUPwIeuvSzEOdukfADrQQ6ooOZilPDXL4kXPNyG-M5s',
-  webhookUrl: 'https://n8n.srv812211.hstgr.cloud/webhook/maths4e-sync',
-  webhookPublicToken: 'ph4e_public_2026'
+  mode: 'supabase',       // 'supabase' | 'dual' | 'webhook'
+  supabaseUrl: '',        // ex: 'https://xxxxxxxxxxxx.supabase.co'
+  supabaseAnonKey: '',    // clé publique "anon / publishable" de Supabase
+  webhookUrl: '',         // optionnel : URL webhook n8n (sauvegarde temps réel ou Plan B)
+  webhookPublicToken: ''  // optionnel : jeton public léger envoyé dans X-PH-Token
 };
 
 const PH_CLOUD_CFG_KEY       = 'ph_maths4e_cloud_cfg_v1';
 const PH_CLOUD_TEACHER_KEY   = 'ph_maths4e_cloud_teacher_secret_v1';
 const PH_CLOUD_STU_CODE_KEY  = 'ph_maths4e_cloud_student_code_v1';
+const PH_CLOUD_STU_FN_KEY    = 'ph_maths4e_cloud_student_fn_v1';
 const PH_CLOUD_QUEUE_KEY     = 'ph_maths4e_cloud_queue_v1';
 const PH_CLOUD_ROSTER_KEY    = 'ph_maths4e_cloud_roster_codes_v1';
+const PH_CLOUD_ROSTER_FN_KEY = 'ph_maths4e_cloud_roster_fn_v1';
 const PH_CLOUD_META_KEY      = 'ph_maths4e_cloud_meta_v1';
 
 const PH_SYNCED_LOCAL_KEYS = [
@@ -95,13 +97,93 @@ function getStudentCloudCode() {
   try { return String(localStorage.getItem(PH_CLOUD_STU_CODE_KEY) || '').trim().toUpperCase(); } catch (e) { return ''; }
 }
 
+function getStudentCloudFirstName() {
+  try { return String(localStorage.getItem(PH_CLOUD_STU_FN_KEY) || '').trim(); } catch (e) { return ''; }
+}
+
+function setStudentCloudFirstName(fn) {
+  const clean = String(fn || '').trim().slice(0, 32);
+  try {
+    if (clean) {
+      localStorage.setItem(PH_CLOUD_STU_FN_KEY, clean);
+      // Pré-remplit aussi le prénom des Diplômes de Ceintures s'il n'est pas encore renseigné
+      if (!localStorage.getItem('ph_maths4e_student_name_v1')) {
+        localStorage.setItem('ph_maths4e_student_name_v1', clean);
+      }
+    } else {
+      localStorage.removeItem(PH_CLOUD_STU_FN_KEY);
+    }
+  } catch (e) {}
+  return clean;
+}
+
 function setStudentCloudCode(code) {
+  const prev = getStudentCloudCode();
   const clean = String(code || '').trim().toUpperCase().replace(/[^A-Z0-9-]/g, '');
   try {
+    if (clean !== prev) localStorage.removeItem(PH_CLOUD_STU_FN_KEY);
     if (clean) localStorage.setItem(PH_CLOUD_STU_CODE_KEY, clean);
     else localStorage.removeItem(PH_CLOUD_STU_CODE_KEY);
   } catch (e) {}
   return clean;
+}
+
+function _phFnKeyByte(keyStr, idx) {
+  let h = (2166136261 ^ Math.imul(idx + 1, 2654435761)) >>> 0;
+  for (let i = 0; i < keyStr.length; i++) {
+    h ^= keyStr.charCodeAt(i);
+    h = Math.imul(h, 16777619) >>> 0;
+  }
+  h ^= (h >>> 13);
+  h = Math.imul(h, 1597334677) >>> 0;
+  return (h >>> 16) & 0xFF;
+}
+
+function encodeStudentFirstName(firstName, stuCode) {
+  const cleanName = String(firstName || '').trim().slice(0, 32);
+  const code = String(stuCode || '').trim().toUpperCase();
+  if (!cleanName || code.length < 3) return '';
+  try {
+    const utf8 = unescape(encodeURIComponent('PH:' + cleanName));
+    const key = `${code}|PH4E_FN_V1|HERMANN`;
+    let bin = '';
+    for (let i = 0; i < utf8.length; i++) {
+      bin += String.fromCharCode(utf8.charCodeAt(i) ^ _phFnKeyByte(key, i));
+    }
+    return 'v1:' + btoa(bin);
+  } catch (e) { return ''; }
+}
+
+function decodeStudentFirstName(encoded, stuCode) {
+  const raw = String(encoded || '').trim();
+  const code = String(stuCode || '').trim().toUpperCase();
+  if (!raw.startsWith('v1:') || code.length < 3) return '';
+  try {
+    const bin = atob(raw.slice(3));
+    const key = `${code}|PH4E_FN_V1|HERMANN`;
+    let utf8 = '';
+    for (let i = 0; i < bin.length; i++) {
+      utf8 += String.fromCharCode(bin.charCodeAt(i) ^ _phFnKeyByte(key, i));
+    }
+    const decoded = decodeURIComponent(escape(utf8));
+    if (!decoded.startsWith('PH:')) return '';
+    return decoded.slice(3).trim().slice(0, 32);
+  } catch (e) { return ''; }
+}
+
+function extractDefaultFirstName(fullName) {
+  const raw = String(fullName || '').trim().replace(/\s+/g, ' ');
+  if (!raw) return '';
+  const tokens = raw.split(' ');
+  if (tokens.length === 1) return tokens[0].slice(0, 24);
+  const isAllCaps = (t) => t.length >= 2 && t === t.toUpperCase() && t !== t.toLowerCase();
+  // Format Pronote courant : "DUPONT Lucas" ou "DE LA TOUR Marie-Claire"
+  if (isAllCaps(tokens[0])) {
+    const firstNonCaps = tokens.find(t => !isAllCaps(t) && !/^[A-Z]\.?$/.test(t));
+    if (firstNonCaps) return firstNonCaps.slice(0, 24);
+  }
+  // Format "Lucas M." ou "Lucas Martin"
+  return tokens[0].slice(0, 24);
 }
 
 function inferClassCodeFromStudentCode(stuCode) {
@@ -132,6 +214,13 @@ function inferClassCodeFromStudentCode(stuCode) {
 /* ==================== CAPTURE & FUSION DE L'ÉTAT ÉLÈVE (ZERO PII) ==================== */
 function captureStudentCloudState() {
   const state = { v: 1, keys: {}, ex: {} };
+  const curFn = getStudentCloudFirstName();
+  const curCode = getStudentCloudCode();
+  const curFn = getStudentCloudFirstName();
+  if (curFn && curCode) {
+    const enc = encodeStudentFirstName(curFn, curCode);
+    if (enc) state.fnEnc = enc;
+  }
   PH_SYNCED_LOCAL_KEYS.forEach(k => {
     try {
       const raw = localStorage.getItem(k);
@@ -352,10 +441,31 @@ function enqueueCloudItem(item) {
 
 function updateStudentSyncBadgeUi() {
   const el = document.getElementById('stuCloudSyncPill');
-  if (!el) return;
   const code = getStudentCloudCode();
+  const fn = getStudentCloudFirstName();
   const cfg = getCloudConfig();
   const qLen = loadCloudQueue().length;
+
+  // Pastille de bienvenue « 👋 Bonjour Prénom » dans le Passeport
+  const passLeft = document.querySelector('#passportBar .passport-left');
+  let greetEl = document.getElementById('stuCloudGreetingPill');
+  if (passLeft && code && fn && isCloudConfigured(cfg)) {
+    if (!greetEl) {
+      greetEl = document.createElement('span');
+      greetEl.id = 'stuCloudGreetingPill';
+      greetEl.className = 'passport-pill';
+      greetEl.style.cssText = 'background:#e0e7ff; color:#312e81; border-color:#a5b4fc; font-weight:900; cursor:pointer;';
+      greetEl.title = 'Connecté avec ton code classe anonyme';
+      greetEl.onclick = openStudentCloudCodeModal;
+      passLeft.insertBefore(greetEl, passLeft.firstChild);
+    }
+    greetEl.textContent = `👋 Bonjour ${fn}`;
+    greetEl.style.display = 'inline-flex';
+  } else if (greetEl) {
+    greetEl.style.display = 'none';
+  }
+
+  if (!el) return;
   if (!isCloudConfigured(cfg)) {
     el.style.display = 'none';
     return;
@@ -368,26 +478,27 @@ function updateStudentSyncBadgeUi() {
     el.textContent = '🔑 Mon code classe';
     return;
   }
+  const tagLabel = fn ? `${fn} • ${code}` : code;
   if (phCloudStatusState === 'syncing') {
     el.style.background = '#e0f2fe';
     el.style.color = '#0369a1';
     el.style.borderColor = '#7dd3fc';
-    el.textContent = `☁️ ${code} • Synchro…`;
+    el.textContent = `☁️ ${tagLabel} • Synchro…`;
   } else if (phCloudStatusState === 'offline' || qLen > 0) {
     el.style.background = '#ffedd5';
     el.style.color = '#9a3412';
     el.style.borderColor = '#fdba74';
-    el.textContent = `📴 ${code} (${qLen} en attente)`;
+    el.textContent = `📴 ${tagLabel} (${qLen} en attente)`;
   } else if (phCloudStatusState === 'error') {
     el.style.background = '#fef2f2';
     el.style.color = '#991b1b';
     el.style.borderColor = '#fca5a5';
-    el.textContent = `⚠️ ${code} • Hors-ligne`;
+    el.textContent = `⚠️ ${tagLabel} • Hors-ligne`;
   } else {
     el.style.background = '#dcfce7';
     el.style.color = '#166534';
     el.style.borderColor = '#86efac';
-    el.textContent = `☁️ ${code} ✓`;
+    el.textContent = `☁️ ${tagLabel} ✓`;
   }
 }
 
@@ -472,17 +583,26 @@ async function pullStudentCloudProfile() {
   updateStudentSyncBadgeUi();
   try {
     const remote = await dispatchCloudAction('pull_profile', { p_student_code: code }, null);
-    if (remote && typeof remote === 'object' && (remote.keys || remote.ex)) {
-      mergeStudentCloudState(remote);
-      if (typeof applySavedStudentTheme === 'function') applySavedStudentTheme();
-      if (typeof renderPassportBar === 'function') renderPassportBar();
-      if (typeof renderDefisPanel === 'function' && typeof currentTab !== 'undefined' && currentTab === 'defis') renderDefisPanel();
+    let resolvedFirstName = getStudentCloudFirstName();
+    if (remote && typeof remote === 'object') {
+      if (remote.fnEnc) {
+        const decFn = decodeStudentFirstName(remote.fnEnc, code);
+        if (decFn) {
+          resolvedFirstName = setStudentCloudFirstName(decFn);
+        }
+      }
+      if (remote.keys || remote.ex) {
+        mergeStudentCloudState(remote);
+        if (typeof applySavedStudentTheme === 'function') applySavedStudentTheme();
+        if (typeof renderPassportBar === 'function') renderPassportBar();
+        if (typeof renderDefisPanel === 'function' && typeof currentTab !== 'undefined' && currentTab === 'defis') renderDefisPanel();
+      }
     }
     // Pousse ensuite l'état fusionné pour que le cloud ait le max des 2 appareils
     scheduleStudentCloudPush(true);
     phCloudStatusState = 'ok';
     updateStudentSyncBadgeUi();
-    return { ok: true, found: !!(remote && (remote.keys || remote.ex)) };
+    return { ok: true, found: !!(remote && (remote.keys || remote.ex || remote.fnEnc)), firstName: resolvedFirstName };
   } catch (e) {
     phCloudStatusState = 'error';
     phCloudLastMsg = e.message || 'Erreur';
@@ -520,7 +640,7 @@ function openStudentCloudCodeModal() {
         <button type="button" class="btn btn-primary" onclick="submitStudentCloudCode()">Valider</button>
       </div>
       <div id="stuCloudCodeFeedback" style="font-size:0.82rem; font-weight:700; color:#334155;">
-        ${!isCloudConfigured(cfg) ? 'ℹ️ La synchronisation classe n’est pas encore activée par le professeur.' : (curCode ? `✅ Actuellement connecté avec le code <code>${_cloudEsc(curCode)}</code>.` : 'Saisis ton code pour synchroniser ta progression.')}
+        ${!isCloudConfigured(cfg) ? 'ℹ️ La synchronisation classe n’est pas encore activée par le professeur.' : (curCode ? `✅ ${curFn ? `<strong>👋 Bonjour ${_cloudEsc(curFn)} !</strong> ` : ''}Connecté avec le code <code>${_cloudEsc(curCode)}</code>.` : 'Saisis ton code pour synchroniser ta progression.')}
       </div>
       <div style="display:flex; justify-content:space-between; gap:8px; flex-wrap:wrap; border-top:1px solid #e2e8f0; padding-top:8px;">
         ${curCode ? `<button type="button" class="btn btn-secondary" style="font-size:0.78rem; color:#b91c1c;" onclick="disconnectStudentCloudCode()">Déconnecter cet appareil</button>` : '<span></span>'}
@@ -543,7 +663,8 @@ async function submitStudentCloudCode() {
   if (fb) fb.innerHTML = '<span style="color:#0369a1;">⏳ Synchronisation de ta progression en cours…</span>';
   const res = await pullStudentCloudProfile();
   if (res.ok) {
-    if (fb) fb.innerHTML = `<span style="color:#15803d;">✅ Code <code>${_cloudEsc(clean)}</code> synchronisé ! ${res.found ? 'Ta progression a été récupérée et fusionnée.' : 'Ton profil cloud vient d’être créé.'}</span>`;
+    const greetHtml = res.firstName ? `<div style="font-size:1.05rem; margin-bottom:4px; color:#312e81;">👋 Bonjour <strong>${_cloudEsc(res.firstName)}</strong> !</div>` : '';
+    if (fb) fb.innerHTML = `${greetHtml}<span style="color:#15803d;">✅ Code <code>${_cloudEsc(clean)}</code> synchronisé ! ${res.found ? 'Ta progression a été récupérée et fusionnée.' : 'Ton profil cloud vient d’être créé.'}</span>`;
   } else {
     if (fb) fb.innerHTML = `<span style="color:#b45309;">📴 Code <code>${_cloudEsc(clean)}</code> enregistré localement. Synchro automatique dès que le réseau sera disponible.</span>`;
   }
@@ -552,6 +673,7 @@ async function submitStudentCloudCode() {
 
 function disconnectStudentCloudCode() {
   setStudentCloudCode('');
+  setStudentCloudFirstName('');
   phCloudStatusState = 'idle';
   updateStudentSyncBadgeUi();
   const ov = document.getElementById('stuCloudCodeOverlay');
@@ -568,6 +690,91 @@ function loadCloudRosterCodes() {
 
 function saveCloudRosterCodes(map) {
   try { localStorage.setItem(PH_CLOUD_ROSTER_KEY, JSON.stringify(map || {})); } catch (e) {}
+}
+
+function loadCloudRosterFirstNames() {
+  try {
+    const p = JSON.parse(localStorage.getItem(PH_CLOUD_ROSTER_FN_KEY) || '{}');
+    return (p && typeof p === 'object') ? p : {};
+  } catch (e) { return {}; }
+}
+
+function saveCloudRosterFirstNames(map) {
+  try { localStorage.setItem(PH_CLOUD_ROSTER_FN_KEY, JSON.stringify(map || {})); } catch (e) {}
+}
+
+function getDisplayFirstNameForStudent(cid, studentName) {
+  const fnMap = loadCloudRosterFirstNames();
+  if (fnMap[cid] && typeof fnMap[cid][studentName] === 'string' && fnMap[cid][studentName].trim()) {
+    return fnMap[cid][studentName].trim();
+  }
+  return extractDefaultFirstName(studentName);
+}
+
+function updateSingleStudentFirstName(studentName, newFn) {
+  if (typeof getTrackerClassAndStudents !== 'function') return;
+  const { cid } = getTrackerClassAndStudents();
+  const fnMap = loadCloudRosterFirstNames();
+  if (!fnMap[cid]) fnMap[cid] = {};
+  const clean = String(newFn || '').trim().slice(0, 32);
+  if (clean) fnMap[cid][studentName] = clean;
+  else delete fnMap[cid][studentName];
+  saveCloudRosterFirstNames(fnMap);
+}
+
+async function preloadEncryptedFirstNamesForActiveClass() {
+  const fb = document.getElementById('csRosterFeedback');
+  const sec = getTeacherSecret();
+  if (!isCloudConfigured() || !sec) {
+    if (fb) fb.innerHTML = '<span style="color:#b91c1c;">⚠️ Renseigne d’abord ta configuration Cloud et ton Secret Prof dans l’onglet Configuration.</span>';
+    return;
+  }
+  if (typeof getTrackerClassAndStudents !== 'function') return;
+  const { cls, cid, students } = getTrackerClassAndStudents();
+  const roster = loadCloudRosterCodes()[cid] || {};
+  const targets = students
+    .map(st => ({ name: st, code: String(roster[st] || '').trim().toUpperCase(), fn: getDisplayFirstNameForStudent(cid, st) }))
+    .filter(x => x.code.length >= 3 && x.fn);
+
+  if (!targets.length) {
+    if (fb) fb.innerHTML = '<span style="color:#b45309;">⚠️ Génère d’abord les codes anonymes des élèves de cette classe.</span>';
+    return;
+  }
+
+  if (fb) fb.innerHTML = '<span style="color:#0369a1;">⏳ Lecture des profils existants (pour ne rien écraser)…</span>';
+  try {
+    const dash = await dispatchCloudAction('teacher_dashboard', { p_teacher_secret: sec }, sec);
+    const existingByCode = {};
+    if (dash && Array.isArray(dash.profiles)) {
+      dash.profiles.forEach(p => {
+        const c = String(p.student_code || '').toUpperCase();
+        if (c && p.state_json && typeof p.state_json === 'object') existingByCode[c] = p.state_json;
+      });
+    }
+
+    let okCount = 0;
+    for (let i = 0; i < targets.length; i++) {
+      const t = targets[i];
+      if (fb) fb.innerHTML = `<span style="color:#0369a1;">⏳ Envoi des prénoms chiffrés (${i + 1} / ${targets.length})…</span>`;
+      const prevState = existingByCode[t.code] || { v: 1, keys: {}, ex: {} };
+      const nextState = {
+        ...prevState,
+        v: prevState.v || 1,
+        keys: prevState.keys || {},
+        ex: prevState.ex || {},
+        fnEnc: encodeStudentFirstName(t.fn, t.code)
+      };
+      await dispatchCloudAction('push_profile', {
+        p_student_code: t.code,
+        p_class_code: inferClassCodeFromStudentCode(t.code),
+        p_state: nextState
+      }, null);
+      okCount++;
+    }
+    if (fb) fb.innerHTML = `<span style="color:#15803d;">✅ ${okCount} prénom(s) chiffré(s) envoyés pour ${_cloudEsc(cls.name || 'la classe')} ! Chaque élève verra « 👋 Bonjour Prénom » dès qu’il saisira son code (aucun nom en clair dans Supabase).</span>`;
+  } catch (e) {
+    if (fb) fb.innerHTML = `<span style="color:#b91c1c;">❌ Erreur : ${_cloudEsc(e.message || e)}</span>`;
+  }
 }
 
 function makeClassPrefix(clsName) {
@@ -621,7 +828,7 @@ function updateSingleStudentRosterCode(studentName, newCode) {
 }
 
 function exportCloudRosterJson() {
-  const data = { exportedAt: new Date().toISOString(), roster: loadCloudRosterCodes() };
+  const data = { exportedAt: new Date().toISOString(), roster: loadCloudRosterCodes(), firstNames: loadCloudRosterFirstNames() };
   const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
@@ -641,6 +848,9 @@ function importCloudRosterJson(ev) {
       if (incoming && typeof incoming === 'object') {
         const merged = { ...loadCloudRosterCodes(), ...incoming };
         saveCloudRosterCodes(merged);
+        if (parsed.firstNames && typeof parsed.firstNames === 'object') {
+          saveCloudRosterFirstNames({ ...loadCloudRosterFirstNames(), ...parsed.firstNames });
+        }
         renderCloudSyncModalBody();
       }
     } catch (e) { alert('Fichier JSON invalide.'); }
@@ -898,29 +1108,41 @@ function renderCloudSyncModalBody() {
           </div>
           <div style="display:flex; gap:6px; flex-wrap:wrap;">
             <button type="button" class="btn btn-primary" style="font-size:0.78rem;" onclick="generateMissingCodesForActiveClass()">🎲 Générer les codes manquants</button>
+            <button type="button" class="btn btn-indigo" style="font-size:0.78rem; background:#4f46e5; color:#fff;" onclick="preloadEncryptedFirstNamesForActiveClass()" title="Envoie uniquement le prénom chiffré avec le code de chaque élève (illisible sans le code)">📤 Pré-charger les prénoms (chiffrés)</button>
             <button type="button" class="btn btn-success" style="font-size:0.78rem;" onclick="printStudentCodeCardsPdf()">🖨️ Imprimer cartes élèves (A4)</button>
             <button type="button" class="btn btn-secondary" style="font-size:0.78rem;" onclick="exportCloudRosterJson()">💾 Exporter (.json)</button>
             <button type="button" class="btn btn-secondary" style="font-size:0.78rem;" onclick="document.getElementById('csImportRosterInp').click()">📂 Importer</button>
             <input type="file" id="csImportRosterInp" accept=".json" style="display:none;" onchange="importCloudRosterJson(event)">
           </div>
         </div>
-        <div style="max-height:48vh; overflow:auto; border:1px solid #e2e8f0; border-radius:10px;">
+        <div id="csRosterFeedback" style="font-size:0.8rem; font-weight:700; color:#475569;">
+          💡 Astuce : clique sur <strong>📤 Pré-charger les prénoms (chiffrés)</strong> pour que l’élève voie « 👋 Bonjour Prénom » dès qu’il tape son code (chiffré par son code, illisible en base).
+        </div>
+        <div style="max-height:46vh; overflow:auto; border:1px solid #e2e8f0; border-radius:10px;">
           ${clsInfo.students.length ? `
             <table style="width:100%; border-collapse:collapse; font-size:0.82rem;">
               <thead>
                 <tr style="background:#f1f5f9;">
                   <th style="text-align:left; padding:7px 10px; border-bottom:1.5px solid #cbd5e1;">Élève (local uniquement)</th>
+                  <th style="text-align:left; padding:7px 10px; border-bottom:1.5px solid #cbd5e1;">Prénom affiché à l’élève</th>
                   <th style="text-align:left; padding:7px 10px; border-bottom:1.5px solid #cbd5e1;">Code anonyme (cloud)</th>
                 </tr>
               </thead>
               <tbody>
-                ${clsInfo.students.map(st => `
+                ${clsInfo.students.map(st => {
+                  const stEsc = _cloudEsc(st).replace(/'/g, "\\'");
+                  const fnVal = getDisplayFirstNameForStudent(clsInfo.cid, st);
+                  return `
                   <tr style="border-bottom:1px solid #e2e8f0;">
                     <td style="padding:6px 10px; font-weight:800;">${_cloudEsc(st)}</td>
                     <td style="padding:5px 10px;">
-                      <input type="text" class="hub-input" style="font-family:monospace; font-weight:900; width:145px; padding:4px 8px; text-transform:uppercase;" value="${_cloudEsc(roster[st] || '')}" placeholder="Ex : 4A-7K2" onchange="updateSingleStudentRosterCode('${_cloudEsc(st).replace(/'/g, "\\'")}', this.value)">
+                      <input type="text" class="hub-input" style="width:140px; padding:4px 8px; font-weight:700;" value="${_cloudEsc(fnVal)}" placeholder="Prénom" onchange="updateSingleStudentFirstName('${stEsc}', this.value)">
                     </td>
-                  </tr>`).join('')}
+                    <td style="padding:5px 10px;">
+                      <input type="text" class="hub-input" style="font-family:monospace; font-weight:900; width:145px; padding:4px 8px; text-transform:uppercase;" value="${_cloudEsc(roster[st] || '')}" placeholder="Ex : 4A-7K2" onchange="updateSingleStudentRosterCode('${stEsc}', this.value)">
+                    </td>
+                  </tr>`;
+                }).join('')}
               </tbody>
             </table>
           ` : `<div style="padding:20px; text-align:center; color:#64748b; font-weight:700;">Aucun élève dans la classe active. Ajoute tes élèves dans ⚙️ Réglages → Classes &amp; Élèves.</div>`}
@@ -1029,6 +1251,7 @@ window.PH_CLOUD = {
   getConfig: getCloudConfig,
   isConfigured: isCloudConfigured,
   getStudentCode: getStudentCloudCode,
+  getStudentFirstName: getStudentCloudFirstName,
   pullProfile: pullStudentCloudProfile,
   schedulePush: scheduleStudentCloudPush,
   logActivity: logStudentCloudActivity,
@@ -1045,6 +1268,8 @@ window.copyCloudDefaultsSnippet = copyCloudDefaultsSnippet;
 window.copyMagicStudentPortalLink = copyMagicStudentPortalLink;
 window.generateMissingCodesForActiveClass = generateMissingCodesForActiveClass;
 window.updateSingleStudentRosterCode = updateSingleStudentRosterCode;
+window.updateSingleStudentFirstName = updateSingleStudentFirstName;
+window.preloadEncryptedFirstNamesForActiveClass = preloadEncryptedFirstNamesForActiveClass;
 window.exportCloudRosterJson = exportCloudRosterJson;
 window.importCloudRosterJson = importCloudRosterJson;
 window.printStudentCodeCardsPdf = printStudentCodeCardsPdf;
