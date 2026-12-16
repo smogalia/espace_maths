@@ -5,7 +5,7 @@
  *     bascule instantanée sur le cache si hors-ligne au collège).
  *   - Images & icônes statiques : Cache-First avec rafraîchissement en arrière-plan.
  * ========================================================================== */
-const CACHE_NAME = 'maths4e-paul-hermann-v204';
+const CACHE_NAME = 'maths4e-paul-hermann-v205';
 const PRECACHE_URLS = [
   './',
   './index.html',
@@ -103,7 +103,8 @@ const PRECACHE_URLS = [
   './mathematiciens.html',
   './js/visual_lab.js',
   './js/v189_games_parity.js',
-  './js/v195_modules.js'
+  './js/v195_modules.js',
+    './js/cloud_sync.js'
 ];
 
 self.addEventListener('install', (event) => {

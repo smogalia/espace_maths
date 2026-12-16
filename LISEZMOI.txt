@@ -1,28 +1,33 @@
-ESPACE VIDÉOPROJECTION MATHS 4e — COLLÈGE PAUL HERMANN (v204)
-Gamification Complète : Jauge Collective TBI, Flamme Défi du Jour & Bouclier, Réparer mes Erreurs & Cartes de Mathématiciens
+ESPACE VIDÉOPROJECTION MATHS 4e — COLLÈGE PAUL HERMANN (v205)
+Suivi Cloud Pseudonymisé (Supabase EU + Sauvegarde / Plan B Webhook n8n) & Cartes Codes Élèves
 ====================================================================================================
 
-1. NOUVEAUTÉS DE LA VERSION v204
+1. NOUVEAUTÉS DE LA VERSION v205
 --------------------------------
-1) 🤝 Jauge Collective de Classe au TBI (`js/ateliers_v133.js`) :
-   * Reliée directement à la grille « 🏅 Suivi classe » des Ceintures & 3 DAN.
-   * Objectif commun et récompense collective paramétrables par classe, paliers (25 %, 50 %,
-     75 %, 100 %) et bouton « 🤝 Projeter la Jauge Collective TBI » plein écran.
-2) 🔥 Flamme d’assiduité & 🛡️ Bouclier hebdo sur le Défi du Jour (`eleves.html`) :
-   * Compteur de jours consécutifs sur le Défi du Jour commun (3 questions), record personnel,
-     bonus XP aux paliers (3, 7, 14 jours) et 1 bouclier automatique par semaine pour protéger
-     la flamme en cas d’oubli d’une journée.
-3) 🛠️ Mode « Réparer mes erreurs » (`eleves.html`) :
-   * Les erreurs commises en Ceintures & 3 DAN s’ajoutent désormais aussi au Carnet d’erreurs.
-   * Chaque lot de 3 bugs réparés (2 réussites de suite) rapporte +30 XP et débloque/améliore le
-     badge « 🛠️ Mécanicien ».
-4) 🃏 10 Cartes de Mathématiciens à collectionner (`eleves.html`, `mathematiciens.html`) :
-   * Album progressif débloqué au fil des 10 paliers de Ceintures & DAN (Brahmagupta, Ératosthène,
-     Sophie Germain, Fibonacci, Pythagore, Al-Khwarizmi, Archimède, Hypatie, Viète, Emmy Noether)
-     avec accès direct à leur biographie et leur défi dans `mathematiciens.html?id=...`.
-- Cache PWA v204 (`maths4e-paul-hermann-v204`).
+1) ☁️ Module de synchronisation découplé (`js/cloud_sync.js`) :
+   * 3 modes sélectionnables : Supabase EU (principal), Double écriture (Supabase + copie n8n),
+     ou Webhook n8n autonome (Plan B si Supabase tombe ou devient payant).
+   * Zéro donnée nominative dans le cloud : codes anonymes (ex. 4A-7K2) ; la table
+     Code <-> Prénom Nom reste 100 % locale sur l'ordinateur du professeur.
+   * File d'attente hors-ligne (offline queue) : si le Wi-Fi coupe, tout se synchronise dès
+     le retour de la connexion.
+2) 👩‍🏫 Fenêtre Prof « ☁️ Suivi Cloud & Codes Élèves » (`index.html`, `js/ateliers_v133.js`) :
+   * Accessible depuis ⚙️ ▾ → ☁️ Suivi Cloud & Codes Élèves (et depuis 🏅 Suivi classe).
+   * Onglet 1 : Configuration + Test de connexion + copie en 1 clic du bloc config pour GitHub.
+   * Onglet 2 : Générateur de codes anonymes + impression A4 des cartes élèves à coller dans le carnet.
+   * Onglet 3 : Tableau de bord temps réel (ceintures, XP, flamme, bugs, flux d'activités) +
+     bouton « ⬇️ Reporter dans la grille Ceintures & TBI » en 1 clic + purge fin d'année.
+3) 🎓 Côté Élèves (`eleves.html`) :
+   * Bouton « 🔑 Mon code classe » dans le Passeport (visible dès que le cloud est configuré)
+     pour synchroniser sa progression sur tous ses appareils.
+4) 📁 Dossier `cloud_setup/` prêt à l'emploi (ne pas uploader sur GitHub, à garder sur ton PC) :
+   * `supabase_setup.sql` : script SQL complet à coller dans Supabase SQL Editor.
+   * `n8n_backup_supabase_to_drive.json` : workflow n8n de sauvegarde nocturne (22h) sur Google
+     Drive qui empêche aussi la mise en veille des 7 jours de Supabase.
+   * `n8n_plan_b_webhook.json` : workflow n8n de secours (Double écriture ou Plan B autonome).
+- Cache PWA v205 (`maths4e-paul-hermann-v205`).
 
-2. FICHIERS MODIFIÉS DEPUIS LA v203 (6 fichiers)
-------------------------------------------------
-- js/    : ateliers_v133.js
-- Racine : index.html, eleves.html, mathematiciens.html, sw.js, LISEZMOI.txt
+2. FICHIERS POUR GITHUB (6 fichiers — NE PAS uploader le dossier cloud_setup/)
+------------------------------------------------------------------------------
+- js/    : cloud_sync.js (NOUVEAU), ateliers_v133.js
+- Racine : index.html, eleves.html, sw.js, LISEZMOI.txt
