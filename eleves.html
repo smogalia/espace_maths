@@ -3658,22 +3658,7 @@ body.dark-mode .free-auto-qcm-badge { background: #312e81 !important; color: #c7
             <div class="ch-title">Ch. ${escapeHtml(g.ch.num)} — ${escapeHtml(g.ch.title)}</div>
             ${g.items.map(it => `<div class="row"><span>☐</span><span>${escapeHtml(it.text)}</span></div>`).join('')}
           </div>`).join('')}
-        <script>
-    window.addEventListener('load', () => {
-      if (window.PH_CLOUD) {
-        window.PH_CLOUD.updateBadge();
-        if (window.PH_CLOUD.getStudentCode() && window.PH_CLOUD.isConfigured()) {
-          window.PH_CLOUD.pullProfile();
-        }
-      }
-    });
-    window.addEventListener('focus', () => {
-      if (window.PH_CLOUD && window.PH_CLOUD.getStudentCode() && window.PH_CLOUD.isConfigured()) {
-        window.PH_CLOUD.schedulePush(false);
-      }
-    });
-  </script>
-</body></html>`;
+      </body></html>`;
       win.document.open(); win.document.write(html); win.document.close(); win.focus();
       setTimeout(() => win.print(), 300);
     }
@@ -7039,6 +7024,21 @@ body.dark-mode .free-auto-qcm-badge { background: #312e81 !important; color: #c7
         }).catch(() => {});
       });
     }
+  </script>
+  <script>
+    window.addEventListener('load', () => {
+      if (window.PH_CLOUD) {
+        window.PH_CLOUD.updateBadge();
+        if (window.PH_CLOUD.getStudentCode() && window.PH_CLOUD.isConfigured()) {
+          window.PH_CLOUD.pullProfile();
+        }
+      }
+    });
+    window.addEventListener('focus', () => {
+      if (window.PH_CLOUD && window.PH_CLOUD.getStudentCode() && window.PH_CLOUD.isConfigured()) {
+        window.PH_CLOUD.schedulePush(false);
+      }
+    });
   </script>
 </body>
 </html>
