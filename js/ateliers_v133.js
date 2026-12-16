@@ -1568,8 +1568,11 @@ function renderCollectiveBeltGaugeTbi() {
     });
   });
 
-  const pct = Math.min(100, Math.round((totalValid / goal) * 100));
-  const remaining = Math.max(0, goal - totalValid);
+  const effortBonus = Math.max(0, Number(clsMap._collectiveEffortBonus) || 0);
+  const effortDetail = clsMap._collectiveEffortDetail || {};
+  const totalWithEffort = totalValid + effortBonus;
+  const pct = Math.min(100, Math.round((totalWithEffort / goal) * 100));
+  const remaining = Math.max(0, goal - totalWithEffort);
   const steps = [
     { p: 25, label: '25 % • Échauffement' },
     { p: 50, label: '50 % • Mi-parcours' },
@@ -1596,8 +1599,11 @@ function renderCollectiveBeltGaugeTbi() {
               <div style="font-size:1.55rem; font-weight:900; color:var(--text-main, #0f172a); margin-top:2px;">${escapeHtml(reward)}</div>
             </div>
             <div style="text-align:right;">
-              <div style="font-size:2.4rem; font-weight:900; color:#15803d; line-height:1;">${totalValid} <span style="font-size:1.25rem; color:#64748b;">/ ${goal}</span></div>
-              <div style="font-size:0.86rem; font-weight:800; color:#475569; margin-top:3px;">${remaining === 0 ? '🎉 OBJECTIF ATTEINT ENSEMBLE !' : `Plus que <strong>${remaining}</strong> ceinture${remaining > 1 ? 's' : ''} ensemble !`}</div>
+              <div style="font-size:2.4rem; font-weight:900; color:#15803d; line-height:1;">${totalWithEffort} <span style="font-size:1.25rem; color:#64748b;">/ ${goal}</span></div>
+              <div style="font-size:0.84rem; font-weight:800; color:#475569; margin-top:3px;">
+                ${effortBonus > 0 ? `<span style="color:#4f46e5;">(${totalValid} ceintures + ${effortBonus} pts d’effort collectif : 🔥 ${effortDetail.dailyDays || 0} défis, 🛠️ ${effortDetail.bugsRepaired || 0} bugs réparés)</span><br>` : ''}
+                ${remaining === 0 ? '🎉 OBJECTIF ATTEINT ENSEMBLE !' : `Plus que <strong>${remaining}</strong> point${remaining > 1 ? 's' : ''} ensemble !`}
+              </div>
             </div>
           </div>
 

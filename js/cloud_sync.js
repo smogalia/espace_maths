@@ -1,5 +1,5 @@
 /* ==========================================================================
- * MODULE DE SYNCHRONISATION CLOUD PSEUDONYMISÉE — COLLÈGE PAUL HERMANN (v207)
+ * MODULE DE SYNCHRONISATION CLOUD PSEUDONYMISÉE — COLLÈGE PAUL HERMANN (v208)
  * Compte élève complet : Parcours, 12 Exerciseurs, Ceintures, Boss, Cadenas,
  * Objectifs, Flashcards 3D, Leitner, Jeux vs IA, Thèmes & Confort (0 PII)
  * Architecture découplée : Supabase (EU) principal + Copie/Plan B Webhook n8n
@@ -25,6 +25,7 @@ function getCloudDefaults() {
 
 const PH_CLOUD_CFG_KEY       = 'ph_maths4e_cloud_cfg_v1';
 const PH_CLOUD_TEACHER_KEY   = 'ph_maths4e_cloud_teacher_secret_v1';
+const PH_CLOUD_EPHEM_KEY     = 'ph_maths4e_cloud_teacher_ephem_v1';
 const PH_CLOUD_STU_CODE_KEY  = 'ph_maths4e_cloud_student_code_v1';
 const PH_CLOUD_STU_FN_KEY    = 'ph_maths4e_cloud_student_fn_v1';
 const PH_CLOUD_QUEUE_KEY     = 'ph_maths4e_cloud_queue_v1';
@@ -109,6 +110,162 @@ function _cloudEsc(s) {
     .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 }
 
+/* ==================== SANITISATION XSS STRICTE (HTML MATHÉMATIQUE) ==================== */
+function phSanitizeMathHtml(htmlStr) {
+  const raw = String(htmlStr == null ? '' : htmlStr);
+  if (!raw || raw.indexOf('<') === -1) return _cloudEsc(raw);
+  try {
+    const ALLOWED_TAGS = new Set([
+      'STRONG', 'B', 'EM', 'I', 'U', 'SUP', 'SUB', 'BR', 'SPAN', 'DIV', 'CODE',
+      'MATH', 'MFRAC', 'MROW', 'MN', 'MI', 'MO', 'MSQRT', 'MSUP', 'MSUB', 'MTEXT', 'TABLE', 'TR', 'TD', 'TH'
+    ]);
+    const ALLOWED_ATTRS = new Set(['class', 'display']);
+    const tpl = document.createElement('template');
+    tpl.innerHTML = raw;
+    const walk = (node) => {
+      const children = Array.from(node.childNodes);
+      for (const ch of children) {
+        if (ch.nodeType === 1) {
+          const tag = ch.tagName.toUpperCase();
+          if (tag === 'SCRIPT' || tag === 'STYLE' || tag === 'IFRAME' || tag === 'OBJECT' || tag === 'EMBED' || tag === 'SVG' || tag === 'IMG' || tag === 'LINK') {
+            ch.remove();
+            continue;
+          }
+          if (!ALLOWED_TAGS.has(tag)) {
+            const txt = document.createTextNode(ch.textContent || '');
+            ch.replaceWith(txt);
+            continue;
+          }
+          for (const attr of Array.from(ch.attributes)) {
+            const nm = attr.name.toLowerCase();
+            if (!ALLOWED_ATTRS.has(nm) || /^on/i.test(nm) || /javascript:/i.test(attr.value)) {
+              ch.removeAttribute(attr.name);
+            }
+          }
+          walk(ch);
+        } else if (ch.nodeType === 8) {
+          ch.remove();
+        }
+      }
+    };
+    walk(tpl.content);
+    return tpl.innerHTML;
+  } catch (e) {
+    return _cloudEsc(raw.replace(/<[^>]+>/g, ''));
+  }
+}
+window.phSanitizeMathHtml = phSanitizeMathHtml;
+
+function _utf8ToBytes(str) {
+  if (typeof TextEncoder !== 'undefined') return new TextEncoder().encode(String(str || ''));
+  const bin = unescape(encodeURIComponent(String(str || '')));
+  const out = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+  return out;
+}
+
+function _bytesToUtf8(bytes) {
+  if (typeof TextDecoder !== 'undefined') return new TextDecoder('utf-8', { fatal: true }).decode(bytes);
+  let bin = '';
+  for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+  return decodeURIComponent(escape(bin));
+}
+
+function _bytesToBase64(bytes) {
+  let bin = '';
+  for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+  return btoa(bin);
+}
+
+function _base64ToBytes(b64) {
+  const bin = atob(b64);
+  const out = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+  return out;
+}
+
+/* ==================== TOASTS & MODALES PROPRES (SANS ALERT/CONFIRM/PROMPT NATIFS) ==================== */
+function phUiToast(msg, kind) {
+  let host = document.getElementById('phUiToastHost');
+  if (!host) {
+    host = document.createElement('div');
+    host.id = 'phUiToastHost';
+    host.style.cssText = 'position:fixed; bottom:20px; left:50%; transform:translateX(-50%); z-index:9900; display:flex; flex-direction:column; gap:8px; max-width:92vw; pointer-events:none;';
+    document.body.appendChild(host);
+  }
+  const palette = kind === 'error'
+    ? 'background:#7f1d1d; color:#fef2f2; border:1.5px solid #f87171;'
+    : (kind === 'warn'
+      ? 'background:#78350f; color:#fffbeb; border:1.5px solid #fbbf24;'
+      : 'background:#064e3b; color:#ecfdf5; border:1.5px solid #34d399;');
+  const el = document.createElement('div');
+  el.setAttribute('role', 'status');
+  el.style.cssText = `${palette} padding:10px 16px; border-radius:12px; font-size:0.86rem; font-weight:800; box-shadow:0 12px 30px rgba(0,0,0,0.38); pointer-events:auto; max-width:540px; text-align:center; font-family:system-ui,-apple-system,sans-serif;`;
+  el.textContent = String(msg || '');
+  host.appendChild(el);
+  setTimeout(() => { el.style.opacity = '0'; el.style.transition = 'opacity 0.25s ease'; setTimeout(() => el.remove(), 260); }, 3600);
+}
+
+function phUiConfirm(message, opts) {
+  return new Promise((resolve) => {
+    const title = (opts && opts.title) || 'Confirmation';
+    const okLabel = (opts && opts.okLabel) || 'Confirmer';
+    const danger = !!(opts && opts.danger);
+    const ov = document.createElement('div');
+    ov.style.cssText = 'position:fixed; inset:0; z-index:9920; background:rgba(15,23,42,0.82); display:flex; align-items:center; justify-content:center; padding:14px;';
+    ov.innerHTML = `
+      <div role="dialog" aria-modal="true" style="background:#ffffff; color:#0f172a; border-radius:16px; max-width:440px; width:100%; padding:18px 20px; box-shadow:0 24px 60px rgba(0,0,0,0.5); display:flex; flex-direction:column; gap:12px; font-family:system-ui,-apple-system,sans-serif;">
+        <strong style="font-size:1.02rem; color:${danger ? '#991b1b' : '#0f172a'};">${_cloudEsc(title)}</strong>
+        <div style="font-size:0.88rem; color:#334155; font-weight:600; line-height:1.48; white-space:pre-line;">${_cloudEsc(message)}</div>
+        <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:4px;">
+          <button type="button" id="phDlgCancel" style="padding:8px 14px; border-radius:9px; border:1px solid #cbd5e1; background:#e2e8f0; color:#0f172a; font-weight:800; cursor:pointer;">Annuler</button>
+          <button type="button" id="phDlgOk" style="padding:8px 16px; border-radius:9px; border:none; background:${danger ? '#dc2626' : '#2563eb'}; color:#ffffff; font-weight:800; cursor:pointer;">${_cloudEsc(okLabel)}</button>
+        </div>
+      </div>`;
+    const close = (val) => { ov.remove(); resolve(val); };
+    ov.addEventListener('click', (e) => { if (e.target === ov) close(false); });
+    document.body.appendChild(ov);
+    ov.querySelector('#phDlgCancel').onclick = () => close(false);
+    const okBtn = ov.querySelector('#phDlgOk');
+    okBtn.onclick = () => close(true);
+    okBtn.focus();
+  });
+}
+
+function phUiPrompt(message, defaultVal, opts) {
+  return new Promise((resolve) => {
+    const title = (opts && opts.title) || 'Saisie requise';
+    const placeholder = (opts && opts.placeholder) || '';
+    const okLabel = (opts && opts.okLabel) || 'Valider';
+    const ov = document.createElement('div');
+    ov.style.cssText = 'position:fixed; inset:0; z-index:9920; background:rgba(15,23,42,0.82); display:flex; align-items:center; justify-content:center; padding:14px;';
+    ov.innerHTML = `
+      <div role="dialog" aria-modal="true" style="background:#ffffff; color:#0f172a; border-radius:16px; max-width:440px; width:100%; padding:18px 20px; box-shadow:0 24px 60px rgba(0,0,0,0.5); display:flex; flex-direction:column; gap:12px; font-family:system-ui,-apple-system,sans-serif;">
+        <strong style="font-size:1.02rem; color:#0f172a;">${_cloudEsc(title)}</strong>
+        <div style="font-size:0.86rem; color:#334155; font-weight:600; line-height:1.45;">${_cloudEsc(message)}</div>
+        <input type="text" id="phDlgInp" value="${_cloudEsc(defaultVal || '')}" placeholder="${_cloudEsc(placeholder)}" style="width:100%; padding:9px 12px; border:2px solid #94a3b8; border-radius:10px; font-size:0.95rem; font-weight:800; color:#0f172a; background:#ffffff;">
+        <div style="display:flex; justify-content:flex-end; gap:8px;">
+          <button type="button" id="phDlgCancel" style="padding:8px 14px; border-radius:9px; border:1px solid #cbd5e1; background:#e2e8f0; color:#0f172a; font-weight:800; cursor:pointer;">Annuler</button>
+          <button type="button" id="phDlgOk" style="padding:8px 16px; border-radius:9px; border:none; background:#2563eb; color:#ffffff; font-weight:800; cursor:pointer;">${_cloudEsc(okLabel)}</button>
+        </div>
+      </div>`;
+    const close = (val) => { ov.remove(); resolve(val); };
+    ov.addEventListener('click', (e) => { if (e.target === ov) close(null); });
+    document.body.appendChild(ov);
+    const inp = ov.querySelector('#phDlgInp');
+    ov.querySelector('#phDlgCancel').onclick = () => close(null);
+    ov.querySelector('#phDlgOk').onclick = () => close(inp.value);
+    inp.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') close(inp.value);
+      else if (e.key === 'Escape') close(null);
+    });
+    setTimeout(() => { inp.focus(); inp.select(); }, 20);
+  });
+}
+window.phUiToast = phUiToast;
+window.phUiConfirm = phUiConfirm;
+window.phUiPrompt = phUiPrompt;
+
 function getCloudConfig() {
   const def = getCloudDefaults();
   let saved = {};
@@ -137,12 +294,34 @@ function saveCloudConfig(cfg) {
   } catch (e) {}
 }
 
-function getTeacherSecret() {
-  try { return String(localStorage.getItem(PH_CLOUD_TEACHER_KEY) || '').trim(); } catch (e) { return ''; }
+function isTeacherSecretEphemeral() {
+  try { return localStorage.getItem(PH_CLOUD_EPHEM_KEY) === '1'; } catch (e) { return false; }
 }
 
-function saveTeacherSecret(sec) {
-  try { localStorage.setItem(PH_CLOUD_TEACHER_KEY, String(sec || '').trim()); } catch (e) {}
+function getTeacherSecret() {
+  try {
+    const sess = String(sessionStorage.getItem(PH_CLOUD_TEACHER_KEY) || '').trim();
+    if (sess) return sess;
+    if (isTeacherSecretEphemeral()) return '';
+    return String(localStorage.getItem(PH_CLOUD_TEACHER_KEY) || '').trim();
+  } catch (e) { return ''; }
+}
+
+function saveTeacherSecret(sec, ephemeral) {
+  const clean = String(sec || '').trim();
+  const isEphem = (typeof ephemeral === 'boolean') ? ephemeral : isTeacherSecretEphemeral();
+  try {
+    localStorage.setItem(PH_CLOUD_EPHEM_KEY, isEphem ? '1' : '0');
+    if (isEphem) {
+      localStorage.removeItem(PH_CLOUD_TEACHER_KEY);
+      if (clean) sessionStorage.setItem(PH_CLOUD_TEACHER_KEY, clean);
+      else sessionStorage.removeItem(PH_CLOUD_TEACHER_KEY);
+    } else {
+      sessionStorage.removeItem(PH_CLOUD_TEACHER_KEY);
+      if (clean) localStorage.setItem(PH_CLOUD_TEACHER_KEY, clean);
+      else localStorage.removeItem(PH_CLOUD_TEACHER_KEY);
+    }
+  } catch (e) {}
 }
 
 function isCloudConfigured(cfg) {
@@ -202,13 +381,11 @@ function encodeStudentFirstName(firstName, stuCode) {
   const code = String(stuCode || '').trim().toUpperCase();
   if (!cleanName || code.length < 3) return '';
   try {
-    const utf8 = unescape(encodeURIComponent('PH:' + cleanName));
+    const src = _utf8ToBytes('PH:' + cleanName);
     const key = `${code}|PH4E_FN_V1|HERMANN`;
-    let bin = '';
-    for (let i = 0; i < utf8.length; i++) {
-      bin += String.fromCharCode(utf8.charCodeAt(i) ^ _phFnKeyByte(key, i));
-    }
-    return 'v1:' + btoa(bin);
+    const out = new Uint8Array(src.length);
+    for (let i = 0; i < src.length; i++) out[i] = src[i] ^ _phFnKeyByte(key, i);
+    return 'v1:' + _bytesToBase64(out);
   } catch (e) { return ''; }
 }
 
@@ -217,13 +394,11 @@ function decodeStudentFirstName(encoded, stuCode) {
   const code = String(stuCode || '').trim().toUpperCase();
   if (!raw.startsWith('v1:') || code.length < 3) return '';
   try {
-    const bin = atob(raw.slice(3));
+    const src = _base64ToBytes(raw.slice(3));
     const key = `${code}|PH4E_FN_V1|HERMANN`;
-    let utf8 = '';
-    for (let i = 0; i < bin.length; i++) {
-      utf8 += String.fromCharCode(bin.charCodeAt(i) ^ _phFnKeyByte(key, i));
-    }
-    const decoded = decodeURIComponent(escape(utf8));
+    const out = new Uint8Array(src.length);
+    for (let i = 0; i < src.length; i++) out[i] = src[i] ^ _phFnKeyByte(key, i);
+    const decoded = _bytesToUtf8(out);
     if (!decoded.startsWith('PH:')) return '';
     return decoded.slice(3).trim().slice(0, 32);
   } catch (e) { return ''; }
@@ -256,7 +431,7 @@ function inferClassCodeFromStudentCode(stuCode) {
     const params = new URLSearchParams(window.location.search);
     const enc = params.get('cloud');
     if (enc) {
-      const jsonStr = decodeURIComponent(escape(atob(enc)));
+      const jsonStr = _bytesToUtf8(_base64ToBytes(enc));
       const parsed = JSON.parse(jsonStr);
       if (parsed && (parsed.supabaseUrl || parsed.webhookUrl)) {
         saveCloudConfig(parsed);
@@ -545,12 +720,26 @@ function mergeStudentCloudState(remote) {
       try { localStorage.setItem('ph_maths4e_mini_rounds_v1', JSON.stringify(mergedMr)); changed = true; } catch (e) {}
     }
 
-    // 11. Merge Carnet d'erreurs / Bugs à réparer
+    // 11. Merge Carnet d'erreurs / Bugs à réparer (avec sanitisation XSS stricte)
     if (Array.isArray(rKeys.ph_maths4e_error_notebook_v1)) {
       let loc = [];
       try { loc = JSON.parse(localStorage.getItem('ph_maths4e_error_notebook_v1') || '[]') || []; } catch (e) {}
       if (!loc.length && rKeys.ph_maths4e_error_notebook_v1.length) {
-        try { localStorage.setItem('ph_maths4e_error_notebook_v1', JSON.stringify(rKeys.ph_maths4e_error_notebook_v1.slice(0, 12))); changed = true; } catch (e) {}
+        const safeErrs = rKeys.ph_maths4e_error_notebook_v1.slice(0, 12).map(it => {
+          if (!it || typeof it !== 'object') return null;
+          return {
+            key: String(it.key || '').slice(0, 80),
+            source: String(it.source || 'Entraînement').slice(0, 64),
+            title: String(it.title || 'Notion à revoir').slice(0, 100),
+            autoNum: it.autoNum ? Number(it.autoNum) : null,
+            question: phSanitizeMathHtml(it.question || ''),
+            answer: phSanitizeMathHtml(it.answer || ''),
+            detail: phSanitizeMathHtml(it.detail || ''),
+            streakOk: Math.max(0, Math.min(2, Number(it.streakOk) || 0)),
+            savedAt: String(it.savedAt || '').slice(0, 20)
+          };
+        }).filter(Boolean);
+        try { localStorage.setItem('ph_maths4e_error_notebook_v1', JSON.stringify(safeErrs)); changed = true; } catch (e) {}
       }
     }
 
@@ -637,7 +826,9 @@ async function dispatchCloudAction(action, payload, teacherSecret, keepalive) {
     push_profile: 'ph_push_profile',
     log_activity: 'ph_log_activity',
     teacher_dashboard: 'ph_teacher_dashboard',
-    teacher_purge: 'ph_teacher_purge_all'
+    teacher_purge: 'ph_teacher_purge_all',
+    teacher_register_codes: 'ph_teacher_register_codes',
+    teacher_set_strict: 'ph_teacher_set_strict_codes'
   };
   const rpcName = rpcMap[action];
   const res = await callSupabaseRpc(cfg, rpcName, payload, keepalive);
@@ -1107,37 +1298,39 @@ async function preloadEncryptedFirstNamesForActiveClass() {
     return;
   }
 
-  if (fb) fb.innerHTML = '<span style="color:#0369a1;">⏳ Lecture des profils existants (pour ne rien écraser)…</span>';
+  if (fb) fb.innerHTML = `<span style="color:#0369a1;">⏳ Enregistrement sécurisé de ${targets.length} code(s) + prénoms chiffrés…</span>`;
   try {
-    const dash = await dispatchCloudAction('teacher_dashboard', { p_teacher_secret: sec }, sec);
-    const existingByCode = {};
-    if (dash && Array.isArray(dash.profiles)) {
-      dash.profiles.forEach(p => {
-        const c = String(p.student_code || '').toUpperCase();
-        if (c && p.state_json && typeof p.state_json === 'object') existingByCode[c] = p.state_json;
-      });
-    }
-
+    const entries = targets.map(t => ({
+      student_code: t.code,
+      class_code: inferClassCodeFromStudentCode(t.code),
+      fnEnc: encodeStudentFirstName(t.fn, t.code)
+    }));
     let okCount = 0;
-    for (let i = 0; i < targets.length; i++) {
-      const t = targets[i];
-      if (fb) fb.innerHTML = `<span style="color:#0369a1;">⏳ Envoi des prénoms chiffrés (${i + 1} / ${targets.length})…</span>`;
-      const prevState = existingByCode[t.code] || { v: 1, keys: {}, ex: {} };
-      const nextState = {
-        ...prevState,
-        v: prevState.v || 1,
-        keys: prevState.keys || {},
-        ex: prevState.ex || {},
-        fnEnc: encodeStudentFirstName(t.fn, t.code)
-      };
-      await dispatchCloudAction('push_profile', {
-        p_student_code: t.code,
-        p_class_code: inferClassCodeFromStudentCode(t.code),
-        p_state: nextState
-      }, null);
-      okCount++;
+    try {
+      // Méthode rapide v208 (1 seul appel batch protégé par Secret Prof, compatible liste blanche)
+      const cnt = await dispatchCloudAction('teacher_register_codes', { p_teacher_secret: sec, p_entries: entries }, sec);
+      okCount = Number(cnt) || entries.length;
+    } catch (batchErr) {
+      // Repli compatible v205/v207 si supabase_upgrade_v208.sql n'est pas encore exécuté
+      const dash = await dispatchCloudAction('teacher_dashboard', { p_teacher_secret: sec }, sec);
+      const existingByCode = {};
+      if (dash && Array.isArray(dash.profiles)) {
+        dash.profiles.forEach(p => {
+          const c = String(p.student_code || '').toUpperCase();
+          if (c && p.state_json && typeof p.state_json === 'object') existingByCode[c] = p.state_json;
+        });
+      }
+      for (let i = 0; i < targets.length; i++) {
+        const t = targets[i];
+        if (fb) fb.innerHTML = `<span style="color:#0369a1;">⏳ Envoi des prénoms chiffrés (${i + 1} / ${targets.length})…</span>`;
+        const prevState = existingByCode[t.code] || { v: 2, keys: {}, ex: {} };
+        const nextState = { ...prevState, v: prevState.v || 2, keys: prevState.keys || {}, ex: prevState.ex || {}, fnEnc: encodeStudentFirstName(t.fn, t.code) };
+        await dispatchCloudAction('push_profile', { p_student_code: t.code, p_class_code: inferClassCodeFromStudentCode(t.code), p_state: nextState }, null);
+        okCount++;
+      }
     }
-    if (fb) fb.innerHTML = `<span style="color:#15803d;">✅ ${okCount} prénom(s) chiffré(s) envoyés pour ${_cloudEsc(cls.name || 'la classe')} ! Chaque élève verra « 👋 Bonjour Prénom » dès qu’il saisira son code (aucun nom en clair dans Supabase).</span>`;
+    if (fb) fb.innerHTML = `<span style="color:#15803d;">✅ ${okCount} code(s) & prénom(s) chiffré(s) enregistrés pour ${_cloudEsc(cls.name || 'la classe')} ! Chaque élève verra « 👋 Bonjour Prénom » dès qu’il saisira son code.</span>`;
+    phUiToast(`✅ ${okCount} code(s) & prénoms chiffrés pré-chargés !`);
   } catch (e) {
     if (fb) fb.innerHTML = `<span style="color:#b91c1c;">❌ Erreur : ${_cloudEsc(e.message || e)}</span>`;
   }
@@ -1219,7 +1412,7 @@ function importCloudRosterJson(ev) {
         }
         renderCloudSyncModalBody();
       }
-    } catch (e) { alert('Fichier JSON invalide.'); }
+    } catch (e) { phUiToast('Fichier JSON invalide.', 'error'); }
   };
   reader.readAsText(file);
 }
@@ -1229,7 +1422,7 @@ function printStudentCodeCardsPdf() {
   const { cls, cid, students } = getTrackerClassAndStudents();
   const roster = loadCloudRosterCodes()[cid] || {};
   const list = students.map(st => ({ name: st, code: roster[st] || '—' }));
-  if (!list.length) { alert('Ajoute d’abord des élèves dans ta classe.'); return; }
+  if (!list.length) { phUiToast('Ajoute d’abord des élèves dans ta classe.', 'warn'); return; }
   const logoUrl = new URL('assets/logo_cph.png', window.location.href).href;
   const portalUrl = new URL('eleves.html', window.location.href).href.split('?')[0];
   const css = `
@@ -1291,11 +1484,13 @@ function saveCloudConfigFromModal() {
   const webhookUrl = (document.getElementById('csWebhookUrl') || {}).value || '';
   const webhookPublicToken = (document.getElementById('csWebhookTok') || {}).value || '';
   const teacherSec = (document.getElementById('csTeacherSec') || {}).value || '';
+  const ephemChk = document.getElementById('csTeacherEphemChk');
+  const isEphem = !!(ephemChk && ephemChk.checked);
 
   saveCloudConfig({ mode, supabaseUrl, supabaseAnonKey, webhookUrl, webhookPublicToken });
-  saveTeacherSecret(teacherSec);
+  saveTeacherSecret(teacherSec, isEphem);
   const fb = document.getElementById('csConfigFeedback');
-  if (fb) fb.innerHTML = '<span style="color:#15803d;">✅ Réglages enregistrés sur cet ordinateur.</span>';
+  if (fb) fb.innerHTML = `<span style="color:#15803d;">✅ Réglages enregistrés${isEphem ? ' (Secret Prof en mémoire temporaire PC partagé)' : ' sur cet ordinateur'}.</span>`;
 }
 
 async function testCloudConnectionFromModal() {
@@ -1330,7 +1525,7 @@ function copyCloudDefaultsSnippet() {
 function copyMagicStudentPortalLink() {
   saveCloudConfigFromModal();
   const c = getCloudConfig();
-  const payload = btoa(unescape(encodeURIComponent(JSON.stringify(c))));
+  const payload = _bytesToBase64(_utf8ToBytes(JSON.stringify(c)));
   const base = new URL('eleves.html', window.location.href).href.split('?')[0];
   const link = `${base}?cloud=${encodeURIComponent(payload)}`;
   if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(link).catch(() => {});
@@ -1357,7 +1552,7 @@ async function refreshCloudTeacherDashboard() {
 
 function syncCloudBeltsToLocalTracker() {
   if (!phCloudLastDashData || !Array.isArray(phCloudLastDashData.profiles)) {
-    alert('Actualise d’abord le tableau de bord.');
+    phUiToast('Actualise d’abord le tableau de bord.', 'warn');
     return;
   }
   if (typeof getTrackerClassAndStudents !== 'function' || typeof saveBeltsClassTracker !== 'function') return;
@@ -1367,12 +1562,15 @@ function syncCloudBeltsToLocalTracker() {
   Object.keys(roster).forEach(nm => { codeToName[String(roster[nm]).toUpperCase()] = nm; });
   if (!data[cid]) data[cid] = {};
   let added = 0;
+  let totalDailyDays = 0;
+  let totalBugsRepaired = 0;
 
   phCloudLastDashData.profiles.forEach(prof => {
     const code = String(prof.student_code || '').toUpperCase();
     const stuName = codeToName[code];
     if (!stuName) return;
-    const beltsObj = (prof.state_json && prof.state_json.keys && prof.state_json.keys.ph_maths4e_belts_v1) || {};
+    const keys = (prof.state_json && prof.state_json.keys) || {};
+    const beltsObj = keys.ph_maths4e_belts_v1 || {};
     if (!data[cid][stuName]) data[cid][stuName] = {};
     Object.keys(beltsObj).forEach(bid => {
       if (!data[cid][stuName][bid]) {
@@ -1381,11 +1579,96 @@ function syncCloudBeltsToLocalTracker() {
         added++;
       }
     });
+    const stObj = keys.ph_maths4e_daily_streak_v1 || {};
+    totalDailyDays += Number(stObj.totalDays) || 0;
+    const gamifObj = keys.ph_maths4e_belt_gamif_v1 || {};
+    totalBugsRepaired += Number(gamifObj.repairedCount) || 0;
   });
+
+  // Bonus collectif d'effort (1 pt classe tous les 5 Défis du jour ou 3 bugs réparés)
+  const effortPts = Math.floor(totalDailyDays / 5) + Math.floor(totalBugsRepaired / 3);
+  data[cid]._collectiveEffortBonus = effortPts;
+  data[cid]._collectiveEffortDetail = { dailyDays: totalDailyDays, bugsRepaired: totalBugsRepaired };
 
   saveBeltsClassTracker(data);
   if (typeof renderBeltsClassTracker === 'function') renderBeltsClassTracker();
-  alert(`✅ Synchronisation terminée : ${added} nouvelle(s) ceinture(s) reportée(s) dans ta grille de classe et ta Jauge Collective TBI !`);
+  phUiToast(`✅ ${added} nouvelle(s) ceinture(s) reportée(s) + ${effortPts} pt(s) d’effort collectif dans la grille & Jauge TBI !`);
+}
+
+async function toggleCloudStrictCodesFromModal(enableStrict) {
+  const sec = getTeacherSecret();
+  const fb = document.getElementById('csConfigFeedback');
+  if (!isCloudConfigured() || !sec) {
+    if (fb) fb.innerHTML = '<span style="color:#b91c1c;">⚠️ Renseigne d’abord ton Secret Prof.</span>';
+    return;
+  }
+  try {
+    const res = await dispatchCloudAction('teacher_set_strict', { p_teacher_secret: sec, p_strict: !!enableStrict }, sec);
+    if (phCloudLastDashData) phCloudLastDashData.strict_codes = !!res;
+    const msg = res
+      ? '🔒 Liste blanche stricte ACTIVÉE : seuls les codes pré-chargés par le prof peuvent écrire dans Supabase.'
+      : '🔓 Liste blanche stricte désactivée (mode ouvert pour tests).';
+    if (fb) fb.innerHTML = `<span style="color:#15803d;">${msg}</span>`;
+    phUiToast(msg);
+    renderCloudSyncModalBody();
+  } catch (e) {
+    if (fb) fb.innerHTML = `<span style="color:#b45309;">ℹ️ Exécute d’abord <code>cloud_setup/supabase_upgrade_v208.sql</code> dans Supabase SQL Editor pour activer cette option (${_cloudEsc(e.message || e)}).</span>`;
+  }
+}
+
+function exportCloudDashboardCsv() {
+  if (!phCloudLastDashData || !Array.isArray(phCloudLastDashData.profiles) || !phCloudLastDashData.profiles.length) {
+    phUiToast('Actualise d’abord le tableau de bord avant d’exporter.', 'warn');
+    return;
+  }
+  const codeToName = {};
+  Object.values(loadCloudRosterCodes()).forEach(clsObj => {
+    Object.keys(clsObj || {}).forEach(nm => { codeToName[String(clsObj[nm]).toUpperCase()] = nm; });
+  });
+  const escCsv = (v) => `"${String(v == null ? '' : v).replace(/"/g, '""')}"`;
+  const header = ['Classe', 'Eleve', 'Code', 'Ceintures (/10)', 'Exerciseurs (/12)', 'Boss (/19)', 'Objectifs acquis', 'XP', 'Flamme (j)', 'Bugs en attente', 'Derniere synchro'];
+  const lines = [header.map(escCsv).join(';')];
+
+  phCloudLastDashData.profiles.forEach(p => {
+    const code = String(p.student_code || '').toUpperCase();
+    const clsCode = String(p.class_code || inferClassCodeFromStudentCode(code) || '4E').toUpperCase();
+    if (phCloudDashClassFilter !== 'ALL' && clsCode !== phCloudDashClassFilter) return;
+    const keys = (p.state_json && p.state_json.keys) || {};
+    const ex = (p.state_json && p.state_json.ex) || {};
+    const beltsN = Object.keys(keys.ph_maths4e_belts_v1 || {}).length;
+    const bossN = Object.keys((keys.ph_maths4e_boss_v1 && keys.ph_maths4e_boss_v1.beaten) || {}).length;
+    const objAcq = Object.values(keys.ph_maths4e_student_objectifs_v1 || {}).filter(v => Number(v) === 2).length;
+    let exPracticed = 0, xp = 0;
+    Object.keys(ex).forEach(exId => {
+      const v = ex[exId];
+      if (!v || typeof v !== 'object') return;
+      xp += Number(v.xp) || 0;
+      if (PH_CORE_12_EX_SET.has(exId) && ((Number(v.xp) || 0) > 0 || (Number(v.bestScore) || 0) > 0)) exPracticed++;
+    });
+    const streak = (keys.ph_maths4e_daily_streak_v1 && keys.ph_maths4e_daily_streak_v1.streak) || 0;
+    const bugs = Array.isArray(keys.ph_maths4e_error_notebook_v1) ? keys.ph_maths4e_error_notebook_v1.length : 0;
+    const upd = p.updated_at ? new Date(p.updated_at).toLocaleString('fr-FR') : '';
+    lines.push([clsCode, codeToName[code] || code, code, beltsN, exPracticed, bossN, objAcq, xp, streak, bugs, upd].map(escCsv).join(';'));
+  });
+
+  const blob = new Blob(['\uFEFF' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `suivi_maths4e_${phCloudDashClassFilter.toLowerCase()}_${new Date().toISOString().slice(0, 10)}.csv`;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1500);
+  phUiToast('📥 Fichier CSV exporté (compatible Excel, LibreOffice & Pronote) !');
+}
+
+function launchTbiFlashForBlockingTopic(autoNum) {
+  const ov = document.getElementById('cloudSyncModalOverlay');
+  if (ov) ov.style.display = 'none';
+  if (typeof launchAutomatismesFlash === 'function') {
+    launchAutomatismesFlash();
+    phUiToast('⚡ Questions Flash Automatismes ouvert au TBI !');
+  } else {
+    phUiToast('Ouvre le module ⚡ Automatismes depuis l’accueil Prof.', 'warn');
+  }
 }
 
 function clearLocalBeltsTrackerForStudent(stuCode, displayName) {
@@ -1437,14 +1720,18 @@ function clearAllLocalBeltsTrackers() {
 async function resetSingleCloudStudentProfile(stuCode, displayName) {
   const code = String(stuCode || '').trim().toUpperCase();
   if (!code) return;
-  if (!confirm(`Remettre à zéro la progression cloud ET la grille de suivi de ${displayName || code} (${code}) ?\n\n(Son prénom chiffré sera conservé.)`)) return;
+  const ok = await phUiConfirm(
+    `Remettre à zéro la progression cloud ET la grille de suivi de ${displayName || code} (${code}) ?\n\n(Son prénom chiffré sera conservé.)`,
+    { title: '↺ Remise à zéro individuelle', okLabel: 'Remettre à zéro', danger: true }
+  );
+  if (!ok) return;
   try {
     let fnEnc = '';
     if (phCloudLastDashData && Array.isArray(phCloudLastDashData.profiles)) {
       const found = phCloudLastDashData.profiles.find(p => String(p.student_code || '').toUpperCase() === code);
       if (found && found.state_json && found.state_json.fnEnc) fnEnc = found.state_json.fnEnc;
     }
-    const cleanState = { v: 1, keys: {}, ex: {} };
+    const cleanState = { v: 2, keys: {}, ex: {} };
     if (fnEnc) cleanState.fnEnc = fnEnc;
     await dispatchCloudAction('push_profile', {
       p_student_code: code,
@@ -1456,25 +1743,36 @@ async function resetSingleCloudStudentProfile(stuCode, displayName) {
       clearLocalStudentProgress();
       refreshStudentPortalUiAfterCloudChange();
     }
+    phUiToast(`✅ Profil de ${displayName || code} remis à zéro !`);
     await refreshCloudTeacherDashboard();
   } catch (e) {
-    alert('❌ Erreur réinitialisation : ' + (e.message || e));
+    phUiToast('❌ Erreur réinitialisation : ' + (e.message || e), 'error');
   }
 }
 
 async function triggerCloudEndOfYearPurge() {
   const sec = getTeacherSecret();
-  if (!sec) { alert('Renseigne ton Secret Prof dans l’onglet Configuration.'); return; }
-  if (!confirm('⚠️ PURGE FIN D’ANNÉE : Effacer TOUS les profils/historiques dans la base cloud ET vider la grille locale Ceintures & TBI ?')) return;
-  if (prompt('Tape PURGER en majuscules pour confirmer :') !== 'PURGER') return;
+  if (!sec) { phUiToast('Renseigne ton Secret Prof dans l’onglet Configuration.', 'warn'); return; }
+  const ok = await phUiConfirm(
+    'Effacer TOUS les profils/historiques dans la base cloud ET vider la grille locale Ceintures & TBI ?',
+    { title: '⚠️ Purge de fin d’année', okLabel: 'Continuer', danger: true }
+  );
+  if (!ok) return;
+  const typed = await phUiPrompt('Tape PURGER en majuscules pour confirmer la suppression définitive :', '', {
+    title: 'Confirmation de sécurité', placeholder: 'PURGER', okLabel: 'Purger définitivement'
+  });
+  if (typed !== 'PURGER') {
+    if (typed !== null) phUiToast('Purge annulée (mot de confirmation incorrect).', 'warn');
+    return;
+  }
   try {
     await dispatchCloudAction('teacher_purge', { p_teacher_secret: sec }, sec);
     phCloudLastDashData = { profiles: [], logs: [] };
     clearAllLocalBeltsTrackers();
-    alert('✅ Base cloud et grille locale Ceintures & TBI purgées avec succès ! Prêtes pour la rentrée prochaine.');
+    phUiToast('✅ Base cloud et grille locale Ceintures & TBI purgées !');
     renderCloudSyncModalBody();
   } catch (e) {
-    alert('❌ Erreur purge : ' + (e.message || e));
+    phUiToast('❌ Erreur purge : ' + (e.message || e), 'error');
   }
 }
 
@@ -1504,10 +1802,16 @@ function renderCloudSyncModalBody() {
               <option value="webhook" ${cfg.mode === 'webhook' ? 'selected' : ''}>🔄 Plan B : Webhook n8n autonome (sans Supabase)</option>
             </select>
           </label>
-          <label style="display:flex; flex-direction:column; gap:4px; font-size:0.8rem; font-weight:800;">
-            Secret Prof (stocké uniquement sur CE poste)
-            <input type="password" id="csTeacherSec" class="hub-input" value="${_cloudEsc(sec)}" placeholder="Ex : MonSecretProf2026!">
-          </label>
+          <div style="display:flex; flex-direction:column; gap:4px;">
+            <label style="display:flex; flex-direction:column; gap:4px; font-size:0.8rem; font-weight:800;">
+              Secret Prof (jamais publié sur GitHub)
+              <input type="password" id="csTeacherSec" class="hub-input" value="${_cloudEsc(sec)}" placeholder="Ex : MonSecretProf2026!">
+            </label>
+            <label style="display:flex; align-items:center; gap:6px; font-size:0.74rem; color:#475569; font-weight:700; cursor:pointer;">
+              <input type="checkbox" id="csTeacherEphemChk" ${isTeacherSecretEphemeral() ? 'checked' : ''}>
+              <span>🔒 PC de salle partagé (oublier le Secret Prof à la fermeture)</span>
+            </label>
+          </div>
         </div>
 
         <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(260px, 1fr)); gap:10px;">
@@ -1537,6 +1841,9 @@ function renderCloudSyncModalBody() {
           <button type="button" class="btn btn-success" onclick="testCloudConnectionFromModal()">🧪 Tester la connexion</button>
           <button type="button" class="btn btn-secondary" onclick="copyCloudDefaultsSnippet()">📋 Copier config pour js/cloud_config.js</button>
           <button type="button" class="btn btn-secondary" onclick="copyMagicStudentPortalLink()">🔗 Lien élève test</button>
+          ${phCloudLastDashData && typeof phCloudLastDashData.strict_codes === 'boolean'
+            ? `<button type="button" class="btn btn-secondary" style="font-size:0.78rem; ${phCloudLastDashData.strict_codes ? 'background:#dcfce7; color:#166534; border-color:#86efac;' : ''}" onclick="toggleCloudStrictCodesFromModal(${!phCloudLastDashData.strict_codes})" title="Si activé, seuls les codes pré-chargés par le prof peuvent écrire dans Supabase">${phCloudLastDashData.strict_codes ? '🔒 Liste blanche : ACTIVE' : '🔓 Activer liste blanche anti-spam'}</button>`
+            : `<button type="button" class="btn btn-secondary" style="font-size:0.78rem;" onclick="toggleCloudStrictCodesFromModal(true)" title="Bloque les faux comptes après pré-chargement des codes (nécessite supabase_upgrade_v208.sql)">🔒 Activer liste blanche</button>`}
         </div>
         <div id="csConfigFeedback" style="font-size:0.82rem; font-weight:800; min-height:20px;"></div>
       </div>`;
@@ -1622,8 +1929,16 @@ function renderCloudSyncModalBody() {
       });
       const streak = (keys.ph_maths4e_daily_streak_v1 && keys.ph_maths4e_daily_streak_v1.streak) || 0;
       const bugs = Array.isArray(keys.ph_maths4e_error_notebook_v1) ? keys.ph_maths4e_error_notebook_v1.length : 0;
+      // Détecteur discret d'anomalies : ceintures dans le profil sans trace dans activity_logs (quand logs disponibles)
+      const loggedBeltsForStu = new Set(
+        logs.filter(l => String(l.student_code || '').toUpperCase() === code && String(l.activity_type || '') === 'CEINTURE')
+          .map(l => String(l.activity_id || '').toLowerCase())
+      );
+      const beltIds = Object.keys(keys.ph_maths4e_belts_v1 || {});
+      const unloggedBelts = logs.length > 0 ? beltIds.filter(bid => !loggedBeltsForStu.has(bid.toLowerCase())).length : 0;
+      const errList = Array.isArray(keys.ph_maths4e_error_notebook_v1) ? keys.ph_maths4e_error_notebook_v1 : [];
       const upd = p.updated_at ? new Date(p.updated_at).toLocaleString('fr-FR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) : '—';
-      return { code, name: codeToName[code] || `(${code})`, cls: clsCode, beltsN, exPracticed, bossN, objMastered, xp, streak, bugs, upd };
+      return { code, name: codeToName[code] || `(${code})`, cls: clsCode, beltsN, exPracticed, bossN, objMastered, xp, streak, bugs, unloggedBelts, errList, upd };
     });
 
     const classList = Array.from(classSet).sort();
@@ -1632,6 +1947,21 @@ function renderCloudSyncModalBody() {
       .sort((a, b) => b.beltsN - a.beltsN || b.xp - a.xp);
     rows.forEach(r => { totalBeltsCloud += r.beltsN; });
     const filteredLogs = logs.filter(l => phCloudDashClassFilter === 'ALL' || String(l.class_code || '').toUpperCase() === phCloudDashClassFilter);
+
+    // Agrégateur « Top 3 des blocages de la classe » à partir des Carnets d'erreurs
+    const blockerCounts = {};
+    rows.forEach(r => {
+      const seenForStu = new Set();
+      (r.errList || []).forEach(it => {
+        const label = String((it && (it.title || it.source)) || '').trim();
+        if (!label || seenForStu.has(label)) return;
+        seenForStu.add(label);
+        if (!blockerCounts[label]) blockerCounts[label] = { label, count: 0, autoNum: it.autoNum || null, students: [] };
+        blockerCounts[label].count++;
+        blockerCounts[label].students.push(r.name);
+      });
+    });
+    const topBlockers = Object.values(blockerCounts).sort((a, b) => b.count - a.count).slice(0, 3);
 
     tabHtml = `
       <div style="display:flex; flex-direction:column; gap:10px;">
@@ -1648,11 +1978,22 @@ function renderCloudSyncModalBody() {
           </div>
           <div style="display:flex; gap:6px; flex-wrap:wrap;">
             <button type="button" class="btn btn-primary" style="font-size:0.78rem;" onclick="refreshCloudTeacherDashboard()">🔄 Actualiser</button>
-            <button type="button" class="btn btn-success" style="font-size:0.78rem;" onclick="syncCloudBeltsToLocalTracker()">⬇️ Reporter dans la grille Ceintures &amp; TBI</button>
-            <button type="button" class="btn btn-secondary" style="font-size:0.78rem; color:#b91c1c;" onclick="triggerCloudEndOfYearPurge()">🗑️ Purge fin d’année</button>
+            <button type="button" class="btn btn-success" style="font-size:0.78rem;" onclick="syncCloudBeltsToLocalTracker()">⬇️ Reporter grille &amp; TBI</button>
+            <button type="button" class="btn btn-secondary" style="font-size:0.78rem;" onclick="exportCloudDashboardCsv()" title="Exporter le tableau au format CSV (Excel / LibreOffice / Pronote)">📥 Exporter CSV</button>
+            <button type="button" class="btn btn-secondary" style="font-size:0.78rem; color:#b91c1c;" onclick="triggerCloudEndOfYearPurge()">🗑️ Purge</button>
           </div>
         </div>
 
+        ${topBlockers.length ? `
+          <div style="background:#fff7ed; border:1.5px solid #fdba74; border-left:5px solid #ea580c; border-radius:11px; padding:9px 12px; display:flex; flex-direction:column; gap:6px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">
+              <strong style="font-size:0.82rem; color:#9a3412;">🔎 Top ${topBlockers.length} des blocages de la classe (d’après les Carnets d’erreurs)</strong>
+              <button type="button" class="btn btn-secondary" style="padding:3px 9px; font-size:0.74rem; background:#ffedd5; color:#9a3412; border-color:#fb923c;" onclick="launchTbiFlashForBlockingTopic()">⚡ Lancer Flash TBI</button>
+            </div>
+            <div style="display:flex; flex-wrap:wrap; gap:6px;">
+              ${topBlockers.map((b, idx) => `<span title="Élèves concernés : ${_cloudEsc(b.students.join(', '))}" style="background:#ffffff; border:1px solid #fdba74; border-radius:8px; padding:4px 9px; font-size:0.76rem; font-weight:800; color:#7c2d12;">#${idx + 1} ${_cloudEsc(b.label.slice(0, 46))} <span style="background:#ea580c; color:#fff; border-radius:999px; padding:1px 6px; font-size:0.7rem; margin-left:4px;">${b.count} él.</span></span>`).join('')}
+            </div>
+          </div>` : ''}
         <div style="max-height:38vh; overflow:auto; border:1px solid #e2e8f0; border-radius:10px;">
           ${rows.length ? `
             <table style="width:100%; border-collapse:collapse; font-size:0.79rem;">
@@ -1678,7 +2019,7 @@ function renderCloudSyncModalBody() {
                   <tr style="border-bottom:1px solid #e2e8f0;">
                     <td style="padding:6px 8px; font-weight:800;">${_cloudEsc(r.name)}</td>
                     <td style="text-align:center; font-family:monospace; color:#475569;">${_cloudEsc(r.code)}</td>
-                    <td style="text-align:center; font-weight:900; color:#15803d;">${r.beltsN}/10</td>
+                    <td style="text-align:center; font-weight:900; color:#15803d;">${r.beltsN}/10${r.unloggedBelts > 0 ? ` <span title="${r.unloggedBelts} ceinture(s) présente(s) dans le profil sans trace récente dans le journal d’activités" style="color:#d97706; cursor:help;">⚠️</span>` : ''}</td>
                     <td style="text-align:center; font-weight:800; color:#1d4ed8;">${r.exPracticed}/12</td>
                     <td style="text-align:center; font-weight:800; color:#b45309;">${r.bossN}/19</td>
                     <td style="text-align:center; font-weight:800; color:#047857;">${r.objMastered}</td>
@@ -1888,3 +2229,6 @@ window.resetSingleCloudStudentProfile = resetSingleCloudStudentProfile;
 window.clearLocalStudentProgress = clearLocalStudentProgress;
 window.openCloudStudentDetailModal = openCloudStudentDetailModal;
 window.flushPendingCloudSyncNow = flushPendingCloudSyncNow;
+window.toggleCloudStrictCodesFromModal = toggleCloudStrictCodesFromModal;
+window.exportCloudDashboardCsv = exportCloudDashboardCsv;
+window.launchTbiFlashForBlockingTopic = launchTbiFlashForBlockingTopic;
