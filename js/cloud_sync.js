@@ -4,12 +4,16 @@
  * Zéro donnée nominative dans le cloud (correspondance Code <-> Nom 100% locale)
  * ========================================================================== */
 
+/* --- CONFIGURATION PUBLIQUE PAR DÉFAUT (à coller ici après création Supabase) ---
+ * Important : la clé "anon" Supabase est conçue pour être publique côté client
+ * (protégée par RLS + fonctions SQL RPC). Ne JAMAIS mettre le secret Prof ici !
+ */
 const PH_CLOUD_DEFAULTS = {
-  mode: 'dual',
-  supabaseUrl: 'https://tdzxyyiciiowdqjzwcio.supabase.co',
-  supabaseAnonKey: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InRkenh5eWljaWlvd2Rxanp3Y2lvIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc0MDk4MDEsImV4cCI6MjExMjk4NTgwMX0.vUPwIeuvSzEOdukfADrQQ6ooOZilPDXL4kXPNyG-M5s',
-  webhookUrl: 'https://n8n.srv812211.hstgr.cloud/webhook/maths4e-sync',
-  webhookPublicToken: 'ph4e_public_2026'
+  mode: 'supabase',       // 'supabase' | 'dual' | 'webhook'
+  supabaseUrl: '',        // ex: 'https://xxxxxxxxxxxx.supabase.co'
+  supabaseAnonKey: '',    // clé publique "anon / publishable" de Supabase
+  webhookUrl: '',         // optionnel : URL webhook n8n (sauvegarde temps réel ou Plan B)
+  webhookPublicToken: ''  // optionnel : jeton public léger envoyé dans X-PH-Token
 };
 
 const PH_CLOUD_CFG_KEY       = 'ph_maths4e_cloud_cfg_v1';
@@ -32,7 +36,18 @@ const PH_SYNCED_LOCAL_KEYS = [
   'ph_maths4e_student_objectifs_v1',
   'ph_maths4e_fc_mastery_v1',
   'ph_maths4e_leitner_v1',
-  'ph_maths4e_stu_theme_v1'
+  'ph_maths4e_stu_theme_v1',
+  'ph_maths4e_games_ai_v1',
+  'ph_maths4e_meth_read_v1',
+  'ph_maths4e_mini_rounds_v1',
+  'ph_maths4e_enigmes_v1'
+];
+const PH_STUDENT_EXTRA_CLEAR_KEYS = [
+  'ph_maths4e_student_name_v1',
+  'paul_hermann_ex_student_name_v1',
+  'ph_maths4e_stu_last_act_v1',
+  'ph_maths4e_ex_stats_v1',
+  'paul_hermann_ex_stats_v1'
 ];
 const PH_EX_PREFIX = 'paul_hermann_exerciceur_v1_';
 
@@ -207,6 +222,58 @@ function inferClassCodeFromStudentCode(stuCode) {
   } catch (e) {}
 })();
 
+/* ==================== ISOLATION SESSION ÉLÈVE (TABLETTES PARTAGÉES & TESTS) ==================== */
+function hasLocalStudentProgress() {
+  try {
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (k && k.startsWith(PH_EX_PREFIX)) {
+        const v = JSON.parse(localStorage.getItem(k) || '{}');
+        if ((Number(v.xp) || 0) > 0 || (Number(v.bestScore) || 0) > 0) return true;
+      }
+    }
+    const checkNonEmpty = ['ph_maths4e_belts_v1', 'ph_maths4e_boss_v1', 'ph_maths4e_padlock_v1', 'ph_maths4e_student_objectifs_v1', 'ph_maths4e_leitner_v1'];
+    for (const k of checkNonEmpty) {
+      const raw = localStorage.getItem(k);
+      if (raw && raw.length > 12 && raw !== '{"beaten":{}}') return true;
+    }
+  } catch (e) {}
+  return false;
+}
+
+function clearLocalStudentProgress() {
+  try {
+    PH_SYNCED_LOCAL_KEYS.forEach(k => localStorage.removeItem(k));
+    PH_STUDENT_EXTRA_CLEAR_KEYS.forEach(k => localStorage.removeItem(k));
+    localStorage.removeItem(PH_CLOUD_QUEUE_KEY);
+    const toRemove = [];
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (k && k.startsWith(PH_EX_PREFIX)) toRemove.push(k);
+    }
+    toRemove.forEach(k => localStorage.removeItem(k));
+    document.documentElement.setAttribute('data-stu-theme', 'classic');
+  } catch (e) {}
+}
+
+function refreshStudentPortalUiAfterCloudChange() {
+  try { if (typeof applySavedStudentTheme === 'function') applySavedStudentTheme(); } catch (e) {}
+  try { if (typeof renderPassportBar === 'function') renderPassportBar(); } catch (e) {}
+  try { if (typeof renderRitualHeroBar === 'function') renderRitualHeroBar(); } catch (e) {}
+  try { if (typeof renderRevisionPackBanner === 'function') renderRevisionPackBanner(); } catch (e) {}
+  try {
+    if (typeof currentTab !== 'undefined') {
+      if (currentTab === 'defis' && typeof renderDefisPanel === 'function') renderDefisPanel();
+      else if (currentTab === 'objectifs' && typeof renderObjectifsPanel === 'function') renderObjectifsPanel();
+      else if (currentTab === 'aventure' && typeof window.renderAventurePanel === 'function') window.renderAventurePanel();
+      else if (currentTab === 'jeux' && typeof renderStudentGamesPanel === 'function') renderStudentGamesPanel();
+      else if (currentTab === 'automatismes' && typeof renderAutoPanel === 'function') renderAutoPanel();
+      else if (typeof renderStudentPortal === 'function') renderStudentPortal();
+    }
+  } catch (e) {}
+  try { updateStudentSyncBadgeUi(); } catch (e) {}
+}
+
 /* ==================== CAPTURE & FUSION DE L'ÉTAT ÉLÈVE (ZERO PII) ==================== */
 function captureStudentCloudState() {
   const state = { v: 1, keys: {}, ex: {} };
@@ -327,7 +394,7 @@ function mergeStudentCloudState(remote) {
     };
     try { localStorage.setItem('ph_maths4e_daily_streak_v1', JSON.stringify(mergedS)); } catch (e) {}
   }
-  ['ph_maths4e_student_objectifs_v1', 'ph_maths4e_fc_mastery_v1', 'ph_maths4e_leitner_v1', 'ph_maths4e_daily_done_v1'].forEach(k => {
+  ['ph_maths4e_student_objectifs_v1', 'ph_maths4e_fc_mastery_v1', 'ph_maths4e_leitner_v1', 'ph_maths4e_daily_done_v1', 'ph_maths4e_games_ai_v1', 'ph_maths4e_meth_read_v1', 'ph_maths4e_mini_rounds_v1', 'ph_maths4e_enigmes_v1'].forEach(k => {
     if (rKeys[k] !== undefined && !localStorage.getItem(k)) {
       try { localStorage.setItem(k, JSON.stringify(rKeys[k])); changed = true; } catch (e) {}
     }
@@ -565,13 +632,17 @@ function logStudentCloudActivity(activityType, activityId, score, total, pct, ba
   scheduleStudentCloudPush(true);
 }
 
-async function pullStudentCloudProfile() {
+async function pullStudentCloudProfile(opts) {
+  const replaceLocal = !!(opts && opts.replaceLocal);
   const code = getStudentCloudCode();
   const cfg = getCloudConfig();
   if (!code || !isCloudConfigured(cfg)) return { ok: false, reason: 'not_ready' };
+  if (replaceLocal) {
+    clearLocalStudentProgress();
+  }
   if (!navigator.onLine) {
     phCloudStatusState = 'offline';
-    updateStudentSyncBadgeUi();
+    refreshStudentPortalUiAfterCloudChange();
     return { ok: false, reason: 'offline' };
   }
   phCloudStatusState = 'syncing';
@@ -579,6 +650,10 @@ async function pullStudentCloudProfile() {
   try {
     const remote = await dispatchCloudAction('pull_profile', { p_student_code: code }, null);
     let resolvedFirstName = getStudentCloudFirstName();
+    const hasRemoteProgress = !!(remote && typeof remote === 'object' && (
+      (remote.keys && Object.keys(remote.keys).length > 0) ||
+      (remote.ex && Object.keys(remote.ex).length > 0)
+    ));
     if (remote && typeof remote === 'object') {
       if (remote.fnEnc) {
         const decFn = decodeStudentFirstName(remote.fnEnc, code);
@@ -586,22 +661,22 @@ async function pullStudentCloudProfile() {
           resolvedFirstName = setStudentCloudFirstName(decFn);
         }
       }
-      if (remote.keys || remote.ex) {
+      if (hasRemoteProgress) {
         mergeStudentCloudState(remote);
-        if (typeof applySavedStudentTheme === 'function') applySavedStudentTheme();
-        if (typeof renderPassportBar === 'function') renderPassportBar();
-        if (typeof renderDefisPanel === 'function' && typeof currentTab !== 'undefined' && currentTab === 'defis') renderDefisPanel();
       }
     }
-    // Pousse ensuite l'état fusionné pour que le cloud ait le max des 2 appareils
-    scheduleStudentCloudPush(true);
+    // Si même session (rechargement) ou fusion volontaire, on repousse l'état fusionné.
+    // Si remplacement propre (nouveau code), on ne pousse rien tant que l'élève n'a pas fait une activité.
+    if (!replaceLocal) {
+      scheduleStudentCloudPush(true);
+    }
     phCloudStatusState = 'ok';
-    updateStudentSyncBadgeUi();
-    return { ok: true, found: !!(remote && (remote.keys || remote.ex || remote.fnEnc)), firstName: resolvedFirstName };
+    refreshStudentPortalUiAfterCloudChange();
+    return { ok: true, found: hasRemoteProgress, firstName: resolvedFirstName };
   } catch (e) {
     phCloudStatusState = 'error';
     phCloudLastMsg = e.message || 'Erreur';
-    updateStudentSyncBadgeUi();
+    refreshStudentPortalUiAfterCloudChange();
     return { ok: false, error: phCloudLastMsg };
   }
 }
@@ -635,11 +710,16 @@ function openStudentCloudCodeModal() {
         <input type="text" id="stuCloudCodeInp" class="auto-draft-input" style="flex:1; font-family:monospace; font-weight:900; font-size:1.05rem; text-transform:uppercase; letter-spacing:0.08em;" value="${_cloudEsc(curCode)}" placeholder="Ex : 4A-7K2" onkeydown="if(event.key==='Enter') submitStudentCloudCode();">
         <button type="button" class="btn btn-primary" onclick="submitStudentCloudCode()">Valider</button>
       </div>
+      ${(!curCode && hasLocalStudentProgress()) ? `
+        <label style="display:flex; align-items:flex-start; gap:7px; font-size:0.77rem; color:#475569; font-weight:600; background:#f8fafc; border:1px solid #cbd5e1; border-radius:9px; padding:7px 9px; cursor:pointer;">
+          <input type="checkbox" id="stuCloudKeepLocalChk" style="margin-top:2px;">
+          <span>Fusionner aussi la progression locale déjà présente sur cet appareil <em>(laisser décoché sur une tablette partagée ou pour repartir uniquement de ton profil cloud)</em>.</span>
+        </label>` : ''}
       <div id="stuCloudCodeFeedback" style="font-size:0.82rem; font-weight:700; color:#334155;">
-        ${!isCloudConfigured(cfg) ? 'ℹ️ La synchronisation classe n’est pas encore activée par le professeur.' : (curCode ? `✅ ${curFn ? `<strong>👋 Bonjour ${_cloudEsc(curFn)} !</strong> ` : ''}Connecté avec le code <code>${_cloudEsc(curCode)}</code>.` : 'Saisis ton code pour synchroniser ta progression.')}
+        ${!isCloudConfigured(cfg) ? 'ℹ️ La synchronisation classe n’est pas encore activée par le professeur.' : (curCode ? `✅ ${curFn ? `<strong>👋 Bonjour ${_cloudEsc(curFn)} !</strong> ` : ''}Connecté avec le code <code>${_cloudEsc(curCode)}</code>.` : 'Saisis ton code pour charger ton profil personnel.')}
       </div>
       <div style="display:flex; justify-content:space-between; gap:8px; flex-wrap:wrap; border-top:1px solid #e2e8f0; padding-top:8px;">
-        ${curCode ? `<button type="button" class="btn btn-secondary" style="font-size:0.78rem; color:#b91c1c;" onclick="disconnectStudentCloudCode()">Déconnecter cet appareil</button>` : '<span></span>'}
+        ${curCode ? `<button type="button" class="btn btn-secondary" style="font-size:0.78rem; color:#b91c1c;" onclick="disconnectStudentCloudCode()">Déconnecter &amp; vider cet appareil</button>` : '<span></span>'}
         <button type="button" class="btn btn-secondary" onclick="document.getElementById('stuCloudCodeOverlay').style.display='none'">Fermer</button>
       </div>
     </div>`;
@@ -650,17 +730,25 @@ function openStudentCloudCodeModal() {
 async function submitStudentCloudCode() {
   const inp = document.getElementById('stuCloudCodeInp');
   const fb = document.getElementById('stuCloudCodeFeedback');
+  const keepChk = document.getElementById('stuCloudKeepLocalChk');
   const raw = inp ? inp.value.trim().toUpperCase() : '';
   if (raw.length < 3) {
     if (fb) fb.innerHTML = '<span style="color:#b91c1c;">⚠️ Code trop court (ex : 4A-7K2).</span>';
     return;
   }
+  const prevCode = getStudentCloudCode();
   const clean = setStudentCloudCode(raw);
-  if (fb) fb.innerHTML = '<span style="color:#0369a1;">⏳ Synchronisation de ta progression en cours…</span>';
-  const res = await pullStudentCloudProfile();
+  const keepLocal = !!(keepChk && keepChk.checked && !prevCode);
+  const shouldReplaceLocal = (clean !== prevCode) && !keepLocal;
+
+  if (fb) fb.innerHTML = '<span style="color:#0369a1;">⏳ Chargement de ton profil en cours…</span>';
+  const res = await pullStudentCloudProfile({ replaceLocal: shouldReplaceLocal });
   if (res.ok) {
     const greetHtml = res.firstName ? `<div style="font-size:1.05rem; margin-bottom:4px; color:#312e81;">👋 Bonjour <strong>${_cloudEsc(res.firstName)}</strong> !</div>` : '';
-    if (fb) fb.innerHTML = `${greetHtml}<span style="color:#15803d;">✅ Code <code>${_cloudEsc(clean)}</code> synchronisé ! ${res.found ? 'Ta progression a été récupérée et fusionnée.' : 'Ton profil cloud vient d’être créé.'}</span>`;
+    const msg = res.found
+      ? 'Ta progression a bien été chargée.'
+      : 'Ton profil est prêt (départ à zéro — bon entraînement !).';
+    if (fb) fb.innerHTML = `${greetHtml}<span style="color:#15803d;">✅ Code <code>${_cloudEsc(clean)}</code> connecté ! ${msg}</span>`;
   } else {
     if (fb) fb.innerHTML = `<span style="color:#b45309;">📴 Code <code>${_cloudEsc(clean)}</code> enregistré localement. Synchro automatique dès que le réseau sera disponible.</span>`;
   }
@@ -670,8 +758,9 @@ async function submitStudentCloudCode() {
 function disconnectStudentCloudCode() {
   setStudentCloudCode('');
   setStudentCloudFirstName('');
+  clearLocalStudentProgress();
   phCloudStatusState = 'idle';
-  updateStudentSyncBadgeUi();
+  refreshStudentPortalUiAfterCloudChange();
   const ov = document.getElementById('stuCloudCodeOverlay');
   if (ov) ov.style.display = 'none';
 }
@@ -1018,6 +1107,33 @@ function syncCloudBeltsToLocalTracker() {
   alert(`✅ Synchronisation terminée : ${added} nouvelle(s) ceinture(s) reportée(s) dans ta grille de classe et ta Jauge Collective TBI !`);
 }
 
+async function resetSingleCloudStudentProfile(stuCode, displayName) {
+  const code = String(stuCode || '').trim().toUpperCase();
+  if (!code) return;
+  if (!confirm(`Remettre à zéro la progression cloud de ${displayName || code} (${code}) ?\n\n(Son prénom chiffré sera conservé.)`)) return;
+  try {
+    let fnEnc = '';
+    if (phCloudLastDashData && Array.isArray(phCloudLastDashData.profiles)) {
+      const found = phCloudLastDashData.profiles.find(p => String(p.student_code || '').toUpperCase() === code);
+      if (found && found.state_json && found.state_json.fnEnc) fnEnc = found.state_json.fnEnc;
+    }
+    const cleanState = { v: 1, keys: {}, ex: {} };
+    if (fnEnc) cleanState.fnEnc = fnEnc;
+    await dispatchCloudAction('push_profile', {
+      p_student_code: code,
+      p_class_code: inferClassCodeFromStudentCode(code),
+      p_state: cleanState
+    }, null);
+    if (getStudentCloudCode() === code) {
+      clearLocalStudentProgress();
+      refreshStudentPortalUiAfterCloudChange();
+    }
+    await refreshCloudTeacherDashboard();
+  } catch (e) {
+    alert('❌ Erreur réinitialisation : ' + (e.message || e));
+  }
+}
+
 async function triggerCloudEndOfYearPurge() {
   const sec = getTeacherSecret();
   if (!sec) { alert('Renseigne ton Secret Prof dans l’onglet Configuration.'); return; }
@@ -1193,6 +1309,7 @@ function renderCloudSyncModalBody() {
                   <th style="text-align:center; padding:6px 6px; border-bottom:1.5px solid #cbd5e1;">🔥 Flamme</th>
                   <th style="text-align:center; padding:6px 6px; border-bottom:1.5px solid #cbd5e1;">🛠️ Bugs</th>
                   <th style="text-align:right; padding:6px 8px; border-bottom:1.5px solid #cbd5e1;">Dernière synchro</th>
+                  <th style="text-align:center; padding:6px 6px; border-bottom:1.5px solid #cbd5e1;">Action</th>
                 </tr>
               </thead>
               <tbody>
@@ -1205,6 +1322,9 @@ function renderCloudSyncModalBody() {
                     <td style="text-align:center;">${r.streak} j</td>
                     <td style="text-align:center; color:${r.bugs > 3 ? '#b91c1c' : '#475569'}; font-weight:700;">${r.bugs}</td>
                     <td style="text-align:right; font-size:0.74rem; color:#64748b;">${_cloudEsc(r.upd)}</td>
+                    <td style="text-align:center; padding:4px 6px;">
+                      <button type="button" class="btn btn-secondary" style="padding:2px 7px; font-size:0.72rem; color:#b91c1c;" title="Remettre ce profil à zéro (conserve le prénom)" onclick="resetSingleCloudStudentProfile('${_cloudEsc(r.code).replace(/'/g, "\'")}', '${_cloudEsc(r.name).replace(/'/g, "\'")}')">↺ 0</button>
+                    </td>
                   </tr>`).join('')}
               </tbody>
             </table>
@@ -1272,3 +1392,5 @@ window.printStudentCodeCardsPdf = printStudentCodeCardsPdf;
 window.refreshCloudTeacherDashboard = refreshCloudTeacherDashboard;
 window.syncCloudBeltsToLocalTracker = syncCloudBeltsToLocalTracker;
 window.triggerCloudEndOfYearPurge = triggerCloudEndOfYearPurge;
+window.resetSingleCloudStudentProfile = resetSingleCloudStudentProfile;
+window.clearLocalStudentProgress = clearLocalStudentProgress;
