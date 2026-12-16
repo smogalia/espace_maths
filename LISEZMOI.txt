@@ -1,30 +1,22 @@
-ESPACE VIDÉOPROJECTION MATHS 4e — COLLÈGE PAUL HERMANN (v202)
-Gamification intelligente des Ceintures & 3 DAN (Badges de démarche, Combo, Entraînement libre, Thèmes, Quêtes & Diplômes)
+ESPACE VIDÉOPROJECTION MATHS 4e — COLLÈGE PAUL HERMANN (v203)
+Intégration officielle de la bannière du Collège Paul Hermann (Application, Diplômes & Grands PDF)
 ====================================================================================================
 
-1. NOUVEAUTÉS DE LA VERSION v202
+1. NOUVEAUTÉS DE LA VERSION v203
 --------------------------------
-1) 🏅 6 Badges de démarche (anti-bachotage) sur le Portail Élèves (`eleves.html`, `js/questions_jeux.js`) :
-   * 🎯 Sniper (sans-faute 100 %), 🧠 Stratège (lecture de la fiche 💡 Astuces avant validation),
-     🔥 Phénix (+3 pts après un essai raté), ⚡ Éclair (validée en < 50 % du temps),
-     📏 Rigoureux (aucun rappel d'unité/préfixe oublié) et 🥇 1er Coup (validée dès le 1er essai).
-2) 🔥 Système de Combo + Mode « Entraînement libre » vs « Passage officiel » (`eleves.html`) :
-   * Jauge de série en direct (🔥 Série ×3, ×5, ×10 avec bonus XP) qui retombe à 0 en cas d'erreur.
-   * Bouton « 🎯 Entraîner » (sans chrono, correction et explication immédiates après chaque calcul)
-     distinct du bouton « 🏆 Passer » (chrono officiel, code Pronote, badges & diplôme).
-3) 🎨 Grades évolutifs & 5 Thèmes de couleur déblocables (`eleves.html`) :
-   * Grades affichés sur le Passeport : Recrue 4e → Apprenti Calculateur → Maître des Fractions
-     → Sensei Maths → Maître DAN → Légende 3e DAN.
-   * 5 thèmes visuels débloqués au fil des ceintures : Classique (0), Lagon (2), Néon (4),
-     Volcan (6) et Or (8).
-4) 🎯 3 Mini-quêtes de progression variées (+25 XP chacune) :
-   * Lire 1 fiche Astuces puis valider une ceinture • Trouver l'erreur sur 2 copies • Réussir un Combo ×5.
-5) 🏆 Valorisation en classe (Prof ↔ Élève) :
-   * Mention automatique des exploits décrochés dans le texte copié pour Pronote (`PH-CEI-...`).
-   * Générateur de « 🏅 Diplôme de Ceinture » nominatif et imprimable (A5 paysage) sur chaque ceinture validée.
-- Cache PWA v202 (`maths4e-paul-hermann-v202`).
+- 🏫 Ajout du visuel officiel `assets/logo_cph.png` (bannière Collège Paul Hermann) :
+  * En-tête du Hub Prof (`index.html`, `css/app.css`) et du Portail Élèves (`eleves.html`) sous
+    forme de vignette paysage élégante (masquée automatiquement sur tout petit écran).
+  * Bandeau pleine largeur officiel tout en haut des Diplômes de Ceintures & 3 DAN (`eleves.html`),
+    inclus à l'écran et à l'impression A5 paysage.
+  * En-tête des grands PDF A4 : Livret Astuces & Mémo (`js/questions_jeux.js`) et Grille de suivi
+    de classe (`js/ateliers_v133.js`). Volontairement absent des petits coupons 4/A4 et de la Course
+    aux Nombres pour préserver la lisibilité et économiser l'encre.
+- Cache PWA v203 (`maths4e-paul-hermann-v203`) avec précachage hors-ligne de `assets/logo_cph.png`.
 
-2. FICHIERS MODIFIÉS DEPUIS LA v201 (5 fichiers)
-------------------------------------------------
-- Racine : index.html, eleves.html, sw.js, LISEZMOI.txt
-- js/    : questions_jeux.js
+2. FICHIERS AJOUTÉS / MODIFIÉS DEPUIS LA v202 (8 fichiers)
+----------------------------------------------------------
+- assets/ : logo_cph.png (NOUVEAU)
+- css/    : app.css
+- js/     : questions_jeux.js, ateliers_v133.js
+- Racine  : index.html, eleves.html, sw.js, LISEZMOI.txt
