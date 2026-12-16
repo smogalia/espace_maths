@@ -2152,6 +2152,110 @@ body.dark-mode .free-auto-qcm-badge { background: #312e81 !important; color: #c7
     body.dark-mode .boss-card [style*="color:#1e293b"] { color: #f1f5f9 !important; }
     body.dark-mode .boss-card [style*="color:#475569"] { color: #cbd5e1 !important; }
 
+    /* Correctif contraste Mode Sombre : barre d'onglets, sous-onglets, passeport & pied de page (v205d) */
+    body.dark-mode .tabs {
+      background: #1e293b !important;
+      border: 1.5px solid #334155 !important;
+    }
+    body.dark-mode .tab-btn {
+      color: #e2e8f0 !important;
+      background: transparent !important;
+    }
+    body.dark-mode .tab-btn:hover {
+      background: rgba(255, 255, 255, 0.08) !important;
+      color: #ffffff !important;
+    }
+    body.dark-mode .tab-btn.active {
+      background: #4f46e5 !important;
+      color: #ffffff !important;
+      box-shadow: 0 4px 14px rgba(79, 70, 229, 0.45) !important;
+    }
+    body.dark-mode .defis-subbtn {
+      background: #1e293b !important;
+      color: #e2e8f0 !important;
+      border-color: #475569 !important;
+    }
+    body.dark-mode .defis-subbtn:hover {
+      background: #334155 !important;
+      color: #ffffff !important;
+    }
+    body.dark-mode .defis-subbtn.active {
+      background: #6366f1 !important;
+      border-color: #818cf8 !important;
+      color: #ffffff !important;
+    }
+    body.dark-mode .passport-pill:not([style*="background"]) {
+      background: #1e293b !important;
+      color: #e2e8f0 !important;
+      border-color: #475569 !important;
+    }
+    body.dark-mode .sg-bar {
+      background: #1e293b !important;
+      border-color: #475569 !important;
+      color: #f1f5f9 !important;
+    }
+    body.dark-mode .sg-q-text,
+    body.dark-mode .sg-opt-btn {
+      background: #0f172a !important;
+      color: #f1f5f9 !important;
+      border-color: #475569 !important;
+    }
+    body.dark-mode .sg-opt-btn:hover:not(:disabled) {
+      background: #312e81 !important;
+      border-color: #818cf8 !important;
+    }
+    body.dark-mode .tag-pill,
+    body.dark-mode .card-progress-pill.new,
+    body.dark-mode .auto-item-chip,
+    body.dark-mode .gamif-badge-chip:not(.is-unlocked),
+    body.dark-mode .quest-row:not(.is-done),
+    body.dark-mode .theme-chip-btn:not(.is-active) {
+      background: #1e293b !important;
+      color: #cbd5e1 !important;
+      border-color: #475569 !important;
+    }
+    body.dark-mode .card-badge {
+      background: #312e81 !important;
+      color: #e0e7ff !important;
+    }
+    body.dark-mode .card-icon,
+    body.dark-mode .adv-q-icon {
+      background: #1e293b !important;
+    }
+    body.dark-mode .adv-quest-card,
+    body.dark-mode .adv-badges-section,
+    body.dark-mode .voyage-ascent-card,
+    body.dark-mode .obj-item-row:not(.st-1):not(.st-2) {
+      background: #111827 !important;
+      border-color: #334155 !important;
+      color: #f1f5f9 !important;
+    }
+    body.dark-mode .adv-btn-sec,
+    body.dark-mode .adv-tag {
+      background: #1e293b !important;
+      color: #e2e8f0 !important;
+      border-color: #475569 !important;
+    }
+    body.dark-mode .modal-tabs {
+      background: #0f172a !important;
+      border-bottom-color: #334155 !important;
+    }
+    body.dark-mode .modal-tab:not(.active) {
+      background: #1e293b !important;
+      color: #e2e8f0 !important;
+      border-color: #475569 !important;
+    }
+    body.dark-mode .portal-footer {
+      background: #0f172a !important;
+      color: #94a3b8 !important;
+      border-top-color: #334155 !important;
+    }
+    body.dark-mode .parents-footer-btn {
+      background: #1e293b !important;
+      color: #c7d2fe !important;
+      border-color: #6366f1 !important;
+    }
+
     @media print {
       body > *:not(#printZone) { display: none !important; }
       #printZone { display: block !important; }
