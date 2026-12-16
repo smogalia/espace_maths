@@ -1,11 +1,11 @@
 /* ==========================================================================
- * SERVICE WORKER PWA — Espace Maths 4e (Collège Paul Hermann) — v208
+ * SERVICE WORKER PWA — Espace Maths 4e (Collège Paul Hermann) — v209
  * Stratégie hybride anti-désynchronisation :
  *   - HTML / JS / CSS / JSON : Network-First (toujours à jour en ligne,
  *     bascule instantanée sur le cache si hors-ligne au collège).
  *   - Images & icônes statiques : Cache-First avec rafraîchissement en arrière-plan.
  * ========================================================================== */
-const CACHE_NAME = 'maths4e-paul-hermann-v208';
+const CACHE_NAME = 'maths4e-paul-hermann-v209';
 const PRECACHE_URLS = [
   './',
   './index.html',
@@ -70,44 +70,20 @@ const PRECACHE_URLS = [
   './js/questions_jeux.js',
   './js/rituels_jeux.js',
   './js/tbi_tools.js',
-  './js/v136_addons.js',
-  './js/v137_modules.js',
-  './js/v138_modules.js',
-  './js/v139_modules.js',
-  './js/v143_modules.js',
   './js/v145_modules.js',
-  './js/v146_modules.js',
-  './js/v150_modules.js',
-  './js/v154_modules.js',
-  './js/v155_modules.js',
-  './js/v156_modules.js',
-  './js/v158_modules.js',
-  './js/v159_modules.js',
-  './js/v160_modules.js',
-  './js/v161_modules.js',
-  './js/v162_modules.js',
-  './js/v164_modules.js',
-  './js/v165_modules.js',
-  './js/v166_modules.js',
-  './js/v167_modules.js',
-  './js/v168_modules.js',
-  './js/v169_modules.js',
-  './js/v171_modules.js',
-  './js/v172_modules.js',
-  './js/v173_modules.js',
-  './js/v174_modules.js',
-  './js/v175_modules.js',
-  './js/v176_modules.js',
-  './js/ph_core_utils.js',
-  './js/v177_modules.js',
-  './js/v179_modules.js',
   './mathematiciens.html',
   './js/visual_lab.js',
-  './js/v189_games_parity.js',
-  './js/v195_modules.js',
   './js/cloud_config.js',
   './js/cloud_sync.js',
-  './js/v208_pedago.js'
+  './js/v208_pedago.js',
+  './js/eleves_app.js',
+  './js/redaction_guidee.js',
+  './js/bundle_outils.js',
+  './js/bundle_pedago_a.js',
+  './js/bundle_pedago_b.js',
+  './js/bundle_manip_jeux.js',
+  './js/bundle_parite_ui.js',
+  './js/bundle_eleves_ext.js'
 ];
 
 self.addEventListener('install', (event) => {
