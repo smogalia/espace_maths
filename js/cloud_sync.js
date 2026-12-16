@@ -9,11 +9,11 @@
  * (protégée par RLS + fonctions SQL RPC). Ne JAMAIS mettre le secret Prof ici !
  */
 const PH_CLOUD_DEFAULTS = {
-  mode: 'dual',
-  supabaseUrl: 'https://tdzxyyiciiowdqjzwcio.supabase.co',
-  supabaseAnonKey: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InRkenh5eWljaWlvd2Rxanp3Y2lvIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc0MDk4MDEsImV4cCI6MjExMjk4NTgwMX0.vUPwIeuvSzEOdukfADrQQ6ooOZilPDXL4kXPNyG-M5s',
-  webhookUrl: 'https://n8n.srv812211.hstgr.cloud/webhook/maths4e-sync',
-  webhookPublicToken: 'ph4e_public_2026'
+  mode: 'supabase',       // 'supabase' | 'dual' | 'webhook'
+  supabaseUrl: '',        // ex: 'https://xxxxxxxxxxxx.supabase.co'
+  supabaseAnonKey: '',    // clé publique "anon / publishable" de Supabase
+  webhookUrl: '',         // optionnel : URL webhook n8n (sauvegarde temps réel ou Plan B)
+  webhookPublicToken: ''  // optionnel : jeton public léger envoyé dans X-PH-Token
 };
 
 const PH_CLOUD_CFG_KEY       = 'ph_maths4e_cloud_cfg_v1';
@@ -214,7 +214,6 @@ function inferClassCodeFromStudentCode(stuCode) {
 /* ==================== CAPTURE & FUSION DE L'ÉTAT ÉLÈVE (ZERO PII) ==================== */
 function captureStudentCloudState() {
   const state = { v: 1, keys: {}, ex: {} };
-  const curFn = getStudentCloudFirstName();
   const curCode = getStudentCloudCode();
   const curFn = getStudentCloudFirstName();
   if (curFn && curCode) {
@@ -617,6 +616,7 @@ window.addEventListener('online', () => { flushCloudQueue(); });
 function openStudentCloudCodeModal() {
   const cfg = getCloudConfig();
   const curCode = getStudentCloudCode();
+  const curFn = getStudentCloudFirstName();
   let ov = document.getElementById('stuCloudCodeOverlay');
   if (!ov) {
     ov = document.createElement('div');
