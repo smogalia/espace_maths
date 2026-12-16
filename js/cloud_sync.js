@@ -1,17 +1,27 @@
 /* ==========================================================================
- * MODULE DE SYNCHRONISATION CLOUD PSEUDONYMISÉE — COLLÈGE PAUL HERMANN (v206)
+ * MODULE DE SYNCHRONISATION CLOUD PSEUDONYMISÉE — COLLÈGE PAUL HERMANN (v207)
  * Compte élève complet : Parcours, 12 Exerciseurs, Ceintures, Boss, Cadenas,
  * Objectifs, Flashcards 3D, Leitner, Jeux vs IA, Thèmes & Confort (0 PII)
  * Architecture découplée : Supabase (EU) principal + Copie/Plan B Webhook n8n
  * ========================================================================== */
 
-const PH_CLOUD_DEFAULTS = {
-  mode: 'dual',
-  supabaseUrl: 'https://tdzxyyiciiowdqjzwcio.supabase.co',
-  supabaseAnonKey: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InRkenh5eWljaWlvd2Rxanp3Y2lvIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc0MDk4MDEsImV4cCI6MjExMjk4NTgwMX0.vUPwIeuvSzEOdukfADrQQ6ooOZilPDXL4kXPNyG-M5s',
-  webhookUrl: 'https://n8n.srv812211.hstgr.cloud/webhook/maths4e-sync',
-  webhookPublicToken: 'ph4e_public_2026'
-};
+/* --- CONFIGURATION PUBLIQUE CHARGÉE DEPUIS js/cloud_config.js ---
+ * Important : la configuration publique (URL Supabase, clé anon, URL Webhook n8n)
+ * est isolée dans js/cloud_config.js (window.PH_CLOUD_DEFAULTS) afin de ne jamais
+ * être écrasée lors des mises à jour de js/cloud_sync.js.
+ */
+function getCloudDefaults() {
+  const ext = (typeof window !== 'undefined' && window.PH_CLOUD_DEFAULTS && typeof window.PH_CLOUD_DEFAULTS === 'object')
+    ? window.PH_CLOUD_DEFAULTS
+    : {};
+  return {
+    mode: ext.mode || 'supabase',
+    supabaseUrl: ext.supabaseUrl || '',
+    supabaseAnonKey: ext.supabaseAnonKey || '',
+    webhookUrl: ext.webhookUrl || '',
+    webhookPublicToken: ext.webhookPublicToken || ''
+  };
+}
 
 const PH_CLOUD_CFG_KEY       = 'ph_maths4e_cloud_cfg_v1';
 const PH_CLOUD_TEACHER_KEY   = 'ph_maths4e_cloud_teacher_secret_v1';
@@ -100,17 +110,18 @@ function _cloudEsc(s) {
 }
 
 function getCloudConfig() {
+  const def = getCloudDefaults();
   let saved = {};
   try {
     const raw = localStorage.getItem(PH_CLOUD_CFG_KEY);
     if (raw) saved = JSON.parse(raw) || {};
   } catch (e) {}
   return {
-    mode: saved.mode || PH_CLOUD_DEFAULTS.mode || 'supabase',
-    supabaseUrl: String(saved.supabaseUrl || PH_CLOUD_DEFAULTS.supabaseUrl || '').trim().replace(/\/+$/, ''),
-    supabaseAnonKey: String(saved.supabaseAnonKey || PH_CLOUD_DEFAULTS.supabaseAnonKey || '').trim(),
-    webhookUrl: String(saved.webhookUrl || PH_CLOUD_DEFAULTS.webhookUrl || '').trim(),
-    webhookPublicToken: String(saved.webhookPublicToken || PH_CLOUD_DEFAULTS.webhookPublicToken || '').trim()
+    mode: saved.mode || def.mode || 'supabase',
+    supabaseUrl: String(saved.supabaseUrl || def.supabaseUrl || '').trim().replace(/\/+$/, ''),
+    supabaseAnonKey: String(saved.supabaseAnonKey || def.supabaseAnonKey || '').trim(),
+    webhookUrl: String(saved.webhookUrl || def.webhookUrl || '').trim(),
+    webhookPublicToken: String(saved.webhookPublicToken || def.webhookPublicToken || '').trim()
   };
 }
 
@@ -1310,10 +1321,10 @@ async function testCloudConnectionFromModal() {
 function copyCloudDefaultsSnippet() {
   saveCloudConfigFromModal();
   const c = getCloudConfig();
-  const snippet = `const PH_CLOUD_DEFAULTS = {\n  mode: '${c.mode}',\n  supabaseUrl: '${c.supabaseUrl}',\n  supabaseAnonKey: '${c.supabaseAnonKey}',\n  webhookUrl: '${c.webhookUrl}',\n  webhookPublicToken: '${c.webhookPublicToken}'\n};`;
+  const snippet = `window.PH_CLOUD_DEFAULTS = {\n  mode: '${c.mode}',\n  supabaseUrl: '${c.supabaseUrl}',\n  supabaseAnonKey: '${c.supabaseAnonKey}',\n  webhookUrl: '${c.webhookUrl}',\n  webhookPublicToken: '${c.webhookPublicToken}'\n};`;
   if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(snippet).catch(() => {});
   const fb = document.getElementById('csConfigFeedback');
-  if (fb) fb.innerHTML = '<span style="color:#15803d;">📋 Bloc copié ! Remplace les lignes 7 à 13 de <code>js/cloud_sync.js</code> sur GitHub (sans jamais inclure ton Secret Prof).</span>';
+  if (fb) fb.innerHTML = '<span style="color:#15803d;">📋 Bloc copié ! Colle-le dans <code>js/cloud_config.js</code> sur GitHub (sans jamais inclure ton Secret Prof).</span>';
 }
 
 function copyMagicStudentPortalLink() {
@@ -1377,10 +1388,56 @@ function syncCloudBeltsToLocalTracker() {
   alert(`✅ Synchronisation terminée : ${added} nouvelle(s) ceinture(s) reportée(s) dans ta grille de classe et ta Jauge Collective TBI !`);
 }
 
+function clearLocalBeltsTrackerForStudent(stuCode, displayName) {
+  if (typeof loadBeltsClassTracker !== 'function' || typeof saveBeltsClassTracker !== 'function') return;
+  const code = String(stuCode || '').trim().toUpperCase();
+  const data = loadBeltsClassTracker();
+  const allRosters = loadCloudRosterCodes();
+  const namesToClear = new Set();
+  if (displayName && !String(displayName).startsWith('(')) namesToClear.add(String(displayName).trim());
+  Object.keys(allRosters).forEach(cid => {
+    const clsObj = allRosters[cid] || {};
+    Object.keys(clsObj).forEach(nm => {
+      if (String(clsObj[nm] || '').trim().toUpperCase() === code) namesToClear.add(nm);
+    });
+  });
+  let changed = false;
+  Object.keys(data).forEach(cid => {
+    if (!data[cid] || typeof data[cid] !== 'object') return;
+    namesToClear.forEach(nm => {
+      if (data[cid][nm]) {
+        delete data[cid][nm];
+        changed = true;
+      }
+    });
+  });
+  if (changed) {
+    saveBeltsClassTracker(data);
+    if (typeof renderBeltsClassTracker === 'function') renderBeltsClassTracker();
+  }
+}
+
+function clearAllLocalBeltsTrackers() {
+  if (typeof loadBeltsClassTracker !== 'function' || typeof saveBeltsClassTracker !== 'function') return;
+  const data = loadBeltsClassTracker();
+  const cleaned = {};
+  Object.keys(data).forEach(cid => {
+    const clsMap = data[cid];
+    if (!clsMap || typeof clsMap !== 'object') return;
+    const kept = {};
+    if (clsMap._collectiveGoal !== undefined) kept._collectiveGoal = clsMap._collectiveGoal;
+    if (clsMap._collectiveReward !== undefined) kept._collectiveReward = clsMap._collectiveReward;
+    if (Array.isArray(clsMap._extraStudents)) kept._extraStudents = clsMap._extraStudents;
+    cleaned[cid] = kept;
+  });
+  saveBeltsClassTracker(cleaned);
+  if (typeof renderBeltsClassTracker === 'function') renderBeltsClassTracker();
+}
+
 async function resetSingleCloudStudentProfile(stuCode, displayName) {
   const code = String(stuCode || '').trim().toUpperCase();
   if (!code) return;
-  if (!confirm(`Remettre à zéro la progression cloud de ${displayName || code} (${code}) ?\n\n(Son prénom chiffré sera conservé.)`)) return;
+  if (!confirm(`Remettre à zéro la progression cloud ET la grille de suivi de ${displayName || code} (${code}) ?\n\n(Son prénom chiffré sera conservé.)`)) return;
   try {
     let fnEnc = '';
     if (phCloudLastDashData && Array.isArray(phCloudLastDashData.profiles)) {
@@ -1394,6 +1451,7 @@ async function resetSingleCloudStudentProfile(stuCode, displayName) {
       p_class_code: inferClassCodeFromStudentCode(code),
       p_state: cleanState
     }, null);
+    clearLocalBeltsTrackerForStudent(code, displayName);
     if (getStudentCloudCode() === code) {
       clearLocalStudentProgress();
       refreshStudentPortalUiAfterCloudChange();
@@ -1407,12 +1465,13 @@ async function resetSingleCloudStudentProfile(stuCode, displayName) {
 async function triggerCloudEndOfYearPurge() {
   const sec = getTeacherSecret();
   if (!sec) { alert('Renseigne ton Secret Prof dans l’onglet Configuration.'); return; }
-  if (!confirm('⚠️ PURGE FIN D’ANNÉE : Effacer TOUS les profils et historiques anonymes dans la base cloud ?')) return;
+  if (!confirm('⚠️ PURGE FIN D’ANNÉE : Effacer TOUS les profils/historiques dans la base cloud ET vider la grille locale Ceintures & TBI ?')) return;
   if (prompt('Tape PURGER en majuscules pour confirmer :') !== 'PURGER') return;
   try {
     await dispatchCloudAction('teacher_purge', { p_teacher_secret: sec }, sec);
     phCloudLastDashData = { profiles: [], logs: [] };
-    alert('✅ Base cloud purgée avec succès ! Prête pour la rentrée prochaine.');
+    clearAllLocalBeltsTrackers();
+    alert('✅ Base cloud et grille locale Ceintures & TBI purgées avec succès ! Prêtes pour la rentrée prochaine.');
     renderCloudSyncModalBody();
   } catch (e) {
     alert('❌ Erreur purge : ' + (e.message || e));
@@ -1476,7 +1535,7 @@ function renderCloudSyncModalBody() {
         <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
           <button type="button" class="btn btn-primary" onclick="saveCloudConfigFromModal()">💾 Enregistrer</button>
           <button type="button" class="btn btn-success" onclick="testCloudConnectionFromModal()">🧪 Tester la connexion</button>
-          <button type="button" class="btn btn-secondary" onclick="copyCloudDefaultsSnippet()">📋 Copier config pour js/cloud_sync.js</button>
+          <button type="button" class="btn btn-secondary" onclick="copyCloudDefaultsSnippet()">📋 Copier config pour js/cloud_config.js</button>
           <button type="button" class="btn btn-secondary" onclick="copyMagicStudentPortalLink()">🔗 Lien élève test</button>
         </div>
         <div id="csConfigFeedback" style="font-size:0.82rem; font-weight:800; min-height:20px;"></div>
