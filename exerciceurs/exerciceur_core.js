@@ -41,6 +41,15 @@
       };
       localStorage.setItem(STORAGE_PREFIX + exId, JSON.stringify(next));
       updateRankBadge(next.xp, prev.xp);
+      try {
+        if (window.PH_CLOUD && window.PH_CLOUD.getStudentCode && window.PH_CLOUD.getStudentCode()) {
+          if (data.bestScore !== undefined && Number(data.bestScore) > prev.bestScore) {
+            window.PH_CLOUD.logActivity('EXERCICEUR_CHRONO', exId, Number(data.bestScore) || 0, 100, Math.min(100, Number(data.bestScore) || 0), []);
+          } else {
+            window.PH_CLOUD.schedulePush(false);
+          }
+        }
+      } catch (e) {}
       return next;
     } catch (e) {
       return data;
@@ -1170,6 +1179,14 @@
     }
     updateBilanBtnBadge();
     updateGoalBarUI();
+    try {
+      const totNow = sessionDiag.okCount + sessionDiag.errCount;
+      if (totNow > 0 && totNow % 5 === 0 && window.PH_CLOUD && window.PH_CLOUD.getStudentCode && window.PH_CLOUD.getStudentCode()) {
+        const pctNow = Math.round((sessionDiag.okCount / totNow) * 100);
+        sessionDiag._lastCloudLoggedTot = totNow;
+        window.PH_CLOUD.logActivity('EXERCICEUR', sessionDiag.exStorageId || 'ex_maths', sessionDiag.okCount, totNow, pctNow, []);
+      }
+    } catch (e) {}
   }
 
   function initDiagObserver() {
@@ -1811,6 +1828,81 @@
     injectBilanUI();
     injectGoalBar();
     applyMissionFromUrl();
+    initExerciseurCloudSync();
+  }
+
+  function refreshExerciseurStatsDomFromStorage(forceExact) {
+    try {
+      const st = loadStats(sessionDiag.exStorageId || 'ex_maths');
+      const xpEl = document.getElementById('xp-counter');
+      if (xpEl) {
+        const domXp = parseInt(xpEl.textContent, 10) || 0;
+        if (forceExact || st.xp > domXp) xpEl.textContent = st.xp;
+      }
+      const bestEl = document.getElementById('chrono-best-score');
+      if (bestEl) {
+        const domBest = parseInt(bestEl.textContent, 10) || 0;
+        if (forceExact || st.bestScore > domBest) bestEl.textContent = `${st.bestScore} pts`;
+      }
+      updateRankBadge(st.xp, st.xp);
+    } catch (e) {}
+  }
+  window.onExerciseurCloudSynced = function () { refreshExerciseurStatsDomFromStorage(true); };
+
+  function mountExerciseurCloudPill() {
+    const header = document.querySelector('header');
+    if (!header || document.getElementById('stuCloudSyncPill')) return;
+    const rightGroup = header.querySelector('.flex.items-center.gap-1\.5') || header.lastElementChild;
+    if (!rightGroup) return;
+    const pill = document.createElement('button');
+    pill.type = 'button';
+    pill.id = 'stuCloudSyncPill';
+    pill.style.cssText = 'display:none; align-items:center; gap:4px; padding:4px 10px; border-radius:999px; border:1.5px solid #86efac; font-size:0.74rem; font-weight:900; cursor:pointer; white-space:nowrap;';
+    pill.title = 'Mon compte élève synchronisé (cliquer pour voir ou changer de code)';
+    pill.onclick = () => {
+      if (typeof window.openStudentCloudCodeModal === 'function') window.openStudentCloudCodeModal();
+    };
+    rightGroup.insertBefore(pill, rightGroup.firstChild);
+  }
+
+  function initExerciseurCloudSync() {
+    const flushSessionOnExit = () => {
+      try {
+        const tot = sessionDiag.okCount + sessionDiag.errCount;
+        if (tot > 0 && tot !== sessionDiag._lastCloudLoggedTot && window.PH_CLOUD && window.PH_CLOUD.getStudentCode && window.PH_CLOUD.getStudentCode()) {
+          sessionDiag._lastCloudLoggedTot = tot;
+          const pct = Math.round((sessionDiag.okCount / tot) * 100);
+          window.PH_CLOUD.logActivity('EXERCICEUR', sessionDiag.exStorageId || 'ex_maths', sessionDiag.okCount, tot, pct, []);
+        }
+        if (typeof window.flushPendingCloudSyncNow === 'function') window.flushPendingCloudSyncNow(true);
+      } catch (e) {}
+    };
+    window.addEventListener('pagehide', flushSessionOnExit);
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'hidden') flushSessionOnExit();
+    });
+
+    const onCloudReady = () => {
+      mountExerciseurCloudPill();
+      if (window.PH_CLOUD) {
+        window.PH_CLOUD.updateBadge();
+        if (window.PH_CLOUD.getStudentCode() && window.PH_CLOUD.isConfigured()) {
+          window.PH_CLOUD.pullProfile().then(() => {
+            refreshExerciseurStatsDomFromStorage();
+            window.PH_CLOUD.updateBadge();
+          }).catch(() => {});
+        }
+      }
+    };
+
+    if (window.PH_CLOUD) {
+      onCloudReady();
+      return;
+    }
+    const scr = document.createElement('script');
+    scr.src = '../js/cloud_sync.js?v=206';
+    scr.onload = onCloudReady;
+    document.head.appendChild(scr);
   }
 
   
