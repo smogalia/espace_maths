@@ -7497,3 +7497,66 @@ body.dark-mode :focus-visible {
     scroll-behavior: auto !important;
   }
 }
+
+
+/* ==================== BANDEAU « ⭐ ESSENTIELS DE SÉANCE » PROF (v209) ==================== */
+.hub-essentials-bar {
+  background: var(--bg-card, #ffffff);
+  border: 1.5px solid #c7d2fe;
+  border-left: 5px solid #4f46e5;
+  border-radius: 14px;
+  padding: 9px 13px;
+  margin-bottom: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  box-shadow: var(--shadow-sm);
+}
+.hub-essentials-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 0.82rem;
+  font-weight: 900;
+  color: var(--text-main, #0f172a);
+}
+.hub-essentials-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.hub-ess-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 11px;
+  border-radius: 10px;
+  border: 1.4px solid #cbd5e1;
+  background: var(--bg-subtle, #f8fafc);
+  color: var(--text-main, #0f172a);
+  font-size: 0.8rem;
+  font-weight: 800;
+  cursor: pointer;
+  font-family: inherit;
+  transition: transform 0.12s ease, border-color 0.12s ease, background 0.12s ease;
+}
+.hub-ess-btn:hover {
+  transform: translateY(-1px);
+  border-color: #4f46e5;
+  background: #eef2ff;
+  color: #312e81;
+}
+body.dark-mode .hub-essentials-bar {
+  background: #111827 !important;
+  border-color: #4338ca !important;
+}
+body.dark-mode .hub-ess-btn {
+  background: #1e293b !important;
+  border-color: #475569 !important;
+  color: #f1f5f9 !important;
+}
+body.dark-mode .hub-ess-btn:hover {
+  background: #312e81 !important;
+  border-color: #818cf8 !important;
+}

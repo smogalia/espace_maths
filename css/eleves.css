@@ -2404,3 +2404,73 @@ body.dark-mode :focus-visible {
     scroll-behavior: auto !important;
   }
 }
+
+
+/* ==================== TROUVE L'ERREUR INTERACTIF ANTI-SPOILER & RÉDACTION GUIDÉE (v209) ==================== */
+.err-copy-sheet:not(.is-revealed) .err-line {
+  background: #ffffff !important;
+  border-left: 3px solid #cbd5e1 !important;
+  color: inherit !important;
+}
+.err-pick-line {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: 100%;
+  padding: 9px 11px;
+  border: 1.8px solid #cbd5e1;
+  border-radius: 9px;
+  background: #ffffff;
+  color: #0f172a;
+  font-family: inherit;
+  font-size: 0.93rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: border-color 0.14s ease, background 0.14s ease, transform 0.12s ease;
+}
+.err-pick-line:hover:not(:disabled) {
+  border-color: #4f46e5;
+  background: #eef2ff;
+  transform: translateX(2px);
+}
+.err-pick-line:disabled { cursor: default; }
+.err-pick-line.is-faulty {
+  background: #fee2e2 !important;
+  border-color: #dc2626 !important;
+  color: #991b1b !important;
+}
+.err-pick-line.is-wrong-pick {
+  background: #fef3c7 !important;
+  border-color: #f59e0b !important;
+  color: #92400e !important;
+}
+.err-line-num {
+  width: 22px;
+  height: 22px;
+  border-radius: 999px;
+  background: #e2e8f0;
+  color: #334155;
+  font-size: 0.74rem;
+  font-weight: 900;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+body.dark-mode .err-pick-line {
+  background: #0f172a !important;
+  border-color: #475569 !important;
+  color: #f1f5f9 !important;
+}
+body.dark-mode .err-pick-line:hover:not(:disabled) {
+  background: #312e81 !important;
+  border-color: #818cf8 !important;
+}
+body.dark-mode .err-copy-sheet:not(.is-revealed) .err-line {
+  background: #0f172a !important;
+  border-left-color: #475569 !important;
+}
+body.dark-mode .err-line-num {
+  background: #334155 !important;
+  color: #e2e8f0 !important;
+}
