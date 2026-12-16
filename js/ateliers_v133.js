@@ -25,7 +25,8 @@ const CALC_BELTS = [
 const beltsTbiState = {
   beltId: 'jaune',
   subjectA: [],
-  subjectB: []
+  subjectB: [],
+  showPreview: false
 };
 
 function buildBelt10Questions(beltObj) {
@@ -44,6 +45,7 @@ function buildBelt10Questions(beltObj) {
 function openBeltsModal() {
   const m = document.getElementById('beltsModal');
   if (!m) return;
+  beltsTbiState.showPreview = false;
   regenerateBeltsPreview();
   m.classList.add('open');
 }
@@ -98,13 +100,18 @@ function renderBeltsModalBody() {
         <button type="button" class="btn btn-secondary" onclick="window.openBeltTipsModal && window.openBeltTipsModal('${belt.id}', false)">💡 Astuces</button>
         <button type="button" class="btn btn-success" onclick="openBeltTbiProjection('A')">📺 Projeter au TBI (${durMin} min)</button>
         <button type="button" class="btn btn-secondary" onclick="regenerateBeltsPreview()">🎲 Régénérer</button>
+        <button type="button" class="btn btn-secondary" onclick="beltsTbiState.showPreview=!beltsTbiState.showPreview; renderBeltsModalBody();">${beltsTbiState.showPreview ? '🙈 Masquer l’aperçu prof' : '👁️ Aperçu prof (Sujets A/B)'}</button>
         <button type="button" class="btn btn-primary" onclick="printBeltCoupons4Up()">🖨️ Imprimer (${nbQ > 10 ? '2 coupons / A4' : '4 coupons / A4'} + Corrigé)</button>
       </div>
     </div>
+    ${beltsTbiState.showPreview ? `
     <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(280px, 1fr)); gap:10px; max-height:42vh; overflow:auto;">
       ${mkCol('📘 Sujet A', '', 'can-preview-title-a', beltsTbiState.subjectA)}
       ${mkCol('📗 Sujet B', 'can-preview-b', 'can-preview-title-b', beltsTbiState.subjectB)}
-    </div>`;
+    </div>` : `
+    <div style="padding:12px 14px; border-radius:12px; border:1.5px dashed var(--border-color, #cbd5e1); background:var(--bg-body, #f8fafc); color:var(--text-muted, #475569); font-size:0.84rem; font-weight:700; text-align:center;">
+      🔒 Questions et corrigés masqués par défaut (mode TBI anti-spoiler). Clique sur <strong>« 📺 Projeter au TBI »</strong> pour lancer la séance, ou sur <strong>« 👁️ Aperçu prof »</strong> pour vérifier les sujets A/B.
+    </div>`}`;
 }
 
 function printBeltCoupons4Up() {
