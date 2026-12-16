@@ -1928,7 +1928,7 @@
     }
     const loadSyncScript = () => {
       const scr = document.createElement('script');
-      scr.src = '../js/cloud_sync.js?v=208';
+      scr.src = '../js/cloud_sync.js?v=209';
       scr.onload = onCloudReady;
       document.head.appendChild(scr);
     };
@@ -1936,7 +1936,7 @@
       loadSyncScript();
     } else {
       const cfgScr = document.createElement('script');
-      cfgScr.src = '../js/cloud_config.js?v=208';
+      cfgScr.src = '../js/cloud_config.js?v=209';
       cfgScr.onload = loadSyncScript;
       cfgScr.onerror = loadSyncScript;
       document.head.appendChild(cfgScr);
