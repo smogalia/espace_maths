@@ -1847,8 +1847,15 @@ function printBeltTipsPdf(scope) {
     table { border-collapse: collapse; }
   `;
 
+  const logoUrl = new URL('assets/logo_cph.png', window.location.href).href;
   const bodyHtml = `
-    <h1>💡 Livret Astuces &amp; Mémo — Ceintures de Calcul Mental 4<sup>e</sup> (Collège Paul Hermann)</h1>
+    <div style="display:flex; align-items:center; justify-content:space-between; gap:12px; border-bottom:2px solid #4f46e5; padding-bottom:6px; margin-bottom:8px;">
+      <div>
+        <h1 style="border:none; padding:0; margin:0;">💡 Livret Astuces &amp; Mémo — Ceintures de Calcul Mental 4<sup>e</sup></h1>
+        <div style="font-size:8pt; color:#475569; font-weight:700; margin-top:2px;">Collège Paul Hermann • Méthodes &amp; exemples à coller dans le cahier</div>
+      </div>
+      <img src="${logoUrl}" alt="Collège Paul Hermann" style="height:20mm; width:auto; border-radius:6px; border:1px solid #cbd5e1; flex-shrink:0;">
+    </div>
     ${belts.map(b => {
       const tips = tipsMap[b.id] || [];
       return `

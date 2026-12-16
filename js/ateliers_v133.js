@@ -1475,8 +1475,12 @@ function printBeltsClassTrackerPdf() {
     th { background: #f1f5f9; font-size: 7.8pt; }
     td.nm { text-align: left; font-weight: 700; }
   `;
+  const logoUrl = new URL('assets/logo_cph.png', window.location.href).href;
   const html = `
-    <h1>🏅 Grille de suivi — Ceintures &amp; 3 DAN (${escapeHtml(cls.name || '4e')})</h1>
+    <div style="display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:8px;">
+      <h1 style="margin:0;">🏅 Grille de suivi — Ceintures &amp; 3 DAN (${escapeHtml(cls.name || '4e')})</h1>
+      <img src="${logoUrl}" alt="Collège Paul Hermann" style="height:17mm; width:auto; border-radius:5px; border:1px solid #cbd5e1;">
+    </div>
     <table>
       <thead><tr><th>Élève</th>${belts.map(b => `<th>${b.emoji} ${escapeHtml((b.shortName || b.name).replace('Ceinture ', ''))}</th>`).join('')}<th>Total</th></tr></thead>
       <tbody>
@@ -1493,7 +1497,7 @@ function printBeltsClassTrackerPdf() {
   win.document.write(`<!DOCTYPE html><html lang="fr"><head><meta charset="UTF-8"><title>Suivi Ceintures ${escapeHtml(cls.name || '4e')}</title><style>${css}</style></head><body>${html}</body></html>`);
   win.document.close();
   win.focus();
-  setTimeout(() => win.print(), 250);
+  setTimeout(() => win.print(), 450);
 }
 
 window.openBeltsClassTrackerModal = openBeltsClassTrackerModal;
