@@ -1,15 +1,20 @@
 /* ==========================================================================
- * MODULE DE SYNCHRONISATION CLOUD PSEUDONYMISÉE — COLLÈGE PAUL HERMANN (v205)
+ * MODULE DE SYNCHRONISATION CLOUD PSEUDONYMISÉE — COLLÈGE PAUL HERMANN (v206)
+ * Compte élève complet : Parcours, 12 Exerciseurs, Ceintures, Boss, Cadenas,
+ * Objectifs, Flashcards 3D, Leitner, Jeux vs IA, Thèmes & Confort (0 PII)
  * Architecture découplée : Supabase (EU) principal + Copie/Plan B Webhook n8n
- * Zéro donnée nominative dans le cloud (correspondance Code <-> Nom 100% locale)
  * ========================================================================== */
 
+/* --- CONFIGURATION PUBLIQUE PAR DÉFAUT (à coller ici après création Supabase) ---
+ * Important : la clé "anon" Supabase est conçue pour être publique côté client
+ * (protégée par RLS + fonctions SQL RPC). Ne JAMAIS mettre le secret Prof ici !
+ */
 const PH_CLOUD_DEFAULTS = {
-  mode: 'dual',
-  supabaseUrl: 'https://tdzxyyiciiowdqjzwcio.supabase.co',
-  supabaseAnonKey: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InRkenh5eWljaWlvd2Rxanp3Y2lvIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc0MDk4MDEsImV4cCI6MjExMjk4NTgwMX0.vUPwIeuvSzEOdukfADrQQ6ooOZilPDXL4kXPNyG-M5s',
-  webhookUrl: 'https://n8n.srv812211.hstgr.cloud/webhook/maths4e-sync',
-  webhookPublicToken: 'ph4e_public_2026'
+  mode: 'supabase',       // 'supabase' | 'dual' | 'webhook'
+  supabaseUrl: '',        // ex: 'https://xxxxxxxxxxxx.supabase.co'
+  supabaseAnonKey: '',    // clé publique "anon / publishable" de Supabase
+  webhookUrl: '',         // optionnel : URL webhook n8n (sauvegarde temps réel ou Plan B)
+  webhookPublicToken: ''  // optionnel : jeton public léger envoyé dans X-PH-Token
 };
 
 const PH_CLOUD_CFG_KEY       = 'ph_maths4e_cloud_cfg_v1';
@@ -36,21 +41,60 @@ const PH_SYNCED_LOCAL_KEYS = [
   'ph_maths4e_games_ai_v1',
   'ph_maths4e_meth_read_v1',
   'ph_maths4e_mini_rounds_v1',
-  'ph_maths4e_enigmes_v1'
+  'ph_maths4e_enigmes_v1',
+  'ph_maths4e_stu_last_act_v1',
+  'ph_maths4e_stu_last_tab_v1',
+  'ph_maths4e_student_dys',
+  'ph_maths4e_student_mute_v1',
+  'ph_maths4e_zen_mode_v1',
+  'paul_hermann_exerciceur_v1_dysMode',
+  'paul_hermann_exerciceur_v1_ttsSlow'
 ];
 const PH_STUDENT_EXTRA_CLEAR_KEYS = [
   'ph_maths4e_student_name_v1',
   'paul_hermann_ex_student_name_v1',
-  'ph_maths4e_stu_last_act_v1',
   'ph_maths4e_ex_stats_v1',
   'paul_hermann_ex_stats_v1'
 ];
 const PH_EX_PREFIX = 'paul_hermann_exerciceur_v1_';
+const PH_EX_PREF_KEYS = new Set(['paul_hermann_exerciceur_v1_dysMode', 'paul_hermann_exerciceur_v1_ttsSlow']);
+const PH_SYNCED_KEY_SET = new Set(PH_SYNCED_LOCAL_KEYS);
+
+const PH_CORE_12_EXERCICEURS = [
+  { id: 'ex_proportionnalite',         label: 'Proportionnalité & %',      icon: '⚖️' },
+  { id: 'ex_pythagore',                label: 'Pythagore',                 icon: '📐' },
+  { id: 'ex_relatifs_prog',            label: 'Nombres Relatifs',          icon: '±'  },
+  { id: 'ex_fractions',                label: 'Fractions',                 icon: '🍰' },
+  { id: 'ex_calcul_litteral',          label: 'Calcul littéral & Éq.',     icon: '🔤' },
+  { id: 'ex_puissances',               label: 'Puissances',                icon: '🔟' },
+  { id: 'ex_thales_cosinus',           label: 'Thalès & Cosinus',          icon: '🔺' },
+  { id: 'ex_stats_probas',             label: 'Stats & Probabilités',      icon: '🎲' },
+  { id: 'ex_espace_volumes',           label: 'Espace & Volumes',          icon: '🧊' },
+  { id: 'ex_arithmetique',             label: 'Arithmétique',              icon: '🔎' },
+  { id: 'ex_geometrie_plane',          label: 'Géométrie plane',           icon: '🧭' },
+  { id: 'ex_fonctions_scratch_barres', label: 'Fonctions, Scratch & Barres', icon: '🐱' }
+];
+const PH_CORE_12_EX_SET = new Set(PH_CORE_12_EXERCICEURS.map(x => x.id));
 
 let phCloudStatusState = 'idle'; // 'idle' | 'syncing' | 'ok' | 'offline' | 'error'
 let phCloudLastMsg = '';
 let phCloudLastDashData = null;
 let phCloudActiveTab = 'config';
+let phCloudDashClassFilter = 'ALL';
+let _phSyncInternalWrite = false;
+
+function _phIsSyncedStudentKey(k) {
+  if (!k) return false;
+  if (PH_SYNCED_KEY_SET.has(k)) return true;
+  if (k.startsWith(PH_EX_PREFIX)) return true;
+  return false;
+}
+
+function _phWithInternalWrite(fn) {
+  const prev = _phSyncInternalWrite;
+  _phSyncInternalWrite = true;
+  try { return fn(); } finally { _phSyncInternalWrite = prev; }
+}
 
 function _cloudEsc(s) {
   if (typeof escapeHtml === 'function') return escapeHtml(s);
@@ -223,33 +267,36 @@ function hasLocalStudentProgress() {
   try {
     for (let i = 0; i < localStorage.length; i++) {
       const k = localStorage.key(i);
-      if (k && k.startsWith(PH_EX_PREFIX)) {
+      if (k && k.startsWith(PH_EX_PREFIX) && !PH_EX_PREF_KEYS.has(k)) {
         const v = JSON.parse(localStorage.getItem(k) || '{}');
         if ((Number(v.xp) || 0) > 0 || (Number(v.bestScore) || 0) > 0) return true;
       }
     }
-    const checkNonEmpty = ['ph_maths4e_belts_v1', 'ph_maths4e_boss_v1', 'ph_maths4e_padlock_v1', 'ph_maths4e_student_objectifs_v1', 'ph_maths4e_leitner_v1'];
+    const checkNonEmpty = ['ph_maths4e_belts_v1', 'ph_maths4e_boss_v1', 'ph_maths4e_padlock_v1', 'ph_maths4e_student_objectifs_v1', 'ph_maths4e_leitner_v1', 'ph_maths4e_games_ai_v1', 'ph_maths4e_mini_rounds_v1', 'ph_maths4e_meth_read_v1'];
     for (const k of checkNonEmpty) {
       const raw = localStorage.getItem(k);
-      if (raw && raw.length > 12 && raw !== '{"beaten":{}}') return true;
+      if (raw && raw.length > 12 && raw !== '{"beaten":{}}' && raw !== '{"total":0,"byCh":{}}') return true;
     }
   } catch (e) {}
   return false;
 }
 
 function clearLocalStudentProgress() {
-  try {
-    PH_SYNCED_LOCAL_KEYS.forEach(k => localStorage.removeItem(k));
-    PH_STUDENT_EXTRA_CLEAR_KEYS.forEach(k => localStorage.removeItem(k));
-    localStorage.removeItem(PH_CLOUD_QUEUE_KEY);
-    const toRemove = [];
-    for (let i = 0; i < localStorage.length; i++) {
-      const k = localStorage.key(i);
-      if (k && k.startsWith(PH_EX_PREFIX)) toRemove.push(k);
-    }
-    toRemove.forEach(k => localStorage.removeItem(k));
-    document.documentElement.setAttribute('data-stu-theme', 'classic');
-  } catch (e) {}
+  _phWithInternalWrite(() => {
+    try {
+      PH_SYNCED_LOCAL_KEYS.forEach(k => localStorage.removeItem(k));
+      PH_STUDENT_EXTRA_CLEAR_KEYS.forEach(k => localStorage.removeItem(k));
+      localStorage.removeItem(PH_CLOUD_QUEUE_KEY);
+      const toRemove = [];
+      for (let i = 0; i < localStorage.length; i++) {
+        const k = localStorage.key(i);
+        if (k && k.startsWith(PH_EX_PREFIX)) toRemove.push(k);
+      }
+      toRemove.forEach(k => localStorage.removeItem(k));
+      document.documentElement.setAttribute('data-stu-theme', 'classic');
+      document.body && document.body.classList.remove('dys-mode');
+    } catch (e) {}
+  });
 }
 
 function refreshStudentPortalUiAfterCloudChange() {
@@ -267,12 +314,13 @@ function refreshStudentPortalUiAfterCloudChange() {
       else if (typeof renderStudentPortal === 'function') renderStudentPortal();
     }
   } catch (e) {}
+  try { if (typeof window.onExerciseurCloudSynced === 'function') window.onExerciseurCloudSynced(); } catch (e) {}
   try { updateStudentSyncBadgeUi(); } catch (e) {}
 }
 
-/* ==================== CAPTURE & FUSION DE L'ÉTAT ÉLÈVE (ZERO PII) ==================== */
+/* ==================== CAPTURE & FUSION COMPLÈTE DU COMPTE ÉLÈVE (ZERO PII) ==================== */
 function captureStudentCloudState() {
-  const state = { v: 1, keys: {}, ex: {} };
+  const state = { v: 2, updatedAt: new Date().toISOString(), keys: {}, ex: {} };
   const curCode = getStudentCloudCode();
   const curFn = getStudentCloudFirstName();
   if (curFn && curCode) {
@@ -290,9 +338,12 @@ function captureStudentCloudState() {
   try {
     for (let i = 0; i < localStorage.length; i++) {
       const k = localStorage.key(i);
-      if (k && k.startsWith(PH_EX_PREFIX)) {
+      if (k && k.startsWith(PH_EX_PREFIX) && !PH_EX_PREF_KEYS.has(k)) {
         const exId = k.slice(PH_EX_PREFIX.length);
-        try { state.ex[exId] = JSON.parse(localStorage.getItem(k)); } catch (e) {}
+        try {
+          const parsed = JSON.parse(localStorage.getItem(k));
+          if (parsed && typeof parsed === 'object') state.ex[exId] = parsed;
+        } catch (e) {}
       }
     }
   } catch (e) {}
@@ -305,121 +356,232 @@ function mergeStudentCloudState(remote) {
   const rKeys = remote.keys || {};
   const rEx = remote.ex || {};
 
-  // 1. Merge exerciseur XP / bestScore (toujours conserver le max)
-  Object.keys(rEx).forEach(exId => {
-    const r = rEx[exId];
-    if (!r || typeof r !== 'object') return;
-    let loc = { xp: 0, bestScore: 0 };
-    try {
-      const raw = localStorage.getItem(PH_EX_PREFIX + exId);
-      if (raw) loc = JSON.parse(raw) || loc;
-    } catch (e) {}
-    const merged = {
-      xp: Math.max(Number(loc.xp) || 0, Number(r.xp) || 0),
-      bestScore: Math.max(Number(loc.bestScore) || 0, Number(r.bestScore) || 0),
-      updatedAt: r.updatedAt || loc.updatedAt || new Date().toISOString()
-    };
-    if (merged.xp !== (Number(loc.xp) || 0) || merged.bestScore !== (Number(loc.bestScore) || 0)) {
+  _phWithInternalWrite(() => {
+    // 1. Merge 12 exerciseurs + ateliers XP / bestScore (toujours conserver le max)
+    Object.keys(rEx).forEach(exId => {
+      const r = rEx[exId];
+      if (!r || typeof r !== 'object') return;
+      let loc = { xp: 0, bestScore: 0 };
+      try {
+        const raw = localStorage.getItem(PH_EX_PREFIX + exId);
+        if (raw) loc = JSON.parse(raw) || loc;
+      } catch (e) {}
+      const merged = {
+        xp: Math.max(Number(loc.xp) || 0, Number(r.xp) || 0),
+        bestScore: Math.max(Number(loc.bestScore) || 0, Number(r.bestScore) || 0),
+        updatedAt: (r.updatedAt && (!loc.updatedAt || r.updatedAt > loc.updatedAt)) ? r.updatedAt : (loc.updatedAt || new Date().toISOString())
+      };
+      if (merged.xp !== (Number(loc.xp) || 0) || merged.bestScore !== (Number(loc.bestScore) || 0)) {
+        changed = true;
+      }
+      try { localStorage.setItem(PH_EX_PREFIX + exId, JSON.stringify(merged)); } catch (e) {}
+    });
+
+    // 2. Merge Ceintures & 3 DAN (union, meilleur score, union badges)
+    if (rKeys.ph_maths4e_belts_v1 && typeof rKeys.ph_maths4e_belts_v1 === 'object') {
+      let loc = {};
+      try { loc = JSON.parse(localStorage.getItem('ph_maths4e_belts_v1') || '{}') || {}; } catch (e) {}
+      Object.keys(rKeys.ph_maths4e_belts_v1).forEach(bid => {
+        const rb = rKeys.ph_maths4e_belts_v1[bid];
+        if (!rb) return;
+        const lb = loc[bid];
+        if (!lb) {
+          loc[bid] = rb;
+          changed = true;
+        } else {
+          const bestScore = Math.max(Number(lb.score) || 0, Number(rb.score) || 0);
+          const badges = Array.from(new Set([...(lb.badges || []), ...(rb.badges || [])]));
+          if (bestScore !== lb.score || badges.length !== (lb.badges || []).length) changed = true;
+          loc[bid] = { ...rb, ...lb, score: bestScore, badges };
+        }
+      });
+      try { localStorage.setItem('ph_maths4e_belts_v1', JSON.stringify(loc)); } catch (e) {}
+    }
+
+    // 3. Merge Gamification Ceintures (badges, combos, astuces, quêtes, bugs réparés)
+    if (rKeys.ph_maths4e_belt_gamif_v1 && typeof rKeys.ph_maths4e_belt_gamif_v1 === 'object') {
+      let loc = { badges: {}, tipsRead: {}, attempts: {}, bestCombo: 0, errSolved: 0, repairedCount: 0, questsDone: {} };
+      try { loc = { ...loc, ...(JSON.parse(localStorage.getItem('ph_maths4e_belt_gamif_v1') || '{}') || {}) }; } catch (e) {}
+      const rg = rKeys.ph_maths4e_belt_gamif_v1;
+      const mBadges = { ...(loc.badges || {}) };
+      Object.keys(rg.badges || {}).forEach(k => { mBadges[k] = Math.max(Number(mBadges[k]) || 0, Number(rg.badges[k]) || 0); });
+      const mergedG = {
+        badges: mBadges,
+        tipsRead: { ...(rg.tipsRead || {}), ...(loc.tipsRead || {}) },
+        attempts: { ...(rg.attempts || {}), ...(loc.attempts || {}) },
+        bestCombo: Math.max(Number(loc.bestCombo) || 0, Number(rg.bestCombo) || 0),
+        errSolved: Math.max(Number(loc.errSolved) || 0, Number(rg.errSolved) || 0),
+        repairedCount: Math.max(Number(loc.repairedCount) || 0, Number(rg.repairedCount) || 0),
+        questsDone: { ...(rg.questsDone || {}), ...(loc.questsDone || {}) }
+      };
+      try { localStorage.setItem('ph_maths4e_belt_gamif_v1', JSON.stringify(mergedG)); } catch (e) {}
       changed = true;
     }
-    try { localStorage.setItem(PH_EX_PREFIX + exId, JSON.stringify(merged)); } catch (e) {}
-  });
 
-  // 2. Merge belts (union des ceintures validées, meilleur score)
-  if (rKeys.ph_maths4e_belts_v1 && typeof rKeys.ph_maths4e_belts_v1 === 'object') {
-    let loc = {};
-    try { loc = JSON.parse(localStorage.getItem('ph_maths4e_belts_v1') || '{}') || {}; } catch (e) {}
-    Object.keys(rKeys.ph_maths4e_belts_v1).forEach(bid => {
-      const rb = rKeys.ph_maths4e_belts_v1[bid];
-      if (!rb) return;
-      const lb = loc[bid];
-      if (!lb) {
-        loc[bid] = rb;
-        changed = true;
-      } else {
-        const bestScore = Math.max(Number(lb.score) || 0, Number(rb.score) || 0);
-        const badges = Array.from(new Set([...(lb.badges || []), ...(rb.badges || [])]));
-        if (bestScore !== lb.score || badges.length !== (lb.badges || []).length) changed = true;
-        loc[bid] = { ...rb, ...lb, score: bestScore, badges };
+    // 4. Merge Boss (beaten par chapitre + rebounds + memWins)
+    if (rKeys.ph_maths4e_boss_v1 && typeof rKeys.ph_maths4e_boss_v1 === 'object') {
+      let loc = { beaten: {}, rebounds: 0, memWins: 0 };
+      try { loc = { ...loc, ...(JSON.parse(localStorage.getItem('ph_maths4e_boss_v1') || '{}') || {}) }; } catch (e) {}
+      const rb = rKeys.ph_maths4e_boss_v1;
+      const beaten = { ...(rb.beaten || {}) };
+      Object.keys(loc.beaten || {}).forEach(ch => {
+        const lEntry = loc.beaten[ch];
+        const rEntry = beaten[ch];
+        if (!rEntry || (Number(lEntry && lEntry.pct) || 0) >= (Number(rEntry && rEntry.pct) || 0)) {
+          beaten[ch] = lEntry;
+        }
+      });
+      const mergedBoss = {
+        beaten,
+        rebounds: Math.max(Number(loc.rebounds) || 0, Number(rb.rebounds) || 0),
+        memWins: Math.max(Number(loc.memWins) || 0, Number(rb.memWins) || 0)
+      };
+      try { localStorage.setItem('ph_maths4e_boss_v1', JSON.stringify(mergedBoss)); } catch (e) {}
+      changed = true;
+    }
+
+    // 5. Merge Cadenas, Fiches méthodes lues, Énigmes (unions)
+    ['ph_maths4e_padlock_v1', 'ph_maths4e_meth_read_v1', 'ph_maths4e_enigmes_v1'].forEach(k => {
+      if (rKeys[k] && typeof rKeys[k] === 'object') {
+        let loc = {};
+        try { loc = JSON.parse(localStorage.getItem(k) || '{}') || {}; } catch (e) {}
+        try { localStorage.setItem(k, JSON.stringify({ ...rKeys[k], ...loc })); changed = true; } catch (e) {}
       }
     });
-    try { localStorage.setItem('ph_maths4e_belts_v1', JSON.stringify(loc)); } catch (e) {}
-  }
 
-  // 3. Merge gamif (badges max, bestCombo max, errSolved max, repairedCount max, quests union)
-  if (rKeys.ph_maths4e_belt_gamif_v1 && typeof rKeys.ph_maths4e_belt_gamif_v1 === 'object') {
-    let loc = { badges: {}, tipsRead: {}, attempts: {}, bestCombo: 0, errSolved: 0, repairedCount: 0, questsDone: {} };
-    try { loc = { ...loc, ...(JSON.parse(localStorage.getItem('ph_maths4e_belt_gamif_v1') || '{}') || {}) }; } catch (e) {}
-    const rg = rKeys.ph_maths4e_belt_gamif_v1;
-    const mBadges = { ...(loc.badges || {}) };
-    Object.keys(rg.badges || {}).forEach(k => { mBadges[k] = Math.max(Number(mBadges[k]) || 0, Number(rg.badges[k]) || 0); });
-    const mergedG = {
-      badges: mBadges,
-      tipsRead: { ...(rg.tipsRead || {}), ...(loc.tipsRead || {}) },
-      attempts: { ...(rg.attempts || {}), ...(loc.attempts || {}) },
-      bestCombo: Math.max(Number(loc.bestCombo) || 0, Number(rg.bestCombo) || 0),
-      errSolved: Math.max(Number(loc.errSolved) || 0, Number(rg.errSolved) || 0),
-      repairedCount: Math.max(Number(loc.repairedCount) || 0, Number(rg.repairedCount) || 0),
-      questsDone: { ...(rg.questsDone || {}), ...(loc.questsDone || {}) }
-    };
-    try { localStorage.setItem('ph_maths4e_belt_gamif_v1', JSON.stringify(mergedG)); } catch (e) {}
-    changed = true;
-  }
+    // 6. Merge Objectifs 4e & Flashcards 3D (conserver le niveau max par item)
+    ['ph_maths4e_student_objectifs_v1', 'ph_maths4e_fc_mastery_v1'].forEach(k => {
+      if (rKeys[k] && typeof rKeys[k] === 'object') {
+        let loc = {};
+        try { loc = JSON.parse(localStorage.getItem(k) || '{}') || {}; } catch (e) {}
+        const merged = { ...loc };
+        Object.keys(rKeys[k]).forEach(id => {
+          merged[id] = Math.max(Number(merged[id]) || 0, Number(rKeys[k][id]) || 0);
+        });
+        try { localStorage.setItem(k, JSON.stringify(merged)); changed = true; } catch (e) {}
+      }
+    });
 
-  // 4. Merge boss, padlock, streak, objectifs, flashcards, leitner, theme, error notebook
-  if (rKeys.ph_maths4e_boss_v1 && typeof rKeys.ph_maths4e_boss_v1 === 'object') {
-    let loc = { beaten: {} };
-    try { loc = JSON.parse(localStorage.getItem('ph_maths4e_boss_v1') || '{"beaten":{}}') || { beaten: {} }; } catch (e) {}
-    loc.beaten = { ...(rKeys.ph_maths4e_boss_v1.beaten || {}), ...(loc.beaten || {}) };
-    try { localStorage.setItem('ph_maths4e_boss_v1', JSON.stringify(loc)); } catch (e) {}
-  }
-  if (rKeys.ph_maths4e_padlock_v1 && typeof rKeys.ph_maths4e_padlock_v1 === 'object') {
-    let loc = {};
-    try { loc = JSON.parse(localStorage.getItem('ph_maths4e_padlock_v1') || '{}') || {}; } catch (e) {}
-    try { localStorage.setItem('ph_maths4e_padlock_v1', JSON.stringify({ ...rKeys.ph_maths4e_padlock_v1, ...loc })); } catch (e) {}
-  }
-  if (rKeys.ph_maths4e_daily_streak_v1 && typeof rKeys.ph_maths4e_daily_streak_v1 === 'object') {
-    let loc = { streak: 0, bestStreak: 0, lastDoneDate: '', shieldUsedWeek: '', totalDays: 0 };
-    try { loc = { ...loc, ...(JSON.parse(localStorage.getItem('ph_maths4e_daily_streak_v1') || '{}') || {}) }; } catch (e) {}
-    const rs = rKeys.ph_maths4e_daily_streak_v1;
-    const newer = (rs.lastDoneDate || '') > (loc.lastDoneDate || '') ? rs : loc;
-    const mergedS = {
-      ...newer,
-      bestStreak: Math.max(Number(loc.bestStreak) || 0, Number(rs.bestStreak) || 0),
-      totalDays: Math.max(Number(loc.totalDays) || 0, Number(rs.totalDays) || 0)
-    };
-    try { localStorage.setItem('ph_maths4e_daily_streak_v1', JSON.stringify(mergedS)); } catch (e) {}
-  }
-  ['ph_maths4e_student_objectifs_v1', 'ph_maths4e_fc_mastery_v1', 'ph_maths4e_leitner_v1', 'ph_maths4e_daily_done_v1', 'ph_maths4e_games_ai_v1', 'ph_maths4e_meth_read_v1', 'ph_maths4e_mini_rounds_v1', 'ph_maths4e_enigmes_v1'].forEach(k => {
-    if (rKeys[k] !== undefined && !localStorage.getItem(k)) {
-      try { localStorage.setItem(k, JSON.stringify(rKeys[k])); changed = true; } catch (e) {}
+    // 7. Merge Boîtes Leitner (Rituel 5 min)
+    if (rKeys.ph_maths4e_leitner_v1 && typeof rKeys.ph_maths4e_leitner_v1 === 'object') {
+      let loc = { streak: 0, lastDay: '', ritualsDone: 0, boxes: {} };
+      try { loc = { ...loc, ...(JSON.parse(localStorage.getItem('ph_maths4e_leitner_v1') || '{}') || {}) }; } catch (e) {}
+      const rl = rKeys.ph_maths4e_leitner_v1;
+      const newerL = (rl.lastDay || '') > (loc.lastDay || '') ? rl : loc;
+      const mergedBoxes = { ...(rl.boxes || {}) };
+      Object.keys(loc.boxes || {}).forEach(num => {
+        const lb = loc.boxes[num];
+        const rb = mergedBoxes[num];
+        if (!rb) { mergedBoxes[num] = lb; return; }
+        const lTot = (Number(lb.ok) || 0) + (Number(lb.err) || 0);
+        const rTot = (Number(rb.ok) || 0) + (Number(rb.err) || 0);
+        if (lTot > rTot || (lTot === rTot && (Number(lb.box) || 1) >= (Number(rb.box) || 1))) {
+          mergedBoxes[num] = lb;
+        }
+      });
+      const mergedLeitner = {
+        streak: (rl.lastDay === loc.lastDay) ? Math.max(Number(loc.streak) || 0, Number(rl.streak) || 0) : (Number(newerL.streak) || 0),
+        lastDay: newerL.lastDay || '',
+        ritualsDone: Math.max(Number(loc.ritualsDone) || 0, Number(rl.ritualsDone) || 0),
+        boxes: mergedBoxes
+      };
+      try { localStorage.setItem('ph_maths4e_leitner_v1', JSON.stringify(mergedLeitner)); changed = true; } catch (e) {}
+    }
+
+    // 8. Merge Défi du jour (done + flamme quotidienne)
+    if (rKeys.ph_maths4e_daily_done_v1 && typeof rKeys.ph_maths4e_daily_done_v1 === 'object') {
+      let loc = {};
+      try { loc = JSON.parse(localStorage.getItem('ph_maths4e_daily_done_v1') || '{}') || {}; } catch (e) {}
+      const rd = rKeys.ph_maths4e_daily_done_v1;
+      if (!loc.date || (rd.date || '') > loc.date || (rd.date === loc.date && (Number(rd.ok) || 0) > (Number(loc.ok) || 0))) {
+        try { localStorage.setItem('ph_maths4e_daily_done_v1', JSON.stringify(rd)); changed = true; } catch (e) {}
+      }
+    }
+    if (rKeys.ph_maths4e_daily_streak_v1 && typeof rKeys.ph_maths4e_daily_streak_v1 === 'object') {
+      let loc = { streak: 0, bestStreak: 0, lastDoneDate: '', shieldUsedWeek: '', totalDays: 0 };
+      try { loc = { ...loc, ...(JSON.parse(localStorage.getItem('ph_maths4e_daily_streak_v1') || '{}') || {}) }; } catch (e) {}
+      const rs = rKeys.ph_maths4e_daily_streak_v1;
+      const newer = (rs.lastDoneDate || '') > (loc.lastDoneDate || '') ? rs : loc;
+      const mergedS = {
+        ...newer,
+        streak: (rs.lastDoneDate === loc.lastDoneDate) ? Math.max(Number(loc.streak) || 0, Number(rs.streak) || 0) : (Number(newer.streak) || 0),
+        bestStreak: Math.max(Number(loc.bestStreak) || 0, Number(rs.bestStreak) || 0),
+        totalDays: Math.max(Number(loc.totalDays) || 0, Number(rs.totalDays) || 0)
+      };
+      try { localStorage.setItem('ph_maths4e_daily_streak_v1', JSON.stringify(mergedS)); changed = true; } catch (e) {}
+    }
+
+    // 9. Merge Jeux vs IA
+    if (rKeys.ph_maths4e_games_ai_v1 && typeof rKeys.ph_maths4e_games_ai_v1 === 'object') {
+      let loc = { wins: 0, played: 0, byGame: {} };
+      try { loc = { ...loc, ...(JSON.parse(localStorage.getItem('ph_maths4e_games_ai_v1') || '{}') || {}) }; } catch (e) {}
+      const rg = rKeys.ph_maths4e_games_ai_v1;
+      const byGame = { ...(loc.byGame || {}) };
+      Object.keys(rg.byGame || {}).forEach(g => { byGame[g] = Math.max(Number(byGame[g]) || 0, Number(rg.byGame[g]) || 0); });
+      const mergedAi = {
+        wins: Math.max(Number(loc.wins) || 0, Number(rg.wins) || 0),
+        played: Math.max(Number(loc.played) || 0, Number(rg.played) || 0),
+        byGame
+      };
+      try { localStorage.setItem('ph_maths4e_games_ai_v1', JSON.stringify(mergedAi)); changed = true; } catch (e) {}
+    }
+
+    // 10. Merge Parcours 4e Mini-défis (mini_rounds)
+    if (rKeys.ph_maths4e_mini_rounds_v1 && typeof rKeys.ph_maths4e_mini_rounds_v1 === 'object') {
+      let loc = { total: 0, byCh: {} };
+      try { loc = { ...loc, ...(JSON.parse(localStorage.getItem('ph_maths4e_mini_rounds_v1') || '{}') || {}) }; } catch (e) {}
+      const rm = rKeys.ph_maths4e_mini_rounds_v1;
+      const byCh = { ...(loc.byCh || {}) };
+      Object.keys(rm.byCh || {}).forEach(c => { byCh[c] = Math.max(Number(byCh[c]) || 0, Number(rm.byCh[c]) || 0); });
+      const sumByCh = Object.values(byCh).reduce((a, b) => a + (Number(b) || 0), 0);
+      const mergedMr = { total: Math.max(Number(loc.total) || 0, Number(rm.total) || 0, sumByCh), byCh };
+      try { localStorage.setItem('ph_maths4e_mini_rounds_v1', JSON.stringify(mergedMr)); changed = true; } catch (e) {}
+    }
+
+    // 11. Merge Carnet d'erreurs / Bugs à réparer
+    if (Array.isArray(rKeys.ph_maths4e_error_notebook_v1)) {
+      let loc = [];
+      try { loc = JSON.parse(localStorage.getItem('ph_maths4e_error_notebook_v1') || '[]') || []; } catch (e) {}
+      if (!loc.length && rKeys.ph_maths4e_error_notebook_v1.length) {
+        try { localStorage.setItem('ph_maths4e_error_notebook_v1', JSON.stringify(rKeys.ph_maths4e_error_notebook_v1.slice(0, 12))); changed = true; } catch (e) {}
+      }
+    }
+
+    // 12. Thème, dernière activité & préférences confort (si absents localement)
+    if (typeof rKeys.ph_maths4e_stu_theme_v1 === 'string' && (!localStorage.getItem('ph_maths4e_stu_theme_v1') || localStorage.getItem('ph_maths4e_stu_theme_v1') === 'classic')) {
+      try { localStorage.setItem('ph_maths4e_stu_theme_v1', rKeys.ph_maths4e_stu_theme_v1); changed = true; } catch (e) {}
+    }
+    ['ph_maths4e_stu_last_act_v1', 'ph_maths4e_stu_last_tab_v1', 'ph_maths4e_student_dys', 'ph_maths4e_student_mute_v1', 'ph_maths4e_zen_mode_v1', 'paul_hermann_exerciceur_v1_dysMode', 'paul_hermann_exerciceur_v1_ttsSlow'].forEach(k => {
+      if (rKeys[k] !== undefined && localStorage.getItem(k) === null) {
+        try {
+          const val = (typeof rKeys[k] === 'string') ? rKeys[k] : JSON.stringify(rKeys[k]);
+          localStorage.setItem(k, val);
+          changed = true;
+        } catch (e) {}
+      }
+    });
+    if (localStorage.getItem('ph_maths4e_student_dys') === '1' && document.body) {
+      document.body.classList.add('dys-mode');
     }
   });
-  if (Array.isArray(rKeys.ph_maths4e_error_notebook_v1)) {
-    let loc = [];
-    try { loc = JSON.parse(localStorage.getItem('ph_maths4e_error_notebook_v1') || '[]') || []; } catch (e) {}
-    if (!loc.length && rKeys.ph_maths4e_error_notebook_v1.length) {
-      try { localStorage.setItem('ph_maths4e_error_notebook_v1', JSON.stringify(rKeys.ph_maths4e_error_notebook_v1.slice(0, 12))); } catch (e) {}
-    }
-  }
-  if (typeof rKeys.ph_maths4e_stu_theme_v1 === 'string' && !localStorage.getItem('ph_maths4e_stu_theme_v1')) {
-    try { localStorage.setItem('ph_maths4e_stu_theme_v1', rKeys.ph_maths4e_stu_theme_v1); } catch (e) {}
-  }
   return changed;
 }
 
 /* ==================== COUCHE TRANSPORT : SUPABASE RPC + WEBHOOK N8N ==================== */
-async function callSupabaseRpc(cfg, rpcName, payload) {
+async function callSupabaseRpc(cfg, rpcName, payload, keepalive) {
   const url = `${cfg.supabaseUrl}/rest/v1/rpc/${rpcName}`;
-  const resp = await fetch(url, {
+  const bodyStr = JSON.stringify(payload || {});
+  const fetchOpts = {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
       'apikey': cfg.supabaseAnonKey,
       'Authorization': `Bearer ${cfg.supabaseAnonKey}`
     },
-    body: JSON.stringify(payload || {})
-  });
+    body: bodyStr
+  };
+  if (keepalive && bodyStr.length < 55000) fetchOpts.keepalive = true;
+  const resp = await fetch(url, fetchOpts);
   if (!resp.ok) {
     const txt = await resp.text().catch(() => '');
     throw new Error(`Supabase ${resp.status}: ${txt.slice(0, 140)}`);
@@ -429,20 +591,23 @@ async function callSupabaseRpc(cfg, rpcName, payload) {
   return null;
 }
 
-async function callN8nWebhook(cfg, action, payload, teacherSecret) {
+async function callN8nWebhook(cfg, action, payload, teacherSecret, keepalive) {
   if (!cfg.webhookUrl) throw new Error('URL Webhook n8n non renseignée.');
-  // Requête CORS simple (text/plain sans en-tête personnalisé) : évite le blocage preflight OPTIONS sur n8n
-  const resp = await fetch(cfg.webhookUrl, {
+  const bodyStr = JSON.stringify({
+    action,
+    payload,
+    publicToken: cfg.webhookPublicToken || '',
+    teacherSecret: teacherSecret || '',
+    ts: new Date().toISOString()
+  });
+  const fetchOpts = {
     method: 'POST',
     headers: { 'Content-Type': 'text/plain;charset=UTF-8' },
-    body: JSON.stringify({
-      action,
-      payload,
-      publicToken: cfg.webhookPublicToken || '',
-      teacherSecret: teacherSecret || '',
-      ts: new Date().toISOString()
-    })
-  });
+    body: bodyStr
+  };
+  if (keepalive && bodyStr.length < 55000) fetchOpts.keepalive = true;
+  // Requête CORS simple (text/plain sans en-tête personnalisé) : évite le blocage preflight OPTIONS sur n8n
+  const resp = await fetch(cfg.webhookUrl, fetchOpts);
   if (!resp.ok) {
     const txt = await resp.text().catch(() => '');
     throw new Error(`Webhook n8n ${resp.status}: ${txt.slice(0, 140)}`);
@@ -452,12 +617,12 @@ async function callN8nWebhook(cfg, action, payload, teacherSecret) {
   return { ok: true };
 }
 
-async function dispatchCloudAction(action, payload, teacherSecret) {
+async function dispatchCloudAction(action, payload, teacherSecret, keepalive) {
   const cfg = getCloudConfig();
   if (!isCloudConfigured(cfg)) throw new Error('Cloud non configuré');
 
   if (cfg.mode === 'webhook') {
-    return await callN8nWebhook(cfg, action, payload, teacherSecret);
+    return await callN8nWebhook(cfg, action, payload, teacherSecret, keepalive);
   }
 
   const rpcMap = {
@@ -468,11 +633,11 @@ async function dispatchCloudAction(action, payload, teacherSecret) {
     teacher_purge: 'ph_teacher_purge_all'
   };
   const rpcName = rpcMap[action];
-  const res = await callSupabaseRpc(cfg, rpcName, payload);
+  const res = await callSupabaseRpc(cfg, rpcName, payload, keepalive);
 
   // Mode Dual : miroir silencieux des écritures vers n8n sans bloquer l'élève
   if (cfg.mode === 'dual' && cfg.webhookUrl && (action === 'push_profile' || action === 'log_activity')) {
-    callN8nWebhook(cfg, action, payload, null).catch(() => {});
+    callN8nWebhook(cfg, action, payload, null, keepalive).catch(() => {});
   }
   return res;
 }
@@ -560,22 +725,25 @@ function updateStudentSyncBadgeUi() {
   }
 }
 
-async function flushCloudQueue() {
+let phCloudFlushing = false;
+async function flushCloudQueue(keepalive) {
   const cfg = getCloudConfig();
   if (!isCloudConfigured(cfg) || !navigator.onLine) {
     if (loadCloudQueue().length) phCloudStatusState = 'offline';
     updateStudentSyncBadgeUi();
     return;
   }
+  if (phCloudFlushing && !keepalive) return;
   const q = loadCloudQueue();
   if (!q.length) return;
+  phCloudFlushing = true;
   phCloudStatusState = 'syncing';
   updateStudentSyncBadgeUi();
 
   const remaining = [];
   for (let i = 0; i < q.length; i++) {
     try {
-      await dispatchCloudAction(q[i].action, q[i].payload, null);
+      await dispatchCloudAction(q[i].action, q[i].payload, null, !!keepalive);
     } catch (e) {
       remaining.push(...q.slice(i));
       phCloudStatusState = navigator.onLine ? 'error' : 'offline';
@@ -583,12 +751,37 @@ async function flushCloudQueue() {
       break;
     }
   }
-  saveCloudQueue(remaining);
+  _phWithInternalWrite(() => { saveCloudQueue(remaining); });
   if (!remaining.length) {
     phCloudStatusState = 'ok';
-    try { localStorage.setItem(PH_CLOUD_META_KEY, JSON.stringify({ lastSync: new Date().toISOString() })); } catch (e) {}
+    _phWithInternalWrite(() => {
+      try { localStorage.setItem(PH_CLOUD_META_KEY, JSON.stringify({ lastSync: new Date().toISOString() })); } catch (e) {}
+    });
   }
+  phCloudFlushing = false;
   updateStudentSyncBadgeUi();
+}
+
+function flushPendingCloudSyncNow(keepalive) {
+  if (phPushDebounceTimer) {
+    clearTimeout(phPushDebounceTimer);
+    phPushDebounceTimer = null;
+    const code = getStudentCloudCode();
+    const cfg = getCloudConfig();
+    if (code && isCloudConfigured(cfg)) {
+      _phWithInternalWrite(() => {
+        enqueueCloudItem({
+          action: 'push_profile',
+          payload: {
+            p_student_code: code,
+            p_class_code: inferClassCodeFromStudentCode(code),
+            p_state: captureStudentCloudState()
+          }
+        });
+      });
+    }
+  }
+  flushCloudQueue(!!keepalive);
 }
 
 let phPushDebounceTimer = null;
@@ -602,8 +795,8 @@ function scheduleStudentCloudPush(immediate) {
       p_class_code: inferClassCodeFromStudentCode(code),
       p_state: captureStudentCloudState()
     };
-    enqueueCloudItem({ action: 'push_profile', payload });
-    flushCloudQueue();
+    _phWithInternalWrite(() => { enqueueCloudItem({ action: 'push_profile', payload }); });
+    flushCloudQueue(false);
   };
   if (phPushDebounceTimer) clearTimeout(phPushDebounceTimer);
   if (immediate) doPush();
@@ -624,7 +817,7 @@ function logStudentCloudActivity(activityType, activityId, score, total, pct, ba
     p_pct: Math.max(0, Math.min(100, Math.round(Number(pct) || 0))),
     p_badges: Array.isArray(badges) ? badges : []
   };
-  enqueueCloudItem({ action: 'log_activity', payload });
+  _phWithInternalWrite(() => { enqueueCloudItem({ action: 'log_activity', payload }); });
   scheduleStudentCloudPush(true);
 }
 
@@ -677,7 +870,92 @@ async function pullStudentCloudProfile(opts) {
   }
 }
 
-window.addEventListener('online', () => { flushCloudQueue(); });
+window.addEventListener('online', () => { flushCloudQueue(false); });
+window.addEventListener('pagehide', () => { flushPendingCloudSyncNow(true); });
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'hidden') flushPendingCloudSyncNow(true);
+});
+
+/* ==================== INTERCEPTEUR AUTO-SYNC 100 % COMPTE ÉLÈVE ==================== */
+(function installStudentAutoSyncInterceptor() {
+  if (window._phCloudStorageHooked) return;
+  if (typeof Storage === 'undefined' || !Storage.prototype || !Storage.prototype.setItem) return;
+  window._phCloudStorageHooked = true;
+  const origSetItem = Storage.prototype.setItem;
+  const origRemoveItem = Storage.prototype.removeItem;
+
+  function detectAndLogStudentMilestone(key, prevRaw, nextRaw) {
+    try {
+      if (key === 'ph_maths4e_boss_v1') {
+        const prevB = (prevRaw ? JSON.parse(prevRaw).beaten : {}) || {};
+        const nextB = (nextRaw ? JSON.parse(nextRaw).beaten : {}) || {};
+        Object.keys(nextB).forEach(chId => {
+          if (!prevB[chId] || (Number(nextB[chId].pct) || 0) > (Number(prevB[chId].pct) || 0)) {
+            logStudentCloudActivity('BOSS', chId, Number(nextB[chId].ok) || 5, 5, Number(nextB[chId].pct) || 100, []);
+          }
+        });
+      } else if (key === 'ph_maths4e_padlock_v1') {
+        const prevP = prevRaw ? JSON.parse(prevRaw) : {};
+        const nextP = nextRaw ? JSON.parse(nextRaw) : {};
+        Object.keys(nextP).forEach(chId => {
+          if (!prevP[chId]) logStudentCloudActivity('CADENAS', chId, 4, 4, 100, []);
+        });
+      } else if (key === 'ph_maths4e_games_ai_v1') {
+        const prevG = prevRaw ? JSON.parse(prevRaw) : { wins: 0, byGame: {} };
+        const nextG = nextRaw ? JSON.parse(nextRaw) : { wins: 0, byGame: {} };
+        if ((Number(nextG.wins) || 0) > (Number(prevG.wins) || 0)) {
+          let wonGame = 'ia';
+          Object.keys(nextG.byGame || {}).forEach(g => {
+            if ((Number(nextG.byGame[g]) || 0) > (Number((prevG.byGame || {})[g]) || 0)) wonGame = g;
+          });
+          logStudentCloudActivity('JEU_IA', wonGame, Number(nextG.wins) || 1, Number(nextG.played) || 1, Math.round(((Number(nextG.wins) || 1) / Math.max(1, Number(nextG.played) || 1)) * 100), []);
+        }
+      } else if (key === 'ph_maths4e_mini_rounds_v1') {
+        const prevM = prevRaw ? JSON.parse(prevRaw) : { total: 0, byCh: {} };
+        const nextM = nextRaw ? JSON.parse(nextRaw) : { total: 0, byCh: {} };
+        if ((Number(nextM.total) || 0) > (Number(prevM.total) || 0)) {
+          let chId = 'parcours';
+          Object.keys(nextM.byCh || {}).forEach(c => {
+            if ((Number(nextM.byCh[c]) || 0) > (Number((prevM.byCh || {})[c]) || 0)) chId = c;
+          });
+          logStudentCloudActivity('PARCOURS', chId, Number(nextM.total) || 1, 19, Math.min(100, Math.round(((Number(nextM.total) || 1) / 19) * 100)), []);
+        }
+      } else if (key === PH_EX_PREFIX + 'ex_dnb_automatismes' || key === PH_EX_PREFIX + 'ex_course_nombres' || key === PH_EX_PREFIX + 'ex_automatismes') {
+        const prevE = prevRaw ? JSON.parse(prevRaw) : { xp: 0 };
+        const nextE = nextRaw ? JSON.parse(nextRaw) : { xp: 0, bestScore: 0 };
+        if ((Number(nextE.xp) || 0) > (Number(prevE.xp) || 0)) {
+          const pct = Number(nextE.bestScore) || 0;
+          if (key.endsWith('ex_dnb_automatismes')) logStudentCloudActivity('DNB', 'brevet', Math.round((pct / 100) * 12), 12, pct, []);
+          else if (key.endsWith('ex_course_nombres')) logStudentCloudActivity('COURSE_NOMBRES', '30Q', Math.round((pct / 100) * 30), 30, pct, []);
+          else logStudentCloudActivity('AUTOMATISMES', 'serie', pct, 100, pct, []);
+        }
+      }
+    } catch (e) {}
+  }
+
+  Storage.prototype.setItem = function (key, value) {
+    let prevRaw = null;
+    const shouldWatch = !_phSyncInternalWrite && this === window.localStorage && _phIsSyncedStudentKey(key) && !document.getElementById('hubHomeView') && !!getStudentCloudCode() && isCloudConfigured();
+    if (shouldWatch) {
+      try { prevRaw = this.getItem(key); } catch (e) {}
+    }
+    const res = origSetItem.call(this, key, value);
+    if (shouldWatch && String(value) !== prevRaw) {
+      detectAndLogStudentMilestone(key, prevRaw, String(value));
+      scheduleStudentCloudPush(false);
+    }
+    return res;
+  };
+
+  Storage.prototype.removeItem = function (key) {
+    const shouldWatch = !_phSyncInternalWrite && this === window.localStorage && _phIsSyncedStudentKey(key) && !document.getElementById('hubHomeView') && !!getStudentCloudCode() && isCloudConfigured();
+    const res = origRemoveItem.call(this, key);
+    if (shouldWatch) {
+      scheduleStudentCloudPush(false);
+    }
+    return res;
+  };
+})();
 
 /* ==================== MODALE ÉLÈVE : SAISIE DU CODE ANONYME ==================== */
 function openStudentCloudCodeModal() {
@@ -693,18 +971,18 @@ function openStudentCloudCodeModal() {
     document.body.appendChild(ov);
   }
   ov.innerHTML = `
-    <div style="background:#ffffff; color:#0f172a; border-radius:18px; max-width:460px; width:100%; padding:18px 20px; box-shadow:0 24px 60px rgba(0,0,0,0.48); display:flex; flex-direction:column; gap:12px;">
+    <div style="background:#ffffff; color:#0f172a; border-radius:18px; max-width:460px; width:100%; padding:18px 20px; box-shadow:0 24px 60px rgba(0,0,0,0.48); display:flex; flex-direction:column; gap:12px; font-family:system-ui,-apple-system,sans-serif;">
       <div style="display:flex; justify-content:space-between; align-items:center;">
-        <strong style="font-size:1.04rem;">🔑 Mon code élève anonyme</strong>
-        <button type="button" class="btn btn-secondary" style="padding:4px 10px;" onclick="document.getElementById('stuCloudCodeOverlay').style.display='none'">✕</button>
+        <strong style="font-size:1.04rem; color:#0f172a;">🔑 Mon compte élève anonyme</strong>
+        <button type="button" class="btn btn-secondary" style="padding:4px 10px; border-radius:8px; border:1px solid #cbd5e1; background:#e2e8f0; color:#0f172a; font-weight:800; cursor:pointer;" onclick="document.getElementById('stuCloudCodeOverlay').style.display='none'">✕</button>
       </div>
       <div style="font-size:0.84rem; color:#475569; font-weight:600; line-height:1.45;">
-        Saisis le code anonyme donné par ton professeur (ex : <code>4A-7K2</code>).<br>
-        Il te permet de <strong>retrouver tes ceintures, badges et XP</strong> sur n’importe quel appareil (téléphone, tablette, ordinateur du collège), sans jamais enregistrer ton nom sur Internet.
+        Saisis le code anonyme donné par ton professeur (ex : <code style="background:#f1f5f9; padding:1px 5px; border-radius:4px;">4A-7K2</code>).<br>
+        Il sauvegarde automatiquement <strong>tout ton compte</strong> (parcours, 12 exerciseurs, ceintures, objectifs, boss, badges, thèmes) sur tous tes appareils.
       </div>
       <div style="display:flex; gap:8px;">
-        <input type="text" id="stuCloudCodeInp" class="auto-draft-input" style="flex:1; font-family:monospace; font-weight:900; font-size:1.05rem; text-transform:uppercase; letter-spacing:0.08em;" value="${_cloudEsc(curCode)}" placeholder="Ex : 4A-7K2" onkeydown="if(event.key==='Enter') submitStudentCloudCode();">
-        <button type="button" class="btn btn-primary" onclick="submitStudentCloudCode()">Valider</button>
+        <input type="text" id="stuCloudCodeInp" class="auto-draft-input" style="flex:1; padding:9px 12px; border:2px solid #94a3b8; border-radius:10px; background:#ffffff; color:#0f172a; font-family:monospace; font-weight:900; font-size:1.05rem; text-transform:uppercase; letter-spacing:0.08em; text-align:center;" value="${_cloudEsc(curCode)}" placeholder="Ex : 4A-7K2" onkeydown="if(event.key==='Enter') submitStudentCloudCode();">
+        <button type="button" class="btn btn-primary" style="padding:9px 16px; border-radius:10px; border:none; background:#2563eb; color:#ffffff; font-weight:800; cursor:pointer;" onclick="submitStudentCloudCode()">Valider</button>
       </div>
       ${(!curCode && hasLocalStudentProgress()) ? `
         <label style="display:flex; align-items:flex-start; gap:7px; font-size:0.77rem; color:#475569; font-weight:600; background:#f8fafc; border:1px solid #cbd5e1; border-radius:9px; padding:7px 9px; cursor:pointer;">
@@ -712,11 +990,11 @@ function openStudentCloudCodeModal() {
           <span>Fusionner aussi la progression locale déjà présente sur cet appareil <em>(laisser décoché sur une tablette partagée ou pour repartir uniquement de ton profil cloud)</em>.</span>
         </label>` : ''}
       <div id="stuCloudCodeFeedback" style="font-size:0.82rem; font-weight:700; color:#334155;">
-        ${!isCloudConfigured(cfg) ? 'ℹ️ La synchronisation classe n’est pas encore activée par le professeur.' : (curCode ? `✅ ${curFn ? `<strong>👋 Bonjour ${_cloudEsc(curFn)} !</strong> ` : ''}Connecté avec le code <code>${_cloudEsc(curCode)}</code>.` : 'Saisis ton code pour charger ton profil personnel.')}
+        ${!isCloudConfigured(cfg) ? 'ℹ️ La synchronisation classe n’est pas encore activée par le professeur.' : (curCode ? `✅ ${curFn ? `<strong>👋 Bonjour ${_cloudEsc(curFn)} !</strong> ` : ''}Connecté avec le code <code style="background:#f1f5f9; padding:1px 5px; border-radius:4px;">${_cloudEsc(curCode)}</code>.` : 'Saisis ton code pour charger ton compte personnel.')}
       </div>
       <div style="display:flex; justify-content:space-between; gap:8px; flex-wrap:wrap; border-top:1px solid #e2e8f0; padding-top:8px;">
-        ${curCode ? `<button type="button" class="btn btn-secondary" style="font-size:0.78rem; color:#b91c1c;" onclick="disconnectStudentCloudCode()">Déconnecter &amp; vider cet appareil</button>` : '<span></span>'}
-        <button type="button" class="btn btn-secondary" onclick="document.getElementById('stuCloudCodeOverlay').style.display='none'">Fermer</button>
+        ${curCode ? `<button type="button" class="btn btn-secondary" style="padding:6px 11px; border-radius:8px; border:1px solid #fca5a5; background:#fef2f2; font-size:0.78rem; font-weight:800; color:#b91c1c; cursor:pointer;" onclick="disconnectStudentCloudCode()">Déconnecter &amp; vider cet appareil</button>` : '<span></span>'}
+        <button type="button" class="btn btn-secondary" style="padding:6px 12px; border-radius:8px; border:1px solid #cbd5e1; background:#e2e8f0; color:#0f172a; font-weight:800; cursor:pointer;" onclick="document.getElementById('stuCloudCodeOverlay').style.display='none'">Fermer</button>
       </div>
     </div>`;
   ov.style.display = 'flex';
@@ -1265,26 +1543,53 @@ function renderCloudSyncModalBody() {
       Object.keys(clsObj || {}).forEach(nm => { codeToName[String(clsObj[nm]).toUpperCase()] = nm; });
     });
 
+    const classSet = new Set();
     let totalBeltsCloud = 0;
-    const rows = profiles.map(p => {
+    const allRows = profiles.map(p => {
       const code = String(p.student_code || '').toUpperCase();
+      const clsCode = String(p.class_code || inferClassCodeFromStudentCode(code) || '4E').toUpperCase();
+      classSet.add(clsCode);
       const keys = (p.state_json && p.state_json.keys) || {};
       const ex = (p.state_json && p.state_json.ex) || {};
       const beltsN = Object.keys(keys.ph_maths4e_belts_v1 || {}).length;
-      totalBeltsCloud += beltsN;
+      const bossN = Object.keys((keys.ph_maths4e_boss_v1 && keys.ph_maths4e_boss_v1.beaten) || {}).length;
+      const objMap = keys.ph_maths4e_student_objectifs_v1 || {};
+      const objMastered = Object.values(objMap).filter(v => Number(v) === 2).length;
+      let exPracticed = 0;
       let xp = 0;
-      Object.values(ex).forEach(v => { xp += Number(v && v.xp) || 0; });
+      Object.keys(ex).forEach(exId => {
+        const v = ex[exId];
+        if (!v || typeof v !== 'object') return;
+        const xVal = Number(v.xp) || 0;
+        const bVal = Number(v.bestScore) || 0;
+        xp += xVal;
+        if (PH_CORE_12_EX_SET.has(exId) && (xVal > 0 || bVal > 0)) exPracticed++;
+      });
       const streak = (keys.ph_maths4e_daily_streak_v1 && keys.ph_maths4e_daily_streak_v1.streak) || 0;
       const bugs = Array.isArray(keys.ph_maths4e_error_notebook_v1) ? keys.ph_maths4e_error_notebook_v1.length : 0;
       const upd = p.updated_at ? new Date(p.updated_at).toLocaleString('fr-FR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) : '—';
-      return { code, name: codeToName[code] || `(${code})`, cls: p.class_code || '4E', beltsN, xp, streak, bugs, upd };
-    }).sort((a, b) => b.beltsN - a.beltsN || b.xp - a.xp);
+      return { code, name: codeToName[code] || `(${code})`, cls: clsCode, beltsN, exPracticed, bossN, objMastered, xp, streak, bugs, upd };
+    });
+
+    const classList = Array.from(classSet).sort();
+    const rows = allRows
+      .filter(r => phCloudDashClassFilter === 'ALL' || r.cls === phCloudDashClassFilter)
+      .sort((a, b) => b.beltsN - a.beltsN || b.xp - a.xp);
+    rows.forEach(r => { totalBeltsCloud += r.beltsN; });
+    const filteredLogs = logs.filter(l => phCloudDashClassFilter === 'ALL' || String(l.class_code || '').toUpperCase() === phCloudDashClassFilter);
 
     tabHtml = `
       <div style="display:flex; flex-direction:column; gap:10px;">
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
-          <div id="csDashStatus" style="font-size:0.82rem; font-weight:800; color:#334155;">
-            ${phCloudLastDashData ? `✅ ${rows.length} profil(s) • ${totalBeltsCloud} ceinture(s) validée(s) • ${logs.length} activité(s) récente(s)` : 'Clique sur « 🔄 Actualiser » pour charger les données en direct.'}
+          <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+            <div id="csDashStatus" style="font-size:0.82rem; font-weight:800; color:#334155;">
+              ${phCloudLastDashData ? `✅ ${rows.length} élève(s) • ${totalBeltsCloud} ceinture(s) • ${filteredLogs.length} activité(s)` : 'Clique sur « 🔄 Actualiser » pour charger les données en direct.'}
+            </div>
+            ${classList.length > 1 ? `
+              <select class="hub-select" style="padding:4px 8px; font-size:0.78rem; font-weight:800;" onchange="phCloudDashClassFilter=this.value; renderCloudSyncModalBody();">
+                <option value="ALL" ${phCloudDashClassFilter === 'ALL' ? 'selected' : ''}>Toutes classes (${allRows.length})</option>
+                ${classList.map(c => `<option value="${_cloudEsc(c)}" ${phCloudDashClassFilter === c ? 'selected' : ''}>Classe ${_cloudEsc(c)}</option>`).join('')}
+              </select>` : ''}
           </div>
           <div style="display:flex; gap:6px; flex-wrap:wrap;">
             <button type="button" class="btn btn-primary" style="font-size:0.78rem;" onclick="refreshCloudTeacherDashboard()">🔄 Actualiser</button>
@@ -1293,45 +1598,54 @@ function renderCloudSyncModalBody() {
           </div>
         </div>
 
-        <div style="max-height:36vh; overflow:auto; border:1px solid #e2e8f0; border-radius:10px;">
+        <div style="max-height:38vh; overflow:auto; border:1px solid #e2e8f0; border-radius:10px;">
           ${rows.length ? `
-            <table style="width:100%; border-collapse:collapse; font-size:0.8rem;">
+            <table style="width:100%; border-collapse:collapse; font-size:0.79rem;">
               <thead>
                 <tr style="background:#f1f5f9;">
                   <th style="text-align:left; padding:6px 8px; border-bottom:1.5px solid #cbd5e1;">Élève</th>
-                  <th style="text-align:center; padding:6px 6px; border-bottom:1.5px solid #cbd5e1;">Code</th>
-                  <th style="text-align:center; padding:6px 6px; border-bottom:1.5px solid #cbd5e1;">🥋 Ceintures</th>
-                  <th style="text-align:center; padding:6px 6px; border-bottom:1.5px solid #cbd5e1;">⭐ XP</th>
-                  <th style="text-align:center; padding:6px 6px; border-bottom:1.5px solid #cbd5e1;">🔥 Flamme</th>
-                  <th style="text-align:center; padding:6px 6px; border-bottom:1.5px solid #cbd5e1;">🛠️ Bugs</th>
-                  <th style="text-align:right; padding:6px 8px; border-bottom:1.5px solid #cbd5e1;">Dernière synchro</th>
-                  <th style="text-align:center; padding:6px 6px; border-bottom:1.5px solid #cbd5e1;">Action</th>
+                  <th style="text-align:center; padding:6px 5px; border-bottom:1.5px solid #cbd5e1;">Code</th>
+                  <th style="text-align:center; padding:6px 5px; border-bottom:1.5px solid #cbd5e1;" title="Ceintures & 3 DAN">🥋 Ceint.</th>
+                  <th style="text-align:center; padding:6px 5px; border-bottom:1.5px solid #cbd5e1;" title="Exerciseurs pratiqués sur 12">🎮 Exerc.</th>
+                  <th style="text-align:center; padding:6px 5px; border-bottom:1.5px solid #cbd5e1;" title="Boss de chapitre vaincus">👑 Boss</th>
+                  <th style="text-align:center; padding:6px 5px; border-bottom:1.5px solid #cbd5e1;" title="Objectifs maîtrisés">🎯 Obj.</th>
+                  <th style="text-align:center; padding:6px 5px; border-bottom:1.5px solid #cbd5e1;">⭐ XP</th>
+                  <th style="text-align:center; padding:6px 5px; border-bottom:1.5px solid #cbd5e1;">🔥</th>
+                  <th style="text-align:right; padding:6px 7px; border-bottom:1.5px solid #cbd5e1;">Synchro</th>
+                  <th style="text-align:center; padding:6px 6px; border-bottom:1.5px solid #cbd5e1;">Actions</th>
                 </tr>
               </thead>
               <tbody>
-                ${rows.map(r => `
+                ${rows.map(r => {
+                  const cEsc = _cloudEsc(r.code).replace(/'/g, "\\'");
+                  const nEsc = _cloudEsc(r.name).replace(/'/g, "\\'");
+                  return `
                   <tr style="border-bottom:1px solid #e2e8f0;">
                     <td style="padding:6px 8px; font-weight:800;">${_cloudEsc(r.name)}</td>
                     <td style="text-align:center; font-family:monospace; color:#475569;">${_cloudEsc(r.code)}</td>
-                    <td style="text-align:center; font-weight:900; color:#15803d;">${r.beltsN} / 10</td>
+                    <td style="text-align:center; font-weight:900; color:#15803d;">${r.beltsN}/10</td>
+                    <td style="text-align:center; font-weight:800; color:#1d4ed8;">${r.exPracticed}/12</td>
+                    <td style="text-align:center; font-weight:800; color:#b45309;">${r.bossN}/19</td>
+                    <td style="text-align:center; font-weight:800; color:#047857;">${r.objMastered}</td>
                     <td style="text-align:center; font-weight:800;">${r.xp}</td>
-                    <td style="text-align:center;">${r.streak} j</td>
-                    <td style="text-align:center; color:${r.bugs > 3 ? '#b91c1c' : '#475569'}; font-weight:700;">${r.bugs}</td>
-                    <td style="text-align:right; font-size:0.74rem; color:#64748b;">${_cloudEsc(r.upd)}</td>
-                    <td style="text-align:center; padding:4px 6px;">
-                      <button type="button" class="btn btn-secondary" style="padding:2px 7px; font-size:0.72rem; color:#b91c1c;" title="Remettre ce profil à zéro (conserve le prénom)" onclick="resetSingleCloudStudentProfile('${_cloudEsc(r.code).replace(/'/g, "\'")}', '${_cloudEsc(r.name).replace(/'/g, "\'")}')">↺ 0</button>
+                    <td style="text-align:center;">${r.streak}j</td>
+                    <td style="text-align:right; font-size:0.72rem; color:#64748b;">${_cloudEsc(r.upd)}</td>
+                    <td style="text-align:center; padding:4px 5px; white-space:nowrap;">
+                      <button type="button" class="btn btn-secondary" style="padding:2px 7px; font-size:0.72rem;" title="Voir la fiche complète de l’élève (12 exerciseurs, parcours, ceintures, objectifs)" onclick="openCloudStudentDetailModal('${cEsc}')">👁️</button>
+                      <button type="button" class="btn btn-secondary" style="padding:2px 7px; font-size:0.72rem; color:#b91c1c;" title="Remettre ce profil à zéro (conserve le prénom)" onclick="resetSingleCloudStudentProfile('${cEsc}', '${nEsc}')">↺ 0</button>
                     </td>
-                  </tr>`).join('')}
+                  </tr>`;
+                }).join('')}
               </tbody>
             </table>
           ` : `<div style="padding:18px; text-align:center; color:#64748b; font-weight:700;">Aucune donnée chargée pour le moment.</div>`}
         </div>
 
-        ${logs.length ? `
+        ${filteredLogs.length ? `
           <div style="border-top:1px solid #e2e8f0; padding-top:8px;">
-            <div style="font-size:0.8rem; font-weight:900; color:#1e293b; margin-bottom:5px;">⚡ Flux des dernières activités (${Math.min(15, logs.length)})</div>
+            <div style="font-size:0.8rem; font-weight:900; color:#1e293b; margin-bottom:5px;">⚡ Flux des dernières activités (${Math.min(18, filteredLogs.length)})</div>
             <div style="max-height:140px; overflow:auto; display:flex; flex-direction:column; gap:4px;">
-              ${logs.slice(0, 15).map(l => {
+              ${filteredLogs.slice(0, 18).map(l => {
                 const nm = codeToName[String(l.student_code || '').toUpperCase()] || l.student_code;
                 const dt = l.created_at ? new Date(l.created_at).toLocaleString('fr-FR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) : '';
                 return `<div style="display:flex; justify-content:space-between; gap:8px; background:#f8fafc; border:1px solid #e2e8f0; border-radius:7px; padding:4px 9px; font-size:0.75rem;">
@@ -1357,6 +1671,133 @@ function renderCloudSyncModalBody() {
       </div>
       ${tabHtml}
     </div>`;
+}
+
+function openCloudStudentDetailModal(stuCode) {
+  const code = String(stuCode || '').trim().toUpperCase();
+  const profiles = (phCloudLastDashData && Array.isArray(phCloudLastDashData.profiles)) ? phCloudLastDashData.profiles : [];
+  const logs = (phCloudLastDashData && Array.isArray(phCloudLastDashData.logs)) ? phCloudLastDashData.logs : [];
+  const prof = profiles.find(p => String(p.student_code || '').toUpperCase() === code);
+  if (!prof) return;
+
+  const codeToName = {};
+  Object.values(loadCloudRosterCodes()).forEach(clsObj => {
+    Object.keys(clsObj || {}).forEach(nm => { codeToName[String(clsObj[nm]).toUpperCase()] = nm; });
+  });
+  const stuName = codeToName[code] || code;
+  const state = prof.state_json || {};
+  const keys = state.keys || {};
+  const ex = state.ex || {};
+
+  const beltsMap = keys.ph_maths4e_belts_v1 || {};
+  const bossMap = (keys.ph_maths4e_boss_v1 && keys.ph_maths4e_boss_v1.beaten) || {};
+  const padMap = keys.ph_maths4e_padlock_v1 || {};
+  const objMap = keys.ph_maths4e_student_objectifs_v1 || {};
+  const fcMap = keys.ph_maths4e_fc_mastery_v1 || {};
+  const leitner = keys.ph_maths4e_leitner_v1 || { streak: 0, ritualsDone: 0, boxes: {} };
+  const aiGames = keys.ph_maths4e_games_ai_v1 || { wins: 0, played: 0 };
+  const methRead = keys.ph_maths4e_meth_read_v1 || {};
+  const miniRounds = keys.ph_maths4e_mini_rounds_v1 || { total: 0, byCh: {} };
+  const streak = (keys.ph_maths4e_daily_streak_v1 && keys.ph_maths4e_daily_streak_v1.streak) || 0;
+  const bugs = Array.isArray(keys.ph_maths4e_error_notebook_v1) ? keys.ph_maths4e_error_notebook_v1 : [];
+
+  const objAcquis = Object.values(objMap).filter(v => Number(v) === 2).length;
+  const objRevoir = Object.values(objMap).filter(v => Number(v) === 1).length;
+  const fcMastered = Object.values(fcMap).filter(v => Number(v) >= 3).length;
+  const stuLogs = logs.filter(l => String(l.student_code || '').toUpperCase() === code).slice(0, 12);
+
+  let ov = document.getElementById('cloudStuDetailOverlay');
+  if (!ov) {
+    ov = document.createElement('div');
+    ov.id = 'cloudStuDetailOverlay';
+    ov.style.cssText = 'display:none; position:fixed; inset:0; z-index:480; background:rgba(15,23,42,0.84); align-items:center; justify-content:center; padding:12px;';
+    ov.addEventListener('click', (e) => { if (e.target === ov) ov.style.display = 'none'; });
+    document.body.appendChild(ov);
+  }
+
+  ov.innerHTML = `
+    <div class="v195-modal-card" style="background:#ffffff; color:#0f172a; border-radius:18px; max-width:860px; width:100%; max-height:90vh; overflow:auto; padding:16px 18px; box-shadow:0 24px 60px rgba(0,0,0,0.5); display:flex; flex-direction:column; gap:12px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; border-bottom:1.5px solid #e2e8f0; padding-bottom:8px;">
+        <div>
+          <strong style="font-size:1.08rem;">👤 Compte complet : ${_cloudEsc(stuName)}</strong>
+          <span style="margin-left:8px; font-family:monospace; font-size:0.82rem; background:#f1f5f9; padding:2px 8px; border-radius:6px; color:#334155;">${_cloudEsc(code)}</span>
+        </div>
+        <button type="button" class="btn btn-secondary" style="padding:4px 10px;" onclick="document.getElementById('cloudStuDetailOverlay').style.display='none'">✕</button>
+      </div>
+
+      <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(130px, 1fr)); gap:8px;">
+        <div style="background:#f0fdf4; border:1px solid #86efac; border-radius:10px; padding:8px; text-align:center;">
+          <div style="font-size:0.72rem; font-weight:800; color:#166534;">🥋 Ceintures</div>
+          <div style="font-size:1.1rem; font-weight:900; color:#15803d;">${Object.keys(beltsMap).length} / 10</div>
+        </div>
+        <div style="background:#fef3c7; border:1px solid #fcd34d; border-radius:10px; padding:8px; text-align:center;">
+          <div style="font-size:0.72rem; font-weight:800; color:#92400e;">👑 Boss / 🔐 Cadenas</div>
+          <div style="font-size:1.1rem; font-weight:900; color:#b45309;">${Object.keys(bossMap).length} / ${Object.keys(padMap).length}</div>
+        </div>
+        <div style="background:#ecfdf5; border:1px solid #6ee7b7; border-radius:10px; padding:8px; text-align:center;">
+          <div style="font-size:0.72rem; font-weight:800; color:#065f46;">🎯 Objectifs</div>
+          <div style="font-size:1.1rem; font-weight:900; color:#047857;">🟢 ${objAcquis} &nbsp; 🟠 ${objRevoir}</div>
+        </div>
+        <div style="background:#eef2ff; border:1px solid #c7d2fe; border-radius:10px; padding:8px; text-align:center;">
+          <div style="font-size:0.72rem; font-weight:800; color:#3730a3;">⛵ Parcours 4e</div>
+          <div style="font-size:0.9rem; font-weight:900; color:#312e81;">📖 ${Object.keys(methRead).length} fiches • ⚡ ${miniRounds.total || 0} défis</div>
+        </div>
+        <div style="background:#f5f3ff; border:1px solid #ddd6fe; border-radius:10px; padding:8px; text-align:center;">
+          <div style="font-size:0.72rem; font-weight:800; color:#5b21b6;">🃏 Flashcards &amp; IA</div>
+          <div style="font-size:0.9rem; font-weight:900; color:#6d28d9;">🃏 ${fcMastered} • 🕹️ ${aiGames.wins || 0}V</div>
+        </div>
+        <div style="background:#fff7ed; border:1px solid #fdba74; border-radius:10px; padding:8px; text-align:center;">
+          <div style="font-size:0.72rem; font-weight:800; color:#9a3412;">🔥 Flamme &amp; Leitner</div>
+          <div style="font-size:0.9rem; font-weight:900; color:#c2410c;">🔥 ${streak}j • 🧠 ${leitner.ritualsDone || 0} rituels</div>
+        </div>
+      </div>
+
+      <div>
+        <div style="font-size:0.86rem; font-weight:900; color:#1e293b; margin-bottom:6px;">🎮 Progression sur les 12 Exerciseurs autonomes</div>
+        <div style="display:grid; grid-template-columns:repeat(auto-fill, minmax(190px, 1fr)); gap:6px;">
+          ${PH_CORE_12_EXERCICEURS.map(item => {
+            const st = ex[item.id] || { xp: 0, bestScore: 0 };
+            const active = (Number(st.xp) || 0) > 0 || (Number(st.bestScore) || 0) > 0;
+            return `<div style="border:1.2px solid ${active ? '#86efac' : '#e2e8f0'}; background:${active ? '#f0fdf4' : '#f8fafc'}; border-radius:9px; padding:6px 9px; font-size:0.76rem;">
+              <div style="font-weight:800; color:${active ? '#14532d' : '#64748b'};">${item.icon} ${_cloudEsc(item.label)}</div>
+              <div style="margin-top:2px; font-weight:700; color:${active ? '#15803d' : '#94a3b8'};">${active ? `⭐ ${st.xp || 0} XP • 🏆 Record ${st.bestScore || 0}` : 'Non pratiqué'}</div>
+            </div>`;
+          }).join('')}
+        </div>
+      </div>
+
+      ${Object.keys(beltsMap).length ? `
+        <div>
+          <div style="font-size:0.84rem; font-weight:900; color:#1e293b; margin-bottom:5px;">🥋 Ceintures &amp; DAN validés</div>
+          <div style="display:flex; flex-wrap:wrap; gap:5px;">
+            ${Object.keys(beltsMap).map(bid => {
+              const bi = beltsMap[bid] || {};
+              return `<span style="background:#dcfce7; border:1px solid #86efac; color:#166534; padding:3px 9px; border-radius:999px; font-size:0.75rem; font-weight:800;">✅ ${_cloudEsc(bid.toUpperCase())} (${bi.score || '?'})</span>`;
+            }).join('')}
+          </div>
+        </div>` : ''}
+
+      ${bugs.length ? `
+        <div style="background:#fef2f2; border:1px solid #fca5a5; border-radius:10px; padding:8px 11px; font-size:0.78rem; color:#991b1b;">
+          <strong>🛠️ ${bugs.length} bug(s) en attente dans son Carnet d’erreurs :</strong>
+          ${bugs.slice(0, 5).map(b => _cloudEsc(b.title || b.source || '')).join(' • ')}
+        </div>` : ''}
+
+      ${stuLogs.length ? `
+        <div>
+          <div style="font-size:0.84rem; font-weight:900; color:#1e293b; margin-bottom:5px;">⚡ Activités récentes de cet élève</div>
+          <div style="display:flex; flex-direction:column; gap:4px; max-height:150px; overflow:auto;">
+            ${stuLogs.map(l => {
+              const dt = l.created_at ? new Date(l.created_at).toLocaleString('fr-FR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) : '';
+              return `<div style="display:flex; justify-content:space-between; background:#f8fafc; border:1px solid #e2e8f0; border-radius:7px; padding:4px 9px; font-size:0.74rem;">
+                <span><strong>${_cloudEsc(l.activity_type)}</strong> ${_cloudEsc(l.activity_id || '')} → <strong>${l.score}/${l.total} (${l.pct}%)</strong></span>
+                <span style="color:#64748b;">${_cloudEsc(dt)}</span>
+              </div>`;
+            }).join('')}
+          </div>
+        </div>` : ''}
+    </div>`;
+  ov.style.display = 'flex';
 }
 
 window.PH_CLOUD = {
@@ -1390,3 +1831,5 @@ window.syncCloudBeltsToLocalTracker = syncCloudBeltsToLocalTracker;
 window.triggerCloudEndOfYearPurge = triggerCloudEndOfYearPurge;
 window.resetSingleCloudStudentProfile = resetSingleCloudStudentProfile;
 window.clearLocalStudentProgress = clearLocalStudentProgress;
+window.openCloudStudentDetailModal = openCloudStudentDetailModal;
+window.flushPendingCloudSyncNow = flushPendingCloudSyncNow;
