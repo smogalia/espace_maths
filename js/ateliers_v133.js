@@ -1415,6 +1415,7 @@ function renderBeltsClassTracker() {
           <div style="font-size:0.78rem; color:#475569; font-weight:700;">${students.length} élève(s) • Moyenne : <strong>${avg} / ${belts.length}</strong> paliers validés • Clique sur une case pour valider/retirer une ceinture.</div>
         </div>
         <div style="display:flex; gap:6px; flex-wrap:wrap;">
+          <button type="button" class="btn btn-secondary" style="font-size:0.8rem;" onclick="window.openCloudSyncModal && window.openCloudSyncModal('dash')">☁️ Sync Cloud</button>
           <button type="button" class="btn btn-success" style="font-size:0.8rem;" onclick="openCollectiveBeltGaugeTbi()">🤝 Projeter la Jauge Collective TBI</button>
           <button type="button" class="btn btn-primary" style="font-size:0.8rem;" onclick="printBeltsClassTrackerPdf()">🖨️ Imprimer la grille</button>
           <button type="button" class="btn btn-secondary" style="padding:5px 11px;" onclick="document.getElementById('beltsTrackerOverlay').style.display='none'">✕</button>
