@@ -985,7 +985,8 @@ const interroFlashState = {
   count: 5,
   difficulty: 0,
   subjectA: [],
-  subjectB: []
+  subjectB: [],
+  showPreview: false
 };
 
 function openInterroFlashModal() {
@@ -2071,6 +2072,7 @@ function buildCan30Questions(period) {
 function openCourseNombresModal() {
   const m = document.getElementById('courseNombresModal');
   if (!m) return;
+  canState.showPreview = false;
   if (!canState.subjectA.length) regenerateCourseNombres();
   renderCourseNombresModal();
   m.classList.add('open');
@@ -2163,7 +2165,10 @@ function renderCourseNombresModal() {
             <button type="button" class="btn btn-secondary" style="padding:4px 9px; font-size:0.75rem;" onclick="selectAllCanChapters(false)">✕ Aucun</button>`}
           <button type="button" class="btn btn-secondary" style="padding:5px 11px; font-size:0.8rem;" onclick="regenerateCourseNombres()">🎲 Nouveau tirage A/B</button>
         </div>
-        <button type="button" class="btn btn-primary" onclick="printCourseNombresPdf()">🖨️ Imprimer Sujets A &amp; B + Corrigés (PDF)</button>
+        <div style="display:flex; gap:6px; flex-wrap:wrap;">
+          <button type="button" class="btn btn-secondary" style="padding:5px 11px; font-size:0.8rem;" onclick="canState.showPreview=!canState.showPreview; renderCourseNombresModal();">${canState.showPreview ? '🙈 Masquer l’aperçu prof' : '👁️ Aperçu prof (Sujets A/B)'}</button>
+          <button type="button" class="btn btn-primary" onclick="printCourseNombresPdf()">🖨️ Imprimer Sujets A &amp; B + Corrigés (PDF)</button>
+        </div>
       </div>
 
       ${canState.scopeMode === 'chapters' ? `
@@ -2178,6 +2183,7 @@ function renderCourseNombresModal() {
         </div>` : ''}
     </div>
 
+    ${canState.showPreview ? `
     <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(290px, 1fr)); gap:10px; max-height:36vh; overflow:auto;">
       <div class="can-preview-card">
         <div class="can-preview-title-a">📘 Aperçu Sujet A (30 questions)</div>
@@ -2193,7 +2199,10 @@ function renderCourseNombresModal() {
           <li style="list-style:none; opacity:0.75; font-style:italic;">… + 18 autres questions incluses dans le PDF.</li>
         </ol>
       </div>
-    </div>`;
+    </div>` : `
+    <div style="padding:12px 14px; border-radius:12px; border:1.5px dashed var(--border-color, #cbd5e1); background:var(--bg-body, #f8fafc); color:var(--text-muted, #475569); font-size:0.84rem; font-weight:700; text-align:center;">
+      🔒 Questions et corrigés masqués par défaut (mode TBI anti-spoiler). Clique sur <strong>« 👁️ Aperçu prof »</strong> pour vérifier les sujets A/B ou sur <strong>« 🖨️ Imprimer »</strong>.
+    </div>`}`;
 }
 
 function printCourseNombresPdf() {

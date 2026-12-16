@@ -962,6 +962,7 @@ function genUnifiedBeltItemByMode(beltId, mode) {
   const f2 = (n) => (n < 0 ? `(−${Math.abs(n)})` : String(n));
   const fmtDec = (n) => String(Math.round(n * 100000) / 100000).replace('.', ',');
   const mkFrac = (n, d) => (typeof frac === 'function' ? frac(String(n), String(d)) : `${n}/${d}`);
+  const mkSqrt = (v) => (typeof sqrt === 'function' ? sqrt(String(v)) : `√${v}`);
   const gcd2 = (a, b) => (b === 0 ? Math.abs(a) : gcd2(b, a % b));
   const simFrac = (n, d) => {
     const g = gcd2(n, d);
@@ -1250,14 +1251,14 @@ function genUnifiedBeltItemByMode(beltId, mode) {
     }
     if (mode === 'sqrt') {
       const n = pick([4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]);
-      return { q: `<strong>√${n * n}</strong> = ?`, a: String(n), explain: `${n}² = ${n * n}.` };
+      return { q: `<strong>${mkSqrt(n * n)}</strong> = ?`, a: String(n), explain: `${n}² = ${n * n}.` };
     }
     if (mode === 'enc_sqrt') {
       const k = pick([4, 5, 6, 7, 8, 9, 10, 11, 12, 13]);
       const val = k * k + randInt(2, 2 * k - 1);
       const ans = `${k} et ${k + 1}`;
       return {
-        q: `Entre quels entiers consécutifs est <strong>√${val}</strong> ?`,
+        q: `Entre quels entiers consécutifs est <strong>${mkSqrt(val)}</strong> ?`,
         a: ans,
         explain: `${k}² = ${k * k} < ${val} < ${(k + 1) * (k + 1)} = ${k + 1}², donc entre ${k} et ${k + 1}.`,
         quickChoices: shuffle([ans, `${k - 1} et ${k}`, `${k + 1} et ${k + 2}`, `${k - 2} et ${k - 1}`])
@@ -1533,6 +1534,7 @@ function _tipFrac(n, d) {
 
 function getCalcBeltsTipsMap() {
   const F = _tipFrac;
+  const S = (v) => (typeof sqrt === 'function' ? sqrt(String(v)) : `√${v}`);
   const sqTable = `
     <table style="width:100%; border-collapse:collapse; margin:6px 0; font-size:0.78rem; text-align:center;">
       <tr style="background:rgba(59,130,246,0.12); font-weight:900;">
@@ -1672,7 +1674,7 @@ function getCalcBeltsTipsMap() {
       },
       {
         t: '√ Racine carrée d’un carré parfait & encadrement',
-        r: 'La racine carrée est l’<strong>opération inverse du carré</strong> : √144 = 12 car 12² = 144.<br><em>Encadrer une racine :</em> pour √89, on cherche les deux carrés parfaits qui l’entourent : 81 < 89 < 100 donc <strong>9 < √89 < 10</strong>.'
+        r: 'La racine carrée est l’<strong>opération inverse du carré</strong> : ${S(144)} = 12 car 12² = 144.<br><em>Encadrer une racine :</em> pour ${S(89)}, on cherche les deux carrés parfaits qui l’entourent : 81 < 89 < 100 donc <strong>9 < ${S(89)} < 10</strong>.'
       },
       {
         t: '🚀 Écriture décimale d’une puissance de 10 (exposant positif & négatif)',
@@ -1798,9 +1800,15 @@ function openBeltTipsModal(beltId, withStartBtn) {
             return sb ? `<button type="button" class="btn btn-secondary" style="padding:4px 10px; font-size:0.76rem;" onclick="openBeltTipsModal('${sb.id}', ${!!withStartBtn})">${sb.emoji} ${sb.name}</button>` : '';
           }).join('')}
         </div>` : ''}
-      <div style="display:flex; justify-content:flex-end; gap:8px; flex-wrap:wrap; padding-top:4px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; padding-top:4px;">
+        <div style="display:flex; gap:6px; flex-wrap:wrap;">
+          <button type="button" class="btn btn-secondary" style="font-size:0.8rem;" onclick="window.printBeltTipsPdf && window.printBeltTipsPdf('${b.id}')">🖨️ Imprimer cette fiche</button>
+          <button type="button" class="btn btn-secondary" style="font-size:0.8rem;" onclick="window.printBeltTipsPdf && window.printBeltTipsPdf('all')">🖨️ Livret complet (Blanche → Noire)</button>
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
         <button type="button" class="btn btn-secondary" onclick="document.getElementById('beltTipsModalOverlay').style.display='none'">Fermer</button>
         ${canStart ? `<button type="button" class="btn btn-primary" onclick="document.getElementById('beltTipsModalOverlay').style.display='none'; startStudentBelt('${b.id}');">🚀 Lancer le chrono (${Math.round((b.durationSec || 180) / 60)} min)</button>` : ''}
+        </div>
       </div>
     </div>`;
   ov.style.display = 'flex';
@@ -1815,3 +1823,53 @@ document.addEventListener('keydown', (e) => {
 
 window.getCalcBeltsTipsMap = getCalcBeltsTipsMap;
 window.openBeltTipsModal = openBeltTipsModal;
+
+function printBeltTipsPdf(scope) {
+  const tipsMap = getCalcBeltsTipsMap();
+  const belts = scope === 'all'
+    ? CALC_BELTS_UNIFIED.filter(b => !b.isDan)
+    : [CALC_BELTS_UNIFIED.find(b => b.id === scope) || CALC_BELTS_UNIFIED[0]];
+
+  const css = `
+    @page { size: A4 portrait; margin: 9mm; }
+    body { font-family: Arial, sans-serif; color: #0f172a; margin: 0; font-size: 8.6pt; line-height: 1.4; }
+    h1 { font-size: 13pt; margin: 0 0 8px 0; color: #1e1b4b; border-bottom: 2px solid #4f46e5; padding-bottom: 4px; }
+    .belt-sec { break-inside: avoid; border: 1.5px solid #cbd5e1; border-radius: 10px; padding: 8px 10px; margin-bottom: 9px; }
+    .belt-h { font-size: 10pt; font-weight: 900; margin-bottom: 6px; padding-bottom: 3px; border-bottom: 1.5px solid #e2e8f0; }
+    .tip-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+    .tip-item { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 7px; padding: 5px 7px; }
+    .tip-t { font-weight: 800; font-size: 8.2pt; margin-bottom: 2px; color: #0f172a; }
+    .tip-r { font-size: 7.8pt; color: #334155; }
+    .frac { display: inline-flex; flex-direction: column; align-items: center; vertical-align: middle; margin: 0 2px; line-height: 1.05; }
+    .frac .num { border-bottom: 1.2px solid #0f172a; padding: 0 3px; }
+    .frac .den { padding: 0 3px; }
+    table { border-collapse: collapse; }
+  `;
+
+  const bodyHtml = `
+    <h1>💡 Livret Astuces &amp; Mémo — Ceintures de Calcul Mental 4<sup>e</sup> (Collège Paul Hermann)</h1>
+    ${belts.map(b => {
+      const tips = tipsMap[b.id] || [];
+      return `
+        <div class="belt-sec" style="border-top: 4px solid ${b.border};">
+          <div class="belt-h" style="color:${b.color};">${b.emoji} ${b.name} — <span style="font-weight:600; color:#475569; font-size:8.4pt;">${b.desc}</span></div>
+          <div class="tip-grid">
+            ${tips.map(it => `<div class="tip-item"><div class="tip-t">${it.t}</div><div class="tip-r">${it.r}</div></div>`).join('')}
+          </div>
+        </div>`;
+    }).join('')}
+  `;
+
+  const win = window.open('', '_blank', 'width=940,height=780');
+  if (!win) {
+    const pa = document.getElementById('print-area');
+    if (pa) { pa.innerHTML = `<style>${css}</style>${bodyHtml}`; window.print(); }
+    return;
+  }
+  win.document.open();
+  win.document.write(`<!DOCTYPE html><html lang="fr"><head><meta charset="UTF-8"><title>Astuces Ceintures 4e</title><style>${css}</style></head><body>${bodyHtml}</body></html>`);
+  win.document.close();
+  win.focus();
+  setTimeout(() => win.print(), 300);
+}
+window.printBeltTipsPdf = printBeltTipsPdf;

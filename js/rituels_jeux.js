@@ -1423,6 +1423,7 @@ function openCodeVerifierModal(defaultTab = 'single') {
     clsLbl.textContent = getActiveClass().name;
   }
   document.getElementById('codeVerifierModal').classList.add('open');
+  if (typeof renderVerifiedCodeHist === 'function') renderVerifiedCodeHist();
   switchCodeVerifierTab(defaultTab === 'batch' ? 'batch' : 'single');
 }
 
@@ -1543,6 +1544,7 @@ function verifyStudentCode() {
       <div style="font-size:0.9rem;"><strong>Performance :</strong> ${parsed.okCount} réussite${parsed.okCount > 1 ? 's' : ''} • <strong>${parsed.pct} %</strong> de réussite</div>
       <div style="font-size:0.86rem; color:#15803d;"><strong>Date :</strong> ${escapeHtml(parsed.dateFmt)}</div>
     </div>`;
+  if (typeof recordVerifiedCodeHist === 'function') recordVerifiedCodeHist(parsed, raw);
 }
 
 function clearBatchVerifier() {
@@ -5284,3 +5286,71 @@ function selectTbiGameCat(catId) {
   const target = firstByCat[catId] || 'morpion';
   switchGamesTab(target);
 }
+
+
+/* ==================== HISTORIQUE DU VÉRIFICATEUR DE CODES PRONOTE (v201) ==================== */
+const CODE_HIST_KEY = 'ph_maths4e_verified_codes_hist_v1';
+
+function loadVerifiedCodeHist() {
+  try {
+    const raw = localStorage.getItem(CODE_HIST_KEY);
+    if (raw) { const arr = JSON.parse(raw); if (Array.isArray(arr)) return arr; }
+  } catch (e) {}
+  return [];
+}
+
+function saveVerifiedCodeHist(arr) {
+  try { localStorage.setItem(CODE_HIST_KEY, JSON.stringify((arr || []).slice(0, 150))); } catch (e) {}
+}
+
+function recordVerifiedCodeHist(parsed, rawCode) {
+  if (!parsed || !parsed.valid) return;
+  const hist = loadVerifiedCodeHist();
+  const code = String(rawCode || '').trim().toUpperCase();
+  const already = hist.some(x => x.code === code);
+  if (!already) {
+    const clsName = (typeof getActiveClass === 'function' && getActiveClass()) ? getActiveClass().name : '4e';
+    hist.unshift({
+      code,
+      cls: clsName,
+      exCode: parsed.exCode || (parsed.kind === 'obj' ? 'OBJ' : 'EX'),
+      exLabel: parsed.exLabel || '',
+      score: `${parsed.okCount} (${parsed.pct}%)`,
+      date: parsed.dateFmt || new Date().toLocaleDateString('fr-FR'),
+      ts: Date.now()
+    });
+    saveVerifiedCodeHist(hist);
+  }
+  renderVerifiedCodeHist();
+}
+
+function clearVerifiedCodeHist() {
+  saveVerifiedCodeHist([]);
+  renderVerifiedCodeHist();
+}
+
+function renderVerifiedCodeHist() {
+  const box = document.getElementById('codeVerifierHistory');
+  if (!box) return;
+  const hist = loadVerifiedCodeHist();
+  if (!hist.length) {
+    box.innerHTML = '';
+    return;
+  }
+  box.innerHTML = `
+    <div style="margin-top:10px; border-top:1.5px solid var(--border-color, #e2e8f0); padding-top:10px; display:flex; flex-direction:column; gap:6px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">
+        <strong style="font-size:0.82rem; color:var(--text-main, #0f172a);">📋 Historique des codes vérifiés (${hist.length})</strong>
+        <button type="button" class="btn btn-secondary" style="padding:3px 9px; font-size:0.74rem;" onclick="clearVerifiedCodeHist()">🗑️ Vider</button>
+      </div>
+      <div style="max-height:170px; overflow-y:auto; display:flex; flex-direction:column; gap:4px;">
+        ${hist.slice(0, 25).map(it => `
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; background:var(--bg-subtle, #f8fafc); border:1px solid var(--border-color, #e2e8f0); border-radius:8px; padding:5px 9px; font-size:0.76rem;">
+            <span><strong>[${escapeHtml(it.cls)}]</strong> ${escapeHtml(it.exLabel)} — <strong>${escapeHtml(it.score)}</strong></span>
+            <span style="font-family:monospace; color:#475569;">${escapeHtml(it.code)} • ${escapeHtml(it.date)}</span>
+          </div>`).join('')}
+      </div>
+    </div>`;
+}
+window.clearVerifiedCodeHist = clearVerifiedCodeHist;
+window.renderVerifiedCodeHist = renderVerifiedCodeHist;

@@ -98,6 +98,7 @@ function renderBeltsModalBody() {
       </div>
       <div style="display:flex; gap:7px; flex-wrap:wrap;">
         <button type="button" class="btn btn-secondary" onclick="window.openBeltTipsModal && window.openBeltTipsModal('${belt.id}', false)">💡 Astuces</button>
+        <button type="button" class="btn btn-secondary" onclick="window.openBeltsClassTrackerModal && window.openBeltsClassTrackerModal()">🏅 Suivi classe</button>
         <button type="button" class="btn btn-success" onclick="openBeltTbiProjection('A')">📺 Projeter au TBI (${durMin} min)</button>
         <button type="button" class="btn btn-secondary" onclick="regenerateBeltsPreview()">🎲 Régénérer</button>
         <button type="button" class="btn btn-secondary" onclick="beltsTbiState.showPreview=!beltsTbiState.showPreview; renderBeltsModalBody();">${beltsTbiState.showPreview ? '🙈 Masquer l’aperçu prof' : '👁️ Aperçu prof (Sujets A/B)'}</button>
@@ -1327,3 +1328,175 @@ document.addEventListener('keydown', (e) => {
     if (ov && ov.classList.contains('open')) closeBeltTbiProjection();
   }
 });
+
+
+/* ==================== SUIVI DES CEINTURES & 3 DAN PAR CLASSE (PROF — v201) ==================== */
+const BELTS_TRACKER_KEY = 'ph_maths4e_belts_tracker_v1';
+
+function loadBeltsClassTracker() {
+  try {
+    const raw = localStorage.getItem(BELTS_TRACKER_KEY);
+    if (raw) {
+      const p = JSON.parse(raw);
+      if (p && typeof p === 'object') return p;
+    }
+  } catch (e) {}
+  return {};
+}
+
+function saveBeltsClassTracker(data) {
+  try { localStorage.setItem(BELTS_TRACKER_KEY, JSON.stringify(data || {})); } catch (e) {}
+}
+
+function getTrackerClassAndStudents() {
+  const cls = (typeof getActiveClass === 'function' && getActiveClass()) ? getActiveClass() : { id: 'default', name: '4e', students: [] };
+  const cid = cls.id || cls.name || 'default';
+  const baseStudents = Array.isArray(cls.students) ? cls.students.map(s => (typeof s === 'string' ? s : (s && s.name) || '')).filter(Boolean) : [];
+  const data = loadBeltsClassTracker();
+  const extra = (data[cid] && Array.isArray(data[cid]._extraStudents)) ? data[cid]._extraStudents : [];
+  const merged = Array.from(new Set([...baseStudents, ...extra]));
+  return { cls, cid, students: merged, data };
+}
+
+function toggleStudentBeltTrack(studentName, beltId) {
+  const { cid, data } = getTrackerClassAndStudents();
+  if (!data[cid]) data[cid] = {};
+  if (!data[cid][studentName]) data[cid][studentName] = {};
+  if (data[cid][studentName][beltId]) delete data[cid][studentName][beltId];
+  else data[cid][studentName][beltId] = new Date().toLocaleDateString('fr-FR', { day: '2-digit', month: '2-digit' });
+  saveBeltsClassTracker(data);
+  renderBeltsClassTracker();
+}
+
+function addQuickStudentToBeltTracker() {
+  const inp = document.getElementById('beltTrackerAddInp');
+  const name = inp ? inp.value.trim() : '';
+  if (!name) return;
+  const { cid, data } = getTrackerClassAndStudents();
+  if (!data[cid]) data[cid] = {};
+  if (!Array.isArray(data[cid]._extraStudents)) data[cid]._extraStudents = [];
+  if (!data[cid]._extraStudents.includes(name)) data[cid]._extraStudents.push(name);
+  saveBeltsClassTracker(data);
+  if (inp) inp.value = '';
+  renderBeltsClassTracker();
+}
+
+function openBeltsClassTrackerModal() {
+  let ov = document.getElementById('beltsTrackerOverlay');
+  if (!ov) {
+    ov = document.createElement('div');
+    ov.id = 'beltsTrackerOverlay';
+    ov.style.cssText = 'display:none; position:fixed; inset:0; z-index:455; background:rgba(15,23,42,0.8); align-items:center; justify-content:center; padding:12px;';
+    ov.addEventListener('click', (e) => { if (e.target === ov) ov.style.display = 'none'; });
+    document.body.appendChild(ov);
+  }
+  renderBeltsClassTracker();
+  ov.style.display = 'flex';
+}
+
+function renderBeltsClassTracker() {
+  const ov = document.getElementById('beltsTrackerOverlay');
+  if (!ov) return;
+  const { cls, cid, students, data } = getTrackerClassAndStudents();
+  const belts = (window.CALC_BELTS_UNIFIED && window.CALC_BELTS_UNIFIED.length) ? window.CALC_BELTS_UNIFIED : CALC_BELTS;
+  const clsMap = data[cid] || {};
+  let totalValid = 0;
+  students.forEach(st => {
+    const m = clsMap[st] || {};
+    belts.forEach(b => { if (m[b.id]) totalValid++; });
+  });
+  const avg = students.length ? (totalValid / students.length).toFixed(1) : '0';
+
+  ov.innerHTML = `
+    <div class="v195-modal-card" style="background:#ffffff; color:#0f172a; border-radius:18px; max-width:1080px; width:100%; max-height:92vh; overflow:hidden; padding:16px 18px; box-shadow:0 24px 60px rgba(0,0,0,0.48); display:flex; flex-direction:column; gap:10px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; border-bottom:1.5px solid #e2e8f0; padding-bottom:8px;">
+        <div>
+          <strong style="font-size:1.08rem;">🏅 Suivi des Ceintures &amp; 3 DAN — Classe ${escapeHtml(cls.name || '4e')}</strong>
+          <div style="font-size:0.78rem; color:#475569; font-weight:700;">${students.length} élève(s) • Moyenne : <strong>${avg} / ${belts.length}</strong> paliers validés • Clique sur une case pour valider/retirer une ceinture.</div>
+        </div>
+        <div style="display:flex; gap:6px; flex-wrap:wrap;">
+          <button type="button" class="btn btn-primary" style="font-size:0.8rem;" onclick="printBeltsClassTrackerPdf()">🖨️ Imprimer la grille</button>
+          <button type="button" class="btn btn-secondary" style="padding:5px 11px;" onclick="document.getElementById('beltsTrackerOverlay').style.display='none'">✕</button>
+        </div>
+      </div>
+
+      <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
+        <input type="text" id="beltTrackerAddInp" class="hub-input" style="flex:1; min-width:180px; max-width:280px; padding:6px 10px; font-size:0.84rem;" placeholder="Ajouter un élève (ex : Lucas M.)" onkeydown="if(event.key==='Enter') addQuickStudentToBeltTracker();">
+        <button type="button" class="btn btn-secondary" style="padding:6px 11px; font-size:0.8rem;" onclick="addQuickStudentToBeltTracker()">+ Ajouter</button>
+        <span style="font-size:0.75rem; color:#64748b; font-weight:600;">Astuce : les élèves de ta classe active (Réglages → Classes) apparaissent automatiquement ici.</span>
+      </div>
+
+      <div style="overflow:auto; flex:1; border:1px solid #e2e8f0; border-radius:10px;">
+        ${students.length ? `
+          <table style="width:100%; border-collapse:collapse; font-size:0.78rem;">
+            <thead>
+              <tr style="background:#f1f5f9;">
+                <th style="text-align:left; padding:7px 10px; border-bottom:1.5px solid #cbd5e1; position:sticky; left:0; background:#f1f5f9;">Élève</th>
+                ${belts.map(b => `<th style="padding:6px 4px; border-bottom:1.5px solid #cbd5e1; text-align:center; white-space:nowrap;" title="${escapeHtml(b.name)}">${b.emoji}<br><span style="font-size:0.65rem;">${escapeHtml((b.shortName || b.name).replace('Ceinture ', ''))}</span></th>`).join('')}
+                <th style="padding:6px 8px; border-bottom:1.5px solid #cbd5e1; text-align:center;">Total</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${students.map(st => {
+                const m = clsMap[st] || {};
+                const cnt = belts.filter(b => !!m[b.id]).length;
+                const pct = Math.round((cnt / belts.length) * 100);
+                return `
+                  <tr style="border-bottom:1px solid #e2e8f0;">
+                    <td style="padding:6px 10px; font-weight:800; white-space:nowrap;">${escapeHtml(st)}</td>
+                    ${belts.map(b => {
+                      const dt = m[b.id];
+                      return `<td style="text-align:center; padding:4px;">
+                        <button type="button" onclick="toggleStudentBeltTrack('${escapeHtml(st).replace(/'/g, "\\'")}', '${b.id}')" title="${dt ? 'Validée le ' + dt : 'Cliquer pour valider'}" style="width:32px; height:28px; border-radius:7px; border:1.5px solid ${dt ? b.border : '#cbd5e1'}; background:${dt ? b.bg : 'transparent'}; cursor:pointer; font-size:0.85rem; font-weight:900;">${dt ? '✅' : '·'}</button>
+                      </td>`;
+                    }).join('')}
+                    <td style="padding:6px 8px; text-align:center; font-weight:900; white-space:nowrap;">
+                      ${cnt}/${belts.length} <span style="font-size:0.68rem; color:#64748b;">(${pct}%)</span>
+                    </td>
+                  </tr>`;
+              }).join('')}
+            </tbody>
+          </table>
+        ` : `<div style="padding:24px; text-align:center; color:#64748b; font-weight:700;">Aucun élève dans la classe active. Ajoute un élève ci-dessus ou importe ta classe dans ⚙️ Réglages → Classes.</div>`}
+      </div>
+    </div>`;
+}
+
+function printBeltsClassTrackerPdf() {
+  const { cls, cid, students, data } = getTrackerClassAndStudents();
+  const belts = (window.CALC_BELTS_UNIFIED && window.CALC_BELTS_UNIFIED.length) ? window.CALC_BELTS_UNIFIED : CALC_BELTS;
+  const clsMap = data[cid] || {};
+  const css = `
+    @page { size: A4 landscape; margin: 8mm; }
+    body { font-family: Arial, sans-serif; font-size: 8.5pt; color: #0f172a; margin: 0; }
+    h1 { font-size: 12pt; margin: 0 0 8px 0; }
+    table { width: 100%; border-collapse: collapse; }
+    th, td { border: 1px solid #94a3b8; padding: 4px 5px; text-align: center; }
+    th { background: #f1f5f9; font-size: 7.8pt; }
+    td.nm { text-align: left; font-weight: 700; }
+  `;
+  const html = `
+    <h1>🏅 Grille de suivi — Ceintures &amp; 3 DAN (${escapeHtml(cls.name || '4e')})</h1>
+    <table>
+      <thead><tr><th>Élève</th>${belts.map(b => `<th>${b.emoji} ${escapeHtml((b.shortName || b.name).replace('Ceinture ', ''))}</th>`).join('')}<th>Total</th></tr></thead>
+      <tbody>
+        ${students.map(st => {
+          const m = clsMap[st] || {};
+          const cnt = belts.filter(b => !!m[b.id]).length;
+          return `<tr><td class="nm">${escapeHtml(st)}</td>${belts.map(b => `<td>${m[b.id] ? '✓ ' + m[b.id] : ''}</td>`).join('')}<td><strong>${cnt}/${belts.length}</strong></td></tr>`;
+        }).join('')}
+      </tbody>
+    </table>`;
+  const win = window.open('', '_blank', 'width=1020,height=740');
+  if (!win) return;
+  win.document.open();
+  win.document.write(`<!DOCTYPE html><html lang="fr"><head><meta charset="UTF-8"><title>Suivi Ceintures ${escapeHtml(cls.name || '4e')}</title><style>${css}</style></head><body>${html}</body></html>`);
+  win.document.close();
+  win.focus();
+  setTimeout(() => win.print(), 250);
+}
+
+window.openBeltsClassTrackerModal = openBeltsClassTrackerModal;
+window.toggleStudentBeltTrack = toggleStudentBeltTrack;
+window.addQuickStudentToBeltTracker = addQuickStudentToBeltTracker;
+window.printBeltsClassTrackerPdf = printBeltsClassTrackerPdf;
