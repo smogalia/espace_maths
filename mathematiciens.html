@@ -1107,6 +1107,13 @@
     topicEl.addEventListener('change', render);
     periodEl.addEventListener('change', render);
     render();
+    try {
+      const pid = new URLSearchParams(window.location.search).get('id');
+      if (pid) {
+        const targetP = PEOPLE.find(item => item.id === pid);
+        if (targetP) openProfile(targetP);
+      }
+    } catch (e) {}
   })();
   </script>
 </body>

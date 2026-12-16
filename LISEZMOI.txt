@@ -1,22 +1,28 @@
-ESPACE VIDÉOPROJECTION MATHS 4e — COLLÈGE PAUL HERMANN (v203)
-Intégration officielle de la bannière du Collège Paul Hermann (Application, Diplômes & Grands PDF)
+ESPACE VIDÉOPROJECTION MATHS 4e — COLLÈGE PAUL HERMANN (v204)
+Gamification Complète : Jauge Collective TBI, Flamme Défi du Jour & Bouclier, Réparer mes Erreurs & Cartes de Mathématiciens
 ====================================================================================================
 
-1. NOUVEAUTÉS DE LA VERSION v203
+1. NOUVEAUTÉS DE LA VERSION v204
 --------------------------------
-- 🏫 Ajout du visuel officiel `assets/logo_cph.png` (bannière Collège Paul Hermann) :
-  * En-tête du Hub Prof (`index.html`, `css/app.css`) et du Portail Élèves (`eleves.html`) sous
-    forme de vignette paysage élégante (masquée automatiquement sur tout petit écran).
-  * Bandeau pleine largeur officiel tout en haut des Diplômes de Ceintures & 3 DAN (`eleves.html`),
-    inclus à l'écran et à l'impression A5 paysage.
-  * En-tête des grands PDF A4 : Livret Astuces & Mémo (`js/questions_jeux.js`) et Grille de suivi
-    de classe (`js/ateliers_v133.js`). Volontairement absent des petits coupons 4/A4 et de la Course
-    aux Nombres pour préserver la lisibilité et économiser l'encre.
-- Cache PWA v203 (`maths4e-paul-hermann-v203`) avec précachage hors-ligne de `assets/logo_cph.png`.
+1) 🤝 Jauge Collective de Classe au TBI (`js/ateliers_v133.js`) :
+   * Reliée directement à la grille « 🏅 Suivi classe » des Ceintures & 3 DAN.
+   * Objectif commun et récompense collective paramétrables par classe, paliers (25 %, 50 %,
+     75 %, 100 %) et bouton « 🤝 Projeter la Jauge Collective TBI » plein écran.
+2) 🔥 Flamme d’assiduité & 🛡️ Bouclier hebdo sur le Défi du Jour (`eleves.html`) :
+   * Compteur de jours consécutifs sur le Défi du Jour commun (3 questions), record personnel,
+     bonus XP aux paliers (3, 7, 14 jours) et 1 bouclier automatique par semaine pour protéger
+     la flamme en cas d’oubli d’une journée.
+3) 🛠️ Mode « Réparer mes erreurs » (`eleves.html`) :
+   * Les erreurs commises en Ceintures & 3 DAN s’ajoutent désormais aussi au Carnet d’erreurs.
+   * Chaque lot de 3 bugs réparés (2 réussites de suite) rapporte +30 XP et débloque/améliore le
+     badge « 🛠️ Mécanicien ».
+4) 🃏 10 Cartes de Mathématiciens à collectionner (`eleves.html`, `mathematiciens.html`) :
+   * Album progressif débloqué au fil des 10 paliers de Ceintures & DAN (Brahmagupta, Ératosthène,
+     Sophie Germain, Fibonacci, Pythagore, Al-Khwarizmi, Archimède, Hypatie, Viète, Emmy Noether)
+     avec accès direct à leur biographie et leur défi dans `mathematiciens.html?id=...`.
+- Cache PWA v204 (`maths4e-paul-hermann-v204`).
 
-2. FICHIERS AJOUTÉS / MODIFIÉS DEPUIS LA v202 (8 fichiers)
-----------------------------------------------------------
-- assets/ : logo_cph.png (NOUVEAU)
-- css/    : app.css
-- js/     : questions_jeux.js, ateliers_v133.js
-- Racine  : index.html, eleves.html, sw.js, LISEZMOI.txt
+2. FICHIERS MODIFIÉS DEPUIS LA v203 (6 fichiers)
+------------------------------------------------
+- js/    : ateliers_v133.js
+- Racine : index.html, eleves.html, mathematiciens.html, sw.js, LISEZMOI.txt
