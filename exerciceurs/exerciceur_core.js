@@ -1899,10 +1899,21 @@
       onCloudReady();
       return;
     }
-    const scr = document.createElement('script');
-    scr.src = '../js/cloud_sync.js?v=206';
-    scr.onload = onCloudReady;
-    document.head.appendChild(scr);
+    const loadSyncScript = () => {
+      const scr = document.createElement('script');
+      scr.src = '../js/cloud_sync.js?v=207';
+      scr.onload = onCloudReady;
+      document.head.appendChild(scr);
+    };
+    if (window.PH_CLOUD_DEFAULTS) {
+      loadSyncScript();
+    } else {
+      const cfgScr = document.createElement('script');
+      cfgScr.src = '../js/cloud_config.js?v=207';
+      cfgScr.onload = loadSyncScript;
+      cfgScr.onerror = loadSyncScript;
+      document.head.appendChild(cfgScr);
+    }
   }
 
   
