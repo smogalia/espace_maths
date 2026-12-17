@@ -4022,37 +4022,37 @@ const EX_STORAGE_PREFIX = 'paul_hermann_exerciceur_v1_';
                     <span class="passport-pill" style="background:#eef2ff; color:#312e81; font-weight:900;">📈 ${lvlPct} %</span>
                   </div>
                 </div>
-                <div style="font-size:0.84rem; color:#475569; font-weight:600; margin-top:2px;">Choisis ton niveau de départ pour consolider tes bases (<strong>CE2–CM1 → CM2 → 6e → 5e → 4e</strong>), entraîne-toi librement puis valide le <strong>Passage officiel</strong> !</div>
+                <div style="font-size:0.84rem; color:#475569; font-weight:600; margin-top:2px;">Choisis ton niveau de départ pour consolider tes bases (<strong>Tables 2–10 → CE2–CM1 → CM2 → 6e → 5e → 4e</strong>), entraîne-toi librement puis valide le <strong>Passage officiel</strong> !</div>
 
-                <div style="display:flex; gap:6px; flex-wrap:wrap; margin-top:10px;">
+                <div class="belt-lvl-bar">
                   ${allLevelsMeta.map(lv => {
                     const lvOk = _isBeltLvlOk(lv.id);
                     const lvList = _getStuBeltListForLevel(lv.id);
                     const lvCnt = lvList.filter(b => !!bMap[b.id]).length;
                     const isAct = (lv.id === curLvlMeta.id);
-                    return `<button type="button" onclick="selectStudentBeltLevel('${lv.id}')" class="${lvOk ? '' : 'ph-locked-card'}" style="padding:6px 12px; border-radius:999px; border:2px solid ${isAct ? lv.accent : (lvOk ? lv.border : '#cbd5e1')}; background:${isAct ? lv.accent : (lvOk ? lv.bg : '#f1f5f9')}; color:${isAct ? '#ffffff' : (lvOk ? '#0f172a' : '#64748b')}; font-size:0.8rem; font-weight:900; cursor:${lvOk ? 'pointer' : 'not-allowed'}; font-family:inherit; display:inline-flex; align-items:center; gap:5px;">
+                    return `<button type="button" onclick="selectStudentBeltLevel('${lv.id}')" class="belt-lvl-pill ${isAct ? 'is-active' : ''} ${lvOk ? '' : 'ph-locked-card'}" style="--lv-accent:${lv.accent}; --lv-bg:${lv.bg}; --lv-border:${lv.border};">
                       <span>${lvOk ? lv.icon : '🔒'} ${escapeHtml(lv.label)}</span>
-                      <span style="font-size:0.7rem; padding:1px 6px; border-radius:999px; background:${isAct ? 'rgba(255,255,255,0.22)' : 'rgba(15,23,42,0.08)'};">${lvCnt}/${lvList.length}</span>
+                      <span class="belt-lvl-cnt">${lvCnt}/${lvList.length}</span>
                     </button>`;
                   }).join('')}
                 </div>
 
-                <div style="margin-top:8px; background:${curLvlMeta.bg}; border:1.5px solid ${curLvlMeta.border}; border-radius:11px; padding:7px 12px; font-size:0.8rem; font-weight:700; color:#1e293b;">
+                <div class="belt-lvl-banner" style="--lv-accent:${curLvlMeta.accent}; --lv-bg:${curLvlMeta.bg}; --lv-border:${curLvlMeta.border};">
                   ${curLvlMeta.icon} <strong>${escapeHtml(curLvlMeta.title)} :</strong> ${escapeHtml(curLvlMeta.sub)}
                 </div>
 
-                <div style="margin-top:10px; background:var(--bg-body, #f8fafc); border:1.5px solid #cbd5e1; border-radius:12px; padding:10px 12px;">
-                  <div style="height:8px; background:#e2e8f0; border-radius:999px; overflow:hidden; margin-bottom:10px;">
+                <div class="belt-progress-box">
+                  <div class="belt-progress-track">
                     <div style="height:100%; width:${lvlPct}%; background:linear-gradient(90deg,#22c55e,#3b82f6,#f59e0b); transition:width 0.3s ease;"></div>
                   </div>
-                  <div style="display:flex; justify-content:space-between; gap:4px; overflow-x:auto; padding-bottom:2px;">
+                  <div class="belt-mini-strip">
                     ${curBelts.map((b, idx) => {
                       const ok = !!bMap[b.id];
                       const isNext = !ok && (idx === 0 || !!bMap[curBelts[idx - 1].id]);
                       const shortLbl = b.shortName || b.name.replace('Ceinture ', '');
-                      return `<button type="button" onclick="startStudentBelt('${b.id}', 'exam')" title="${_formatStuBeltLabel(b)}${ok ? ' — Validée (' + bMap[b.id].score + '/' + (b.nbQ || 10) + ')' : ''}" style="flex:1; min-width:56px; border:2px solid ${ok ? '#16a34a' : (isNext ? '#4f46e5' : b.border)}; background:${ok ? '#dcfce7' : (isNext ? '#eef2ff' : b.bg)}; border-radius:10px; padding:5px 4px; cursor:pointer; display:flex; flex-direction:column; align-items:center; gap:2px; font-family:inherit;">
+                      return `<button type="button" class="belt-mini-btn ${ok ? 'is-done' : (isNext ? 'is-next' : '')}" onclick="startStudentBelt('${b.id}', 'exam')" title="${_formatStuBeltLabel(b)}${ok ? ' — Validée (' + bMap[b.id].score + '/' + (b.nbQ || 10) + ')' : ''}" style="--b-border:${ok ? '#16a34a' : (isNext ? '#4f46e5' : b.border)}; --b-bg:${ok ? '#dcfce7' : (isNext ? '#eef2ff' : b.bg)}; --b-color:${ok ? '#166534' : b.color};">
                         <span style="font-size:1rem;">${ok ? '✅' : b.emoji}</span>
-                        <span style="font-size:0.65rem; font-weight:900; color:${ok ? '#166534' : b.color}; white-space:nowrap;">${escapeHtml(shortLbl)}</span>
+                        <span class="belt-mini-lbl">${escapeHtml(shortLbl)}</span>
                       </button>`;
                     }).join('')}
                   </div>
