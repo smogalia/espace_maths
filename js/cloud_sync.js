@@ -1,5 +1,5 @@
 /* ==========================================================================
- * MODULE DE SYNCHRONISATION CLOUD PSEUDONYMISÉE — COLLÈGE PAUL HERMANN (v208)
+ * MODULE DE SYNCHRONISATION CLOUD PSEUDONYMISÉE — COLLÈGE PAUL HERMANN (v210)
  * Compte élève complet : Parcours, 12 Exerciseurs, Ceintures, Boss, Cadenas,
  * Objectifs, Flashcards 3D, Leitner, Jeux vs IA, Thèmes & Confort (0 PII)
  * Architecture découplée : Supabase (EU) principal + Copie/Plan B Webhook n8n
@@ -828,7 +828,10 @@ async function dispatchCloudAction(action, payload, teacherSecret, keepalive) {
     teacher_dashboard: 'ph_teacher_dashboard',
     teacher_purge: 'ph_teacher_purge_all',
     teacher_register_codes: 'ph_teacher_register_codes',
-    teacher_set_strict: 'ph_teacher_set_strict_codes'
+    teacher_set_strict: 'ph_teacher_set_strict_codes',
+    get_class_access: 'ph_get_class_access',
+    teacher_set_class_access: 'ph_teacher_set_class_access',
+    check_student_code: 'ph_check_student_code'
   };
   const rpcName = rpcMap[action];
   const res = await callSupabaseRpc(cfg, rpcName, payload, keepalive);
@@ -1235,6 +1238,9 @@ function disconnectStudentCloudCode() {
   refreshStudentPortalUiAfterCloudChange();
   const ov = document.getElementById('stuCloudCodeOverlay');
   if (ov) ov.style.display = 'none';
+  if (window.PH_ACCESS && window.PH_ACCESS.ensureStudentLoginGate) {
+    window.PH_ACCESS.ensureStudentLoginGate({ inExerciseur: !!document.getElementById('xp-counter') });
+  }
 }
 
 /* ==================== GESTION LOCALE DES CODES ANONYMES (PROF — ZERO PII CLOUD) ==================== */
@@ -2205,8 +2211,12 @@ window.PH_CLOUD = {
   schedulePush: scheduleStudentCloudPush,
   logActivity: logStudentCloudActivity,
   flushQueue: flushCloudQueue,
-  updateBadge: updateStudentSyncBadgeUi
+  updateBadge: updateStudentSyncBadgeUi,
+  dispatchAction: dispatchCloudAction
 };
+window.getTeacherSecret = getTeacherSecret;
+window.setStudentCloudCode = setStudentCloudCode;
+window.refreshStudentPortalUiAfterCloudChange = refreshStudentPortalUiAfterCloudChange;
 window.openStudentCloudCodeModal = openStudentCloudCodeModal;
 window.submitStudentCloudCode = submitStudentCloudCode;
 window.disconnectStudentCloudCode = disconnectStudentCloudCode;

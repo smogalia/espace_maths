@@ -4764,8 +4764,12 @@ const EX_STORAGE_PREFIX = 'paul_hermann_exerciceur_v1_';
 window.addEventListener('load', () => {
       if (window.PH_CLOUD) {
         window.PH_CLOUD.updateBadge();
-        if (window.PH_CLOUD.getStudentCode() && window.PH_CLOUD.isConfigured()) {
-          window.PH_CLOUD.pullProfile();
+      }
+      const gateOk = !(window.PH_ACCESS && window.PH_ACCESS.ensureStudentLoginGate) || window.PH_ACCESS.ensureStudentLoginGate({ inExerciseur: false });
+      if (gateOk && window.PH_CLOUD && window.PH_CLOUD.getStudentCode() && window.PH_CLOUD.isConfigured()) {
+        window.PH_CLOUD.pullProfile();
+        if (window.PH_ACCESS && window.PH_ACCESS.fetchStudentClassAccess) {
+          window.PH_ACCESS.fetchStudentClassAccess();
         }
       }
     });
