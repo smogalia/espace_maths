@@ -1,5 +1,5 @@
 /* ==========================================================================
- * MODULE DE SYNCHRONISATION CLOUD PSEUDONYMISÉE — COLLÈGE PAUL HERMANN (v218)
+ * MODULE DE SYNCHRONISATION CLOUD PSEUDONYMISÉE — COLLÈGE PAUL HERMANN (v219)
  * Compte élève complet : Parcours, 12 Exerciseurs, Ceintures, Boss, Cadenas,
  * Objectifs, Flashcards 3D, Leitner, Jeux vs IA, Thèmes & Confort (0 PII)
  * Architecture découplée : Supabase (EU) principal + Copie/Plan B Webhook n8n
@@ -88,6 +88,7 @@ let phCloudLastMsg = '';
 let phCloudLastDashData = null;
 let phCloudActiveTab = 'config';
 let phCloudDashClassFilter = 'ALL';
+let phCloudShowNeedGroups = false;
 let _phSyncInternalWrite = false;
 
 function _phIsSyncedStudentKey(k) {
@@ -1987,6 +1988,7 @@ function renderCloudSyncModalBody() {
           <div style="display:flex; gap:6px; flex-wrap:wrap;">
             <button type="button" class="btn btn-primary" style="font-size:0.78rem;" onclick="refreshCloudTeacherDashboard()">🔄 Actualiser</button>
             <button type="button" class="btn btn-success" style="font-size:0.78rem;" onclick="syncCloudBeltsToLocalTracker()">⬇️ Reporter grille &amp; TBI</button>
+            <button type="button" class="btn ${phCloudShowNeedGroups ? 'btn-indigo' : 'btn-secondary'}" style="font-size:0.78rem; ${phCloudShowNeedGroups ? 'background:#4f46e5; color:#fff;' : ''}" onclick="phCloudShowNeedGroups=!phCloudShowNeedGroups; renderCloudSyncModalBody();" title="Répartir automatiquement la classe en 3 groupes de remédiation">📋 Groupes de besoin</button>
             <button type="button" class="btn btn-secondary" style="font-size:0.78rem;" onclick="exportCloudDashboardCsv()" title="Exporter le tableau au format CSV (Excel / LibreOffice / Pronote)">📥 Exporter CSV</button>
             <button type="button" class="btn btn-secondary" style="font-size:0.78rem; color:#b91c1c;" onclick="triggerCloudEndOfYearPurge()">🗑️ Purge</button>
           </div>
@@ -2002,6 +2004,44 @@ function renderCloudSyncModalBody() {
               ${topBlockers.map((b, idx) => `<span title="Élèves concernés : ${_cloudEsc(b.students.join(', '))}" style="background:#ffffff; border:1px solid #fdba74; border-radius:8px; padding:4px 9px; font-size:0.76rem; font-weight:800; color:#7c2d12;">#${idx + 1} ${_cloudEsc(b.label.slice(0, 46))} <span style="background:#ea580c; color:#fff; border-radius:999px; padding:1px 6px; font-size:0.7rem; margin-left:4px;">${b.count} él.</span></span>`).join('')}
             </div>
           </div>` : ''}
+
+        ${phCloudShowNeedGroups && rows.length ? (() => {
+          const ng = buildCloudNeedGroups(rows);
+          const renderGrp = (g) => `
+            <div style="background:${g.bg}; border:1.5px solid ${g.border}; border-top:4px solid ${g.accent}; border-radius:11px; padding:9px 11px; display:flex; flex-direction:column; gap:6px;">
+              <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
+                <strong style="font-size:0.82rem; color:${g.accent};">${g.icon} ${g.title}</strong>
+                <span style="background:${g.accent}; color:#fff; border-radius:999px; padding:1px 7px; font-size:0.7rem; font-weight:900;">${g.members.length}</span>
+              </div>
+              <div style="font-size:0.72rem; color:#475569; font-weight:700;">💡 ${g.advice}</div>
+              <div style="display:flex; flex-direction:column; gap:4px; max-height:175px; overflow:auto;">
+                ${g.members.length ? g.members.map(m => `
+                  <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; background:#ffffff; border:1px solid ${g.border}; border-radius:8px; padding:4px 8px; font-size:0.75rem;">
+                    <div style="min-width:0; flex:1;">
+                      <strong style="color:#0f172a;">${_cloudEsc(m.name)}</strong>
+                      ${m.topBug ? `<div style="font-size:0.68rem; color:#b91c1c; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">🔎 ${_cloudEsc(m.topBug)}</div>` : ''}
+                    </div>
+                    <span style="font-size:0.69rem; font-weight:800; color:#475569; white-space:nowrap;">🥋${m.beltsN} • 🎮${m.exPracticed} • 🛠️${m.bugs}</span>
+                  </div>`).join('') : `<div style="font-size:0.74rem; color:#64748b; font-style:italic; padding:4px 0;">Aucun élève dans ce groupe.</div>`}
+              </div>
+            </div>`;
+          return `
+            <div style="background:#f8fafc; border:1.5px solid #c7d2fe; border-radius:13px; padding:11px 13px; display:flex; flex-direction:column; gap:9px;">
+              <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+                <div>
+                  <strong style="font-size:0.88rem; color:#1e1b4b;">📋 Groupes de besoin automatiques (${phCloudDashClassFilter === 'ALL' ? 'Toutes classes' : 'Classe ' + _cloudEsc(phCloudDashClassFilter)} • ${rows.length} él.)</strong>
+                  <div style="font-size:0.74rem; color:#475569; font-weight:600;">Répartition calculée d’après les ceintures validées, les exerciseurs pratiqués, l’XP et les bugs en attente.</div>
+                </div>
+                <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                  <button type="button" class="btn btn-secondary" style="padding:4px 9px; font-size:0.75rem;" onclick="copyCloudNeedGroupsText()">📋 Copier les groupes</button>
+                  <button type="button" class="btn btn-primary" style="padding:4px 10px; font-size:0.75rem;" onclick="printCloudNeedGroupsPdf()">🖨️ Imprimer (A4)</button>
+                </div>
+              </div>
+              <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(245px, 1fr)); gap:9px;">
+                ${ng.map(renderGrp).join('')}
+              </div>
+            </div>`;
+        })() : ''}
         <div style="max-height:38vh; overflow:auto; border:1px solid #e2e8f0; border-radius:10px;">
           ${rows.length ? `
             <table style="width:100%; border-collapse:collapse; font-size:0.79rem;">
@@ -2035,8 +2075,9 @@ function renderCloudSyncModalBody() {
                     <td style="text-align:center;">${r.streak}j</td>
                     <td style="text-align:right; font-size:0.72rem; color:#64748b;">${_cloudEsc(r.upd)}</td>
                     <td style="text-align:center; padding:4px 5px; white-space:nowrap;">
-                      <button type="button" class="btn btn-secondary" style="padding:2px 7px; font-size:0.72rem;" title="Voir la fiche complète de l’élève (12 exerciseurs, parcours, ceintures, objectifs)" onclick="openCloudStudentDetailModal('${cEsc}')">👁️</button>
-                      <button type="button" class="btn btn-secondary" style="padding:2px 7px; font-size:0.72rem; color:#b91c1c;" title="Remettre ce profil à zéro (conserve le prénom)" onclick="resetSingleCloudStudentProfile('${cEsc}', '${nEsc}')">↺ 0</button>
+                      <button type="button" class="btn btn-secondary" style="padding:2px 7px; font-size:0.72rem;" title="Voir la fiche complète de l’élève" onclick="openCloudStudentDetailModal('${cEsc}')">👁️</button>
+                      <button type="button" class="btn btn-secondary" style="padding:2px 7px; font-size:0.72rem;" title="Imprimer / Exporter le Bilan individuel PDF (Parents / PPRE)" onclick="printCloudStudentReportPdf('${cEsc}')">🖨️</button>
+                      <button type="button" class="btn btn-secondary" style="padding:2px 7px; font-size:0.72rem; color:#b91c1c;" data-stuname="${_cloudEsc(r.name)}" title="Remettre ce profil à zéro (conserve le prénom)" onclick="resetSingleCloudStudentProfile('${cEsc}', this.dataset.stuname)">↺ 0</button>
                     </td>
                   </tr>`;
                 }).join('')}
@@ -2126,7 +2167,10 @@ function openCloudStudentDetailModal(stuCode) {
           <strong style="font-size:1.08rem;">👤 Compte complet : ${_cloudEsc(stuName)}</strong>
           <span style="margin-left:8px; font-family:monospace; font-size:0.82rem; background:#f1f5f9; padding:2px 8px; border-radius:6px; color:#334155;">${_cloudEsc(code)}</span>
         </div>
-        <button type="button" class="btn btn-secondary" style="padding:4px 10px;" onclick="document.getElementById('cloudStuDetailOverlay').style.display='none'">✕</button>
+        <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
+          <button type="button" class="btn btn-primary" style="padding:5px 11px; font-size:0.78rem;" onclick="printCloudStudentReportPdf('${_cloudEsc(code)}')">🖨️ Bilan PDF (Parents / PPRE)</button>
+          <button type="button" class="btn btn-secondary" style="padding:4px 10px;" onclick="document.getElementById('cloudStuDetailOverlay').style.display='none'">✕</button>
+        </div>
       </div>
 
       <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(130px, 1fr)); gap:8px;">
@@ -2255,6 +2299,315 @@ function copyCloudStudentErrorsSummary(stuCode) {
   }
 }
 window.copyCloudStudentErrorsSummary = copyCloudStudentErrorsSummary;
+
+/* ==================== GROUPES DE BESOIN AUTOMATIQUES & BILAN INDIVIDUEL PDF (v219) ==================== */
+function _getFilteredCloudDashRowsForGroups() {
+  const profiles = (phCloudLastDashData && Array.isArray(phCloudLastDashData.profiles)) ? phCloudLastDashData.profiles : [];
+  const codeToName = {};
+  Object.values(loadCloudRosterCodes()).forEach(clsObj => {
+    Object.keys(clsObj || {}).forEach(nm => { codeToName[String(clsObj[nm]).toUpperCase()] = nm; });
+  });
+  return profiles.map(p => {
+    const code = String(p.student_code || '').toUpperCase();
+    const clsCode = String(p.class_code || inferClassCodeFromStudentCode(code) || '4E').toUpperCase();
+    const keys = (p.state_json && p.state_json.keys) || {};
+    const ex = (p.state_json && p.state_json.ex) || {};
+    const beltsN = Object.keys(keys.ph_maths4e_belts_v1 || {}).length;
+    const bossN = Object.keys((keys.ph_maths4e_boss_v1 && keys.ph_maths4e_boss_v1.beaten) || {}).length;
+    let exPracticed = 0, xp = 0;
+    Object.keys(ex).forEach(exId => {
+      const v = ex[exId];
+      if (!v || typeof v !== 'object') return;
+      const xVal = Number(v.xp) || 0, bVal = Number(v.bestScore) || 0;
+      xp += xVal;
+      if (PH_CORE_12_EX_SET.has(exId) && (xVal > 0 || bVal > 0)) exPracticed++;
+    });
+    const errList = Array.isArray(keys.ph_maths4e_error_notebook_v1) ? keys.ph_maths4e_error_notebook_v1 : [];
+    return {
+      code,
+      name: codeToName[code] || `(${code})`,
+      cls: clsCode,
+      beltsN,
+      exPracticed,
+      bossN,
+      xp,
+      bugs: errList.length,
+      errList
+    };
+  }).filter(r => phCloudDashClassFilter === 'ALL' || r.cls === phCloudDashClassFilter);
+}
+
+function buildCloudNeedGroups(rows) {
+  const list = Array.isArray(rows) ? rows : _getFilteredCloudDashRowsForGroups();
+  const g1 = {
+    id: 'soutien',
+    icon: '🔴',
+    title: 'Groupe 1 — Consolidation & Coup de pouce',
+    accent: '#dc2626',
+    bg: '#fef2f2',
+    border: '#fca5a5',
+    advice: 'Pistes : Ceintures Tables (2–10) & CE2–6e, réparation du Carnet d’erreurs, Rédaction guidée (mode Ordre).',
+    members: []
+  };
+  const g2 = {
+    id: 'stabilisation',
+    icon: '🟠',
+    title: 'Groupe 2 — Entraînement & Stabilisation',
+    accent: '#d97706',
+    bg: '#fffbeb',
+    border: '#fcd34d',
+    advice: 'Pistes : Exerciseurs du chapitre en cours, Automatismes ciblés, Trouve l’erreur & Rédaction à trous.',
+    members: []
+  };
+  const g3 = {
+    id: 'autonomie',
+    icon: '🟢',
+    title: 'Groupe 3 — Autonomie & Approfondissement',
+    accent: '#15803d',
+    bg: '#f0fdf4',
+    border: '#86efac',
+    advice: 'Pistes : Boss de chapitre, Tâches complexes, Ceintures 4e / 3 DAN, Course aux Nombres & DNB Blanc.',
+    members: []
+  };
+
+  // Calcul d'un indice pédagogique clair + seuils hybrides (absolus + relatifs si classe avancée)
+  const scored = list.map(r => {
+    const score = (r.beltsN * 14) + (r.exPracticed * 9) + (r.bossN * 12) + Math.min(80, Math.round(r.xp / 25)) - (r.bugs * 6);
+    const firstErr = (r.errList && r.errList[0]) ? String(r.errList[0].title || r.errList[0].source || '').trim() : '';
+    return { ...r, needScore: score, topBug: firstErr };
+  }).sort((a, b) => a.needScore - b.needScore);
+
+  scored.forEach(s => {
+    if (s.bugs >= 4 || (s.beltsN === 0 && s.exPracticed <= 1 && s.xp < 120) || s.needScore < 20) {
+      g1.members.push(s);
+    } else if (s.bugs >= 2 || s.needScore < 65) {
+      g2.members.push(s);
+    } else {
+      g3.members.push(s);
+    }
+  });
+
+  // Si tout le monde tombe dans un seul groupe sur une classe d'au moins 6 élèves, on affine par terciles
+  if (scored.length >= 6 && [g1, g2, g3].filter(g => g.members.length > 0).length === 1) {
+    g1.members = []; g2.members = []; g3.members = [];
+    const cut1 = Math.ceil(scored.length / 3);
+    const cut2 = Math.ceil((scored.length * 2) / 3);
+    scored.forEach((s, i) => {
+      if (i < cut1) g1.members.push(s);
+      else if (i < cut2) g2.members.push(s);
+      else g3.members.push(s);
+    });
+  }
+  return [g1, g2, g3];
+}
+
+function copyCloudNeedGroupsText() {
+  const groups = buildCloudNeedGroups();
+  const clsLbl = phCloudDashClassFilter === 'ALL' ? 'Toutes classes' : `Classe ${phCloudDashClassFilter}`;
+  const today = new Date().toLocaleDateString('fr-FR');
+  const lines = [`📋 GROUPES DE BESOIN — ${clsLbl} (${today})`, ''];
+  groups.forEach(g => {
+    lines.push(`${g.icon} ${g.title} (${g.members.length})`);
+    lines.push(`   ${g.advice}`);
+    if (!g.members.length) lines.push('   - (Aucun élève)');
+    else g.members.forEach(m => {
+      lines.push(`   - ${m.name} (🥋${m.beltsN}, 🎮${m.exPracticed}/12, 🛠️${m.bugs}${m.topBug ? ` — blocage : ${m.topBug}` : ''})`);
+    });
+    lines.push('');
+  });
+  const txt = lines.join('\n');
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(txt).then(() => phUiToast('📋 Groupes de besoin copiés !')).catch(() => {});
+  }
+}
+
+function printCloudNeedGroupsPdf() {
+  const groups = buildCloudNeedGroups();
+  const clsLbl = phCloudDashClassFilter === 'ALL' ? 'Toutes classes' : `Classe ${phCloudDashClassFilter}`;
+  const today = new Date().toLocaleDateString('fr-FR');
+  const logoUrl = new URL('assets/logo_cph.png', window.location.href).href;
+  const css = `
+    @page { size: A4 landscape; margin: 9mm; }
+    body { font-family: 'Segoe UI', Arial, sans-serif; color: #0f172a; margin: 0; font-size: 9pt; }
+    .hdr { display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #1e3a8a; padding-bottom: 7px; margin-bottom: 10px; }
+    .hdr h1 { margin: 0; font-size: 13pt; color: #1e3a8a; }
+    .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8mm; align-items: start; }
+    .col { border: 1.5px solid #cbd5e1; border-radius: 10px; padding: 8px 10px; }
+    .col h2 { margin: 0 0 4px 0; font-size: 10pt; }
+    .adv { font-size: 7.8pt; color: #475569; margin-bottom: 7px; line-height: 1.35; }
+    .stu { border: 1px solid #e2e8f0; border-radius: 6px; padding: 4px 7px; margin-bottom: 4px; background: #fff; }
+    .stu-top { display: flex; justify-content: space-between; font-weight: 800; font-size: 8.5pt; }
+    .stu-bug { font-size: 7.3pt; color: #b91c1c; margin-top: 2px; }
+  `;
+  const body = `
+    <div class="hdr">
+      <div>
+        <h1>📋 Groupes de Besoin &amp; Remédiation — ${clsLbl}</h1>
+        <div style="font-size:8.2pt; color:#475569; font-weight:700;">Collège Paul Hermann • Mathématiques 4e • Édité le ${today}</div>
+      </div>
+      <img src="${logoUrl}" alt="Collège Paul Hermann" style="height:15mm; width:auto; border-radius:5px; border:1px solid #cbd5e1;">
+    </div>
+    <div class="grid">
+      ${groups.map(g => `
+        <div class="col" style="background:${g.bg}; border-color:${g.border}; border-top:4px solid ${g.accent};">
+          <h2 style="color:${g.accent};">${g.icon} ${g.title} (${g.members.length})</h2>
+          <div class="adv">${g.advice}</div>
+          ${g.members.length ? g.members.map(m => `
+            <div class="stu">
+              <div class="stu-top"><span>${_cloudEsc(m.name)}</span><span style="font-weight:700; color:#475569;">🥋${m.beltsN} • 🎮${m.exPracticed} • 🛠️${m.bugs}</span></div>
+              ${m.topBug ? `<div class="stu-bug">🔎 ${_cloudEsc(m.topBug)}</div>` : ''}
+            </div>`).join('') : '<div style="font-size:8pt; color:#64748b; font-style:italic;">Aucun élève</div>'}
+        </div>`).join('')}
+    </div>`;
+  const win = window.open('', '_blank', 'width=1050,height=740');
+  if (!win) { phUiToast('Autorise les pop-ups pour imprimer les groupes.', 'warn'); return; }
+  win.document.open();
+  win.document.write(`<!DOCTYPE html><html lang="fr"><head><meta charset="UTF-8"><title>Groupes de besoin — ${_cloudEsc(clsLbl)}</title><style>${css}</style></head><body>${body}</body></html>`);
+  win.document.close();
+  win.focus();
+  setTimeout(() => win.print(), 300);
+}
+
+function printCloudStudentReportPdf(stuCode) {
+  const code = String(stuCode || '').trim().toUpperCase();
+  const profiles = (phCloudLastDashData && Array.isArray(phCloudLastDashData.profiles)) ? phCloudLastDashData.profiles : [];
+  const logs = (phCloudLastDashData && Array.isArray(phCloudLastDashData.logs)) ? phCloudLastDashData.logs : [];
+  const prof = profiles.find(p => String(p.student_code || '').toUpperCase() === code);
+  if (!prof) { phUiToast('Profil élève introuvable : actualise le tableau de bord.', 'warn'); return; }
+
+  const codeToName = {};
+  Object.values(loadCloudRosterCodes()).forEach(clsObj => {
+    Object.keys(clsObj || {}).forEach(nm => { codeToName[String(clsObj[nm]).toUpperCase()] = nm; });
+  });
+  const stuName = codeToName[code] || code;
+  const clsCode = String(prof.class_code || inferClassCodeFromStudentCode(code) || '4E').toUpperCase();
+  const state = prof.state_json || {};
+  const keys = state.keys || {};
+  const ex = state.ex || {};
+
+  const beltsMap = keys.ph_maths4e_belts_v1 || {};
+  const bossMap = (keys.ph_maths4e_boss_v1 && keys.ph_maths4e_boss_v1.beaten) || {};
+  const padMap = keys.ph_maths4e_padlock_v1 || {};
+  const objMap = keys.ph_maths4e_student_objectifs_v1 || {};
+  const leitner = keys.ph_maths4e_leitner_v1 || { streak: 0, ritualsDone: 0 };
+  const aiGames = keys.ph_maths4e_games_ai_v1 || { wins: 0, played: 0 };
+  const streak = (keys.ph_maths4e_daily_streak_v1 && keys.ph_maths4e_daily_streak_v1.streak) || 0;
+  const bugs = Array.isArray(keys.ph_maths4e_error_notebook_v1) ? keys.ph_maths4e_error_notebook_v1 : [];
+  const stuLogs = logs.filter(l => String(l.student_code || '').toUpperCase() === code).slice(0, 10);
+
+  let totalXp = 0, exPracticed = 0;
+  Object.keys(ex).forEach(k => {
+    const v = ex[k];
+    if (!v || typeof v !== 'object') return;
+    totalXp += Number(v.xp) || 0;
+    if (PH_CORE_12_EX_SET.has(k) && ((Number(v.xp) || 0) > 0 || (Number(v.bestScore) || 0) > 0)) exPracticed++;
+  });
+  const objAcquis = Object.values(objMap).filter(v => Number(v) === 2).length;
+  const objRevoir = Object.values(objMap).filter(v => Number(v) === 1).length;
+  const today = new Date().toLocaleDateString('fr-FR');
+  const logoUrl = new URL('assets/logo_cph.png', window.location.href).href;
+
+  const stripText = (h) => String(h || '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+  const beltKeys = Object.keys(beltsMap);
+
+  const css = `
+    @page { size: A4 portrait; margin: 10mm; }
+    body { font-family: 'Segoe UI', Arial, sans-serif; color: #0f172a; margin: 0; font-size: 9pt; line-height: 1.4; }
+    .hdr { display: flex; justify-content: space-between; align-items: center; border-bottom: 2.5px solid #1e3a8a; padding-bottom: 8px; margin-bottom: 10px; }
+    .hdr h1 { margin: 0; font-size: 14pt; color: #1e3a8a; }
+    .meta { font-size: 9pt; font-weight: 700; color: #334155; margin-top: 3px; }
+    .kpis { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; margin-bottom: 11px; }
+    .kpi { border: 1.2px solid #cbd5e1; border-radius: 8px; padding: 6px 4px; text-align: center; background: #f8fafc; }
+    .kpi b { display: block; font-size: 11pt; color: #1e3a8a; }
+    .kpi span { font-size: 7pt; color: #475569; font-weight: 700; }
+    h2 { font-size: 10pt; color: #1e293b; margin: 10px 0 5px 0; border-left: 4px solid #4f46e5; padding-left: 7px; }
+    .ex-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; }
+    .ex-item { border: 1px solid #cbd5e1; border-radius: 6px; padding: 4px 7px; font-size: 7.8pt; }
+    .ex-item.on { background: #f0fdf4; border-color: #86efac; }
+    .chips { display: flex; flex-wrap: wrap; gap: 4px; }
+    .chip { background: #dcfce7; border: 1px solid #86efac; color: #166534; padding: 2px 7px; border-radius: 999px; font-size: 7.5pt; font-weight: 800; }
+    .bug-list { display: flex; flex-direction: column; gap: 4px; }
+    .bug-item { border: 1px solid #fecaca; border-left: 3px solid #dc2626; background: #fef2f2; border-radius: 6px; padding: 4px 8px; font-size: 7.8pt; }
+    table { width: 100%; border-collapse: collapse; font-size: 7.8pt; }
+    th, td { border: 1px solid #cbd5e1; padding: 3px 6px; text-align: left; }
+    th { background: #f1f5f9; }
+    .obs-box { margin-top: 12px; border: 1.5px solid #94a3b8; border-radius: 8px; padding: 8px 10px; min-height: 24mm; }
+    .foot { margin-top: 10px; display: flex; justify-content: space-between; font-size: 8pt; color: #475569; border-top: 1px solid #cbd5e1; padding-top: 6px; }
+  `;
+
+  const body = `
+    <div class="hdr">
+      <div>
+        <div style="font-size:7.6pt; font-weight:900; letter-spacing:0.08em; color:#4f46e5; text-transform:uppercase;">Collège Paul Hermann • Mathématiques 4e</div>
+        <h1>🎓 Bilan Individuel de Progression — ${_cloudEsc(stuName)}</h1>
+        <div class="meta">Classe : ${_cloudEsc(clsCode)} &nbsp;•&nbsp; Code anonyme : <code>${_cloudEsc(code)}</code> &nbsp;•&nbsp; Édité le ${today}</div>
+      </div>
+      <img src="${logoUrl}" alt="Collège Paul Hermann" style="height:17mm; width:auto; border-radius:6px; border:1px solid #cbd5e1;">
+    </div>
+
+    <div class="kpis">
+      <div class="kpi"><b>${beltKeys.length}</b><span>🥋 Ceintures</span></div>
+      <div class="kpi"><b>${exPracticed}/12</b><span>🎮 Exerciseurs</span></div>
+      <div class="kpi"><b>${Object.keys(bossMap).length}/19</b><span>👑 Boss</span></div>
+      <div class="kpi"><b>${objAcquis} / ${objRevoir}</b><span>🎯 Acquis / Revoir</span></div>
+      <div class="kpi"><b>${totalXp}</b><span>⭐ XP Total</span></div>
+      <div class="kpi"><b>${streak} j • ${leitner.ritualsDone || 0}</b><span>🔥 Flamme / Rituels</span></div>
+    </div>
+
+    <h2>🎮 Entraînement sur les 12 Exerciseurs de 4e</h2>
+    <div class="ex-grid">
+      ${PH_CORE_12_EXERCICEURS.map(it => {
+        const st = ex[it.id] || { xp: 0, bestScore: 0 };
+        const on = (Number(st.xp) || 0) > 0 || (Number(st.bestScore) || 0) > 0;
+        return `<div class="ex-item ${on ? 'on' : ''}"><strong>${it.icon} ${_cloudEsc(it.label)}</strong><br>${on ? `⭐ ${st.xp || 0} XP • 🏆 Record ${st.bestScore || 0}` : '<span style="color:#94a3b8;">Non pratiqué</span>'}</div>`;
+      }).join('')}
+    </div>
+
+    <h2>🥋 Ceintures de calcul validées (${beltKeys.length})</h2>
+    ${beltKeys.length ? `<div class="chips">${beltKeys.map(bid => {
+      const bi = beltsMap[bid] || {};
+      return `<span class="chip">✅ ${_cloudEsc(bid.replace('_', ' ').toUpperCase())} (${bi.score || '?'}${bi.date ? ' • ' + bi.date : ''})</span>`;
+    }).join('')}</div>` : '<div style="font-size:8pt; color:#64748b;">Aucune ceinture validée pour le moment.</div>'}
+
+    <h2>🔎 Points de blocage à retravailler — Carnet d’erreurs (${bugs.length})</h2>
+    ${bugs.length ? `<div class="bug-list">${bugs.slice(0, 8).map((b, i) => `
+      <div class="bug-item"><strong>#${i + 1} [${_cloudEsc(b.source || 'Maths')}] ${_cloudEsc(b.title || '')}</strong> — ${_cloudEsc(stripText(b.question))} &nbsp;➔&nbsp; <strong>Rép. : ${_cloudEsc(stripText(b.answer))}</strong> (réparation ${Number(b.streakOk) || 0}/2)</div>
+    `).join('')}</div>` : '<div style="font-size:8pt; color:#15803d; font-weight:700;">✨ Aucune erreur en attente dans le Carnet d’erreurs.</div>'}
+
+    ${stuLogs.length ? `
+      <h2>⚡ Dernières activités enregistrées (${stuLogs.length})</h2>
+      <table>
+        <thead><tr><th>Date</th><th>Type</th><th>Activité</th><th>Résultat</th></tr></thead>
+        <tbody>
+          ${stuLogs.map(l => {
+            const dt = l.created_at ? new Date(l.created_at).toLocaleString('fr-FR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) : '—';
+            return `<tr><td>${_cloudEsc(dt)}</td><td><strong>${_cloudEsc(l.activity_type)}</strong></td><td>${_cloudEsc(l.activity_id || '')}</td><td><strong>${l.score}/${l.total} (${l.pct} %)</strong></td></tr>`;
+          }).join('')}
+        </tbody>
+      </table>` : ''}
+
+    <div class="obs-box">
+      <div style="font-size:8.2pt; font-weight:900; color:#334155;">✍️ Observations de l’enseignant / Objectifs PPRE :</div>
+    </div>
+
+    <div class="foot">
+      <span>Signature de l’enseignant : .............................</span>
+      <span>Signature des responsables légaux : .............................</span>
+    </div>`;
+
+  const win = window.open('', '_blank', 'width=900,height=780');
+  if (!win) { phUiToast('Autorise les pop-ups pour imprimer ce bilan.', 'warn'); return; }
+  win.document.open();
+  win.document.write(`<!DOCTYPE html><html lang="fr"><head><meta charset="UTF-8"><title>Bilan Maths 4e — ${_cloudEsc(stuName)}</title><style>${css}</style></head><body>${body}</body></html>`);
+  win.document.close();
+  win.focus();
+  setTimeout(() => win.print(), 300);
+}
+
+window.buildCloudNeedGroups = buildCloudNeedGroups;
+window.copyCloudNeedGroupsText = copyCloudNeedGroupsText;
+window.printCloudNeedGroupsPdf = printCloudNeedGroupsPdf;
+window.printCloudStudentReportPdf = printCloudStudentReportPdf;
 
 window.PH_CLOUD = {
   getConfig: getCloudConfig,

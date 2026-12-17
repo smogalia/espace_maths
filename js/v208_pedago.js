@@ -130,7 +130,109 @@
       }
     }
 
-    // H. Équations : oubli de l'opération inverse
+    // H. Division de fractions : oubli d'inverser la 2e fraction
+    const frDiv = q.match(/(\d+)\s*\/\s*(\d+)\s*[÷:]\s*(\d+)\s*\/\s*(\d+)/);
+    if (frDiv) {
+      const n1 = Number(frDiv[1]), d1 = Number(frDiv[2]), n2 = Number(frDiv[3]), d2 = Number(frDiv[4]);
+      const directVal = (d1 * d2) ? ((n1 * n2) / (d1 * d2)) : NaN;
+      if (!isNaN(uNum) && !isNaN(directVal) && !isNaN(eNum) && Math.abs(uNum - directVal) < 0.01 && Math.abs(eNum - directVal) > 0.01) {
+        return {
+          tag: 'Division de fractions : 2e fraction non inversée',
+          msg: `Diviser par ${n2}/${d2}, c’est MULTIPLIER par son inverse ${d2}/${n2} ! Retourne bien la deuxième fraction avant de multiplier.`
+        };
+      }
+    }
+
+    // I. Tables de multiplication (a × b) : confusion + / × ou glissement d'un cran
+    const tblMul = q.match(/(?:^|\s)(\d{1,2})\s*[×*]\s*(\d{1,2})(?:\s|=|$|\?)/);
+    if (tblMul && !hay.includes('puissance') && !hay.includes('x')) {
+      const a = Number(tblMul[1]), b = Number(tblMul[2]);
+      if (a >= 2 && a <= 12 && b >= 2 && b <= 12 && !isNaN(uNum) && eNum === a * b) {
+        if (uNum === a + b) {
+          return {
+            tag: 'Confusion addition / multiplication',
+            msg: `Tu as additionné (${a} + ${b} = ${a + b}) au lieu de multiplier ! ${a} × ${b} signifie ${a} paquets de ${b} = ${a * b}.`
+          };
+        }
+        if (Math.abs(uNum - a * b) === a || Math.abs(uNum - a * b) === b) {
+          return {
+            tag: 'Décalage d’un cran dans la table',
+            msg: `Tu es tout proche (à 1 cran dans la table) ! Repars d’un repère connu : par exemple ${a} × ${b} = ${a * b}.`
+          };
+        }
+        if (a >= 6 && b >= 6) {
+          return {
+            tag: 'Grande table à ancrer (6 à 9)',
+            msg: `Astuce rapide : ${a} × ${b} = ${a * b} (pense à décomposer : par ex. ×9 = ×10 − 1×le nombre, ou ×6 = ×5 + 1×le nombre).`
+          };
+        }
+      }
+    }
+
+    // J. Conversions d'unités & durées (base 60 vs base 100, facteur 10/100/1000)
+    if (hay.includes('converti') || /(km|cm|mm|kg|cl|ml|cm²|m²|cm³|dm³|min)/.test(hay) || /\d+\s*h\s*\d+/.test(q)) {
+      const hm = q.match(/(\d+)\s*h\s*(\d{1,2})/);
+      if (hm && !isNaN(uNum)) {
+        const hh = Number(hm[1]), mm = Number(hm[2]);
+        if (uNum === hh * 100 + mm) {
+          return {
+            tag: 'Piège des durées (base 60, pas 100 !)',
+            msg: `Attention : 1 heure = 60 minutes (et non 100 min) ! Donc ${hh} h ${mm} min = ${hh} × 60 + ${mm} = ${hh * 60 + mm} min.`
+          };
+        }
+      }
+      if (!isNaN(uNum) && !isNaN(eNum) && uNum > 0 && eNum > 0) {
+        const ratio = uNum > eNum ? (uNum / eNum) : (eNum / uNum);
+        const nearPow10 = [10, 100, 1000].find(p => Math.abs(ratio - p) < 0.005);
+        if (nearPow10) {
+          return {
+            tag: `Décalage de conversion (facteur ${nearPow10})`,
+            msg: `Tes chiffres sont bons, mais tu t’es décalé d’un facteur ${nearPow10} ! Vérifie le tableau de conversion (longueurs : 1 colonne/rang, aires : 2 colonnes/rang, volumes : 3 colonnes/rang).`
+          };
+        }
+      }
+    }
+
+    // K. Pourcentages d'évolution (oubli d'appliquer la hausse/baisse ou mauvais sens)
+    if (hay.includes('%') || hay.includes('pourcent') || hay.includes('réduction') || hay.includes('augmentation') || hay.includes('solde')) {
+      const pctM = q.match(/(\d+(?:[,.]\d+)?)\s*%/);
+      const prixM = q.match(/(\d+(?:[,.]\d+)?)\s*€/);
+      if (pctM && prixM && !isNaN(uNum) && !isNaN(eNum)) {
+        const pct = parseFloat(pctM[1].replace(',', '.'));
+        const prix = parseFloat(prixM[1].replace(',', '.'));
+        const delta = (prix * pct) / 100;
+        if (Math.abs(uNum - delta) < 0.05 && Math.abs(eNum - delta) > 0.5) {
+          return {
+            tag: 'Montant de l’évolution ≠ Nouveau prix',
+            msg: `Tu as calculé uniquement le montant de la variation (${String(Number(delta.toFixed(2))).replace('.', ',')} €) ! Il faut ensuite l’ajouter ou le soustraire au prix de départ (${prix} €).`
+          };
+        }
+        if ((hay.includes('réduction') || hay.includes('baisse') || hay.includes('remise')) && Math.abs(uNum - (prix + delta)) < 0.05) {
+          return {
+            tag: 'Sens inversé (hausse au lieu de baisse)',
+            msg: `C’est une RÉDUCTION : le nouveau prix doit être PLUS PETIT que ${prix} €. Il faut soustraire ${String(Number(delta.toFixed(2))).replace('.', ',')} € (ou multiplier par 1 − ${pct}/100).`
+          };
+        }
+        if ((hay.includes('augmentation') || hay.includes('hausse')) && Math.abs(uNum - (prix - delta)) < 0.05) {
+          return {
+            tag: 'Sens inversé (baisse au lieu de hausse)',
+            msg: `C’est une AUGMENTATION : le nouveau prix doit être PLUS GRAND que ${prix} €. Il faut ajouter ${String(Number(delta.toFixed(2))).replace('.', ',')} € (ou multiplier par 1 + ${pct}/100).`
+          };
+        }
+      }
+    }
+
+    // L. Théorème de Thalès (inversion du rapport petit/grand)
+    if (hay.includes('thalès') || hay.includes('thales') || hay.includes('parallèles') || q.includes('//')) {
+      if (!isNaN(uNum) && !isNaN(eNum) && uNum > 0 && eNum > 0) {
+        return {
+          tag: 'Ordre des rapports de Thalès',
+          msg: 'Vérifie que les 3 rapports sont dans le MÊME sens (toujours Petit triangle / Grand triangle) puis vérifie la cohérence de la taille trouvée sur la figure.'
+        };
+      }
+    }
+
+    // M. Équations : oubli de l'opération inverse
     if (hay.includes('résous') || hay.includes('équation')) {
       return {
         tag: 'Méthode de résolution d’équation',
