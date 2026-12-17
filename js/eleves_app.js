@@ -1911,7 +1911,14 @@ const EX_STORAGE_PREFIX = 'paul_hermann_exerciceur_v1_';
       } else {
         stuBelt.combo = 0;
       }
-      const entry = { ...cur, userVal: uVal || 'Passée', ok: isOk, missingNote };
+      let diag = null;
+      if (!isOk && !skip && uVal && typeof window.diagnoseMathError4e === 'function') {
+        try {
+          const bTopic = _formatStuBeltLabel(_findAnyStuBelt(stuBelt.beltId));
+          diag = window.diagnoseMathError4e(cur.q, uVal, cur.a, bTopic);
+        } catch (e) {}
+      }
+      const entry = { ...cur, userVal: uVal || 'Passée', ok: isOk, missingNote, diag };
       stuBelt.history.push(entry);
 
       if (stuBelt.mode === 'train') {
@@ -3961,6 +3968,7 @@ const EX_STORAGE_PREFIX = 'paul_hermann_exerciceur_v1_';
               ${fb ? `
                 <div class="train-fb-box" style="background:${fb.ok ? '#f0fdf4' : '#fef2f2'}; border:2px solid ${fb.ok ? '#22c55e' : '#ef4444'}; color:${fb.ok ? '#14532d' : '#991b1b'};">
                   <div style="font-weight:900; font-size:1rem;">${fb.ok ? '✅ Bravo, bonne réponse !' : `❌ Pas tout à fait — Réponse attendue : ${fb.a}`}</div>
+                  ${fb.diag ? `<div class="ph-diag-card" style="margin-top:4px;"><strong>🔎 Diagnostic (${escapeHtml(fb.diag.tag)}) :</strong> ${escapeHtml(fb.diag.msg)}</div>` : ''}
                   ${fb.explain ? `<div style="font-size:0.84rem; font-weight:700; color:#334155;">💡 ${fb.explain}</div>` : ''}
                   ${fb.missingNote ? `<div class="unit-reminder-pill">${escapeHtml(fb.missingNote)}</div>` : ''}
                   <div style="display:flex; justify-content:flex-end; margin-top:4px;">
@@ -4012,7 +4020,7 @@ const EX_STORAGE_PREFIX = 'paul_hermann_exerciceur_v1_';
                 <button type="button" class="btn btn-secondary" onclick="stuBelt.phase='list'; renderDefisPanel();">🥋 Toutes les ceintures</button>
               </div>
               <div style="width:100%; max-width:640px; text-align:left; background:#fff; border:1px solid #cbd5e1; border-radius:10px; padding:10px 12px; font-size:0.82rem;">
-                ${stuBelt.history.map((h, i) => `<div style="padding:4px 0; border-bottom:1px solid #f1f5f9;">${h.ok ? '✅' : '❌'} <strong>${i + 1}.</strong> ${h.q} → <strong>${h.a}</strong> ${!h.ok ? `<span style="color:#b91c1c;">(toi : ${escapeHtml(h.userVal)})</span>` : ''}${h.missingNote ? `<div class="unit-reminder-pill" style="margin-top:3px;">${escapeHtml(h.missingNote)}</div>` : ''}</div>`).join('')}
+                ${stuBelt.history.map((h, i) => `<div style="padding:5px 0; border-bottom:1px solid #f1f5f9;">${h.ok ? '✅' : '❌'} <strong>${i + 1}.</strong> ${h.q} → <strong>${h.a}</strong> ${!h.ok ? `<span style="color:#b91c1c;">(toi : ${escapeHtml(h.userVal)})</span>` : ''}${h.diag ? `<div style="margin-top:3px; font-size:0.76rem; color:#991b1b; background:#fef2f2; border-left:3px solid #dc2626; padding:3px 7px; border-radius:6px;"><strong>🔎 ${escapeHtml(h.diag.tag)} :</strong> ${escapeHtml(h.diag.msg)}</div>` : ''}${h.missingNote ? `<div class="unit-reminder-pill" style="margin-top:3px;">${escapeHtml(h.missingNote)}</div>` : ''}</div>`).join('')}
               </div>
             </div>`;
         } else {
@@ -4417,7 +4425,7 @@ const EX_STORAGE_PREFIX = 'paul_hermann_exerciceur_v1_';
           <button type="button" class="defis-subbtn ${defisSubTab === 'vraifaux' ? 'active' : ''}" onclick="defisSubTab='vraifaux'; renderDefisPanel();">⚡ Vrai / Faux (30)</button>
           <button type="button" class="defis-subbtn ${defisSubTab === 'enigma' ? 'active' : ''}" onclick="defisSubTab='enigma'; renderDefisPanel();">💡 Énigme semaine</button>`,
         ateliers: `
-          <button type="button" class="defis-subbtn ${defisSubTab === 'redaction' ? 'active' : ''}" onclick="defisSubTab='redaction'; renderDefisPanel();">✍️ Rédaction guidée (6)</button>
+          <button type="button" class="defis-subbtn ${defisSubTab === 'redaction' ? 'active' : ''}" onclick="defisSubTab='redaction'; renderDefisPanel();">✍️ Rédaction guidée (10)</button>
           <button type="button" class="defis-subbtn ${defisSubTab === 'flashcards' ? 'active' : ''}" onclick="defisSubTab='flashcards'; if(!stuFc.total) initStuFlashcards(); else renderDefisPanel();">🃏 Flashcards 3D (76)</button>
           <button type="button" class="defis-subbtn ${defisSubTab === 'scratch' ? 'active' : ''}" onclick="defisSubTab='scratch'; renderDefisPanel();">🐱 Blocs Scratch (10)</button>
           <button type="button" class="defis-subbtn ${defisSubTab === 'dnl' ? 'active' : ''}" onclick="defisSubTab='dnl'; renderDefisPanel();">🇬🇧 Maths in English</button>

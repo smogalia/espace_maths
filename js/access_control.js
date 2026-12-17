@@ -1,5 +1,5 @@
 /* ==========================================================================
- * PILOTAGE DES ACCÈS PAR CLASSE & CONNEXION ÉLÈVE OBLIGATOIRE — v217
+ * PILOTAGE DES ACCÈS PAR CLASSE & CONNEXION ÉLÈVE OBLIGATOIRE — v218
  * Collège Paul Hermann (Maths 4e)
  * 1. Accès impossible sans code élève (Portail Élèves + 12 exerciseurs hors TBI)
  * 2. Panneau Prof « 🔐 Pilotage des Accès Élèves par Classe » (P1->P5, S1->S76,
@@ -77,6 +77,10 @@
     pyth_cote: 'pythagore',
     pyth_recip: 'pythagore',
     thales: 'thales',
+    cosinus: 'cosinus',
+    fractions_add: 'fractions',
+    ecriture_sci: 'puissances',
+    vitesse: 'grandeurs-composees',
     equation: 'calcul-litteral-equations',
     pourcentage: 'produit-en-croix'
   };

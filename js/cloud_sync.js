@@ -1,5 +1,5 @@
 /* ==========================================================================
- * MODULE DE SYNCHRONISATION CLOUD PSEUDONYMISÉE — COLLÈGE PAUL HERMANN (v217)
+ * MODULE DE SYNCHRONISATION CLOUD PSEUDONYMISÉE — COLLÈGE PAUL HERMANN (v218)
  * Compte élève complet : Parcours, 12 Exerciseurs, Ceintures, Boss, Cadenas,
  * Objectifs, Flashcards 3D, Leitner, Jeux vs IA, Thèmes & Confort (0 PII)
  * Architecture découplée : Supabase (EU) principal + Copie/Plan B Webhook n8n
@@ -2182,10 +2182,37 @@ function openCloudStudentDetailModal(stuCode) {
         </div>` : ''}
 
       ${bugs.length ? `
-        <div style="background:#fef2f2; border:1px solid #fca5a5; border-radius:10px; padding:8px 11px; font-size:0.78rem; color:#991b1b;">
-          <strong>🛠️ ${bugs.length} bug(s) en attente dans son Carnet d’erreurs :</strong>
-          ${bugs.slice(0, 5).map(b => _cloudEsc(b.title || b.source || '')).join(' • ')}
-        </div>` : ''}
+        <div style="background:#fef2f2; border:1.5px solid #fca5a5; border-radius:12px; padding:10px 12px; display:flex; flex-direction:column; gap:8px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+            <strong style="font-size:0.84rem; color:#991b1b;">🔎 Carnet d’erreurs de ${_cloudEsc(stuName)} (${bugs.length} point${bugs.length > 1 ? 's' : ''} de blocage)</strong>
+            <div style="display:flex; gap:6px; flex-wrap:wrap;">
+              <button type="button" class="btn btn-secondary" style="padding:3px 9px; font-size:0.74rem; background:#ffffff; color:#991b1b; border-color:#fca5a5;" onclick="const d=document.getElementById('csStuBugsDetailList'); if(d){ const open=d.style.display==='none'; d.style.display=open?'flex':'none'; this.textContent=open?'🙈 Masquer le détail':'🔎 Voir le détail (${bugs.length})'; }">🔎 Voir le détail (${bugs.length})</button>
+              <button type="button" class="btn btn-secondary" style="padding:3px 9px; font-size:0.74rem;" onclick="window.copyCloudStudentErrorsSummary && window.copyCloudStudentErrorsSummary('${_cloudEsc(code)}')">📋 Copier bilan erreurs</button>
+            </div>
+          </div>
+          <div style="font-size:0.77rem; color:#7f1d1d; font-weight:700;">
+            ${bugs.slice(0, 6).map(b => _cloudEsc(b.title || b.source || '')).join(' • ')}
+          </div>
+          <div id="csStuBugsDetailList" style="display:none; flex-direction:column; gap:7px; max-height:230px; overflow:auto; padding-top:4px; border-top:1px dashed #fca5a5;">
+            ${bugs.map((b, idx) => {
+              const qSafe = typeof phSanitizeMathHtml === 'function' ? phSanitizeMathHtml(b.question || '') : _cloudEsc(b.question || '');
+              const aSafe = typeof phSanitizeMathHtml === 'function' ? phSanitizeMathHtml(b.answer || '') : _cloudEsc(b.answer || '');
+              const dSafe = b.detail ? (typeof phSanitizeMathHtml === 'function' ? phSanitizeMathHtml(b.detail) : _cloudEsc(b.detail)) : '';
+              return `<div style="background:#ffffff; border:1px solid #fecaca; border-left:4px solid #dc2626; border-radius:9px; padding:7px 10px; font-size:0.78rem; color:#0f172a; display:flex; flex-direction:column; gap:3px;">
+                <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; flex-wrap:wrap;">
+                  <span style="font-weight:900; color:#b91c1c;">#${idx + 1} ${_cloudEsc(b.source || 'Entraînement')} — ${_cloudEsc(b.title || '')}</span>
+                  <span style="font-size:0.7rem; font-weight:800; background:#fef3c7; color:#92400e; padding:1px 7px; border-radius:999px;">Réparation : ${Number(b.streakOk) || 0}/2</span>
+                </div>
+                ${qSafe ? `<div style="font-weight:700; color:#1e293b;">❓ ${qSafe}</div>` : ''}
+                ${aSafe ? `<div style="color:#15803d; font-weight:800;">✅ Réponse attendue : ${aSafe}</div>` : ''}
+                ${dSafe ? `<div style="font-size:0.74rem; color:#475569;">💡 ${dSafe}</div>` : ''}
+              </div>`;
+            }).join('')}
+          </div>
+        </div>` : `
+        <div style="background:#f0fdf4; border:1px solid #86efac; border-radius:10px; padding:8px 11px; font-size:0.78rem; font-weight:800; color:#166534;">
+          ✨ Aucune erreur en attente dans le Carnet d’erreurs de cet élève.
+        </div>`}
 
       ${stuLogs.length ? `
         <div>
@@ -2203,6 +2230,31 @@ function openCloudStudentDetailModal(stuCode) {
     </div>`;
   ov.style.display = 'flex';
 }
+
+function copyCloudStudentErrorsSummary(stuCode) {
+  const code = String(stuCode || '').trim().toUpperCase();
+  const profiles = (phCloudLastDashData && Array.isArray(phCloudLastDashData.profiles)) ? phCloudLastDashData.profiles : [];
+  const prof = profiles.find(p => String(p.student_code || '').toUpperCase() === code);
+  if (!prof) return;
+  const codeToName = {};
+  Object.values(loadCloudRosterCodes()).forEach(clsObj => {
+    Object.keys(clsObj || {}).forEach(nm => { codeToName[String(clsObj[nm]).toUpperCase()] = nm; });
+  });
+  const stuName = codeToName[code] || code;
+  const bugs = (prof.state_json && prof.state_json.keys && Array.isArray(prof.state_json.keys.ph_maths4e_error_notebook_v1))
+    ? prof.state_json.keys.ph_maths4e_error_notebook_v1
+    : [];
+  const strip = (h) => String(h || '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+  const lines = [
+    `🔎 Bilan des points à retravailler — ${stuName} (${code}) :`,
+    ...bugs.map((b, i) => `${i + 1}. [${b.source || 'Maths'}] ${b.title || ''} — ${strip(b.question)} → Rép. : ${strip(b.answer)}`)
+  ];
+  const txt = lines.join('\n');
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(txt).then(() => phUiToast('📋 Bilan des erreurs copié !')).catch(() => {});
+  }
+}
+window.copyCloudStudentErrorsSummary = copyCloudStudentErrorsSummary;
 
 window.PH_CLOUD = {
   getConfig: getCloudConfig,

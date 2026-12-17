@@ -1,6 +1,6 @@
 /* ==========================================================================
  * ATELIER INTERACTIF « RÉDACTION GUIDÉE PAS À PAS » — COLLÈGE PAUL HERMANN (v209)
- * 6 rédactions incontournables de 4e / Brevet avec valeurs aléatoires infinies :
+ * 10 rédactions incontournables de 4e / Brevet avec valeurs aléatoires infinies :
  *   1. Pythagore (calcul de l'hypoténuse)
  *   2. Pythagore (calcul d'un côté de l'angle droit)
  *   3. Réciproque / Contraposée de Pythagore (triangle rectangle ou non ?)
@@ -191,6 +191,112 @@
             { tag: '2. Coefficient', full: `Coefficient multiplicateur : 1 ${isUp ? '+' : '−'} ${pct}/100 = ${fFr(coeff)}.`, tpl: `Coefficient multiplicateur : 1 ${isUp ? '+' : '−'} ${fFr(pct / 100)} = {0}.`, blanks: [{ ans: fFr(coeff), alts: [String(coeff)], ph: 'coeff', w: 72 }] },
             { tag: '3. Calcul', full: `Nouveau prix = ${prix} × ${fFr(coeff)} = ${fFr(res)} €.`, tpl: `Nouveau prix = ${prix} × ${fFr(coeff)} = {0} €.`, blanks: [{ ans: fFr(res), alts: [String(res)], ph: 'prix', w: 74 }] },
             { tag: '4. Conclusion', full: `Après ${isUp ? 'augmentation' : 'réduction'}, l’article coûte ${fFr(res)} €.`, tpl: `Phrase réponse : l’article coûte désormais {0} €.`, blanks: [{ ans: fFr(res), alts: [String(res)], ph: 'prix', w: 74 }] }
+          ]
+        };
+      }
+    },
+    {
+      id: 'cosinus',
+      icon: '📐',
+      short: 'Cosinus (Longueur)',
+      title: 'Cosinus d’un angle aigu — Calculer le côté adjacent',
+      gen() {
+        const hyp = pick([6, 8, 10, 12, 14, 16, 20]);
+        const adj = hyp / 2; // cos(60°) = 0,5 exact !
+        return {
+          enonce: `Soit <strong>IJK</strong> un triangle rectangle en <strong>I</strong> tel que l’hypoténuse <strong>JK = ${hyp} cm</strong> et l’angle <strong>ÎJK = 60°</strong> (rappel : cos(60°) = 0,5). Calculer la longueur du côté adjacent <strong>IJ</strong>.`,
+          steps: [
+            { tag: '1. Hypothèse', full: 'Le triangle IJK est rectangle en I, son hypoténuse est [JK] et le côté adjacent à l’angle J est [IJ].', tpl: 'Dans le triangle IJK rectangle en {0}, le côté adjacent à l’angle J est [{1}].', blanks: [{ ans: 'I', ph: 'sommet', w: 54 }, { ans: 'IJ', alts: ['JI'], ph: 'côté', w: 62 }] },
+            { tag: '2. Formule', full: 'cos(IJK) = côté adjacent / hypoténuse = IJ / JK.', tpl: 'Formule du cosinus : cos(60°) = {0} / JK.', blanks: [{ ans: 'IJ', alts: ['JI'], ph: 'adjacent', w: 66 }] },
+            { tag: '3. Remplacement', full: `cos(60°) = IJ / ${hyp}, soit 0,5 = IJ / ${hyp}.`, tpl: `On remplace : 0,5 = IJ / {0}.`, blanks: [{ ans: String(hyp), ph: 'JK', w: 64 }] },
+            { tag: '4. Calcul', full: `Donc IJ = ${hyp} × cos(60°) = ${hyp} × 0,5 = ${adj} cm.`, tpl: `Donc IJ = ${hyp} × 0,5 = {0} cm.`, blanks: [{ ans: String(adj), ph: 'longueur', w: 68 }] },
+            { tag: '5. Conclusion', full: `La longueur du côté adjacent IJ mesure exactement ${adj} cm.`, tpl: `Phrase réponse : le segment [IJ] mesure {0} cm.`, blanks: [{ ans: String(adj), ph: 'longueur', w: 68 }] }
+          ]
+        };
+      }
+    },
+    {
+      id: 'fractions_add',
+      icon: '🍰',
+      short: 'Fractions (+ pas à pas)',
+      title: 'Additionner deux fractions de dénominateurs multiples',
+      gen() {
+        const d1 = pick([2, 3, 4, 5]);
+        const k = pick([2, 3]);
+        const d2 = d1 * k;
+        const n1 = rInt(1, d1 - 1);
+        const n2 = rInt(1, d2 - 1);
+        const n1Eq = n1 * k;
+        const numSum = n1Eq + n2;
+        return {
+          enonce: `Calculer pas à pas la somme de fractions : <strong>${n1}/${d1} + ${n2}/${d2}</strong>.`,
+          steps: [
+            { tag: '1. Dénominateur commun', full: `${d2} est un multiple de ${d1} (${d1} × ${k} = ${d2}), donc le dénominateur commun est ${d2}.`, tpl: `On met les deux fractions sur le même dénominateur commun : {0} (car ${d1} × ${k} = ${d2}).`, blanks: [{ ans: String(d2), ph: 'dénom.', w: 64 }] },
+            { tag: '2. Fraction égale', full: `On transforme la 1re fraction : ${n1}/${d1} = (${n1}×${k})/(${d1}×${k}) = ${n1Eq}/${d2}.`, tpl: `On multiplie haut et bas par ${k} : ${n1}/${d1} = {0}/${d2}.`, blanks: [{ ans: String(n1Eq), ph: 'num.', w: 64 }] },
+            { tag: '3. Addition', full: `On additionne les numérateurs en gardant ${d2} : (${n1Eq} + ${n2}) / ${d2}.`, tpl: `On additionne uniquement les numérateurs : (${n1Eq} + ${n2}) / {0}.`, blanks: [{ ans: String(d2), ph: 'dénom.', w: 64 }] },
+            { tag: '4. Résultat', full: `Le résultat est ${numSum}/${d2}.`, tpl: `On obtient la fraction : {0}/${d2}.`, blanks: [{ ans: String(numSum), ph: 'somme', w: 68 }] }
+          ]
+        };
+      }
+    },
+    {
+      id: 'ecriture_sci',
+      icon: '🔟',
+      short: 'Écriture scientifique',
+      title: 'Passer en écriture scientifique (a × 10ⁿ)',
+      gen() {
+        const isBig = Math.random() < 0.6;
+        const d1 = rInt(1, 9);
+        const d2 = rInt(1, 9);
+        const aStr = `${d1},${d2}`;
+        const aDot = `${d1}.${d2}`;
+        if (isBig) {
+          const exp = pick([3, 4, 5, 6]);
+          const val = Math.round((d1 + d2 / 10) * Math.pow(10, exp));
+          const valSp = String(val).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+          return {
+            enonce: `Écrire le grand nombre <strong>${valSp}</strong> en <strong>écriture scientifique</strong> (sous la forme a × 10ⁿ avec 1 ≤ a < 10).`,
+            steps: [
+              { tag: '1. Nombre décimal a', full: `On place la virgule après le 1er chiffre non nul : a = ${aStr} (bien compris entre 1 et 10).`, tpl: `On choisit le nombre a compris entre 1 et 10 : a = {0}.`, blanks: [{ ans: aStr, alts: [aDot], ph: 'a', w: 68 }] },
+              { tag: '2. Décalage', full: `Pour passer de ${aStr} à ${valSp}, on décale la virgule de ${exp} rangs vers la droite.`, tpl: `On compte le nombre de rangs de décalage : {0} rangs.`, blanks: [{ ans: String(exp), ph: 'rangs', w: 60 }] },
+              { tag: '3. Signe de l’exposant', full: `Comme ${valSp} est plus grand que 1, l’exposant de 10 est positif : +${exp}.`, tpl: `Comme le nombre est supérieur à 1, l’exposant est positif : 10^{0}.`, blanks: [{ ans: String(exp), alts: [`+${exp}`], ph: 'n', w: 60 }] },
+              { tag: '4. Écriture finale', full: `Donc ${valSp} = ${aStr} × 10^${exp}.`, tpl: `Écriture scientifique finale : {0} × 10^{1}.`, blanks: [{ ans: aStr, alts: [aDot], ph: 'a', w: 68 }, { ans: String(exp), ph: 'n', w: 56 }] }
+            ]
+          };
+        } else {
+          const exp = pick([2, 3, 4]);
+          const zeros = '0'.repeat(exp - 1);
+          const valStr = `0,${zeros}${d1}${d2}`;
+          return {
+            enonce: `Écrire le petit nombre <strong>${valStr}</strong> en <strong>écriture scientifique</strong> (sous la forme a × 10ⁿ avec 1 ≤ a < 10).`,
+            steps: [
+              { tag: '1. Nombre décimal a', full: `On place la virgule juste après le 1er chiffre non nul : a = ${aStr}.`, tpl: `Le nombre a compris entre 1 et 10 est : a = {0}.`, blanks: [{ ans: aStr, alts: [aDot], ph: 'a', w: 68 }] },
+              { tag: '2. Décalage', full: `On a décalé la virgule de ${exp} rangs vers la droite pour obtenir ${aStr}.`, tpl: `Nombre de rangs entre la virgule de départ et le chiffre ${d1} : {0} rangs.`, blanks: [{ ans: String(exp), ph: 'rangs', w: 60 }] },
+              { tag: '3. Exposant négatif', full: `Comme ${valStr} est inférieur à 1, l’exposant est négatif : −${exp}.`, tpl: `Comme le nombre est compris entre 0 et 1, l’exposant vaut : {0}.`, blanks: [{ ans: `-${exp}`, alts: [`−${exp}`], ph: '−n', w: 64 }] },
+              { tag: '4. Écriture finale', full: `Donc ${valStr} = ${aStr} × 10^(−${exp}).`, tpl: `Écriture scientifique finale : {0} × 10^({1}).`, blanks: [{ ans: aStr, alts: [aDot], ph: 'a', w: 68 }, { ans: `-${exp}`, alts: [`−${exp}`], ph: '−n', w: 64 }] }
+            ]
+          };
+        }
+      }
+    },
+    {
+      id: 'vitesse',
+      icon: '🚗',
+      short: 'Vitesse moyenne (v = d/t)',
+      title: 'Calculer une vitesse moyenne (Grandeurs composées)',
+      gen() {
+        const v = pick([40, 50, 60, 70, 80, 90, 100, 110, 120]);
+        const t = pick([2, 3, 4, 2.5, 1.5]);
+        const d = Math.round(v * t);
+        const tStr = fFr(t);
+        const tLabel = t === 1.5 ? '1 h 30 min (= 1,5 h)' : (t === 2.5 ? '2 h 30 min (= 2,5 h)' : `${t} h`);
+        return {
+          enonce: `Une voiture parcourt <strong>${d} km</strong> en <strong>${tLabel}</strong>. Calculer sa <strong>vitesse moyenne</strong> en km/h.`,
+          steps: [
+            { tag: '1. Données', full: `Distance d = ${d} km et durée t = ${tStr} h.`, tpl: `On relève les données dans les bonnes unités : d = {0} km et t = ${tStr} h.`, blanks: [{ ans: String(d), ph: 'd', w: 70 }] },
+            { tag: '2. Formule', full: 'Formule de la vitesse moyenne : v = d ÷ t (distance divisée par durée).', tpl: 'Formule à connaître : v = {0} ÷ t.', blanks: [{ ans: 'd', alts: ['distance'], ph: 'd', w: 68 }] },
+            { tag: '3. Calcul', full: `v = ${d} ÷ ${tStr} = ${v} km/h.`, tpl: `On calcule : v = ${d} ÷ ${tStr} = {0} km/h.`, blanks: [{ ans: String(v), ph: 'vitesse', w: 72 }] },
+            { tag: '4. Conclusion', full: `La vitesse moyenne de la voiture est de ${v} km/h.`, tpl: `Phrase réponse : sa vitesse moyenne est de {0} km/h.`, blanks: [{ ans: String(v), ph: 'vitesse', w: 72 }] }
           ]
         };
       }
@@ -426,7 +532,7 @@
     ov.innerHTML = `
       <div class="v195-modal-card" style="background:#ffffff; color:#0f172a; border-radius:18px; max-width:900px; width:100%; max-height:92vh; overflow:auto; padding:16px 20px; box-shadow:0 24px 60px rgba(0,0,0,0.5); display:flex; flex-direction:column; gap:12px;">
         <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1.5px solid #e2e8f0; padding-bottom:8px;">
-          <strong style="font-size:1.08rem;">✍️ Atelier TBI — Rédaction Guidée pas à pas (6 modèles 4<sup>e</sup>)</strong>
+          <strong style="font-size:1.08rem;">✍️ Atelier TBI — Rédaction Guidée pas à pas (10 modèles 4<sup>e</sup>)</strong>
           <button type="button" class="btn btn-secondary" style="padding:4px 10px;" onclick="document.getElementById('redacTbiOverlay').style.display='none'">✕</button>
         </div>
         <div id="tbiRedacWrap" style="display:flex; flex-direction:column; gap:11px;"></div>
@@ -449,8 +555,8 @@
       id: 'tool_redac_guidee',
       cat: '✍️ Méthode',
       icon: '✍️',
-      label: 'Rédaction Guidée pas à pas (Pythagore, Thalès, Équations, %)',
-      kw: 'redaction guidee pythagore reciproque thales equation etapes brevet',
+      label: 'Rédaction Guidée pas à pas (10 modèles : Pythagore, Thalès, Cosinus, Fractions, Sciences…)',
+      kw: 'redaction guidee pythagore reciproque thales cosinus fractions ecriture scientifique vitesse equation etapes brevet',
       run: () => {
         if (document.getElementById('defisPanel') && typeof window.switchStudentTab === 'function') {
           window.defisSubTab = 'redaction';
