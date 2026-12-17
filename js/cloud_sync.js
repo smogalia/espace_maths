@@ -1,5 +1,5 @@
 /* ==========================================================================
- * MODULE DE SYNCHRONISATION CLOUD PSEUDONYMISÉE — COLLÈGE PAUL HERMANN (v210)
+ * MODULE DE SYNCHRONISATION CLOUD PSEUDONYMISÉE — COLLÈGE PAUL HERMANN (v212)
  * Compte élève complet : Parcours, 12 Exerciseurs, Ceintures, Boss, Cadenas,
  * Objectifs, Flashcards 3D, Leitner, Jeux vs IA, Thèmes & Confort (0 PII)
  * Architecture découplée : Supabase (EU) principal + Copie/Plan B Webhook n8n
@@ -2025,7 +2025,7 @@ function renderCloudSyncModalBody() {
                   <tr style="border-bottom:1px solid #e2e8f0;">
                     <td style="padding:6px 8px; font-weight:800;">${_cloudEsc(r.name)}</td>
                     <td style="text-align:center; font-family:monospace; color:#475569;">${_cloudEsc(r.code)}</td>
-                    <td style="text-align:center; font-weight:900; color:#15803d;">${r.beltsN}/10${r.unloggedBelts > 0 ? ` <span title="${r.unloggedBelts} ceinture(s) présente(s) dans le profil sans trace récente dans le journal d’activités" style="color:#d97706; cursor:help;">⚠️</span>` : ''}</td>
+                    <td style="text-align:center; font-weight:900; color:#15803d;">${r.beltsN}${r.unloggedBelts > 0 ? ` <span title="${r.unloggedBelts} ceinture(s) présente(s) dans le profil sans trace récente dans le journal d’activités" style="color:#d97706; cursor:help;">⚠️</span>` : ''}</td>
                     <td style="text-align:center; font-weight:800; color:#1d4ed8;">${r.exPracticed}/12</td>
                     <td style="text-align:center; font-weight:800; color:#b45309;">${r.bossN}/19</td>
                     <td style="text-align:center; font-weight:800; color:#047857;">${r.objMastered}</td>
@@ -2130,7 +2130,7 @@ function openCloudStudentDetailModal(stuCode) {
       <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(130px, 1fr)); gap:8px;">
         <div style="background:#f0fdf4; border:1px solid #86efac; border-radius:10px; padding:8px; text-align:center;">
           <div style="font-size:0.72rem; font-weight:800; color:#166534;">🥋 Ceintures</div>
-          <div style="font-size:1.1rem; font-weight:900; color:#15803d;">${Object.keys(beltsMap).length} / 10</div>
+          <div style="font-size:1.1rem; font-weight:900; color:#15803d;">${Object.keys(beltsMap).length} validée(s)</div>
         </div>
         <div style="background:#fef3c7; border:1px solid #fcd34d; border-radius:10px; padding:8px; text-align:center;">
           <div style="font-size:0.72rem; font-weight:800; color:#92400e;">👑 Boss / 🔐 Cadenas</div>
@@ -2174,7 +2174,7 @@ function openCloudStudentDetailModal(stuCode) {
           <div style="display:flex; flex-wrap:wrap; gap:5px;">
             ${Object.keys(beltsMap).map(bid => {
               const bi = beltsMap[bid] || {};
-              return `<span style="background:#dcfce7; border:1px solid #86efac; color:#166534; padding:3px 9px; border-radius:999px; font-size:0.75rem; font-weight:800;">✅ ${_cloudEsc(bid.toUpperCase())} (${bi.score || '?'})</span>`;
+              return `<span style="background:#dcfce7; border:1px solid #86efac; color:#166534; padding:3px 9px; border-radius:999px; font-size:0.75rem; font-weight:800;">✅ ${_cloudEsc(bid.replace('_', ' ').toUpperCase())} (${bi.score || '?'})</span>`;
             }).join('')}
           </div>
         </div>` : ''}

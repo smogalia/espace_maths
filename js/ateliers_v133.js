@@ -23,11 +23,35 @@ const CALC_BELTS = [
 ];
 
 const beltsTbiState = {
+  level: '4e',
   beltId: 'jaune',
   subjectA: [],
   subjectB: [],
   showPreview: false
 };
+let beltsTrackerLevel = '4e';
+
+function getTbiBeltsForLevel(lvlId) {
+  if (lvlId && lvlId !== '4e' && window.PH_BELT_LEVELS && window.PH_BELT_LEVELS.getBeltsForLevel) {
+    return window.PH_BELT_LEVELS.getBeltsForLevel(lvlId);
+  }
+  return (window.CALC_BELTS_UNIFIED && window.CALC_BELTS_UNIFIED.length) ? window.CALC_BELTS_UNIFIED : CALC_BELTS;
+}
+
+function findAnyTbiBelt(id) {
+  if (window.PH_BELT_LEVELS && window.PH_BELT_LEVELS.findBeltById) {
+    const f = window.PH_BELT_LEVELS.findBeltById(id);
+    if (f) return f;
+  }
+  return CALC_BELTS.find(b => b.id === id) || CALC_BELTS[0];
+}
+
+function selectBeltTbiLevel(lvlId) {
+  beltsTbiState.level = lvlId || '4e';
+  const list = getTbiBeltsForLevel(beltsTbiState.level);
+  if (list.length) beltsTbiState.beltId = list[0].id;
+  regenerateBeltsPreview();
+}
 
 function buildBelt10Questions(beltObj) {
   const b = beltObj || CALC_BELTS[0];
@@ -61,7 +85,7 @@ function selectBeltTbi(id) {
 }
 
 function regenerateBeltsPreview() {
-  const belt = CALC_BELTS.find(b => b.id === beltsTbiState.beltId) || CALC_BELTS[0];
+  const belt = findAnyTbiBelt(beltsTbiState.beltId);
   beltsTbiState.subjectA = buildBelt10Questions(belt);
   beltsTbiState.subjectB = buildBelt10Questions(belt);
   renderBeltsModalBody();
@@ -70,8 +94,12 @@ function regenerateBeltsPreview() {
 function renderBeltsModalBody() {
   const body = document.getElementById('beltsModalBody');
   if (!body) return;
-  const belt = CALC_BELTS.find(b => b.id === beltsTbiState.beltId) || CALC_BELTS[0];
-  const uMeta = (window.CALC_BELTS_UNIFIED && window.CALC_BELTS_UNIFIED.find(x => x.id === belt.id)) || belt;
+  const levelsMeta = (window.BELT_LEVELS_META && window.BELT_LEVELS_META.length)
+    ? window.BELT_LEVELS_META
+    : [{ id: '4e', label: '4e', icon: '📕', accent: '#4f46e5', bg: '#eef2ff', border: '#a5b4fc' }];
+  const levelBelts = getTbiBeltsForLevel(beltsTbiState.level);
+  const belt = findAnyTbiBelt(beltsTbiState.beltId);
+  const uMeta = belt;
   const nbQ = uMeta.nbQ || 10;
   const durMin = Math.round((uMeta.durationSec || 180) / 60);
   const passS = uMeta.passScore || 8;
@@ -84,17 +112,24 @@ function renderBeltsModalBody() {
     </div>`;
 
   body.innerHTML = `
+    <div style="display:flex; flex-wrap:wrap; gap:6px; align-items:center; padding-bottom:6px; border-bottom:1px dashed #cbd5e1;">
+      <span style="font-size:0.78rem; font-weight:900; color:#475569;">📚 Niveau :</span>
+      ${levelsMeta.map(lv => {
+        const active = lv.id === beltsTbiState.level;
+        return `<button type="button" class="btn" style="padding:4px 11px; font-size:0.78rem; font-weight:900; border:2px solid ${active ? lv.accent : lv.border}; background:${active ? lv.accent : lv.bg}; color:${active ? '#ffffff' : '#0f172a'}; border-radius:999px;" onclick="selectBeltTbiLevel('${lv.id}')">${lv.icon} ${lv.label}</button>`;
+      }).join('')}
+    </div>
     <div style="display:flex; flex-wrap:wrap; gap:6px;">
-      ${CALC_BELTS.map(b => `
+      ${levelBelts.map(b => `
         <button type="button" class="btn belt-pill-btn ${b.id === belt.id ? 'is-active' : ''}" data-belt="${b.id}" style="background:${b.id === belt.id ? b.color : b.bg}; color:${b.id === belt.id ? '#ffffff' : b.color}; border-color:${b.border};" onclick="selectBeltTbi('${b.id}')">
-          ${b.emoji} ${b.name.replace('Ceinture ', '')}
+          ${b.emoji} ${(b.shortName || b.name.replace('Ceinture ', ''))}
         </button>`).join('')}
     </div>
     <div class="belt-banner-box" data-belt="${belt.id}" style="background:${belt.bg}; border-color:${belt.border};">
       <div>
-        <div class="belt-banner-title" style="color:${belt.color};">${belt.emoji} ${belt.name} — ${(window.CALC_BELTS_UNIFIED && window.CALC_BELTS_UNIFIED.find(x => x.id === belt.id)?.desc) || belt.desc}</div>
+        <div class="belt-banner-title" style="color:${belt.color};">${belt.emoji} ${belt.name} — ${uMeta.desc || belt.desc}</div>
         <div class="belt-banner-sub">4 coupons par feuille A4 (2 Sujets A + 2 Sujets B) + corrigé enseignant compact — <strong>100 % aligné sur le Portail Élèves</strong> (code <code>PH-CEI-...</code>).</div>
-        ${(window.CALC_BELTS_UNIFIED && window.CALC_BELTS_UNIFIED.find(x => x.id === belt.id)?.skills) ? `<div style="display:flex; flex-wrap:wrap; gap:4px; margin-top:6px;">${window.CALC_BELTS_UNIFIED.find(x => x.id === belt.id).skills.map(s => `<span style="font-size:0.72rem; font-weight:800; padding:2px 8px; border-radius:999px; background:#ffffff; border:1px solid ${belt.border}; color:${belt.color};">✓ ${s}</span>`).join('')}</div>` : ''}
+        ${(uMeta.skills && uMeta.skills.length) ? `<div style="display:flex; flex-wrap:wrap; gap:4px; margin-top:6px;">${uMeta.skills.map(s => `<span style="font-size:0.72rem; font-weight:800; padding:2px 8px; border-radius:999px; background:#ffffff; border:1px solid ${belt.border}; color:${belt.color};">✓ ${s}</span>`).join('')}</div>` : ''}
       </div>
       <div style="display:flex; gap:7px; flex-wrap:wrap;">
         <button type="button" class="btn btn-secondary" onclick="window.openBeltTipsModal && window.openBeltTipsModal('${belt.id}', false)">💡 Astuces</button>
@@ -116,8 +151,8 @@ function renderBeltsModalBody() {
 }
 
 function printBeltCoupons4Up() {
-  const belt = CALC_BELTS.find(b => b.id === beltsTbiState.beltId) || CALC_BELTS[0];
-  const uMeta = (window.CALC_BELTS_UNIFIED && window.CALC_BELTS_UNIFIED.find(x => x.id === belt.id)) || belt;
+  const belt = findAnyTbiBelt(beltsTbiState.beltId);
+  const uMeta = belt;
   const nbQ = uMeta.nbQ || 10;
   const durMin = Math.round((uMeta.durationSec || 180) / 60);
   const passS = uMeta.passScore || 8;
@@ -1181,7 +1216,7 @@ const beltProjState = {
   timer: null
 };
 
-function getActiveBeltMeta() { const b = CALC_BELTS.find(x => x.id === beltsTbiState.beltId) || CALC_BELTS[0]; return (window.CALC_BELTS_UNIFIED && window.CALC_BELTS_UNIFIED.find(x => x.id === b.id)) || b; }
+function getActiveBeltMeta() { return findAnyTbiBelt(beltsTbiState.beltId); }
 function getActiveBeltDurSec() { return getActiveBeltMeta().durationSec || 180; }
 
 function formatBeltClock(sec) {
@@ -1273,8 +1308,8 @@ function regenBeltTbiProjection() {
 function renderBeltTbiProjection() {
   const ov = document.getElementById('beltTbiOverlay');
   if (!ov) return;
-  const belt = CALC_BELTS.find(b => b.id === beltsTbiState.beltId) || CALC_BELTS[0];
-  const uBelt = (window.CALC_BELTS_UNIFIED && window.CALC_BELTS_UNIFIED.find(x => x.id === belt.id)) || belt;
+  const belt = findAnyTbiBelt(beltsTbiState.beltId);
+  const uBelt = belt;
   const list = beltProjState.subject === 'B' ? beltsTbiState.subjectB : beltsTbiState.subjectA;
   const expired = beltProjState.remSec <= 0;
 
@@ -1398,7 +1433,8 @@ function renderBeltsClassTracker() {
   const ov = document.getElementById('beltsTrackerOverlay');
   if (!ov) return;
   const { cls, cid, students, data } = getTrackerClassAndStudents();
-  const belts = (window.CALC_BELTS_UNIFIED && window.CALC_BELTS_UNIFIED.length) ? window.CALC_BELTS_UNIFIED : CALC_BELTS;
+  const belts = getTbiBeltsForLevel(beltsTrackerLevel);
+  const trackerLvls = (window.BELT_LEVELS_META && window.BELT_LEVELS_META.length) ? window.BELT_LEVELS_META : [{ id: '4e', label: '4e', icon: '📕' }];
   const clsMap = data[cid] || {};
   let totalValid = 0;
   students.forEach(st => {
@@ -1411,7 +1447,12 @@ function renderBeltsClassTracker() {
     <div class="v195-modal-card" style="background:#ffffff; color:#0f172a; border-radius:18px; max-width:1080px; width:100%; max-height:92vh; overflow:hidden; padding:16px 18px; box-shadow:0 24px 60px rgba(0,0,0,0.48); display:flex; flex-direction:column; gap:10px;">
       <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; border-bottom:1.5px solid #e2e8f0; padding-bottom:8px;">
         <div>
-          <strong style="font-size:1.08rem;">🏅 Suivi des Ceintures &amp; 3 DAN — Classe ${escapeHtml(cls.name || '4e')}</strong>
+          <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+            <strong style="font-size:1.08rem;">🏅 Suivi des Ceintures (${escapeHtml((trackerLvls.find(l => l.id === beltsTrackerLevel) || { label: '4e' }).label)}) — Classe ${escapeHtml(cls.name || '4e')}</strong>
+            <select class="hub-select" style="padding:3px 8px; font-size:0.78rem; font-weight:900;" onchange="beltsTrackerLevel=this.value; renderBeltsClassTracker();">
+              ${trackerLvls.map(lv => `<option value="${lv.id}" ${lv.id === beltsTrackerLevel ? 'selected' : ''}>${lv.icon} Niveau ${lv.label}</option>`).join('')}
+            </select>
+          </div>
           <div style="font-size:0.78rem; color:#475569; font-weight:700;">${students.length} élève(s) • Moyenne : <strong>${avg} / ${belts.length}</strong> paliers validés • Clique sur une case pour valider/retirer une ceinture.</div>
         </div>
         <div style="display:flex; gap:6px; flex-wrap:wrap;">
@@ -1474,7 +1515,7 @@ function renderBeltsClassTracker() {
 
 function printBeltsClassTrackerPdf() {
   const { cls, cid, students, data } = getTrackerClassAndStudents();
-  const belts = (window.CALC_BELTS_UNIFIED && window.CALC_BELTS_UNIFIED.length) ? window.CALC_BELTS_UNIFIED : CALC_BELTS;
+  const belts = getTbiBeltsForLevel(beltsTrackerLevel);
   const clsMap = data[cid] || {};
   const css = `
     @page { size: A4 landscape; margin: 8mm; }
@@ -1551,6 +1592,7 @@ function renderCollectiveBeltGaugeTbi() {
   if (!ov) return;
   const { cls, cid, students, data } = getTrackerClassAndStudents();
   const belts = (window.CALC_BELTS_UNIFIED && window.CALC_BELTS_UNIFIED.length) ? window.CALC_BELTS_UNIFIED : CALC_BELTS;
+  const allKnownBelts = (window.PH_BELT_LEVELS && window.PH_BELT_LEVELS.getAllBelts) ? window.PH_BELT_LEVELS.getAllBelts() : belts;
   const clsMap = data[cid] || {};
   const goal = Math.max(5, Number(clsMap._collectiveGoal) || Math.max(20, students.length * 3));
   const reward = clsMap._collectiveReward || 'Séance Jeux Maths / Défi Escape Game';
@@ -1560,10 +1602,10 @@ function renderCollectiveBeltGaugeTbi() {
   belts.forEach(b => { beltCounts[b.id] = 0; });
   students.forEach(st => {
     const m = clsMap[st] || {};
-    belts.forEach(b => {
+    allKnownBelts.forEach(b => {
       if (m[b.id]) {
         totalValid++;
-        beltCounts[b.id] = (beltCounts[b.id] || 0) + 1;
+        if (beltCounts[b.id] !== undefined) beltCounts[b.id] = (beltCounts[b.id] || 0) + 1;
       }
     });
   });
@@ -1641,3 +1683,5 @@ function renderCollectiveBeltGaugeTbi() {
 window.updateCollectiveBeltSettings = updateCollectiveBeltSettings;
 window.openCollectiveBeltGaugeTbi = openCollectiveBeltGaugeTbi;
 window.closeCollectiveBeltGaugeTbi = closeCollectiveBeltGaugeTbi;
+
+window.selectBeltTbiLevel = selectBeltTbiLevel;

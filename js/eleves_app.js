@@ -1476,11 +1476,44 @@ const EX_STORAGE_PREFIX = 'paul_hermann_exerciceur_v1_';
     function saveStudentBelts(map) {
       try { localStorage.setItem(BELTS_STORAGE_KEY, JSON.stringify(map || {})); } catch (e) {}
     }
+    function _findAnyStuBelt(beltId) {
+      if (window.PH_BELT_LEVELS && window.PH_BELT_LEVELS.findBeltById) {
+        const f = window.PH_BELT_LEVELS.findBeltById(beltId);
+        if (f) return f;
+      }
+      return STU_BELTS.find(b => b.id === beltId) || STU_BELTS[0];
+    }
+    function _formatStuBeltLabel(b) {
+      if (window.PH_BELT_LEVELS && window.PH_BELT_LEVELS.formatBeltFullName) {
+        return window.PH_BELT_LEVELS.formatBeltFullName(b);
+      }
+      return b ? (b.isDan ? b.name : 'Ceinture ' + b.name) : 'Ceinture';
+    }
+    function _isBeltLvlOk(lvlId) {
+      return !(window.PH_ACCESS && window.PH_ACCESS.isBeltLevelUnlocked) || window.PH_ACCESS.isBeltLevelUnlocked(lvlId);
+    }
+    function _getStuBeltListForLevel(lvlId) {
+      if (lvlId && lvlId !== '4e' && window.PH_BELT_LEVELS && window.PH_BELT_LEVELS.getBeltsForLevel) {
+        return window.PH_BELT_LEVELS.getBeltsForLevel(lvlId);
+      }
+      return STU_BELTS;
+    }
+    function selectStudentBeltLevel(lvlId) {
+      if (!_isBeltLvlOk(lvlId)) {
+        const lm = (window.BELT_LEVELS_META || []).find(x => x.id === lvlId);
+        _accLockedNotice(`Ceintures niveau ${lm ? lm.label : lvlId}`);
+        return;
+      }
+      stuBelt.level = lvlId;
+      try { localStorage.setItem('ph_maths4e_stu_belt_lvl_v1', lvlId); } catch (e) {}
+      renderDefisPanel();
+    }
     function getStudentHighestBeltLabel() {
       const m = loadStudentBelts();
+      const all = (window.PH_BELT_LEVELS && window.PH_BELT_LEVELS.getAllBelts) ? window.PH_BELT_LEVELS.getAllBelts() : STU_BELTS;
       let best = null;
-      STU_BELTS.forEach(b => { if (m[b.id]) best = b; });
-      return best ? `${best.emoji} ${best.isDan ? best.name : 'Ceinture ' + best.name}` : 'Ceintures : 0/10';
+      all.forEach(b => { if (m[b.id]) best = b; });
+      return best ? `${best.emoji} ${_formatStuBeltLabel(best)}` : 'Ceintures : 0/10';
     }
 
     function genStudentBeltQuestion(beltId) {
@@ -1577,9 +1610,11 @@ const EX_STORAGE_PREFIX = 'paul_hermann_exerciceur_v1_';
       return def;
     }
 
+    window.loadBeltGamif = loadBeltGamif;
     function saveBeltGamif(g) {
       try { localStorage.setItem(BELT_GAMIF_KEY, JSON.stringify(g)); } catch (e) {}
     }
+    window.saveBeltGamif = saveBeltGamif;
 
     window.markBeltTipRead = function (beltId) {
       if (!beltId) return;
@@ -1626,7 +1661,7 @@ const EX_STORAGE_PREFIX = 'paul_hermann_exerciceur_v1_';
     }
 
     function openBeltDiplomaModal(beltId) {
-      const bObj = STU_BELTS.find(b => b.id === beltId) || STU_BELTS[0];
+      const bObj = _findAnyStuBelt(beltId);
       const bMap = loadStudentBelts();
       const info = bMap[beltId];
       if (!info) return;
@@ -1664,9 +1699,9 @@ const EX_STORAGE_PREFIX = 'paul_hermann_exerciceur_v1_';
             </div>
             <div id="beltDiplomaPrintCard" style="border:4px double ${bObj.border}; background:linear-gradient(135deg, ${bObj.bg}, #ffffff); border-radius:16px; padding:16px 20px 20px; text-align:center; display:flex; flex-direction:column; gap:7px;">
               <img src="${logoUrl}" alt="Collège Paul Hermann" style="width:100%; max-height:110px; object-fit:cover; border-radius:10px; border:1px solid #cbd5e1; margin-bottom:2px;">
-              <div style="font-size:0.72rem; font-weight:900; letter-spacing:0.12em; text-transform:uppercase; color:#64748b;">Mathématiques 4e • Parcours Ceintures de Calcul Mental</div>
+              <div style="font-size:0.72rem; font-weight:900; letter-spacing:0.12em; text-transform:uppercase; color:#64748b;">Mathématiques • Parcours Ceintures de Calcul Mental (${escapeHtml(bObj.levelLabel || '4e')})</div>
               <div style="font-size:2.4rem; line-height:1;">${bObj.emoji}</div>
-              <div style="font-size:1.35rem; font-weight:900; color:${bObj.color};">DIPLÔME — ${bObj.isDan ? bObj.name.toUpperCase() : 'CEINTURE ' + bObj.name.toUpperCase()}</div>
+              <div style="font-size:1.35rem; font-weight:900; color:${bObj.color};">DIPLÔME — ${_formatStuBeltLabel(bObj).toUpperCase()}</div>
               <div style="font-size:0.88rem; color:#475569; font-weight:700;">Décerné officiellement à</div>
               <div style="font-size:1.45rem; font-weight:900; color:#0f172a; border-bottom:2px solid ${bObj.border}; display:inline-block; margin:0 auto; padding:2px 18px;">${escapeHtml(stuName)}</div>
               <div style="font-size:0.9rem; font-weight:800; color:#15803d; margin-top:4px;">Score validé : ${info.score} / ${bObj.nbQ || 10} &nbsp;•&nbsp; Grade : ${titleLbl}</div>
@@ -1780,7 +1815,7 @@ const EX_STORAGE_PREFIX = 'paul_hermann_exerciceur_v1_';
     applySavedStudentTheme();
 
     const stuBelt = {
-      phase: 'list', mode: 'exam', beltId: 'blanche', questions: [], idx: 0, ok: 0,
+      phase: 'list', mode: 'exam', level: (localStorage.getItem('ph_maths4e_stu_belt_lvl_v1') || '4e'), beltId: 'blanche', questions: [], idx: 0, ok: 0,
       combo: 0, maxCombo: 0, comboBonusXp: 0, lastTrainFeedback: null,
       remSec: 180, durationSec: 180, passScore: 8, startTs: 0, elapsedSec: 0,
       timer: null, history: [], code: '', passed: false, earnedBadges: []
@@ -1791,13 +1826,19 @@ const EX_STORAGE_PREFIX = 'paul_hermann_exerciceur_v1_';
     }
 
     function startStudentBelt(beltId, mode = 'exam') {
+      const targetLvl = (window.PH_BELT_LEVELS && window.PH_BELT_LEVELS.getLevelForBeltId) ? window.PH_BELT_LEVELS.getLevelForBeltId(beltId) : '4e';
+      if (!_isBeltLvlOk(targetLvl)) {
+        _accLockedNotice(`Ceintures niveau ${targetLvl.toUpperCase()}`);
+        return;
+      }
       stopStuBeltTimer();
+      stuBelt.level = targetLvl;
       stuBelt.beltId = beltId;
       stuBelt.mode = (mode === 'train') ? 'train' : 'exam';
       stuBelt.questions = (typeof window.genUnifiedBelt10Questions === 'function')
         ? window.genUnifiedBelt10Questions(beltId)
         : Array.from({ length: 10 }, () => genStudentBeltQuestion(beltId));
-      const bMeta = (window.CALC_BELTS_UNIFIED && window.CALC_BELTS_UNIFIED.find(x => x.id === beltId)) || STU_BELTS.find(x => x.id === beltId) || {};
+      const bMeta = _findAnyStuBelt(beltId) || {};
       const durSec = bMeta.durationSec || 180;
       stuBelt.durationSec = durSec;
       stuBelt.passScore = bMeta.passScore || 8;
@@ -1887,11 +1928,11 @@ const EX_STORAGE_PREFIX = 'paul_hermann_exerciceur_v1_';
         stuBelt.history.push({ ...q, userVal: 'Temps écoulé', ok: false });
       }
       try {
-        const bMetaErr = STU_BELTS.find(b => b.id === stuBelt.beltId) || STU_BELTS[0];
+        const bMetaErr = _findAnyStuBelt(stuBelt.beltId);
         stuBelt.history.filter(h => !h.ok && h.userVal !== 'Temps écoulé').slice(0, 4).forEach((h, k) => {
           addErrorNotebookItem({
             key: `belt_${stuBelt.beltId}_${Date.now()}_${k}`,
-            source: bMetaErr.isDan ? bMetaErr.name : `Ceinture ${bMetaErr.name}`,
+            source: _formatStuBeltLabel(bMetaErr),
             title: stripHtmlToPlain(h.q).slice(0, 65),
             question: h.q,
             answer: h.a,
@@ -1965,7 +2006,7 @@ const EX_STORAGE_PREFIX = 'paul_hermann_exerciceur_v1_';
 
     function copyStuBeltCode() {
       if (!stuBelt.code) return;
-      const bObj = STU_BELTS.find(b => b.id === stuBelt.beltId) || STU_BELTS[0];
+      const bObj = _findAnyStuBelt(stuBelt.beltId);
       const exploits = (stuBelt.earnedBadges || []).map(id => {
         const d = BELT_BADGES_DEF.find(x => x.id === id);
         return d ? `${d.emoji} ${d.name}` : '';
@@ -3878,7 +3919,7 @@ const EX_STORAGE_PREFIX = 'paul_hermann_exerciceur_v1_';
         inner = _accLockedBoxHtml('🥋', 'Ceintures de calcul — Bientôt en classe', 'Ton professeur n’a pas encore ouvert les Ceintures de calcul pour ta classe.');
       } else if (defisSubTab === 'belts') {
         const bMap = loadStudentBelts();
-        const bObj = STU_BELTS.find(b => b.id === stuBelt.beltId) || STU_BELTS[0];
+        const bObj = _findAnyStuBelt(stuBelt.beltId);
         const gamif = loadBeltGamif();
         if (stuBelt.phase === 'playing') {
           const cq = stuBelt.questions[stuBelt.idx];
@@ -3887,7 +3928,7 @@ const EX_STORAGE_PREFIX = 'paul_hermann_exerciceur_v1_';
           inner = `
             <div class="auto-stage" style="border-top:5px solid ${bObj.border};">
               <div class="auto-meta-bar">
-                <span>${bObj.emoji} <strong>${bObj.isDan ? bObj.name : 'Ceinture ' + bObj.name}</strong> ${isTrain ? '<span class="passport-pill" style="background:#e0f2fe; color:#0369a1;">🎯 Entraînement libre</span>' : '<span class="passport-pill" style="background:#fef3c7; color:#92400e;">🏆 Passage officiel</span>'} • Q <strong>${stuBelt.idx + 1} / ${stuBelt.questions.length || 10}</strong></span>
+                <span>${bObj.emoji} <strong>${_formatStuBeltLabel(bObj)}</strong> ${isTrain ? '<span class="passport-pill" style="background:#e0f2fe; color:#0369a1;">🎯 Entraînement libre</span>' : '<span class="passport-pill" style="background:#fef3c7; color:#92400e;">🏆 Passage officiel</span>'} • Q <strong>${stuBelt.idx + 1} / ${stuBelt.questions.length || 10}</strong></span>
                 <div style="display:flex; align-items:center; gap:8px;">
                   ${stuBelt.combo >= 3 ? `<span class="combo-pill">🔥 Série ×${stuBelt.combo}</span>` : ''}
                   ${isTrain ? `<span style="font-size:0.84rem; font-weight:800; color:#0369a1;">Sans chrono</span>` : `<span>⏳ <strong id="stuBeltClock" style="font-family:monospace; font-size:1.05rem;">${formatChrono(stuBelt.remSec)}</strong></span>`}
@@ -3930,7 +3971,7 @@ const EX_STORAGE_PREFIX = 'paul_hermann_exerciceur_v1_';
           inner = `
             <div class="auto-stage" style="background:${isTrain ? '#f0f9ff' : (stuBelt.passed ? 'linear-gradient(135deg,#f0fdf4,#fef9c3)' : '#fef2f2')}; border:2px solid ${isTrain ? '#0284c7' : (stuBelt.passed ? '#16a34a' : '#fca5a5')};">
               <div style="font-size:1.42rem; font-weight:900; color:${isTrain ? '#0369a1' : (stuBelt.passed ? '#14532d' : '#991b1b')};">
-                ${isTrain ? `🎯 Entraînement terminé — ${bObj.emoji} ${bObj.isDan ? bObj.name : 'Ceinture ' + bObj.name}` : (stuBelt.passed ? `🎉 ${bObj.emoji} ${bObj.isDan ? bObj.name : 'Ceinture ' + bObj.name} VALIDÉE !` : `💪 ${bObj.isDan ? bObj.name : 'Ceinture ' + bObj.name} : encore un petit effort !`)}
+                ${isTrain ? `🎯 Entraînement terminé — ${bObj.emoji} ${_formatStuBeltLabel(bObj)}` : (stuBelt.passed ? `🎉 ${bObj.emoji} ${_formatStuBeltLabel(bObj)} VALIDÉE !` : `💪 ${_formatStuBeltLabel(bObj)} : encore un petit effort !`)}
               </div>
               <div style="font-size:1rem; font-weight:800;">
                 Score : <strong>${stuBelt.ok} / ${stuBelt.questions.length || 10}</strong>
@@ -3955,32 +3996,63 @@ const EX_STORAGE_PREFIX = 'paul_hermann_exerciceur_v1_';
               </div>
             </div>`;
         } else {
-          const doneN = Object.keys(bMap).length;
+          const allLevelsMeta = (window.BELT_LEVELS_META && window.BELT_LEVELS_META.length)
+            ? window.BELT_LEVELS_META
+            : [{ id: '4e', label: '4e', icon: '📕', title: 'Programme 4e + 3 DAN', sub: 'Parcours complet 4e', accent: '#4f46e5', bg: '#eef2ff', border: '#a5b4fc' }];
+          if (!_isBeltLvlOk(stuBelt.level)) {
+            const firstOkLvl = allLevelsMeta.find(l => _isBeltLvlOk(l.id));
+            if (firstOkLvl) stuBelt.level = firstOkLvl.id;
+          }
+          const curLvlMeta = allLevelsMeta.find(l => l.id === stuBelt.level) || allLevelsMeta[allLevelsMeta.length - 1];
+          const curBelts = _getStuBeltListForLevel(curLvlMeta.id);
+          const lvlDoneN = curBelts.filter(b => !!bMap[b.id]).length;
+          const totalDoneAll = Object.keys(bMap).length;
+          const lvlPct = curBelts.length ? Math.round((lvlDoneN / curBelts.length) * 100) : 0;
           const quests = getStudentQuestsList(gamif);
           const curTheme = applySavedStudentTheme();
-          const beltTitle = getBeltTitleFromCount(doneN);
+          const beltTitle = getBeltTitleFromCount(totalDoneAll);
+
           inner = `
             <div class="boss-card">
               <div>
                 <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
-                  <div style="font-size:1.08rem; font-weight:900; color:#1e1b4b;">🥋 Parcours Ceintures &amp; DAN de Calcul 4<sup>e</sup> (${doneN} / 10 validés)</div>
+                  <div style="font-size:1.08rem; font-weight:900; color:#1e1b4b;">🥋 Ceintures de Calcul — ${curLvlMeta.icon} ${escapeHtml(curLvlMeta.title)} (${lvlDoneN} / ${curBelts.length})</div>
                   <div style="display:flex; gap:6px; flex-wrap:wrap;">
-                    <span class="passport-pill" style="background:#fef3c7; color:#92400e; font-weight:900;">${beltTitle}</span>
-                    <span class="passport-pill" style="background:#eef2ff; color:#312e81; font-weight:900;">📈 ${Math.round((doneN / 10) * 100)} %</span>
+                    <span class="passport-pill" style="background:#fef3c7; color:#92400e; font-weight:900;">${beltTitle} (${totalDoneAll} total)</span>
+                    <span class="passport-pill" style="background:#eef2ff; color:#312e81; font-weight:900;">📈 ${lvlPct} %</span>
                   </div>
                 </div>
-                <div style="font-size:0.84rem; color:#475569; font-weight:600; margin-top:2px;">Entraîne-toi librement avec explications, puis lance le <strong>Passage officiel</strong> (chrono + code Pronote + badges + diplôme) !</div>
+                <div style="font-size:0.84rem; color:#475569; font-weight:600; margin-top:2px;">Choisis ton niveau de départ pour consolider tes bases (<strong>CE2–CM1 → CM2 → 6e → 5e → 4e</strong>), entraîne-toi librement puis valide le <strong>Passage officiel</strong> !</div>
+
+                <div style="display:flex; gap:6px; flex-wrap:wrap; margin-top:10px;">
+                  ${allLevelsMeta.map(lv => {
+                    const lvOk = _isBeltLvlOk(lv.id);
+                    const lvList = _getStuBeltListForLevel(lv.id);
+                    const lvCnt = lvList.filter(b => !!bMap[b.id]).length;
+                    const isAct = (lv.id === curLvlMeta.id);
+                    return `<button type="button" onclick="selectStudentBeltLevel('${lv.id}')" class="${lvOk ? '' : 'ph-locked-card'}" style="padding:6px 12px; border-radius:999px; border:2px solid ${isAct ? lv.accent : (lvOk ? lv.border : '#cbd5e1')}; background:${isAct ? lv.accent : (lvOk ? lv.bg : '#f1f5f9')}; color:${isAct ? '#ffffff' : (lvOk ? '#0f172a' : '#64748b')}; font-size:0.8rem; font-weight:900; cursor:${lvOk ? 'pointer' : 'not-allowed'}; font-family:inherit; display:inline-flex; align-items:center; gap:5px;">
+                      <span>${lvOk ? lv.icon : '🔒'} ${escapeHtml(lv.label)}</span>
+                      <span style="font-size:0.7rem; padding:1px 6px; border-radius:999px; background:${isAct ? 'rgba(255,255,255,0.22)' : 'rgba(15,23,42,0.08)'};">${lvCnt}/${lvList.length}</span>
+                    </button>`;
+                  }).join('')}
+                </div>
+
+                <div style="margin-top:8px; background:${curLvlMeta.bg}; border:1.5px solid ${curLvlMeta.border}; border-radius:11px; padding:7px 12px; font-size:0.8rem; font-weight:700; color:#1e293b;">
+                  ${curLvlMeta.icon} <strong>${escapeHtml(curLvlMeta.title)} :</strong> ${escapeHtml(curLvlMeta.sub)}
+                </div>
+
                 <div style="margin-top:10px; background:var(--bg-body, #f8fafc); border:1.5px solid #cbd5e1; border-radius:12px; padding:10px 12px;">
                   <div style="height:8px; background:#e2e8f0; border-radius:999px; overflow:hidden; margin-bottom:10px;">
-                    <div style="height:100%; width:${Math.round((doneN / 10) * 100)}%; background:linear-gradient(90deg,#22c55e,#3b82f6,#f59e0b); transition:width 0.3s ease;"></div>
+                    <div style="height:100%; width:${lvlPct}%; background:linear-gradient(90deg,#22c55e,#3b82f6,#f59e0b); transition:width 0.3s ease;"></div>
                   </div>
                   <div style="display:flex; justify-content:space-between; gap:4px; overflow-x:auto; padding-bottom:2px;">
-                    ${STU_BELTS.map((b, idx) => {
+                    ${curBelts.map((b, idx) => {
                       const ok = !!bMap[b.id];
-                      const isNext = !ok && (idx === 0 || !!bMap[STU_BELTS[idx - 1].id]);
-                      return `<button type="button" onclick="startStudentBelt('${b.id}', 'exam')" title="${b.isDan ? b.name : 'Ceinture ' + b.name}${ok ? ' — Validée (' + bMap[b.id].score + '/' + (b.nbQ || 10) + ')' : ''}" style="flex:1; min-width:56px; border:2px solid ${ok ? '#16a34a' : (isNext ? '#4f46e5' : b.border)}; background:${ok ? '#dcfce7' : (isNext ? '#eef2ff' : b.bg)}; border-radius:10px; padding:5px 4px; cursor:pointer; display:flex; flex-direction:column; align-items:center; gap:2px; font-family:inherit;">
+                      const isNext = !ok && (idx === 0 || !!bMap[curBelts[idx - 1].id]);
+                      const shortLbl = b.shortName || b.name.replace('Ceinture ', '');
+                      return `<button type="button" onclick="startStudentBelt('${b.id}', 'exam')" title="${_formatStuBeltLabel(b)}${ok ? ' — Validée (' + bMap[b.id].score + '/' + (b.nbQ || 10) + ')' : ''}" style="flex:1; min-width:56px; border:2px solid ${ok ? '#16a34a' : (isNext ? '#4f46e5' : b.border)}; background:${ok ? '#dcfce7' : (isNext ? '#eef2ff' : b.bg)}; border-radius:10px; padding:5px 4px; cursor:pointer; display:flex; flex-direction:column; align-items:center; gap:2px; font-family:inherit;">
                         <span style="font-size:1rem;">${ok ? '✅' : b.emoji}</span>
-                        <span style="font-size:0.65rem; font-weight:900; color:${ok ? '#166534' : b.color}; white-space:nowrap;">${b.name}</span>
+                        <span style="font-size:0.65rem; font-weight:900; color:${ok ? '#166534' : b.color}; white-space:nowrap;">${escapeHtml(shortLbl)}</span>
                       </button>`;
                     }).join('')}
                   </div>
@@ -3999,7 +4071,7 @@ const EX_STORAGE_PREFIX = 'paul_hermann_exerciceur_v1_';
                   <div style="font-size:0.8rem; font-weight:900; color:#1e1b4b; margin-top:4px;">🎨 Thèmes du Portail (débloqués par tes ceintures) :</div>
                   <div style="display:flex; flex-wrap:wrap; gap:5px;">
                     ${STU_THEMES.map(th => {
-                      const unlocked = doneN >= th.req;
+                      const unlocked = totalDoneAll >= th.req;
                       return `<button type="button" class="theme-chip-btn ${curTheme === th.id ? 'is-active' : ''} ${!unlocked ? 'is-locked' : ''}" onclick="selectStudentTheme('${th.id}')" title="${unlocked ? 'Activer le thème ' + th.name : 'Débloqué dès ' + th.req + ' ceintures validées'}">${th.emoji} ${th.name}${!unlocked ? ` (🔒 ${th.req})` : ''}</button>`;
                     }).join('')}
                   </div>
@@ -4018,17 +4090,18 @@ const EX_STORAGE_PREFIX = 'paul_hermann_exerciceur_v1_';
               </div>
 
               <div class="boss-grid">
-                ${STU_BELTS.map((b, i) => {
+                ${curBelts.map((b, i) => {
                   const okInfo = bMap[b.id];
-                  const prevOk = i === 0 || !!bMap[STU_BELTS[i - 1].id];
+                  const prevOk = i === 0 || !!bMap[curBelts[i - 1].id];
+                  const uInfo = (b.level === '4e' && window.CALC_BELTS_UNIFIED) ? (window.CALC_BELTS_UNIFIED.find(x => x.id === b.id) || b) : b;
                   return `
                     <div class="boss-ch-tile ${okInfo ? 'beaten' : ''}" style="border-left:5px solid ${b.border}; background:${okInfo ? '#f0fdf4' : b.bg};">
                       <div style="display:flex; justify-content:space-between; width:100%; align-items:center; gap:6px;">
-                        <strong style="font-size:0.94rem; color:${b.color};">${b.emoji} ${b.isDan ? b.name : 'Ceinture ' + b.name}</strong>
+                        <strong style="font-size:0.94rem; color:${b.color};">${b.emoji} ${_formatStuBeltLabel(b)}</strong>
                         <span style="font-size:0.74rem; font-weight:900; color:${okInfo ? '#15803d' : (prevOk ? '#4338ca' : '#64748b')};">${okInfo ? `✅ ${okInfo.score}/${b.nbQ || 10}` : (prevOk ? '▶ Prêt' : '🔓 Libre')}</span>
                       </div>
-                      <div style="font-size:0.78rem; color:#475569; font-weight:600; text-align:left;">${(window.CALC_BELTS_UNIFIED && window.CALC_BELTS_UNIFIED.find(x => x.id === b.id)?.desc) || b.desc}</div>
-                      ${(window.CALC_BELTS_UNIFIED && window.CALC_BELTS_UNIFIED.find(x => x.id === b.id)?.skills) ? `<div style="display:flex; flex-wrap:wrap; gap:4px; margin-top:4px; text-align:left;">${window.CALC_BELTS_UNIFIED.find(x => x.id === b.id).skills.map(s => `<span style="font-size:0.68rem; font-weight:800; padding:2px 6px; border-radius:999px; background:rgba(255,255,255,0.85); border:1px solid ${b.border}; color:${b.color};">${s}</span>`).join('')}</div>` : ''}
+                      <div style="font-size:0.78rem; color:#475569; font-weight:600; text-align:left;">${uInfo.desc || b.desc}</div>
+                      ${(uInfo.skills && uInfo.skills.length) ? `<div style="display:flex; flex-wrap:wrap; gap:4px; margin-top:4px; text-align:left;">${uInfo.skills.map(s => `<span style="font-size:0.68rem; font-weight:800; padding:2px 6px; border-radius:999px; background:rgba(255,255,255,0.85); border:1px solid ${b.border}; color:${b.color};">${s}</span>`).join('')}</div>` : ''}
                       <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; width:100%; margin-top:6px; padding-top:6px; border-top:1px dashed rgba(148,163,184,0.45); gap:5px;">
                         <button type="button" class="btn btn-secondary" style="padding:3px 8px; font-size:0.72rem;" onclick="window.openBeltTipsModal && window.openBeltTipsModal('${b.id}', true);">💡 Astuces</button>
                         <button type="button" class="btn btn-secondary" style="padding:3px 8px; font-size:0.72rem; background:#e0f2fe; color:#0369a1; border-color:#7dd3fc;" onclick="startStudentBelt('${b.id}', 'train');">🎯 Entraîner</button>
@@ -4310,7 +4383,7 @@ const EX_STORAGE_PREFIX = 'paul_hermann_exerciceur_v1_';
           <button type="button" class="defis-subbtn ${defisSubTab === 'daily' ? 'active' : ''}" onclick="openStudentDailyChallenge()">📅 Défi du jour (3 Q.)</button>
           <button type="button" class="defis-subbtn ${defisSubTab === 'prepds' ? 'active' : ''}" onclick="defisSubTab='prepds'; renderDefisPanel();">🎯 Préparer mon contrôle</button>
           <button type="button" class="defis-subbtn ${defisSubTab === 'boss' ? 'active' : ''}" onclick="defisSubTab='boss'; renderDefisPanel();">👑 Boss (${beatenCount}/19)</button>
-          <button type="button" class="defis-subbtn ${defisSubTab === 'belts' ? 'active' : ''}" onclick="defisSubTab='belts'; renderDefisPanel();">🥋 Ceintures (${Object.keys(loadStudentBelts()).length}/10)</button>
+          <button type="button" class="defis-subbtn ${defisSubTab === 'belts' ? 'active' : ''}" onclick="defisSubTab='belts'; renderDefisPanel();">🥋 Ceintures (${Object.keys(loadStudentBelts()).length})</button>
           <button type="button" class="defis-subbtn ${defisSubTab === 'can' ? 'active' : ''}" onclick="openStudentCourseNombres()">🏃‍♂️ Course aux Nombres (/30)</button>
           <button type="button" class="defis-subbtn ${defisSubTab === 'dsblanc' ? 'active' : ''}" onclick="defisSubTab='dsblanc'; renderDefisPanel();">📝 DS Blanc (/20)</button>
           <button type="button" class="defis-subbtn ${defisSubTab === 'dictation' ? 'active' : ''}" onclick="defisSubTab='dictation'; renderDefisPanel();">🎙️ Calcul Dicté (Audio)</button>`,
