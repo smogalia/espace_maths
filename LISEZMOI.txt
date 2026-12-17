@@ -1,32 +1,29 @@
-ESPACE VIDÉOPROJECTION MATHS 4e — COLLÈGE PAUL HERMANN (v217)
-Mission de la Semaine par Classe + Cohérence Jeux/Chapitres + Journal Cloud Complet
-===================================================================================
+ESPACE VIDÉOPROJECTION MATHS 4e — COLLÈGE PAUL HERMANN (v218)
+Diagnostic d'Erreur dans les Ceintures + 10 Modèles Rédaction Guidée + Détail Erreurs Prof
+==========================================================================================
 
-1. NOUVEAUTÉS DE LA VERSION v217 (Aucune migration SQL requise !)
+1. NOUVEAUTÉS DE LA VERSION v218 (Aucune migration SQL requise !)
 -----------------------------------------------------------------
-1) 📌 Mission / Consigne de la semaine poussée en direct par classe (`js/access_control.js`,
-   `js/v208_pedago.js`, `css/eleves.css`) :
-   * Dans « 🔐 Accès Élèves par Classe », rédige une consigne hebdomadaire pour chaque classe
-     avec un bouton raccourci optionnel (Tables 2–10, Ceintures, Défi du jour, Automatismes,
-     Exerciseurs, Parcours, Rédaction guidée, Jeux).
-   * Publié en 1 clic dans Supabase : le bandeau doré prioritaire s'affiche aussitôt en haut
-     du Portail Élèves (modes clair & sombre).
-2) 🕹️ Cohérence totale des Jeux Élèves avec les chapitres débloqués (`js/jeux_eleves.js`) :
-   * Tous les jeux (Morpion, Puissance 4, Bataille Navale, Duel Chrono, Pyramide, Pixel Art,
-     Labyrinthe et Memory) filtrent automatiquement leurs thèmes et le mode « 🔀 Mix » sur
-     les chapitres ouverts pour la classe ; les thèmes futurs apparaissent grisés 🔒 (bientôt).
-3) 📊 Journal d'activités Cloud complet (`js/jeux_eleves.js`, `js/eleves_app.js`) :
-   * Remontée temps réel dans Supabase (`activity_logs`) des Jeux vs IA (`JEU`), Boss (`BOSS`),
-     Cadenas (`CADENAS`), Course aux Nombres (`CAN`), Simulation DNB (`DNB`), Rituel (`RITUEL`)
-     et Automatismes (`AUTO`).
-4) 🛡️ Blindage Prénoms & Apostrophes (`js/cloud_sync.js`) :
-   * Correctif définitif des noms contenant une apostrophe (ex : N'DIAYE, D'AMOUR) dans le
-     tableau Codes & Cartes Élèves (`data-stuname`) et préservation garantie de `fnEnc`.
-- Cache PWA v217 (`maths4e-paul-hermann-v217`).
+1) 🔎 Diagnostic d'erreur ciblé intégré aux Ceintures de calcul (`js/eleves_app.js`) :
+   * En mode Entraînement libre ET dans le bilan final de chaque passage de ceinture,
+     les erreurs classiques (signe de relatifs, carré sans parenthèses, addition naïve de
+     fractions, exposants, calcul littéral, équations) déclenchent immédiatement une carte
+     diagnostique expliquant POURQUOI le calcul est faux.
+2) ✍️ 4 nouveaux modèles de Rédaction Guidée pas à pas — 10 modèles au total
+   (`js/redaction_guidee.js`, `js/access_control.js`, `index.html`, `js/eleves_app.js`) :
+   * 📐 Cosinus d'un angle aigu (calcul d'un côté adjacent)
+   * 🍰 Addition de deux fractions (dénominateurs multiples)
+   * 🔟 Écriture scientifique (grands et petits nombres, a × 10ⁿ)
+   * 🚗 Vitesse moyenne (v = d ÷ t, grandeurs composées)
+   * Filtrage automatique selon les chapitres débloqués pour chaque classe dans « 🔐 Accès Élèves ».
+3) 👤 Fiche individuelle Prof augmentée (`js/cloud_sync.js`) :
+   * Bouton « 🔎 Voir le détail (X) » dans la fiche de chaque élève affichant ses questions
+     exactes en blocage dans le Carnet d'erreurs (énoncé, réponse attendue, explication,
+     avancement de réparation 0/2 ou 1/2) + bouton « 📋 Copier bilan erreurs ».
+- Cache PWA v218 (`maths4e-paul-hermann-v218`).
 
-2. FICHIERS POUR GITHUB (11 fichiers en 4 dossiers — NE PAS uploader cloud_setup/ ni cloud_config.js)
------------------------------------------------------------------------------------------------------
-- css/         : eleves.css
+2. FICHIERS POUR GITHUB (9 fichiers en 3 dossiers — NE PAS uploader cloud_setup/ ni cloud_config.js)
+----------------------------------------------------------------------------------------------------
 - exerciceurs/ : exerciceur_core.js
-- js/          : jeux_eleves.js, eleves_app.js, access_control.js, v208_pedago.js, cloud_sync.js
+- js/          : eleves_app.js, redaction_guidee.js, access_control.js, cloud_sync.js
 - Racine /     : index.html, eleves.html, sw.js, LISEZMOI.txt
