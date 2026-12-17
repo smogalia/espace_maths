@@ -1,32 +1,31 @@
-ESPACE VIDÉOPROJECTION MATHS 4e — COLLÈGE PAUL HERMANN (v212 — Étape 3/3 Finale)
-Ceintures de Calcul Multi-Niveaux (CE2–CM1, CM2, 6e, 5e, 4e + 3 DAN) + Accès par Classe
-=======================================================================================
+ESPACE VIDÉOPROJECTION MATHS 4e — COLLÈGE PAUL HERMANN (v213)
+Verrouillage Sécurisé du Portail Professeur (index.html) + Anti-Contournement Exerciseurs
+=========================================================================================
 
-1. NOUVEAUTÉS DE LA VERSION v212 (Étape 3 sur 3 — Ensemble v210→v212 complet !)
-------------------------------------------------------------------------------
-1) 🥋 Ceintures de Calcul Multi-Niveaux — 5 niveaux / 38 paliers (`js/ceintures_niveaux.js`) :
-   * 🌱 CE2–CM1 (7 ceintures) : additions/soustractions, compléments à 10/20/100, tables,
-     doubles/moitiés/quarts, divisions exactes, centaines & heures→minutes.
-   * 🌿 CM2 (7 ceintures) : compléments à 1 000, décimaux (+/−), ×/÷ 10-100-1 000, fractions
-     simples, ×0,5, division euclidienne, conversions usuelles & périmètres.
-   * 📘 6e (7 ceintures) : calcul astucieux (+19/−9/25×4), décimaux × entier & compléments à 1,
-     ×/÷ 0,1 et 0,01, fractions égales, pourcentages simples (10/20/25/50 %), aires & durées.
-   * 📙 5e (7 ceintures) : priorités opératoires, relatifs (+/−, a−(−b)), fractions à dénom.
-     multiples, calcul littéral 5e (substitution, réduction, distributivité), angles & prop.
-   * 📕 4e (7 ceintures + 3 DAN existants) : 100 % rétro-compatibles.
-2) 🎓 Portail Élèves (`js/eleves_app.js`) :
-   * Sélecteur de niveau (🌱 CE2–CM1 → 📕 4e) avec compteurs par niveau, respect automatique
-     des niveaux ouverts dans « 🔐 Accès Élèves », astuces dédiées, entraînement libre,
-     passage officiel (chrono + code Pronote + badges + diplôme imprimable) et synchro Cloud.
-3) 📺 Vidéoprojection TBI, Coupons PDF A/B & Suivi classe (`js/ateliers_v133.js`, `js/cloud_sync.js`) :
-   * Sélecteur de niveau dans le module prof Ceintures (projection TBI + coupons A/B 4 par A4
-     pour différencier facilement en classe) et dans la grille « 🏅 Suivi classe » (avec export PDF).
-   * Toutes les ceintures validées (y compris CE2–CM1, CM2, 6e et 5e) font avancer la
-     Jauge Collective TBI de la classe !
-- Cache PWA v212 (`maths4e-paul-hermann-v212`).
+1. NOUVEAUTÉS DE LA VERSION v213 (Aucune migration SQL requise !)
+-----------------------------------------------------------------
+1) 🔐 Verrouillage complet du Portail Professeur (`index.html`, `js/access_control.js`, `css/app.css`) :
+   * Anti-flash dès la milliseconde 0 (`body.ph-teacher-locked`) : aucun contenu enseignant,
+     corrigé ou tableau de suivi n'apparaît avant authentification.
+   * Vérification en direct du Secret Professeur via Supabase (hash SHA-256 + délai anti-brute-force
+     de 1,5 s) — le même Secret Prof déjà configuré !
+   * Mode « 🔒 PC de salle partagé » (coché par défaut sur tout nouvel appareil) : la session est
+     détruite automatiquement dès la fermeture du navigateur.
+   * Mode PC personnel : décocher la case une seule fois autorise la reconnexion hors-ligne
+     sécurisée (empreinte SHA-256 salée locale, jamais de blocage si le Wi-Fi coupe en cours !).
+   * Bouton « 🔒 » en 1 clic dans la barre supérieure, dans « ⚙️ ▾ » et via Ctrl+K pour verrouiller
+     instantanément l'écran du TBI.
+   * Bouton direct « 🎓 Je suis élève → Aller au Portail Élèves » sur l'écran de verrouillage.
+2) 🛡️ Durcissement Exerciseurs & Correctif détection page Prof (`js/access_control.js`, `js/core.js`, `js/cloud_sync.js`) :
+   * Fermeture de la faille `?from=espace` : taper manuellement `?from=espace` sur un téléphone
+     élève ne contourne plus le verrouillage ; seuls les exerciseurs lancés depuis un Portail Prof
+     réellement déverrouillé s'ouvrent librement au TBI.
+   * Correctif `isTeacherPage()` (`#viewHub`) dans `access_control.js` et `cloud_sync.js`.
+- Cache PWA v213 (`maths4e-paul-hermann-v213`).
 
-2. FICHIERS POUR GITHUB (9 fichiers en 3 dossiers — NE PAS uploader cloud_setup/ ni cloud_config.js)
+2. FICHIERS POUR GITHUB (8 fichiers en 4 dossiers — NE PAS uploader cloud_setup/ ni cloud_config.js)
 ----------------------------------------------------------------------------------------------------
-- js/          : ceintures_niveaux.js (nouveau), eleves_app.js, ateliers_v133.js, cloud_sync.js
+- css/         : app.css
 - exerciceurs/ : exerciceur_core.js
+- js/          : access_control.js, cloud_sync.js, core.js
 - Racine /     : index.html, eleves.html, sw.js, LISEZMOI.txt
