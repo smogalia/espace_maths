@@ -1,5 +1,5 @@
 /* ==========================================================================
- * SALLE DE JEUX ÉLÈVES & MODE CONTRE L'ORDINATEUR (IA 3 NIVEAUX) — 4e (v134)
+ * SALLE DE JEUX ÉLÈVES & MODE CONTRE L'ORDINATEUR (IA 3 NIVEAUX) — 4e (v215)
  * Collège Paul Hermann • 100 % hors-ligne, 0 compte, 100 % RGPD
  *   1. ⭕ Morpion Maths (3×3 / 4×4) — 🤖 vs Ordinateur (3 niv.) ou 👥 2J
  *   2. 🔴🟡 Puissance 4 Maths (6×5 gravité) — 🤖 vs Ordinateur (3 niv.) ou 👥 2J
@@ -106,6 +106,7 @@ function stopAllStuGameTimers() {
   if (stuDuelAi.barInterval) { clearInterval(stuDuelAi.barInterval); stuDuelAi.barInterval = null; }
   if (stuDuelAi.nextTimer) { clearTimeout(stuDuelAi.nextTimer); stuDuelAi.nextTimer = null; }
   if (stuMorp.cpuTimer) { clearTimeout(stuMorp.cpuTimer); stuMorp.cpuTimer = null; }
+  if (stuMorp.timerHandle) { clearInterval(stuMorp.timerHandle); stuMorp.timerHandle = null; }
   if (stuC4.cpuTimer) { clearTimeout(stuC4.cpuTimer); stuC4.cpuTimer = null; }
   if (stuBn.cpuTimer) { clearTimeout(stuBn.cpuTimer); stuBn.cpuTimer = null; }
   if (stuMemAi.cpuTimer) { clearTimeout(stuMemAi.cpuTimer); stuMemAi.cpuTimer = null; }
@@ -127,7 +128,9 @@ function switchStuGame(gameKey) {
 }
 
 /* ==========================================================================
- * JEU 1 : ⭕ MORPION MATHS (3×3 / 4×4 — 🤖 vs ORDINATEUR ou 👥 2J)
+ * JEU 1 : ⭕ MORPION MATHS — PARITÉ COMPLÈTE TBI (v215)
+ * Grilles 3×3 / 4×4 (3 ou 4) • 🤖 IA / 👥 2J / 👥 3J • 4 choix / 6 choix / Libre
+ * ⏱️ Chrono par question • ⚡ Vol de case • 🎁 Cases Mystère (Tour+, 🛡️, ⭐ XP)
  * ========================================================================== */
 function renderStuQcmOrFree(answerMode, q, optsHtml, inputId, submitJs, disabled = false) {
   const expected = q && q.options ? q.options[q.correctIdx] : '';
@@ -138,22 +141,65 @@ function renderStuQcmOrFree(answerMode, q, optsHtml, inputId, submitJs, disabled
   return `${badge}${optsHtml}`;
 }
 
-function stuModeSelectHtml(stateName, curMode, extraOnchange = '') {
+function stuModeSelectHtml(stateName, curMode, extraOnchange = '', allowSix = false) {
   return `<select class="auto-select" onchange="${stateName}.answerMode=this.value; ${extraOnchange}">
-    <option value="qcm" ${curMode !== 'free' ? 'selected' : ''}>🎯 QCM (4 choix)</option>
+    <option value="qcm" ${curMode !== 'free' && curMode !== 'qcm6' ? 'selected' : ''}>🎯 QCM (4 choix)</option>
+    ${allowSix ? `<option value="qcm6" ${curMode === 'qcm6' ? 'selected' : ''}>🎯 6 choix (Anti-hasard)</option>` : ''}
     <option value="free" ${curMode === 'free' ? 'selected' : ''}>✍️ Réponse libre</option>
   </select>`;
+}
+
+function stuExpandOptionsToSix(q) {
+  if (!q || !Array.isArray(q.options) || q.options.length >= 6) return q;
+  const correctStr = String(q.options[q.correctIdx] || '');
+  const plain = correctStr.replace(/<[^>]+>/g, '').trim();
+  const m = plain.match(/^(x\s*=\s*)?([−-]?\d+(?:,\d+)?)(.*)$/);
+  if (!m || /<sup|<math|frac/i.test(correctStr)) return q;
+  const prefix = m[1] || '';
+  const numVal = parseFloat(m[2].replace('−', '-').replace(',', '.'));
+  const suffix = m[3] || '';
+  if (isNaN(numVal)) return q;
+  const isInt = Math.abs(numVal - Math.round(numVal)) < 1e-6;
+  const fmtN = (v) => {
+    const rounded = isInt ? Math.round(v) : Math.round(v * 100) / 100;
+    const absStr = String(Math.abs(rounded)).replace('.', ',');
+    return rounded < 0 ? `−${absStr}` : absStr;
+  };
+  const xSym = (typeof xVar === 'function') ? xVar() : 'x';
+  const step = isInt ? (Math.abs(numVal) >= 25 ? 5 : 1) : 0.5;
+  const extras = [
+    numVal + step, numVal - step, numVal + step * 2, numVal - step * 2,
+    numVal + step * 3, -numVal, numVal + 10, Math.max(0, numVal - 3)
+  ].map(v => `${prefix ? `${xSym} = ` : ''}${fmtN(v)}${suffix}`);
+
+  const pool = [...q.options];
+  for (const cand of extras) {
+    if (!pool.includes(cand)) pool.push(cand);
+    if (pool.length === 6) break;
+  }
+  const shuffled = shuffle(pool);
+  return { ...q, options: shuffled, correctIdx: shuffled.indexOf(correctStr) };
 }
 
 const stuMorp = {
   theme: 'mix',
   diff: 0,
-  answerMode: 'qcm',
-  grid: '3x3',    // '3x3' | '4x4'
-  opp: 'cpu',     // 'cpu' | '2p'
+  answerMode: 'qcm',   // 'qcm' | 'qcm6' | 'free'
+  grid: '3x3',         // '3x3' | '4x4' (aligner 3) | '4x4_4' (aligner 4)
+  opp: 'cpu',          // 'cpu' | '2p' | '3p'
   aiLevel: 'medium',
+  timerSec: 0,         // 0 (illimité) | 15 | 20 | 30
+  remSec: 0,
+  timerHandle: null,
+  allowSteal: false,   // ⚡ Vol de case adverse sur défi
+  enableMystery: true, // 🎁 Cases Mystère (+1 tour / 🛡️ bouclier / ⭐ +15 XP)
+  shields: {},         // { cellIdx: true }
+  mysteryMap: {},      // { cellIdx: 'extra_turn' | 'shield' | 'double_pts' }
+  revealedMystery: {}, // { cellIdx: 'extra_turn' | 'shield' | 'double_pts' }
+  bonusXp: 0,
+  isStealAttempt: false,
   board: Array(9).fill(null),
-  turn: 'X',      // 'X' (Élève / J1) | 'O' (Ordinateur / J2)
+  turn: 'X',           // 'X' | 'O' | 'T'
   selCell: null,
   q: null,
   cpuThinking: false,
@@ -167,9 +213,83 @@ const stuMorp = {
   valCode: ''
 };
 
+function getStuMorpGridCfg() {
+  if (stuMorp.grid === '4x4_4') return { size: 4, total: 16, winLen: 4 };
+  if (stuMorp.grid === '4x4') return { size: 4, total: 16, winLen: 3 };
+  return { size: 3, total: 9, winLen: 3 };
+}
+
+function getStuMorpPlayersOrder() {
+  return stuMorp.opp === '3p' ? ['X', 'O', 'T'] : ['X', 'O'];
+}
+
+function nextStuMorpTurn(cur) {
+  const order = getStuMorpPlayersOrder();
+  const idx = order.indexOf(cur);
+  return order[(idx + 1) % order.length];
+}
+
+function getStuMorpPlayerLabel(sym) {
+  if (sym === 'X') return stuMorp.opp === 'cpu' ? '❌ Toi' : '❌ Joueur 1';
+  if (sym === 'O') return stuMorp.opp === 'cpu' ? '🤖 Ordinateur' : '⭕ Joueur 2';
+  return '▲ Joueur 3';
+}
+
+function getStuMorpSymEmoji(sym) {
+  if (sym === 'X') return '❌';
+  if (sym === 'O') return stuMorp.opp === 'cpu' ? '🤖' : '⭕';
+  return '▲';
+}
+
+function stopStuMorpTimer() {
+  if (stuMorp.timerHandle) {
+    clearInterval(stuMorp.timerHandle);
+    stuMorp.timerHandle = null;
+  }
+}
+
+function startStuMorpCellTimer() {
+  stopStuMorpTimer();
+  const limit = Number(stuMorp.timerSec) || 0;
+  if (limit <= 0) { stuMorp.remSec = 0; return; }
+  stuMorp.remSec = limit;
+  stuMorp.timerHandle = setInterval(() => {
+    stuMorp.remSec--;
+    const el = document.getElementById('stuMorpTimerPill');
+    if (el) {
+      el.textContent = `⏱️ ${stuMorp.remSec} s`;
+      el.classList.toggle('urgent', stuMorp.remSec <= 5);
+    }
+    if (stuMorp.remSec <= 0) {
+      stopStuMorpTimer();
+      answerStuMorp(-1, null, true);
+    }
+  }, 1000);
+}
+
+function seedStuMorpMysteryCells(totalCells) {
+  stuMorp.mysteryMap = {};
+  stuMorp.revealedMystery = {};
+  stuMorp.shields = {};
+  if (!stuMorp.enableMystery) return;
+  const count = totalCells >= 16 ? 2 : 1;
+  const types = shuffle(['extra_turn', 'shield', 'double_pts']);
+  const indices = shuffle(Array.from({ length: totalCells }, (_, i) => i)).slice(0, count);
+  indices.forEach((cellIdx, k) => {
+    stuMorp.mysteryMap[cellIdx] = types[k % types.length];
+  });
+}
+
 function getStuMorpWinLines(grid) {
   if (grid === '3x3') {
     return [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+  }
+  if (grid === '4x4_4') {
+    const lines = [];
+    for (let r = 0; r < 4; r++) lines.push([r*4, r*4+1, r*4+2, r*4+3]);
+    for (let c = 0; c < 4; c++) lines.push([c, c+4, c+8, c+12]);
+    lines.push([0,5,10,15], [3,6,9,12]);
+    return lines;
   }
   // 4x4 : aligner 3
   const lines = [];
@@ -201,18 +321,22 @@ function checkStuMorpWinner() {
 
 function resetStuMorp() {
   if (stuMorp.cpuTimer) { clearTimeout(stuMorp.cpuTimer); stuMorp.cpuTimer = null; }
-  const size = stuMorp.grid === '3x3' ? 9 : 16;
-  stuMorp.board = Array(size).fill(null);
+  stopStuMorpTimer();
+  const cfg = getStuMorpGridCfg();
+  stuMorp.board = Array(cfg.total).fill(null);
   stuMorp.turn = 'X';
   stuMorp.selCell = null;
+  stuMorp.isStealAttempt = false;
   stuMorp.q = null;
   stuMorp.cpuThinking = false;
   stuMorp.winner = null;
   stuMorp.winLine = [];
   stuMorp.feedback = '';
+  stuMorp.bonusXp = 0;
   stuMorp.okCount = 0;
   stuMorp.totCount = 0;
   stuMorp.valCode = '';
+  seedStuMorpMysteryCells(cfg.total);
   stuMorp.status = stuMorp.opp === 'cpu'
     ? '❌ À toi de jouer contre l’Ordinateur : clique sur une case !'
     : '❌ Tour de Joueur 1 : clique sur une case !';
@@ -220,11 +344,25 @@ function resetStuMorp() {
 }
 
 function clickStuMorpCell(idx) {
-  if (stuMorp.winner || stuMorp.q || stuMorp.cpuThinking || stuMorp.board[idx]) return;
+  if (stuMorp.winner || stuMorp.q || stuMorp.cpuThinking) return;
+  const owner = stuMorp.board[idx];
+  const isSteal = owner !== null && owner !== stuMorp.turn;
+  if (owner === stuMorp.turn) return;
+  if (isSteal && (!stuMorp.allowSteal || stuMorp.shields[idx])) return;
+
   stuMorp.selCell = idx;
-  stuMorp.q = genDuelQuestion(stuMorp.theme, stuMorp.diff);
+  stuMorp.isStealAttempt = isSteal;
+  const effDiff = isSteal ? 3 : stuMorp.diff;
+  let q = genDuelQuestion(stuMorp.theme, effDiff);
+  const wantSix = (stuMorp.answerMode === 'qcm6') || (isSteal && stuMorp.answerMode === 'qcm');
+  if (wantSix) q = stuExpandOptionsToSix(q);
+  stuMorp.q = q;
   stuMorp.feedback = '';
-  stuGameBeep(520, 0.06);
+  stuMorp.status = isSteal
+    ? `⚡ TENTATIVE DE VOL ! ${getStuMorpPlayerLabel(stuMorp.turn)} tente de voler la case #${idx + 1} (Question Défi) !`
+    : `${getStuMorpPlayerLabel(stuMorp.turn)} : réponds juste pour prendre la case #${idx + 1} !`;
+  stuGameBeep(isSteal ? 660 : 520, 0.07);
+  startStuMorpCellTimer();
   renderStudentGamesPanel();
 }
 
@@ -234,64 +372,92 @@ function answerStuMorpFree() {
   if (!inp || !inp.value.trim()) return;
   const expected = stuMorp.q.options[stuMorp.q.correctIdx];
   const res = typeof checkFreeMathAnswer === 'function' ? checkFreeMathAnswer(inp.value, expected) : { ok: false, missingNote: null };
-  answerStuMorp(res.ok ? stuMorp.q.correctIdx : -1, res.missingNote);
+  answerStuMorp(res.ok ? stuMorp.q.correctIdx : -1, res.missingNote, false);
 }
 
-function answerStuMorp(optIdx, missingNote = null) {
+function answerStuMorp(optIdx, missingNote = null, timedOut = false) {
   if (!stuMorp.q || stuMorp.winner) return;
+  stopStuMorpTimer();
   const q = stuMorp.q;
-  const isRight = optIdx === q.correctIdx;
+  const isRight = !timedOut && optIdx === q.correctIdx;
   const goodAns = q.options[q.correctIdx];
   const cell = stuMorp.selCell;
   const cur = stuMorp.turn;
+  const wasSteal = stuMorp.isStealAttempt;
 
   stuMorp.q = null;
   stuMorp.selCell = null;
+  stuMorp.isStealAttempt = false;
   if (cur === 'X') {
     stuMorp.totCount++;
     if (isRight) stuMorp.okCount++;
   }
 
+  let extraTurn = false;
   if (isRight) {
     stuMorp.board[cell] = cur;
-    stuGameBeep(760, 0.1);
+    const myst = stuMorp.mysteryMap[cell];
+    let fbHtml = '';
+    if (myst) {
+      delete stuMorp.mysteryMap[cell];
+      stuMorp.revealedMystery[cell] = myst;
+      if (myst === 'extra_turn') {
+        extraTurn = true;
+        fbHtml = `<div class="sg-fb ok">🎁 <strong>CASE MYSTÈRE ! ⚡ +1 Tour gratuit !</strong> ${getStuMorpPlayerLabel(cur)} rejoue immédiatement !</div>`;
+      } else if (myst === 'shield') {
+        stuMorp.shields[cell] = true;
+        fbHtml = `<div class="sg-fb ok">🎁 <strong>CASE MYSTÈRE ! 🛡️ Bouclier activé</strong> sur la case #${cell + 1} (impossible à voler !).</div>`;
+      } else if (myst === 'double_pts') {
+        if (cur === 'X') stuMorp.bonusXp += 15;
+        fbHtml = `<div class="sg-fb ok">🎁 <strong>CASE MYSTÈRE ! ⭐ +15 XP bonus</strong> débloqué sur la case #${cell + 1} !</div>`;
+      }
+    } else if (wasSteal) {
+      fbHtml = `<div class="sg-fb ok">⚡ <strong>VOL RÉUSSI !</strong> ${getStuMorpPlayerLabel(cur)} s’empare de la case #${cell + 1} !${q.explain ? ` <em>(${q.explain})</em>` : ''}</div>`;
+    } else {
+      fbHtml = `<div class="sg-fb ok">✅ Bravo ! Case #${cell + 1} validée.${q.explain ? ` <em>(${q.explain})</em>` : ''}</div>`;
+    }
+    if (missingNote) fbHtml += `<div class="unit-reminder-pill">${escapeHtml(missingNote)}</div>`;
+    stuMorp.feedback = fbHtml;
+    stuGameBeep(extraTurn ? 880 : 760, 0.11);
+
     const w = checkStuMorpWinner();
     if (w) {
       stuMorp.winner = w;
       const aiCfg = AI_LEVELS[stuMorp.aiLevel] || AI_LEVELS.medium;
+      const bXp = stuMorp.bonusXp || 0;
       if (w === 'X') {
-        const xp = stuMorp.opp === 'cpu' ? aiCfg.xpWin : 30;
+        const xp = (stuMorp.opp === 'cpu' ? aiCfg.xpWin : 30) + bXp;
         stuMorp.valCode = recordStuGameOutcome('morpion', true, xp, stuMorp.okCount, stuMorp.totCount);
         stuMorp.status = stuMorp.opp === 'cpu'
-          ? `🏆 VICTOIRE contre l'Ordinateur (${aiCfg.label}) ! +${xp} XP`
-          : '🏆 Victoire de Joueur 1 (❌) !';
+          ? `🏆 VICTOIRE contre l'Ordinateur (${aiCfg.label}) ! +${xp} XP${bXp ? ` (dont +${bXp} bonus)` : ''}`
+          : `🏆 Victoire de Joueur 1 (❌) ! +${xp} XP`;
         stuGameBeep(920, 0.16);
       } else if (w === 'draw') {
-        stuMorp.valCode = recordStuGameOutcome('morpion', false, 15, stuMorp.okCount, stuMorp.totCount);
-        stuMorp.status = '🤝 Match nul ! (+15 XP)';
+        const xp = 15 + bXp;
+        stuMorp.valCode = recordStuGameOutcome('morpion', false, xp, stuMorp.okCount, stuMorp.totCount);
+        stuMorp.status = `🤝 Match nul ! (+${xp} XP)`;
       } else {
         stuMorp.status = stuMorp.opp === 'cpu'
           ? '🤖 L’Ordinateur gagne cette manche ! Prends ta revanche !'
-          : '🏆 Victoire de Joueur 2 (⭕) !';
+          : `🏆 Victoire de ${getStuMorpPlayerLabel(w)} !`;
       }
       renderStudentGamesPanel();
       return;
     }
-    stuMorp.turn = cur === 'X' ? 'O' : 'X';
-    stuMorp.feedback = `<div class="sg-fb ok">✅ Bravo ! Case #${cell + 1} validée.${q.explain ? ` <em>(${q.explain})</em>` : ''}${missingNote ? `<div class="unit-reminder-pill">${escapeHtml(missingNote)}</div>` : ''}</div>`;
+    if (!extraTurn) stuMorp.turn = nextStuMorpTurn(cur);
   } else {
     stuGameBeep(220, 0.13);
     if (cur === 'X') logStuGameMistake(q, 'Morpion Maths');
-    stuMorp.turn = cur === 'X' ? 'O' : 'X';
-    stuMorp.feedback = `<div class="sg-fb err">❌ Raté ! La bonne réponse était <strong>${goodAns}</strong>.${q.explain ? `<br>💡 ${q.explain}` : ''}</div>`;
+    stuMorp.turn = nextStuMorpTurn(cur);
+    stuMorp.feedback = `<div class="sg-fb err">${timedOut ? '⏰ Temps écoulé !' : '❌ Raté !'} ${wasSteal ? '🛡️ Vol manqué — ' : ''}La bonne réponse était <strong>${goodAns}</strong>.${q.explain ? `<br>💡 ${q.explain}` : ''}</div>`;
   }
 
   if (stuMorp.opp === 'cpu' && stuMorp.turn === 'O' && !stuMorp.winner) {
     runStuMorpCpu();
   } else {
-    stuMorp.status = stuMorp.turn === 'X'
-      ? (stuMorp.opp === 'cpu' ? '❌ À toi de jouer !' : '❌ Tour de Joueur 1')
-      : '⭕ Tour de Joueur 2';
+    stuMorp.status = extraTurn
+      ? `⚡ Tour bonus ! ${getStuMorpPlayerLabel(stuMorp.turn)} rejoue !`
+      : `${getStuMorpPlayerLabel(stuMorp.turn)} : clique sur une case${stuMorp.allowSteal ? ' libre ou ⚡ adverse' : ''} !`;
     renderStudentGamesPanel();
   }
 }
@@ -306,20 +472,36 @@ function runStuMorpCpu() {
     if (stuMorp.winner || stuMorp.turn !== 'O') return;
     const ai = AI_LEVELS[stuMorp.aiLevel] || AI_LEVELS.medium;
     const empties = [];
-    stuMorp.board.forEach((v, i) => { if (!v) empties.push(i); });
-    if (!empties.length) return;
+    const stealables = [];
+    stuMorp.board.forEach((v, i) => {
+      if (!v) empties.push(i);
+      else if (v !== 'O' && stuMorp.allowSteal && !stuMorp.shields[i]) stealables.push(i);
+    });
+    if (!empties.length && !stealables.length) return;
 
     const lines = getStuMorpWinLines(stuMorp.grid);
     let target = null;
+    let isSteal = false;
+
     if (Math.random() < ai.smart) {
-      // 1. Gagner immédiatement
+      // 1. Gagner immédiatement sur une case libre
       for (const l of lines) {
         const vals = l.map(i => stuMorp.board[i]);
         if (vals.filter(v => v === 'O').length === l.length - 1 && vals.includes(null)) {
           target = l[vals.indexOf(null)]; break;
         }
       }
-      // 2. Bloquer l'élève
+      // 1b. Gagner par vol de case si activé
+      if (target === null && stuMorp.allowSteal) {
+        for (const l of lines) {
+          const vals = l.map(i => stuMorp.board[i]);
+          if (vals.filter(v => v === 'O').length === l.length - 1) {
+            const idxInL = vals.findIndex((v, k) => v === 'X' && !stuMorp.shields[l[k]]);
+            if (idxInL !== -1) { target = l[idxInL]; isSteal = true; break; }
+          }
+        }
+      }
+      // 2. Bloquer l'élève sur une case libre
       if (target === null) {
         for (const l of lines) {
           const vals = l.map(i => stuMorp.board[i]);
@@ -328,40 +510,69 @@ function runStuMorpCpu() {
           }
         }
       }
-      // 3. Centre / coins
+      // 2b. Si l'élève menace ou qu'il y a une opportunité tactique de vol (20 % en mode Vol)
+      if (target === null && stuMorp.allowSteal && stealables.length && Math.random() < 0.22) {
+        target = stealables[Math.floor(Math.random() * stealables.length)];
+        isSteal = true;
+      }
+      // 3. Centre / coins libres
       if (target === null) {
         const pref = stuMorp.grid === '3x3' ? [4, 0, 2, 6, 8] : [5, 6, 9, 10, 0, 3, 12, 15];
         const good = pref.filter(i => !stuMorp.board[i]);
         if (good.length) target = good[0];
       }
     }
-    if (target === null) target = empties[Math.floor(Math.random() * empties.length)];
+    if (target === null) {
+      if (empties.length) target = empties[Math.floor(Math.random() * empties.length)];
+      else if (stealables.length) { target = stealables[Math.floor(Math.random() * stealables.length)]; isSteal = true; }
+    }
 
-    const cpuQ = genDuelQuestion(stuMorp.theme, stuMorp.diff);
-    const cpuOk = Math.random() < ai.acc;
+    const cpuQ = genDuelQuestion(stuMorp.theme, isSteal ? 3 : stuMorp.diff);
+    const cpuAcc = isSteal ? Math.max(0.35, ai.acc - 0.14) : ai.acc;
+    const cpuOk = Math.random() < cpuAcc;
     if (cpuOk) {
       stuMorp.board[target] = 'O';
+      let cpuExtra = false;
+      let mystNote = '';
+      const myst = stuMorp.mysteryMap[target];
+      if (myst) {
+        delete stuMorp.mysteryMap[target];
+        stuMorp.revealedMystery[target] = myst;
+        if (myst === 'extra_turn') {
+          cpuExtra = true;
+          mystNote = ' 🎁 Case Mystère : l’IA rejoue !';
+        } else if (myst === 'shield') {
+          stuMorp.shields[target] = true;
+          mystNote = ' 🎁 Case Mystère : bouclier 🛡️ activé !';
+        }
+      }
       stuGameBeep(460, 0.08);
       const w = checkStuMorpWinner();
       if (w) {
         stuMorp.winner = w;
+        const bXp = stuMorp.bonusXp || 0;
         if (w === 'draw') {
-          stuMorp.valCode = recordStuGameOutcome('morpion', false, 15, stuMorp.okCount, stuMorp.totCount);
-          stuMorp.status = '🤝 Match nul contre l’Ordinateur ! (+15 XP)';
+          stuMorp.valCode = recordStuGameOutcome('morpion', false, 15 + bXp, stuMorp.okCount, stuMorp.totCount);
+          stuMorp.status = `🤝 Match nul contre l’Ordinateur ! (+${15 + bXp} XP)`;
         } else {
-          recordStuGameOutcome('morpion', false, 10, stuMorp.okCount, stuMorp.totCount);
+          recordStuGameOutcome('morpion', false, 10 + bXp, stuMorp.okCount, stuMorp.totCount);
           stuMorp.status = `🤖 L’Ordinateur (${ai.label}) remporte la manche ! Prends ta revanche !`;
         }
         renderStudentGamesPanel();
         return;
       }
+      if (cpuExtra) {
+        stuMorp.feedback = `<div class="sg-fb ai">🤖 L’Ordinateur prend la <strong>case #${target + 1}</strong> et déclenche <strong>⚡ +1 Tour bonus</strong> !</div>`;
+        runStuMorpCpu();
+        return;
+      }
       stuMorp.turn = 'X';
-      stuMorp.feedback = `<div class="sg-fb ai">🤖 L’Ordinateur a réussi <em>(${cpuQ.cat})</em> et prend la <strong>case #${target + 1}</strong> ! À toi !</div>`;
-      stuMorp.status = '❌ À toi de jouer : clique sur une case libre !';
+      stuMorp.feedback = `<div class="sg-fb ai">🤖 L’Ordinateur a réussi <em>(${cpuQ.cat})</em> et ${isSteal ? '⚡ <strong>vole</strong>' : 'prend'} la <strong>case #${target + 1}</strong> !${mystNote} À toi !</div>`;
+      stuMorp.status = `❌ À toi de jouer : clique sur une case${stuMorp.allowSteal ? ' libre ou ⚡ adverse' : ' libre'} !`;
     } else {
       stuMorp.turn = 'X';
       stuGameBeep(680, 0.08);
-      stuMorp.feedback = `<div class="sg-fb ok">🎉 L’Ordinateur s’est trompé sur son calcul <em>(${cpuQ.cat})</em> : la case #${target + 1} reste libre ! Profites-en !</div>`;
+      stuMorp.feedback = `<div class="sg-fb ok">🎉 L’Ordinateur s’est trompé sur son calcul <em>(${cpuQ.cat})</em> : ${isSteal ? `ta case #${target + 1} est sauvée !` : `la case #${target + 1} reste libre !`} Profites-en !</div>`;
       stuMorp.status = '❌ L’Ordinateur a raté ! À toi de jouer !';
     }
     renderStudentGamesPanel();
@@ -369,14 +580,16 @@ function runStuMorpCpu() {
 }
 
 function renderStuMorpHtml() {
-  const cols = stuMorp.grid === '3x3' ? 3 : 4;
+  const cfg = getStuMorpGridCfg();
+  const cols = cfg.size;
+  const optsGridCls = (stuMorp.q && stuMorp.q.options && stuMorp.q.options.length > 4) ? 'sg-opts-grid cols-3' : 'sg-opts-grid';
   let right = '';
   if (stuMorp.winner) {
     right = `
       <div class="sg-end-card">
-        <div style="font-size:2.6rem;">${stuMorp.winner === 'X' ? '🏆' : (stuMorp.winner === 'draw' ? '🤝' : '🤖')}</div>
+        <div style="font-size:2.6rem;">${stuMorp.winner === 'X' ? '🏆' : (stuMorp.winner === 'draw' ? '🤝' : (stuMorp.opp === 'cpu' ? '🤖' : '🏆'))}</div>
         <div style="font-size:1.15rem; font-weight:900;">${stuMorp.status}</div>
-        <div style="font-size:0.86rem; color:#475569; font-weight:700;">Tes calculs justes : ${stuMorp.okCount} / ${stuMorp.totCount}</div>
+        <div style="font-size:0.86rem; color:#475569; font-weight:700;">Tes calculs justes : ${stuMorp.okCount} / ${stuMorp.totCount}${stuMorp.bonusXp ? ` • ⭐ Bonus Mystère : +${stuMorp.bonusXp} XP` : ''}</div>
         ${stuMorp.valCode ? `<div class="auto-code-box">${escapeHtml(stuMorp.valCode)}</div><button type="button" class="btn btn-secondary" id="btnCopyMorpCode" onclick="copyStuGameCode('${escapeHtml(stuMorp.valCode)}','Morpion Maths','btnCopyMorpCode')">📋 Copier mon code (Pronote)</button>` : ''}
         <button type="button" class="btn btn-primary" onclick="resetStuMorp()">🔄 Rejouer</button>
       </div>`;
@@ -384,19 +597,23 @@ function renderStuMorpHtml() {
     right = `
       <div class="sg-q-card">
         <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; flex-wrap:wrap;">
-          <span class="passport-pill">Case #${stuMorp.selCell + 1}</span>
+          <span class="passport-pill" style="${stuMorp.isStealAttempt ? 'background:#fef3c7; color:#92400e; border-color:#f59e0b;' : ''}">${stuMorp.isStealAttempt ? '⚡ Vol Case' : 'Case'} #${stuMorp.selCell + 1}</span>
           <span class="passport-pill" style="background:#eef2ff; color:#3730a3;">${stuMorp.q.cat}</span>
+          ${stuMorp.timerSec > 0 ? `<span id="stuMorpTimerPill" class="sg-timer-pill ${stuMorp.remSec <= 5 ? 'urgent' : ''}">⏱️ ${stuMorp.remSec} s</span>` : ''}
         </div>
         <div class="sg-q-text">${stuMorp.q.q}</div>
-        ${renderStuQcmOrFree(stuMorp.answerMode, stuMorp.q, `<div class="sg-opts-grid">${stuMorp.q.options.map((o, i) => `<button type="button" class="sg-opt-btn" onclick="answerStuMorp(${i})">${o}</button>`).join('')}</div>`, 'stuMorpFreeIn', 'answerStuMorpFree()')}
+        ${renderStuQcmOrFree(stuMorp.answerMode, stuMorp.q, `<div class="${optsGridCls}">${stuMorp.q.options.map((o, i) => `<button type="button" class="sg-opt-btn" onclick="answerStuMorp(${i})">${o}</button>`).join('')}</div>`, 'stuMorpFreeIn', 'answerStuMorpFree()')}
       </div>`;
   } else {
     right = `
       <div class="sg-idle-card">
-        <div style="font-size:2.2rem;">${stuMorp.cpuThinking ? '🤖' : (stuMorp.turn === 'X' ? '❌' : '⭕')}</div>
+        <div style="font-size:2.2rem;">${stuMorp.cpuThinking ? '🤖' : getStuMorpSymEmoji(stuMorp.turn)}</div>
         <div style="font-size:1.05rem; font-weight:900; color:#0f172a;">${stuMorp.status}</div>
         ${stuMorp.feedback}
-        <div style="font-size:0.82rem; color:#64748b; font-weight:600;">Clique sur une case de la grille puis réponds juste pour poser ton symbole !</div>
+        <div style="font-size:0.82rem; color:#64748b; font-weight:600;">
+          Clique sur une case${stuMorp.allowSteal ? ' libre ou sur une case adverse (⚡ Voler)' : ''} puis réponds juste pour aligner ${cfg.winLen} symboles !
+          ${stuMorp.enableMystery ? '<br>🎁 Des <strong>Cases Mystère</strong> sont cachées dans la grille (+1 tour, 🛡️ bouclier ou ⭐ +15 XP).' : ''}
+        </div>
       </div>`;
   }
 
@@ -405,33 +622,59 @@ function renderStuMorpHtml() {
       <div class="sg-bar-group">
         <select class="auto-select" onchange="stuMorp.opp=this.value; resetStuMorp();">
           <option value="cpu" ${stuMorp.opp === 'cpu' ? 'selected' : ''}>🤖 Contre l'Ordinateur</option>
-          <option value="2p" ${stuMorp.opp === '2p' ? 'selected' : ''}>👥 2 joueurs (même écran)</option>
+          <option value="2p" ${stuMorp.opp === '2p' ? 'selected' : ''}>👥 2 joueurs (❌ / ⭕)</option>
+          <option value="3p" ${stuMorp.opp === '3p' ? 'selected' : ''}>👥 3 joueurs (❌ / ⭕ / ▲)</option>
         </select>
         ${stuMorp.opp === 'cpu' ? `
           <select class="auto-select" onchange="stuMorp.aiLevel=this.value; resetStuMorp();">
             ${Object.values(AI_LEVELS).map(l => `<option value="${l.id}" ${stuMorp.aiLevel === l.id ? 'selected' : ''}>IA : ${l.label}</option>`).join('')}
           </select>` : ''}
         <select class="auto-select" onchange="stuMorp.grid=this.value; resetStuMorp();">
-          <option value="3x3" ${stuMorp.grid === '3x3' ? 'selected' : ''}>Grille 3×3</option>
+          <option value="3x3" ${stuMorp.grid === '3x3' ? 'selected' : ''}>Grille 3×3 (Aligner 3)</option>
           <option value="4x4" ${stuMorp.grid === '4x4' ? 'selected' : ''}>Grille 4×4 (Aligner 3)</option>
+          <option value="4x4_4" ${stuMorp.grid === '4x4_4' ? 'selected' : ''}>Grille 4×4 (Aligner 4)</option>
         </select>
-        <select class="auto-select" style="max-width:210px;" onchange="stuMorp.theme=this.value; resetStuMorp();">${getStuThemeOptionsHtml(stuMorp.theme)}</select>
+        <select class="auto-select" style="max-width:205px;" onchange="stuMorp.theme=this.value; resetStuMorp();">${getStuThemeOptionsHtml(stuMorp.theme)}</select>
         <select class="auto-select" onchange="stuMorp.diff=Number(this.value);">
           <option value="0" ${stuMorp.diff === 0 ? 'selected' : ''}>🔀 Mixte</option>
           <option value="1" ${stuMorp.diff === 1 ? 'selected' : ''}>⭐ Découv.</option>
           <option value="2" ${stuMorp.diff === 2 ? 'selected' : ''}>⭐⭐ 4e</option>
           <option value="3" ${stuMorp.diff === 3 ? 'selected' : ''}>⭐⭐⭐ Défi</option>
         </select>
-        ${stuModeSelectHtml('stuMorp', stuMorp.answerMode, 'renderStudentGamesPanel();')}
+        ${stuModeSelectHtml('stuMorp', stuMorp.answerMode, 'renderStudentGamesPanel();', true)}
       </div>
       <button type="button" class="btn btn-secondary" onclick="resetStuMorp()">↺ Zéro</button>
+    </div>
+    <div class="sg-subbar">
+      <label class="sg-check-pill" style="cursor:default;">
+        <span>⏱️ Chrono :</span>
+        <select class="auto-select" style="padding:2px 6px; font-size:0.78rem;" onchange="stuMorp.timerSec=Number(this.value);">
+          <option value="0" ${stuMorp.timerSec === 0 ? 'selected' : ''}>Illimité</option>
+          <option value="15" ${stuMorp.timerSec === 15 ? 'selected' : ''}>15 s</option>
+          <option value="20" ${stuMorp.timerSec === 20 ? 'selected' : ''}>20 s</option>
+          <option value="30" ${stuMorp.timerSec === 30 ? 'selected' : ''}>30 s</option>
+        </select>
+      </label>
+      <label class="sg-check-pill" title="Permet de tenter de voler une case adverse (hors bouclier) sur une question défi">
+        <input type="checkbox" ${stuMorp.allowSteal ? 'checked' : ''} onchange="stuMorp.allowSteal=this.checked; renderStudentGamesPanel();">
+        <span>⚡ Vol de case</span>
+      </label>
+      <label class="sg-check-pill" title="Cache des cases mystères (+1 tour gratuit, bouclier 🛡️ ou +15 XP bonus)">
+        <input type="checkbox" ${stuMorp.enableMystery ? 'checked' : ''} onchange="stuMorp.enableMystery=this.checked; resetStuMorp();">
+        <span>🎁 Cases Mystère</span>
+      </label>
     </div>
     <div class="sg-split">
       <div class="sg-ttt-board cols-${cols}">
         ${stuMorp.board.map((v, i) => {
           const isSel = stuMorp.selCell === i;
           const isWin = stuMorp.winLine.includes(i);
-          return `<button type="button" class="sg-ttt-cell ${v === 'X' ? 'is-x' : (v === 'O' ? 'is-o' : '')} ${isSel ? 'is-sel' : ''} ${isWin ? 'is-win' : ''}" ${(v || stuMorp.winner || stuMorp.q || stuMorp.cpuThinking) ? 'disabled' : ''} onclick="clickStuMorpCell(${i})">${v === 'X' ? '❌' : (v === 'O' ? (stuMorp.opp === 'cpu' ? '🤖' : '⭕') : `<span style="opacity:0.25; font-size:0.85rem;">${i + 1}</span>`)}</button>`;
+          const canStealThis = !stuMorp.winner && !stuMorp.q && !stuMorp.cpuThinking && stuMorp.allowSteal && v !== null && v !== stuMorp.turn && !stuMorp.shields[i];
+          const isDisabled = stuMorp.winner || stuMorp.q || stuMorp.cpuThinking || (v !== null && !canStealThis);
+          const symCls = v === 'X' ? 'is-x' : (v === 'O' ? 'is-o' : (v === 'T' ? 'is-t' : ''));
+          const badge = stuMorp.shields[i] ? '🛡️' : (stuMorp.revealedMystery[i] === 'double_pts' ? '⭐' : '');
+          const cellLabel = v ? getStuMorpSymEmoji(v) : `<span style="opacity:0.28; font-size:0.85rem;">${i + 1}</span>`;
+          return `<button type="button" class="sg-ttt-cell ${symCls} ${isSel ? 'is-sel' : ''} ${isWin ? 'is-win' : ''} ${canStealThis ? 'is-stealable' : ''}" ${isDisabled ? 'disabled' : ''} onclick="clickStuMorpCell(${i})">${badge ? `<span class="sg-cell-badge">${badge}</span>` : ''}${cellLabel}${canStealThis ? '<span class="sg-steal-tag">⚡ Voler</span>' : ''}</button>`;
         }).join('')}
       </div>
       <div>${right}</div>
@@ -509,7 +752,9 @@ function resetStuC4() {
 function clickStuC4Col(col) {
   if (stuC4.winner || stuC4.q || stuC4.cpuThinking || findStuC4Row(col) === -1) return;
   stuC4.selCol = col;
-  stuC4.q = genDuelQuestion(stuC4.theme, stuC4.diff);
+  let c4Q = genDuelQuestion(stuC4.theme, stuC4.diff);
+  if (stuC4.answerMode === 'qcm6') c4Q = stuExpandOptionsToSix(c4Q);
+  stuC4.q = c4Q;
   stuC4.feedback = '';
   stuGameBeep(520, 0.06);
   renderStudentGamesPanel();
@@ -669,7 +914,7 @@ function renderStuC4Html() {
           <span class="passport-pill" style="background:#eef2ff; color:#3730a3;">${stuC4.q.cat}</span>
         </div>
         <div class="sg-q-text">${stuC4.q.q}</div>
-        ${renderStuQcmOrFree(stuC4.answerMode, stuC4.q, `<div class="sg-opts-grid">${stuC4.q.options.map((o, i) => `<button type="button" class="sg-opt-btn" onclick="answerStuC4(${i})">${o}</button>`).join('')}</div>`, 'stuC4FreeIn', 'answerStuC4Free()')}
+        ${renderStuQcmOrFree(stuC4.answerMode, stuC4.q, `<div class="sg-opts-grid ${stuC4.q.options.length > 4 ? 'cols-3' : ''}">${stuC4.q.options.map((o, i) => `<button type="button" class="sg-opt-btn" onclick="answerStuC4(${i})">${o}</button>`).join('')}</div>`, 'stuC4FreeIn', 'answerStuC4Free()')}
       </div>`;
   } else {
     right = `
@@ -699,7 +944,7 @@ function renderStuC4Html() {
           <option value="2" ${stuC4.diff === 2 ? 'selected' : ''}>⭐⭐ 4e</option>
           <option value="3" ${stuC4.diff === 3 ? 'selected' : ''}>⭐⭐⭐ Défi</option>
         </select>
-        ${stuModeSelectHtml('stuC4', stuC4.answerMode, 'renderStudentGamesPanel();')}
+        ${stuModeSelectHtml('stuC4', stuC4.answerMode, 'renderStudentGamesPanel();', true)}
       </div>
       <button type="button" class="btn btn-secondary" onclick="resetStuC4()">↺ Zéro</button>
     </div>
@@ -1451,17 +1696,20 @@ function initStuMemAi() {
   stuMemAi.moves = 0;
   stuMemAi.won = false;
   stuMemAi.valCode = '';
-  stuMemAi.status = stuMemAi.mode === 'cpu' ? '👤 À toi de commencer contre l’Ordinateur : retourne 2 cartes !' : '🎯 Retourne 2 cartes équivalentes !';
+  stuMemAi.status = stuMemAi.mode === 'cpu' ? '👤 À toi de commencer contre l’Ordinateur : retourne 2 cartes !' : (stuMemAi.mode === '2p' ? '👤 Tour de Joueur 1 : retourne 2 cartes équivalentes !' : '🎯 Retourne 2 cartes équivalentes !');
   renderStudentGamesPanel();
 }
 
 function flipStuMemAiCard(idx) {
-  if (stuMemAi.lock || stuMemAi.won || stuMemAi.turn !== 'player') return;
+  const canClick = (stuMemAi.turn === 'player') || (stuMemAi.mode === '2p' && stuMemAi.turn === 'p2');
+  if (stuMemAi.lock || stuMemAi.won || !canClick) return;
   const c = stuMemAi.cards[idx];
   if (!c || c.matched || stuMemAi.flipped.includes(idx)) return;
   stuMemAi.flipped.push(idx);
-  const ai = AI_LEVELS[stuMemAi.aiLevel] || AI_LEVELS.medium;
-  if (Math.random() < ai.memRate) stuMemAi.seenMap[idx] = c.pairId;
+  if (stuMemAi.mode === 'cpu') {
+    const ai = AI_LEVELS[stuMemAi.aiLevel] || AI_LEVELS.medium;
+    if (Math.random() < ai.memRate) stuMemAi.seenMap[idx] = c.pairId;
+  }
   stuGameBeep(540, 0.05);
   renderStudentGamesPanel();
 
@@ -1470,6 +1718,7 @@ function flipStuMemAiCard(idx) {
     stuMemAi.moves++;
     const [i1, i2] = stuMemAi.flipped;
     const match = stuMemAi.cards[i1].pairId === stuMemAi.cards[i2].pairId;
+    const curTurn = stuMemAi.turn;
     if (match) {
       setTimeout(() => {
         stuMemAi.cards[i1].matched = true;
@@ -1477,10 +1726,16 @@ function flipStuMemAiCard(idx) {
         delete stuMemAi.seenMap[i1]; delete stuMemAi.seenMap[i2];
         stuMemAi.flipped = [];
         stuMemAi.lock = false;
-        stuMemAi.pScore++;
+        if (curTurn === 'p2') stuMemAi.cpuScore++;
+        else stuMemAi.pScore++;
         stuGameBeep(820, 0.1);
         if (stuMemAi.cards.every(x => x.matched)) finishStuMemAi();
-        else { stuMemAi.status = '✅ Paire trouvée ! Tu rejoues !'; renderStudentGamesPanel(); }
+        else {
+          stuMemAi.status = stuMemAi.mode === '2p'
+            ? `✅ Paire trouvée par ${curTurn === 'p2' ? '👥 Joueur 2' : '👤 Joueur 1'} ! Il/elle rejoue !`
+            : '✅ Paire trouvée ! Tu rejoues !';
+          renderStudentGamesPanel();
+        }
       }, 450);
     } else {
       setTimeout(() => {
@@ -1489,6 +1744,12 @@ function flipStuMemAiCard(idx) {
         if (stuMemAi.mode === 'cpu') {
           stuMemAi.turn = 'cpu';
           runStuMemAiCpuTurn();
+        } else if (stuMemAi.mode === '2p') {
+          stuMemAi.turn = (curTurn === 'player') ? 'p2' : 'player';
+          stuMemAi.status = stuMemAi.turn === 'p2'
+            ? '👥 Au tour de Joueur 2 : retourne 2 cartes !'
+            : '👤 Au tour de Joueur 1 : retourne 2 cartes !';
+          renderStudentGamesPanel();
         } else {
           stuMemAi.status = 'Continue, tu vas les retrouver !';
           renderStudentGamesPanel();
@@ -1572,9 +1833,13 @@ function finishStuMemAi() {
   stuMemAi.valCode = recordStuGameOutcome('memory', playerWon, xp, stuMemAi.pScore, stuMemAi.pairCount);
   stuMemAi.status = stuMemAi.mode === 'solo'
     ? `🎉 Bravo ! Toutes les paires trouvées en ${stuMemAi.moves} coups (+30 XP) !`
-    : (stuMemAi.pScore > stuMemAi.cpuScore ? `🏆 VICTOIRE ${stuMemAi.pScore}–${stuMemAi.cpuScore} contre l’Ordinateur (+${xp} XP) !`
-      : (stuMemAi.pScore === stuMemAi.cpuScore ? `🤝 Égalité ${stuMemAi.pScore}–${stuMemAi.cpuScore} (+${xp} XP) !`
-        : `🤖 L’Ordinateur gagne ${stuMemAi.cpuScore}–${stuMemAi.pScore} ! Prends ta revanche !`));
+    : (stuMemAi.mode === '2p'
+      ? (stuMemAi.pScore > stuMemAi.cpuScore ? `🏆 Victoire de Joueur 1 (${stuMemAi.pScore}–${stuMemAi.cpuScore}) ! (+30 XP)`
+        : (stuMemAi.pScore === stuMemAi.cpuScore ? `🤝 Égalité parfaite ${stuMemAi.pScore}–${stuMemAi.cpuScore} ! (+30 XP)`
+          : `🏆 Victoire de Joueur 2 (${stuMemAi.cpuScore}–${stuMemAi.pScore}) ! (+30 XP)`))
+      : (stuMemAi.pScore > stuMemAi.cpuScore ? `🏆 VICTOIRE ${stuMemAi.pScore}–${stuMemAi.cpuScore} contre l’Ordinateur (+${xp} XP) !`
+        : (stuMemAi.pScore === stuMemAi.cpuScore ? `🤝 Égalité ${stuMemAi.pScore}–${stuMemAi.cpuScore} (+${xp} XP) !`
+          : `🤖 L’Ordinateur gagne ${stuMemAi.cpuScore}–${stuMemAi.pScore} ! Prends ta revanche !`)));
   if (playerWon) stuGameBeep(920, 0.16);
   renderStudentGamesPanel();
 }
@@ -1586,6 +1851,7 @@ function renderStuMemAiHtml() {
       <div class="sg-bar-group">
         <select class="auto-select" onchange="stuMemAi.mode=this.value; initStuMemAi();">
           <option value="cpu" ${stuMemAi.mode === 'cpu' ? 'selected' : ''}>🤖 Contre l'Ordinateur</option>
+          <option value="2p" ${stuMemAi.mode === '2p' ? 'selected' : ''}>👥 2 joueurs (même écran)</option>
           <option value="solo" ${stuMemAi.mode === 'solo' ? 'selected' : ''}>🎯 Solo</option>
         </select>
         ${stuMemAi.mode === 'cpu' ? `
@@ -1612,7 +1878,9 @@ function renderStuMemAiHtml() {
       <div class="sg-bar-group">
         ${stuMemAi.mode === 'cpu'
           ? `<span class="passport-pill" style="background:#dbeafe; color:#1d4ed8;">👤 ${stuMemAi.pScore}</span><span class="passport-pill" style="background:#f3e8ff; color:#7e22ce;">🤖 ${stuMemAi.cpuScore}</span>`
-          : `<span class="passport-pill">Coups : ${stuMemAi.moves} • ${stuMemAi.pScore}/${stuMemAi.pairCount}</span>`}
+          : (stuMemAi.mode === '2p'
+            ? `<span class="passport-pill" style="background:${stuMemAi.turn === 'player' ? '#dbeafe' : '#f1f5f9'}; color:#1d4ed8; border-color:${stuMemAi.turn === 'player' ? '#3b82f6' : '#cbd5e1'};">👤 J1 : ${stuMemAi.pScore}</span><span class="passport-pill" style="background:${stuMemAi.turn === 'p2' ? '#fef3c7' : '#f1f5f9'}; color:#b45309; border-color:${stuMemAi.turn === 'p2' ? '#f59e0b' : '#cbd5e1'};">👥 J2 : ${stuMemAi.cpuScore}</span>`
+            : `<span class="passport-pill">Coups : ${stuMemAi.moves} • ${stuMemAi.pScore}/${stuMemAi.pairCount}</span>`)}
         <button type="button" class="btn btn-secondary" onclick="initStuMemAi()">🎲 Nouvelle grille</button>
       </div>
     </div>
@@ -1621,7 +1889,7 @@ function renderStuMemAiHtml() {
     <div class="mem-grid">
       ${stuMemAi.cards.map((c, idx) => {
         const rev = c.matched || stuMemAi.flipped.includes(idx);
-        return `<button type="button" class="mem-card ${c.matched ? 'matched' : (rev ? 'revealed' : '')}" ${rev || stuMemAi.lock || stuMemAi.turn !== 'player' ? 'disabled' : ''} onclick="flipStuMemAiCard(${idx})">${rev ? c.label : '❓'}</button>`;
+        return `<button type="button" class="mem-card ${c.matched ? 'matched' : (rev ? 'revealed' : '')}" ${rev || stuMemAi.lock || (stuMemAi.turn !== 'player' && !(stuMemAi.mode === '2p' && stuMemAi.turn === 'p2')) ? 'disabled' : ''} onclick="flipStuMemAiCard(${idx})">${rev ? c.label : '❓'}</button>`;
       }).join('')}
     </div>`;
 }
