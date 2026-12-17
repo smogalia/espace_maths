@@ -2706,3 +2706,391 @@ body.dark-mode .sg-ttt-cell.is-stealable:hover:not(:disabled) {
   background: #431407 !important;
   border-color: #fb923c !important;
 }
+
+
+/* ==================== CORRECTIFS ERGONOMIE MOBILE & LISIBILITÉ MODE SOMBRE (v216) ==================== */
+
+/* 1. Anti-blocage Flexbox : empêche les bandeaux de dépasser et d'être figés par overflow-x:hidden */
+.portal-header-inner,
+.portal-main,
+.toolbar,
+.tabs,
+.aventure-panel,
+.auto-panel,
+.obj-panel,
+.jeux-panel,
+.defis-panel,
+.boss-card,
+.stu-cat-pills,
+.defis-subtabs,
+.belt-progress-box {
+  min-width: 0;
+  max-width: 100%;
+}
+
+/* 2. Bandeau d'onglets principal (Parcours 4e, Exerciseurs, Automatismes, Fiches, Objectifs, Jeux, Défis) :
+      tous les onglets visibles et accessibles sur smartphone (portrait & paysage) sans menu bloqué */
+@media screen and (max-width: 960px) {
+  .toolbar {
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 8px !important;
+  }
+  .tabs {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    overflow-x: visible !important;
+    -webkit-mask-image: none !important;
+    mask-image: none !important;
+    padding: 5px !important;
+    gap: 5px !important;
+  }
+  .tab-btn {
+    flex: 1 1 auto !important;
+    white-space: nowrap !important;
+    min-height: 36px !important;
+    padding: 7px 10px !important;
+    font-size: 0.78rem !important;
+    text-align: center;
+  }
+  .stu-cat-pills,
+  .defis-subtabs {
+    flex-wrap: wrap !important;
+    overflow-x: visible !important;
+    width: 100% !important;
+    gap: 5px !important;
+  }
+  .stu-cat-pill,
+  .defis-subbtn {
+    min-height: 34px !important;
+    padding: 6px 10px !important;
+    font-size: 0.77rem !important;
+  }
+  .portal-controls {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    flex-wrap: wrap !important;
+    overflow-x: visible !important;
+  }
+}
+
+/* En smartphone paysage (hauteur réduite), ne pas figer le header en sticky */
+@media screen and (max-height: 520px) {
+  .portal-header {
+    position: static !important;
+    transform: none !important;
+    opacity: 1 !important;
+    pointer-events: auto !important;
+  }
+}
+
+/* 3. Composants Ceintures Multi-Niveaux (Clair & Sombre haute lisibilité) */
+.belt-lvl-bar {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-top: 10px;
+}
+.belt-lvl-pill {
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 2px solid var(--lv-border, #cbd5e1);
+  background: var(--lv-bg, #f8fafc);
+  color: #0f172a;
+  font-size: 0.8rem;
+  font-weight: 900;
+  cursor: pointer;
+  font-family: inherit;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition: transform 0.12s ease, box-shadow 0.12s ease;
+}
+.belt-lvl-pill:hover:not(.ph-locked-card) {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 10px rgba(15, 23, 42, 0.12);
+}
+.belt-lvl-pill.is-active {
+  background: var(--lv-accent, #4f46e5);
+  border-color: var(--lv-accent, #4f46e5);
+  color: #ffffff;
+  box-shadow: 0 4px 12px rgba(79, 70, 229, 0.28);
+}
+.belt-lvl-pill.ph-locked-card {
+  cursor: not-allowed;
+}
+.belt-lvl-cnt {
+  font-size: 0.7rem;
+  font-weight: 900;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.1);
+  color: inherit;
+}
+.belt-lvl-pill.is-active .belt-lvl-cnt {
+  background: rgba(255, 255, 255, 0.22);
+  color: #ffffff;
+}
+.belt-lvl-banner {
+  margin-top: 8px;
+  background: var(--lv-bg, #eef2ff);
+  border: 1.5px solid var(--lv-border, #a5b4fc);
+  border-left: 5px solid var(--lv-accent, #4f46e5);
+  border-radius: 11px;
+  padding: 8px 12px;
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: #1e293b;
+  line-height: 1.45;
+}
+.belt-progress-box {
+  margin-top: 10px;
+  background: var(--subtle, #f8fafc);
+  border: 1.5px solid var(--border, #cbd5e1);
+  border-radius: 12px;
+  padding: 10px 12px;
+}
+.belt-progress-track {
+  height: 8px;
+  background: #e2e8f0;
+  border-radius: 999px;
+  overflow: hidden;
+  margin-bottom: 10px;
+}
+.belt-mini-strip {
+  display: flex;
+  justify-content: space-between;
+  gap: 5px;
+  overflow-x: auto;
+  width: 100%;
+  max-width: 100%;
+  padding-bottom: 4px;
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-x pan-y;
+}
+.belt-mini-btn {
+  flex: 1 0 58px;
+  min-width: 58px;
+  border: 2px solid var(--b-border, #94a3b8);
+  background: var(--b-bg, #f8fafc);
+  border-radius: 10px;
+  padding: 6px 4px;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  font-family: inherit;
+}
+.belt-mini-lbl {
+  font-size: 0.67rem;
+  font-weight: 900;
+  color: var(--b-color, #0f172a);
+  white-space: nowrap;
+}
+
+/* 4. Mode Sombre haute lisibilité — Ceintures, Pastilles, Menus & Panneaux */
+body.dark-mode .belt-lvl-pill:not(.is-active) {
+  background: #0f172a !important;
+  border-color: var(--lv-border, #475569) !important;
+  color: #f8fafc !important;
+}
+body.dark-mode .belt-lvl-pill:not(.is-active) .belt-lvl-cnt {
+  background: rgba(255, 255, 255, 0.14) !important;
+  color: #e2e8f0 !important;
+}
+body.dark-mode .belt-lvl-pill.is-active {
+  background: var(--lv-accent, #4f46e5) !important;
+  border-color: #ffffff !important;
+  color: #ffffff !important;
+}
+body.dark-mode .belt-lvl-banner {
+  background: #0f172a !important;
+  border-color: var(--lv-border, #475569) !important;
+  border-left: 5px solid var(--lv-accent, #6366f1) !important;
+  color: #e2e8f0 !important;
+}
+body.dark-mode .belt-lvl-banner strong {
+  color: #ffffff !important;
+}
+body.dark-mode .belt-progress-box {
+  background: #0f172a !important;
+  border-color: #334155 !important;
+}
+body.dark-mode .belt-progress-track {
+  background: #1e293b !important;
+}
+body.dark-mode .belt-mini-btn {
+  background: #1e293b !important;
+  border-color: var(--b-border, #64748b) !important;
+}
+body.dark-mode .belt-mini-btn.is-done {
+  background: #052e16 !important;
+  border-color: #22c55e !important;
+}
+body.dark-mode .belt-mini-btn.is-next {
+  background: #1e1b4b !important;
+  border-color: #818cf8 !important;
+}
+body.dark-mode .belt-mini-lbl {
+  color: #f8fafc !important;
+}
+body.dark-mode .belt-mini-btn.is-done .belt-mini-lbl {
+  color: #86efac !important;
+}
+
+/* Couverture complète des fonds pastel inline en Mode Sombre (fini texte blanc sur fond clair !) */
+body.dark-mode .boss-ch-tile[style*="background:#fff1f2"],
+body.dark-mode .boss-ch-tile[style*="background:#fef2f2"] {
+  background: #450a0a !important;
+  border-color: #fb7185 !important;
+}
+body.dark-mode .boss-ch-tile[style*="background:#fff1f2"] strong,
+body.dark-mode .boss-ch-tile[style*="background:#fef2f2"] strong {
+  color: #fecdd3 !important;
+}
+body.dark-mode .boss-ch-tile[style*="background:#f0fdfa"] {
+  background: #042f2e !important;
+  border-color: #2dd4bf !important;
+}
+body.dark-mode .boss-ch-tile[style*="background:#f0fdfa"] strong {
+  color: #99f6e4 !important;
+}
+body.dark-mode .boss-ch-tile[style*="background:#f5f3ff"] {
+  background: #2e1065 !important;
+  border-color: #a78bfa !important;
+}
+body.dark-mode .boss-ch-tile[style*="background:#f5f3ff"] strong {
+  color: #ddd6fe !important;
+}
+body.dark-mode .boss-ch-tile[style*="background:#fffbeb"] {
+  background: #422006 !important;
+  border-color: #f59e0b !important;
+}
+body.dark-mode .boss-ch-tile[style*="background:#fffbeb"] strong {
+  color: #fde68a !important;
+}
+body.dark-mode .boss-ch-tile span[style*="rgba(255,255,255"] {
+  background: rgba(15, 23, 42, 0.72) !important;
+  color: #e2e8f0 !important;
+}
+body.dark-mode .boss-ch-tile span[style*="background:#fff1f2"] {
+  background: #4c0519 !important;
+  border-color: #fb7185 !important;
+  color: #fecdd3 !important;
+}
+
+body.dark-mode .boss-card [style*="background:#eef2ff"],
+body.dark-mode .boss-card [style*="background:#e0e7ff"],
+body.dark-mode .auto-stage [style*="background:#eef2ff"] {
+  background: #1e1b4b !important;
+  color: #e0e7ff !important;
+  border-color: #6366f1 !important;
+}
+body.dark-mode .boss-card [style*="background:#eff6ff"],
+body.dark-mode .boss-card [style*="background:#f0f9ff"],
+body.dark-mode .boss-card [style*="background:#e0f2fe"],
+body.dark-mode .auto-stage [style*="background:#e0f2fe"] {
+  background: #0c2544 !important;
+  color: #bae6fd !important;
+  border-color: #38bdf8 !important;
+}
+body.dark-mode .boss-card [style*="background:#f0fdf4"],
+body.dark-mode .boss-card [style*="background:#dcfce7"],
+body.dark-mode .boss-card [style*="background:#ecfdf5"] {
+  background: #052e16 !important;
+  color: #bbf7d0 !important;
+  border-color: #22c55e !important;
+}
+body.dark-mode .boss-card [style*="background:#f0fdfa"] {
+  background: #042f2e !important;
+  color: #99f6e4 !important;
+  border-color: #2dd4bf !important;
+}
+body.dark-mode .boss-card [style*="background:#fef2f2"],
+body.dark-mode .boss-card [style*="background:#fff1f2"],
+body.dark-mode .boss-card [style*="background:#fee2e2"] {
+  background: #450a0a !important;
+  color: #fecaca !important;
+  border-color: #f87171 !important;
+}
+body.dark-mode .boss-card [style*="background:#fef3c7"],
+body.dark-mode .boss-card [style*="background:#fef9c3"],
+body.dark-mode .boss-card [style*="background:#fefce8"] {
+  background: #422006 !important;
+  color: #fde68a !important;
+  border-color: #f59e0b !important;
+}
+body.dark-mode .boss-card [style*="background:#fff7ed"],
+body.dark-mode .boss-card [style*="background:#ffedd5"] {
+  background: #431407 !important;
+  color: #fed7aa !important;
+  border-color: #fb923c !important;
+}
+body.dark-mode .boss-card [style*="background:#f1f5f9"],
+body.dark-mode .boss-card [style*="background:#e2e8f0"],
+body.dark-mode .auto-stage [style*="background:#fff;"],
+body.dark-mode .auto-stage [style*="background:#ffffff"] {
+  background: #0f172a !important;
+  color: #f1f5f9 !important;
+  border-color: #334155 !important;
+}
+body.dark-mode .boss-card [style*="color:#312e81"],
+body.dark-mode .boss-card [style*="color:#4338ca"],
+body.dark-mode .stu-merge-switch strong {
+  color: #c7d2fe !important;
+}
+body.dark-mode .boss-card [style*="color:#92400e"],
+body.dark-mode .boss-card [style*="color:#78350f"],
+body.dark-mode .boss-card [style*="color:#854d0e"] {
+  color: #fde68a !important;
+}
+body.dark-mode .boss-card [style*="color:#14532d"],
+body.dark-mode .boss-card [style*="color:#15803d"],
+body.dark-mode .boss-card [style*="color:#166534"] {
+  color: #86efac !important;
+}
+body.dark-mode .boss-card [style*="color:#991b1b"],
+body.dark-mode .boss-card [style*="color:#b91c1c"] {
+  color: #fca5a5 !important;
+}
+body.dark-mode .boss-card [style*="color:#0369a1"] {
+  color: #7dd3fc !important;
+}
+body.dark-mode .card,
+body.dark-mode .obj-acc-card,
+body.dark-mode .auto-panel,
+body.dark-mode .gamif-panel {
+  background: #111827 !important;
+  border-color: #334155 !important;
+  color: #f1f5f9 !important;
+}
+body.dark-mode .obj-acc-body [style*="color:#0f172a"],
+body.dark-mode .auto-panel [style*="color:#334155"] {
+  color: #e2e8f0 !important;
+}
+body.dark-mode .auto-panel > div[style*="linear-gradient"] {
+  background: #1e293b !important;
+  color: #f1f5f9 !important;
+}
+body.dark-mode .auto-panel > div[style*="linear-gradient"] div {
+  color: #e2e8f0 !important;
+}
+body.dark-mode .gamif-badge-chip.is-unlocked {
+  background: #422006 !important;
+  border-color: #f59e0b !important;
+  color: #fde68a !important;
+}
+body.dark-mode .quest-row.is-done {
+  background: #052e16 !important;
+  border-color: #22c55e !important;
+  color: #bbf7d0 !important;
+}
+body.dark-mode .theme-chip-btn.is-active {
+  background: #312e81 !important;
+  border-color: #818cf8 !important;
+  color: #e0e7ff !important;
+}
