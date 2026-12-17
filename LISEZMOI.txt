@@ -1,29 +1,31 @@
-ESPACE VIDÉOPROJECTION MATHS 4e — COLLÈGE PAUL HERMANN (v218)
-Diagnostic d'Erreur dans les Ceintures + 10 Modèles Rédaction Guidée + Détail Erreurs Prof
-==========================================================================================
+ESPACE VIDÉOPROJECTION MATHS 4e — COLLÈGE PAUL HERMANN (v219)
+Bilan Individuel PDF Prof + Groupes de Besoin Automatiques + Diagnostic d'Erreurs Enrichi
+=========================================================================================
 
-1. NOUVEAUTÉS DE LA VERSION v218 (Aucune migration SQL requise !)
+1. NOUVEAUTÉS DE LA VERSION v219 (Aucune migration SQL requise !)
 -----------------------------------------------------------------
-1) 🔎 Diagnostic d'erreur ciblé intégré aux Ceintures de calcul (`js/eleves_app.js`) :
-   * En mode Entraînement libre ET dans le bilan final de chaque passage de ceinture,
-     les erreurs classiques (signe de relatifs, carré sans parenthèses, addition naïve de
-     fractions, exposants, calcul littéral, équations) déclenchent immédiatement une carte
-     diagnostique expliquant POURQUOI le calcul est faux.
-2) ✍️ 4 nouveaux modèles de Rédaction Guidée pas à pas — 10 modèles au total
-   (`js/redaction_guidee.js`, `js/access_control.js`, `index.html`, `js/eleves_app.js`) :
-   * 📐 Cosinus d'un angle aigu (calcul d'un côté adjacent)
-   * 🍰 Addition de deux fractions (dénominateurs multiples)
-   * 🔟 Écriture scientifique (grands et petits nombres, a × 10ⁿ)
-   * 🚗 Vitesse moyenne (v = d ÷ t, grandeurs composées)
-   * Filtrage automatique selon les chapitres débloqués pour chaque classe dans « 🔐 Accès Élèves ».
-3) 👤 Fiche individuelle Prof augmentée (`js/cloud_sync.js`) :
-   * Bouton « 🔎 Voir le détail (X) » dans la fiche de chaque élève affichant ses questions
-     exactes en blocage dans le Carnet d'erreurs (énoncé, réponse attendue, explication,
-     avancement de réparation 0/2 ou 1/2) + bouton « 📋 Copier bilan erreurs ».
-- Cache PWA v218 (`maths4e-paul-hermann-v218`).
+1) 🎓 Bilan Individuel Imprimable / PDF par Élève (`js/cloud_sync.js`) :
+   * Accessible en 1 clic depuis le Tableau de bord Cloud (bouton 🖨️ sur chaque ligne ou
+     « 🖨️ Bilan PDF (Parents / PPRE) » dans la fiche complète de l'élève).
+   * Fiche A4 complète prête pour les rendez-vous parents ou PPRE : logo collège, 6 KPIs,
+     grille des 12 exerciseurs, ceintures multi-niveaux validées, Carnet d'erreurs détaillé,
+     dernières activités, cadre observations enseignant & signatures.
+2) 📋 Groupes de Besoin Automatiques en direct (`js/cloud_sync.js`) :
+   * Nouveau bouton « 📋 Groupes de besoin » dans le Tableau de bord Cloud répartissant
+     automatiquement la classe active en 3 groupes de remédiation (🔴 Consolidation,
+     🟠 Stabilisation, 🟢 Autonomie) selon les ceintures, exerciseurs, XP et bugs en attente,
+     avec pistes d'activités, blocage prioritaire par élève, copie texte et impression A4 !
+3) 🔎 Détecteur d'erreurs diagnostiques enrichi (`js/v208_pedago.js`) :
+   * Ajout de 5 nouvelles familles de diagnostics ciblés :
+     - Tables de multiplication (confusion +/×, glissement d'un cran, astuces grandes tables)
+     - Conversions d'unités & durées (piège base 60 vs 100 pour les heures/minutes, facteur 10/100/1000)
+     - Pourcentages (montant de la remise confondu avec nouveau prix, sens hausse/baisse inversé)
+     - Théorème de Thalès (sens des rapports petit/grand)
+     - Division de fractions (oubli d'inverser la 2e fraction).
+- Cache PWA v219 (`maths4e-paul-hermann-v219`).
 
-2. FICHIERS POUR GITHUB (9 fichiers en 3 dossiers — NE PAS uploader cloud_setup/ ni cloud_config.js)
+2. FICHIERS POUR GITHUB (7 fichiers en 3 dossiers — NE PAS uploader cloud_setup/ ni cloud_config.js)
 ----------------------------------------------------------------------------------------------------
 - exerciceurs/ : exerciceur_core.js
-- js/          : eleves_app.js, redaction_guidee.js, access_control.js, cloud_sync.js
+- js/          : cloud_sync.js, v208_pedago.js
 - Racine /     : index.html, eleves.html, sw.js, LISEZMOI.txt
