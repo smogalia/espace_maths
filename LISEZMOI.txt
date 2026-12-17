@@ -1,30 +1,32 @@
-ESPACE VIDÉOPROJECTION MATHS 4e — COLLÈGE PAUL HERMANN (v216)
-Correctif Ergonomie Mobile (Bandeau d'onglets complet) & Contraste Mode Sombre Élèves
-=====================================================================================
+ESPACE VIDÉOPROJECTION MATHS 4e — COLLÈGE PAUL HERMANN (v217)
+Mission de la Semaine par Classe + Cohérence Jeux/Chapitres + Journal Cloud Complet
+===================================================================================
 
-1. NOUVEAUTÉS DE LA VERSION v216 (Aucune migration SQL requise !)
+1. NOUVEAUTÉS DE LA VERSION v217 (Aucune migration SQL requise !)
 -----------------------------------------------------------------
-1) 📱 Correction du bandeau d'onglets « figé / coupé » sur smartphone (`css/eleves.css`) :
-   * Correction du blocage Flexbox (`min-width: 0; max-width: 100%`) sur `.portal-main`,
-     `.toolbar`, `.tabs`, `.defis-panel` et `.boss-card` qui empêchait le défilement.
-   * Passage en retour à la ligne compact (`flex-wrap: wrap`) pour la barre d'onglets
-     principale (Parcours 4e, Exerciseurs, Automatismes, Fiches, Objectifs, Jeux, Défis),
-     les catégories Défis et les sous-onglets sur mobile/tablette : tous les menus sont
-     immédiatement visibles et accessibles sans rien masquer !
-   * Désactivation du header sticky en mode smartphone paysage (hauteur <= 520 px) pour
-     libérer toute la hauteur de lecture.
-2) 🌙 Contraste intégral en Mode Sombre (`css/eleves.css`, `js/eleves_app.js`) :
-   * Refonte propre avec classes dédiées (`.belt-lvl-pill`, `.belt-lvl-banner`,
-     `.belt-progress-box`, `.belt-mini-btn`) pour l'écran Ceintures Multi-Niveaux :
-     fini le texte blanc illisible sur fond pastel (Tables, CE2-CM1, CM2, 6e, bandeau
-     descriptif, Blanche, Noire).
-   * Couverture complète de tous les fonds pastel inline et textes sombres dans les
-     cartes Défis, Automatismes, Mes Objectifs, Boss et Rédaction guidée.
-- Cache PWA v216 (`maths4e-paul-hermann-v216`).
+1) 📌 Mission / Consigne de la semaine poussée en direct par classe (`js/access_control.js`,
+   `js/v208_pedago.js`, `css/eleves.css`) :
+   * Dans « 🔐 Accès Élèves par Classe », rédige une consigne hebdomadaire pour chaque classe
+     avec un bouton raccourci optionnel (Tables 2–10, Ceintures, Défi du jour, Automatismes,
+     Exerciseurs, Parcours, Rédaction guidée, Jeux).
+   * Publié en 1 clic dans Supabase : le bandeau doré prioritaire s'affiche aussitôt en haut
+     du Portail Élèves (modes clair & sombre).
+2) 🕹️ Cohérence totale des Jeux Élèves avec les chapitres débloqués (`js/jeux_eleves.js`) :
+   * Tous les jeux (Morpion, Puissance 4, Bataille Navale, Duel Chrono, Pyramide, Pixel Art,
+     Labyrinthe et Memory) filtrent automatiquement leurs thèmes et le mode « 🔀 Mix » sur
+     les chapitres ouverts pour la classe ; les thèmes futurs apparaissent grisés 🔒 (bientôt).
+3) 📊 Journal d'activités Cloud complet (`js/jeux_eleves.js`, `js/eleves_app.js`) :
+   * Remontée temps réel dans Supabase (`activity_logs`) des Jeux vs IA (`JEU`), Boss (`BOSS`),
+     Cadenas (`CADENAS`), Course aux Nombres (`CAN`), Simulation DNB (`DNB`), Rituel (`RITUEL`)
+     et Automatismes (`AUTO`).
+4) 🛡️ Blindage Prénoms & Apostrophes (`js/cloud_sync.js`) :
+   * Correctif définitif des noms contenant une apostrophe (ex : N'DIAYE, D'AMOUR) dans le
+     tableau Codes & Cartes Élèves (`data-stuname`) et préservation garantie de `fnEnc`.
+- Cache PWA v217 (`maths4e-paul-hermann-v217`).
 
-2. FICHIERS POUR GITHUB (7 fichiers en 4 dossiers — NE PAS uploader cloud_setup/ ni cloud_config.js)
-----------------------------------------------------------------------------------------------------
+2. FICHIERS POUR GITHUB (11 fichiers en 4 dossiers — NE PAS uploader cloud_setup/ ni cloud_config.js)
+-----------------------------------------------------------------------------------------------------
 - css/         : eleves.css
 - exerciceurs/ : exerciceur_core.js
-- js/          : eleves_app.js
+- js/          : jeux_eleves.js, eleves_app.js, access_control.js, v208_pedago.js, cloud_sync.js
 - Racine /     : index.html, eleves.html, sw.js, LISEZMOI.txt
