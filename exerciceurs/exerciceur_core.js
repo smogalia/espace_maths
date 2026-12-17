@@ -1911,6 +1911,11 @@
 
     const onCloudReady = () => {
       mountExerciseurCloudPill();
+      const runGate = () => {
+        if (window.PH_ACCESS && window.PH_ACCESS.checkExerciseurGate) {
+          window.PH_ACCESS.checkExerciseurGate(sessionDiag.exStorageId || 'ex_maths');
+        }
+      };
       if (window.PH_CLOUD) {
         window.PH_CLOUD.updateBadge();
         if (window.PH_CLOUD.getStudentCode() && window.PH_CLOUD.isConfigured()) {
@@ -1920,6 +1925,14 @@
           }).catch(() => {});
         }
       }
+      if (window.PH_ACCESS) {
+        runGate();
+      } else {
+        const accScr = document.createElement('script');
+        accScr.src = '../js/access_control.js?v=210';
+        accScr.onload = runGate;
+        document.head.appendChild(accScr);
+      }
     };
 
     if (window.PH_CLOUD) {
@@ -1928,7 +1941,7 @@
     }
     const loadSyncScript = () => {
       const scr = document.createElement('script');
-      scr.src = '../js/cloud_sync.js?v=209';
+      scr.src = '../js/cloud_sync.js?v=210';
       scr.onload = onCloudReady;
       document.head.appendChild(scr);
     };
@@ -1936,7 +1949,7 @@
       loadSyncScript();
     } else {
       const cfgScr = document.createElement('script');
-      cfgScr.src = '../js/cloud_config.js?v=209';
+      cfgScr.src = '../js/cloud_config.js?v=210';
       cfgScr.onload = loadSyncScript;
       cfgScr.onerror = loadSyncScript;
       document.head.appendChild(cfgScr);
