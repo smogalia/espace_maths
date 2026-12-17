@@ -630,6 +630,7 @@ function updateSessionExerciceurBtn() {
 
 function launchExerciceur(file) {
   if (!file) return;
+  if (window.PH_ACCESS && window.PH_ACCESS.markTbiLaunch) window.PH_ACCESS.markTbiLaunch();
   const sep = file.includes('?') ? '&' : '?';
   window.open(`${file}${sep}from=espace`, '_blank');
 }
@@ -2509,10 +2510,11 @@ document.addEventListener('click', (e) => {
 });
 
 
-/* ==================== BANDEAUX AUTO-HIDE AU SCROLL SUR MOBILE (v193) ==================== */
+/* ==================== BANDEAUX AUTO-HIDE AU SCROLL SUR MOBILE (v194) ==================== */
 (function initMobileAutoHideHeaders() {
   const MOBILE_MAX_W = 820;
   const HIDE_DELAY_MS = 3200;
+  const UP_SHOW_THRESHOLD = 28;
 
   function hasOpenPopoverInside(el) {
     if (!el) return false;
@@ -2522,11 +2524,21 @@ document.addEventListener('click', (e) => {
   function bindAutoHide(scroller, headerGetter, isWindow) {
     if (!scroller) return;
     let lastY = 0;
+    let lastSH = 0;
+    let upAccum = 0;
+    let lastUserGestureTs = 0;
     let hideTimer = null;
 
     function getY() {
       return isWindow ? (window.scrollY || document.documentElement.scrollTop || 0) : (scroller.scrollTop || 0);
     }
+    function getSH() {
+      return isWindow ? (document.documentElement.scrollHeight || 0) : (scroller.scrollHeight || 0);
+    }
+
+    const markUserGesture = () => { lastUserGestureTs = Date.now(); };
+    scroller.addEventListener('touchmove', markUserGesture, { passive: true });
+    scroller.addEventListener('wheel', markUserGesture, { passive: true });
 
     function clearHideTimer() {
       if (hideTimer) { clearTimeout(hideTimer); hideTimer = null; }
@@ -2551,12 +2563,24 @@ document.addEventListener('click', (e) => {
         return;
       }
       const y = getY();
+      const sh = getSH();
+
+      // Ignorer les micro-variations de scroll provoquées par un re-rendu du jeu (ex: réponse au Morpion)
+      if (lastSH && sh !== lastSH) {
+        lastSH = sh;
+        lastY = y;
+        upAccum = 0;
+        return;
+      }
+      lastSH = sh;
+
       const delta = y - lastY;
       lastY = y;
 
       // Tout en haut : toujours visible
       if (y <= 16) {
         clearHideTimer();
+        upAccum = 0;
         hdr.classList.remove('is-scroll-hidden');
         return;
       }
@@ -2568,18 +2592,24 @@ document.addEventListener('click', (e) => {
         return;
       }
 
-      if (delta > 5 && y > 48) {
+      const isUserScrolling = (Date.now() - lastUserGestureTs) < 450;
+
+      if (delta > 6 && y > 48) {
         // Scroll vers le bas : disparaît immédiatement
+        upAccum = 0;
         clearHideTimer();
         hdr.classList.add('is-scroll-hidden');
-      } else if (delta < -5) {
-        // Scroll vers le haut : réapparaît quelques instants puis se replie
-        hdr.classList.remove('is-scroll-hidden');
-        scheduleAutoHide(hdr);
+      } else if (delta < 0 && isUserScrolling) {
+        // Vrai geste de scroll vers le haut (>= 28 px) : réapparaît quelques instants
+        upAccum += (-delta);
+        if (upAccum >= UP_SHOW_THRESHOLD) {
+          upAccum = 0;
+          hdr.classList.remove('is-scroll-hidden');
+          scheduleAutoHide(hdr);
+        }
       }
     }, { passive: true });
 
-    // Si l'utilisateur interagit dans le bandeau (clic/toucher), on prolonge l'affichage
     const keepAlive = () => {
       if (window.innerWidth > MOBILE_MAX_W) return;
       const hdr = headerGetter();
@@ -2599,14 +2629,12 @@ document.addEventListener('click', (e) => {
   }
 
   function setupAll() {
-    // 1. Tous les overlays plein écran (.flash-overlay : Coin Jeux TBI, Duel, Flash, Trouve l'erreur...)
     document.querySelectorAll('.flash-overlay').forEach(ov => {
-      if (ov.__v193AutoHideBound) return;
-      ov.__v193AutoHideBound = true;
+      if (ov.__v194AutoHideBound) return;
+      ov.__v194AutoHideBound = true;
       bindAutoHide(ov, () => ov.querySelector('.flash-topbar'), false);
     });
 
-    // 2. En-tête principal du Hub / Barre de séance sur mobile
     bindAutoHide(window, () => {
       const ses = document.getElementById('viewSession');
       if (ses && ses.classList.contains('active')) return document.getElementById('topbar');
@@ -2619,4 +2647,70 @@ document.addEventListener('click', (e) => {
   } else {
     setupAll();
   }
+})();
+
+/* ==================== PARAMÈTRES REPLIABLES DANS COIN JEUX TBI (v194) ==================== */
+(function initTbiGameParamsCollapse() {
+  let collapsed = false;
+  let lastTab = '';
+
+  function decorateGamesBar() {
+    const gc = document.getElementById('gamesContainer');
+    if (!gc) return;
+    const curTab = (typeof gamesActiveTab !== 'undefined') ? String(gamesActiveTab) : '';
+    if (curTab && curTab !== lastTab) {
+      lastTab = curTab;
+      collapsed = false;
+    }
+    const bar = gc.querySelector('.games-bar');
+    if (!bar) return;
+
+    bar.classList.toggle('is-params-collapsed', collapsed);
+
+    let row = bar.querySelector('.game-params-toggle-row');
+    if (!row) {
+      row = document.createElement('div');
+      row.className = 'game-params-toggle-row';
+      bar.appendChild(row);
+    }
+    if (collapsed) {
+      row.innerHTML = `
+        <span class="game-params-chip">🎮 Partie en cours</span>
+        <button type="button" class="btn btn-secondary" style="padding:4px 11px; font-size:0.78rem;" onclick="window.toggleTbiGameParams(false)">⚙️ Paramètres ▾</button>`;
+    } else {
+      row.innerHTML = `
+        <button type="button" class="btn btn-primary" style="padding:5px 12px; font-size:0.8rem;" onclick="window.toggleTbiGameParams(true)">▶ Jouer (masquer réglages)</button>`;
+    }
+  }
+
+  window.toggleTbiGameParams = function (forceState) {
+    collapsed = (typeof forceState === 'boolean') ? forceState : !collapsed;
+    decorateGamesBar();
+  };
+
+  function setup() {
+    const gc = document.getElementById('gamesContainer');
+    if (!gc || gc.__v194ParamsBound) return;
+    gc.__v194ParamsBound = true;
+
+    const mo = new MutationObserver(() => {
+      mo.disconnect();
+      decorateGamesBar();
+      mo.observe(gc, { childList: true, subtree: true });
+    });
+    mo.observe(gc, { childList: true, subtree: true });
+
+    // Dès que l'utilisateur clique sur le plateau ou répond à une question, on replie automatiquement les paramètres
+    gc.addEventListener('click', (e) => {
+      if (collapsed) return;
+      if (e.target.closest('.games-bar')) return;
+      if (e.target.closest('button, input, select')) {
+        collapsed = true;
+        decorateGamesBar();
+      }
+    }, true);
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', setup);
+  else setup();
 })();

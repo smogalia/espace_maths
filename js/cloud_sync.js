@@ -1,5 +1,5 @@
 /* ==========================================================================
- * MODULE DE SYNCHRONISATION CLOUD PSEUDONYMISÉE — COLLÈGE PAUL HERMANN (v212)
+ * MODULE DE SYNCHRONISATION CLOUD PSEUDONYMISÉE — COLLÈGE PAUL HERMANN (v213)
  * Compte élève complet : Parcours, 12 Exerciseurs, Ceintures, Boss, Cadenas,
  * Objectifs, Flashcards 3D, Leitner, Jeux vs IA, Thèmes & Confort (0 PII)
  * Architecture découplée : Supabase (EU) principal + Copie/Plan B Webhook n8n
@@ -1136,7 +1136,7 @@ document.addEventListener('visibilitychange', () => {
 
   Storage.prototype.setItem = function (key, value) {
     let prevRaw = null;
-    const shouldWatch = !_phSyncInternalWrite && this === window.localStorage && _phIsSyncedStudentKey(key) && !document.getElementById('hubHomeView') && !!getStudentCloudCode() && isCloudConfigured();
+    const shouldWatch = !_phSyncInternalWrite && this === window.localStorage && _phIsSyncedStudentKey(key) && !(document.getElementById('viewHub') || document.getElementById('hubHomeView')) && !!getStudentCloudCode() && isCloudConfigured();
     if (shouldWatch) {
       try { prevRaw = this.getItem(key); } catch (e) {}
     }
@@ -1149,7 +1149,7 @@ document.addEventListener('visibilitychange', () => {
   };
 
   Storage.prototype.removeItem = function (key) {
-    const shouldWatch = !_phSyncInternalWrite && this === window.localStorage && _phIsSyncedStudentKey(key) && !document.getElementById('hubHomeView') && !!getStudentCloudCode() && isCloudConfigured();
+    const shouldWatch = !_phSyncInternalWrite && this === window.localStorage && _phIsSyncedStudentKey(key) && !(document.getElementById('viewHub') || document.getElementById('hubHomeView')) && !!getStudentCloudCode() && isCloudConfigured();
     const res = origRemoveItem.call(this, key);
     if (shouldWatch) {
       scheduleStudentCloudPush(false);
@@ -2215,6 +2215,8 @@ window.PH_CLOUD = {
   dispatchAction: dispatchCloudAction
 };
 window.getTeacherSecret = getTeacherSecret;
+window.saveTeacherSecret = saveTeacherSecret;
+window.isTeacherSecretEphemeral = isTeacherSecretEphemeral;
 window.setStudentCloudCode = setStudentCloudCode;
 window.refreshStudentPortalUiAfterCloudChange = refreshStudentPortalUiAfterCloudChange;
 window.openStudentCloudCodeModal = openStudentCloudCodeModal;

@@ -1,5 +1,5 @@
 /* ==========================================================================
- * PILOTAGE DES ACCÈS PAR CLASSE & CONNEXION ÉLÈVE OBLIGATOIRE — v210
+ * PILOTAGE DES ACCÈS PAR CLASSE & CONNEXION ÉLÈVE OBLIGATOIRE — v213
  * Collège Paul Hermann (Maths 4e)
  * 1. Accès impossible sans code élève (Portail Élèves + 12 exerciseurs hors TBI)
  * 2. Panneau Prof « 🔐 Pilotage des Accès Élèves par Classe » (P1->P5, S1->S76,
@@ -223,6 +223,86 @@
         padding: 0 3px;
         font-size: 0.76rem;
       }
+      #phTeacherLockGate {
+        position: fixed;
+        inset: 0;
+        z-index: 9850;
+        background: radial-gradient(circle at top, #1e293b 0%, #0b1120 75%);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 18px;
+        font-family: system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
+      }
+      .ph-tgate-inp-wrap {
+        position: relative;
+        width: 100%;
+      }
+      .ph-tgate-inp {
+        width: 100%;
+        box-sizing: border-box;
+        padding: 12px 44px 12px 14px;
+        border: 2.5px solid #94a3b8;
+        border-radius: 12px;
+        background: #f8fafc;
+        color: #0f172a;
+        font-size: 1.05rem;
+        font-weight: 800;
+        letter-spacing: 0.04em;
+        text-align: center;
+      }
+      .ph-tgate-inp:focus {
+        outline: none;
+        border-color: #4f46e5;
+        background: #ffffff;
+        box-shadow: 0 0 0 4px rgba(79, 70, 229, 0.16);
+      }
+      .ph-tgate-eye {
+        position: absolute;
+        right: 8px;
+        top: 50%;
+        transform: translateY(-50%);
+        background: none;
+        border: none;
+        cursor: pointer;
+        font-size: 1.05rem;
+        padding: 4px 6px;
+        color: #475569;
+      }
+      .ph-tgate-chk {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 7px;
+        font-size: 0.79rem;
+        font-weight: 700;
+        color: #334155;
+        cursor: pointer;
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        border-radius: 10px;
+        padding: 7px 10px;
+        width: 100%;
+        box-sizing: border-box;
+      }
+      .ph-tgate-stu-link {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        width: 100%;
+        box-sizing: border-box;
+        padding: 9px 14px;
+        border-radius: 11px;
+        border: 1.5px solid #c7d2fe;
+        background: #eef2ff;
+        color: #312e81;
+        text-decoration: none;
+        font-size: 0.85rem;
+        font-weight: 800;
+        margin-top: 2px;
+      }
+      .ph-tgate-stu-link:hover { background: #e0e7ff; }
     `;
     document.head.appendChild(st);
   }
@@ -283,7 +363,7 @@
   }
 
   function isTeacherPage() {
-    return !!document.getElementById('hubHomeView');
+    return !!(document.getElementById('viewHub') || document.getElementById('hubHomeView'));
   }
 
   function isChapterUnlocked(chId) {
@@ -493,11 +573,248 @@
   }
 
   /* ==================== CONTRÔLE D'ACCÈS DANS LES 12 EXERCISEURS AUTONOMES ==================== */
+  /* ==================== VERROUILLAGE PORTAIL PROFESSEUR (v213) ==================== */
+  const PH_TEACHER_SESS_KEY     = 'ph_maths4e_teacher_unlocked_sess_v1';
+  const PH_TEACHER_REMEMBER_KEY = 'ph_maths4e_teacher_remember_v1';
+  const PH_TEACHER_HASH_KEY     = 'ph_maths4e_teacher_gate_hash_v1';
+  const PH_TEACHER_TBI_TS_KEY   = 'ph_maths4e_tbi_launch_ts_v1';
+  const PH_TEACHER_TBI_TAB_KEY  = 'ph_maths4e_tbi_tab_ok_v1';
+
+  // SHA-256 synchrone (FIPS 180-4) pour vérification locale hors-ligne sans mot de passe en clair
+  function _phSha256Hex(asciiStr) {
+    const utf8 = unescape(encodeURIComponent(String(asciiStr || '')));
+    const K = [
+      0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,
+      0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,
+      0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,
+      0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,
+      0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,
+      0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,
+      0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,
+      0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2
+    ];
+    let H = [0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19];
+    const bytes = [];
+    for (let i = 0; i < utf8.length; i++) bytes.push(utf8.charCodeAt(i));
+    const bitLen = bytes.length * 8;
+    bytes.push(0x80);
+    while ((bytes.length % 64) !== 56) bytes.push(0);
+    const hi = Math.floor(bitLen / 0x100000000);
+    const lo = bitLen >>> 0;
+    bytes.push((hi >>> 24) & 255, (hi >>> 16) & 255, (hi >>> 8) & 255, hi & 255);
+    bytes.push((lo >>> 24) & 255, (lo >>> 16) & 255, (lo >>> 8) & 255, lo & 255);
+    const rr = (x, n) => (x >>> n) | (x << (32 - n));
+    const W = new Array(64);
+    for (let off = 0; off < bytes.length; off += 64) {
+      for (let i = 0; i < 16; i++) {
+        W[i] = ((bytes[off + i * 4] << 24) | (bytes[off + i * 4 + 1] << 16) | (bytes[off + i * 4 + 2] << 8) | bytes[off + i * 4 + 3]) >>> 0;
+      }
+      for (let i = 16; i < 64; i++) {
+        const s0 = rr(W[i - 15], 7) ^ rr(W[i - 15], 18) ^ (W[i - 15] >>> 3);
+        const s1 = rr(W[i - 2], 17) ^ rr(W[i - 2], 19) ^ (W[i - 2] >>> 10);
+        W[i] = (W[i - 16] + s0 + W[i - 7] + s1) >>> 0;
+      }
+      let [a, b, c, d, e, f, g, h] = H;
+      for (let i = 0; i < 64; i++) {
+        const S1 = rr(e, 6) ^ rr(e, 11) ^ rr(e, 25);
+        const ch = (e & f) ^ ((~e) & g);
+        const t1 = (h + S1 + ch + K[i] + W[i]) >>> 0;
+        const S0 = rr(a, 2) ^ rr(a, 13) ^ rr(a, 22);
+        const maj = (a & b) ^ (a & c) ^ (b & c);
+        const t2 = (S0 + maj) >>> 0;
+        h = g; g = f; f = e; e = (d + t1) >>> 0;
+        d = c; c = b; b = a; a = (t1 + t2) >>> 0;
+      }
+      H = [
+        (H[0] + a) >>> 0, (H[1] + b) >>> 0, (H[2] + c) >>> 0, (H[3] + d) >>> 0,
+        (H[4] + e) >>> 0, (H[5] + f) >>> 0, (H[6] + g) >>> 0, (H[7] + h) >>> 0
+      ];
+    }
+    return H.map(v => ('00000000' + v.toString(16)).slice(-8)).join('');
+  }
+
+  function _hashTeacherSecret(sec) {
+    return _phSha256Hex('PH4E_TEACHER_GATE_V1|' + String(sec || '').trim());
+  }
+
+  function isTeacherSessionUnlocked() {
+    try {
+      const sessTok = String(sessionStorage.getItem(PH_TEACHER_SESS_KEY) || '').trim();
+      if (sessTok.length === 64) return true;
+      const remember = localStorage.getItem(PH_TEACHER_REMEMBER_KEY) === '1';
+      const ephem = (typeof window.isTeacherSecretEphemeral === 'function')
+        ? window.isTeacherSecretEphemeral()
+        : (localStorage.getItem('ph_maths4e_cloud_teacher_ephem_v1') === '1');
+      const storedHash = String(localStorage.getItem(PH_TEACHER_HASH_KEY) || '').trim();
+      const savedSec = (typeof window.getTeacherSecret === 'function')
+        ? window.getTeacherSecret()
+        : String(localStorage.getItem('ph_maths4e_cloud_teacher_secret_v1') || '').trim();
+      if (remember && !ephem && storedHash.length === 64 && savedSec && _hashTeacherSecret(savedSec) === storedHash) {
+        sessionStorage.setItem(PH_TEACHER_SESS_KEY, storedHash);
+        return true;
+      }
+    } catch (e) {}
+    return false;
+  }
+
+  function markTbiLaunch() {
+    if (!isTeacherSessionUnlocked()) return;
+    try { localStorage.setItem(PH_TEACHER_TBI_TS_KEY, String(Date.now())); } catch (e) {}
+  }
+
+  function removeTeacherLockGate() {
+    const g = document.getElementById('phTeacherLockGate');
+    if (g) g.remove();
+    document.body && document.body.classList.remove('ph-teacher-locked');
+  }
+
+  function ensureTeacherLoginGate() {
+    if (!isTeacherPage()) return true;
+    if (isTeacherSessionUnlocked()) {
+      removeTeacherLockGate();
+      return true;
+    }
+
+    injectGateStyles();
+    document.body && document.body.classList.add('ph-teacher-locked');
+    let gate = document.getElementById('phTeacherLockGate');
+    if (!gate) {
+      gate = document.createElement('div');
+      gate.id = 'phTeacherLockGate';
+      gate.setAttribute('role', 'dialog');
+      gate.setAttribute('aria-modal', 'true');
+      gate.setAttribute('aria-labelledby', 'phTeacherGateTitle');
+      document.body.appendChild(gate);
+    }
+
+    const hasKnownDeviceHash = !!(localStorage.getItem(PH_TEACHER_HASH_KEY) || '');
+    const defaultShared = !hasKnownDeviceHash || (typeof window.isTeacherSecretEphemeral === 'function' ? window.isTeacherSecretEphemeral() : true);
+
+    gate.innerHTML = `
+      <div class="ph-gate-card">
+        <img src="assets/logo_cph.png" alt="Collège Paul Hermann" class="ph-gate-logo" onerror="this.style.display='none'">
+        <div class="ph-gate-kicker">COLLÈGE PAUL HERMANN • ESPACE ENSEIGNANT</div>
+        <h2 id="phTeacherGateTitle" class="ph-gate-title">🔐 Accès Professeur verrouillé</h2>
+        <p class="ph-gate-sub">
+          Saisis ton <strong>Secret Professeur</strong> pour ouvrir le TBI, les corrigés, les exports PDF et le tableau de bord de suivi des classes.
+        </p>
+        <div class="ph-gate-form">
+          <div class="ph-tgate-inp-wrap">
+            <input type="password" id="phTeacherGateInp" class="ph-tgate-inp" autocomplete="current-password" placeholder="Secret Professeur" onkeydown="if(event.key==='Enter') window.PH_ACCESS.submitTeacherGate();">
+            <button type="button" class="ph-tgate-eye" title="Afficher / Masquer" aria-label="Afficher ou masquer le mot de passe" onclick="const i=document.getElementById('phTeacherGateInp'); if(i){ i.type=i.type==='password'?'text':'password'; this.textContent=i.type==='password'?'👁️':'🙈'; }">👁️</button>
+          </div>
+          <label class="ph-tgate-chk">
+            <input type="checkbox" id="phTeacherGateSharedChk" ${defaultShared ? 'checked' : ''}>
+            <span>🔒 PC de salle partagé (verrouiller automatiquement à la fermeture)</span>
+          </label>
+          <button type="button" id="phTeacherGateSubmitBtn" class="ph-gate-btn" onclick="window.PH_ACCESS.submitTeacherGate()">🔓 Déverrouiller l’Espace Professeur</button>
+        </div>
+        <div id="phTeacherGateFeedback" class="ph-gate-fb"></div>
+        <a href="eleves.html" class="ph-tgate-stu-link">🎓 Je suis élève → Aller au Portail Élèves</a>
+      </div>`;
+
+    setTimeout(() => {
+      const inp = document.getElementById('phTeacherGateInp');
+      if (inp) inp.focus();
+    }, 40);
+    return false;
+  }
+
+  async function submitTeacherGate() {
+    const inp = document.getElementById('phTeacherGateInp');
+    const chk = document.getElementById('phTeacherGateSharedChk');
+    const fb = document.getElementById('phTeacherGateFeedback');
+    const btn = document.getElementById('phTeacherGateSubmitBtn');
+    const secret = String(inp ? inp.value : '').trim();
+    const isShared = !!(chk && chk.checked);
+
+    if (!secret) {
+      if (fb) fb.innerHTML = '<span style="color:#dc2626;">⚠️ Saisis ton Secret Professeur.</span>';
+      if (inp) inp.focus();
+      return;
+    }
+
+    if (btn) { btn.disabled = true; btn.textContent = '⏳ Vérification…'; }
+    if (fb) fb.innerHTML = '<span style="color:#0369a1;">⏳ Vérification sécurisée en cours…</span>';
+
+    const finishUnlock = (offlineMode) => {
+      const h = _hashTeacherSecret(secret);
+      try {
+        sessionStorage.setItem(PH_TEACHER_SESS_KEY, h);
+        if (isShared) {
+          localStorage.setItem(PH_TEACHER_REMEMBER_KEY, '0');
+          localStorage.removeItem(PH_TEACHER_HASH_KEY);
+        } else {
+          localStorage.setItem(PH_TEACHER_REMEMBER_KEY, '1');
+          localStorage.setItem(PH_TEACHER_HASH_KEY, h);
+        }
+        if (typeof window.saveTeacherSecret === 'function') {
+          window.saveTeacherSecret(secret, isShared);
+        }
+      } catch (e) {}
+      removeTeacherLockGate();
+      if (typeof window.phUiToast === 'function') {
+        window.phUiToast(offlineMode ? '🔓 Espace Professeur déverrouillé (mode hors-ligne).' : '🔓 Espace Professeur déverrouillé !');
+      }
+    };
+
+    try {
+      const configured = !!(window.PH_CLOUD && window.PH_CLOUD.isConfigured && window.PH_CLOUD.isConfigured());
+      const storedHash = String(localStorage.getItem(PH_TEACHER_HASH_KEY) || '').trim();
+
+      if (configured && navigator.onLine && window.PH_CLOUD && window.PH_CLOUD.dispatchAction) {
+        await window.PH_CLOUD.dispatchAction('teacher_dashboard', { p_teacher_secret: secret }, secret);
+        finishUnlock(false);
+        return;
+      }
+
+      // Hors-ligne : autorisé uniquement si cet ordinateur personnel a déjà été authentifié en ligne
+      if (storedHash.length === 64) {
+        if (_hashTeacherSecret(secret) === storedHash) {
+          finishUnlock(true);
+          return;
+        }
+        if (fb) fb.innerHTML = '<span style="color:#dc2626;">❌ Secret Professeur incorrect.</span>';
+      } else if (!navigator.onLine) {
+        if (fb) fb.innerHTML = '<span style="color:#b45309;">📴 Connexion Internet requise pour la 1re authentification enseignant sur cet appareil.</span>';
+      } else {
+        if (fb) fb.innerHTML = '<span style="color:#b91c1c;">⚠️ Configuration Cloud absente (vérifie <code>js/cloud_config.js</code>).</span>';
+      }
+    } catch (e) {
+      if (fb) fb.innerHTML = '<span style="color:#dc2626;">❌ Secret Professeur incorrect (accès refusé).</span>';
+    }
+
+    if (btn) { btn.disabled = false; btn.textContent = '🔓 Déverrouiller l’Espace Professeur'; }
+    if (inp) { inp.value = ''; inp.focus(); }
+  }
+
+  function lockTeacherPortal() {
+    try {
+      sessionStorage.removeItem(PH_TEACHER_SESS_KEY);
+      sessionStorage.removeItem('ph_maths4e_cloud_teacher_secret_v1');
+      localStorage.setItem(PH_TEACHER_REMEMBER_KEY, '0');
+      localStorage.removeItem(PH_TEACHER_TBI_TS_KEY);
+    } catch (e) {}
+    if (typeof window.closeAllHubMenus === 'function') window.closeAllHubMenus();
+    ensureTeacherLoginGate();
+  }
+
   function isTeacherOriginExerciseur() {
     try {
+      if (sessionStorage.getItem(PH_TEACHER_TBI_TAB_KEY) === '1') return true;
       const p = new URLSearchParams(window.location.search);
-      if (p.get('from') === 'espace') return true;
-      if (sessionStorage.getItem('ph_maths4e_origin') === 'espace') return true;
+      const hasFromFlag = (p.get('from') === 'espace') || (sessionStorage.getItem('ph_maths4e_origin') === 'espace');
+      if (!hasFromFlag) return false;
+      if (isTeacherSessionUnlocked()) {
+        sessionStorage.setItem(PH_TEACHER_TBI_TAB_KEY, '1');
+        return true;
+      }
+      const launchTs = Number(localStorage.getItem(PH_TEACHER_TBI_TS_KEY) || 0);
+      if (launchTs > 0 && (Date.now() - launchTs) < 15000) {
+        localStorage.removeItem(PH_TEACHER_TBI_TS_KEY);
+        sessionStorage.setItem(PH_TEACHER_TBI_TAB_KEY, '1');
+        return true;
+      }
     } catch (e) {}
     return false;
   }
@@ -893,6 +1210,11 @@
     removeMandatoryLoginGate,
     submitGateCode,
     checkExerciseurGate,
+    isTeacherSessionUnlocked,
+    ensureTeacherLoginGate,
+    submitTeacherGate,
+    lockTeacherPortal,
+    markTbiLaunch,
     openClassAccessModal,
     applyPeriodPreset: applyPeriodPresetToClass,
     applySpiralSeqPreset: applySpiralSeqPresetToClass,
@@ -910,6 +1232,7 @@
     _copyToAllClasses: copyDraftToAllClasses
   };
   window.openClassAccessModal = openClassAccessModal;
+  window.lockTeacherPortal = lockTeacherPortal;
 
   if (typeof window.registerCmdTool === 'function') {
     window.registerCmdTool({
@@ -920,5 +1243,22 @@
       kw: 'acces eleves bloquer debloquer chapitres sequences periodes verrouiller cadenas',
       run: () => openClassAccessModal()
     });
+    window.registerCmdTool({
+      id: 'tool_lock_teacher',
+      cat: '🔒 Sécurité',
+      icon: '🔒',
+      label: 'Verrouiller l’Espace Professeur immédiatement',
+      kw: 'verrouiller deconnexion lock secret prof securite tbi',
+      run: () => lockTeacherPortal()
+    });
+  }
+
+  // Exécution immédiate dès le chargement du DOM pour verrouiller le Portail Prof sans flash
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', () => {
+      if (isTeacherPage()) ensureTeacherLoginGate();
+    });
+  } else if (isTeacherPage()) {
+    ensureTeacherLoginGate();
   }
 })();
