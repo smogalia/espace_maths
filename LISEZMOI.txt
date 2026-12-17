@@ -1,31 +1,30 @@
-ESPACE VIDÉOPROJECTION MATHS 4e — COLLÈGE PAUL HERMANN (v210 — Étape 1/3)
-Connexion Élève Obligatoire par Code + Panneau Prof « 🔐 Accès Élèves par Classe »
-==================================================================================
+ESPACE VIDÉOPROJECTION MATHS 4e — COLLÈGE PAUL HERMANN (v211 — Étape 2/3)
+Cascade Visuelle Grisée + Cadenas « 🔒 Bientôt en classe » dans tout le Portail Élèves
+======================================================================================
 
-1. NOUVEAUTÉS DE LA VERSION v210 (Étape 1 sur 3)
+1. NOUVEAUTÉS DE LA VERSION v211 (Étape 2 sur 3)
 ------------------------------------------------
-1) 🔑 Connexion élève obligatoire par code anonyme (`js/access_control.js`) :
-   * Accès impossible au Portail Élèves (`eleves.html`) et aux 12 exerciseurs autonomes
-     sans avoir saisi un code élève anonyme (le mode TBI enseignant `?from=espace` reste
-     libre d'accès).
-   * Validation du code via Supabase (`ph_check_student_code`) avec respect de la liste
-     blanche anti-spam, récupération automatique des règles d'accès de la classe et
-     réaffichage immédiat de l'écran de connexion à la déconnexion.
-2) 🔐 Panneau Prof « Pilotage des Accès Élèves par Classe » (`index.html`, `js/access_control.js`) :
-   * Accessible en 1 clic dans le bandeau « ⭐ Essentiels de séance », dans « ⚙️ ▾ » et via Ctrl+K.
-   * Réglage indépendant par classe (`4A`, `4B`, ..., + `Défaut`) : bascule Tout ouvert / Accès
-     piloté, raccourcis par Période (P1 -> P5), par Séquence spiralée (S1 -> S76), cases sur les
-     19 chapitres, modules transversaux et niveaux de Ceintures (CE2-CM1 -> 4e).
-   * Publication en direct dans Supabase (`ph_teacher_set_class_access`) sans jamais toucher
-     à GitHub.
-3) Prochaines étapes planifiées (v211 & v212) :
-   * v211 : Cascade visuelle grisée + cadenas « 🔒 Bientôt en classe » dans tous les onglets élèves.
-   * v212 : Ceintures de Calcul Multi-Niveaux (CE2-CM1, CM2, 6e, 5e, 4e + 3 DAN) Élève & TBI/PDF.
-- Cache PWA v210 (`maths4e-paul-hermann-v210`).
+1) 🔒 Cascade visuelle complète sur tous les onglets Élèves (`js/eleves_app.js`,
+   `js/bundle_eleves_ext.js`, `js/redaction_guidee.js`, `js/v208_pedago.js`, `css/eleves.css`) :
+   * Tout chapitre verrouillé pour la classe apparaît désormais grisé avec un cadenas
+     « 🔒 Bientôt en classe » (clic bloqué + toast informatif) sur :
+     - ⛵ Parcours 4e (19 escales + « Prochaine escale » calculée sur les chapitres ouverts)
+     - 🎮 Exerciseurs (12 cartes + compteurs ouverts/total)
+     - 📖 Fiches Méthodes (19 fiches + protection de openStudentMethod)
+     - 🎯 Mes Objectifs (accordéons verrouillés + ouverture auto sur le 1er chapitre ouvert)
+     - ⚡ Automatismes + 🧠 Rituel Leitner + 📅 Défi du jour (tirages limités aux items débloqués
+       et affichage grisé 🔒 des items futurs)
+     - 👑 Boss, 🔐 Cadenas, 🏔️ Piton des Neiges, 🕵️ Trouve l'erreur (77 copies), 🃏 Flashcards 3D
+       et ✍️ Rédaction guidée (6 modèles)
+     - 🕹️ Jeux vs IA, 🥋 Ceintures & Bandeau « 🧭 3 actions » respectent les modules autorisés.
+2) Prochaine et dernière étape (v212) :
+   * Ceintures de Calcul Multi-Niveaux (🌱 CE2–CM1, 🌿 CM2, 📘 6e, 📙 5e, 📕 4e + 3 DAN)
+     côté Élève + Projection TBI + Coupons PDF A/B.
+- Cache PWA v211 (`maths4e-paul-hermann-v211`).
 
-2. FICHIERS POUR GITHUB (7 fichiers en 3 dossiers — NE PAS uploader cloud_setup/ ni cloud_config.js)
-----------------------------------------------------------------------------------------------------
-- js/          : access_control.js (nouveau), cloud_sync.js, eleves_app.js
+2. FICHIERS POUR GITHUB (10 fichiers en 4 dossiers — NE PAS uploader cloud_setup/ ni cloud_config.js)
+-----------------------------------------------------------------------------------------------------
+- css/         : eleves.css
 - exerciceurs/ : exerciceur_core.js
+- js/          : eleves_app.js, bundle_eleves_ext.js, redaction_guidee.js, v208_pedago.js
 - Racine /     : index.html, eleves.html, sw.js, LISEZMOI.txt
-(Et exécuter 1 fois `supabase_upgrade_v210.sql` dans Supabase SQL Editor si ce n'est pas déjà fait.)
