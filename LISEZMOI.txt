@@ -1,30 +1,32 @@
-ESPACE VIDÉOPROJECTION MATHS 4e — COLLÈGE PAUL HERMANN (v211 — Étape 2/3)
-Cascade Visuelle Grisée + Cadenas « 🔒 Bientôt en classe » dans tout le Portail Élèves
-======================================================================================
+ESPACE VIDÉOPROJECTION MATHS 4e — COLLÈGE PAUL HERMANN (v212 — Étape 3/3 Finale)
+Ceintures de Calcul Multi-Niveaux (CE2–CM1, CM2, 6e, 5e, 4e + 3 DAN) + Accès par Classe
+=======================================================================================
 
-1. NOUVEAUTÉS DE LA VERSION v211 (Étape 2 sur 3)
-------------------------------------------------
-1) 🔒 Cascade visuelle complète sur tous les onglets Élèves (`js/eleves_app.js`,
-   `js/bundle_eleves_ext.js`, `js/redaction_guidee.js`, `js/v208_pedago.js`, `css/eleves.css`) :
-   * Tout chapitre verrouillé pour la classe apparaît désormais grisé avec un cadenas
-     « 🔒 Bientôt en classe » (clic bloqué + toast informatif) sur :
-     - ⛵ Parcours 4e (19 escales + « Prochaine escale » calculée sur les chapitres ouverts)
-     - 🎮 Exerciseurs (12 cartes + compteurs ouverts/total)
-     - 📖 Fiches Méthodes (19 fiches + protection de openStudentMethod)
-     - 🎯 Mes Objectifs (accordéons verrouillés + ouverture auto sur le 1er chapitre ouvert)
-     - ⚡ Automatismes + 🧠 Rituel Leitner + 📅 Défi du jour (tirages limités aux items débloqués
-       et affichage grisé 🔒 des items futurs)
-     - 👑 Boss, 🔐 Cadenas, 🏔️ Piton des Neiges, 🕵️ Trouve l'erreur (77 copies), 🃏 Flashcards 3D
-       et ✍️ Rédaction guidée (6 modèles)
-     - 🕹️ Jeux vs IA, 🥋 Ceintures & Bandeau « 🧭 3 actions » respectent les modules autorisés.
-2) Prochaine et dernière étape (v212) :
-   * Ceintures de Calcul Multi-Niveaux (🌱 CE2–CM1, 🌿 CM2, 📘 6e, 📙 5e, 📕 4e + 3 DAN)
-     côté Élève + Projection TBI + Coupons PDF A/B.
-- Cache PWA v211 (`maths4e-paul-hermann-v211`).
+1. NOUVEAUTÉS DE LA VERSION v212 (Étape 3 sur 3 — Ensemble v210→v212 complet !)
+------------------------------------------------------------------------------
+1) 🥋 Ceintures de Calcul Multi-Niveaux — 5 niveaux / 38 paliers (`js/ceintures_niveaux.js`) :
+   * 🌱 CE2–CM1 (7 ceintures) : additions/soustractions, compléments à 10/20/100, tables,
+     doubles/moitiés/quarts, divisions exactes, centaines & heures→minutes.
+   * 🌿 CM2 (7 ceintures) : compléments à 1 000, décimaux (+/−), ×/÷ 10-100-1 000, fractions
+     simples, ×0,5, division euclidienne, conversions usuelles & périmètres.
+   * 📘 6e (7 ceintures) : calcul astucieux (+19/−9/25×4), décimaux × entier & compléments à 1,
+     ×/÷ 0,1 et 0,01, fractions égales, pourcentages simples (10/20/25/50 %), aires & durées.
+   * 📙 5e (7 ceintures) : priorités opératoires, relatifs (+/−, a−(−b)), fractions à dénom.
+     multiples, calcul littéral 5e (substitution, réduction, distributivité), angles & prop.
+   * 📕 4e (7 ceintures + 3 DAN existants) : 100 % rétro-compatibles.
+2) 🎓 Portail Élèves (`js/eleves_app.js`) :
+   * Sélecteur de niveau (🌱 CE2–CM1 → 📕 4e) avec compteurs par niveau, respect automatique
+     des niveaux ouverts dans « 🔐 Accès Élèves », astuces dédiées, entraînement libre,
+     passage officiel (chrono + code Pronote + badges + diplôme imprimable) et synchro Cloud.
+3) 📺 Vidéoprojection TBI, Coupons PDF A/B & Suivi classe (`js/ateliers_v133.js`, `js/cloud_sync.js`) :
+   * Sélecteur de niveau dans le module prof Ceintures (projection TBI + coupons A/B 4 par A4
+     pour différencier facilement en classe) et dans la grille « 🏅 Suivi classe » (avec export PDF).
+   * Toutes les ceintures validées (y compris CE2–CM1, CM2, 6e et 5e) font avancer la
+     Jauge Collective TBI de la classe !
+- Cache PWA v212 (`maths4e-paul-hermann-v212`).
 
-2. FICHIERS POUR GITHUB (10 fichiers en 4 dossiers — NE PAS uploader cloud_setup/ ni cloud_config.js)
------------------------------------------------------------------------------------------------------
-- css/         : eleves.css
+2. FICHIERS POUR GITHUB (9 fichiers en 3 dossiers — NE PAS uploader cloud_setup/ ni cloud_config.js)
+----------------------------------------------------------------------------------------------------
+- js/          : ceintures_niveaux.js (nouveau), eleves_app.js, ateliers_v133.js, cloud_sync.js
 - exerciceurs/ : exerciceur_core.js
-- js/          : eleves_app.js, bundle_eleves_ext.js, redaction_guidee.js, v208_pedago.js
 - Racine /     : index.html, eleves.html, sw.js, LISEZMOI.txt
