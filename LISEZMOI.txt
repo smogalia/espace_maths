@@ -1,31 +1,29 @@
-ESPACE VIDÉOPROJECTION MATHS 4e — COLLÈGE PAUL HERMANN (v213)
-Verrouillage Sécurisé du Portail Professeur (index.html) + Anti-Contournement Exerciseurs
-=========================================================================================
+ESPACE VIDÉOPROJECTION MATHS 4e — COLLÈGE PAUL HERMANN (v214)
+Ceintures Spéciales « ✖️ Tables de Multiplication (2 → 10) » à Chrono Dégressif
+===============================================================================
 
-1. NOUVEAUTÉS DE LA VERSION v213 (Aucune migration SQL requise !)
+1. NOUVEAUTÉS DE LA VERSION v214 (Aucune migration SQL requise !)
 -----------------------------------------------------------------
-1) 🔐 Verrouillage complet du Portail Professeur (`index.html`, `js/access_control.js`, `css/app.css`) :
-   * Anti-flash dès la milliseconde 0 (`body.ph-teacher-locked`) : aucun contenu enseignant,
-     corrigé ou tableau de suivi n'apparaît avant authentification.
-   * Vérification en direct du Secret Professeur via Supabase (hash SHA-256 + délai anti-brute-force
-     de 1,5 s) — le même Secret Prof déjà configuré !
-   * Mode « 🔒 PC de salle partagé » (coché par défaut sur tout nouvel appareil) : la session est
-     détruite automatiquement dès la fermeture du navigateur.
-   * Mode PC personnel : décocher la case une seule fois autorise la reconnexion hors-ligne
-     sécurisée (empreinte SHA-256 salée locale, jamais de blocage si le Wi-Fi coupe en cours !).
-   * Bouton « 🔒 » en 1 clic dans la barre supérieure, dans « ⚙️ ▾ » et via Ctrl+K pour verrouiller
-     instantanément l'écran du TBI.
-   * Bouton direct « 🎓 Je suis élève → Aller au Portail Élèves » sur l'écran de verrouillage.
-2) 🛡️ Durcissement Exerciseurs & Correctif détection page Prof (`js/access_control.js`, `js/core.js`, `js/cloud_sync.js`) :
-   * Fermeture de la faille `?from=espace` : taper manuellement `?from=espace` sur un téléphone
-     élève ne contourne plus le verrouillage ; seuls les exerciseurs lancés depuis un Portail Prof
-     réellement déverrouillé s'ouvrent librement au TBI.
-   * Correctif `isTeacherPage()` (`#viewHub`) dans `access_control.js` et `cloud_sync.js`.
-- Cache PWA v213 (`maths4e-paul-hermann-v213`).
+1) ✖️ Nouveau parcours dédié : 7 Ceintures « Tables de Multiplication (2 → 10) »
+   avec minuteur dégressif selon le niveau atteint (`js/ceintures_niveaux.js`) :
+   * ⬜ Blanche (Tables) : tables 2, 3, 4, 5, 10 — 10 Q en 2 min (12 s/Q, seuil 8/10)
+   * 🟨 Jaune (Tables)   : tables 2 à 6 & 10 — 10 Q en 1 min 45 (10,5 s/Q, seuil 8/10)
+   * 🟧 Orange (Tables)  : grandes tables 6, 7, 8, 9 — 10 Q en 1 min 30 (9 s/Q, seuil 8/10)
+   * 🟩 Verte (Tables)   : toutes les tables 2 à 10 — 12 Q en 1 min 20 (6,7 s/Q, seuil 10/12)
+   * 🟦 Bleue (Tables)   : tables 2 à 10 + multiplications à trou — 12 Q en 1 min 05 (seuil 10/12)
+   * 🟫 Marron (Tables)  : Sprint 2 à 10 + divisions exactes — 15 Q en 1 min (4 s/Q, seuil 13/15)
+   * ⬛ Noire (Tables)   : Défi Éclair Ultime (×, trous, ÷) — 15 Q en 45 s (3 s/Q, seuil 14/15)
+2) ⏳ Affichage précis du minuteur partout (`js/eleves_app.js`, `js/ateliers_v133.js`) :
+   * Pastille « ⏳ Chrono • Nb Q » visible sur chaque carte ceinture côté Élèves.
+   * Formatage exact en secondes / minutes-secondes (45 s, 1 min 05, 1 min 30...) sur la
+     projection TBI, les coupons A/B imprimables et le bouton de remise à zéro du chrono.
+3) 🔐 Pilotage par classe (`js/access_control.js`) :
+   * Le niveau « ✖️ Tables (2–10) » est directement activable/désactivable par classe dans
+     « 🔐 Accès Élèves ».
+- Cache PWA v214 (`maths4e-paul-hermann-v214`).
 
-2. FICHIERS POUR GITHUB (8 fichiers en 4 dossiers — NE PAS uploader cloud_setup/ ni cloud_config.js)
+2. FICHIERS POUR GITHUB (9 fichiers en 3 dossiers — NE PAS uploader cloud_setup/ ni cloud_config.js)
 ----------------------------------------------------------------------------------------------------
-- css/         : app.css
+- js/          : ceintures_niveaux.js, eleves_app.js, ateliers_v133.js, access_control.js
 - exerciceurs/ : exerciceur_core.js
-- js/          : access_control.js, cloud_sync.js, core.js
 - Racine /     : index.html, eleves.html, sw.js, LISEZMOI.txt
