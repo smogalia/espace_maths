@@ -7560,3 +7560,15 @@ body.dark-mode .hub-ess-btn:hover {
   background: #312e81 !important;
   border-color: #818cf8 !important;
 }
+
+
+/* ==================== VERROUILLAGE PORTAIL PROFESSEUR — ANTI-FLASH (v213) ==================== */
+body.ph-teacher-locked {
+  overflow: hidden !important;
+  background: #0f172a !important;
+}
+body.ph-teacher-locked > *:not(#phTeacherLockGate):not(#phUiToastHost) {
+  visibility: hidden !important;
+  pointer-events: none !important;
+  user-select: none !important;
+}
