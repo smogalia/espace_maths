@@ -2474,3 +2474,116 @@ body.dark-mode .err-line-num {
   background: #334155 !important;
   color: #e2e8f0 !important;
 }
+
+
+/* ==================== CASCADE VERROUILLAGE PAR CLASSE — GRISÉ + CADENAS (v211) ==================== */
+.ph-locked-card,
+.card.is-locked,
+.adv-quest-card.is-locked,
+.obj-acc-card.is-locked,
+.boss-ch-tile.is-locked,
+.piton-node.is-locked {
+  opacity: 0.62 !important;
+  filter: grayscale(0.85);
+  background: #f1f5f9 !important;
+  border-color: #cbd5e1 !important;
+  box-shadow: none !important;
+}
+.card.is-locked:hover,
+.adv-quest-card.is-locked:hover,
+.boss-ch-tile.is-locked:hover,
+.piton-node.is-locked:hover {
+  transform: none !important;
+  box-shadow: none !important;
+  border-color: #94a3b8 !important;
+}
+.ph-lock-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: #e2e8f0;
+  color: #475569;
+  border: 1px solid #cbd5e1;
+  font-size: 0.72rem;
+  font-weight: 900;
+  white-space: nowrap;
+}
+.ph-lock-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 7px 12px;
+  border-radius: 10px;
+  border: 1.5px dashed #94a3b8;
+  background: #e2e8f0;
+  color: #475569;
+  font-size: 0.8rem;
+  font-weight: 800;
+  cursor: not-allowed;
+  width: 100%;
+  font-family: inherit;
+}
+.auto-item-chip.is-locked {
+  opacity: 0.55;
+  filter: grayscale(0.9);
+  background: #f1f5f9 !important;
+  border-color: #cbd5e1 !important;
+  color: #64748b !important;
+}
+.ph-module-locked-box {
+  background: #f8fafc;
+  border: 2px dashed #cbd5e1;
+  border-radius: 16px;
+  padding: 28px 20px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  color: #475569;
+  max-width: 680px;
+  margin: 12px auto;
+}
+.ph-module-locked-box strong {
+  font-size: 1.08rem;
+  color: #1e293b;
+}
+.ph-class-scope-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 11px;
+  border-radius: 999px;
+  background: #eef2ff;
+  border: 1.5px solid #a5b4fc;
+  color: #312e81;
+  font-size: 0.76rem;
+  font-weight: 900;
+}
+body.dark-mode .ph-locked-card,
+body.dark-mode .card.is-locked,
+body.dark-mode .adv-quest-card.is-locked,
+body.dark-mode .obj-acc-card.is-locked,
+body.dark-mode .boss-ch-tile.is-locked,
+body.dark-mode .piton-node.is-locked {
+  background: #1e293b !important;
+  border-color: #334155 !important;
+  opacity: 0.55 !important;
+}
+body.dark-mode .ph-lock-pill,
+body.dark-mode .ph-lock-btn {
+  background: #0f172a !important;
+  border-color: #475569 !important;
+  color: #94a3b8 !important;
+}
+body.dark-mode .ph-module-locked-box {
+  background: #111827 !important;
+  border-color: #334155 !important;
+  color: #cbd5e1 !important;
+}
+body.dark-mode .ph-module-locked-box strong {
+  color: #f8fafc !important;
+}
