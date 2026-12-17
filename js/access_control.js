@@ -1,5 +1,5 @@
 /* ==========================================================================
- * PILOTAGE DES ACCÈS PAR CLASSE & CONNEXION ÉLÈVE OBLIGATOIRE — v213
+ * PILOTAGE DES ACCÈS PAR CLASSE & CONNEXION ÉLÈVE OBLIGATOIRE — v214
  * Collège Paul Hermann (Maths 4e)
  * 1. Accès impossible sans code élève (Portail Élèves + 12 exerciseurs hors TBI)
  * 2. Panneau Prof « 🔐 Pilotage des Accès Élèves par Classe » (P1->P5, S1->S76,
@@ -89,7 +89,7 @@
     redaction: true,
     trouve_erreur: true
   };
-  const ALL_BELT_LEVELS = ['cm1', 'cm2', '6e', '5e', '4e'];
+  const ALL_BELT_LEVELS = ['tables', 'cm1', 'cm2', '6e', '5e', '4e'];
 
   function injectGateStyles() {
     if (document.getElementById('phAccessGateStyles')) return;
@@ -1076,6 +1076,7 @@
     }).length;
 
     const beltLevelsMeta = (window.BELT_LEVELS_META || [
+      { id: 'tables', icon: '✖️', label: 'Tables (2–10)' },
       { id: 'cm1', icon: '🌱', label: 'CE2–CM1' },
       { id: 'cm2', icon: '🌿', label: 'CM2' },
       { id: '6e',  icon: '📘', label: '6e' },

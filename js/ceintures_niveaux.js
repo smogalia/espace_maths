@@ -1,5 +1,5 @@
 /* ==========================================================================
- * CEINTURES DE CALCUL MULTI-NIVEAUX (CE2-CM1, CM2, 6e, 5e, 4e) — v212
+ * CEINTURES DE CALCUL MULTI-NIVEAUX (CE2-CM1, CM2, 6e, 5e, 4e) — v214
  * Collège Paul Hermann (Différenciation & Consolidation Cycle 2 / Cycle 3 / Cycle 4)
  * - 5 niveaux progressifs (38 paliers au total) :
  *     1. 🌱 CE2–CM1 (7 ceintures : cm1_blanche -> cm1_noire)
@@ -25,6 +25,7 @@
     : `${n}/${d}`;
 
   const BELT_LEVELS_META = [
+    { id: 'tables', label: 'Tables (2–10)', icon: '✖️', title: 'Spécial Tables de Multiplication (2 → 10)', sub: '7 ceintures dédiées aux tables de 2 à 10 avec minuteur dégressif selon ton niveau (de 2 min jusqu’à 45 s !)', accent: '#e11d48', bg: '#fff1f2', border: '#fda4af' },
     { id: 'cm1', label: 'CE2–CM1', icon: '🌱', title: 'Consolidation CE2–CM1', sub: 'Bases du calcul mental : additions, compléments à 10/20/100, tables, doubles/moitiés/quarts & divisions simples', accent: '#16a34a', bg: '#f0fdf4', border: '#86efac' },
     { id: 'cm2', label: 'CM2',     icon: '🌿', title: 'Fondamentaux CM2',      sub: 'Décimaux (+/−), ×/÷ 10-100-1 000, fractions simples, ×0,5, division euclidienne, conversions & périmètres', accent: '#0d9488', bg: '#f0fdfa', border: '#5eead4' },
     { id: '6e',  label: '6e',      icon: '📘', title: 'Palier 6e',             sub: 'Calcul astucieux (+9/+19/−9), décimaux (×), ×/÷ 0,1 et 0,01, fractions égales, pourcentages simples & aires', accent: '#2563eb', bg: '#eff6ff', border: '#93c5fd' },
@@ -42,10 +43,20 @@
     noire:   { shortName: 'Noire',   emoji: '⬛', color: '#0f172a', bg: '#e2e8f0', border: '#0f172a' }
   };
 
-  function mkBelt(level, colKey, desc, skills, tips) {
+  function formatBeltDurLabel(sec) {
+    const s = Math.max(1, Math.round(Number(sec) || 180));
+    const m = Math.floor(s / 60);
+    const r = s % 60;
+    if (m === 0) return `${r} s`;
+    if (r === 0) return `${m} min`;
+    return `${m} min ${String(r).padStart(2, '0')}`;
+  }
+
+  function mkBelt(level, colKey, desc, skills, tips, extra) {
     const c = COLORS[colKey];
     const lvlMeta = BELT_LEVELS_META.find(l => l.id === level);
     const lbl = lvlMeta ? lvlMeta.label : level.toUpperCase();
+    const opt = extra && typeof extra === 'object' ? extra : {};
     return {
       id: `${level}_${colKey}`,
       level,
@@ -56,9 +67,9 @@
       color: c.color,
       bg: c.bg,
       border: c.border,
-      nbQ: 10,
-      durationSec: 180,
-      passScore: 8,
+      nbQ: opt.nbQ || 10,
+      durationSec: opt.durationSec || 180,
+      passScore: opt.passScore || 8,
       isDan: false,
       desc,
       skills,
@@ -67,6 +78,50 @@
   }
 
   const LOWER_BELTS = [
+    /* ==================== ✖️ SPÉCIAL TABLES DE MULTIPLICATION (2 → 10) — CHRONO DÉGRESSIF ==================== */
+    mkBelt('tables', 'blanche',
+      'Tables de départ (2, 3, 4, 5 et 10) • 10 Q en 2 min (12 s/Q) — Seuil 8/10',
+      ['Tables 2, 3, 4, 5, 10', '⏳ 2 min', '10 questions'],
+      ['× 2 = le double ; × 4 = le double du double ; × 5 = la moitié de × 10 (se termine toujours par 0 ou 5).', '× 10 : ajoute simplement un 0 à droite !'],
+      { nbQ: 10, durationSec: 120, passScore: 8 }
+    ),
+    mkBelt('tables', 'jaune',
+      'Tables de 2 à 6 et 10 • 10 Q en 1 min 45 (10,5 s/Q) — Seuil 8/10',
+      ['Tables 2 à 6 & 10', '⏳ 1 min 45', '10 questions'],
+      ['Pour × 6, calcule × 5 puis ajoute une fois le nombre (ex : 6 × 7 = 35 + 7 = 42).', 'La multiplication est commutative : 3 × 8 = 8 × 3 = 24 !'],
+      { nbQ: 10, durationSec: 105, passScore: 8 }
+    ),
+    mkBelt('tables', 'orange',
+      'Les grandes tables (6, 7, 8 et 9) • 10 Q en 1 min 30 (9 s/Q) — Seuil 8/10',
+      ['Tables 6, 7, 8, 9', '⏳ 1 min 30', '10 questions'],
+      ['Table de 9 : calcule × 10 puis enlève une fois le nombre (ex : 9 × 7 = 70 − 7 = 63).', 'Retiens les 4 duos stars : 6 × 7 = 42 • 6 × 8 = 48 • 7 × 8 = 56 • 8 × 9 = 72 !'],
+      { nbQ: 10, durationSec: 90, passScore: 8 }
+    ),
+    mkBelt('tables', 'verte',
+      'Toutes les tables de 2 à 10 mélangées • 12 Q en 1 min 20 (6,7 s/Q) — Seuil 10/12',
+      ['Toutes tables (2 → 10)', '⏳ 1 min 20', '12 questions'],
+      ['Connais les carrés par cœur (6×6=36, 7×7=49, 8×8=64, 9×9=81) : ils servent de repères rapides !'],
+      { nbQ: 12, durationSec: 80, passScore: 10 }
+    ),
+    mkBelt('tables', 'bleue',
+      'Tables 2 à 10 + multiplications à trou (ex : 7 × ? = 56) • 12 Q en 1 min 05 (5,4 s/Q) — Seuil 10/12',
+      ['Tables 2 → 10', 'Multiplications à trou', '⏳ 1 min 05'],
+      ['Pour 8 × ? = 56, demande-toi : « Dans la table de 8, qu’est-ce qui donne 56 ? » → 7 !'],
+      { nbQ: 12, durationSec: 65, passScore: 10 }
+    ),
+    mkBelt('tables', 'marron',
+      'Sprint Tables (2 à 10) + divisions exactes (ex : 63 ÷ 7 = ?) • 15 Q en 1 min (4 s/Q) — Seuil 13/15',
+      ['Sprint 2 → 10', 'Divisions exactes', '⏳ 1 min (15 Q)'],
+      ['La division exacte est simplement la table de multiplication à l’envers : 63 ÷ 7 = 9 car 7 × 9 = 63 !'],
+      { nbQ: 15, durationSec: 60, passScore: 13 }
+    ),
+    mkBelt('tables', 'noire',
+      'Défi Éclair Ultime : tables 2 à 10, trous & divisions exactes • 15 Q en 45 s (3 s/Q) — Seuil 14/15',
+      ['Défi Éclair 2 → 10', 'Trous & Divisions', '⏳ 45 s (15 Q)'],
+      ['Objectif réflexe automatique : moins de 3 secondes par calcul, indispensable pour les fractions et le calcul littéral !'],
+      { nbQ: 15, durationSec: 45, passScore: 14 }
+    ),
+
     /* ==================== 🌱 NIVEAU CE2 – CM1 ==================== */
     mkBelt('cm1', 'blanche',
       'Additions simples, soustractions jusqu’à 20 et compléments à 10 ou à 20',
@@ -425,15 +480,69 @@
     return { q: `${u} cahiers coûtent ${u * pu} €. Combien coûtent ${q} cahiers ?`, a: `${q * pu} €`, explain: `1 cahier = ${pu} €, donc ${q} × ${pu} = ${q * pu} €` };
   }
 
+  function genTablesItem(colKey) {
+    const mkMul = (a, b) => {
+      const swap = Math.random() < 0.5;
+      const x = swap ? b : a, y = swap ? a : b;
+      return { q: `${x} × ${y} = ?`, a: String(x * y), explain: `Table de ${Math.min(x, y)} : ${x} × ${y} = ${x * y}` };
+    };
+    const mkHole = (a, b) => {
+      const prod = a * b;
+      if (Math.random() < 0.5) {
+        return { q: `${a} × ? = ${prod}`, a: String(b), explain: `${a} × ${b} = ${prod}` };
+      }
+      return { q: `? × ${b} = ${prod}`, a: String(a), explain: `${a} × ${b} = ${prod}` };
+    };
+    const mkDiv = (a, b) => {
+      const prod = a * b;
+      return { q: `${prod} ÷ ${a} = ?`, a: String(b), explain: `Car ${a} × ${b} = ${prod}` };
+    };
+
+    if (colKey === 'blanche') {
+      return mkMul(pk([2, 3, 4, 5, 10]), rInt(2, 10));
+    }
+    if (colKey === 'jaune') {
+      return mkMul(pk([2, 3, 4, 5, 6, 10]), rInt(2, 10));
+    }
+    if (colKey === 'orange') {
+      return mkMul(pk([6, 7, 8, 9]), rInt(2, 10));
+    }
+    if (colKey === 'verte') {
+      const a = Math.random() < 0.65 ? pk([4, 6, 7, 8, 9]) : rInt(2, 10);
+      return mkMul(a, rInt(2, 10));
+    }
+    if (colKey === 'bleue') {
+      const a = Math.random() < 0.7 ? pk([4, 6, 7, 8, 9]) : rInt(2, 10);
+      const b = rInt(2, 10);
+      return Math.random() < 0.45 ? mkHole(a, b) : mkMul(a, b);
+    }
+    if (colKey === 'marron') {
+      const a = Math.random() < 0.75 ? pk([6, 7, 8, 9]) : rInt(2, 10);
+      const b = rInt(2, 10);
+      return Math.random() < 0.45 ? mkDiv(a, b) : mkMul(a, b);
+    }
+    // noire : mix ultime (×, trous, ÷) centré sur 3..10 (fort poids 6..9)
+    const a = Math.random() < 0.78 ? pk([6, 7, 8, 9]) : rInt(3, 10);
+    const b = rInt(2, 10);
+    const kind = pk(['mul', 'hole', 'div']);
+    if (kind === 'hole') return mkHole(a, b);
+    if (kind === 'div') return mkDiv(a, b);
+    return mkMul(a, b);
+  }
+
   function genLowerLevelBelt10Questions(beltId) {
-    const m = String(beltId || '').match(/^(cm1|cm2|6e|5e)_([a-z]+)$/);
+    const m = String(beltId || '').match(/^(tables|cm1|cm2|6e|5e)_([a-z]+)$/);
     if (!m) return null;
     const [, lvl, colKey] = m;
-    const fn = lvl === 'cm1' ? genCm1Item : (lvl === 'cm2' ? genCm2Item : (lvl === '6e' ? gen6eItem : gen5eItem));
+    const beltObj = LOWER_BELTS.find(b => b.id === beltId);
+    const targetN = (beltObj && beltObj.nbQ) ? beltObj.nbQ : 10;
+    const fn = lvl === 'tables'
+      ? genTablesItem
+      : (lvl === 'cm1' ? genCm1Item : (lvl === 'cm2' ? genCm2Item : (lvl === '6e' ? gen6eItem : gen5eItem)));
     const list = [];
     const seen = new Set();
     let guard = 0;
-    while (list.length < 10 && guard < 90) {
+    while (list.length < targetN && guard < targetN * 14) {
       guard++;
       const item = fn(colKey);
       if (item && !seen.has(item.q)) {
@@ -464,7 +573,7 @@
   }
 
   function getLevelForBeltId(beltId) {
-    const m = String(beltId || '').match(/^(cm1|cm2|6e|5e)_/);
+    const m = String(beltId || '').match(/^(tables|cm1|cm2|6e|5e)_/);
     return m ? m[1] : '4e';
   }
 
@@ -540,12 +649,14 @@
 
   window.BELT_LEVELS_META = BELT_LEVELS_META;
   window.LOWER_CALC_BELTS = LOWER_BELTS;
+  window.formatBeltDurLabel = formatBeltDurLabel;
   window.PH_BELT_LEVELS = {
     getLevels: () => BELT_LEVELS_META,
     getBeltsForLevel,
     findBeltById,
     getLevelForBeltId,
     formatBeltFullName,
+    formatBeltDurLabel,
     getAllBelts: () => [...LOWER_BELTS, ...getBeltsForLevel('4e')]
   };
 })();

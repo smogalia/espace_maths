@@ -101,11 +101,12 @@ function renderBeltsModalBody() {
   const belt = findAnyTbiBelt(beltsTbiState.beltId);
   const uMeta = belt;
   const nbQ = uMeta.nbQ || 10;
-  const durMin = Math.round((uMeta.durationSec || 180) / 60);
+  const durSec = uMeta.durationSec || 180;
+  const durLbl = (typeof window.formatBeltDurLabel === 'function') ? window.formatBeltDurLabel(durSec) : `${Math.round(durSec / 60)} min`;
   const passS = uMeta.passScore || 8;
   const mkCol = (lbl, extraCls, titleCls, list) => `
     <div class="can-preview-card ${extraCls}">
-      <div class="${titleCls}">${lbl} (${nbQ} questions • ${durMin} min • Seuil ≥ ${passS}/${nbQ})</div>
+      <div class="${titleCls}">${lbl} (${nbQ} questions • ${durLbl} • Seuil ≥ ${passS}/${nbQ})</div>
       <ol style="margin:0; padding-left:18px; font-size:0.8rem; line-height:1.55;">
         ${list.map(it => `<li>${it.q} <strong class="can-preview-ans">→ ${it.a}</strong></li>`).join('')}
       </ol>
@@ -134,7 +135,7 @@ function renderBeltsModalBody() {
       <div style="display:flex; gap:7px; flex-wrap:wrap;">
         <button type="button" class="btn btn-secondary" onclick="window.openBeltTipsModal && window.openBeltTipsModal('${belt.id}', false)">💡 Astuces</button>
         <button type="button" class="btn btn-secondary" onclick="window.openBeltsClassTrackerModal && window.openBeltsClassTrackerModal()">🏅 Suivi classe</button>
-        <button type="button" class="btn btn-success" onclick="openBeltTbiProjection('A')">📺 Projeter au TBI (${durMin} min)</button>
+        <button type="button" class="btn btn-success" onclick="openBeltTbiProjection('A')">📺 Projeter au TBI (${durLbl})</button>
         <button type="button" class="btn btn-secondary" onclick="regenerateBeltsPreview()">🎲 Régénérer</button>
         <button type="button" class="btn btn-secondary" onclick="beltsTbiState.showPreview=!beltsTbiState.showPreview; renderBeltsModalBody();">${beltsTbiState.showPreview ? '🙈 Masquer l’aperçu prof' : '👁️ Aperçu prof (Sujets A/B)'}</button>
         <button type="button" class="btn btn-primary" onclick="printBeltCoupons4Up()">🖨️ Imprimer (${nbQ > 10 ? '2 coupons / A4' : '4 coupons / A4'} + Corrigé)</button>
@@ -154,7 +155,8 @@ function printBeltCoupons4Up() {
   const belt = findAnyTbiBelt(beltsTbiState.beltId);
   const uMeta = belt;
   const nbQ = uMeta.nbQ || 10;
-  const durMin = Math.round((uMeta.durationSec || 180) / 60);
+  const durSec = uMeta.durationSec || 180;
+  const durLbl = (typeof window.formatBeltDurLabel === 'function') ? window.formatBeltDurLabel(durSec) : `${Math.round(durSec / 60)} min`;
   const passS = uMeta.passScore || 8;
   if (!beltsTbiState.subjectA.length) regenerateBeltsPreview();
   const clsName = (typeof getActiveClass === 'function' && getActiveClass()) ? getActiveClass().name : '4e';
@@ -164,7 +166,7 @@ function printBeltCoupons4Up() {
         <span><strong>${belt.emoji} ${belt.name} — Sujet ${tag}</strong> (${escapeHtml(clsName)})</span>
         <span>Nom : ........................</span>
       </div>
-      <div class="bt-sub">${uMeta.desc || belt.desc} • ${durMin} min • Sans calculatrice • <strong>Validée si ≥ ${passS}/${nbQ}</strong></div>
+      <div class="bt-sub">${uMeta.desc || belt.desc} • ${durLbl} • Sans calculatrice • <strong>Validée si ≥ ${passS}/${nbQ}</strong></div>
       <ol class="bt-list ${nbQ > 10 ? 'is-dan' : ''}">
         ${list.map(it => `<li><span class="bt-q">${it.q}</span><span class="bt-ans">= .............</span></li>`).join('')}
       </ol>
@@ -1326,8 +1328,8 @@ function renderBeltTbiProjection() {
         </span>
       </div>
       <div style="display:flex; align-items:center; gap:7px; flex-wrap:wrap;">
-        <button type="button" class="btn ${beltProjState.running ? 'btn-secondary' : 'btn-success'}" onclick="toggleBeltTbiTimer()">${beltProjState.running ? '⏸ Pause' : `▶ Démarrer ${Math.round(getActiveBeltDurSec() / 60)} min`}</button>
-        <button type="button" class="btn btn-ghost" onclick="resetBeltTbiTimer()" title="Remettre le chrono à 03:00">↺ ${Math.round(getActiveBeltDurSec() / 60)}:00</button>
+        <button type="button" class="btn ${beltProjState.running ? 'btn-secondary' : 'btn-success'}" onclick="toggleBeltTbiTimer()">${beltProjState.running ? '⏸ Pause' : `▶ Démarrer ${(typeof window.formatBeltDurLabel === 'function') ? window.formatBeltDurLabel(getActiveBeltDurSec()) : formatBeltClock(getActiveBeltDurSec())}`}</button>
+        <button type="button" class="btn btn-ghost" onclick="resetBeltTbiTimer()" title="Remettre le chrono au départ">↺ ${formatBeltClock(getActiveBeltDurSec())}</button>
         <button type="button" class="btn btn-primary" onclick="beltProjState.showAns=!beltProjState.showAns; renderBeltTbiProjection();">${beltProjState.showAns ? '🙈 Masquer corrigé' : '👁️ Corrigé TBI'}</button>
         <button type="button" class="btn btn-ghost" onclick="regenBeltTbiProjection()" title="Tirer 10 nouvelles questions">🎲 Nouveau</button>
         <button type="button" class="btn btn-pdf" onclick="closeBeltTbiProjection()">✕ Fermer</button>

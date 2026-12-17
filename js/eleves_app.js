@@ -3936,7 +3936,7 @@ const EX_STORAGE_PREFIX = 'paul_hermann_exerciceur_v1_';
                 </div>
               </div>
               <div class="auto-progress-bar"><div class="auto-progress-fill" style="width:${Math.round((stuBelt.idx / (stuBelt.questions.length || 10)) * 100)}%;"></div></div>
-              <div style="font-size:0.8rem; font-weight:800; color:${bObj.color};">${isTrain ? 'Mode Entraînement : correction immédiate après chaque calcul pour bien comprendre' : `Sans calculatrice • Seuil de validation : ${stuBelt.passScore || 8} / ${stuBelt.questions.length || 10}`}</div>
+              <div style="font-size:0.8rem; font-weight:800; color:${bObj.color};">${isTrain ? 'Mode Entraînement : correction immédiate après chaque calcul pour bien comprendre' : `Sans calculatrice • ⏳ Chrono : ${typeof window.formatBeltDurLabel === 'function' ? window.formatBeltDurLabel(stuBelt.durationSec) : formatChrono(stuBelt.durationSec)} • Seuil : ${stuBelt.passScore || 8} / ${stuBelt.questions.length || 10}`}</div>
               <div class="auto-question-box">${cq.q}</div>
               ${fb ? `
                 <div class="train-fb-box" style="background:${fb.ok ? '#f0fdf4' : '#fef2f2'}; border:2px solid ${fb.ok ? '#22c55e' : '#ef4444'}; color:${fb.ok ? '#14532d' : '#991b1b'};">
@@ -4096,9 +4096,12 @@ const EX_STORAGE_PREFIX = 'paul_hermann_exerciceur_v1_';
                   const uInfo = (b.level === '4e' && window.CALC_BELTS_UNIFIED) ? (window.CALC_BELTS_UNIFIED.find(x => x.id === b.id) || b) : b;
                   return `
                     <div class="boss-ch-tile ${okInfo ? 'beaten' : ''}" style="border-left:5px solid ${b.border}; background:${okInfo ? '#f0fdf4' : b.bg};">
-                      <div style="display:flex; justify-content:space-between; width:100%; align-items:center; gap:6px;">
+                      <div style="display:flex; justify-content:space-between; width:100%; align-items:center; gap:6px; flex-wrap:wrap;">
                         <strong style="font-size:0.94rem; color:${b.color};">${b.emoji} ${_formatStuBeltLabel(b)}</strong>
-                        <span style="font-size:0.74rem; font-weight:900; color:${okInfo ? '#15803d' : (prevOk ? '#4338ca' : '#64748b')};">${okInfo ? `✅ ${okInfo.score}/${b.nbQ || 10}` : (prevOk ? '▶ Prêt' : '🔓 Libre')}</span>
+                        <div style="display:inline-flex; align-items:center; gap:5px;">
+                          <span style="font-size:0.69rem; font-weight:900; padding:2px 7px; border-radius:999px; background:#fff1f2; border:1px solid #fecdd3; color:#be123c;" title="Temps imparti pour le passage officiel">⏳ ${typeof window.formatBeltDurLabel === 'function' ? window.formatBeltDurLabel(uInfo.durationSec || b.durationSec || 180) : '3 min'} • ${uInfo.nbQ || b.nbQ || 10} Q</span>
+                          <span style="font-size:0.74rem; font-weight:900; color:${okInfo ? '#15803d' : (prevOk ? '#4338ca' : '#64748b')};">${okInfo ? `✅ ${okInfo.score}/${uInfo.nbQ || b.nbQ || 10}` : (prevOk ? '▶ Prêt' : '🔓 Libre')}</span>
+                        </div>
                       </div>
                       <div style="font-size:0.78rem; color:#475569; font-weight:600; text-align:left;">${uInfo.desc || b.desc}</div>
                       ${(uInfo.skills && uInfo.skills.length) ? `<div style="display:flex; flex-wrap:wrap; gap:4px; margin-top:4px; text-align:left;">${uInfo.skills.map(s => `<span style="font-size:0.68rem; font-weight:800; padding:2px 6px; border-radius:999px; background:rgba(255,255,255,0.85); border:1px solid ${b.border}; color:${b.color};">${s}</span>`).join('')}</div>` : ''}
