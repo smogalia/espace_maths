@@ -626,6 +626,11 @@ const EX_STORAGE_PREFIX = 'paul_hermann_exerciceur_v1_';
       autoQuiz.lastXpGain = xpGain;
       if (isRitual) recordDailyRitualCompletion();
       saveLocalExStats(isDnb ? DNB_STAT_ID : AUTO_STAT_ID, xpGain, pct);
+      try {
+        if (window.PH_CLOUD && window.PH_CLOUD.logActivity) {
+          window.PH_CLOUD.logActivity(isDnb ? 'DNB' : (isRitual ? 'RITUEL' : 'AUTO'), isDnb ? 'dnb_auto' : `auto_p${autoQuiz.period}`, autoQuiz.okCount, total, pct, []);
+        }
+      } catch (e) {}
       renderPassportBar();
       renderRitualHeroBar();
       renderAutoPanel();
@@ -2580,6 +2585,11 @@ const EX_STORAGE_PREFIX = 'paul_hermann_exerciceur_v1_';
         pm[stuPadlock.chId] = { date: getLocalDateKey(0), tries: 4 - stuPadlock.triesLeft };
         savePadlockProgress(pm);
         saveLocalExStats(CADENAS_STAT_ID, 35, 100);
+        try {
+          if (window.PH_CLOUD && window.PH_CLOUD.logActivity) {
+            window.PH_CLOUD.logActivity('CADENAS', String(stuPadlock.chId || 'cadenas'), 4, 4, 100, []);
+          }
+        } catch (e) {}
         renderPassportBar();
         renderRevisionPackBanner();
       } else {
@@ -2688,6 +2698,11 @@ const EX_STORAGE_PREFIX = 'paul_hermann_exerciceur_v1_';
       const pct = Math.round((stuCan.okCount / 30) * 100);
       stuCan.valCode = buildAutoValidationCode(stuCan.okCount, 30, 'CAN');
       saveLocalExStats(CAN_STAT_ID, stuCan.okCount * 5 + 20, pct);
+      try {
+        if (window.PH_CLOUD && window.PH_CLOUD.logActivity) {
+          window.PH_CLOUD.logActivity('CAN', 'course_nombres', stuCan.okCount, 30, pct, []);
+        }
+      } catch (e) {}
       syncStudentCalcLock();
       renderPassportBar();
       renderDefisPanel();
@@ -3122,6 +3137,11 @@ const EX_STORAGE_PREFIX = 'paul_hermann_exerciceur_v1_';
         if (bossQuiz.hadErrBeforeOk) bp.rebounds = (Number(bp.rebounds) || 0) + 1;
         saveBossProgress(bp);
         saveLocalExStats(BOSS_STAT_ID, 40, pct);
+        try {
+          if (window.PH_CLOUD && window.PH_CLOUD.logActivity) {
+            window.PH_CLOUD.logActivity('BOSS', String(bossQuiz.chId || 'boss'), bossQuiz.okCount, tot, pct, []);
+          }
+        } catch (e) {}
         renderPassportBar();
         renderRevisionPackBanner();
       }

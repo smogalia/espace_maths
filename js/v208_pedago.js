@@ -253,6 +253,27 @@
   function renderStudentMissionCards() {
     const host = document.getElementById('studentMissionCards');
     if (!host) return;
+    const weeklyM = (window.PH_ACCESS && window.PH_ACCESS.getWeeklyMission) ? window.PH_ACCESS.getWeeklyMission() : null;
+    const weeklyTargetMap = {
+      belts_tables: { lbl: '✖️ Ouvrir Tables (2–10)', fn: "if(typeof selectStudentBeltLevel==='function') selectStudentBeltLevel('tables'); defisSubTab='belts'; switchStudentTab('defis');" },
+      belts_4e:     { lbl: '🥋 Ouvrir Ceintures',     fn: "defisSubTab='belts'; switchStudentTab('defis');" },
+      daily:        { lbl: '📅 Lancer Défi du jour',  fn: "openStudentDailyChallenge();" },
+      automatismes: { lbl: '⚡ Ouvrir Automatismes',  fn: "switchStudentTab('automatismes');" },
+      exerciceurs:  { lbl: '🎮 Ouvrir Exerciseurs',   fn: "switchStudentTab('exerciceurs');" },
+      aventure:     { lbl: '⛵ Ouvrir Parcours 4e',   fn: "switchStudentTab('aventure');" },
+      redaction:    { lbl: '✍️ Ouvrir Rédaction',     fn: "defisSubTab='redaction'; switchStudentTab('defis');" },
+      jeux:         { lbl: '🕹️ Ouvrir les Jeux',      fn: "switchStudentTab('jeux');" }
+    };
+    const wAct = weeklyM && weeklyM.target ? weeklyTargetMap[weeklyM.target] : null;
+    const weeklyBannerHtml = weeklyM ? `
+      <div class="ph-weekly-mission-banner" role="region" aria-label="Mission de la semaine">
+        <div class="ph-wm-left">
+          <span class="ph-wm-kicker">📌 MISSION DE LA SEMAINE — TON PROFESSEUR</span>
+          <div class="ph-wm-text">${_esc(weeklyM.text)}</div>
+        </div>
+        ${wAct ? `<button type="button" class="btn btn-primary ph-wm-btn" onclick="${wAct.fn}">${wAct.lbl} →</button>` : ''}
+      </div>` : '';
+
     const isCollapsed = localStorage.getItem('ph_maths4e_mission_cards_min_v1') === '1';
     const dailySt = typeof loadDailyStreak === 'function' ? loadDailyStreak() : { streak: 0 };
     const ltSum = typeof getLeitnerSummary === 'function' ? getLeitnerSummary() : { doneToday: false, dueCount: 0 };
@@ -264,7 +285,7 @@
       : null;
 
     if (isCollapsed) {
-      host.innerHTML = `
+      host.innerHTML = `${weeklyBannerHtml}
         <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; padding:6px 12px; background:var(--surface,#fff); border:1px solid var(--border,#cbd5e1); border-radius:12px; font-size:0.8rem; font-weight:800;">
           <span>🧭 Raccourci « Ma séance en 3 actions » masqué</span>
           <button type="button" class="btn btn-secondary" style="padding:3px 10px; font-size:0.74rem;" onclick="localStorage.setItem('ph_maths4e_mission_cards_min_v1','0'); window.renderStudentMissionCards();">Afficher ▾</button>
@@ -283,7 +304,7 @@
     const c3Sub = nbBugs > 0 ? '2 réussites de suite pour nettoyer un bug (+30 XP Mécanicien).' : `${beltsDone}/10 paliers validés — entraîne-toi ou passe l’officiel.`;
     const c3Action = nbBugs > 0 ? "defisSubTab='errors'; prepareErrCleanItem(); switchStudentTab('defis');" : "defisSubTab='belts'; switchStudentTab('defis');";
 
-    host.innerHTML = `
+    host.innerHTML = `${weeklyBannerHtml}
       <div class="mission3-wrap">
         <div class="mission3-head">
           <span>🧭 <strong>Par quoi commencer ?</strong> (3 actions rapides)</span>

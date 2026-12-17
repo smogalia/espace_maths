@@ -1,5 +1,5 @@
 /* ==========================================================================
- * SALLE DE JEUX ÉLÈVES & MODE CONTRE L'ORDINATEUR (IA 3 NIVEAUX) — 4e (v215)
+ * SALLE DE JEUX ÉLÈVES & MODE CONTRE L'ORDINATEUR (IA 3 NIVEAUX) — 4e (v217)
  * Collège Paul Hermann • 100 % hors-ligne, 0 compte, 100 % RGPD
  *   1. ⭕ Morpion Maths (3×3 / 4×4) — 🤖 vs Ordinateur (3 niv.) ou 👥 2J
  *   2. 🔴🟡 Puissance 4 Maths (6×5 gravité) — 🤖 vs Ordinateur (3 niv.) ou 👥 2J
@@ -68,6 +68,11 @@ function recordStuGameOutcome(gameId, won, xpGain, okCount, totalCount) {
   saveStuAiGamesStats(st);
   const pct = totalCount > 0 ? Math.round((okCount / totalCount) * 100) : (won ? 100 : 50);
   if (typeof saveLocalExStats === 'function') saveLocalExStats(STU_GAMES_STAT_ID, xpGain, pct);
+  try {
+    if (window.PH_CLOUD && window.PH_CLOUD.logActivity) {
+      window.PH_CLOUD.logActivity('JEU', String(gameId || 'jeu'), Number(okCount) || (won ? 1 : 0), Number(totalCount) || 1, pct, won ? ['win'] : []);
+    }
+  } catch (e) {}
   if (typeof renderPassportBar === 'function') renderPassportBar();
   const code = (typeof buildAutoValidationCode === 'function')
     ? buildAutoValidationCode(Math.max(1, okCount || (won ? 1 : 0)), Math.max(1, totalCount || 1), 'JEU')
@@ -88,9 +93,87 @@ function logStuGameMistake(qObj, sourceName) {
   });
 }
 
+const STU_THEME_TO_CHAPTER = {
+  tables: null,
+  relatifs: 'nombres-relatifs',
+  relatifs_add: 'nombres-relatifs',
+  relatifs_mul: 'nombres-relatifs',
+  fractions: 'fractions',
+  litteral: 'calcul-litteral-equations',
+  equations: 'calcul-litteral-equations',
+  puissances: 'puissances',
+  carres: 'pythagore',
+  pythagore: 'pythagore',
+  thales: 'thales',
+  cosinus: 'cosinus',
+  prop: 'produit-en-croix',
+  vitesses: 'grandeurs-composees',
+  stats: 'statistiques',
+  probas: 'probabilites',
+  volumes: 'espace-volumes',
+  transformations: 'transformations',
+  arithmetique: 'arithmetique',
+  triangles_egaux: 'triangles-egaux',
+  milieux_cercle: 'milieux-cercle-circonscrit',
+  fonctions: 'notion-fonction',
+  scratch: 'pensee-informatique-scratch'
+};
+
+const STU_MEM_THEME_TO_CHAPTER = {
+  fractions: 'fractions',
+  puissances: 'puissances',
+  litteral: 'calcul-litteral-equations',
+  carres: 'pythagore',
+  geometrie: 'triangles-egaux',
+  pourcentages: 'produit-en-croix',
+  relatifs: 'nombres-relatifs',
+  equations: 'calcul-litteral-equations',
+  conversions: 'grandeurs-composees'
+};
+
+function isStuGameThemeUnlocked(themeId) {
+  if (!themeId || themeId === 'mix' || themeId === 'tables') return true;
+  if (!(window.PH_ACCESS && window.PH_ACCESS.isChapterUnlocked)) return true;
+  const chId = STU_THEME_TO_CHAPTER[themeId];
+  if (!chId) return true;
+  return window.PH_ACCESS.isChapterUnlocked(chId);
+}
+
+function isStuMemThemeUnlocked(themeId) {
+  if (!themeId || themeId === 'mix') return true;
+  if (!(window.PH_ACCESS && window.PH_ACCESS.isChapterUnlocked)) return true;
+  const chId = STU_MEM_THEME_TO_CHAPTER[themeId];
+  if (!chId) return true;
+  return window.PH_ACCESS.isChapterUnlocked(chId);
+}
+
+function getUnlockedStuGameThemes() {
+  const list = (typeof DUEL_THEMES !== 'undefined' && Array.isArray(DUEL_THEMES)) ? DUEL_THEMES : [];
+  return list.map(t => t.id).filter(id => id !== 'mix' && isStuGameThemeUnlocked(id));
+}
+
+function genStuGameQuestion(theme, diff = 0) {
+  let effective = theme || 'mix';
+  if (effective === 'mix' || !isStuGameThemeUnlocked(effective)) {
+    const allowed = getUnlockedStuGameThemes();
+    const isRestricted = !!(window.PH_ACCESS && window.PH_ACCESS.getRuleForClass && window.PH_ACCESS.getRuleForClass().restricted);
+    if (isRestricted && allowed.length) {
+      effective = allowed[Math.floor(Math.random() * allowed.length)];
+    } else if (effective !== 'mix' && allowed.length) {
+      effective = allowed[Math.floor(Math.random() * allowed.length)];
+    }
+  }
+  return genDuelQuestion(effective, diff);
+}
+
 function getStuThemeOptionsHtml(selected) {
   const list = (typeof DUEL_THEMES !== 'undefined' && Array.isArray(DUEL_THEMES)) ? DUEL_THEMES : [{ id: 'mix', label: '🔀 Mix 4e' }];
-  return list.map(t => `<option value="${t.id}" ${selected === t.id ? 'selected' : ''}>${t.label}</option>`).join('');
+  const isRestricted = !!(window.PH_ACCESS && window.PH_ACCESS.getRuleForClass && window.PH_ACCESS.getRuleForClass().restricted);
+  return list.map(t => {
+    const ok = isStuGameThemeUnlocked(t.id);
+    const lbl = (t.id === 'mix' && isRestricted) ? '🔀 Mix (chapitres ouverts)' : (ok ? t.label : `🔒 ${t.label} (bientôt)`);
+    return `<option value="${t.id}" ${selected === t.id ? 'selected' : ''} ${ok ? '' : 'disabled'}>${lbl}</option>`;
+  }).join('');
 }
 
 function copyStuGameCode(code, label, btnId) {
@@ -353,7 +436,7 @@ function clickStuMorpCell(idx) {
   stuMorp.selCell = idx;
   stuMorp.isStealAttempt = isSteal;
   const effDiff = isSteal ? 3 : stuMorp.diff;
-  let q = genDuelQuestion(stuMorp.theme, effDiff);
+  let q = genStuGameQuestion(stuMorp.theme, effDiff);
   const wantSix = (stuMorp.answerMode === 'qcm6') || (isSteal && stuMorp.answerMode === 'qcm');
   if (wantSix) q = stuExpandOptionsToSix(q);
   stuMorp.q = q;
@@ -527,7 +610,7 @@ function runStuMorpCpu() {
       else if (stealables.length) { target = stealables[Math.floor(Math.random() * stealables.length)]; isSteal = true; }
     }
 
-    const cpuQ = genDuelQuestion(stuMorp.theme, isSteal ? 3 : stuMorp.diff);
+    const cpuQ = genStuGameQuestion(stuMorp.theme, isSteal ? 3 : stuMorp.diff);
     const cpuAcc = isSteal ? Math.max(0.35, ai.acc - 0.14) : ai.acc;
     const cpuOk = Math.random() < cpuAcc;
     if (cpuOk) {
@@ -752,7 +835,7 @@ function resetStuC4() {
 function clickStuC4Col(col) {
   if (stuC4.winner || stuC4.q || stuC4.cpuThinking || findStuC4Row(col) === -1) return;
   stuC4.selCol = col;
-  let c4Q = genDuelQuestion(stuC4.theme, stuC4.diff);
+  let c4Q = genStuGameQuestion(stuC4.theme, stuC4.diff);
   if (stuC4.answerMode === 'qcm6') c4Q = stuExpandOptionsToSix(c4Q);
   stuC4.q = c4Q;
   stuC4.feedback = '';
@@ -863,7 +946,7 @@ function runStuC4Cpu() {
     }
     if (col === null || col === undefined) col = validCols[Math.floor(Math.random() * validCols.length)];
 
-    const cpuQ = genDuelQuestion(stuC4.theme, stuC4.diff);
+    const cpuQ = genStuGameQuestion(stuC4.theme, stuC4.diff);
     if (Math.random() < ai.acc) {
       const r = findStuC4Row(col);
       stuC4.board[r][col] = 'Y';
@@ -1043,7 +1126,7 @@ function clickStuBnCell(x, y) {
   if (stuBn.myShots[key]) return;
   stuBn.tx = x; stuBn.ty = y;
   stuBn.selCoord = key;
-  stuBn.q = genDuelQuestion(stuBn.theme, stuBn.diff);
+  stuBn.q = genStuGameQuestion(stuBn.theme, stuBn.diff);
   stuBn.feedback = '';
   stuGameBeep(520, 0.06);
   renderStudentGamesPanel();
@@ -1300,7 +1383,7 @@ const stuDuelAi = {
 
 function startStuDuelAi() {
   stopAllStuGameTimers();
-  stuDuelAi.questions = Array.from({ length: stuDuelAi.totalQ }, () => genDuelQuestion(stuDuelAi.theme, stuDuelAi.diff));
+  stuDuelAi.questions = Array.from({ length: stuDuelAi.totalQ }, () => genStuGameQuestion(stuDuelAi.theme, stuDuelAi.diff));
   stuDuelAi.idx = 0;
   stuDuelAi.pScore = 0;
   stuDuelAi.cpuScore = 0;
@@ -1530,7 +1613,7 @@ function startStuPyramid() {
 
 function loadStuPyramidQ() {
   const diff = STU_PYR_STEPS[stuPyr.lvl] ? STU_PYR_STEPS[stuPyr.lvl].diff : 2;
-  stuPyr.q = genDuelQuestion(stuPyr.theme, diff);
+  stuPyr.q = genStuGameQuestion(stuPyr.theme, diff);
   stuPyr.eliminated = [];
   stuPyr.hint = '';
   stuPyr.answered = null;
@@ -1677,7 +1760,11 @@ const stuMemAi = {
 function initStuMemAi() {
   if (stuMemAi.cpuTimer) { clearTimeout(stuMemAi.cpuTimer); stuMemAi.cpuTimer = null; }
   const bank = (typeof STU_MEMORY_BANK !== 'undefined') ? STU_MEMORY_BANK : {};
-  const pool = stuMemAi.theme === 'mix' ? Object.values(bank).flat() : [...(bank[stuMemAi.theme] || bank.fractions || [])];
+  if (stuMemAi.theme !== 'mix' && !isStuMemThemeUnlocked(stuMemAi.theme)) stuMemAi.theme = 'mix';
+  const unlockedMemKeys = Object.keys(bank).filter(k => isStuMemThemeUnlocked(k));
+  const pool = stuMemAi.theme === 'mix'
+    ? (unlockedMemKeys.length ? unlockedMemKeys.flatMap(k => bank[k] || []) : Object.values(bank).flat())
+    : [...(bank[stuMemAi.theme] || bank.fractions || [])];
   const chosen = [], seenL = new Set();
   for (const p of shuffle(pool)) {
     if (!seenL.has(p[0]) && !seenL.has(p[1])) { chosen.push(p); seenL.add(p[0]); seenL.add(p[1]); }
@@ -1859,16 +1946,21 @@ function renderStuMemAiHtml() {
             ${Object.values(AI_LEVELS).map(l => `<option value="${l.id}" ${stuMemAi.aiLevel === l.id ? 'selected' : ''}>IA : ${l.label}</option>`).join('')}
           </select>` : ''}
         <select class="auto-select" onchange="stuMemAi.theme=this.value; initStuMemAi();">
-          <option value="mix" ${stuMemAi.theme === 'mix' ? 'selected' : ''}>🔀 Mix 4e</option>
-          <option value="fractions" ${stuMemAi.theme === 'fractions' ? 'selected' : ''}>½ Fractions ↔ %</option>
-          <option value="puissances" ${stuMemAi.theme === 'puissances' ? 'selected' : ''}>10ⁿ Puissances &amp; Préfixes</option>
-          <option value="litteral" ${stuMemAi.theme === 'litteral' ? 'selected' : ''}>x Calcul littéral</option>
-          <option value="carres" ${stuMemAi.theme === 'carres' ? 'selected' : ''}>√ Carrés ↔ Racines</option>
-          <option value="geometrie" ${stuMemAi.theme === 'geometrie' ? 'selected' : ''}>📐 Géométrie</option>
-          <option value="pourcentages" ${stuMemAi.theme === 'pourcentages' ? 'selected' : ''}>🏷️ Pourcentages ↔ Coeff.</option>
-          <option value="relatifs" ${stuMemAi.theme === 'relatifs' ? 'selected' : ''}>± Relatifs &amp; Pièges</option>
-          <option value="equations" ${stuMemAi.theme === 'equations' ? 'selected' : ''}>⚖️ Équations ↔ Solutions</option>
-          <option value="conversions" ${stuMemAi.theme === 'conversions' ? 'selected' : ''}>⏱️ Durées &amp; Conversions</option>
+          ${[
+            ['mix', '🔀 Mix (chapitres ouverts)'],
+            ['fractions', '½ Fractions ↔ %'],
+            ['puissances', '10ⁿ Puissances & Préfixes'],
+            ['litteral', 'x Calcul littéral'],
+            ['carres', '√ Carrés ↔ Racines'],
+            ['geometrie', '📐 Géométrie'],
+            ['pourcentages', '🏷️ Pourcentages ↔ Coeff.'],
+            ['relatifs', '± Relatifs & Pièges'],
+            ['equations', '⚖️ Équations ↔ Solutions'],
+            ['conversions', '⏱️ Durées & Conversions']
+          ].map(([k, lbl]) => {
+            const ok = isStuMemThemeUnlocked(k);
+            return `<option value="${k}" ${stuMemAi.theme === k ? 'selected' : ''} ${ok ? '' : 'disabled'}>${ok ? lbl : `🔒 ${lbl} (bientôt)`}</option>`;
+          }).join('')}
         </select>
         <select class="auto-select" onchange="stuMemAi.pairCount=Number(this.value); initStuMemAi();">
           <option value="6" ${stuMemAi.pairCount === 6 ? 'selected' : ''}>12 cartes</option>
@@ -1979,7 +2071,7 @@ function clickStuPixelCell(r, c) {
   const k = `${r},${c}`;
   if (stuPixel.revealed[k]) return;
   stuPixel.selKey = k;
-  stuPixel.q = genDuelQuestion(stuPixel.theme, 2);
+  stuPixel.q = genStuGameQuestion(stuPixel.theme, 2);
   stuPixel.feedback = '';
   stuGameBeep(520, 0.06);
   renderStudentGamesPanel();
@@ -2123,7 +2215,7 @@ function initStuMaze() {
   for (let i = 0; i < path.length - 1; i++) {
     const [r1, c1] = path[i], [r2, c2] = path[i + 1];
     const trueDir = r2 > r1 ? 'D' : (r2 < r1 ? 'U' : (c2 > c1 ? 'R' : 'L'));
-    const qObj = genDuelQuestion(stuMaze.theme, 2);
+    const qObj = genStuGameQuestion(stuMaze.theme, 2);
     const good = qObj.options[qObj.correctIdx];
     const wrongs = qObj.options.filter((_, idx) => idx !== qObj.correctIdx);
     const validDirs = [];

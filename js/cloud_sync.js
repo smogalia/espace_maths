@@ -1,5 +1,5 @@
 /* ==========================================================================
- * MODULE DE SYNCHRONISATION CLOUD PSEUDONYMISÉE — COLLÈGE PAUL HERMANN (v213)
+ * MODULE DE SYNCHRONISATION CLOUD PSEUDONYMISÉE — COLLÈGE PAUL HERMANN (v217)
  * Compte élève complet : Parcours, 12 Exerciseurs, Ceintures, Boss, Cadenas,
  * Objectifs, Flashcards 3D, Leitner, Jeux vs IA, Thèmes & Confort (0 PII)
  * Architecture découplée : Supabase (EU) principal + Copie/Plan B Webhook n8n
@@ -508,6 +508,8 @@ function captureStudentCloudState() {
   if (curFn && curCode) {
     const enc = encodeStudentFirstName(curFn, curCode);
     if (enc) state.fnEnc = enc;
+  } else if (curCode && window._phLastRemoteFnEnc && window._phLastRemoteFnEnc.code === curCode) {
+    state.fnEnc = window._phLastRemoteFnEnc.val;
   }
   PH_SYNCED_LOCAL_KEYS.forEach(k => {
     try {
@@ -1046,6 +1048,7 @@ async function pullStudentCloudProfile(opts) {
     ));
     if (remote && typeof remote === 'object') {
       if (remote.fnEnc) {
+        window._phLastRemoteFnEnc = { code, val: remote.fnEnc };
         const decFn = decodeStudentFirstName(remote.fnEnc, code);
         if (decFn) {
           resolvedFirstName = setStudentCloudFirstName(decFn);
@@ -1884,16 +1887,15 @@ function renderCloudSyncModalBody() {
               </thead>
               <tbody>
                 ${clsInfo.students.map(st => {
-                  const stEsc = _cloudEsc(st).replace(/'/g, "\\'");
                   const fnVal = getDisplayFirstNameForStudent(clsInfo.cid, st);
                   return `
                   <tr style="border-bottom:1px solid #e2e8f0;">
                     <td style="padding:6px 10px; font-weight:800;">${_cloudEsc(st)}</td>
                     <td style="padding:5px 10px;">
-                      <input type="text" class="hub-input" style="width:140px; padding:4px 8px; font-weight:700;" value="${_cloudEsc(fnVal)}" placeholder="Prénom" onchange="updateSingleStudentFirstName('${stEsc}', this.value)">
+                      <input type="text" class="hub-input" style="width:140px; padding:4px 8px; font-weight:700;" value="${_cloudEsc(fnVal)}" data-stuname="${_cloudEsc(st)}" placeholder="Prénom" onchange="updateSingleStudentFirstName(this.dataset.stuname, this.value)">
                     </td>
                     <td style="padding:5px 10px;">
-                      <input type="text" class="hub-input" style="font-family:monospace; font-weight:900; width:145px; padding:4px 8px; text-transform:uppercase;" value="${_cloudEsc(roster[st] || '')}" placeholder="Ex : 4A-7K2" onchange="updateSingleStudentRosterCode('${stEsc}', this.value)">
+                      <input type="text" class="hub-input" style="font-family:monospace; font-weight:900; width:145px; padding:4px 8px; text-transform:uppercase;" value="${_cloudEsc(roster[st] || '')}" data-stuname="${_cloudEsc(st)}" placeholder="Ex : 4A-7K2" onchange="updateSingleStudentRosterCode(this.dataset.stuname, this.value)">
                     </td>
                   </tr>`;
                 }).join('')}

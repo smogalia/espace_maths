@@ -1,5 +1,5 @@
 /* ==========================================================================
- * PILOTAGE DES ACCÈS PAR CLASSE & CONNEXION ÉLÈVE OBLIGATOIRE — v214
+ * PILOTAGE DES ACCÈS PAR CLASSE & CONNEXION ÉLÈVE OBLIGATOIRE — v217
  * Collège Paul Hermann (Maths 4e)
  * 1. Accès impossible sans code élève (Portail Élèves + 12 exerciseurs hors TBI)
  * 2. Panneau Prof « 🔐 Pilotage des Accès Élèves par Classe » (P1->P5, S1->S76,
@@ -349,16 +349,22 @@
         maxPeriod: 5,
         maxSeq: 76,
         modules: { ...DEFAULT_MODULES },
-        beltLevels: [...ALL_BELT_LEVELS]
+        beltLevels: [...ALL_BELT_LEVELS],
+        weeklyMission: { text: '', target: '' }
       };
     }
+    const wm = (r.weeklyMission && typeof r.weeklyMission === 'object') ? r.weeklyMission : { text: '', target: '' };
     return {
       restricted: !!r.restricted,
       chapters: Array.isArray(r.chapters) ? r.chapters : [],
       maxPeriod: Number(r.maxPeriod) || 0,
       maxSeq: Number(r.maxSeq) || 0,
       modules: { ...DEFAULT_MODULES, ...(r.modules || {}) },
-      beltLevels: Array.isArray(r.beltLevels) && r.beltLevels.length ? r.beltLevels : [...ALL_BELT_LEVELS]
+      beltLevels: Array.isArray(r.beltLevels) && r.beltLevels.length ? r.beltLevels : [...ALL_BELT_LEVELS],
+      weeklyMission: {
+        text: String(wm.text || '').trim().slice(0, 240),
+        target: String(wm.target || '').trim().slice(0, 40)
+      }
     };
   }
 
@@ -900,6 +906,7 @@
     if (!Array.isArray(r.chapters)) r.chapters = [];
     r.modules = { ...DEFAULT_MODULES, ...(r.modules || {}) };
     if (!Array.isArray(r.beltLevels) || !r.beltLevels.length) r.beltLevels = [...ALL_BELT_LEVELS];
+    if (!r.weeklyMission || typeof r.weeklyMission !== 'object') r.weeklyMission = { text: '', target: '' };
     return r;
   }
 
@@ -1180,6 +1187,27 @@
           </div>
         </div>
 
+        <div style="background:#fffbeb; border:1.5px solid #fcd34d; border-left:5px solid #d97706; border-radius:12px; padding:10px 12px; display:flex; flex-direction:column; gap:7px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">
+            <strong style="font-size:0.83rem; color:#92400e;">📌 Mission / Consigne de la semaine (affichée en haut du Portail Élèves pour cette classe)</strong>
+            ${r.weeklyMission && r.weeklyMission.text ? `<button type="button" class="btn btn-secondary" style="padding:2px 8px; font-size:0.72rem;" onclick="window.PH_ACCESS._setWeeklyMission('', '')">✕ Effacer</button>` : ''}
+          </div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+            <input type="text" id="phWeeklyMissionInp" class="hub-input" style="flex:1; min-width:240px; padding:6px 10px; font-size:0.84rem;" maxlength="240" value="${esc((r.weeklyMission && r.weeklyMission.text) || '')}" placeholder="Ex : Cette semaine : valide la Ceinture Orange Tables + 10 min sur les Relatifs !" oninput="window.PH_ACCESS._setWeeklyMission(this.value, null)">
+            <select class="hub-select" style="padding:6px 9px; font-size:0.8rem;" onchange="window.PH_ACCESS._setWeeklyMission(null, this.value)">
+              <option value="" ${!(r.weeklyMission && r.weeklyMission.target) ? 'selected' : ''}>🔗 Bouton raccourci (optionnel)</option>
+              <option value="belts_tables" ${(r.weeklyMission && r.weeklyMission.target === 'belts_tables') ? 'selected' : ''}>✖️ Ceintures Tables (2–10)</option>
+              <option value="belts_4e" ${(r.weeklyMission && r.weeklyMission.target === 'belts_4e') ? 'selected' : ''}>🥋 Ceintures de calcul</option>
+              <option value="daily" ${(r.weeklyMission && r.weeklyMission.target === 'daily') ? 'selected' : ''}>📅 Défi du jour</option>
+              <option value="automatismes" ${(r.weeklyMission && r.weeklyMission.target === 'automatismes') ? 'selected' : ''}>⚡ Automatismes</option>
+              <option value="exerciceurs" ${(r.weeklyMission && r.weeklyMission.target === 'exerciceurs') ? 'selected' : ''}>🎮 Exerciseurs</option>
+              <option value="aventure" ${(r.weeklyMission && r.weeklyMission.target === 'aventure') ? 'selected' : ''}>⛵ Parcours 4e</option>
+              <option value="redaction" ${(r.weeklyMission && r.weeklyMission.target === 'redaction') ? 'selected' : ''}>✍️ Rédaction guidée</option>
+              <option value="jeux" ${(r.weeklyMission && r.weeklyMission.target === 'jeux') ? 'selected' : ''}>🕹️ Jeux (vs IA)</option>
+            </select>
+          </div>
+        </div>
+
         <div id="phAccessFeedback" style="font-size:0.82rem; font-weight:800; min-height:18px;"></div>
 
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; border-top:1px solid #e2e8f0; padding-top:8px;">
@@ -1230,7 +1258,17 @@
     _toggleChapter: toggleChapterInDraft,
     _toggleModule: toggleModuleInDraft,
     _toggleBeltLevel: toggleBeltLevelInDraft,
-    _copyToAllClasses: copyDraftToAllClasses
+    _copyToAllClasses: copyDraftToAllClasses,
+    _setWeeklyMission(text, target) {
+      const r = ensureDraftRule(teacherAccessState.selectedClassCode);
+      if (text !== null && text !== undefined) r.weeklyMission.text = String(text).slice(0, 240);
+      if (target !== null && target !== undefined) r.weeklyMission.target = String(target).slice(0, 40);
+      if (text === '' && target === '') renderClassAccessModal();
+    },
+    getWeeklyMission() {
+      const r = getRuleForClass();
+      return (r && r.weeklyMission && r.weeklyMission.text) ? r.weeklyMission : null;
+    }
   };
   window.openClassAccessModal = openClassAccessModal;
   window.lockTeacherPortal = lockTeacherPortal;
