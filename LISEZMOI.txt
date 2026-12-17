@@ -1,29 +1,29 @@
-ESPACE VIDÉOPROJECTION MATHS 4e — COLLÈGE PAUL HERMANN (v214)
-Ceintures Spéciales « ✖️ Tables de Multiplication (2 → 10) » à Chrono Dégressif
-===============================================================================
+ESPACE VIDÉOPROJECTION MATHS 4e — COLLÈGE PAUL HERMANN (v215)
+Parité Complète Jeux Élèves ↔ TBI (Morpion Vol/Mystère/Chrono/6 choix/3J, P4 6 choix, Memory 2J)
+================================================================================================
 
-1. NOUVEAUTÉS DE LA VERSION v214 (Aucune migration SQL requise !)
+1. NOUVEAUTÉS DE LA VERSION v215 (Aucune migration SQL requise !)
 -----------------------------------------------------------------
-1) ✖️ Nouveau parcours dédié : 7 Ceintures « Tables de Multiplication (2 → 10) »
-   avec minuteur dégressif selon le niveau atteint (`js/ceintures_niveaux.js`) :
-   * ⬜ Blanche (Tables) : tables 2, 3, 4, 5, 10 — 10 Q en 2 min (12 s/Q, seuil 8/10)
-   * 🟨 Jaune (Tables)   : tables 2 à 6 & 10 — 10 Q en 1 min 45 (10,5 s/Q, seuil 8/10)
-   * 🟧 Orange (Tables)  : grandes tables 6, 7, 8, 9 — 10 Q en 1 min 30 (9 s/Q, seuil 8/10)
-   * 🟩 Verte (Tables)   : toutes les tables 2 à 10 — 12 Q en 1 min 20 (6,7 s/Q, seuil 10/12)
-   * 🟦 Bleue (Tables)   : tables 2 à 10 + multiplications à trou — 12 Q en 1 min 05 (seuil 10/12)
-   * 🟫 Marron (Tables)  : Sprint 2 à 10 + divisions exactes — 15 Q en 1 min (4 s/Q, seuil 13/15)
-   * ⬛ Noire (Tables)   : Défi Éclair Ultime (×, trous, ÷) — 15 Q en 45 s (3 s/Q, seuil 14/15)
-2) ⏳ Affichage précis du minuteur partout (`js/eleves_app.js`, `js/ateliers_v133.js`) :
-   * Pastille « ⏳ Chrono • Nb Q » visible sur chaque carte ceinture côté Élèves.
-   * Formatage exact en secondes / minutes-secondes (45 s, 1 min 05, 1 min 30...) sur la
-     projection TBI, les coupons A/B imprimables et le bouton de remise à zéro du chrono.
-3) 🔐 Pilotage par classe (`js/access_control.js`) :
-   * Le niveau « ✖️ Tables (2–10) » est directement activable/désactivable par classe dans
-     « 🔐 Accès Élèves ».
-- Cache PWA v214 (`maths4e-paul-hermann-v214`).
+1) ⭕ Morpion Maths Élève aligné sur le TBI (`js/jeux_eleves.js`, `css/eleves.css`) :
+   * ⚡ Vol de case activable : permet de tenter de voler une case adverse (hors bouclier)
+     en réussissant une question Défi ⭐⭐⭐ (+6 choix en mode QCM) — géré aussi par l'IA !
+   * 🎁 Cases Mystère cachées (1 en 3×3, 2 en 4×4) :
+     - ⚡ +1 Tour gratuit immédiat
+     - 🛡️ Bouclier anti-vol posé sur la case
+     - ⭐ +15 XP bonus
+   * ⏱️ Chrono par question configurable : Illimité, 15 s, 20 s ou 30 s.
+   * Grille 4×4 (Aligner 4) en plus de 3×3 et 4×4 (Aligner 3).
+   * Mode 🎯 6 choix (Anti-hasard) en plus de QCM 4 choix et ✍️ Réponse libre.
+   * Mode 👥 3 joueurs (❌ / ⭕ / ▲) sur même écran en plus de 🤖 vs Ordinateur et 👥 2 joueurs.
+2) 🔴🟡 Puissance 4 Maths Élève :
+   * Ajout du mode 🎯 6 choix (Anti-hasard) en plus de QCM 4 choix et ✍️ Réponse libre.
+3) 🃏 Memory d'Équivalences Élève :
+   * Ajout du mode 👥 2 joueurs (même écran) avec scores en direct J1 vs J2.
+- Cache PWA v215 (`maths4e-paul-hermann-v215`).
 
-2. FICHIERS POUR GITHUB (9 fichiers en 3 dossiers — NE PAS uploader cloud_setup/ ni cloud_config.js)
+2. FICHIERS POUR GITHUB (7 fichiers en 4 dossiers — NE PAS uploader cloud_setup/ ni cloud_config.js)
 ----------------------------------------------------------------------------------------------------
-- js/          : ceintures_niveaux.js, eleves_app.js, ateliers_v133.js, access_control.js
+- css/         : eleves.css
 - exerciceurs/ : exerciceur_core.js
+- js/          : jeux_eleves.js
 - Racine /     : index.html, eleves.html, sw.js, LISEZMOI.txt
