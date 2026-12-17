@@ -218,7 +218,17 @@
     if (targetId) state.targetId = targetId;
     if (mode) state.mode = mode;
 
-    const m = MODELS.find(x => x.id === state.modelId) || MODELS[0];
+    const isModelOk = (id) => !state.isStudent || !(window.PH_ACCESS && window.PH_ACCESS.isRedactionModelUnlocked) || window.PH_ACCESS.isRedactionModelUnlocked(id);
+    const unlockedModels = MODELS.filter(x => isModelOk(x.id));
+    if (state.isStudent && !unlockedModels.length) {
+      state.cur = null;
+      renderRedactionUI();
+      return;
+    }
+    if (state.isStudent && !isModelOk(state.modelId)) {
+      state.modelId = unlockedModels[0].id;
+    }
+    const m = MODELS.find(x => x.id === state.modelId) || unlockedModels[0] || MODELS[0];
     state.cur = m.gen();
     const n = state.cur.steps.length;
     let perm = shuffleArr(Array.from({ length: n }, (_, i) => i));
@@ -307,6 +317,11 @@
   function renderRedactionUI() {
     const wrap = document.getElementById(state.targetId);
     if (!wrap) return;
+    const isModelOk = (id) => !state.isStudent || !(window.PH_ACCESS && window.PH_ACCESS.isRedactionModelUnlocked) || window.PH_ACCESS.isRedactionModelUnlocked(id);
+    if (state.isStudent && !MODELS.some(x => isModelOk(x.id))) {
+      wrap.innerHTML = `<div class="ph-module-locked-box"><div style="font-size:2.4rem;">🔒</div><strong>Rédaction guidée — Bientôt en classe</strong><div style="font-size:0.86rem;">Les modèles de rédaction (Pythagore, Thalès, Équations, Pourcentages) se débloqueront dès que le chapitre correspondant sera ouvert pour ta classe.</div></div>`;
+      return;
+    }
     if (!state.cur) { startRedaction(); return; }
 
     const m = MODELS.find(x => x.id === state.modelId) || MODELS[0];
@@ -380,7 +395,10 @@
         <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
           <strong style="font-size:0.96rem; color:#1e1b4b;">✍️ Rédaction Guidée pas à pas</strong>
           <select class="auto-select hub-select" style="padding:5px 9px; font-size:0.84rem;" onchange="window.startRedaction(this.value, ${state.isStudent}, '${state.targetId}', '${state.mode}')">
-            ${MODELS.map(x => `<option value="${x.id}" ${x.id === state.modelId ? 'selected' : ''}>${x.icon} ${esc(x.short)}</option>`).join('')}
+            ${MODELS.map(x => {
+              const ok = isModelOk(x.id);
+              return `<option value="${x.id}" ${x.id === state.modelId ? 'selected' : ''} ${ok ? '' : 'disabled'}>${ok ? x.icon : '🔒'} ${esc(x.short)}${ok ? '' : ' (bientôt)'}</option>`;
+            }).join('')}
           </select>
         </div>
         <div style="display:flex; gap:5px; flex-wrap:wrap; align-items:center;">

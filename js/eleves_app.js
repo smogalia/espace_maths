@@ -3,6 +3,35 @@
  * Extrait de eleves.html pour chargement 100 % defer & mise en cache PWA.
  * ========================================================================== */
 const EX_STORAGE_PREFIX = 'paul_hermann_exerciceur_v1_';
+
+    /* ==================== HELPERS ACCÈS PAR CLASSE (v211) ==================== */
+    function _accChOk(chId) {
+      return !(window.PH_ACCESS && window.PH_ACCESS.isChapterUnlocked) || window.PH_ACCESS.isChapterUnlocked(chId);
+    }
+    function _accExOk(ex) {
+      return !(window.PH_ACCESS && window.PH_ACCESS.isExerciceurUnlocked) || window.PH_ACCESS.isExerciceurUnlocked(ex);
+    }
+    function _accAutoOk(it) {
+      return !(window.PH_ACCESS && window.PH_ACCESS.isAutomatismeUnlocked) || window.PH_ACCESS.isAutomatismeUnlocked(it);
+    }
+    function _accModOk(modKey) {
+      return !(window.PH_ACCESS && window.PH_ACCESS.isModuleUnlocked) || window.PH_ACCESS.isModuleUnlocked(modKey);
+    }
+    function _accIsRestricted() {
+      return !!(window.PH_ACCESS && window.PH_ACCESS.getRuleForClass && window.PH_ACCESS.getRuleForClass().restricted);
+    }
+    function _accLockedNotice(label) {
+      if (window.PH_ACCESS && window.PH_ACCESS.showLockedNotice) window.PH_ACCESS.showLockedNotice(label);
+    }
+    function _accLockedBoxHtml(icon, title, sub) {
+      return `
+        <div class="ph-module-locked-box">
+          <div style="font-size:2.6rem;">${icon || '🔒'}</div>
+          <strong>🔒 ${escapeHtml(title || 'Bientôt disponible en classe')}</strong>
+          <div style="font-size:0.88rem; font-weight:600; line-height:1.45;">${escapeHtml(sub || 'Ton professeur débloquera cet atelier dès que le chapitre sera abordé en classe.')}</div>
+        </div>`;
+    }
+
     const AUTO_STAT_ID = 'ex_automatismes';
     const DNB_STAT_ID = 'ex_dnb_automatismes';
     const STUDENT_OBJ_KEY = 'ph_maths4e_student_objectifs_v1';
@@ -80,7 +109,7 @@ const EX_STORAGE_PREFIX = 'paul_hermann_exerciceur_v1_';
     function getLeitnerSummary() {
       const data = loadLeitnerData();
       const today = getLocalDateKey(0);
-      const bank = AUTOMATISMES_BANK || [];
+      const bank = (AUTOMATISMES_BANK || []).filter(it => _accAutoOk(it));
       const counts = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 };
       let dueCount = 0, unseenCount = 0;
       bank.forEach(it => {
@@ -360,7 +389,11 @@ const EX_STORAGE_PREFIX = 'paul_hermann_exerciceur_v1_';
         if (objPanel) objPanel.style.display = 'none';
         if (jeuxPanel) jeuxPanel.style.display = 'flex';
         if (defisPanel) defisPanel.style.display = 'none';
-        if (typeof renderStudentGamesPanel === 'function') renderStudentGamesPanel();
+        if (!_accModOk('jeux')) {
+          if (jeuxPanel) jeuxPanel.innerHTML = _accLockedBoxHtml('🕹️', 'Jeux vs IA — Bientôt en classe', 'Ton professeur n’a pas encore activé la salle de jeux pour ta classe.');
+        } else if (typeof renderStudentGamesPanel === 'function') {
+          renderStudentGamesPanel();
+        }
       } else if (tab === 'defis') {
         if (searchWrap) searchWrap.style.display = 'none';
         if (grid) grid.style.display = 'none';
@@ -383,9 +416,16 @@ const EX_STORAGE_PREFIX = 'paul_hermann_exerciceur_v1_';
     function renderStudentPortal() {
       const grid = document.getElementById('portalGrid');
       const q = normSearch(document.getElementById('studentSearch').value || '');
-      document.getElementById('countEx').textContent = (EXERCICEURS || []).length;
-      document.getElementById('countAuto').textContent = (AUTOMATISMES_BANK || []).length;
-      document.getElementById('countMeth').textContent = (CHAPTERS || []).length;
+      const _allEx = EXERCICEURS || [];
+      const _allAuto = AUTOMATISMES_BANK || [];
+      const _allCh = CHAPTERS || [];
+      const _exOpenN = _allEx.filter(e => _accExOk(e)).length;
+      const _autoOpenN = _allAuto.filter(it => _accAutoOk(it)).length;
+      const _chOpenN = _allCh.filter(c => _accChOk(c.id)).length;
+      const _isRestr = _accIsRestricted();
+      document.getElementById('countEx').textContent = _isRestr ? `${_exOpenN}/${_allEx.length}` : _allEx.length;
+      document.getElementById('countAuto').textContent = _isRestr ? `${_autoOpenN}/${_allAuto.length}` : _allAuto.length;
+      document.getElementById('countMeth').textContent = _isRestr ? `${_chOpenN}/${_allCh.length}` : _allCh.length;
       const cObjEl = document.getElementById('countObj');
       if (cObjEl) cObjEl.textContent = getStudentObjectifsSummary().total;
       renderPassportBar();
@@ -403,17 +443,21 @@ const EX_STORAGE_PREFIX = 'paul_hermann_exerciceur_v1_';
           return;
         }
         grid.innerHTML = list.map(ex => {
-          const firstCh = (ex.chapterIds || []).map(id => CHAPTERS.find(c => c.id === id)).find(Boolean);
+          const unlocked = _accExOk(ex);
+          const firstCh = (ex.chapterIds || []).map(id => CHAPTERS.find(c => c.id === id)).find(c => c && _accChOk(c.id));
           const st = readLocalExStats(ex.id);
           const hasStats = st.xp > 0 || st.bestScore > 0;
-          const progHtml = hasStats
-            ? `<div class="card-progress-pill active">⭐ ${st.xp} XP${st.bestScore ? ` • 🏆 Record : ${st.bestScore}` : ''}</div>`
-            : `<div class="card-progress-pill new">🆕 Pas encore pratiqué sur cet appareil</div>`;
+          const progHtml = unlocked
+            ? (hasStats
+                ? `<div class="card-progress-pill active">⭐ ${st.xp} XP${st.bestScore ? ` • 🏆 Record : ${st.bestScore}` : ''}</div>`
+                : `<div class="card-progress-pill new">🆕 Pas encore pratiqué sur cet appareil</div>`)
+            : `<div class="card-progress-pill new">🔒 Bientôt débloqué en classe</div>`;
+          const safeTitle = escapeHtml(ex.title).replace(/'/g, "\'");
           return `
-            <article class="card">
+            <article class="card ${unlocked ? '' : 'is-locked'}">
               <div class="card-top">
-                <div class="card-icon">${ex.icon || '🎮'}</div>
-                <span class="card-badge">${escapeHtml(ex.badge || '4e')}</span>
+                <div class="card-icon">${unlocked ? (ex.icon || '🎮') : '🔒'}</div>
+                <span class="card-badge">${unlocked ? escapeHtml(ex.badge || '4e') : '🔒 Bientôt en classe'}</span>
               </div>
               <h2 class="card-title">${escapeHtml(ex.title)}</h2>
               <p class="card-sub">${escapeHtml(ex.subtitle || '')}</p>
@@ -422,8 +466,12 @@ const EX_STORAGE_PREFIX = 'paul_hermann_exerciceur_v1_';
                 ${(ex.tags || []).map(t => `<span class="tag-pill">${escapeHtml(t)}</span>`).join('')}
               </div>
               <div class="card-actions">
-                <a class="btn btn-primary" href="${escapeHtml(buildStudentExUrl(ex.file))}">▶ S'entraîner</a>
-                ${firstCh ? `<button type="button" class="btn btn-secondary" onclick="openStudentMethod('${firstCh.id}')">📖 Fiche méthode</button>` : ''}
+                ${unlocked ? `
+                  <a class="btn btn-primary" href="${escapeHtml(buildStudentExUrl(ex.file))}">▶ S'entraîner</a>
+                  ${firstCh ? `<button type="button" class="btn btn-secondary" onclick="openStudentMethod('${firstCh.id}')">📖 Fiche méthode</button>` : ''}
+                ` : `
+                  <button type="button" class="ph-lock-btn" onclick="_accLockedNotice('${safeTitle}')">🔒 Bientôt en classe</button>
+                `}
               </div>
             </article>`;
         }).join('');
@@ -438,18 +486,24 @@ const EX_STORAGE_PREFIX = 'paul_hermann_exerciceur_v1_';
           return;
         }
         grid.innerHTML = list.map((ch, idx) => {
+          const unlocked = _accChOk(ch.id);
           const ex = getExForChapterId(ch.id);
+          const safeTitle = escapeHtml(ch.title).replace(/'/g, "\'");
           return `
-            <article class="card">
+            <article class="card ${unlocked ? '' : 'is-locked'}">
               <div class="card-top">
-                <div class="card-icon">${ch.icon || '📘'}</div>
-                <span class="card-badge">Chapitre ${idx + 1}</span>
+                <div class="card-icon">${unlocked ? (ch.icon || '📘') : '🔒'}</div>
+                <span class="card-badge">${unlocked ? `Chapitre ${idx + 1}` : '🔒 Bientôt en classe'}</span>
               </div>
               <h2 class="card-title">${escapeHtml(ch.title)}</h2>
               <p class="card-sub">${escapeHtml(ch.subtitle || "Rappels essentiels, méthodes pas-à-pas et pièges à éviter.")}</p>
               <div class="card-actions">
-                <button type="button" class="btn btn-indigo" onclick="openStudentMethod('${ch.id}')">📖 Lire la fiche</button>
-                ${ex ? `<a class="btn btn-secondary" href="${escapeHtml(buildStudentExUrl(ex.file))}">🎮 Exerciseur</a>` : ''}
+                ${unlocked ? `
+                  <button type="button" class="btn btn-indigo" onclick="openStudentMethod('${ch.id}')">📖 Lire la fiche</button>
+                  ${ex && _accExOk(ex) ? `<a class="btn btn-secondary" href="${escapeHtml(buildStudentExUrl(ex.file))}">🎮 Exerciseur</a>` : ''}
+                ` : `
+                  <button type="button" class="ph-lock-btn" onclick="_accLockedNotice('${safeTitle}')">🔒 Fiche verrouillée — Bientôt en classe</button>
+                `}
               </div>
             </article>`;
         }).join('');
@@ -589,7 +643,7 @@ const EX_STORAGE_PREFIX = 'paul_hermann_exerciceur_v1_';
       const picked = [];
       if (isRitual) {
         const ritualList = pickLeitnerRitualItems(5);
-        if (!ritualList.length) return;
+        if (!ritualList.length) { _accLockedNotice('Rituel Automatismes'); return; }
         ritualList.forEach(({ it, box, reason }) => {
           const q = it.gen();
           picked.push({
@@ -606,9 +660,12 @@ const EX_STORAGE_PREFIX = 'paul_hermann_exerciceur_v1_';
         });
       } else {
         const bank = (AUTOMATISMES_BANK || []).filter(it =>
-          autoQuiz.period === 'all' || String(it.period) === String(autoQuiz.period)
+          _accAutoOk(it) && (autoQuiz.period === 'all' || String(it.period) === String(autoQuiz.period))
         );
-        if (!bank.length) return;
+        if (!bank.length) {
+          _accLockedNotice('Aucun automatisme débloqué dans cette période');
+          return;
+        }
         let pool = shuffle(bank);
         while (picked.length < autoQuiz.count) {
           if (!pool.length) pool = shuffle(bank);
@@ -733,9 +790,14 @@ const EX_STORAGE_PREFIX = 'paul_hermann_exerciceur_v1_';
       const panel = document.getElementById('autoPanel');
       if (!panel) return;
       const bank = AUTOMATISMES_BANK || [];
+      if (!_accModOk('automatismes')) {
+        panel.innerHTML = _accLockedBoxHtml('⚡', 'Automatismes — Bientôt en classe', 'Ton professeur débloquera les automatismes pour ta classe prochainement.');
+        return;
+      }
 
       if (autoQuiz.phase === 'setup') {
         const filtered = bank.filter(it => autoQuiz.period === 'all' || String(it.period) === String(autoQuiz.period));
+        const unlockedFiltered = filtered.filter(it => _accAutoOk(it));
         panel.innerHTML = `
           <div style="background:linear-gradient(135deg,#fffbeb 0%,#fef3c7 100%); border:1.5px solid #f59e0b; border-radius:12px; padding:14px 16px; margin-bottom:12px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px;">
             <div>
@@ -782,10 +844,13 @@ const EX_STORAGE_PREFIX = 'paul_hermann_exerciceur_v1_';
             <button type="button" class="btn btn-primary" style="padding:10px 18px; font-size:0.92rem;" onclick="startAutoSeries('free')">⚡ Lancer l'entraînement libre</button>
           </div>
           <div style="font-size:0.9rem; color:#334155; font-weight:600;">
-            🎯 <strong>${filtered.length} automatismes</strong> disponibles dans cette sélection (utilisés en entraînement libre comme en simulation DNB).
+            🎯 <strong>${unlockedFiltered.length} / ${filtered.length} automatisme(s)</strong> débloqué(s) pour ta classe dans cette sélection${_accIsRestricted() ? ' (les items grisés 🔒 seront ouverts au fil de l’année)' : ''}.
           </div>
           <div class="auto-items-pills">
-            ${filtered.map(it => `<span class="auto-item-chip"><strong>#${it.n}</strong> (P${it.period}) ${escapeHtml(it.title)}</span>`).join('')}
+            ${filtered.map(it => {
+              const ok = _accAutoOk(it);
+              return `<span class="auto-item-chip ${ok ? '' : 'is-locked'}" title="${ok ? 'Disponible' : 'Bientôt en classe'}">${ok ? '' : '🔒 '}<strong>#${it.n}</strong> (P${it.period}) ${escapeHtml(it.title)}</span>`;
+            }).join('')}
           </div>`;
         return;
       }
@@ -940,6 +1005,11 @@ const EX_STORAGE_PREFIX = 'paul_hermann_exerciceur_v1_';
     }
 
     function toggleObjAccordion(chId) {
+      if (!_accChOk(chId)) {
+        const ch = (OBJECTIFS_4E || []).find(c => c.chapterId === chId);
+        _accLockedNotice(ch ? ch.title : 'Ce chapitre');
+        return;
+      }
       if (objExpandedSet.has(chId)) objExpandedSet.delete(chId);
       else objExpandedSet.add(chId);
       renderObjectifsPanel();
@@ -947,7 +1017,7 @@ const EX_STORAGE_PREFIX = 'paul_hermann_exerciceur_v1_';
 
     function expandAllObjAccordions(openAll) {
       if (openAll) {
-        objExpandedSet = new Set((OBJECTIFS_4E || []).map(c => c.chapterId));
+        objExpandedSet = new Set((OBJECTIFS_4E || []).filter(c => _accChOk(c.chapterId)).map(c => c.chapterId));
       } else {
         objExpandedSet = new Set();
       }
@@ -999,7 +1069,8 @@ const EX_STORAGE_PREFIX = 'paul_hermann_exerciceur_v1_';
         // Ouvrir le premier chapitre si aucun n'est encore ouvert à la première visite
         if (!window._objInitOpened) {
           window._objInitOpened = true;
-          objExpandedSet.add(chapters[0].chapterId);
+          const firstOpen = chapters.find(c => _accChOk(c.chapterId));
+          if (firstOpen) objExpandedSet.add(firstOpen.chapterId);
         }
       }
 
@@ -1022,30 +1093,33 @@ const EX_STORAGE_PREFIX = 'paul_hermann_exerciceur_v1_';
         });
         if ((objFilterStatus !== 'all' || q) && visibleItems.length === 0) return '';
 
-        const isOpen = objExpandedSet.has(ch.chapterId) || !!q || objFilterStatus !== 'all';
+        const unlocked = _accChOk(ch.chapterId);
+        const isOpen = unlocked && (objExpandedSet.has(ch.chapterId) || !!q || objFilterStatus !== 'all');
         const ex = getExForChapterId(ch.chapterId);
         const periodBadges = (ch.periods || []).map(p => `P${p}`).join(' · ');
 
         return `
-          <article class="obj-acc-card ${isDone ? 'completed' : ''}" id="objCard_${ch.chapterId}">
+          <article class="obj-acc-card ${!unlocked ? 'is-locked' : (isDone ? 'completed' : '')}" id="objCard_${ch.chapterId}">
             <button type="button" class="obj-acc-head" onclick="toggleObjAccordion('${ch.chapterId}')" aria-expanded="${isOpen ? 'true' : 'false'}">
               <div style="display:flex; align-items:center; gap:11px; min-width:0; flex:1;">
-                <span class="obj-num-pill">${escapeHtml(ch.num)}</span>
+                <span class="obj-num-pill">${unlocked ? escapeHtml(ch.num) : '🔒'}</span>
                 <div style="min-width:0; flex:1;">
                   <div style="font-size:1.02rem; font-weight:900; color:var(--text);">${escapeHtml(ch.title)}</div>
                   <div style="font-size:0.78rem; font-weight:700; color:var(--muted);">${escapeHtml(ch.domain)} • ${periodBadges}</div>
                 </div>
               </div>
               <div style="display:flex; align-items:center; gap:8px; flex-shrink:0; flex-wrap:wrap;">
-                ${(() => {
-                  const bossDone = !!(loadBossProgress().beaten && loadBossProgress().beaten[ch.chapterId]);
-                  if (bossDone) return `<span style="background:#dcfce7; color:#166534; border:1px solid #86efac; padding:2px 8px; border-radius:999px; font-size:0.72rem; font-weight:800;" title="Maîtrise confirmée par le Boss du chapitre">👑 Confirmé</span>`;
-                  if (chPct >= 75) return `<span style="background:#eef2ff; color:#4338ca; border:1px solid #c7d2fe; padding:2px 8px; border-radius:999px; font-size:0.72rem; font-weight:800;" title="Tu t’es évalué prêt : affronte le Boss pour confirmer !">⚔️ Teste le Boss</span>`;
-                  return '';
-                })()}
-                ${reviewCnt ? `<span style="background:#fef3c7; color:#92400e; border:1px solid #fcd34d; padding:2px 8px; border-radius:999px; font-size:0.74rem; font-weight:800;">🟠 ${reviewCnt}</span>` : ''}
-                <span style="font-size:0.84rem; font-weight:900; color:${isDone ? '#15803d' : '#0f4c5c'};">${masteredCnt}/${allItems.length} acquis</span>
-                <span style="font-size:1rem; font-weight:900; color:#64748b;">${isOpen ? '−' : '+'}</span>
+                ${unlocked ? `
+                  ${(() => {
+                    const bossDone = !!(loadBossProgress().beaten && loadBossProgress().beaten[ch.chapterId]);
+                    if (bossDone) return `<span style="background:#dcfce7; color:#166534; border:1px solid #86efac; padding:2px 8px; border-radius:999px; font-size:0.72rem; font-weight:800;" title="Maîtrise confirmée par le Boss du chapitre">👑 Confirmé</span>`;
+                    if (chPct >= 75) return `<span style="background:#eef2ff; color:#4338ca; border:1px solid #c7d2fe; padding:2px 8px; border-radius:999px; font-size:0.72rem; font-weight:800;" title="Tu t’es évalué prêt : affronte le Boss pour confirmer !">⚔️ Teste le Boss</span>`;
+                    return '';
+                  })()}
+                  ${reviewCnt ? `<span style="background:#fef3c7; color:#92400e; border:1px solid #fcd34d; padding:2px 8px; border-radius:999px; font-size:0.74rem; font-weight:800;">🟠 ${reviewCnt}</span>` : ''}
+                  <span style="font-size:0.84rem; font-weight:900; color:${isDone ? '#15803d' : '#0f4c5c'};">${masteredCnt}/${allItems.length} acquis</span>
+                  <span style="font-size:1rem; font-weight:900; color:#64748b;">${isOpen ? '−' : '+'}</span>
+                ` : `<span class="ph-lock-pill">🔒 Bientôt en classe</span>`}
               </div>
             </button>
 
@@ -2001,7 +2075,8 @@ const EX_STORAGE_PREFIX = 'paul_hermann_exerciceur_v1_';
 
     function nextStuErrCopy(chId) {
       if (chId !== undefined) stuErrGame.chFilter = chId;
-      const bank = (typeof ERROR_BANK !== 'undefined' && Array.isArray(ERROR_BANK)) ? ERROR_BANK : [];
+      const bank = ((typeof ERROR_BANK !== 'undefined' && Array.isArray(ERROR_BANK)) ? ERROR_BANK : []).filter(e => _accChOk(e.chapterId));
+      if (stuErrGame.chFilter !== 'all' && !_accChOk(stuErrGame.chFilter)) stuErrGame.chFilter = 'all';
       const pool = stuErrGame.chFilter === 'all' ? bank : bank.filter(e => e.chapterId === stuErrGame.chFilter);
       if (!pool.length) { stuErrGame.cur = null; return; }
       const tpl = pool[Math.floor(Math.random() * pool.length)];
@@ -2185,7 +2260,9 @@ const EX_STORAGE_PREFIX = 'paul_hermann_exerciceur_v1_';
         t ^= t + Math.imul(t ^ (t >>> 7), 61 | t);
         return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
       };
-      const bank = (typeof AUTOMATISMES_BANK !== 'undefined' && Array.isArray(AUTOMATISMES_BANK)) ? AUTOMATISMES_BANK : [];
+      const _rawDailyBank = (typeof AUTOMATISMES_BANK !== 'undefined' && Array.isArray(AUTOMATISMES_BANK)) ? AUTOMATISMES_BANK : [];
+      const _unlkDaily = _rawDailyBank.filter(it => _accAutoOk(it));
+      const bank = _unlkDaily.length ? _unlkDaily : _rawDailyBank;
       if (!bank.length) return [];
       const origRand = Math.random;
       Math.random = seededRand;
@@ -2431,6 +2508,7 @@ const EX_STORAGE_PREFIX = 'paul_hermann_exerciceur_v1_';
     function launchStudentPadlock(chId) {
       const ch = (CHAPTERS || []).find(c => c.id === chId);
       if (!ch) return;
+      if (!_accChOk(chId)) { _accLockedNotice(ch.title); return; }
       stuPadlock.chId = ch.id;
       stuPadlock.chTitle = ch.title;
       stuPadlock.clues = buildStudentPadlockClues(ch.id);
@@ -2910,6 +2988,7 @@ const EX_STORAGE_PREFIX = 'paul_hermann_exerciceur_v1_';
     function launchChapterBoss(chId) {
       const ch = (CHAPTERS || []).find(c => c.id === chId);
       if (!ch) return;
+      if (!_accChOk(chId)) { _accLockedNotice(ch.title); return; }
       const gens = (Array.isArray(ch.flashGenerators) && ch.flashGenerators.length) ? ch.flashGenerators : [];
       if (!gens.length) return;
       const qs = [];
@@ -3272,7 +3351,8 @@ const EX_STORAGE_PREFIX = 'paul_hermann_exerciceur_v1_';
 
     function initStuFlashcards(chId) {
       if (chId !== undefined) stuFc.chFilter = chId;
-      const bank = (typeof FLASHCARDS_4E !== 'undefined' && Array.isArray(FLASHCARDS_4E)) ? FLASHCARDS_4E : [];
+      const bank = ((typeof FLASHCARDS_4E !== 'undefined' && Array.isArray(FLASHCARDS_4E)) ? FLASHCARDS_4E : []).filter(c => _accChOk(c.ch));
+      if (stuFc.chFilter !== 'all' && stuFc.chFilter !== 'review' && !_accChOk(stuFc.chFilter)) stuFc.chFilter = 'all';
       const mastery = loadFcMastery();
       let pool;
       if (stuFc.chFilter === 'review') {
@@ -3333,12 +3413,13 @@ const EX_STORAGE_PREFIX = 'paul_hermann_exerciceur_v1_';
               </div>
               <div class="boss-grid">
                 ${(CHAPTERS || []).map(ch => {
+                  const unlocked = _accChOk(ch.id);
                   const done = beatenMap[ch.id];
                   return `
-                    <button type="button" class="boss-ch-tile ${done ? 'beaten' : ''}" onclick="launchChapterBoss('${escapeHtml(ch.id)}')">
+                    <button type="button" class="boss-ch-tile ${!unlocked ? 'is-locked' : (done ? 'beaten' : '')}" onclick="launchChapterBoss('${escapeHtml(ch.id)}')">
                       <div style="display:flex; justify-content:space-between; align-items:center; width:100%;">
-                        <span style="font-size:0.72rem; font-weight:900; color:#4f46e5;">${escapeHtml(ch.tag)}</span>
-                        <span style="font-size:0.75rem; font-weight:900; color:${done ? '#15803d' : '#b45309'};">${done ? `👑 Vaincu (${done.pct}%)` : '⚔️ Défier'}</span>
+                        <span style="font-size:0.72rem; font-weight:900; color:${unlocked ? '#4f46e5' : '#64748b'};">${escapeHtml(ch.tag)}</span>
+                        <span style="font-size:0.75rem; font-weight:900; color:${!unlocked ? '#64748b' : (done ? '#15803d' : '#b45309')};">${!unlocked ? '🔒 Bientôt' : (done ? `👑 Vaincu (${done.pct}%)` : '⚔️ Défier')}</span>
                       </div>
                       <div style="font-size:0.88rem; font-weight:800; color:#0f172a;">${escapeHtml(ch.title)}</div>
                     </button>`;
@@ -3450,6 +3531,8 @@ const EX_STORAGE_PREFIX = 'paul_hermann_exerciceur_v1_';
               }).join('')}
             </div>
           </div>`;
+      } else if (defisSubTab === 'daily' && !_accModOk('defi_jour')) {
+        inner = _accLockedBoxHtml('📅', 'Défi du jour — Bientôt en classe', 'Ton professeur n’a pas encore activé le Défi du jour pour ta classe.');
       } else if (defisSubTab === 'daily') {
         const today = getLocalDateKey(0);
         if (dailyState.dateStr !== today || !dailyState.items.length) openStudentDailyChallenge();
@@ -3568,12 +3651,13 @@ const EX_STORAGE_PREFIX = 'paul_hermann_exerciceur_v1_';
                 ${(() => {
                   const pMap = loadPadlockProgress();
                   return (CHAPTERS || []).map(ch => {
+                    const unlocked = _accChOk(ch.id);
                     const op = pMap[ch.id];
                     return `
-                      <button type="button" class="boss-ch-tile ${op ? 'beaten' : ''}" onclick="launchStudentPadlock('${escapeHtml(ch.id)}')">
+                      <button type="button" class="boss-ch-tile ${!unlocked ? 'is-locked' : (op ? 'beaten' : '')}" onclick="launchStudentPadlock('${escapeHtml(ch.id)}')">
                         <div style="display:flex; justify-content:space-between; width:100%;">
-                          <span style="font-size:0.72rem; font-weight:900; color:#4f46e5;">${escapeHtml(ch.tag)}</span>
-                          <span style="font-size:0.74rem; font-weight:900; color:${op ? '#15803d' : '#b45309'};">${op ? '🔓 Ouvert' : '🔐 À ouvrir'}</span>
+                          <span style="font-size:0.72rem; font-weight:900; color:${unlocked ? '#4f46e5' : '#64748b'};">${escapeHtml(ch.tag)}</span>
+                          <span style="font-size:0.74rem; font-weight:900; color:${!unlocked ? '#64748b' : (op ? '#15803d' : '#b45309')};">${!unlocked ? '🔒 Bientôt' : (op ? '🔓 Ouvert' : '🔐 À ouvrir')}</span>
                         </div>
                         <div style="font-size:0.88rem; font-weight:800; color:#0f172a;">${escapeHtml(ch.title)}</div>
                       </button>`;
@@ -3711,6 +3795,8 @@ const EX_STORAGE_PREFIX = 'paul_hermann_exerciceur_v1_';
             </div>
             ${stuCeb.showSol ? `<div style="background:#eef2ff; border:1.5px solid #818cf8; border-radius:10px; padding:9px 12px; font-size:0.83rem; font-weight:700; color:#312e81;">${stuCeb.sol}</div>` : ''}
           </div>`;
+      } else if (defisSubTab === 'trouve_erreur' && !_accModOk('trouve_erreur')) {
+        inner = _accLockedBoxHtml('🕵️', 'Trouve l’erreur — Bientôt en classe', 'Ton professeur n’a pas encore activé cet atelier pour ta classe.');
       } else if (defisSubTab === 'trouve_erreur') {
         if (!stuErrGame.cur) nextStuErrCopy();
         const cur = stuErrGame.cur;
@@ -3720,8 +3806,11 @@ const EX_STORAGE_PREFIX = 'paul_hermann_exerciceur_v1_';
               <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
                 <strong style="font-size:0.9rem;">🕵️ Trouve l'erreur !</strong>
                 <select class="auto-select" style="padding:5px 9px;" onchange="nextStuErrCopy(this.value)">
-                  <option value="all" ${stuErrGame.chFilter === 'all' ? 'selected' : ''}>🔀 Tous les chapitres (77 copies)</option>
-                  ${(CHAPTERS || []).map(ch => `<option value="${ch.id}" ${stuErrGame.chFilter === ch.id ? 'selected' : ''}>${ch.tag} — ${escapeHtml(ch.title)}</option>`).join('')}
+                  <option value="all" ${stuErrGame.chFilter === 'all' ? 'selected' : ''}>🔀 Chapitres débloqués</option>
+                  ${(CHAPTERS || []).map(ch => {
+                    const ok = _accChOk(ch.id);
+                    return `<option value="${ch.id}" ${stuErrGame.chFilter === ch.id ? 'selected' : ''} ${ok ? '' : 'disabled'}>${ok ? '' : '🔒 '}${ch.tag} — ${escapeHtml(ch.title)}${ok ? '' : ' (bientôt)'}</option>`;
+                  }).join('')}
                 </select>
                 <span class="passport-pill">✅ ${stuErrGame.solved} / ${stuErrGame.tries} trouvées</span>
               </div>
@@ -3785,6 +3874,8 @@ const EX_STORAGE_PREFIX = 'paul_hermann_exerciceur_v1_';
                 </div>` : ''}
             ` : '<p>Aucune copie disponible.</p>'}
           </div>`;
+      } else if (defisSubTab === 'belts' && !_accModOk('ceintures')) {
+        inner = _accLockedBoxHtml('🥋', 'Ceintures de calcul — Bientôt en classe', 'Ton professeur n’a pas encore ouvert les Ceintures de calcul pour ta classe.');
       } else if (defisSubTab === 'belts') {
         const bMap = loadStudentBelts();
         const bObj = STU_BELTS.find(b => b.id === stuBelt.beltId) || STU_BELTS[0];
@@ -3961,7 +4052,10 @@ const EX_STORAGE_PREFIX = 'paul_hermann_exerciceur_v1_';
                 <select class="auto-select" style="padding:5px 9px;" onchange="initStuFlashcards(this.value)">
                   <option value="all" ${stuFc.chFilter === 'all' ? 'selected' : ''}>🔀 Mix 4e (12 cartes tirées sur 76)</option>
                   <option value="review" ${stuFc.chFilter === 'review' ? 'selected' : ''}>🔴 Uniquement « À revoir / Non maîtrisées »</option>
-                  ${(CHAPTERS || []).map(ch => `<option value="${ch.id}" ${stuFc.chFilter === ch.id ? 'selected' : ''}>${ch.tag} — ${escapeHtml(ch.title)}</option>`).join('')}
+                  ${(CHAPTERS || []).map(ch => {
+                    const ok = _accChOk(ch.id);
+                    return `<option value="${ch.id}" ${stuFc.chFilter === ch.id ? 'selected' : ''} ${ok ? '' : 'disabled'}>${ok ? '' : '🔒 '}${ch.tag} — ${escapeHtml(ch.title)}${ok ? '' : ' (bientôt)'}</option>`;
+                  }).join('')}
                 </select>
                 <span class="passport-pill" style="background:#dcfce7; color:#166534;">✅ Maîtrisées : ${stuFc.mastered} / ${stuFc.total}</span>
               </div>
@@ -4020,6 +4114,8 @@ const EX_STORAGE_PREFIX = 'paul_hermann_exerciceur_v1_';
       } else if (defisSubTab === 'pieges') {
         inner = `<div class="boss-card"><div id="stuDiagWrap" style="display:flex; flex-direction:column; gap:12px;"></div></div>`;
         setTimeout(() => { if (typeof window.renderDiagUI === 'function') window.renderDiagUI(); }, 15);
+      } else if (defisSubTab === 'redaction' && !_accModOk('redaction')) {
+        inner = _accLockedBoxHtml('✍️', 'Rédaction guidée — Bientôt en classe', 'Ton professeur n’a pas encore ouvert cet atelier pour ta classe.');
       } else if (defisSubTab === 'redaction') {
         inner = `<div class="boss-card"><div id="stuRedacWrap" style="display:flex; flex-direction:column; gap:11px;"></div></div>`;
         setTimeout(() => { if (typeof window.startRedaction === 'function') window.startRedaction(null, true, 'stuRedacWrap'); }, 15);
@@ -4168,14 +4264,15 @@ const EX_STORAGE_PREFIX = 'paul_hermann_exerciceur_v1_';
                 const exS = ex ? readLocalExStats(ex.id) : { xp: 0 };
                 const chObj = (OBJECTIFS_4E || []).find(o => o.chapterId === ch.id);
                 const hasObj = chObj && (chObj.items || []).some(it => Number(objMap[it.id]) === 2);
-                const cls = isBeaten ? 'gold' : ((exS.xp > 0 || hasObj) ? 'lit' : '');
+                const unlocked = _accChOk(ch.id);
+                const cls = !unlocked ? 'is-locked' : (isBeaten ? 'gold' : ((exS.xp > 0 || hasObj) ? 'lit' : ''));
                 const alt = Math.round((i / Math.max(1, (CHAPTERS.length - 1))) * 3070);
                 return `
                   <button type="button" class="piton-node ${cls}" onclick="launchChapterBoss('${escapeHtml(ch.id)}')">
                     <div style="display:flex; justify-content:space-between; width:100%; font-size:0.7rem; opacity:0.85;">
-                      <span>Étape ${i + 1}</span><span>${alt} m</span>
+                      <span>Étape ${i + 1}</span><span>${unlocked ? `${alt} m` : '🔒'}</span>
                     </div>
-                    <div style="text-align:left; font-size:0.8rem;">${isBeaten ? '👑 ' : (cls === 'lit' ? '⭐ ' : '⚪ ')}${escapeHtml(ch.title)}</div>
+                    <div style="text-align:left; font-size:0.8rem;">${!unlocked ? '🔒 ' : (isBeaten ? '👑 ' : (cls === 'lit' ? '⭐ ' : '⚪ '))}${escapeHtml(ch.title)}</div>
                   </button>`;
               }).join('')}
             </div>
@@ -4364,6 +4461,7 @@ const EX_STORAGE_PREFIX = 'paul_hermann_exerciceur_v1_';
     function openStudentMethod(chId) {
       const ch = (CHAPTERS || []).find(c => c.id === chId);
       if (!ch) return;
+      if (!_accChOk(chId)) { _accLockedNotice(ch.title); return; }
       activeMethodChapter = ch;
       stuMethodMode = 'normal';
       document.getElementById('studentMethodTitle').innerHTML = `📖 Fiche Méthode — ${escapeHtml(ch.title)}`;

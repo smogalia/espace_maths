@@ -272,8 +272,10 @@
       return;
     }
 
+    const dailyOk = !(window.PH_ACCESS && window.PH_ACCESS.isModuleUnlocked) || window.PH_ACCESS.isModuleUnlocked('defi_jour');
+    const beltsOk = !(window.PH_ACCESS && window.PH_ACCESS.isModuleUnlocked) || window.PH_ACCESS.isModuleUnlocked('ceintures');
     const c1Done = !!ltSum.doneToday;
-    const c2Title = lastAct ? `Reprendre : ${lastAct.label.slice(0, 26)}` : 'Parcours 4e (19 chapitres)';
+    const c2Title = lastAct ? `Reprendre : ${lastAct.label.slice(0, 26)}` : 'Parcours 4e';
     const c2Sub = lastAct ? 'Reprends exactement là où tu t’es arrêté.' : 'Choisis ton chapitre actuel et progresse étape par étape.';
     const c2Action = lastAct ? 'resumeLastStudentActivity()' : "switchStudentTab('aventure')";
 
@@ -288,20 +290,20 @@
           <button type="button" class="btn btn-secondary" style="padding:2px 9px; font-size:0.72rem;" onclick="localStorage.setItem('ph_maths4e_mission_cards_min_v1','1'); window.renderStudentMissionCards();">Masquer ▴</button>
         </div>
         <div class="mission3-grid">
-          <button type="button" class="mission3-card ${c1Done ? 'is-ok' : 'is-pri'}" onclick="openStudentDailyChallenge()">
+          <button type="button" class="mission3-card ${!dailyOk ? 'ph-locked-card' : (c1Done ? 'is-ok' : 'is-pri')}" onclick="${dailyOk ? 'openStudentDailyChallenge()' : "window.PH_ACCESS && window.PH_ACCESS.showLockedNotice('Défi du jour')"}">
             <span class="mission3-step">1 • Échauffement</span>
-            <strong>${c1Done ? '✅ Défi du jour validé' : '📅 Défi du jour (3 Q.)'}</strong>
-            <span>🔥 Flamme : ${dailySt.streak || 0} j • ${ltSum.dueCount > 0 ? `${ltSum.dueCount} rappel(s) Leitner` : '3 min chrono'}</span>
+            <strong>${!dailyOk ? '🔒 Défi du jour (bientôt)' : (c1Done ? '✅ Défi du jour validé' : '📅 Défi du jour (3 Q.)')}</strong>
+            <span>${!dailyOk ? 'Débloqué prochainement en classe.' : `🔥 Flamme : ${dailySt.streak || 0} j • ${ltSum.dueCount > 0 ? `${ltSum.dueCount} rappel(s) Leitner` : '3 min chrono'}`}</span>
           </button>
           <button type="button" class="mission3-card" onclick="${c2Action}">
             <span class="mission3-step">2 • Mon chapitre</span>
             <strong>▶️ ${_esc(c2Title)}</strong>
             <span>${_esc(c2Sub)}</span>
           </button>
-          <button type="button" class="mission3-card ${nbBugs > 0 ? 'is-warn' : ''}" onclick="${c3Action}">
+          <button type="button" class="mission3-card ${(!beltsOk && nbBugs === 0) ? 'ph-locked-card' : (nbBugs > 0 ? 'is-warn' : '')}" onclick="${(!beltsOk && nbBugs === 0) ? "window.PH_ACCESS && window.PH_ACCESS.showLockedNotice('Ceintures de calcul')" : c3Action}">
             <span class="mission3-step">3 • Progresser</span>
-            <strong>${nbBugs > 0 ? '🛠️' : '🥋'} ${_esc(c3Title)}</strong>
-            <span>${_esc(c3Sub)}</span>
+            <strong>${(!beltsOk && nbBugs === 0) ? '🔒 Ceintures (bientôt)' : `${nbBugs > 0 ? '🛠️' : '🥋'} ${_esc(c3Title)}`}</strong>
+            <span>${(!beltsOk && nbBugs === 0) ? 'Débloqué prochainement en classe.' : _esc(c3Sub)}</span>
           </button>
         </div>
       </div>`;

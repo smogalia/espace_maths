@@ -467,12 +467,16 @@
     const qNorm = advSearch.trim().toLowerCase();
     let firstTodoId = null;
 
+    const isChOk = (id) => !(window.PH_ACCESS && window.PH_ACCESS.isChapterUnlocked) || window.PH_ACCESS.isChapterUnlocked(id);
     const enriched = chapters.map(ch => {
       const meta = ESCALES_META_4E[ch.id] || { icon: '📘', quest: ch.title, tags: [ch.tag] };
       const prog = getQuestProgress(ch.id);
-      if (!firstTodoId && prog.stars < 3) firstTodoId = ch.id;
-      return { ch, meta, prog };
+      const unlocked = isChOk(ch.id);
+      if (!firstTodoId && unlocked && prog.stars < 3) firstTodoId = ch.id;
+      return { ch, meta, prog, unlocked };
     });
+    const unlockedCount = enriched.filter(x => x.unlocked).length;
+    const isClassRestricted = !!(window.PH_ACCESS && window.PH_ACCESS.getRuleForClass && window.PH_ACCESS.getRuleForClass().restricted);
 
     const filtered = enriched.filter(({ ch, meta, prog }) => {
       if (advFilter === 'todo' && prog.stars > 0) return false;
@@ -491,7 +495,7 @@
           <div>
             <div class="adv-world-kicker">🧭 PARCOURS 4<sup>e</sup> • COLLÈGE PAUL HERMANN (SAINT-PIERRE)</div>
             <h2 class="adv-world-title">⛵ Cap Saint-Pierre — Les 19 Escales Maths 4<sup>e</sup></h2>
-            <p class="adv-world-sub">Choisis librement ton escale, relève les défis et gagne jusqu’à 3 étoiles par chapitre pour atteindre l’Île aux Maths.</p>
+            <p class="adv-world-sub">Choisis librement ton escale, relève les défis et gagne jusqu’à 3 étoiles par chapitre pour atteindre l’Île aux Maths.${isClassRestricted ? ` <span class="ph-class-scope-pill" style="margin-left:6px;">🔓 ${unlockedCount} / ${chapters.length} chapitres ouverts pour ta classe</span>` : ''}</p>
           </div>
           <div class="adv-stars-box">
             <div class="adv-stars-big">⭐ ${summary.totalStars} / ${summary.maxStars}</div>
@@ -515,19 +519,22 @@
       </div>
 
       <div class="adv-quests-grid">
-        ${filtered.map(({ ch, meta, prog }) => {
-          const isStartHere = (ch.id === firstTodoId);
+        ${filtered.map(({ ch, meta, prog, unlocked }) => {
+          const isStartHere = unlocked && (ch.id === firstTodoId);
           const starsStr = '★'.repeat(prog.stars) + '☆'.repeat(3 - prog.stars);
+          const safeTitle = esc(ch.title).replace(/'/g, "\'");
           return `
-            <article class="adv-quest-card ${prog.stars === 3 ? 'is-mastered' : ''} ${isStartHere ? 'is-start' : ''}">
+            <article class="adv-quest-card ${!unlocked ? 'is-locked' : (prog.stars === 3 ? 'is-mastered' : '')} ${isStartHere ? 'is-start' : ''}">
               ${isStartHere ? `<div class="adv-start-badge">👉 Prochaine escale</div>` : ''}
               <div class="adv-q-head">
-                <div class="adv-q-icon">${meta.icon}</div>
+                <div class="adv-q-icon">${unlocked ? meta.icon : '🔒'}</div>
                 <div style="flex:1; min-width:0;">
                   <div class="adv-q-ch">${esc(ch.tag)} • ${esc(ch.title)}</div>
                   <h3 class="adv-q-title">${esc(meta.quest)}</h3>
                 </div>
-                <div class="adv-q-stars" title="${prog.stars} / 3 étoiles">${starsStr}</div>
+                ${unlocked
+                  ? `<div class="adv-q-stars" title="${prog.stars} / 3 étoiles">${starsStr}</div>`
+                  : `<span class="ph-lock-pill">🔒 Bientôt en classe</span>`}
               </div>
 
               <div class="adv-steps-row" title="1: Méthode lue • 2: Démarré • 3: ≥60% • 4: ≥85% • 5: Boss vaincu">
@@ -541,10 +548,14 @@
               </div>
 
               <div class="adv-actions-row">
-                ${prog.ex ? `<a href="${esc(prog.ex.file)}" class="adv-btn-play">🎮 S’entraîner</a>` : ''}
-                <button type="button" class="adv-btn-sec" onclick="openStudentMethod('${esc(ch.id)}')">📖 Méthode</button>
-                <button type="button" class="adv-btn-sec" onclick="launchQuestBoss('${esc(ch.id)}')">👑 Boss</button>
-                <button type="button" class="adv-btn-sec" onclick="launchQuestDsBlanc('${esc(ch.id)}')">📝 DS</button>
+                ${unlocked ? `
+                  ${prog.ex ? `<a href="${esc(prog.ex.file)}" class="adv-btn-play">🎮 S’entraîner</a>` : ''}
+                  <button type="button" class="adv-btn-sec" onclick="openStudentMethod('${esc(ch.id)}')">📖 Méthode</button>
+                  <button type="button" class="adv-btn-sec" onclick="launchQuestBoss('${esc(ch.id)}')">👑 Boss</button>
+                  <button type="button" class="adv-btn-sec" onclick="launchQuestDsBlanc('${esc(ch.id)}')">📝 DS</button>
+                ` : `
+                  <button type="button" class="ph-lock-btn" onclick="window.PH_ACCESS && window.PH_ACCESS.showLockedNotice('${safeTitle}')">🔒 Chapitre verrouillé — Bientôt en classe</button>
+                `}
               </div>
             </article>`;
         }).join('') || `<div style="grid-column:1/-1; text-align:center; padding:26px; font-weight:800; color:#64748b;">Aucune escale ne correspond à ce filtre.</div>`}
