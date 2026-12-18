@@ -730,9 +730,9 @@ const EX_STORAGE_PREFIX = 'paul_hermann_exerciceur_v1_';
       return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
     }
 
-    function revealAutoAnswer() {
+    function revealAutoAnswer(isIdk = false) {
       const inp = document.getElementById('autoDraftInput');
-      autoQuiz.draftValue = inp ? inp.value.trim() : '';
+      autoQuiz.draftValue = isIdk ? '' : (inp ? inp.value.trim() : '');
       const q = autoQuiz.questions[autoQuiz.idx];
       if (typeof window.evaluateStudentTypedAnswer === 'function') {
         autoQuiz.evalRes = window.evaluateStudentTypedAnswer(autoQuiz.draftValue, q.answer, q, q.title || q.domain);
@@ -884,7 +884,10 @@ const EX_STORAGE_PREFIX = 'paul_hermann_exerciceur_v1_';
                 <input type="text" id="autoDraftInput" class="auto-draft-input" placeholder="Ta réponse (sans calculatrice)" onkeydown="if(event.key==='Enter') revealAutoAnswer();">
                 <button type="button" class="btn btn-primary" onclick="revealAutoAnswer()">✓ Vérifier</button>
               </div>
-              <div style="font-size:0.78rem; color:#64748b; font-weight:600;">Calcule de tête ou sur brouillon (sans calculatrice), puis valide ta réponse.</div>
+              <div class="ph-zap-helper-row">
+                <button type="button" class="ph-idk-link" onclick="revealAutoAnswer(true)">Je ne sais pas</button>
+                ${!isDnb ? `<button type="button" class="ph-ex-help-btn" onclick="window.openWorkedExampleDrawer && window.openWorkedExampleDrawer({ kind: 'auto', autoNum: ${q.n}, currentQ: autoQuiz.questions[autoQuiz.idx].question })">❓ Exemple corrigé</button>` : ''}
+              </div>
             ` : `
               <div class="auto-answer-card">
                 <div style="font-size:0.8rem; font-weight:800; text-transform:uppercase; color:#15803d;">Réponse attendue</div>
@@ -2366,9 +2369,9 @@ const EX_STORAGE_PREFIX = 'paul_hermann_exerciceur_v1_';
       else renderDefisPanel();
     }
 
-    function revealDailyAnswer() {
+    function revealDailyAnswer(isIdk = false) {
       const inp = document.getElementById('dailyDraftInput');
-      dailyState.draft = inp ? inp.value.trim() : '';
+      dailyState.draft = isIdk ? '' : (inp ? inp.value.trim() : '');
       const q = dailyState.items[dailyState.idx];
       if (typeof window.evaluateStudentTypedAnswer === 'function') {
         dailyState.evalRes = window.evaluateStudentTypedAnswer(dailyState.draft, q.answer, q, q.title);
@@ -3095,9 +3098,9 @@ const EX_STORAGE_PREFIX = 'paul_hermann_exerciceur_v1_';
       renderDefisPanel();
     }
 
-    function revealBossAnswer() {
+    function revealBossAnswer(isIdk = false) {
       const inp = document.getElementById('bossDraftInput');
-      bossQuiz.draftValue = inp ? inp.value.trim() : '';
+      bossQuiz.draftValue = isIdk ? '' : (inp ? inp.value.trim() : '');
       const q = bossQuiz.questions[bossQuiz.idx];
       if (typeof window.evaluateStudentTypedAnswer === 'function') {
         bossQuiz.evalRes = window.evaluateStudentTypedAnswer(bossQuiz.draftValue, q.answer, q, bossQuiz.chTitle + ' ' + (q.category || ''));
@@ -3521,6 +3524,10 @@ const EX_STORAGE_PREFIX = 'paul_hermann_exerciceur_v1_';
                 <div class="auto-draft-row">
                   <input type="text" id="bossDraftInput" class="auto-draft-input" placeholder="Ta réponse au Boss" onkeydown="if(event.key==='Enter') revealBossAnswer();">
                   <button type="button" class="btn btn-primary" onclick="revealBossAnswer()">⚔️ Vérifier</button>
+                </div>
+                <div class="ph-zap-helper-row">
+                  <button type="button" class="ph-idk-link" onclick="revealBossAnswer(true)">Je ne sais pas</button>
+                  <button type="button" class="ph-ex-help-btn" onclick="window.openWorkedExampleDrawer && window.openWorkedExampleDrawer({ kind: 'boss', chapterId: bossQuiz.chId, currentQ: bossQuiz.questions[bossQuiz.idx].question })">❓ Exemple corrigé</button>
                 </div>` : `
                 <div class="auto-answer-card">
                   <div style="font-size:0.8rem; font-weight:800; text-transform:uppercase; color:#15803d;">Réponse attendue</div>
@@ -3642,6 +3649,10 @@ const EX_STORAGE_PREFIX = 'paul_hermann_exerciceur_v1_';
                 <div class="auto-draft-row">
                   <input type="text" id="dailyDraftInput" class="auto-draft-input" placeholder="Tape ta réponse" onkeydown="if(event.key==='Enter') revealDailyAnswer();">
                   <button type="button" class="btn btn-primary" onclick="revealDailyAnswer()">✓ Vérifier</button>
+                </div>
+                <div class="ph-zap-helper-row">
+                  <button type="button" class="ph-idk-link" onclick="revealDailyAnswer(true)">Je ne sais pas</button>
+                  <button type="button" class="ph-ex-help-btn" onclick="window.openWorkedExampleDrawer && window.openWorkedExampleDrawer({ kind: 'auto', autoNum: ${dq.n}, currentQ: dailyState.items[dailyState.idx].question })">❓ Exemple corrigé</button>
                 </div>` : `
                 <div class="auto-answer-card">
                   <div style="font-size:1.3rem; font-weight:900;">${dq.answer}</div>
@@ -3801,6 +3812,9 @@ const EX_STORAGE_PREFIX = 'paul_hermann_exerciceur_v1_';
                 <input type="text" id="stuCanInput" class="auto-draft-input" placeholder="Réponse rapide + Entrée" onkeydown="if(event.key==='Enter') submitStuCanAnswer(false);">
                 <button type="button" class="btn btn-success" onclick="submitStuCanAnswer(false)">Valider →</button>
                 <button type="button" class="btn btn-secondary" onclick="submitStuCanAnswer(true)">Passer</button>
+              </div>
+              <div class="ph-zap-helper-row">
+                <button type="button" class="ph-idk-link" onclick="submitStuCanAnswer(true)">Je ne sais pas (passer)</button>
               </div>
             </div>`;
           setTimeout(() => { const inp = document.getElementById('stuCanInput'); if (inp) inp.focus(); }, 25);
@@ -3990,7 +4004,11 @@ const EX_STORAGE_PREFIX = 'paul_hermann_exerciceur_v1_';
                   <button type="button" class="btn btn-primary" onclick="submitStuBeltAnswer(false)">Valider →</button>
                   <button type="button" class="btn btn-secondary" onclick="submitStuBeltAnswer(true)">Passer</button>
                 </div>
-                <div class="free-keypad" style="justify-content:center; margin-top:4px;">
+                <div class="ph-zap-helper-row">
+                  <button type="button" class="ph-idk-link" onclick="submitStuBeltAnswer(true)">Je ne sais pas</button>
+                  ${isTrain ? `<button type="button" class="ph-ex-help-btn" onclick="window.openWorkedExampleDrawer && window.openWorkedExampleDrawer({ kind: 'belt', beltId: stuBelt.beltId, label: _formatStuBeltLabel(_findAnyStuBelt(stuBelt.beltId)), currentQ: stuBelt.questions[stuBelt.idx].q })">❓ Exemple corrigé</button>` : ''}
+                </div>
+                <div class="free-keypad" style="justify-content:center; margin-top:2px;">
                   ${['−', ',', '/', '^', '²', 'x', '='].map(k => `<button type="button" class="free-key-btn" onclick="window.freeKeyInsert && window.freeKeyInsert('stuBeltInput','${k}')">${k}</button>`).join('')}
                   <button type="button" class="free-key-btn is-del" onclick="window.freeKeyBackspace && window.freeKeyBackspace('stuBeltInput')">⌫</button>
                 </div>
