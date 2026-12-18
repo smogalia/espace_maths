@@ -1,28 +1,31 @@
-ESPACE VIDÉOPROJECTION MATHS 4e — COLLÈGE PAUL HERMANN (v222 — Étape 2/5)
-Pack Vue Savoirs « Zapmaths » : Rosace SVG Interactive de Maîtrise + Barre Mobile au Pouce
-==========================================================================================
+ESPACE VIDÉOPROJECTION MATHS 4e — COLLÈGE PAUL HERMANN (v223 — Étape 3/5)
+Radar « 📉 Régularité & Relance » (7 j / 14 j) + Pré-remplissage Bulletins Pronote Cloud
+========================================================================================
 
-1. NOUVEAUTÉS DE LA VERSION v222 (Aucune migration SQL requise !)
+1. NOUVEAUTÉS DE LA VERSION v223 (Aucune migration SQL requise !)
 -----------------------------------------------------------------
-1) 🌸 Rosace SVG interactive de maîtrise des savoirs (`js/zap_ux.js`, `js/eleves_app.js`,
-   `js/bundle_eleves_ext.js`, `css/eleves.css`) :
-   * Affichée en tête de « 🎯 Mes Objectifs » (et accessible en 1 clic depuis « ⛵ Parcours 4e »).
-   * Score central « X / N » + pourcentage entouré de tous les rayons individuels groupés sur
-     les 5 grands domaines (Nombres, Géométrie, Données, Fonctions, Algorithmique) : rayon plein
-     coloré quand acquis, orange à mi-hauteur si à retravailler, gris neutre si à voir.
-   * Clic direct sur un domaine (sur la rosace ou dans la légende) pour filtrer instantanément
-     les chapitres correspondants, plus bandeau « ▶ Continuer ... › » et mini-jauges à segments
-     verts (■■■■□) sur chaque accordéon de chapitre !
-2) 📱 Barre de navigation basse mobile au pouce (`eleves.html`, `css/eleves.css`, `js/eleves_app.js`) :
-   * Fixée en bas d'écran sur smartphone/tablette (portrait) : Parcours, Exos, Auto, Savoirs,
-     Jeux, Défis en 1 clic au pouce, en mode clair comme en mode sombre.
-   * S'escamote automatiquement dès que le clavier mathématique tactile s'ouvre et se désactive
-     en mode paysage compact pour maximiser la hauteur de lecture.
-- Cache PWA v222 (`maths4e-paul-hermann-v222`).
+1) 📉 Radar « Régularité & Relance » dans le Tableau de bord Cloud (`js/cloud_sync.js`) :
+   * Calcul automatique du nombre de jours d'inactivité par élève (dernière synchro ou
+     dernière activité journalisée) + détection des élèves présents dans la liste de classe
+     locale mais jamais encore connectés sur le Cloud.
+   * Filtres rapides au-dessus du tableau : Tous / 🟢 Actifs < 7 j / 🟠 Inactifs 7 j+ /
+     🔴 Alerte 14 j+, avec pastilles colorées en direct dans la colonne Synchro.
+   * Bouton « 📉 Relance (X) » ouvrant un tableau de bord dédié avec 4 indicateurs et des
+     actions en 1 clic : copie de la liste de relance, copie d'un message collectif Pronote
+     et message individuel personnalisé avec le code personnel de l'élève.
+2) ✍️ Pré-remplissage des Bulletins Pronote depuis le Cloud (`js/cloud_sync.js`) :
+   * Nouveau bouton « ✍️ Bulletins » générant pour chaque élève de la classe une proposition
+     d'appréciation factuelle basée sur ses vraies données (ceintures, tables, exerciseurs,
+     Boss, assiduité, blocage prioritaire du Carnet d'erreurs).
+   * 3 tons au choix : 🤝 Bienveillant, 📊 Factuel ou ✂️ Court (≤ 180 car.).
+   * Zones éditables avec compteur de caractères, copie individuelle, « 📋 Tout copier » et
+     export « 📥 CSV Bulletins » (UTF-8 / Excel / LibreOffice).
+   * Bloc « ✍️ Proposition d'appréciation Pronote » également intégré dans la fiche complète
+     individuelle de chaque élève.
+- Cache PWA v223 (`maths4e-paul-hermann-v223`).
 
-2. FICHIERS POUR GITHUB (9 fichiers en 4 dossiers — NE PAS uploader cloud_setup/ ni cloud_config.js)
+2. FICHIERS POUR GITHUB (6 fichiers en 3 dossiers — NE PAS uploader cloud_setup/ ni cloud_config.js)
 ----------------------------------------------------------------------------------------------------
-- css/         : eleves.css
 - exerciceurs/ : exerciceur_core.js
-- js/          : zap_ux.js, eleves_app.js, bundle_eleves_ext.js
+- js/          : cloud_sync.js
 - Racine /     : index.html, eleves.html, sw.js, LISEZMOI.txt
