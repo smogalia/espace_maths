@@ -1,31 +1,28 @@
-ESPACE VIDÉOPROJECTION MATHS 4e — COLLÈGE PAUL HERMANN (v219)
-Bilan Individuel PDF Prof + Groupes de Besoin Automatiques + Diagnostic d'Erreurs Enrichi
-=========================================================================================
+ESPACE VIDÉOPROJECTION MATHS 4e — COLLÈGE PAUL HERMANN (v220 — Chantier 1/4)
+Lecture Audio Mathématique des Énoncés (Accessibilité / Mode Dys — 100 % Hors-ligne)
+====================================================================================
 
-1. NOUVEAUTÉS DE LA VERSION v219 (Aucune migration SQL requise !)
+1. NOUVEAUTÉS DE LA VERSION v220 (Aucune migration SQL requise !)
 -----------------------------------------------------------------
-1) 🎓 Bilan Individuel Imprimable / PDF par Élève (`js/cloud_sync.js`) :
-   * Accessible en 1 clic depuis le Tableau de bord Cloud (bouton 🖨️ sur chaque ligne ou
-     « 🖨️ Bilan PDF (Parents / PPRE) » dans la fiche complète de l'élève).
-   * Fiche A4 complète prête pour les rendez-vous parents ou PPRE : logo collège, 6 KPIs,
-     grille des 12 exerciseurs, ceintures multi-niveaux validées, Carnet d'erreurs détaillé,
-     dernières activités, cadre observations enseignant & signatures.
-2) 📋 Groupes de Besoin Automatiques en direct (`js/cloud_sync.js`) :
-   * Nouveau bouton « 📋 Groupes de besoin » dans le Tableau de bord Cloud répartissant
-     automatiquement la classe active en 3 groupes de remédiation (🔴 Consolidation,
-     🟠 Stabilisation, 🟢 Autonomie) selon les ceintures, exerciseurs, XP et bugs en attente,
-     avec pistes d'activités, blocage prioritaire par élève, copie texte et impression A4 !
-3) 🔎 Détecteur d'erreurs diagnostiques enrichi (`js/v208_pedago.js`) :
-   * Ajout de 5 nouvelles familles de diagnostics ciblés :
-     - Tables de multiplication (confusion +/×, glissement d'un cran, astuces grandes tables)
-     - Conversions d'unités & durées (piège base 60 vs 100 pour les heures/minutes, facteur 10/100/1000)
-     - Pourcentages (montant de la remise confondu avec nouveau prix, sens hausse/baisse inversé)
-     - Théorème de Thalès (sens des rapports petit/grand)
-     - Division de fractions (oubli d'inverser la 2e fraction).
-- Cache PWA v219 (`maths4e-paul-hermann-v219`).
+1) 🔊 Moteur de lecture audio mathématique française (`window.PH_TTS` dans `js/v208_pedago.js`) :
+   * 100 % hors-ligne via SpeechSynthesis natif (voix fr-FR), zéro serveur, zéro API.
+   * Traduction vocale intelligente des notations mathématiques : fractions (`3/4` -> « 3 sur 4 »),
+     carrés/cubes/puissances (`10^5`, `²`, `³`), racines (`√`), unités (`cm²`, `km/h`, `°`, `%`, `€`),
+     opérations (`×`, `÷`, `−`, `=`, `≤`, `≥`).
+   * Option « 🐢 Lecture audio lente (Dys) » dans le menu « ⚙️ Options ▾ » (activée
+     automatiquement en mode Confort / Dys, vitesse 0,78× vs 0,96×).
+2) 🎧 Bouton « 🔊 Écouter / ⏹️ Stop » partout sur le Portail Élèves (`css/eleves.css`,
+   `js/eleves_app.js`, `js/redaction_guidee.js`, `eleves.html`) :
+   * Injection automatique sur toutes les questions : Automatismes (libre, DNB, Rituel Leitner),
+     Défi du jour, Boss, Course aux Nombres, Ceintures de calcul, Carnet d'erreurs et tous les
+     Jeux vs IA (Morpion, Puissance 4, Bataille Navale, Duel, Pyramide, Pixel Art, Labyrinthe).
+   * Boutons dédiés dans Trouve l'erreur, Rédaction guidée (10 modèles) et Fiches Méthodes.
+   * Arrêt automatique de la voix dès qu'on change d'onglet ou ferme une modale.
+- Cache PWA v220 (`maths4e-paul-hermann-v220`).
 
-2. FICHIERS POUR GITHUB (7 fichiers en 3 dossiers — NE PAS uploader cloud_setup/ ni cloud_config.js)
+2. FICHIERS POUR GITHUB (9 fichiers en 4 dossiers — NE PAS uploader cloud_setup/ ni cloud_config.js)
 ----------------------------------------------------------------------------------------------------
+- css/         : eleves.css
 - exerciceurs/ : exerciceur_core.js
-- js/          : cloud_sync.js, v208_pedago.js
+- js/          : v208_pedago.js, eleves_app.js, redaction_guidee.js
 - Racine /     : index.html, eleves.html, sw.js, LISEZMOI.txt
