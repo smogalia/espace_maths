@@ -1,5 +1,5 @@
 /* ==========================================================================
- * MODULE DE SYNCHRONISATION CLOUD PSEUDONYMISÉE — COLLÈGE PAUL HERMANN (v219)
+ * MODULE DE SYNCHRONISATION CLOUD PSEUDONYMISÉE — COLLÈGE PAUL HERMANN (v223)
  * Compte élève complet : Parcours, 12 Exerciseurs, Ceintures, Boss, Cadenas,
  * Objectifs, Flashcards 3D, Leitner, Jeux vs IA, Thèmes & Confort (0 PII)
  * Architecture découplée : Supabase (EU) principal + Copie/Plan B Webhook n8n
@@ -89,6 +89,11 @@ let phCloudLastDashData = null;
 let phCloudActiveTab = 'config';
 let phCloudDashClassFilter = 'ALL';
 let phCloudShowNeedGroups = false;
+let phCloudShowRegularityPanel = false;
+let phCloudShowBulletinsPanel = false;
+let phCloudDashActivityFilter = 'all'; // 'all' | 'active7' | 'inactive7' | 'inactive14'
+let phCloudBulletinTone = 'bienveillant'; // 'bienveillant' | 'factuel' | 'court'
+let phCloudBulletinDrafts = {}; // { 'CODE|tone': 'text' }
 let _phSyncInternalWrite = false;
 
 function _phIsSyncedStudentKey(k) {
@@ -1946,14 +1951,45 @@ function renderCloudSyncModalBody() {
       const beltIds = Object.keys(keys.ph_maths4e_belts_v1 || {});
       const unloggedBelts = logs.length > 0 ? beltIds.filter(bid => !loggedBeltsForStu.has(bid.toLowerCase())).length : 0;
       const errList = Array.isArray(keys.ph_maths4e_error_notebook_v1) ? keys.ph_maths4e_error_notebook_v1 : [];
-      const upd = p.updated_at ? new Date(p.updated_at).toLocaleString('fr-FR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) : '—';
-      return { code, name: codeToName[code] || `(${code})`, cls: clsCode, beltsN, exPracticed, bossN, objMastered, xp, streak, bugs, unloggedBelts, errList, upd };
+      const ritualsDone = (keys.ph_maths4e_leitner_v1 && Number(keys.ph_maths4e_leitner_v1.ritualsDone)) || 0;
+      const aiWins = (keys.ph_maths4e_games_ai_v1 && Number(keys.ph_maths4e_games_ai_v1.wins)) || 0;
+      const tablesBeltsN = beltIds.filter(bid => String(bid).startsWith('tables_')).length;
+      const stuLogsAll = logs.filter(l => String(l.student_code || '').toUpperCase() === code);
+      let lastTs = p.updated_at ? Date.parse(p.updated_at) : 0;
+      if (isNaN(lastTs)) lastTs = 0;
+      const nowMs = Date.now();
+      let recentLogs7d = 0;
+      stuLogsAll.forEach(l => {
+        const ts = l.created_at ? Date.parse(l.created_at) : 0;
+        if (!isNaN(ts) && ts > 0) {
+          if (ts > lastTs) lastTs = ts;
+          if ((nowMs - ts) <= 7 * 86400000) recentLogs7d++;
+        }
+      });
+      const daysInactive = lastTs > 0 ? Math.max(0, Math.floor((nowMs - lastTs) / 86400000)) : 999;
+      const upd = lastTs > 0 ? new Date(lastTs).toLocaleString('fr-FR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) : '—';
+      return {
+        code, name: codeToName[code] || `(${code})`, cls: clsCode,
+        beltsN, tablesBeltsN, beltIds, exPracticed, bossN, objMastered,
+        xp, streak, ritualsDone, aiWins, bugs, unloggedBelts, errList,
+        upd, lastTs, daysInactive, recentLogs7d
+      };
     });
 
     const classList = Array.from(classSet).sort();
-    const rows = allRows
+    const classRows = allRows
       .filter(r => phCloudDashClassFilter === 'ALL' || r.cls === phCloudDashClassFilter)
       .sort((a, b) => b.beltsN - a.beltsN || b.xp - a.xp);
+    const active7Cnt = classRows.filter(r => r.daysInactive < 7).length;
+    const inactive7Cnt = classRows.filter(r => r.daysInactive >= 7).length;
+    const inactive14Cnt = classRows.filter(r => r.daysInactive >= 14).length;
+    const neverConnectedList = getCloudNeverConnectedStudents(allRosters, profiles, phCloudDashClassFilter);
+    const rows = classRows.filter(r => {
+      if (phCloudDashActivityFilter === 'active7') return r.daysInactive < 7;
+      if (phCloudDashActivityFilter === 'inactive7') return r.daysInactive >= 7;
+      if (phCloudDashActivityFilter === 'inactive14') return r.daysInactive >= 14;
+      return true;
+    });
     rows.forEach(r => { totalBeltsCloud += r.beltsN; });
     const filteredLogs = logs.filter(l => phCloudDashClassFilter === 'ALL' || String(l.class_code || '').toUpperCase() === phCloudDashClassFilter);
 
@@ -1988,8 +2024,10 @@ function renderCloudSyncModalBody() {
           <div style="display:flex; gap:6px; flex-wrap:wrap;">
             <button type="button" class="btn btn-primary" style="font-size:0.78rem;" onclick="refreshCloudTeacherDashboard()">🔄 Actualiser</button>
             <button type="button" class="btn btn-success" style="font-size:0.78rem;" onclick="syncCloudBeltsToLocalTracker()">⬇️ Reporter grille &amp; TBI</button>
-            <button type="button" class="btn ${phCloudShowNeedGroups ? 'btn-indigo' : 'btn-secondary'}" style="font-size:0.78rem; ${phCloudShowNeedGroups ? 'background:#4f46e5; color:#fff;' : ''}" onclick="phCloudShowNeedGroups=!phCloudShowNeedGroups; renderCloudSyncModalBody();" title="Répartir automatiquement la classe en 3 groupes de remédiation">📋 Groupes de besoin</button>
-            <button type="button" class="btn btn-secondary" style="font-size:0.78rem;" onclick="exportCloudDashboardCsv()" title="Exporter le tableau au format CSV (Excel / LibreOffice / Pronote)">📥 Exporter CSV</button>
+            <button type="button" class="btn ${phCloudShowNeedGroups ? 'btn-indigo' : 'btn-secondary'}" style="font-size:0.78rem; ${phCloudShowNeedGroups ? 'background:#4f46e5; color:#fff;' : ''}" onclick="phCloudShowNeedGroups=!phCloudShowNeedGroups; renderCloudSyncModalBody();" title="Répartir automatiquement la classe en 3 groupes de remédiation">📋 Groupes</button>
+            <button type="button" class="btn ${phCloudShowRegularityPanel ? 'btn-indigo' : 'btn-secondary'}" style="font-size:0.78rem; ${phCloudShowRegularityPanel ? 'background:#b45309; color:#fff;' : ''}" onclick="phCloudShowRegularityPanel=!phCloudShowRegularityPanel; renderCloudSyncModalBody();" title="Repérer les élèves inactifs (7 j / 14 j) ou jamais connectés et copier des relances Pronote">📉 Relance${(inactive7Cnt + neverConnectedList.length) > 0 ? ` (${inactive7Cnt + neverConnectedList.length})` : ''}</button>
+            <button type="button" class="btn ${phCloudShowBulletinsPanel ? 'btn-indigo' : 'btn-secondary'}" style="font-size:0.78rem; ${phCloudShowBulletinsPanel ? 'background:#0f766e; color:#fff;' : ''}" onclick="phCloudShowBulletinsPanel=!phCloudShowBulletinsPanel; renderCloudSyncModalBody();" title="Pré-remplir les appréciations de bulletins Pronote à partir des données Cloud">✍️ Bulletins</button>
+            <button type="button" class="btn btn-secondary" style="font-size:0.78rem;" onclick="exportCloudDashboardCsv()" title="Exporter le tableau au format CSV (Excel / LibreOffice / Pronote)">📥 CSV</button>
             <button type="button" class="btn btn-secondary" style="font-size:0.78rem; color:#b91c1c;" onclick="triggerCloudEndOfYearPurge()">🗑️ Purge</button>
           </div>
         </div>
@@ -2005,8 +2043,8 @@ function renderCloudSyncModalBody() {
             </div>
           </div>` : ''}
 
-        ${phCloudShowNeedGroups && rows.length ? (() => {
-          const ng = buildCloudNeedGroups(rows);
+        ${phCloudShowNeedGroups && classRows.length ? (() => {
+          const ng = buildCloudNeedGroups(classRows);
           const renderGrp = (g) => `
             <div style="background:${g.bg}; border:1.5px solid ${g.border}; border-top:4px solid ${g.accent}; border-radius:11px; padding:9px 11px; display:flex; flex-direction:column; gap:6px;">
               <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
@@ -2029,7 +2067,7 @@ function renderCloudSyncModalBody() {
             <div style="background:#f8fafc; border:1.5px solid #c7d2fe; border-radius:13px; padding:11px 13px; display:flex; flex-direction:column; gap:9px;">
               <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
                 <div>
-                  <strong style="font-size:0.88rem; color:#1e1b4b;">📋 Groupes de besoin automatiques (${phCloudDashClassFilter === 'ALL' ? 'Toutes classes' : 'Classe ' + _cloudEsc(phCloudDashClassFilter)} • ${rows.length} él.)</strong>
+                  <strong style="font-size:0.88rem; color:#1e1b4b;">📋 Groupes de besoin automatiques (${phCloudDashClassFilter === 'ALL' ? 'Toutes classes' : 'Classe ' + _cloudEsc(phCloudDashClassFilter)} • ${classRows.length} él.)</strong>
                   <div style="font-size:0.74rem; color:#475569; font-weight:600;">Répartition calculée d’après les ceintures validées, les exerciseurs pratiqués, l’XP et les bugs en attente.</div>
                 </div>
                 <div style="display:flex; gap:6px; flex-wrap:wrap;">
@@ -2042,6 +2080,117 @@ function renderCloudSyncModalBody() {
               </div>
             </div>`;
         })() : ''}
+        ${phCloudShowRegularityPanel && (classRows.length || neverConnectedList.length) ? (() => {
+          const toNudge = classRows.filter(r => r.daysInactive >= 7).sort((a, b) => b.daysInactive - a.daysInactive);
+          const pctAct = classRows.length ? Math.round((active7Cnt / classRows.length) * 100) : 0;
+          return `
+            <div style="background:#fffbeb; border:1.5px solid #fcd34d; border-left:5px solid #d97706; border-radius:13px; padding:11px 13px; display:flex; flex-direction:column; gap:9px;">
+              <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+                <div>
+                  <strong style="font-size:0.88rem; color:#78350f;">📉 Radar Régularité &amp; Relance (${phCloudDashClassFilter === 'ALL' ? 'Toutes classes' : 'Classe ' + _cloudEsc(phCloudDashClassFilter)})</strong>
+                  <div style="font-size:0.74rem; color:#92400e; font-weight:600;">Repère en 1 coup d’œil les élèves à encourager ou relancer sur Pronote.</div>
+                </div>
+                <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                  <button type="button" class="btn btn-secondary" style="padding:4px 9px; font-size:0.74rem;" onclick="copyCloudRegularityReminderList()">📋 Copier liste à relancer</button>
+                  <button type="button" class="btn btn-primary" style="padding:4px 9px; font-size:0.74rem; background:#d97706; border-color:#d97706;" onclick="copyCloudClassNudgeMessage()">💬 Copier message Pronote classe</button>
+                </div>
+              </div>
+              <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(135px, 1fr)); gap:7px;">
+                <div style="background:#f0fdf4; border:1px solid #86efac; border-radius:9px; padding:7px; text-align:center;">
+                  <div style="font-size:0.7rem; font-weight:800; color:#166534;">🟢 Actifs (&lt; 7 j)</div>
+                  <div style="font-size:1.04rem; font-weight:900; color:#15803d;">${active7Cnt} (${pctAct} %)</div>
+                </div>
+                <div style="background:#fff7ed; border:1px solid #fdba74; border-radius:9px; padding:7px; text-align:center;">
+                  <div style="font-size:0.7rem; font-weight:800; color:#9a3412;">🟠 Inactifs 7–13 j</div>
+                  <div style="font-size:1.04rem; font-weight:900; color:#c2410c;">${Math.max(0, inactive7Cnt - inactive14Cnt)}</div>
+                </div>
+                <div style="background:#fef2f2; border:1px solid #fca5a5; border-radius:9px; padding:7px; text-align:center;">
+                  <div style="font-size:0.7rem; font-weight:800; color:#991b1b;">🔴 Alerte 14 j+</div>
+                  <div style="font-size:1.04rem; font-weight:900; color:#dc2626;">${inactive14Cnt}</div>
+                </div>
+                <div style="background:#f1f5f9; border:1px solid #cbd5e1; border-radius:9px; padding:7px; text-align:center;">
+                  <div style="font-size:0.7rem; font-weight:800; color:#475569;">👻 Jamais connectés</div>
+                  <div style="font-size:1.04rem; font-weight:900; color:#334155;">${neverConnectedList.length}</div>
+                </div>
+              </div>
+              ${(toNudge.length || neverConnectedList.length) ? `
+                <div style="display:flex; flex-direction:column; gap:5px; max-height:175px; overflow:auto;">
+                  ${toNudge.map(m => {
+                    const cEsc = _cloudEsc(m.code).replace(/'/g, "\\'");
+                    const isRed = m.daysInactive >= 14;
+                    return `<div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; background:#ffffff; border:1px solid ${isRed ? '#fca5a5' : '#fdba74'}; border-left:4px solid ${isRed ? '#dc2626' : '#ea580c'}; border-radius:8px; padding:5px 9px; font-size:0.76rem;">
+                      <div>
+                        <strong>${_cloudEsc(m.name)}</strong> <span style="font-family:monospace; color:#64748b;">(${_cloudEsc(m.code)})</span>
+                        <span style="margin-left:6px; font-weight:900; color:${isRed ? '#dc2626' : '#c2410c'};">${isRed ? '🔴' : '🟠'} ${m.daysInactive} j sans activité</span>
+                        <span style="margin-left:6px; color:#475569;">(🥋${m.beltsN} • 🎮${m.exPracticed}/12)</span>
+                      </div>
+                      <div style="display:flex; gap:5px;">
+                        <button type="button" class="btn btn-secondary" style="padding:2px 8px; font-size:0.72rem;" data-stuname="${_cloudEsc(m.name)}" onclick="copyCloudIndividualNudge('${cEsc}', this.dataset.stuname, ${m.daysInactive})">💬 Relance</button>
+                        <button type="button" class="btn btn-secondary" style="padding:2px 7px; font-size:0.72rem;" onclick="openCloudStudentDetailModal('${cEsc}')">👁️</button>
+                      </div>
+                    </div>`;
+                  }).join('')}
+                  ${neverConnectedList.map(m => {
+                    const cEsc = _cloudEsc(m.code).replace(/'/g, "\\'");
+                    return `<div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; background:#f8fafc; border:1px solid #cbd5e1; border-left:4px solid #64748b; border-radius:8px; padding:5px 9px; font-size:0.76rem;">
+                      <div>
+                        <strong>${_cloudEsc(m.name)}</strong> <span style="font-family:monospace; color:#64748b;">(${_cloudEsc(m.code || 'Code à générer')})</span>
+                        <span style="margin-left:6px; font-weight:800; color:#475569;">👻 Jamais connecté(e) sur le Cloud</span>
+                      </div>
+                      <button type="button" class="btn btn-secondary" style="padding:2px 8px; font-size:0.72rem;" data-stuname="${_cloudEsc(m.name)}" onclick="copyCloudIndividualNudge('${cEsc}', this.dataset.stuname, -1)">💬 Rappel code</button>
+                    </div>`;
+                  }).join('')}
+                </div>
+              ` : `<div style="font-size:0.78rem; font-weight:800; color:#15803d;">✨ Tous les élèves de cette sélection ont été actifs au cours des 7 derniers jours !</div>`}
+            </div>`;
+        })() : ''}
+
+        ${phCloudShowBulletinsPanel && classRows.length ? `
+          <div style="background:#f0fdfa; border:1.5px solid #5eead4; border-left:5px solid #0d9488; border-radius:13px; padding:11px 13px; display:flex; flex-direction:column; gap:9px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+              <div>
+                <strong style="font-size:0.88rem; color:#115e59;">✍️ Pré-remplissage Bulletins Pronote (${classRows.length} élève${classRows.length > 1 ? 's' : ''})</strong>
+                <div style="font-size:0.74rem; color:#0f766e; font-weight:600;">Appréciations factuelles générées d’après les ceintures, exerciseurs, assiduité et Carnet d’erreurs (modifiables avant copie).</div>
+              </div>
+              <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
+                <select class="hub-select" style="padding:4px 8px; font-size:0.76rem; font-weight:800;" onchange="phCloudBulletinTone=this.value; renderCloudSyncModalBody();">
+                  <option value="bienveillant" ${phCloudBulletinTone === 'bienveillant' ? 'selected' : ''}>🤝 Ton bienveillant</option>
+                  <option value="factuel" ${phCloudBulletinTone === 'factuel' ? 'selected' : ''}>📊 Ton factuel</option>
+                  <option value="court" ${phCloudBulletinTone === 'court' ? 'selected' : ''}>✂️ Format court (≤ 180 car.)</option>
+                </select>
+                <button type="button" class="btn btn-secondary" style="padding:4px 9px; font-size:0.74rem;" onclick="copyAllCloudBulletinsText()">📋 Tout copier</button>
+                <button type="button" class="btn btn-primary" style="padding:4px 9px; font-size:0.74rem; background:#0f766e; border-color:#0f766e;" onclick="exportCloudBulletinsCsv()">📥 CSV Bulletins</button>
+              </div>
+            </div>
+            <div style="display:flex; flex-direction:column; gap:7px; max-height:240px; overflow:auto;">
+              ${classRows.map(r => {
+                const draftKey = `${r.code}|${phCloudBulletinTone}`;
+                const txt = phCloudBulletinDrafts[draftKey] !== undefined ? phCloudBulletinDrafts[draftKey] : generateCloudBulletinText(r, phCloudBulletinTone);
+                const cEsc = _cloudEsc(r.code).replace(/'/g, "\\'");
+                const taId = 'csBulTa_' + r.code.replace(/[^A-Z0-9]/gi, '_');
+                return `<div style="background:#ffffff; border:1px solid #99f6e4; border-radius:9px; padding:7px 9px; display:flex; flex-direction:column; gap:5px;">
+                  <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; flex-wrap:wrap;">
+                    <span style="font-size:0.78rem; font-weight:900; color:#0f172a;">${_cloudEsc(r.name)} <span style="font-weight:700; color:#475569;">(🥋${r.beltsN} • 🎮${r.exPracticed}/12 • 👑${r.bossN} • 🔥${r.streak}j)</span></span>
+                    <div style="display:flex; gap:5px; align-items:center;">
+                      <span id="${taId}_len" style="font-size:0.69rem; font-weight:800; color:#64748b;">${txt.length} car.</span>
+                      <button type="button" class="btn btn-secondary" style="padding:2px 8px; font-size:0.72rem;" onclick="copyCloudSingleBulletin('${cEsc}', '${taId}')">📋 Copier</button>
+                    </div>
+                  </div>
+                  <textarea id="${taId}" rows="2" style="width:100%; box-sizing:border-box; border:1px solid #cbd5e1; border-radius:7px; padding:5px 7px; font-family:inherit; font-size:0.77rem; line-height:1.4; color:#0f172a; resize:vertical;" oninput="phCloudBulletinDrafts['${cEsc}|${phCloudBulletinTone}']=this.value; const lc=document.getElementById('${taId}_len'); if(lc) lc.textContent=this.value.length+' car.';">${_cloudEsc(txt)}</textarea>
+                </div>`;
+              }).join('')}
+            </div>
+          </div>` : ''}
+
+        ${classRows.length ? `
+          <div style="display:flex; gap:5px; flex-wrap:wrap; align-items:center;">
+            <span style="font-size:0.74rem; font-weight:800; color:#475569;">Filtre activité :</span>
+            <button type="button" class="btn ${phCloudDashActivityFilter === 'all' ? 'btn-primary' : 'btn-secondary'}" style="padding:3px 9px; font-size:0.73rem;" onclick="phCloudDashActivityFilter='all'; renderCloudSyncModalBody();">Tous (${classRows.length})</button>
+            <button type="button" class="btn ${phCloudDashActivityFilter === 'active7' ? 'btn-success' : 'btn-secondary'}" style="padding:3px 9px; font-size:0.73rem;" onclick="phCloudDashActivityFilter='active7'; renderCloudSyncModalBody();">🟢 Actifs &lt; 7 j (${active7Cnt})</button>
+            <button type="button" class="btn ${phCloudDashActivityFilter === 'inactive7' ? 'btn-primary' : 'btn-secondary'}" style="padding:3px 9px; font-size:0.73rem; ${phCloudDashActivityFilter === 'inactive7' ? 'background:#d97706; border-color:#d97706;' : ''}" onclick="phCloudDashActivityFilter='inactive7'; renderCloudSyncModalBody();">🟠 Inactifs 7 j+ (${inactive7Cnt})</button>
+            <button type="button" class="btn ${phCloudDashActivityFilter === 'inactive14' ? 'btn-danger' : 'btn-secondary'}" style="padding:3px 9px; font-size:0.73rem;" onclick="phCloudDashActivityFilter='inactive14'; renderCloudSyncModalBody();">🔴 Alerte 14 j+ (${inactive14Cnt})</button>
+          </div>` : ''}
+
         <div style="max-height:38vh; overflow:auto; border:1px solid #e2e8f0; border-radius:10px;">
           ${rows.length ? `
             <table style="width:100%; border-collapse:collapse; font-size:0.79rem;">
@@ -2073,7 +2222,7 @@ function renderCloudSyncModalBody() {
                     <td style="text-align:center; font-weight:800; color:#047857;">${r.objMastered}</td>
                     <td style="text-align:center; font-weight:800;">${r.xp}</td>
                     <td style="text-align:center;">${r.streak}j</td>
-                    <td style="text-align:right; font-size:0.72rem; color:#64748b;">${_cloudEsc(r.upd)}</td>
+                    <td style="text-align:right; font-size:0.72rem; color:#64748b; white-space:nowrap;">${_cloudEsc(r.upd)} ${r.daysInactive >= 14 ? `<span title="Inactif depuis ${r.daysInactive} jours" style="background:#fee2e2; color:#b91c1c; padding:1px 5px; border-radius:999px; font-weight:900; font-size:0.66rem;">🔴 ${r.daysInactive}j</span>` : (r.daysInactive >= 7 ? `<span title="Inactif depuis ${r.daysInactive} jours" style="background:#ffedd5; color:#c2410c; padding:1px 5px; border-radius:999px; font-weight:900; font-size:0.66rem;">🟠 ${r.daysInactive}j</span>` : `<span title="Actif récemment" style="color:#16a34a; font-weight:900;">●</span>`)}</td>
                     <td style="text-align:center; padding:4px 5px; white-space:nowrap;">
                       <button type="button" class="btn btn-secondary" style="padding:2px 7px; font-size:0.72rem;" title="Voir la fiche complète de l’élève" onclick="openCloudStudentDetailModal('${cEsc}')">👁️</button>
                       <button type="button" class="btn btn-secondary" style="padding:2px 7px; font-size:0.72rem;" title="Imprimer / Exporter le Bilan individuel PDF (Parents / PPRE)" onclick="printCloudStudentReportPdf('${cEsc}')">🖨️</button>
@@ -2224,6 +2373,32 @@ function openCloudStudentDetailModal(stuCode) {
             }).join('')}
           </div>
         </div>` : ''}
+
+      ${(() => {
+        const fakeRow = {
+          code, name: stuName, cls: String(prof.class_code || inferClassCodeFromStudentCode(code) || '4E').toUpperCase(),
+          beltsN: Object.keys(beltsMap).length,
+          tablesBeltsN: Object.keys(beltsMap).filter(bid => String(bid).startsWith('tables_')).length,
+          exPracticed: PH_CORE_12_EXERCICEURS.filter(it => { const s = ex[it.id]; return s && ((Number(s.xp)||0) > 0 || (Number(s.bestScore)||0) > 0); }).length,
+          bossN: Object.keys(bossMap).length,
+          objMastered: objAcquis,
+          xp: Object.values(ex).reduce((acc, v) => acc + ((v && Number(v.xp)) || 0), 0),
+          streak,
+          ritualsDone: Number(leitner.ritualsDone) || 0,
+          bugs: bugs.length,
+          errList: bugs,
+          daysInactive: prof.updated_at ? Math.max(0, Math.floor((Date.now() - Date.parse(prof.updated_at)) / 86400000)) : 0
+        };
+        const propTxt = generateCloudBulletinText(fakeRow, phCloudBulletinTone);
+        const detTaId = 'csDetBulTa_' + code.replace(/[^A-Z0-9]/gi, '_');
+        return `<div style="background:#f0fdfa; border:1.5px solid #5eead4; border-radius:11px; padding:9px 11px; display:flex; flex-direction:column; gap:6px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">
+            <strong style="font-size:0.82rem; color:#115e59;">✍️ Proposition d’appréciation Pronote</strong>
+            <button type="button" class="btn btn-secondary" style="padding:3px 9px; font-size:0.73rem; background:#ffffff; color:#0f766e; border-color:#5eead4;" onclick="copyCloudSingleBulletin('${_cloudEsc(code)}', '${detTaId}')">📋 Copier pour Pronote</button>
+          </div>
+          <textarea id="${detTaId}" rows="2" style="width:100%; box-sizing:border-box; border:1px solid #99f6e4; border-radius:7px; padding:6px 8px; font-family:inherit; font-size:0.79rem; line-height:1.4; color:#0f172a; resize:vertical;">${_cloudEsc(propTxt)}</textarea>
+        </div>`;
+      })()}
 
       ${bugs.length ? `
         <div style="background:#fef2f2; border:1.5px solid #fca5a5; border-radius:12px; padding:10px 12px; display:flex; flex-direction:column; gap:8px;">
@@ -2608,6 +2783,259 @@ window.buildCloudNeedGroups = buildCloudNeedGroups;
 window.copyCloudNeedGroupsText = copyCloudNeedGroupsText;
 window.printCloudNeedGroupsPdf = printCloudNeedGroupsPdf;
 window.printCloudStudentReportPdf = printCloudStudentReportPdf;
+
+/* ==================== RADAR RÉGULARITÉ & PRÉ-REMPLISSAGE BULLETINS PRONOTE (v223) ==================== */
+function getCloudNeverConnectedStudents(allRosters, profiles, clsFilter) {
+  const syncedCodes = new Set((profiles || []).map(p => String(p.student_code || '').toUpperCase()));
+  const out = [];
+  const seen = new Set();
+  const classesArr = (typeof appState !== 'undefined' && Array.isArray(appState.classes)) ? appState.classes : [];
+
+  Object.keys(allRosters || {}).forEach(cid => {
+    const clsObj = classesArr.find(c => c.id === cid);
+    const clsCode = clsObj ? inferClassCodeFromName(clsObj.name) : '';
+    const roster = allRosters[cid] || {};
+    Object.keys(roster).forEach(stName => {
+      const code = String(roster[stName] || '').trim().toUpperCase();
+      const rowCls = (inferClassCodeFromStudentCode(code) || clsCode || '4E').toUpperCase();
+      if (clsFilter && clsFilter !== 'ALL' && rowCls !== clsFilter) return;
+      if (code && syncedCodes.has(code)) return;
+      const key = `${rowCls}|${stName}`;
+      if (seen.has(key)) return;
+      seen.add(key);
+      out.push({ name: stName, code, cls: rowCls });
+    });
+  });
+  return out.sort((a, b) => a.name.localeCompare(b.name, 'fr'));
+}
+
+function generateCloudBulletinText(r, tone) {
+  const t = tone || 'bienveillant';
+  const belts = Number(r.beltsN) || 0;
+  const tablesB = Number(r.tablesBeltsN) || 0;
+  const ex = Number(r.exPracticed) || 0;
+  const boss = Number(r.bossN) || 0;
+  const obj = Number(r.objMastered) || 0;
+  const xp = Number(r.xp) || 0;
+  const streak = Number(r.streak) || 0;
+  const bugs = Number(r.bugs) || 0;
+  const daysOff = Number(r.daysInactive) || 0;
+  const firstBug = (Array.isArray(r.errList) && r.errList[0])
+    ? String(r.errList[0].title || r.errList[0].source || '').replace(/\s+/g, ' ').trim().slice(0, 44)
+    : '';
+
+  const engScore = belts * 12 + ex * 9 + boss * 10 + Math.min(50, Math.round(xp / 30)) + Math.min(20, streak * 3);
+
+  if (t === 'court') {
+    if (engScore >= 85 && daysOff < 10) {
+      return `Très bon investissement sur l’espace Maths (${belts} ceinture${belts > 1 ? 's' : ''}, ${ex}/12 exerciseurs). Travail autonome et régulier, félicitations !`;
+    }
+    if (engScore >= 40) {
+      return `Travail sérieux sur la plateforme (${belts} ceinture${belts > 1 ? 's' : ''}, ${ex}/12 exerciseurs).${firstBug ? ` À consolider : ${firstBug}.` : ' Poursuivez vos efforts avec régularité.'}`;
+    }
+    return `Entraînement encore trop irrégulier sur l’espace Maths (${belts} ceinture${belts > 1 ? 's' : ''}, ${ex}/12 exerciseurs). Un rituel de 5 min/jour aidera à progresser.`;
+  }
+
+  if (t === 'factuel') {
+    const parts = [];
+    if (engScore >= 85) parts.push(`Investissement très régulier et autonome sur la plateforme numérique`);
+    else if (engScore >= 40) parts.push(`Implication satisfaisante sur l’espace d’entraînement en ligne`);
+    else parts.push(`Fréquentation insuffisante de l’espace d’entraînement numérique`);
+
+    const facts = [];
+    if (belts > 0) facts.push(`${belts} ceinture${belts > 1 ? 's' : ''} de calcul validée${belts > 1 ? 's' : ''}${tablesB > 0 ? ` (dont ${tablesB} en tables)` : ''}`);
+    if (ex > 0) facts.push(`${ex}/12 exerciseurs travaillés`);
+    if (boss > 0) facts.push(`${boss} Boss de chapitre validé${boss > 1 ? 's' : ''}`);
+    if (obj > 0) facts.push(`${obj} objectifs auto-évalués acquis`);
+    parts[0] += facts.length ? ` (${facts.join(', ')}).` : '.';
+
+    if (daysOff >= 14) {
+      parts.push(`Aucune connexion récente (${daysOff} jours) : une reprise régulière des rituels est attendue.`);
+    } else if (bugs >= 3 && firstBug) {
+      parts.push(`Points à consolider en priorité : ${firstBug} (${bugs} notions en cours de réparation).`);
+    } else if (engScore >= 85) {
+      parts.push(`Les automatismes sont bien ancrés ; poursuivez sur les défis de synthèse.`);
+    } else {
+      parts.push(`Poursuivez l’entraînement régulier sur les automatismes et les fiches méthodes.`);
+    }
+    return parts.join(' ');
+  }
+
+  // Ton bienveillant & encourageant (par défaut)
+  const sentences = [];
+  if (engScore >= 90 && daysOff < 10) {
+    sentences.push(`Très belle implication et grande autonomie sur l’espace Maths 4e : ${belts} ceinture${belts > 1 ? 's' : ''} validée${belts > 1 ? 's' : ''} et ${ex}/12 exerciseurs pratiqués${boss > 0 ? ` (${boss} Boss remportés)` : ''}.`);
+    sentences.push(firstBug
+      ? `Bravo pour cette régularité ; un dernier coup d’œil sur « ${firstBug} » permettra de parfaire encore la maîtrise.`
+      : `Continuez dans cette excellente dynamique vers les paliers supérieurs !`);
+  } else if (engScore >= 40) {
+    sentences.push(`Travail sérieux et encourageant sur l’espace d’entraînement (${belts} ceinture${belts > 1 ? 's' : ''}, ${ex}/12 exerciseurs${streak >= 3 ? `, série de ${streak} jours` : ''}).`);
+    if (daysOff >= 14) {
+      sentences.push(`Veillez toutefois à reprendre un rythme plus régulier (dernière activité il y a ${daysOff} jours) pour ancrer durablement les notions.`);
+    } else if (firstBug) {
+      sentences.push(`En ciblant maintenant « ${firstBug} » et en réparant le carnet d’erreurs, les progrès seront encore plus nets.`);
+    } else {
+      sentences.push(`Poursuivez cet entraînement régulier (5 minutes par jour) pour gagner encore en aisance et en rapidité.`);
+    }
+  } else {
+    sentences.push(`L’espace d’entraînement en ligne reste encore trop peu utilisé à ce stade (${belts} ceinture${belts > 1 ? 's' : ''}, ${ex}/12 exerciseurs).`);
+    sentences.push(`Une pratique courte mais régulière (Défi du jour et Ceintures de calcul, 5 min/jour) est vivement conseillée pour reprendre confiance et consolider les bases.`);
+  }
+  return sentences.join(' ');
+}
+
+function copyCloudRegularityReminderList() {
+  const profiles = (phCloudLastDashData && Array.isArray(phCloudLastDashData.profiles)) ? phCloudLastDashData.profiles : [];
+  const rows = _getFilteredCloudDashRowsForGroups();
+  const logs = (phCloudLastDashData && Array.isArray(phCloudLastDashData.logs)) ? phCloudLastDashData.logs : [];
+  const nowMs = Date.now();
+  const enriched = rows.map(r => {
+    const p = profiles.find(x => String(x.student_code || '').toUpperCase() === r.code);
+    let lastTs = p && p.updated_at ? Date.parse(p.updated_at) : 0;
+    if (isNaN(lastTs)) lastTs = 0;
+    logs.filter(l => String(l.student_code || '').toUpperCase() === r.code).forEach(l => {
+      const ts = l.created_at ? Date.parse(l.created_at) : 0;
+      if (!isNaN(ts) && ts > lastTs) lastTs = ts;
+    });
+    const daysInactive = lastTs > 0 ? Math.max(0, Math.floor((nowMs - lastTs) / 86400000)) : 999;
+    return { ...r, daysInactive };
+  }).filter(r => r.daysInactive >= 7).sort((a, b) => b.daysInactive - a.daysInactive);
+
+  const neverList = getCloudNeverConnectedStudents(loadCloudRosterCodes(), profiles, phCloudDashClassFilter);
+  const clsLbl = phCloudDashClassFilter === 'ALL' ? 'Toutes classes' : `Classe ${phCloudDashClassFilter}`;
+  const lines = [`📉 LISTE DE RELANCE — ${clsLbl} (${new Date().toLocaleDateString('fr-FR')})`, ''];
+  if (enriched.length) {
+    lines.push(`🟠/🔴 Inactifs depuis 7 jours ou plus (${enriched.length}) :`);
+    enriched.forEach(m => lines.push(`- ${m.name} (${m.code}) : ${m.daysInactive} j sans activité`));
+    lines.push('');
+  }
+  if (neverList.length) {
+    lines.push(`👻 Jamais connectés (${neverList.length}) :`);
+    neverList.forEach(m => lines.push(`- ${m.name} (${m.code || 'Code à remettre'})`));
+  }
+  if (!enriched.length && !neverList.length) lines.push('✅ Aucun élève à relancer.');
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(lines.join('\n')).then(() => phUiToast('📋 Liste de relance copiée !')).catch(() => {});
+  }
+}
+
+function copyCloudClassNudgeMessage() {
+  const clsLbl = phCloudDashClassFilter === 'ALL' ? '4e' : phCloudDashClassFilter;
+  const portalUrl = new URL('eleves.html', window.location.href).href;
+  const msg = `Bonjour à toutes et à tous (${clsLbl}),\n\nPetit rappel pour votre entraînement régulier sur l’Espace Maths 4e : pensez à vous connecter avec votre code personnel pour faire le Défi du jour (3 minutes) et avancer sur vos Ceintures de calcul.\n\nLien du portail : ${portalUrl}\n\nBon courage à tous !`;
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(msg).then(() => phUiToast('💬 Message collectif Pronote copié !')).catch(() => {});
+  }
+}
+
+function copyCloudIndividualNudge(stuCode, stuName, daysInactive) {
+  const portalUrl = new URL('eleves.html', window.location.href).href;
+  const first = String(stuName || '').trim().split(/\s+/)[0] || 'Bonjour';
+  const codeLine = stuCode ? `Ton code personnel est : ${stuCode}.` : `Demande ton code personnel en classe si tu ne l’as plus.`;
+  const msg = daysInactive < 0
+    ? `Bonjour ${first},\n\nJe n’ai pas encore vu ta première connexion sur l’Espace Maths 4e. ${codeLine}\nConnecte-toi cette semaine (5 min suffisent pour commencer les Ceintures de calcul et le Défi du jour) :\n${portalUrl}\n\nBon courage !`
+    : `Bonjour ${first},\n\nCela fait ${daysInactive} jours que tu ne t’es pas entraîné(e) sur l’Espace Maths 4e. ${codeLine}\nPense à faire au moins un Défi du jour et un passage de Ceinture de calcul cette semaine pour garder le rythme :\n${portalUrl}\n\nBon courage !`;
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(msg).then(() => phUiToast(`💬 Message de relance copié pour ${stuName} !`)).catch(() => {});
+  }
+}
+
+function copyCloudSingleBulletin(stuCode, textareaId) {
+  const ta = document.getElementById(textareaId);
+  const txt = ta ? ta.value.trim() : '';
+  if (!txt) return;
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(txt).then(() => phUiToast('📋 Appréciation copiée pour Pronote !')).catch(() => {});
+  }
+}
+
+function _getEnrichedBulletinRows() {
+  const profiles = (phCloudLastDashData && Array.isArray(phCloudLastDashData.profiles)) ? phCloudLastDashData.profiles : [];
+  const logs = (phCloudLastDashData && Array.isArray(phCloudLastDashData.logs)) ? phCloudLastDashData.logs : [];
+  const codeToName = {};
+  Object.values(loadCloudRosterCodes()).forEach(clsObj => {
+    Object.keys(clsObj || {}).forEach(nm => { codeToName[String(clsObj[nm]).toUpperCase()] = nm; });
+  });
+  const nowMs = Date.now();
+  return profiles.map(p => {
+    const code = String(p.student_code || '').toUpperCase();
+    const cls = String(p.class_code || inferClassCodeFromStudentCode(code) || '4E').toUpperCase();
+    const keys = (p.state_json && p.state_json.keys) || {};
+    const ex = (p.state_json && p.state_json.ex) || {};
+    const beltIds = Object.keys(keys.ph_maths4e_belts_v1 || {});
+    const beltsN = beltIds.length;
+    const tablesBeltsN = beltIds.filter(bid => String(bid).startsWith('tables_')).length;
+    const bossN = Object.keys((keys.ph_maths4e_boss_v1 && keys.ph_maths4e_boss_v1.beaten) || {}).length;
+    const objMastered = Object.values(keys.ph_maths4e_student_objectifs_v1 || {}).filter(v => Number(v) === 2).length;
+    let exPracticed = 0, xp = 0;
+    Object.keys(ex).forEach(exId => {
+      const v = ex[exId];
+      if (!v || typeof v !== 'object') return;
+      const xVal = Number(v.xp) || 0, bVal = Number(v.bestScore) || 0;
+      xp += xVal;
+      if (PH_CORE_12_EX_SET.has(exId) && (xVal > 0 || bVal > 0)) exPracticed++;
+    });
+    const streak = (keys.ph_maths4e_daily_streak_v1 && keys.ph_maths4e_daily_streak_v1.streak) || 0;
+    const errList = Array.isArray(keys.ph_maths4e_error_notebook_v1) ? keys.ph_maths4e_error_notebook_v1 : [];
+    let lastTs = p.updated_at ? Date.parse(p.updated_at) : 0;
+    if (isNaN(lastTs)) lastTs = 0;
+    logs.filter(l => String(l.student_code || '').toUpperCase() === code).forEach(l => {
+      const ts = l.created_at ? Date.parse(l.created_at) : 0;
+      if (!isNaN(ts) && ts > lastTs) lastTs = ts;
+    });
+    const daysInactive = lastTs > 0 ? Math.max(0, Math.floor((nowMs - lastTs) / 86400000)) : 999;
+    return {
+      code, name: codeToName[code] || `(${code})`, cls,
+      beltsN, tablesBeltsN, exPracticed, bossN, objMastered, xp, streak,
+      bugs: errList.length, errList, daysInactive
+    };
+  }).filter(r => phCloudDashClassFilter === 'ALL' || r.cls === phCloudDashClassFilter)
+    .sort((a, b) => a.name.localeCompare(b.name, 'fr'));
+}
+
+function copyAllCloudBulletinsText() {
+  const rows = _getEnrichedBulletinRows();
+  if (!rows.length) return;
+  const lines = rows.map(r => {
+    const dk = `${r.code}|${phCloudBulletinTone}`;
+    const txt = phCloudBulletinDrafts[dk] !== undefined ? phCloudBulletinDrafts[dk] : generateCloudBulletinText(r, phCloudBulletinTone);
+    return `${r.name} (${r.cls}) :\n${txt}`;
+  });
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(lines.join('\n\n')).then(() => phUiToast(`📋 ${rows.length} appréciations copiées !`)).catch(() => {});
+  }
+}
+
+function exportCloudBulletinsCsv() {
+  const rows = _getEnrichedBulletinRows();
+  if (!rows.length) { phUiToast('Aucun élève à exporter.', 'warn'); return; }
+  const escCsv = (v) => `"${String(v == null ? '' : v).replace(/"/g, '""')}"`;
+  const hdr = ['Élève', 'Classe', 'Code', 'Ceintures', 'Exerciseurs (/12)', 'Boss (/19)', 'Objectifs', 'XP', 'Jours inactifs', 'Appréciation Pronote'];
+  const lines = [hdr.map(escCsv).join(';')];
+  rows.forEach(r => {
+    const dk = `${r.code}|${phCloudBulletinTone}`;
+    const txt = phCloudBulletinDrafts[dk] !== undefined ? phCloudBulletinDrafts[dk] : generateCloudBulletinText(r, phCloudBulletinTone);
+    lines.push([r.name, r.cls, r.code, r.beltsN, r.exPracticed, r.bossN, r.objMastered, r.xp, r.daysInactive, txt].map(escCsv).join(';'));
+  });
+  const blob = new Blob(['\uFEFF' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8;' });
+  const a = document.createElement('a');
+  const tag = phCloudDashClassFilter === 'ALL' ? 'toutes_classes' : phCloudDashClassFilter;
+  a.href = URL.createObjectURL(blob);
+  a.download = `bulletins_pronote_maths4e_${tag}_${new Date().toISOString().slice(0, 10)}.csv`;
+  document.body.appendChild(a);
+  a.click();
+  setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 300);
+  phUiToast(`📥 Export CSV Bulletins téléchargé (${rows.length} élèves).`);
+}
+
+window.getCloudNeverConnectedStudents = getCloudNeverConnectedStudents;
+window.generateCloudBulletinText = generateCloudBulletinText;
+window.copyCloudRegularityReminderList = copyCloudRegularityReminderList;
+window.copyCloudClassNudgeMessage = copyCloudClassNudgeMessage;
+window.copyCloudIndividualNudge = copyCloudIndividualNudge;
+window.copyCloudSingleBulletin = copyCloudSingleBulletin;
+window.copyAllCloudBulletinsText = copyAllCloudBulletinsText;
+window.exportCloudBulletinsCsv = exportCloudBulletinsCsv;
 
 window.PH_CLOUD = {
   getConfig: getCloudConfig,
