@@ -1929,7 +1929,7 @@
         runGate();
       } else {
         const accScr = document.createElement('script');
-        accScr.src = '../js/access_control.js?v=219';
+        accScr.src = '../js/access_control.js?v=220';
         accScr.onload = runGate;
         document.head.appendChild(accScr);
       }
@@ -1941,7 +1941,7 @@
     }
     const loadSyncScript = () => {
       const scr = document.createElement('script');
-      scr.src = '../js/cloud_sync.js?v=219';
+      scr.src = '../js/cloud_sync.js?v=220';
       scr.onload = onCloudReady;
       document.head.appendChild(scr);
     };
@@ -1949,7 +1949,7 @@
       loadSyncScript();
     } else {
       const cfgScr = document.createElement('script');
-      cfgScr.src = '../js/cloud_config.js?v=219';
+      cfgScr.src = '../js/cloud_config.js?v=220';
       cfgScr.onload = loadSyncScript;
       cfgScr.onerror = loadSyncScript;
       document.head.appendChild(cfgScr);
