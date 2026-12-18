@@ -1,30 +1,28 @@
-ESPACE VIDÉOPROJECTION MATHS 4e — COLLÈGE PAUL HERMANN (v221 — Étape 1/5)
-Pack Ergonomie Exercice « Zapmaths » : Clavier Maths Tactile + « Je ne sais pas » + Exemple Corrigé SVG
-=======================================================================================================
+ESPACE VIDÉOPROJECTION MATHS 4e — COLLÈGE PAUL HERMANN (v222 — Étape 2/5)
+Pack Vue Savoirs « Zapmaths » : Rosace SVG Interactive de Maîtrise + Barre Mobile au Pouce
+==========================================================================================
 
-1. NOUVEAUTÉS DE LA VERSION v221 (Aucune migration SQL requise !)
+1. NOUVEAUTÉS DE LA VERSION v222 (Aucune migration SQL requise !)
 -----------------------------------------------------------------
-1) ⌨️ Clavier mathématique tactile complet ancré en bas (`js/zap_ux.js`) :
-   * Remplace le clavier natif Android/iOS (`inputmode="none"`) sur smartphone/tablette
-     (et activable aussi sur PC/TBI en 1 clic) dans Automatismes, Ceintures, Défi du jour,
-     Boss, Course aux Nombres, Jeux en réponse libre ET dans les 12 Exerciseurs autonomes.
-   * Grille 5 colonnes : pavé numérique `0–9`, symboles maths (`x²`, `√`, `x`, `−`, `/`, `,`),
-     tiroir étendu `…` (`^`, `=`, `(`, `)`, `+`, `π`, `cm`, `cm²`, `%`, `€`, `°`, `min`),
-     raccourci 🧮 Calculatrice (respecte le verrouillage DNB/Ceintures), `⌫`, `↵` Valider,
-     et bouton `ABC` pour basculer vers le clavier texte natif si besoin.
-2) ❓ Tiroir « Exemple corrigé » parallèle sans spoiler (`js/zap_ux.js`, `js/eleves_app.js`) :
-   * Bouton « ❓ Exemple corrigé » dans Automatismes (hors DNB), Défi du jour, Boss et
-     Ceintures (mode Entraînement) ouvrant un tiroir bas d'écran avec un AUTRE exercice du
-     même type entièrement résolu + bouton « 🔄 Un autre exemple ».
-   * Schémas SVG dynamiques codés par couleur générés à la volée : quadrillage de produit de
-     fractions (façon Zapmaths), droite graduée des relatifs, triangle rectangle de Pythagore
-     et barre 100 % pour les pourcentages !
-3) Bouton discret « Je ne sais pas » sous les champs de saisie (Automatismes, Défi du jour,
-   Boss, Ceintures et Course aux Nombres) pour accéder proprement à la correction sans bloquer.
-- Cache PWA v221 (`maths4e-paul-hermann-v221`).
+1) 🌸 Rosace SVG interactive de maîtrise des savoirs (`js/zap_ux.js`, `js/eleves_app.js`,
+   `js/bundle_eleves_ext.js`, `css/eleves.css`) :
+   * Affichée en tête de « 🎯 Mes Objectifs » (et accessible en 1 clic depuis « ⛵ Parcours 4e »).
+   * Score central « X / N » + pourcentage entouré de tous les rayons individuels groupés sur
+     les 5 grands domaines (Nombres, Géométrie, Données, Fonctions, Algorithmique) : rayon plein
+     coloré quand acquis, orange à mi-hauteur si à retravailler, gris neutre si à voir.
+   * Clic direct sur un domaine (sur la rosace ou dans la légende) pour filtrer instantanément
+     les chapitres correspondants, plus bandeau « ▶ Continuer ... › » et mini-jauges à segments
+     verts (■■■■□) sur chaque accordéon de chapitre !
+2) 📱 Barre de navigation basse mobile au pouce (`eleves.html`, `css/eleves.css`, `js/eleves_app.js`) :
+   * Fixée en bas d'écran sur smartphone/tablette (portrait) : Parcours, Exos, Auto, Savoirs,
+     Jeux, Défis en 1 clic au pouce, en mode clair comme en mode sombre.
+   * S'escamote automatiquement dès que le clavier mathématique tactile s'ouvre et se désactive
+     en mode paysage compact pour maximiser la hauteur de lecture.
+- Cache PWA v222 (`maths4e-paul-hermann-v222`).
 
-2. FICHIERS POUR GITHUB (7 fichiers en 3 dossiers — NE PAS uploader cloud_setup/ ni cloud_config.js)
+2. FICHIERS POUR GITHUB (9 fichiers en 4 dossiers — NE PAS uploader cloud_setup/ ni cloud_config.js)
 ----------------------------------------------------------------------------------------------------
+- css/         : eleves.css
 - exerciceurs/ : exerciceur_core.js
-- js/          : zap_ux.js (nouveau), eleves_app.js
+- js/          : zap_ux.js, eleves_app.js, bundle_eleves_ext.js
 - Racine /     : index.html, eleves.html, sw.js, LISEZMOI.txt
