@@ -1,29 +1,32 @@
-ESPACE VIDÉOPROJECTION MATHS 4e — COLLÈGE PAUL HERMANN (v224 — Étape 4/5)
-🏆 Défi Inter-Classes au TBI (Podium Équitable par Moyenne/Élève + Affiche A4)
-==============================================================================
+ESPACE VIDÉOPROJECTION MATHS 4e — COLLÈGE PAUL HERMANN (v225 — Étape 5/5)
+🎯 Devoir Flash / Mini-éval Chronométrée par Classe + Relevé de Notes (/10 ou /20) Cloud
+========================================================================================
 
-1. NOUVEAUTÉS DE LA VERSION v224 (Aucune migration SQL requise !)
+1. NOUVEAUTÉS DE LA VERSION v225 (Aucune migration SQL requise !)
 -----------------------------------------------------------------
-1) 🏆 Défi Inter-Classes au TBI (`js/cloud_sync.js`, `js/ateliers_v133.js`, `index.html`) :
-   * Vue plein écran TBI projetable en 1 clic depuis « ☁️ Suivi Cloud → 🏆 Inter-Classes TBI »,
-     le menu « 👥 Classe ▾ → 🏆 Défi Inter-Classes au TBI », la Jauge Collective TBI ou Ctrl+K.
-   * Calcul 100 % équitable rapporté à l'effectif réel de chaque classe (une classe de 20 élèves
-     lutte à armes égales contre une classe de 28 élèves), 100 % anonyme (aucun nom d'élève).
-   * 4 critères commutables en direct :
-     - ⭐ Indice Global (/élève)
-     - 🥋 Ceintures validées / élève (45 paliers dont Tables 2–10)
-     - ⚡ Sprint 7 derniers jours / élève (compteur glissant hebdomadaire)
-     - 🔥 Mobilisation 7 j (% d'élèves actifs dans la semaine)
-   * Podium olympique (🥇/🥈/🥉), barres de course animées, écart à la 1re place, récompense
-     personnalisable, mode « 📺 Projection pure », fanfare « 🎉 Célébrer #1 » et impression
-     d'une « 🖨️ Affiche A4 » couleur prête à afficher sur la porte de la salle !
-   * Repli automatique sur le suivi local des ceintures en mode hors-ligne.
-2) Correctif bonus (`js/cloud_sync.js`) : ajout du helper `inferClassCodeFromName()` utilisé
-   pour le croisement des élèves « 👻 Jamais connectés » dans le Radar Régularité.
-- Cache PWA v224 (`maths4e-paul-hermann-v224`).
+1) ⚙️ Création de Mini-éval Flash en 30 secondes par classe (`js/access_control.js`) :
+   * Dans « 🔐 Accès Élèves par Classe », active un Devoir Flash / Mini-éval chronométrée :
+     titre, 1 à 4 thèmes (Automatismes ouverts, Tables 2–10 ou chapitres 4e), 5 ou 10 questions,
+     chrono (5 / 8 / 10 / 15 min ou illimité), barème (/10 ou /20), tentatives (1 essai unique,
+     2 essais ou illimité), verrouillage calculatrice et date limite optionnelle.
+   * Bouton « 🆕 Nouvelle éval » pour publier une nouvelle évaluation sans perdre l'historique.
+2) 🎯 Épreuve chronométrée côté Élèves (`js/zap_ux.js`, `js/v208_pedago.js`, `js/eleves_app.js`,
+   `css/eleves.css`) :
+   * Bandeau prioritaire en haut du Portail Élèves (mode clair & sombre) : « ▶ Démarrer l'épreuve »,
+     puis « ✅ Mini-éval rendue — Note /10 ou /20 » + « 👁️ Voir ma copie ».
+   * Modale plein écran avec chrono en direct, soumission auto à 00:00, verrouillage calculatrice,
+     clavier mathématique tactile, lecture audio Dys, zéro spoiler en mode évaluation et synchro
+     immédiate vers Supabase (`ph_maths4e_flash_evals_v1` + journal `MINI_EVAL`).
+3) 📊 Relevé de Notes Pronote dans le Tableau de bord Cloud (`js/cloud_sync.js`) :
+   * Nouveau bouton « 🎯 Notes Éval » : sélecteur d'évaluation, 4 KPIs (copies rendues %, moyenne,
+     min/max, ≥ moyenne), tableau Fait / Non fait croisé avec la liste de classe locale, bouton
+     « 👁️ Copie » pour consulter les réponses exactes d'un élève, « 📥 CSV Pronote » et
+     « 🖨️ Relevé PDF (A4) ».
+- Cache PWA v225 (`maths4e-paul-hermann-v225`).
 
-2. FICHIERS POUR GITHUB (7 fichiers en 3 dossiers — NE PAS uploader cloud_setup/ ni cloud_config.js)
-----------------------------------------------------------------------------------------------------
+2. FICHIERS POUR GITHUB (11 fichiers en 4 dossiers — NE PAS uploader cloud_setup/ ni cloud_config.js)
+-----------------------------------------------------------------------------------------------------
+- css/         : eleves.css
 - exerciceurs/ : exerciceur_core.js
-- js/          : cloud_sync.js, ateliers_v133.js
+- js/          : access_control.js, zap_ux.js, v208_pedago.js, eleves_app.js, cloud_sync.js
 - Racine /     : index.html, eleves.html, sw.js, LISEZMOI.txt
