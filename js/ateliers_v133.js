@@ -1630,6 +1630,7 @@ function renderCollectiveBeltGaugeTbi() {
         <span>🤝 <strong>Objectif Collectif de Classe</strong> — ${escapeHtml(cls.name || '4e')}</span>
       </div>
       <div style="display:flex; gap:8px; align-items:center;">
+        <button type="button" class="btn btn-secondary" style="background:#fef3c7; color:#92400e; border-color:#f59e0b;" onclick="closeCollectiveBeltGaugeTbi(); window.openInterClassChallengeTbi && window.openInterClassChallengeTbi();">🏆 Défi Inter-Classes</button>
         <button type="button" class="btn btn-secondary" onclick="closeCollectiveBeltGaugeTbi(); openBeltsClassTrackerModal();">🏅 Modifier la grille</button>
         <button type="button" class="btn btn-pdf" onclick="closeCollectiveBeltGaugeTbi()">✕ Fermer</button>
       </div>

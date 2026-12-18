@@ -1,5 +1,5 @@
 /* ==========================================================================
- * MODULE DE SYNCHRONISATION CLOUD PSEUDONYMISÉE — COLLÈGE PAUL HERMANN (v223)
+ * MODULE DE SYNCHRONISATION CLOUD PSEUDONYMISÉE — COLLÈGE PAUL HERMANN (v224)
  * Compte élève complet : Parcours, 12 Exerciseurs, Ceintures, Boss, Cadenas,
  * Objectifs, Flashcards 3D, Leitner, Jeux vs IA, Thèmes & Confort (0 PII)
  * Architecture découplée : Supabase (EU) principal + Copie/Plan B Webhook n8n
@@ -429,6 +429,14 @@ function inferClassCodeFromStudentCode(stuCode) {
   const c = String(stuCode || '').trim().toUpperCase();
   const idx = c.indexOf('-');
   return idx > 0 ? c.slice(0, idx) : '4E';
+}
+
+function inferClassCodeFromName(clsName) {
+  const s = String(clsName || '').trim().toUpperCase().replace(/[^A-Z0-9]/g, '');
+  if (!s) return '4E';
+  const m = s.match(/^([3456])E?([A-Z0-9]{1,3})$/);
+  if (m) return m[1] + m[2];
+  return s.slice(0, 5);
 }
 
 /* ==================== AUTO-CONFIG PAR LIEN MAGIQUE (?cloud=...) ==================== */
@@ -2024,6 +2032,7 @@ function renderCloudSyncModalBody() {
           <div style="display:flex; gap:6px; flex-wrap:wrap;">
             <button type="button" class="btn btn-primary" style="font-size:0.78rem;" onclick="refreshCloudTeacherDashboard()">🔄 Actualiser</button>
             <button type="button" class="btn btn-success" style="font-size:0.78rem;" onclick="syncCloudBeltsToLocalTracker()">⬇️ Reporter grille &amp; TBI</button>
+            <button type="button" class="btn btn-secondary" style="font-size:0.78rem; background:#fef3c7; color:#92400e; border-color:#f59e0b; font-weight:900;" onclick="openInterClassChallengeTbi()" title="Projeter au TBI le podium équitable entre toutes tes classes">🏆 Inter-Classes TBI</button>
             <button type="button" class="btn ${phCloudShowNeedGroups ? 'btn-indigo' : 'btn-secondary'}" style="font-size:0.78rem; ${phCloudShowNeedGroups ? 'background:#4f46e5; color:#fff;' : ''}" onclick="phCloudShowNeedGroups=!phCloudShowNeedGroups; renderCloudSyncModalBody();" title="Répartir automatiquement la classe en 3 groupes de remédiation">📋 Groupes</button>
             <button type="button" class="btn ${phCloudShowRegularityPanel ? 'btn-indigo' : 'btn-secondary'}" style="font-size:0.78rem; ${phCloudShowRegularityPanel ? 'background:#b45309; color:#fff;' : ''}" onclick="phCloudShowRegularityPanel=!phCloudShowRegularityPanel; renderCloudSyncModalBody();" title="Repérer les élèves inactifs (7 j / 14 j) ou jamais connectés et copier des relances Pronote">📉 Relance${(inactive7Cnt + neverConnectedList.length) > 0 ? ` (${inactive7Cnt + neverConnectedList.length})` : ''}</button>
             <button type="button" class="btn ${phCloudShowBulletinsPanel ? 'btn-indigo' : 'btn-secondary'}" style="font-size:0.78rem; ${phCloudShowBulletinsPanel ? 'background:#0f766e; color:#fff;' : ''}" onclick="phCloudShowBulletinsPanel=!phCloudShowBulletinsPanel; renderCloudSyncModalBody();" title="Pré-remplir les appréciations de bulletins Pronote à partir des données Cloud">✍️ Bulletins</button>
@@ -3036,6 +3045,480 @@ window.copyCloudIndividualNudge = copyCloudIndividualNudge;
 window.copyCloudSingleBulletin = copyCloudSingleBulletin;
 window.copyAllCloudBulletinsText = copyAllCloudBulletinsText;
 window.exportCloudBulletinsCsv = exportCloudBulletinsCsv;
+
+/* ==================== 🏆 DÉFI INTER-CLASSES AU TBI (ÉQUITABLE PAR MOYENNE/ÉLÈVE — v224) ==================== */
+const PH_INTERCLASS_CFG_KEY = 'ph_maths4e_interclass_cfg_v1';
+const phInterClassState = {
+  metric: 'global',   // 'global' | 'belts' | 'week_act' | 'active_pct'
+  cleanMode: false,
+  celebrating: false,
+  loading: false
+};
+
+function loadInterClassConfig() {
+  try {
+    const raw = localStorage.getItem(PH_INTERCLASS_CFG_KEY);
+    if (raw) {
+      const p = JSON.parse(raw);
+      if (p && typeof p === 'object') {
+        return {
+          title: String(p.title || 'Coupe Inter-Classes Maths 4e').slice(0, 90),
+          reward: String(p.reward || 'Séance Jeux Maths / Défi Escape Game pour la classe gagnante').slice(0, 120)
+        };
+      }
+    }
+  } catch (e) {}
+  return {
+    title: 'Coupe Inter-Classes Maths 4e',
+    reward: 'Séance Jeux Maths / Défi Escape Game pour la classe gagnante'
+  };
+}
+
+function saveInterClassConfig(patch) {
+  const cur = loadInterClassConfig();
+  const next = {
+    title: String((patch && patch.title !== undefined ? patch.title : cur.title) || '').trim().slice(0, 90) || 'Coupe Inter-Classes Maths 4e',
+    reward: String((patch && patch.reward !== undefined ? patch.reward : cur.reward) || '').trim().slice(0, 120) || 'Séance Jeux Maths / Défi Escape Game pour la classe gagnante'
+  };
+  try { localStorage.setItem(PH_INTERCLASS_CFG_KEY, JSON.stringify(next)); } catch (e) {}
+  return next;
+}
+
+function buildInterClassStandings() {
+  const profiles = (phCloudLastDashData && Array.isArray(phCloudLastDashData.profiles)) ? phCloudLastDashData.profiles : [];
+  const logs = (phCloudLastDashData && Array.isArray(phCloudLastDashData.logs)) ? phCloudLastDashData.logs : [];
+  const classesArr = (typeof appState !== 'undefined' && Array.isArray(appState.classes)) ? appState.classes : [];
+  const allRosters = loadCloudRosterCodes();
+  const nowMs = Date.now();
+  const weekMs = 7 * 86400000;
+
+  // Mappe chaque code de classe -> infos d'effectif réel & nom complet
+  const byCls = {};
+  const ensureCls = (rawCode, displayName, headcount) => {
+    const code = String(rawCode || '4E').trim().toUpperCase();
+    if (!byCls[code]) {
+      byCls[code] = {
+        code,
+        label: displayName || code,
+        declaredSize: Number(headcount) || 0,
+        rosterSize: 0,
+        syncedCount: 0,
+        active7Count: 0,
+        totalBelts: 0,
+        totalTablesBelts: 0,
+        totalXp: 0,
+        totalBoss: 0,
+        totalExSlots: 0,
+        weekActivities: 0,
+        weekBelts: 0,
+        source: profiles.length ? 'cloud' : 'local'
+      };
+    } else {
+      if (displayName && byCls[code].label === code) byCls[code].label = displayName;
+      if (headcount && headcount > byCls[code].declaredSize) byCls[code].declaredSize = headcount;
+    }
+    return byCls[code];
+  };
+
+  classesArr.forEach(c => {
+    const code = inferClassCodeFromName(c.name);
+    const stLen = Array.isArray(c.students) ? c.students.length : 0;
+    const entry = ensureCls(code, c.name, stLen);
+    const rObj = allRosters[c.id] || {};
+    entry.rosterSize = Math.max(entry.rosterSize, Object.keys(rObj).length);
+  });
+
+  if (profiles.length > 0) {
+    // Pré-indexation des logs par élève
+    const logsByStu = {};
+    logs.forEach(l => {
+      const sc = String(l.student_code || '').toUpperCase();
+      if (!sc) return;
+      if (!logsByStu[sc]) logsByStu[sc] = [];
+      logsByStu[sc].push(l);
+    });
+
+    profiles.forEach(p => {
+      const sc = String(p.student_code || '').toUpperCase();
+      const clsCode = String(p.class_code || inferClassCodeFromStudentCode(sc) || '4E').toUpperCase();
+      const entry = ensureCls(clsCode, null, 0);
+      entry.syncedCount++;
+
+      const keys = (p.state_json && p.state_json.keys) || {};
+      const ex = (p.state_json && p.state_json.ex) || {};
+      const beltIds = Object.keys(keys.ph_maths4e_belts_v1 || {});
+      entry.totalBelts += beltIds.length;
+      entry.totalTablesBelts += beltIds.filter(b => String(b).startsWith('tables_')).length;
+      entry.totalBoss += Object.keys((keys.ph_maths4e_boss_v1 && keys.ph_maths4e_boss_v1.beaten) || {}).length;
+
+      Object.keys(ex).forEach(exId => {
+        const v = ex[exId];
+        if (!v || typeof v !== 'object') return;
+        const xVal = Number(v.xp) || 0;
+        const bVal = Number(v.bestScore) || 0;
+        entry.totalXp += xVal;
+        if (PH_CORE_12_EX_SET.has(exId) && (xVal > 0 || bVal > 0)) entry.totalExSlots++;
+      });
+
+      let lastTs = p.updated_at ? Date.parse(p.updated_at) : 0;
+      if (isNaN(lastTs)) lastTs = 0;
+      const stuLogs = logsByStu[sc] || [];
+      stuLogs.forEach(l => {
+        const ts = l.created_at ? Date.parse(l.created_at) : 0;
+        if (!isNaN(ts) && ts > 0) {
+          if (ts > lastTs) lastTs = ts;
+          if ((nowMs - ts) <= weekMs) {
+            entry.weekActivities++;
+            if (String(l.activity_type || '') === 'CEINTURE') entry.weekBelts++;
+          }
+        }
+      });
+      if (lastTs > 0 && (nowMs - lastTs) <= weekMs) entry.active7Count++;
+    });
+  } else {
+    // Repli 100 % hors-ligne : lire les ceintures locales du tracker par classe
+    let tracker = {};
+    try {
+      const raw = localStorage.getItem('ph_maths4e_belts_tracker_v1');
+      if (raw) tracker = JSON.parse(raw) || {};
+    } catch (e) {}
+    const allBelts = (window.PH_BELT_LEVELS && window.PH_BELT_LEVELS.getAllBelts) ? window.PH_BELT_LEVELS.getAllBelts() : [];
+    const beltIdSet = new Set(allBelts.map(b => b.id));
+    classesArr.forEach(c => {
+      const code = inferClassCodeFromName(c.name);
+      const entry = ensureCls(code, c.name, Array.isArray(c.students) ? c.students.length : 0);
+      const cmap = tracker[c.id] || {};
+      (c.students || []).forEach(st => {
+        const m = cmap[st] || {};
+        let cnt = 0;
+        Object.keys(m).forEach(k => {
+          if (m[k] && (!beltIdSet.size || beltIdSet.has(k))) cnt++;
+        });
+        if (cnt > 0) {
+          entry.syncedCount++;
+          entry.totalBelts += cnt;
+          entry.totalXp += cnt * 40;
+        }
+      });
+    });
+  }
+
+  const palette = [
+    { accent: '#2563eb', bg: '#eff6ff', border: '#93c5fd', grad: 'linear-gradient(90deg, #2563eb, #60a5fa)' },
+    { accent: '#7c3aed', bg: '#f5f3ff', border: '#c4b5fd', grad: 'linear-gradient(90deg, #7c3aed, #a78bfa)' },
+    { accent: '#059669', bg: '#ecfdf5', border: '#6ee7b7', grad: 'linear-gradient(90deg, #059669, #34d399)' },
+    { accent: '#d97706', bg: '#fffbeb', border: '#fcd34d', grad: 'linear-gradient(90deg, #d97706, #fbbf24)' },
+    { accent: '#db2777', bg: '#fdf2f8', border: '#f9a8d4', grad: 'linear-gradient(90deg, #db2777, #f472b6)' },
+    { accent: '#0891b2', bg: '#ecfeff', border: '#67e8f9', grad: 'linear-gradient(90deg, #0891b2, #22d3ee)' }
+  ];
+
+  const list = Object.values(byCls)
+    .filter(e => e.declaredSize > 0 || e.syncedCount > 0)
+    .map((e, idx) => {
+      const denom = Math.max(1, e.declaredSize || e.rosterSize || e.syncedCount);
+      const beltsPerStu = e.totalBelts / denom;
+      const xpPerStu = e.totalXp / denom;
+      const weekActPerStu = e.weekActivities / denom;
+      const activePct = Math.min(100, Math.round((e.active7Count / denom) * 100));
+      // Indice Global équitable (sur moyenne/élève) : valorise ceintures, XP, sprint 7j et mobilisation
+      const globalScore = Math.round(
+        (beltsPerStu * 25) +
+        (xpPerStu * 0.12) +
+        (weekActPerStu * 15) +
+        (activePct * 0.6)
+      );
+      return {
+        ...e,
+        denom,
+        beltsPerStu,
+        xpPerStu,
+        weekActPerStu,
+        activePct,
+        globalScore,
+        pal: palette[idx % palette.length]
+      };
+    });
+
+  const metricKey = phInterClassState.metric || 'global';
+  const getVal = (item) => {
+    if (metricKey === 'belts') return item.beltsPerStu;
+    if (metricKey === 'week_act') return item.weekActPerStu;
+    if (metricKey === 'active_pct') return item.activePct;
+    return item.globalScore;
+  };
+
+  list.sort((a, b) => getVal(b) - getVal(a) || b.totalBelts - a.totalBelts || b.totalXp - a.totalXp);
+  const maxVal = list.length ? Math.max(1, getVal(list[0])) : 1;
+  return { list, maxVal, metricKey, getVal, hasCloud: profiles.length > 0 };
+}
+
+function formatInterClassVal(val, metricKey) {
+  if (metricKey === 'belts') return `${Number(val).toFixed(2).replace('.', ',')} ceint./él.`;
+  if (metricKey === 'week_act') return `${Number(val).toFixed(1).replace('.', ',')} act./él.`;
+  if (metricKey === 'active_pct') return `${Math.round(val)} % actifs`;
+  return `${Math.round(val)} pts/él.`;
+}
+
+async function openInterClassChallengeTbi(autoRefresh) {
+  let ov = document.getElementById('interClassTbiOverlay');
+  if (!ov) {
+    ov = document.createElement('div');
+    ov.id = 'interClassTbiOverlay';
+    ov.className = 'flash-overlay';
+    ov.style.zIndex = '485';
+    document.body.appendChild(ov);
+  }
+  phInterClassState.celebrating = false;
+  ov.classList.add('open');
+  renderInterClassChallengeTbi();
+
+  const sec = getTeacherSecret();
+  if ((autoRefresh || !phCloudLastDashData) && isCloudConfigured() && sec && navigator.onLine) {
+    phInterClassState.loading = true;
+    renderInterClassChallengeTbi();
+    try {
+      const res = await dispatchCloudAction('teacher_dashboard', { p_teacher_secret: sec }, sec);
+      phCloudLastDashData = res || { profiles: [], logs: [] };
+    } catch (e) {}
+    phInterClassState.loading = false;
+    renderInterClassChallengeTbi();
+  }
+}
+
+function closeInterClassChallengeTbi() {
+  const ov = document.getElementById('interClassTbiOverlay');
+  if (ov) ov.classList.remove('open');
+}
+
+function celebrateInterClassLeader() {
+  phInterClassState.celebrating = !phInterClassState.celebrating;
+  if (phInterClassState.celebrating && typeof playPickerWinner === 'function') {
+    try { playPickerWinner(); } catch (e) {}
+  }
+  renderInterClassChallengeTbi();
+}
+
+function renderInterClassChallengeTbi() {
+  const ov = document.getElementById('interClassTbiOverlay');
+  if (!ov) return;
+  const cfg = loadInterClassConfig();
+  const { list, maxVal, metricKey, getVal, hasCloud } = buildInterClassStandings();
+
+  const metricsMeta = [
+    { id: 'global',     label: '⭐ Indice Global (/él.)',     sub: 'Score équitable combinant ceintures, XP, sprint 7 j et taux de mobilisation' },
+    { id: 'belts',      label: '🥋 Ceintures / élève',        sub: 'Moyenne de ceintures validées (45 paliers dont Tables 2–10) par élève de la classe' },
+    { id: 'week_act',   label: '⚡ Sprint 7 jours / élève',   sub: 'Moyenne d’activités réussies ces 7 derniers jours par élève (compteur glissant !)' },
+    { id: 'active_pct', label: '🔥 Mobilisation 7 j (%)',     sub: 'Pourcentage d’élèves de la classe ayant travaillé au moins une fois cette semaine' }
+  ];
+  const curM = metricsMeta.find(m => m.id === metricKey) || metricsMeta[0];
+  const leader = list[0] || null;
+  const leaderVal = leader ? getVal(leader) : 0;
+
+  const medals = ['🥇', '🥈', '🥉'];
+  const podiumOrder = list.length >= 3 ? [list[1], list[0], list[2]] : (list.length === 2 ? [list[1], list[0]] : list.slice(0, 1));
+  const podiumRankIdx = (item) => list.indexOf(item);
+
+  ov.innerHTML = `
+    <header class="flash-topbar" style="border-bottom:4px solid #f59e0b;">
+      <div class="flash-topbar-title" style="flex-wrap:wrap; gap:10px;">
+        <span>🏆 <strong>${_cloudEsc(cfg.title)}</strong></span>
+        <span style="font-size:0.74rem; padding:3px 10px; border-radius:999px; background:rgba(255,255,255,0.16); font-weight:800;">
+          ${phInterClassState.loading ? '⏳ Synchro Cloud…' : (hasCloud ? '☁️ Données Cloud en direct' : '💾 Mode local (hors-ligne)')}
+        </span>
+      </div>
+      <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
+        <button type="button" class="btn btn-success" style="font-size:0.78rem;" onclick="openInterClassChallengeTbi(true)">🔄 Actualiser</button>
+        <button type="button" class="btn btn-secondary" style="font-size:0.78rem;" onclick="celebrateInterClassLeader()">${phInterClassState.celebrating ? '✨ Stop fête' : '🎉 Célébrer #1'}</button>
+        <button type="button" class="btn btn-secondary" style="font-size:0.78rem;" onclick="phInterClassState.cleanMode=!phInterClassState.cleanMode; renderInterClassChallengeTbi();">${phInterClassState.cleanMode ? '⚙️ Afficher réglages' : '📺 Projection pure'}</button>
+        <button type="button" class="btn btn-primary" style="font-size:0.78rem;" onclick="printInterClassRankingPdf()">🖨️ Affiche A4</button>
+        <button type="button" class="btn btn-pdf" onclick="closeInterClassChallengeTbi()">✕ Fermer</button>
+      </div>
+    </header>
+
+    <div class="flash-body" style="padding:18px 24px 30px; width:100%; overflow:auto;">
+      <div style="width:100%; max-width:1120px; display:flex; flex-direction:column; gap:16px;">
+
+        <!-- Bandeau Récompense & Sélecteur de critère équitable -->
+        <div style="background:var(--bg-card, #ffffff); border:2px solid #f59e0b; border-radius:18px; padding:14px 18px; box-shadow:0 12px 30px rgba(0,0,0,0.2); display:flex; flex-direction:column; gap:10px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+            <div>
+              <div style="font-size:0.76rem; font-weight:900; text-transform:uppercase; letter-spacing:0.06em; color:#b45309;">🎁 Récompense du Défi Inter-Classes • 100 % équitable (moyenne par élève)</div>
+              <div style="font-size:1.25rem; font-weight:900; color:var(--text-main, #0f172a); margin-top:2px;">${_cloudEsc(cfg.reward)}</div>
+            </div>
+            <div style="display:flex; gap:6px; flex-wrap:wrap;">
+              ${metricsMeta.map(m => `
+                <button type="button" class="btn ${m.id === metricKey ? 'btn-primary' : 'btn-secondary'}" style="padding:6px 11px; font-size:0.78rem; font-weight:900;" onclick="phInterClassState.metric='${m.id}'; renderInterClassChallengeTbi();">${m.label}</button>
+              `).join('')}
+            </div>
+          </div>
+          <div style="font-size:0.8rem; font-weight:700; color:var(--text-muted, #475569);">⚖️ <strong>Règle d’équité :</strong> ${curM.sub} — ainsi une classe de 20 élèves lutte à armes égales contre une classe de 28 élèves !</div>
+
+          ${!phInterClassState.cleanMode ? `
+            <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center; padding-top:8px; border-top:1px dashed #cbd5e1;">
+              <input type="text" class="hub-input" style="flex:1; min-width:200px; padding:5px 9px; font-size:0.8rem;" value="${_cloudEsc(cfg.title)}" placeholder="Titre du défi" onchange="saveInterClassConfig({ title: this.value }); renderInterClassChallengeTbi();">
+              <input type="text" class="hub-input" style="flex:1.4; min-width:230px; padding:5px 9px; font-size:0.8rem;" value="${_cloudEsc(cfg.reward)}" placeholder="Récompense de la classe gagnante" onchange="saveInterClassConfig({ reward: this.value }); renderInterClassChallengeTbi();">
+            </div>` : ''}
+        </div>
+
+        ${phInterClassState.celebrating && leader ? `
+          <div style="background:linear-gradient(135deg, #fef08a 0%, #fbbf24 50%, #f59e0b 100%); color:#451a03; border:3px solid #ffffff; border-radius:18px; padding:16px 20px; text-align:center; box-shadow:0 14px 36px rgba(245,158,11,0.45);">
+            <div style="font-size:2rem; line-height:1.1;">🎉 🏆 🥇 🏆 🎉</div>
+            <div style="font-size:1.55rem; font-weight:900; margin-top:4px;">BRAVO À LA CLASSE ${_cloudEsc(leader.label)} EN TÊTE DU CLASSEMENT !</div>
+            <div style="font-size:0.96rem; font-weight:800; margin-top:2px;">Score : ${formatInterClassVal(leaderVal, metricKey)} • ${leader.active7Count}/${leader.denom} élèves mobilisés cette semaine !</div>
+          </div>` : ''}
+
+        ${list.length ? `
+          <!-- Podium Olympique (Top 3) -->
+          ${list.length >= 2 ? `
+            <div style="display:grid; grid-template-columns:repeat(${podiumOrder.length}, minmax(180px, 1fr)); gap:14px; align-items:end; padding:6px 0;">
+              ${podiumOrder.map(item => {
+                const rank = podiumRankIdx(item);
+                const val = getVal(item);
+                const isFirst = rank === 0;
+                const minH = isFirst ? '196px' : (rank === 1 ? '168px' : '150px');
+                const borderCol = isFirst ? '#f59e0b' : (rank === 1 ? '#94a3b8' : '#d97706');
+                const bgCol = isFirst ? 'linear-gradient(180deg, #fffbeb 0%, #fef3c7 100%)' : 'var(--bg-card, #ffffff)';
+                return `
+                  <div style="background:${bgCol}; border:${isFirst ? '3px' : '2px'} solid ${borderCol}; border-radius:18px; padding:16px 14px; min-height:${minH}; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:6px; text-align:center; box-shadow:${isFirst ? '0 14px 34px rgba(245,158,11,0.32)' : '0 8px 20px rgba(0,0,0,0.14)'};">
+                    <div style="font-size:${isFirst ? '2.5rem' : '2rem'}; line-height:1;">${medals[rank] || '🏅'}</div>
+                    <div style="font-size:${isFirst ? '1.5rem' : '1.25rem'}; font-weight:900; color:#0f172a;">${_cloudEsc(item.label)}</div>
+                    <div style="font-size:${isFirst ? '1.3rem' : '1.08rem'}; font-weight:900; color:${item.pal.accent}; background:#ffffff; border:1.5px solid ${item.pal.border}; padding:3px 12px; border-radius:999px;">${formatInterClassVal(val, metricKey)}</div>
+                    <div style="font-size:0.78rem; font-weight:800; color:#475569;">Base équitable : ${item.denom} él. • 🔥 ${item.activePct} % actifs (7 j)</div>
+                  </div>`;
+              }).join('')}
+            </div>` : ''}
+
+          <!-- Course horizontale détaillée (toutes les classes) -->
+          <div style="background:var(--bg-card, #ffffff); border:1.5px solid var(--border-color, #cbd5e1); border-radius:18px; padding:16px 20px; display:flex; flex-direction:column; gap:12px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">
+              <strong style="font-size:1.02rem; color:var(--text-main, #0f172a);">🏁 Classement détaillé en direct (${list.length} classe${list.length > 1 ? 's' : ''})</strong>
+              <span style="font-size:0.78rem; font-weight:800; color:#64748b;">🔒 100 % collectif &amp; anonyme — aucun nom d’élève affiché au TBI</span>
+            </div>
+            ${list.map((item, rank) => {
+              const val = getVal(item);
+              const barPct = Math.max(8, Math.round((val / maxVal) * 100));
+              const diff = leaderVal - val;
+              const gapLabel = rank === 0
+                ? '🏆 En tête du défi !'
+                : (metricKey === 'belts' ? `Écart : −${diff.toFixed(2).replace('.', ',')} ceint./él.`
+                  : (metricKey === 'week_act' ? `Écart : −${diff.toFixed(1).replace('.', ',')} act./él.`
+                    : (metricKey === 'active_pct' ? `Écart : −${Math.round(diff)} pts`
+                      : `Écart : −${Math.round(diff)} pts/él.`)));
+              return `
+                <div style="border:1.5px solid ${item.pal.border}; background:${item.pal.bg}; border-radius:14px; padding:11px 14px; display:flex; flex-direction:column; gap:7px;">
+                  <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+                    <div style="display:flex; align-items:center; gap:9px;">
+                      <span style="font-size:1.35rem; font-weight:900;">${medals[rank] || `#${rank + 1}`}</span>
+                      <strong style="font-size:1.18rem; color:#0f172a;">${_cloudEsc(item.label)}</strong>
+                      <span style="font-size:0.75rem; font-weight:800; background:#ffffff; border:1px solid ${item.pal.border}; color:#334155; padding:2px 8px; border-radius:999px;">👥 ${item.denom} él. (${item.syncedCount} sync)</span>
+                    </div>
+                    <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+                      <span style="font-size:0.8rem; font-weight:800; color:${rank === 0 ? '#15803d' : '#64748b'};">${gapLabel}</span>
+                      <span style="font-size:1.15rem; font-weight:900; color:${item.pal.accent};">${formatInterClassVal(val, metricKey)}</span>
+                    </div>
+                  </div>
+                  <div style="height:20px; background:rgba(255,255,255,0.85); border:1px solid ${item.pal.border}; border-radius:999px; overflow:hidden;">
+                    <div style="height:100%; width:${barPct}%; background:${item.pal.grad}; border-radius:999px; transition:width 0.45s cubic-bezier(0.22,1,0.36,1);"></div>
+                  </div>
+                  <div style="display:flex; flex-wrap:wrap; gap:10px; font-size:0.79rem; font-weight:800; color:#334155;">
+                    <span>🥋 ${item.totalBelts} ceintures (${item.beltsPerStu.toFixed(2).replace('.', ',')}/él.)</span>
+                    <span>⚡ ${item.weekActivities} activités cette semaine (${item.weekActPerStu.toFixed(1).replace('.', ',')}/él.)</span>
+                    <span>🔥 ${item.active7Count}/${item.denom} actifs 7 j (${item.activePct} %)</span>
+                    <span>👑 ${item.totalBoss} Boss • ⭐ ${Math.round(item.xpPerStu)} XP/él.</span>
+                  </div>
+                </div>`;
+            }).join('')}
+          </div>
+        ` : `
+          <div style="background:var(--bg-card, #ffffff); border-radius:16px; padding:28px 20px; text-align:center; color:#475569; font-weight:800;">
+            Aucune classe détectée pour le moment. Ajoute tes classes dans <strong>⚙️ Réglages → Classes &amp; Élèves</strong> ou clique sur <strong>🔄 Actualiser</strong> pour charger les données Cloud.
+          </div>`}
+      </div>
+    </div>`;
+}
+
+function printInterClassRankingPdf() {
+  const cfg = loadInterClassConfig();
+  const { list, maxVal, metricKey, getVal } = buildInterClassStandings();
+  if (!list.length) { phUiToast('Aucune classe à imprimer.', 'warn'); return; }
+  const today = new Date().toLocaleDateString('fr-FR');
+  const logoUrl = new URL('assets/logo_cph.png', window.location.href).href;
+  const medals = ['🥇', '🥈', '🥉'];
+  const metricNames = {
+    global: 'Indice Global équitable (pts/élève)',
+    belts: 'Moyenne de Ceintures validées par élève',
+    week_act: 'Sprint 7 derniers jours (activités/élève)',
+    active_pct: 'Taux de mobilisation 7 jours (%)'
+  };
+  const css = `
+    @page { size: A4 portrait; margin: 12mm; }
+    body { font-family: 'Segoe UI', Arial, sans-serif; color: #0f172a; margin: 0; }
+    .hdr { display: flex; justify-content: space-between; align-items: center; border-bottom: 3px solid #f59e0b; padding-bottom: 10px; margin-bottom: 14px; }
+    .hdr h1 { margin: 0; font-size: 18pt; color: #1e3a8a; }
+    .rew { background: #fffbeb; border: 2px solid #f59e0b; border-radius: 12px; padding: 10px 14px; margin-bottom: 14px; font-size: 10.5pt; }
+    .row { border: 1.8px solid #cbd5e1; border-radius: 12px; padding: 11px 14px; margin-bottom: 10px; page-break-inside: avoid; }
+    .row.first { background: #fffbeb; border-color: #f59e0b; }
+    .top { display: flex; justify-content: space-between; align-items: center; font-size: 13pt; font-weight: 900; margin-bottom: 6px; }
+    .track { height: 14px; background: #e2e8f0; border-radius: 999px; overflow: hidden; margin-bottom: 6px; }
+    .fill { height: 100%; border-radius: 999px; }
+    .meta { font-size: 9pt; color: #334155; font-weight: 700; display: flex; gap: 12px; flex-wrap: wrap; }
+  `;
+  const body = `
+    <div class="hdr">
+      <div>
+        <div style="font-size:8.5pt; font-weight:900; color:#b45309; text-transform:uppercase; letter-spacing:0.08em;">Collège Paul Hermann • Mathématiques 4e</div>
+        <h1>🏆 ${_cloudEsc(cfg.title)}</h1>
+        <div style="font-size:9.5pt; color:#475569; font-weight:700; margin-top:3px;">Critère équitable : ${metricNames[metricKey] || metricNames.global} • Arrêté le ${today}</div>
+      </div>
+      <img src="${logoUrl}" alt="Collège Paul Hermann" style="height:19mm; width:auto; border-radius:6px; border:1px solid #cbd5e1;">
+    </div>
+    <div class="rew"><strong>🎁 Récompense à remporter :</strong> ${_cloudEsc(cfg.reward)}</div>
+    ${list.map((item, idx) => {
+      const val = getVal(item);
+      const pct = Math.max(8, Math.round((val / maxVal) * 100));
+      return `<div class="row ${idx === 0 ? 'first' : ''}">
+        <div class="top">
+          <span>${medals[idx] || `#${idx + 1}`} ${_cloudEsc(item.label)} <span style="font-size:9pt; color:#64748b; font-weight:700;">(${item.denom} él.)</span></span>
+          <span style="color:${item.pal.accent};">${formatInterClassVal(val, metricKey)}</span>
+        </div>
+        <div class="track"><div class="fill" style="width:${pct}%; background:${item.pal.accent};"></div></div>
+        <div class="meta">
+          <span>🥋 ${item.totalBelts} ceintures (${item.beltsPerStu.toFixed(2).replace('.', ',')}/él.)</span>
+          <span>⚡ ${item.weekActivities} activités (7 j)</span>
+          <span>🔥 ${item.activePct} % actifs</span>
+          <span>⭐ ${Math.round(item.xpPerStu)} XP/él.</span>
+        </div>
+      </div>`;
+    }).join('')}
+    <div style="margin-top:16px; text-align:center; font-size:8.5pt; color:#64748b; font-weight:700;">
+      ⚖️ Classement calculé en moyenne par élève — chaque élève qui progresse fait avancer toute sa classe !
+    </div>`;
+  const win = window.open('', '_blank', 'width=900,height=780');
+  if (!win) { phUiToast('Autorise les pop-ups pour imprimer l’affiche.', 'warn'); return; }
+  win.document.open();
+  win.document.write(`<!DOCTYPE html><html lang="fr"><head><meta charset="UTF-8"><title>${_cloudEsc(cfg.title)}</title><style>${css}</style></head><body>${body}</body></html>`);
+  win.document.close();
+  win.focus();
+  setTimeout(() => win.print(), 300);
+}
+
+window.openInterClassChallengeTbi = openInterClassChallengeTbi;
+window.closeInterClassChallengeTbi = closeInterClassChallengeTbi;
+window.renderInterClassChallengeTbi = renderInterClassChallengeTbi;
+window.celebrateInterClassLeader = celebrateInterClassLeader;
+window.printInterClassRankingPdf = printInterClassRankingPdf;
+window.saveInterClassConfig = saveInterClassConfig;
+
+if (typeof window.registerCmdTool === 'function') {
+  window.registerCmdTool({
+    id: 'tool_interclass_tbi',
+    cat: '🏆 Classe',
+    icon: '🏆',
+    label: 'Défi Inter-Classes au TBI (Podium équitable 4e A vs 4e B…)',
+    kw: 'defi inter classes podium coupe classement tbi moyenne ceintures',
+    run: () => openInterClassChallengeTbi()
+  });
+}
 
 window.PH_CLOUD = {
   getConfig: getCloudConfig,
