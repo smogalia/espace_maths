@@ -1,31 +1,29 @@
-ESPACE VIDÉOPROJECTION MATHS 4e — COLLÈGE PAUL HERMANN (v223 — Étape 3/5)
-Radar « 📉 Régularité & Relance » (7 j / 14 j) + Pré-remplissage Bulletins Pronote Cloud
-========================================================================================
+ESPACE VIDÉOPROJECTION MATHS 4e — COLLÈGE PAUL HERMANN (v224 — Étape 4/5)
+🏆 Défi Inter-Classes au TBI (Podium Équitable par Moyenne/Élève + Affiche A4)
+==============================================================================
 
-1. NOUVEAUTÉS DE LA VERSION v223 (Aucune migration SQL requise !)
+1. NOUVEAUTÉS DE LA VERSION v224 (Aucune migration SQL requise !)
 -----------------------------------------------------------------
-1) 📉 Radar « Régularité & Relance » dans le Tableau de bord Cloud (`js/cloud_sync.js`) :
-   * Calcul automatique du nombre de jours d'inactivité par élève (dernière synchro ou
-     dernière activité journalisée) + détection des élèves présents dans la liste de classe
-     locale mais jamais encore connectés sur le Cloud.
-   * Filtres rapides au-dessus du tableau : Tous / 🟢 Actifs < 7 j / 🟠 Inactifs 7 j+ /
-     🔴 Alerte 14 j+, avec pastilles colorées en direct dans la colonne Synchro.
-   * Bouton « 📉 Relance (X) » ouvrant un tableau de bord dédié avec 4 indicateurs et des
-     actions en 1 clic : copie de la liste de relance, copie d'un message collectif Pronote
-     et message individuel personnalisé avec le code personnel de l'élève.
-2) ✍️ Pré-remplissage des Bulletins Pronote depuis le Cloud (`js/cloud_sync.js`) :
-   * Nouveau bouton « ✍️ Bulletins » générant pour chaque élève de la classe une proposition
-     d'appréciation factuelle basée sur ses vraies données (ceintures, tables, exerciseurs,
-     Boss, assiduité, blocage prioritaire du Carnet d'erreurs).
-   * 3 tons au choix : 🤝 Bienveillant, 📊 Factuel ou ✂️ Court (≤ 180 car.).
-   * Zones éditables avec compteur de caractères, copie individuelle, « 📋 Tout copier » et
-     export « 📥 CSV Bulletins » (UTF-8 / Excel / LibreOffice).
-   * Bloc « ✍️ Proposition d'appréciation Pronote » également intégré dans la fiche complète
-     individuelle de chaque élève.
-- Cache PWA v223 (`maths4e-paul-hermann-v223`).
+1) 🏆 Défi Inter-Classes au TBI (`js/cloud_sync.js`, `js/ateliers_v133.js`, `index.html`) :
+   * Vue plein écran TBI projetable en 1 clic depuis « ☁️ Suivi Cloud → 🏆 Inter-Classes TBI »,
+     le menu « 👥 Classe ▾ → 🏆 Défi Inter-Classes au TBI », la Jauge Collective TBI ou Ctrl+K.
+   * Calcul 100 % équitable rapporté à l'effectif réel de chaque classe (une classe de 20 élèves
+     lutte à armes égales contre une classe de 28 élèves), 100 % anonyme (aucun nom d'élève).
+   * 4 critères commutables en direct :
+     - ⭐ Indice Global (/élève)
+     - 🥋 Ceintures validées / élève (45 paliers dont Tables 2–10)
+     - ⚡ Sprint 7 derniers jours / élève (compteur glissant hebdomadaire)
+     - 🔥 Mobilisation 7 j (% d'élèves actifs dans la semaine)
+   * Podium olympique (🥇/🥈/🥉), barres de course animées, écart à la 1re place, récompense
+     personnalisable, mode « 📺 Projection pure », fanfare « 🎉 Célébrer #1 » et impression
+     d'une « 🖨️ Affiche A4 » couleur prête à afficher sur la porte de la salle !
+   * Repli automatique sur le suivi local des ceintures en mode hors-ligne.
+2) Correctif bonus (`js/cloud_sync.js`) : ajout du helper `inferClassCodeFromName()` utilisé
+   pour le croisement des élèves « 👻 Jamais connectés » dans le Radar Régularité.
+- Cache PWA v224 (`maths4e-paul-hermann-v224`).
 
-2. FICHIERS POUR GITHUB (6 fichiers en 3 dossiers — NE PAS uploader cloud_setup/ ni cloud_config.js)
+2. FICHIERS POUR GITHUB (7 fichiers en 3 dossiers — NE PAS uploader cloud_setup/ ni cloud_config.js)
 ----------------------------------------------------------------------------------------------------
 - exerciceurs/ : exerciceur_core.js
-- js/          : cloud_sync.js
+- js/          : cloud_sync.js, ateliers_v133.js
 - Racine /     : index.html, eleves.html, sw.js, LISEZMOI.txt
