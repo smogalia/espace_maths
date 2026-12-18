@@ -501,6 +501,7 @@
             <div class="adv-stars-big">⭐ ${summary.totalStars} / ${summary.maxStars}</div>
             <div class="adv-stars-lbl">étoiles remportées (${pctWorld} %)</div>
             <div class="adv-stars-bar"><div style="width:${pctWorld}%;"></div></div>
+            <button type="button" class="adv-rosette-btn" onclick="switchStudentTab('objectifs')">🌸 Voir ma Rosace des Savoirs →</button>
           </div>
         </div>
 

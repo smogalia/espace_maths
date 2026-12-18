@@ -1,5 +1,5 @@
 /* ==========================================================================
- * PACK ERGONOMIE EXERCICE « ZAPMATHS » — v221
+ * PACK ERGONOMIE EXERCICE « ZAPMATHS » — v222
  * Collège Paul Hermann (Maths 4e)
  * 1. ⌨️ Clavier mathématique tactile complet ancré en bas (inputmode="none" sur
  *    smartphone/tablette, pavé 0-9 + symboles maths + raccourci calculatrice + ↵)
@@ -967,4 +967,175 @@
     close: closeWorkedExampleDrawer
   };
   window.openWorkedExampleDrawer = openWorkedExampleDrawer;
+
+
+  /* ==========================================================================
+   * PARTIE 3 : 🌸 ROSACE SVG INTERACTIVE DE MAÎTRISE DES SAVOIRS (v222)
+   * Inspirée de Zapmaths : score central X/N + rayons radiaux par compétence
+   * groupés sur les 5 grands domaines 4e, cliquables pour filtrer Mes Objectifs
+   * ========================================================================== */
+  const ROSETTE_DOMAINS = [
+    { key: 'Nombres et calculs',                 short: 'Nombres',       icon: '🔢', color: '#2563eb', soft: '#dbeafe' },
+    { key: 'Espace et géométrie',                short: 'Géométrie',     icon: '📐', color: '#7c3aed', soft: '#ede9fe' },
+    { key: 'Organisation et gestion de données', short: 'Données',       icon: '📊', color: '#0d9488', soft: '#ccfbf1' },
+    { key: 'Proportionnalité & Fonctions',       short: 'Fonctions',     icon: '📈', color: '#d97706', soft: '#fef3c7' },
+    { key: 'Pensée informatique & Méthodes',     short: 'Algorithmique', icon: '🐱', color: '#be185d', soft: '#fce7f3' }
+  ];
+
+  function _polarPt(cx, cy, r, deg) {
+    const rad = (deg - 90) * Math.PI / 180;
+    return [cx + r * Math.cos(rad), cy + r * Math.sin(rad)];
+  }
+
+  function renderStudentMasteryRosetteHtml(activeDomain, opts) {
+    const chList = (typeof OBJECTIFS_4E !== 'undefined' && Array.isArray(OBJECTIFS_4E)) ? OBJECTIFS_4E : [];
+    if (!chList.length) return '';
+    const map = (typeof loadStudentObjectifsMap === 'function') ? loadStudentObjectifsMap() : {};
+    const isChOk = (id) => !(window.PH_ACCESS && window.PH_ACCESS.isChapterUnlocked) || window.PH_ACCESS.isChapterUnlocked(id);
+    const compact = !!(opts && opts.compact);
+    const activeDom = String(activeDomain || 'all');
+
+    // Construire la liste ordonnée des rayons par domaine
+    const domainStats = ROSETTE_DOMAINS.map(d => {
+      const chs = chList.filter(c => c.domain === d.key);
+      const rays = [];
+      let mastered = 0, review = 0, total = 0;
+      chs.forEach(ch => {
+        const unlocked = isChOk(ch.chapterId);
+        (ch.items || []).forEach(it => {
+          const st = Number(map[it.id]) || 0;
+          total++;
+          if (st === 2) mastered++;
+          else if (st === 1) review++;
+          rays.push({ id: it.id, st, unlocked, chTitle: ch.title, text: it.text });
+        });
+      });
+      return { ...d, rays, mastered, review, total };
+    }).filter(d => d.total > 0);
+
+    const totalItems = domainStats.reduce((s, d) => s + d.total, 0);
+    const masteredAll = domainStats.reduce((s, d) => s + d.mastered, 0);
+    const reviewAll = domainStats.reduce((s, d) => s + d.review, 0);
+    if (!totalItems) return '';
+
+    const cx = 170, cy = 170;
+    const rInner = 46;
+    const rOuter = 132;
+    const gapDeg = 7; // espace angulaire entre domaines
+    const usableDeg = 360 - gapDeg * domainStats.length;
+
+    let curDeg = gapDeg / 2;
+    let raysSvg = '';
+    let labelsSvg = '';
+    let arcsSvg = '';
+
+    domainStats.forEach(d => {
+      const spanDeg = (d.total / totalItems) * usableDeg;
+      const startDeg = curDeg;
+      const endDeg = curDeg + spanDeg;
+      const midDeg = (startDeg + endDeg) / 2;
+      const isDim = activeDom !== 'all' && activeDom !== d.key;
+      const domOpacity = isDim ? '0.26' : '1';
+      const stepDeg = spanDeg / Math.max(1, d.rays.length);
+      const strokeW = Math.max(1.8, Math.min(4.8, (stepDeg * 1.15)));
+      const safeDomAttr = esc(d.key).replace(/'/g, "\\'");
+
+      // Arc extérieur cliquable du domaine
+      const [ax1, ay1] = _polarPt(cx, cy, rOuter + 7, startDeg + 0.5);
+      const [ax2, ay2] = _polarPt(cx, cy, rOuter + 7, endDeg - 0.5);
+      const largeArc = (endDeg - startDeg) > 180 ? 1 : 0;
+      arcsSvg += `<path d="M ${ax1.toFixed(1)} ${ay1.toFixed(1)} A ${rOuter + 7} ${rOuter + 7} 0 ${largeArc} 1 ${ax2.toFixed(1)} ${ay2.toFixed(1)}" fill="none" stroke="${d.color}" stroke-width="${activeDom === d.key ? '4.5' : '2.4'}" stroke-dasharray="${activeDom === d.key ? '' : '2,3'}" opacity="${domOpacity}" style="cursor:pointer;" onclick="window.selectObjDomainFilter && window.selectObjDomainFilter('${safeDomAttr}')"><title>${esc(d.key)} : ${d.mastered}/${d.total} acquis</title></path>`;
+
+      // Rayons individuels par micro-objectif
+      d.rays.forEach((ray, idx) => {
+        const ang = startDeg + (idx + 0.5) * stepDeg;
+        const [x0, y0] = _polarPt(cx, cy, rInner, ang);
+        // Fond gris très léger jusqu'au rayon maximal (ou plus court si verrouillé)
+        const rBg = ray.unlocked ? (rInner + 68) : (rInner + 46);
+        const [xb, yb] = _polarPt(cx, cy, rBg, ang);
+        raysSvg += `<line x1="${x0.toFixed(1)}" y1="${y0.toFixed(1)}" x2="${xb.toFixed(1)}" y2="${yb.toFixed(1)}" stroke="${ray.unlocked ? '#e2e8f0' : '#f1f5f9'}" stroke-width="${strokeW.toFixed(2)}" stroke-linecap="round" opacity="${domOpacity}"/>`;
+
+        if (ray.st === 2) {
+          const rVal = rOuter - 2;
+          const [x1, y1] = _polarPt(cx, cy, rVal, ang);
+          const [xd, yd] = _polarPt(cx, cy, rOuter + 1.5, ang);
+          raysSvg += `<line x1="${x0.toFixed(1)}" y1="${y0.toFixed(1)}" x2="${x1.toFixed(1)}" y2="${y1.toFixed(1)}" stroke="${d.color}" stroke-width="${strokeW.toFixed(2)}" stroke-linecap="round" opacity="${domOpacity}" style="cursor:pointer;" onclick="window.selectObjDomainFilter && window.selectObjDomainFilter('${safeDomAttr}')"><title>🟢 ${esc(ray.chTitle)} — ${esc(ray.text)}</title></line>`;
+          raysSvg += `<circle cx="${xd.toFixed(1)}" cy="${yd.toFixed(1)}" r="1.9" fill="${d.color}" opacity="${domOpacity}"/>`;
+        } else if (ray.st === 1) {
+          const rVal = rInner + 42;
+          const [x1, y1] = _polarPt(cx, cy, rVal, ang);
+          raysSvg += `<line x1="${x0.toFixed(1)}" y1="${y0.toFixed(1)}" x2="${x1.toFixed(1)}" y2="${y1.toFixed(1)}" stroke="#f59e0b" stroke-width="${strokeW.toFixed(2)}" stroke-linecap="round" opacity="${domOpacity}" style="cursor:pointer;" onclick="window.selectObjDomainFilter && window.selectObjDomainFilter('${safeDomAttr}')"><title>🟠 À retravailler : ${esc(ray.chTitle)} — ${esc(ray.text)}</title></line>`;
+        }
+      });
+
+      // Étiquette de domaine autour de la rosace
+      const [lx, ly] = _polarPt(cx, cy, rOuter + 21, midDeg);
+      const anchor = (midDeg > 20 && midDeg < 160) ? 'start' : ((midDeg > 200 && midDeg < 340) ? 'end' : 'middle');
+      labelsSvg += `<text x="${lx.toFixed(1)}" y="${(ly + 4).toFixed(1)}" text-anchor="${anchor}" font-size="10.2" font-weight="900" fill="${d.color}" opacity="${domOpacity}" style="cursor:pointer;" onclick="window.selectObjDomainFilter && window.selectObjDomainFilter('${safeDomAttr}')">${esc(d.short)}</text>`;
+
+      curDeg = endDeg + gapDeg;
+    });
+
+    const pctAll = Math.round((masteredAll / totalItems) * 100);
+    const lastAct = (typeof loadLastStudentActivity === 'function') ? loadLastStudentActivity() : null;
+    const resumeBar = (!compact && lastAct && lastAct.label)
+      ? `<button type="button" class="zap-continue-pill" onclick="resumeLastStudentActivity()">
+           <span><strong>Continuer</strong> ${esc(lastAct.label)}</span>
+           <span class="zap-continue-arrow">›</span>
+         </button>`
+      : '';
+
+    return `
+      <div class="zap-rosette-card ${compact ? 'is-compact' : ''}">
+        ${resumeBar}
+        <div class="zap-rosette-body">
+          <div class="zap-rosette-svg-box">
+            <svg viewBox="0 0 340 340" width="${compact ? 210 : 262}" height="${compact ? 210 : 262}" aria-label="Rosace de maîtrise des savoirs 4e : ${masteredAll} sur ${totalItems} objectifs acquis">
+              <circle cx="${cx}" cy="${cy}" r="${rOuter + 1}" fill="none" stroke="#cbd5e1" stroke-width="1" stroke-dasharray="2,4" opacity="0.7"/>
+              <circle cx="${cx}" cy="${cy}" r="${rInner + 42}" fill="none" stroke="#e2e8f0" stroke-width="0.9" stroke-dasharray="3,4" opacity="0.6"/>
+              ${raysSvg}
+              ${arcsSvg}
+              <circle cx="${cx}" cy="${cy}" r="${rInner - 4}" class="zap-ros-center-circle"/>
+              <text x="${cx}" y="${cy - 1}" text-anchor="middle" class="zap-ros-center-num">${masteredAll}</text>
+              <text x="${cx}" y="${cy + 16}" text-anchor="middle" class="zap-ros-center-sub">/ ${totalItems}</text>
+              <text x="${cx}" y="${cy + 29}" text-anchor="middle" class="zap-ros-center-pct">${pctAll} %</text>
+              ${labelsSvg}
+            </svg>
+          </div>
+          <div class="zap-rosette-legend">
+            <div class="zap-ros-title">🌸 Carte des Savoirs 4<sup>e</sup></div>
+            <div class="zap-ros-sub">Clique sur un domaine pour filtrer les chapitres ci-dessous (${reviewAll ? `🟠 ${reviewAll} à retravailler` : 'tous les rayons poussent quand tu valides tes savoirs'}).</div>
+            <div class="zap-ros-pills">
+              <button type="button" class="zap-dom-pill ${activeDom === 'all' ? 'is-active' : ''}" style="--dom-c:#334155; --dom-bg:#f1f5f9;" onclick="window.selectObjDomainFilter && window.selectObjDomainFilter('all')">
+                <span>🌐 Tous</span>
+                <span class="zap-dom-cnt">${masteredAll}/${totalItems}</span>
+              </button>
+              ${domainStats.map(d => {
+                const safeDom = esc(d.key).replace(/'/g, "\\'");
+                const pctD = d.total ? Math.round((d.mastered / d.total) * 100) : 0;
+                return `<button type="button" class="zap-dom-pill ${activeDom === d.key ? 'is-active' : ''}" style="--dom-c:${d.color}; --dom-bg:${d.soft};" onclick="window.selectObjDomainFilter && window.selectObjDomainFilter('${safeDom}')" title="${esc(d.key)} (${pctD} %)">
+                  <span><i class="zap-dom-dot" style="background:${d.color};"></i>${esc(d.short)}</span>
+                  <span class="zap-dom-cnt">${d.mastered}/${d.total}</span>
+                </button>`;
+              }).join('')}
+            </div>
+          </div>
+        </div>
+      </div>`;
+  }
+
+  function renderSegmentedBarHtml(items, map, maxSegs) {
+    const list = Array.isArray(items) ? items : [];
+    if (!list.length) return '';
+    const cap = maxSegs || 8;
+    const shown = list.slice(0, cap);
+    return `<span class="zap-seg-bar" title="Avancement par objectif">${shown.map(it => {
+      const st = Number(map[it.id]) || 0;
+      return `<i class="zap-seg ${st === 2 ? 'is-ok' : (st === 1 ? 'is-rev' : '')}"></i>`;
+    }).join('')}</span>`;
+  }
+
+  window.renderStudentMasteryRosetteHtml = renderStudentMasteryRosetteHtml;
+  window.renderSegmentedBarHtml = renderSegmentedBarHtml;
+
 })();

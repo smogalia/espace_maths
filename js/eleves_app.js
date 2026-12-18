@@ -326,6 +326,12 @@ const EX_STORAGE_PREFIX = 'paul_hermann_exerciceur_v1_';
           el.setAttribute('aria-selected', tab === key ? 'true' : 'false');
         }
       });
+      document.querySelectorAll('#phMobileBottomNav .mob-nav-btn').forEach(btn => {
+        const tKey = btn.dataset.tab;
+        const isAct = (tKey === tab) || (tKey === 'exerciceurs' && tab === 'methodes');
+        btn.classList.toggle('active', isAct);
+        btn.setAttribute('aria-current', isAct ? 'page' : 'false');
+      });
 
       const searchWrap = document.getElementById('studentSearchWrap');
       const advPanel = document.getElementById('aventurePanel');
@@ -971,6 +977,18 @@ const EX_STORAGE_PREFIX = 'paul_hermann_exerciceur_v1_';
     let objFilterQuery = '';
     let objFilterPeriod = 'all';
     let objFilterStatus = 'all'; // 'all' | 'review' | 'todo' | 'done'
+    let objFilterDomain = 'all';
+
+    function selectObjDomainFilter(domKey) {
+      const next = (domKey === objFilterDomain && domKey !== 'all') ? 'all' : (domKey || 'all');
+      objFilterDomain = next;
+      if (currentTab !== 'objectifs') {
+        switchStudentTab('objectifs');
+      } else {
+        renderObjectifsPanel();
+      }
+    }
+    window.selectObjDomainFilter = selectObjDomainFilter;
     let objExpandedSet = new Set();
 
     function loadStudentObjectifsMap() {
@@ -1068,6 +1086,7 @@ const EX_STORAGE_PREFIX = 'paul_hermann_exerciceur_v1_';
 
       const q = normSearch(objFilterQuery || '');
       const chapters = (OBJECTIFS_4E || []).filter(ch => {
+        if (objFilterDomain !== 'all' && ch.domain !== objFilterDomain) return false;
         if (objFilterPeriod !== 'all' && !(ch.periods || []).includes(Number(objFilterPeriod))) return false;
         if (!q) return true;
         const hay = normSearch([ch.num, ch.title, ch.domain, ...(ch.items || []).map(i => i.text)].join(' '));
@@ -1126,6 +1145,7 @@ const EX_STORAGE_PREFIX = 'paul_hermann_exerciceur_v1_';
                     return '';
                   })()}
                   ${reviewCnt ? `<span style="background:#fef3c7; color:#92400e; border:1px solid #fcd34d; padding:2px 8px; border-radius:999px; font-size:0.74rem; font-weight:800;">🟠 ${reviewCnt}</span>` : ''}
+                  ${typeof window.renderSegmentedBarHtml === 'function' ? window.renderSegmentedBarHtml(allItems, map, 8) : ''}
                   <span style="font-size:0.84rem; font-weight:900; color:${isDone ? '#15803d' : '#0f4c5c'};">${masteredCnt}/${allItems.length} acquis</span>
                   <span style="font-size:1rem; font-weight:900; color:#64748b;">${isOpen ? '−' : '+'}</span>
                 ` : `<span class="ph-lock-pill">🔒 Bientôt en classe</span>`}
@@ -1168,7 +1188,11 @@ const EX_STORAGE_PREFIX = 'paul_hermann_exerciceur_v1_';
           </article>`;
       }).filter(Boolean).join('');
 
+      const rosetteHtml = (typeof window.renderStudentMasteryRosetteHtml === 'function')
+        ? window.renderStudentMasteryRosetteHtml(objFilterDomain, { compact: false })
+        : '';
       panel.innerHTML = `
+        ${rosetteHtml}
         <div class="obj-guide-card">
           <div>
             <div style="font-size:1rem; font-weight:900; color:#064e3b;">🎯 Mes objectifs d'apprentissage — Quatrième (Programme BO 2026)</div>
