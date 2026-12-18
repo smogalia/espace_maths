@@ -1,5 +1,5 @@
 /* ==========================================================================
- * PILOTAGE DES ACCÈS PAR CLASSE & CONNEXION ÉLÈVE OBLIGATOIRE — v218
+ * PILOTAGE DES ACCÈS PAR CLASSE & CONNEXION ÉLÈVE OBLIGATOIRE — v225
  * Collège Paul Hermann (Maths 4e)
  * 1. Accès impossible sans code élève (Portail Élèves + 12 exerciseurs hors TBI)
  * 2. Panneau Prof « 🔐 Pilotage des Accès Élèves par Classe » (P1->P5, S1->S76,
@@ -354,10 +354,24 @@
         maxSeq: 76,
         modules: { ...DEFAULT_MODULES },
         beltLevels: [...ALL_BELT_LEVELS],
-        weeklyMission: { text: '', target: '' }
+        weeklyMission: { text: '', target: '' },
+        flashEval: null
       };
     }
     const wm = (r.weeklyMission && typeof r.weeklyMission === 'object') ? r.weeklyMission : { text: '', target: '' };
+    const feRaw = (r.flashEval && typeof r.flashEval === 'object') ? r.flashEval : null;
+    const flashEval = feRaw ? {
+      active: !!feRaw.active,
+      id: String(feRaw.id || 'EV_DEFAULT').trim().slice(0, 40),
+      title: String(feRaw.title || 'Mini-éval Flash 4e').trim().slice(0, 120),
+      chapters: Array.isArray(feRaw.chapters) && feRaw.chapters.length ? feRaw.chapters.slice(0, 4) : ['__auto__'],
+      nbQ: Number(feRaw.nbQ) === 10 ? 10 : 5,
+      durationMin: [0, 5, 8, 10, 15].includes(Number(feRaw.durationMin)) ? Number(feRaw.durationMin) : 8,
+      scale: Number(feRaw.scale) === 20 ? 20 : 10,
+      maxAttempts: [0, 1, 2].includes(Number(feRaw.maxAttempts)) ? Number(feRaw.maxAttempts) : 1,
+      noCalc: feRaw.noCalc !== false,
+      dueDate: String(feRaw.dueDate || '').trim().slice(0, 16)
+    } : null;
     return {
       restricted: !!r.restricted,
       chapters: Array.isArray(r.chapters) ? r.chapters : [],
@@ -368,7 +382,8 @@
       weeklyMission: {
         text: String(wm.text || '').trim().slice(0, 240),
         target: String(wm.target || '').trim().slice(0, 40)
-      }
+      },
+      flashEval
     };
   }
 
@@ -911,6 +926,21 @@
     r.modules = { ...DEFAULT_MODULES, ...(r.modules || {}) };
     if (!Array.isArray(r.beltLevels) || !r.beltLevels.length) r.beltLevels = [...ALL_BELT_LEVELS];
     if (!r.weeklyMission || typeof r.weeklyMission !== 'object') r.weeklyMission = { text: '', target: '' };
+    if (!r.flashEval || typeof r.flashEval !== 'object') {
+      const nowId = 'EV_' + new Date().toISOString().slice(0, 10).replace(/-/g, '') + '_' + String(Math.floor(100 + Math.random() * 899));
+      r.flashEval = {
+        active: false,
+        id: nowId,
+        title: 'Mini-éval Flash 4e',
+        chapters: ['__auto__'],
+        nbQ: 5,
+        durationMin: 8,
+        scale: 10,
+        maxAttempts: 1,
+        noCalc: true,
+        dueDate: ''
+      };
+    }
     return r;
   }
 
@@ -1212,6 +1242,76 @@
           </div>
         </div>
 
+        ${(() => {
+          const fe = r.flashEval || { active: false, id: 'EV_1', title: 'Mini-éval Flash 4e', chapters: ['__auto__'], nbQ: 5, durationMin: 8, scale: 10, maxAttempts: 1, noCalc: true, dueDate: '' };
+          const chListFe = (typeof CHAPTERS !== 'undefined' && Array.isArray(CHAPTERS)) ? CHAPTERS : [];
+          const specialSources = [
+            { id: '__auto__', label: '⚡ Automatismes (ouverts)' },
+            { id: '__tables__', label: '✖️ Tables (2–10)' }
+          ];
+          return `
+            <div style="background:${fe.active ? '#eef2ff' : '#f8fafc'}; border:1.5px solid ${fe.active ? '#818cf8' : '#cbd5e1'}; border-left:5px solid ${fe.active ? '#4f46e5' : '#94a3b8'}; border-radius:12px; padding:10px 12px; display:flex; flex-direction:column; gap:8px;">
+              <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+                <label style="display:inline-flex; align-items:center; gap:7px; cursor:pointer; font-size:0.85rem; font-weight:900; color:${fe.active ? '#312e81' : '#334155'};">
+                  <input type="checkbox" ${fe.active ? 'checked' : ''} onchange="window.PH_ACCESS._setFlashEvalField('active', this.checked)">
+                  <span>🎯 Devoir Flash / Mini-éval chronométrée (poussée en haut du Portail Élèves)</span>
+                </label>
+                <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
+                  <span style="font-family:monospace; font-size:0.72rem; background:#ffffff; border:1px solid #cbd5e1; padding:2px 7px; border-radius:6px; color:#475569;">ID : ${esc(fe.id)}</span>
+                  <button type="button" class="btn btn-secondary" style="padding:2px 8px; font-size:0.72rem;" title="Créer une nouvelle évaluation (nouvel ID) pour remettre les tentatives élèves à zéro" onclick="window.PH_ACCESS._newFlashEvalId()">🆕 Nouvelle éval</button>
+                </div>
+              </div>
+              ${fe.active ? `
+                <div style="display:flex; gap:7px; flex-wrap:wrap; align-items:center;">
+                  <input type="text" class="hub-input" style="flex:1.4; min-width:210px; padding:5px 9px; font-size:0.82rem; font-weight:700;" maxlength="120" value="${esc(fe.title)}" placeholder="Titre (ex : Mini-éval Relatifs & Pythagore)" oninput="window.PH_ACCESS._setFlashEvalField('title', this.value, true)">
+                  <select class="hub-select" style="padding:5px 8px; font-size:0.78rem;" onchange="window.PH_ACCESS._setFlashEvalField('nbQ', Number(this.value))">
+                    <option value="5" ${fe.nbQ === 5 ? 'selected' : ''}>5 questions</option>
+                    <option value="10" ${fe.nbQ === 10 ? 'selected' : ''}>10 questions</option>
+                  </select>
+                  <select class="hub-select" style="padding:5px 8px; font-size:0.78rem;" onchange="window.PH_ACCESS._setFlashEvalField('durationMin', Number(this.value))">
+                    <option value="5" ${fe.durationMin === 5 ? 'selected' : ''}>⏳ 5 min</option>
+                    <option value="8" ${fe.durationMin === 8 ? 'selected' : ''}>⏳ 8 min</option>
+                    <option value="10" ${fe.durationMin === 10 ? 'selected' : ''}>⏳ 10 min</option>
+                    <option value="15" ${fe.durationMin === 15 ? 'selected' : ''}>⏳ 15 min</option>
+                    <option value="0" ${fe.durationMin === 0 ? 'selected' : ''}>∞ Sans chrono</option>
+                  </select>
+                  <select class="hub-select" style="padding:5px 8px; font-size:0.78rem;" onchange="window.PH_ACCESS._setFlashEvalField('scale', Number(this.value))">
+                    <option value="10" ${fe.scale === 10 ? 'selected' : ''}>Note /10</option>
+                    <option value="20" ${fe.scale === 20 ? 'selected' : ''}>Note /20</option>
+                  </select>
+                  <select class="hub-select" style="padding:5px 8px; font-size:0.78rem;" onchange="window.PH_ACCESS._setFlashEvalField('maxAttempts', Number(this.value))">
+                    <option value="1" ${fe.maxAttempts === 1 ? 'selected' : ''}>🔒 1 essai (Éval)</option>
+                    <option value="2" ${fe.maxAttempts === 2 ? 'selected' : ''}>🔁 2 essais max</option>
+                    <option value="0" ${fe.maxAttempts === 0 ? 'selected' : ''}>♾️ Illimité (DM)</option>
+                  </select>
+                </div>
+                <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center; font-size:0.76rem; font-weight:800; color:#334155;">
+                  <label style="display:inline-flex; align-items:center; gap:5px; cursor:pointer;">
+                    <input type="checkbox" ${fe.noCalc ? 'checked' : ''} onchange="window.PH_ACCESS._setFlashEvalField('noCalc', this.checked)">
+                    <span>🚫 Calculatrice verrouillée</span>
+                  </label>
+                  <label style="display:inline-flex; align-items:center; gap:5px;">
+                    <span>📅 À rendre avant le (optionnel) :</span>
+                    <input type="date" class="hub-input" style="padding:3px 7px; font-size:0.76rem;" value="${esc(fe.dueDate || '')}" onchange="window.PH_ACCESS._setFlashEvalField('dueDate', this.value, true)">
+                  </label>
+                </div>
+                <div>
+                  <div style="font-size:0.74rem; font-weight:800; color:#4338ca; margin-bottom:4px;">📚 Thèmes évalués (1 à 4 choix) :</div>
+                  <div style="display:flex; flex-wrap:wrap; gap:5px; max-height:92px; overflow:auto;">
+                    ${specialSources.map(sp => {
+                      const on = (fe.chapters || []).includes(sp.id);
+                      return `<button type="button" onclick="window.PH_ACCESS._toggleFlashEvalChapter('${sp.id}')" style="padding:3px 9px; border-radius:999px; border:1.3px solid ${on ? '#4f46e5' : '#cbd5e1'}; background:${on ? '#4f46e5' : '#ffffff'}; color:${on ? '#ffffff' : '#334155'}; font-size:0.73rem; font-weight:800; cursor:pointer; font-family:inherit;">${on ? '✓ ' : ''}${sp.label}</button>`;
+                    }).join('')}
+                    ${chListFe.map((ch, idx) => {
+                      const on = (fe.chapters || []).includes(ch.id);
+                      return `<button type="button" onclick="window.PH_ACCESS._toggleFlashEvalChapter('${ch.id}')" style="padding:3px 8px; border-radius:999px; border:1.3px solid ${on ? '#4f46e5' : '#cbd5e1'}; background:${on ? '#4f46e5' : '#ffffff'}; color:${on ? '#ffffff' : '#334155'}; font-size:0.72rem; font-weight:800; cursor:pointer; font-family:inherit;">${on ? '✓ ' : ''}Ch.${idx + 1} ${esc((ch.title || '').slice(0, 22))}</button>`;
+                    }).join('')}
+                  </div>
+                </div>
+              ` : `<div style="font-size:0.75rem; color:#64748b; font-weight:600;">Coche cette case pour pousser en 30 s une mini-évaluation chronométrée (/10 ou /20) avec relevé de notes automatique dans ☁️ Suivi Cloud.</div>`}
+            </div>`;
+        })()}
+
         <div id="phAccessFeedback" style="font-size:0.82rem; font-weight:800; min-height:18px;"></div>
 
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; border-top:1px solid #e2e8f0; padding-top:8px;">
@@ -1272,6 +1372,36 @@
     getWeeklyMission() {
       const r = getRuleForClass();
       return (r && r.weeklyMission && r.weeklyMission.text) ? r.weeklyMission : null;
+    },
+    getFlashEval(clsCode) {
+      const r = getRuleForClass(clsCode);
+      return (r && r.flashEval && r.flashEval.active) ? r.flashEval : null;
+    },
+    _setFlashEvalField(field, val, silent) {
+      const r = ensureDraftRule(teacherAccessState.selectedClassCode);
+      if (!r.flashEval) return;
+      r.flashEval[field] = val;
+      if (!silent) renderClassAccessModal();
+    },
+    _toggleFlashEvalChapter(chId) {
+      const r = ensureDraftRule(teacherAccessState.selectedClassCode);
+      if (!r.flashEval) return;
+      let arr = Array.isArray(r.flashEval.chapters) ? [...r.flashEval.chapters] : [];
+      if (arr.includes(chId)) {
+        if (arr.length > 1) arr = arr.filter(x => x !== chId);
+      } else {
+        if (arr.length >= 4) arr.shift();
+        arr.push(chId);
+      }
+      r.flashEval.chapters = arr;
+      renderClassAccessModal();
+    },
+    _newFlashEvalId() {
+      const r = ensureDraftRule(teacherAccessState.selectedClassCode);
+      if (!r.flashEval) return;
+      r.flashEval.id = 'EV_' + new Date().toISOString().slice(0, 10).replace(/-/g, '') + '_' + String(Math.floor(100 + Math.random() * 899));
+      r.flashEval.active = true;
+      renderClassAccessModal();
     }
   };
   window.openClassAccessModal = openClassAccessModal;

@@ -1,5 +1,5 @@
 /* ==========================================================================
- * PACK ERGONOMIE EXERCICE « ZAPMATHS » — v222
+ * PACK ERGONOMIE EXERCICE « ZAPMATHS » — v225
  * Collège Paul Hermann (Maths 4e)
  * 1. ⌨️ Clavier mathématique tactile complet ancré en bas (inputmode="none" sur
  *    smartphone/tablette, pavé 0-9 + symboles maths + raccourci calculatrice + ↵)
@@ -1137,5 +1137,532 @@
 
   window.renderStudentMasteryRosetteHtml = renderStudentMasteryRosetteHtml;
   window.renderSegmentedBarHtml = renderSegmentedBarHtml;
+
+
+  /* ==========================================================================
+   * PARTIE 4 : 🎯 DEVOIR FLASH / MINI-ÉVAL CHRONOMÉTRÉE POUSSÉE PAR CLASSE (v225)
+   * ========================================================================== */
+  const PH_FLASH_EVAL_STORAGE_KEY = 'ph_maths4e_flash_evals_v1';
+
+  const feRun = {
+    active: false,
+    phase: 'idle', // 'idle' | 'playing' | 'summary' | 'review'
+    cfg: null,
+    questions: [],
+    idx: 0,
+    answers: [],
+    startTs: 0,
+    remSec: 0,
+    timerHandle: null,
+    resultRecord: null
+  };
+
+  function loadStudentFlashEvalsMap() {
+    try {
+      const raw = localStorage.getItem(PH_FLASH_EVAL_STORAGE_KEY);
+      if (raw) {
+        const p = JSON.parse(raw);
+        if (p && typeof p === 'object') return p;
+      }
+    } catch (e) {}
+    return {};
+  }
+
+  function saveStudentFlashEvalsMap(map) {
+    try { localStorage.setItem(PH_FLASH_EVAL_STORAGE_KEY, JSON.stringify(map || {})); } catch (e) {}
+  }
+
+  function formatFeClock(sec) {
+    const s = Math.max(0, Math.floor(Number(sec) || 0));
+    const m = Math.floor(s / 60);
+    const r = s % 60;
+    return `${String(m).padStart(2, '0')}:${String(r).padStart(2, '0')}`;
+  }
+
+  function formatGradeHalf(score, total, scale) {
+    if (!total) return 0;
+    const raw = (score / total) * scale;
+    return Math.round(raw * 2) / 2;
+  }
+
+  function fmtFrNum(v) {
+    return String(v).replace('.', ',');
+  }
+
+  function getActiveFlashEvalBannerHtml() {
+    if (isTeacherHub()) return '';
+    const cfg = (window.PH_ACCESS && window.PH_ACCESS.getFlashEval) ? window.PH_ACCESS.getFlashEval() : null;
+    if (!cfg || !cfg.active) return '';
+
+    const map = loadStudentFlashEvalsMap();
+    const rec = map[cfg.id] || null;
+    const attemptsUsed = rec ? (Number(rec.attempts) || 1) : 0;
+    const maxAtt = Number(cfg.maxAttempts);
+    const canTake = (maxAtt === 0) || (attemptsUsed < maxAtt);
+
+    const metaParts = [
+      `${cfg.nbQ} questions`,
+      cfg.durationMin > 0 ? `⏳ ${cfg.durationMin} min` : 'Sans chrono',
+      `Barème /${cfg.scale}`,
+      cfg.noCalc ? '🚫 Sans calculatrice' : '🧮 Calculatrice autorisée'
+    ];
+    if (cfg.dueDate) {
+      const parts = cfg.dueDate.split('-');
+      const dFr = parts.length === 3 ? `${parts[2]}/${parts[1]}/${parts[0]}` : cfg.dueDate;
+      metaParts.push(`📅 Avant le ${dFr}`);
+    }
+
+    if (rec && !canTake) {
+      return `
+        <div class="ph-feval-banner is-done" role="region" aria-label="Mini-évaluation rendue">
+          <div class="ph-fev-left">
+            <span class="ph-fev-kicker">✅ MINI-ÉVAL RENDUE &amp; TRANSMISE AU PROFESSEUR</span>
+            <div class="ph-fev-title">${esc(cfg.title)} — <strong>Note : ${fmtFrNum(rec.grade)} / ${rec.scale}</strong> (${rec.score}/${rec.total})</div>
+            <div class="ph-fev-meta">${rec.code ? `Code Pronote : <code>${esc(rec.code)}</code> • ` : ''}Temps : ${formatFeClock(rec.elapsedSec)}</div>
+          </div>
+          <div style="display:flex; gap:7px; flex-wrap:wrap;">
+            <button type="button" class="btn btn-secondary ph-fev-btn" onclick="window.PH_FLASH_EVAL.review('${esc(cfg.id)}')">👁️ Voir ma copie</button>
+          </div>
+        </div>`;
+    }
+
+    const attLabel = maxAtt === 1 ? '🔒 1 seul essai' : (maxAtt === 2 ? `🔁 Essai ${attemptsUsed + 1} / 2` : '♾️ Essais libres');
+    return `
+      <div class="ph-feval-banner" role="region" aria-label="Devoir flash à faire">
+        <div class="ph-fev-left">
+          <span class="ph-fev-kicker">🎯 DEVOIR FLASH / MINI-ÉVAL DE TA CLASSE • ${attLabel}</span>
+          <div class="ph-fev-title">${esc(cfg.title)}${rec ? ` <span style="font-size:0.82rem; font-weight:800; color:#15803d;">(Dernière note : ${fmtFrNum(rec.grade)}/${rec.scale})</span>` : ''}</div>
+          <div class="ph-fev-meta">${metaParts.join(' • ')}</div>
+        </div>
+        <div style="display:flex; gap:7px; flex-wrap:wrap; align-items:center;">
+          ${rec ? `<button type="button" class="btn btn-secondary ph-fev-btn" onclick="window.PH_FLASH_EVAL.review('${esc(cfg.id)}')">👁️ Ma copie</button>` : ''}
+          <button type="button" class="btn btn-primary ph-fev-btn" onclick="window.PH_FLASH_EVAL.start()">▶ Démarrer l’épreuve</button>
+        </div>
+      </div>`;
+  }
+
+  function _chIdToDuelTheme(chId) {
+    const map = {
+      'nombres-relatifs': 'relatifs',
+      'fractions': 'fractions',
+      'calcul-litteral-equations': 'equations',
+      'puissances': 'puissances',
+      'pythagore': 'pythagore',
+      'thales': 'thales',
+      'cosinus': 'cosinus',
+      'produit-en-croix': 'prop',
+      'grandeurs-composees': 'vitesses',
+      'statistiques': 'stats',
+      'probabilites': 'probas',
+      'espace-volumes': 'volumes',
+      'transformations': 'transformations',
+      'arithmetique': 'arithmetique',
+      'triangles-egaux': 'triangles_egaux',
+      'milieux-cercle-circonscrit': 'milieux_cercle',
+      'notion-fonction': 'fonctions',
+      'pensee-informatique-scratch': 'scratch',
+      'modeles-en-barres': 'prop'
+    };
+    return map[chId] || 'mix';
+  }
+
+  function buildFlashEvalQuestions(cfg) {
+    const targetN = Number(cfg.nbQ) === 10 ? 10 : 5;
+    const sources = Array.isArray(cfg.chapters) && cfg.chapters.length ? cfg.chapters : ['__auto__'];
+    const out = [];
+    const seen = new Set();
+
+    const tryPush = (qObj) => {
+      if (!qObj || !qObj.question || !qObj.answer) return false;
+      const key = stripHtml(qObj.question);
+      if (!key || seen.has(key)) return false;
+      seen.add(key);
+      out.push(qObj);
+      return true;
+    };
+
+    let guard = 0;
+    while (out.length < targetN && guard < targetN * 24) {
+      guard++;
+      const src = sources[(out.length + guard) % sources.length];
+
+      if (src === '__tables__' && typeof window.genUnifiedBelt10Questions === 'function') {
+        const arr = window.genUnifiedBelt10Questions('tables_verte') || [];
+        const it = arr[Math.floor(Math.random() * arr.length)];
+        if (it) tryPush({ source: 'Tables (2–10)', question: it.q, answer: it.a, detail: it.explain || '' });
+        continue;
+      }
+
+      if (src === '__auto__' && typeof AUTOMATISMES_BANK !== 'undefined' && Array.isArray(AUTOMATISMES_BANK)) {
+        const okPool = AUTOMATISMES_BANK.filter(it => !(window.PH_ACCESS && window.PH_ACCESS.isAutomatismeUnlocked) || window.PH_ACCESS.isAutomatismeUnlocked(it.n));
+        const pool = okPool.length ? okPool : AUTOMATISMES_BANK;
+        const picked = pool[Math.floor(Math.random() * pool.length)];
+        if (picked && typeof picked.gen === 'function') {
+          const g = picked.gen();
+          if (g) tryPush({ source: `Automatisme #${picked.n} — ${picked.title}`, question: g.question, answer: g.answer, detail: g.detail || '' });
+        }
+        continue;
+      }
+
+      let added = false;
+      if (typeof CHAPTERS !== 'undefined' && Array.isArray(CHAPTERS)) {
+        const ch = CHAPTERS.find(c => c.id === src);
+        if (ch && Array.isArray(ch.flashGenerators) && ch.flashGenerators.length) {
+          const fn = ch.flashGenerators[Math.floor(Math.random() * ch.flashGenerators.length)];
+          const it = fn();
+          if (it && it.question && it.answer) {
+            const plainAns = stripHtml(it.answer);
+            const eligible = (typeof window.isFreeAnswerEligible === 'function') ? window.isFreeAnswerEligible(plainAns) : (plainAns.length <= 24);
+            if (eligible || guard > targetN * 10) {
+              added = tryPush({ source: ch.title, question: it.question, answer: it.answer, detail: it.detail || '' });
+            }
+          }
+        }
+      }
+      if (!added && typeof window.genDuelQuestion === 'function') {
+        const dq = window.genDuelQuestion(_chIdToDuelTheme(src), 2);
+        if (dq && Array.isArray(dq.options) && dq.options[dq.correctIdx] !== undefined) {
+          tryPush({
+            source: dq.cat || 'Maths 4e',
+            question: dq.q,
+            answer: dq.options[dq.correctIdx],
+            detail: dq.explain || '',
+            qcmOptions: dq.options,
+            qcmCorrectIdx: dq.correctIdx
+          });
+        }
+      }
+    }
+    return out;
+  }
+
+  function stopFeTimer() {
+    if (feRun.timerHandle) {
+      clearInterval(feRun.timerHandle);
+      feRun.timerHandle = null;
+    }
+  }
+
+  function ensureFlashEvalOverlay() {
+    injectZapUxStyles();
+    let ov = document.getElementById('phFlashEvalOverlay');
+    if (!ov) {
+      ov = document.createElement('div');
+      ov.id = 'phFlashEvalOverlay';
+      ov.setAttribute('role', 'dialog');
+      ov.setAttribute('aria-modal', 'true');
+      ov.setAttribute('aria-label', 'Devoir Flash chronométré');
+      document.body.appendChild(ov);
+    }
+    return ov;
+  }
+
+  function startFlashEval() {
+    const cfg = (window.PH_ACCESS && window.PH_ACCESS.getFlashEval) ? window.PH_ACCESS.getFlashEval() : null;
+    if (!cfg || !cfg.active) {
+      if (typeof window.phUiToast === 'function') window.phUiToast('Aucune mini-évaluation active pour ta classe.', 'warn');
+      return;
+    }
+    const map = loadStudentFlashEvalsMap();
+    const prev = map[cfg.id];
+    const used = prev ? (Number(prev.attempts) || 1) : 0;
+    if (Number(cfg.maxAttempts) > 0 && used >= Number(cfg.maxAttempts)) {
+      reviewFlashEval(cfg.id);
+      return;
+    }
+
+    const questions = buildFlashEvalQuestions(cfg);
+    if (!questions.length) {
+      if (typeof window.phUiToast === 'function') window.phUiToast('Impossible de générer les questions de cette évaluation.', 'warn');
+      return;
+    }
+
+    stopFeTimer();
+    feRun.active = true;
+    feRun.phase = 'playing';
+    feRun.cfg = cfg;
+    feRun.questions = questions;
+    feRun.idx = 0;
+    feRun.answers = [];
+    feRun.startTs = Date.now();
+    feRun.remSec = (Number(cfg.durationMin) || 0) * 60;
+    feRun.resultRecord = null;
+
+    if (typeof window.syncStudentCalcLock === 'function') window.syncStudentCalcLock();
+    if (window.PH_TTS && window.PH_TTS.stop) window.PH_TTS.stop();
+
+    if (feRun.remSec > 0) {
+      feRun.timerHandle = setInterval(() => {
+        if (!feRun.active || feRun.phase !== 'playing') { stopFeTimer(); return; }
+        const elapsed = Math.floor((Date.now() - feRun.startTs) / 1000);
+        feRun.remSec = Math.max(0, (Number(feRun.cfg.durationMin) * 60) - elapsed);
+        const clk = document.getElementById('phFeClock');
+        if (clk) {
+          clk.textContent = formatFeClock(feRun.remSec);
+          clk.parentElement && clk.parentElement.classList.toggle('is-urgent', feRun.remSec <= 60);
+        }
+        if (feRun.remSec <= 0) {
+          stopFeTimer();
+          finishFlashEval(true);
+        }
+      }, 500);
+    }
+
+    renderFlashEvalOverlay();
+  }
+
+  function submitFlashEvalAnswer(skip, qcmIdx) {
+    if (!feRun.active || feRun.phase !== 'playing') return;
+    const q = feRun.questions[feRun.idx];
+    if (!q) return;
+
+    let userVal = '';
+    let isOk = false;
+    if (!skip) {
+      if (typeof qcmIdx === 'number' && Array.isArray(q.qcmOptions)) {
+        userVal = stripHtml(q.qcmOptions[qcmIdx] || '');
+        isOk = (qcmIdx === q.qcmCorrectIdx);
+      } else {
+        const inp = document.getElementById('phFeInput');
+        userVal = inp ? inp.value.trim() : '';
+        if (userVal) {
+          if (typeof window.evaluateStudentTypedAnswer === 'function') {
+            const ev = window.evaluateStudentTypedAnswer(userVal, q.answer, q, q.source);
+            isOk = !!(ev && ev.ok);
+          } else if (typeof window.checkFreeMathAnswer === 'function') {
+            const chk = window.checkFreeMathAnswer(userVal, stripHtml(q.answer));
+            isOk = !!(chk && chk.ok);
+          } else {
+            isOk = userVal.toLowerCase() === stripHtml(q.answer).toLowerCase();
+          }
+        }
+      }
+    }
+
+    feRun.answers.push({
+      q: stripHtml(q.question).slice(0, 140),
+      qHtml: q.question,
+      user: skip ? 'Passée' : (userVal || 'Vide'),
+      ans: stripHtml(q.answer).slice(0, 60),
+      ansHtml: q.answer,
+      detail: q.detail || '',
+      ok: isOk
+    });
+
+    feRun.idx++;
+    closeKeypad(false);
+    if (feRun.idx >= feRun.questions.length) {
+      finishFlashEval(false);
+    } else {
+      renderFlashEvalOverlay();
+    }
+  }
+
+  function finishFlashEval(timedOut) {
+    stopFeTimer();
+    const cfg = feRun.cfg;
+    if (!cfg) return;
+    while (feRun.answers.length < feRun.questions.length) {
+      const q = feRun.questions[feRun.answers.length];
+      feRun.answers.push({
+        q: stripHtml(q.question).slice(0, 140),
+        qHtml: q.question,
+        user: timedOut ? 'Temps écoulé' : 'Passée',
+        ans: stripHtml(q.answer).slice(0, 60),
+        ansHtml: q.answer,
+        detail: q.detail || '',
+        ok: false
+      });
+    }
+
+    const total = feRun.questions.length;
+    const okCount = feRun.answers.filter(a => a.ok).length;
+    const pct = total ? Math.round((okCount / total) * 100) : 0;
+    const scale = Number(cfg.scale) === 20 ? 20 : 10;
+    const grade = formatGradeHalf(okCount, total, scale);
+    const elapsedSec = Math.max(1, Math.floor((Date.now() - feRun.startTs) / 1000));
+    const valCode = (typeof window.buildAutoValidationCode === 'function')
+      ? window.buildAutoValidationCode(okCount, total, 'EVL')
+      : '';
+
+    const map = loadStudentFlashEvalsMap();
+    const prev = map[cfg.id];
+    const nextAttempts = (prev ? (Number(prev.attempts) || 1) : 0) + 1;
+    const compactDetails = feRun.answers.map(a => ({
+      q: a.q,
+      user: String(a.user || '').slice(0, 40),
+      ans: a.ans,
+      ok: !!a.ok
+    }));
+
+    const rec = {
+      id: cfg.id,
+      title: cfg.title,
+      score: okCount,
+      total,
+      pct,
+      grade,
+      scale,
+      elapsedSec,
+      attempts: nextAttempts,
+      completedAt: new Date().toISOString(),
+      code: valCode,
+      details: compactDetails
+    };
+
+    if (!prev || rec.score >= (Number(prev.score) || 0) || Number(cfg.maxAttempts) === 1) {
+      map[cfg.id] = rec;
+    } else {
+      map[cfg.id] = { ...prev, attempts: nextAttempts };
+    }
+    saveStudentFlashEvalsMap(map);
+
+    try {
+      if (typeof window.saveLocalExStats === 'function') {
+        window.saveLocalExStats('ex_mini_eval', okCount * 10 + 15, pct);
+      }
+      if (window.PH_CLOUD && window.PH_CLOUD.logActivity) {
+        window.PH_CLOUD.logActivity('MINI_EVAL', cfg.id, okCount, total, pct, [`${grade}/${scale}`]);
+      }
+      if (window.PH_CLOUD && window.PH_CLOUD.schedulePush) {
+        window.PH_CLOUD.schedulePush(true);
+      }
+      if (typeof window.flushPendingCloudSyncNow === 'function') {
+        window.flushPendingCloudSyncNow();
+      }
+    } catch (e) {}
+
+    feRun.phase = 'summary';
+    feRun.resultRecord = rec;
+    if (typeof window.syncStudentCalcLock === 'function') window.syncStudentCalcLock();
+    if (typeof window.renderPassportBar === 'function') window.renderPassportBar();
+    if (typeof window.renderStudentMissionCards === 'function') window.renderStudentMissionCards();
+    renderFlashEvalOverlay();
+  }
+
+  function reviewFlashEval(evalId) {
+    const map = loadStudentFlashEvalsMap();
+    const rec = map[evalId];
+    if (!rec) return;
+    stopFeTimer();
+    feRun.active = true;
+    feRun.phase = 'review';
+    feRun.resultRecord = rec;
+    feRun.cfg = (window.PH_ACCESS && window.PH_ACCESS.getFlashEval) ? window.PH_ACCESS.getFlashEval() : null;
+    feRun.answers = (rec.details || []).map(d => ({ ...d, qHtml: esc(d.q), ansHtml: esc(d.ans), detail: '' }));
+    renderFlashEvalOverlay();
+  }
+
+  function closeFlashEvalOverlay() {
+    if (feRun.phase === 'playing') {
+      const ok = window.confirm('Attention : si tu quittes maintenant, ta copie sera soumise avec les questions restantes non répondues. Continuer ?');
+      if (!ok) return;
+      finishFlashEval(false);
+      return;
+    }
+    stopFeTimer();
+    closeKeypad(false);
+    feRun.active = false;
+    feRun.phase = 'idle';
+    const ov = document.getElementById('phFlashEvalOverlay');
+    if (ov) ov.classList.remove('is-open');
+    if (typeof window.syncStudentCalcLock === 'function') window.syncStudentCalcLock();
+    if (typeof window.renderStudentMissionCards === 'function') window.renderStudentMissionCards();
+  }
+
+  function renderFlashEvalOverlay() {
+    const ov = ensureFlashEvalOverlay();
+    if (feRun.phase === 'playing') {
+      const cfg = feRun.cfg;
+      const q = feRun.questions[feRun.idx];
+      const pctProg = Math.round((feRun.idx / feRun.questions.length) * 100);
+      const safeQ = typeof window.phSanitizeMathHtml === 'function' ? window.phSanitizeMathHtml(q.question) : q.question;
+      const useQcm = Array.isArray(q.qcmOptions) && q.qcmOptions.length && (typeof window.isFreeAnswerEligible === 'function' && !window.isFreeAnswerEligible(stripHtml(q.answer)));
+
+      ov.innerHTML = `
+        <div class="ph-fev-modal">
+          <div class="ph-fev-top">
+            <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+              <strong>🎯 ${esc(cfg.title)}</strong>
+              <span class="ph-fev-pill">Q ${feRun.idx + 1} / ${feRun.questions.length}</span>
+              ${cfg.noCalc ? '<span class="ph-fev-pill is-warn">🚫 Sans calculatrice</span>' : ''}
+            </div>
+            <div style="display:flex; align-items:center; gap:8px;">
+              ${cfg.durationMin > 0 ? `<span class="ph-fev-clock ${feRun.remSec <= 60 ? 'is-urgent' : ''}">⏳ <strong id="phFeClock">${formatFeClock(feRun.remSec)}</strong></span>` : ''}
+              <button type="button" class="btn btn-secondary" style="padding:4px 10px; font-size:0.78rem;" onclick="window.PH_FLASH_EVAL.close()">✕ Rendre</button>
+            </div>
+          </div>
+          <div class="auto-progress-bar" style="width:100%;"><div class="auto-progress-fill" style="width:${pctProg}%;"></div></div>
+          <div style="font-size:0.78rem; font-weight:800; color:#4f46e5; text-transform:uppercase; text-align:center;">${esc(q.source || 'Maths 4e')}</div>
+          <div class="auto-question-box">${safeQ}</div>
+
+          ${useQcm ? `
+            <div class="sg-opts-grid" style="width:100%;">
+              ${q.qcmOptions.map((opt, i) => `<button type="button" class="sg-opt-btn" onclick="window.PH_FLASH_EVAL.submit(false, ${i})">${opt}</button>`).join('')}
+            </div>
+            <div class="ph-zap-helper-row">
+              <button type="button" class="ph-idk-link" onclick="window.PH_FLASH_EVAL.submit(true)">Je ne sais pas (passer)</button>
+            </div>
+          ` : `
+            <div class="auto-draft-row" style="width:100%;">
+              <input type="text" id="phFeInput" class="auto-draft-input" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Ta réponse…" onkeydown="if(event.key==='Enter'){ event.preventDefault(); window.PH_FLASH_EVAL.submit(false); }">
+              <button type="button" class="btn btn-primary" onclick="window.PH_FLASH_EVAL.submit(false)">Valider →</button>
+            </div>
+            <div class="ph-zap-helper-row">
+              <button type="button" class="ph-idk-link" onclick="window.PH_FLASH_EVAL.submit(true)">Je ne sais pas (passer)</button>
+            </div>
+          `}
+        </div>`;
+      ov.classList.add('is-open');
+      if (window.PH_TTS && window.PH_TTS.decorate) window.PH_TTS.decorate(ov);
+      if (!useQcm) {
+        setTimeout(() => {
+          const inp = document.getElementById('phFeInput');
+          if (inp) inp.focus();
+        }, 40);
+      }
+      return;
+    }
+
+    const rec = feRun.resultRecord;
+    if (!rec) return;
+    const isPass = rec.pct >= 50;
+    ov.innerHTML = `
+      <div class="ph-fev-modal">
+        <div class="ph-fev-top">
+          <strong>${feRun.phase === 'review' ? '👁️ Ma copie corrigée' : '🏁 Mini-éval terminée & envoyée !'} — ${esc(rec.title)}</strong>
+          <button type="button" class="btn btn-secondary" style="padding:4px 10px;" onclick="window.PH_FLASH_EVAL.close()">✕ Fermer</button>
+        </div>
+        <div style="background:${isPass ? 'linear-gradient(135deg,#f0fdf4,#ecfeff)' : '#fef2f2'}; border:2px solid ${isPass ? '#16a34a' : '#f87171'}; border-radius:14px; padding:14px 16px; text-align:center; display:flex; flex-direction:column; gap:6px; align-items:center;">
+          <div style="font-size:1.7rem; font-weight:900; color:${isPass ? '#14532d' : '#991b1b'};">Note : ${fmtFrNum(rec.grade)} / ${rec.scale}</div>
+          <div style="font-size:0.92rem; font-weight:800; color:#334155;">${rec.score} / ${rec.total} bonnes réponses (${rec.pct} %) • ⏱️ ${formatFeClock(rec.elapsedSec)}</div>
+          ${rec.code ? `<div class="auto-code-box" style="margin:4px 0 0;">${esc(rec.code)}</div>` : ''}
+          <div style="font-size:0.78rem; font-weight:700; color:#0369a1;">☁️ Résultat synchronisé automatiquement avec ton professeur.</div>
+        </div>
+        <div style="display:flex; flex-direction:column; gap:6px; max-height:42vh; overflow:auto; text-align:left;">
+          ${feRun.answers.map((a, idx) => `
+            <div style="background:#f8fafc; border:1px solid ${a.ok ? '#86efac' : '#fecaca'}; border-left:4px solid ${a.ok ? '#16a34a' : '#dc2626'}; border-radius:9px; padding:7px 10px; font-size:0.82rem; color:#0f172a;">
+              <div style="font-weight:800;">${a.ok ? '✅' : '❌'} Q${idx + 1}. ${a.qHtml || esc(a.q)}</div>
+              <div style="margin-top:2px;">Ta réponse : <strong style="color:${a.ok ? '#15803d' : '#b91c1c'};">${esc(a.user)}</strong> ${!a.ok ? ` • Attendu : <strong style="color:#15803d;">${a.ansHtml || esc(a.ans)}</strong>` : ''}</div>
+              ${a.detail ? `<div style="font-size:0.76rem; color:#475569; margin-top:2px;">💡 ${a.detail}</div>` : ''}
+            </div>`).join('')}
+        </div>
+        <div style="display:flex; justify-content:flex-end; gap:8px;">
+          <button type="button" class="btn btn-primary" onclick="window.PH_FLASH_EVAL.close()">✓ Retour au Portail</button>
+        </div>
+      </div>`;
+    ov.classList.add('is-open');
+  }
+
+  window.PH_FLASH_EVAL = {
+    STORAGE_KEY: PH_FLASH_EVAL_STORAGE_KEY,
+    loadMap: loadStudentFlashEvalsMap,
+    getBannerHtml: getActiveFlashEvalBannerHtml,
+    start: startFlashEval,
+    submit: submitFlashEvalAnswer,
+    review: reviewFlashEval,
+    close: closeFlashEvalOverlay,
+    isCalcLocked: () => !!(feRun.active && feRun.phase === 'playing' && feRun.cfg && feRun.cfg.noCalc)
+  };
 
 })();

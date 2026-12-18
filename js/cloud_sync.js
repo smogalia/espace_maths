@@ -1,5 +1,5 @@
 /* ==========================================================================
- * MODULE DE SYNCHRONISATION CLOUD PSEUDONYMISÉE — COLLÈGE PAUL HERMANN (v224)
+ * MODULE DE SYNCHRONISATION CLOUD PSEUDONYMISÉE — COLLÈGE PAUL HERMANN (v225)
  * Compte élève complet : Parcours, 12 Exerciseurs, Ceintures, Boss, Cadenas,
  * Objectifs, Flashcards 3D, Leitner, Jeux vs IA, Thèmes & Confort (0 PII)
  * Architecture découplée : Supabase (EU) principal + Copie/Plan B Webhook n8n
@@ -35,6 +35,7 @@ const PH_CLOUD_META_KEY      = 'ph_maths4e_cloud_meta_v1';
 
 const PH_SYNCED_LOCAL_KEYS = [
   'ph_maths4e_belts_v1',
+  'ph_maths4e_flash_evals_v1',
   'ph_maths4e_belt_gamif_v1',
   'ph_maths4e_boss_v1',
   'ph_maths4e_padlock_v1',
@@ -91,6 +92,8 @@ let phCloudDashClassFilter = 'ALL';
 let phCloudShowNeedGroups = false;
 let phCloudShowRegularityPanel = false;
 let phCloudShowBulletinsPanel = false;
+let phCloudShowFlashEvalsPanel = false;
+let phCloudSelectedFlashEvalId = '';
 let phCloudDashActivityFilter = 'all'; // 'all' | 'active7' | 'inactive7' | 'inactive14'
 let phCloudBulletinTone = 'bienveillant'; // 'bienveillant' | 'factuel' | 'court'
 let phCloudBulletinDrafts = {}; // { 'CODE|tone': 'text' }
@@ -722,6 +725,28 @@ function mergeStudentCloudState(remote) {
         byGame
       };
       try { localStorage.setItem('ph_maths4e_games_ai_v1', JSON.stringify(mergedAi)); changed = true; } catch (e) {}
+    }
+
+    // 9b. Merge Mini-évals Flash (ph_maths4e_flash_evals_v1 — union par evalId, sans écraser les copies)
+    if (rKeys.ph_maths4e_flash_evals_v1 && typeof rKeys.ph_maths4e_flash_evals_v1 === 'object') {
+      let loc = {};
+      try { loc = JSON.parse(localStorage.getItem('ph_maths4e_flash_evals_v1') || '{}') || {}; } catch (e) {}
+      const rfe = rKeys.ph_maths4e_flash_evals_v1;
+      Object.keys(rfe).forEach(evId => {
+        const rv = rfe[evId];
+        if (!rv || typeof rv !== 'object') return;
+        const lv = loc[evId];
+        if (!lv) {
+          loc[evId] = rv;
+          changed = true;
+        } else {
+          const maxAtt = Math.max(Number(lv.attempts) || 1, Number(rv.attempts) || 1);
+          const best = (Number(rv.score) || 0) > (Number(lv.score) || 0) ? rv : lv;
+          loc[evId] = { ...best, attempts: maxAtt };
+          if (maxAtt !== lv.attempts || best !== lv) changed = true;
+        }
+      });
+      try { localStorage.setItem('ph_maths4e_flash_evals_v1', JSON.stringify(loc)); } catch (e) {}
     }
 
     // 10. Merge Parcours 4e Mini-défis (mini_rounds)
@@ -2036,6 +2061,7 @@ function renderCloudSyncModalBody() {
             <button type="button" class="btn ${phCloudShowNeedGroups ? 'btn-indigo' : 'btn-secondary'}" style="font-size:0.78rem; ${phCloudShowNeedGroups ? 'background:#4f46e5; color:#fff;' : ''}" onclick="phCloudShowNeedGroups=!phCloudShowNeedGroups; renderCloudSyncModalBody();" title="Répartir automatiquement la classe en 3 groupes de remédiation">📋 Groupes</button>
             <button type="button" class="btn ${phCloudShowRegularityPanel ? 'btn-indigo' : 'btn-secondary'}" style="font-size:0.78rem; ${phCloudShowRegularityPanel ? 'background:#b45309; color:#fff;' : ''}" onclick="phCloudShowRegularityPanel=!phCloudShowRegularityPanel; renderCloudSyncModalBody();" title="Repérer les élèves inactifs (7 j / 14 j) ou jamais connectés et copier des relances Pronote">📉 Relance${(inactive7Cnt + neverConnectedList.length) > 0 ? ` (${inactive7Cnt + neverConnectedList.length})` : ''}</button>
             <button type="button" class="btn ${phCloudShowBulletinsPanel ? 'btn-indigo' : 'btn-secondary'}" style="font-size:0.78rem; ${phCloudShowBulletinsPanel ? 'background:#0f766e; color:#fff;' : ''}" onclick="phCloudShowBulletinsPanel=!phCloudShowBulletinsPanel; renderCloudSyncModalBody();" title="Pré-remplir les appréciations de bulletins Pronote à partir des données Cloud">✍️ Bulletins</button>
+            <button type="button" class="btn ${phCloudShowFlashEvalsPanel ? 'btn-indigo' : 'btn-secondary'}" style="font-size:0.78rem; ${phCloudShowFlashEvalsPanel ? 'background:#4f46e5; color:#fff;' : ''}" onclick="phCloudShowFlashEvalsPanel=!phCloudShowFlashEvalsPanel; renderCloudSyncModalBody();" title="Relevé de notes (/10 ou /20) des Devoirs Flash / Mini-évals par classe">🎯 Notes Éval</button>
             <button type="button" class="btn btn-secondary" style="font-size:0.78rem;" onclick="exportCloudDashboardCsv()" title="Exporter le tableau au format CSV (Excel / LibreOffice / Pronote)">📥 CSV</button>
             <button type="button" class="btn btn-secondary" style="font-size:0.78rem; color:#b91c1c;" onclick="triggerCloudEndOfYearPurge()">🗑️ Purge</button>
           </div>
@@ -2190,6 +2216,8 @@ function renderCloudSyncModalBody() {
               }).join('')}
             </div>
           </div>` : ''}
+
+        ${phCloudShowFlashEvalsPanel ? renderCloudFlashEvalGradebookHtml(allRosters, profiles) : ''}
 
         ${classRows.length ? `
           <div style="display:flex; gap:5px; flex-wrap:wrap; align-items:center;">
@@ -3519,6 +3547,324 @@ if (typeof window.registerCmdTool === 'function') {
     run: () => openInterClassChallengeTbi()
   });
 }
+
+/* ==================== 🎯 RELEVÉ DE NOTES DEVOIRS FLASH / MINI-ÉVALS (v225) ==================== */
+function _collectAllFlashEvalCatalog(profiles) {
+  const byId = {};
+  try {
+    const rawRules = localStorage.getItem('ph_maths4e_class_access_rules_v1');
+    const rules = rawRules ? JSON.parse(rawRules) : {};
+    Object.keys(rules || {}).forEach(clsK => {
+      const fe = rules[clsK] && rules[clsK].flashEval;
+      if (fe && fe.id) {
+        byId[fe.id] = {
+          id: fe.id,
+          title: fe.title || fe.id,
+          scale: Number(fe.scale) === 20 ? 20 : 10,
+          nbQ: Number(fe.nbQ) || 5,
+          active: !!fe.active
+        };
+      }
+    });
+  } catch (e) {}
+
+  (profiles || []).forEach(p => {
+    const feMap = (p.state_json && p.state_json.keys && p.state_json.keys.ph_maths4e_flash_evals_v1) || {};
+    Object.keys(feMap).forEach(evId => {
+      const rec = feMap[evId];
+      if (!rec || typeof rec !== 'object') return;
+      if (!byId[evId]) {
+        byId[evId] = {
+          id: evId,
+          title: rec.title || evId,
+          scale: Number(rec.scale) === 20 ? 20 : 10,
+          nbQ: Number(rec.total) || 5,
+          active: false
+        };
+      }
+    });
+  });
+
+  return Object.values(byId).sort((a, b) => (b.active ? 1 : 0) - (a.active ? 1 : 0) || b.id.localeCompare(a.id));
+}
+
+function _buildFlashEvalGradeRows(evalId, allRosters, profiles) {
+  const codeToProf = {};
+  (profiles || []).forEach(p => {
+    const c = String(p.student_code || '').toUpperCase();
+    if (c) codeToProf[c] = p;
+  });
+
+  const rowsMap = {};
+  const classesArr = (typeof appState !== 'undefined' && Array.isArray(appState.classes)) ? appState.classes : [];
+
+  Object.keys(allRosters || {}).forEach(cid => {
+    const clsObj = classesArr.find(c => c.id === cid);
+    const clsCodeFallback = clsObj ? inferClassCodeFromName(clsObj.name) : '4E';
+    const rObj = allRosters[cid] || {};
+    Object.keys(rObj).forEach(stName => {
+      const code = String(rObj[stName] || '').trim().toUpperCase();
+      const cls = (inferClassCodeFromStudentCode(code) || clsCodeFallback || '4E').toUpperCase();
+      if (phCloudDashClassFilter !== 'ALL' && cls !== phCloudDashClassFilter) return;
+      const prof = code ? codeToProf[code] : null;
+      const feMap = (prof && prof.state_json && prof.state_json.keys && prof.state_json.keys.ph_maths4e_flash_evals_v1) || {};
+      const rec = feMap[evalId] || null;
+      const key = code || `${cls}|${stName}`;
+      rowsMap[key] = { name: stName, code: code || '—', cls, rec };
+    });
+  });
+
+  const codeToName = {};
+  Object.values(allRosters || {}).forEach(rObj => {
+    Object.keys(rObj || {}).forEach(nm => { codeToName[String(rObj[nm]).toUpperCase()] = nm; });
+  });
+  (profiles || []).forEach(p => {
+    const code = String(p.student_code || '').toUpperCase();
+    const cls = String(p.class_code || inferClassCodeFromStudentCode(code) || '4E').toUpperCase();
+    if (phCloudDashClassFilter !== 'ALL' && cls !== phCloudDashClassFilter) return;
+    const feMap = (p.state_json && p.state_json.keys && p.state_json.keys.ph_maths4e_flash_evals_v1) || {};
+    const rec = feMap[evalId] || null;
+    if (!rowsMap[code]) {
+      rowsMap[code] = { name: codeToName[code] || `(${code})`, code, cls, rec };
+    } else if (rec && !rowsMap[code].rec) {
+      rowsMap[code].rec = rec;
+    }
+  });
+
+  return Object.values(rowsMap).sort((a, b) => {
+    if (!!b.rec !== !!a.rec) return b.rec ? 1 : -1;
+    if (a.rec && b.rec && b.rec.grade !== a.rec.grade) return b.rec.grade - a.rec.grade;
+    return a.name.localeCompare(b.name, 'fr');
+  });
+}
+
+function renderCloudFlashEvalGradebookHtml(allRosters, profiles) {
+  const catalog = _collectAllFlashEvalCatalog(profiles);
+  if (!catalog.length) {
+    return `
+      <div style="background:#eef2ff; border:1.5px solid #a5b4fc; border-left:5px solid #4f46e5; border-radius:13px; padding:12px 14px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+        <div>
+          <strong style="font-size:0.88rem; color:#312e81;">🎯 Aucune Mini-éval Flash configurée ou rendue pour le moment</strong>
+          <div style="font-size:0.75rem; color:#4338ca; font-weight:600;">Active une Mini-éval chronométrée (/10 ou /20) dans « 🔐 Accès Élèves par Classe » pour voir apparaître ici les copies et notes en direct.</div>
+        </div>
+        <button type="button" class="btn btn-primary" style="font-size:0.78rem;" onclick="document.getElementById('cloudSyncModalOverlay').style.display='none'; window.openClassAccessModal && window.openClassAccessModal();">⚙️ Créer une Mini-éval</button>
+      </div>`;
+  }
+
+  if (!phCloudSelectedFlashEvalId || !catalog.some(c => c.id === phCloudSelectedFlashEvalId)) {
+    phCloudSelectedFlashEvalId = catalog[0].id;
+  }
+  const curEval = catalog.find(c => c.id === phCloudSelectedFlashEvalId) || catalog[0];
+  const gRows = _buildFlashEvalGradeRows(curEval.id, allRosters, profiles);
+  const doneRows = gRows.filter(r => !!r.rec);
+  const scale = doneRows[0] ? doneRows[0].rec.scale : curEval.scale;
+  const pctDone = gRows.length ? Math.round((doneRows.length / gRows.length) * 100) : 0;
+  const grades = doneRows.map(r => Number(r.rec.grade) || 0);
+  const avgGrade = grades.length ? (grades.reduce((a, b) => a + b, 0) / grades.length) : 0;
+  const minGrade = grades.length ? Math.min(...grades) : 0;
+  const maxGrade = grades.length ? Math.max(...grades) : 0;
+  const aboveHalf = grades.filter(g => g >= scale / 2).length;
+  const fmtG = (v) => Number(v).toFixed(1).replace(/\.0$/, '').replace('.', ',');
+
+  return `
+    <div style="background:#eef2ff; border:1.5px solid #a5b4fc; border-left:5px solid #4f46e5; border-radius:13px; padding:11px 13px; display:flex; flex-direction:column; gap:9px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+        <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+          <strong style="font-size:0.88rem; color:#312e81;">🎯 Relevé de Notes — Devoirs Flash / Mini-évals</strong>
+          <select class="hub-select" style="padding:4px 8px; font-size:0.77rem; font-weight:800; max-width:280px;" onchange="phCloudSelectedFlashEvalId=this.value; renderCloudSyncModalBody();">
+            ${catalog.map(c => `<option value="${_cloudEsc(c.id)}" ${c.id === curEval.id ? 'selected' : ''}>${c.active ? '🟢 ' : ''}${_cloudEsc(c.title)} (${_cloudEsc(c.id)})</option>`).join('')}
+          </select>
+        </div>
+        <div style="display:flex; gap:6px; flex-wrap:wrap;">
+          <button type="button" class="btn btn-secondary" style="padding:4px 9px; font-size:0.74rem;" onclick="document.getElementById('cloudSyncModalOverlay').style.display='none'; window.openClassAccessModal && window.openClassAccessModal();">⚙️ Configurer</button>
+          <button type="button" class="btn btn-secondary" style="padding:4px 9px; font-size:0.74rem;" onclick="exportCloudFlashEvalCsv('${_cloudEsc(curEval.id)}')">📥 CSV Pronote</button>
+          <button type="button" class="btn btn-primary" style="padding:4px 9px; font-size:0.74rem;" onclick="printCloudFlashEvalPdf('${_cloudEsc(curEval.id)}')">🖨️ Relevé PDF</button>
+        </div>
+      </div>
+
+      <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(135px, 1fr)); gap:7px;">
+        <div style="background:#ffffff; border:1px solid #c7d2fe; border-radius:9px; padding:7px; text-align:center;">
+          <div style="font-size:0.7rem; font-weight:800; color:#4338ca;">📨 Copies rendues</div>
+          <div style="font-size:1.05rem; font-weight:900; color:#1e1b4b;">${doneRows.length} / ${gRows.length} (${pctDone} %)</div>
+        </div>
+        <div style="background:#ffffff; border:1px solid #c7d2fe; border-radius:9px; padding:7px; text-align:center;">
+          <div style="font-size:0.7rem; font-weight:800; color:#4338ca;">📊 Moyenne classe</div>
+          <div style="font-size:1.05rem; font-weight:900; color:#2563eb;">${grades.length ? `${fmtG(avgGrade)} / ${scale}` : '—'}</div>
+        </div>
+        <div style="background:#ffffff; border:1px solid #c7d2fe; border-radius:9px; padding:7px; text-align:center;">
+          <div style="font-size:0.7rem; font-weight:800; color:#4338ca;">↕️ Min / Max</div>
+          <div style="font-size:1.05rem; font-weight:900; color:#334155;">${grades.length ? `${fmtG(minGrade)} – ${fmtG(maxGrade)}` : '—'}</div>
+        </div>
+        <div style="background:#f0fdf4; border:1px solid #86efac; border-radius:9px; padding:7px; text-align:center;">
+          <div style="font-size:0.7rem; font-weight:800; color:#166534;">✅ ≥ Moyenne</div>
+          <div style="font-size:1.05rem; font-weight:900; color:#15803d;">${grades.length ? `${aboveHalf} / ${doneRows.length}` : '—'}</div>
+        </div>
+      </div>
+
+      <div style="max-height:220px; overflow:auto; border:1px solid #c7d2fe; border-radius:9px; background:#ffffff;">
+        <table style="width:100%; border-collapse:collapse; font-size:0.77rem;">
+          <thead>
+            <tr style="background:#f1f5f9;">
+              <th style="text-align:left; padding:5px 8px; border-bottom:1px solid #cbd5e1;">Élève</th>
+              <th style="text-align:center; padding:5px 5px; border-bottom:1px solid #cbd5e1;">Statut</th>
+              <th style="text-align:center; padding:5px 5px; border-bottom:1px solid #cbd5e1;">Score</th>
+              <th style="text-align:center; padding:5px 5px; border-bottom:1px solid #cbd5e1;">Note</th>
+              <th style="text-align:center; padding:5px 5px; border-bottom:1px solid #cbd5e1;">Temps</th>
+              <th style="text-align:center; padding:5px 6px; border-bottom:1px solid #cbd5e1;">Copie</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${gRows.map(r => {
+              const cEsc = _cloudEsc(r.code).replace(/'/g, "\\'");
+              const evEsc = _cloudEsc(curEval.id).replace(/'/g, "\\'");
+              if (!r.rec) {
+                return `<tr style="border-bottom:1px solid #e2e8f0; background:#f8fafc; color:#64748b;">
+                  <td style="padding:5px 8px; font-weight:700;">${_cloudEsc(r.name)} <span style="font-family:monospace; font-size:0.7rem;">(${_cloudEsc(r.code)})</span></td>
+                  <td style="text-align:center; font-weight:800;">⬜ Non fait</td>
+                  <td style="text-align:center;">—</td>
+                  <td style="text-align:center;">—</td>
+                  <td style="text-align:center;">—</td>
+                  <td style="text-align:center;">—</td>
+                </tr>`;
+              }
+              const okHalf = Number(r.rec.grade) >= (Number(r.rec.scale) / 2);
+              const tMin = Math.floor((Number(r.rec.elapsedSec) || 0) / 60);
+              const tSec = (Number(r.rec.elapsedSec) || 0) % 60;
+              return `<tr style="border-bottom:1px solid #e2e8f0;">
+                <td style="padding:5px 8px; font-weight:800; color:#0f172a;">${_cloudEsc(r.name)} <span style="font-family:monospace; font-size:0.7rem; color:#64748b;">(${_cloudEsc(r.code)})</span></td>
+                <td style="text-align:center; font-weight:900; color:#15803d;">✅ Rendu</td>
+                <td style="text-align:center; font-weight:800;">${r.rec.score}/${r.rec.total} (${r.rec.pct}%)</td>
+                <td style="text-align:center; font-weight:900; font-size:0.84rem; color:${okHalf ? '#15803d' : '#dc2626'};">${fmtG(r.rec.grade)} / ${r.rec.scale}</td>
+                <td style="text-align:center; font-family:monospace; color:#475569;">${tMin}:${String(tSec).padStart(2, '0')}</td>
+                <td style="text-align:center;">
+                  <button type="button" class="btn btn-secondary" style="padding:2px 7px; font-size:0.71rem;" data-stuname="${_cloudEsc(r.name)}" onclick="openCloudFlashEvalCopyModal('${cEsc}', '${evEsc}', this.dataset.stuname)">👁️ Copie</button>
+                </td>
+              </tr>`;
+            }).join('')}
+          </tbody>
+        </table>
+      </div>
+    </div>`;
+}
+
+function openCloudFlashEvalCopyModal(stuCode, evalId, stuName) {
+  const profiles = (phCloudLastDashData && Array.isArray(phCloudLastDashData.profiles)) ? phCloudLastDashData.profiles : [];
+  const prof = profiles.find(p => String(p.student_code || '').toUpperCase() === String(stuCode || '').toUpperCase());
+  const rec = prof && prof.state_json && prof.state_json.keys && prof.state_json.keys.ph_maths4e_flash_evals_v1 && prof.state_json.keys.ph_maths4e_flash_evals_v1[evalId];
+  if (!rec) { phUiToast('Copie introuvable.', 'warn'); return; }
+
+  let ov = document.getElementById('cloudFeCopyOverlay');
+  if (!ov) {
+    ov = document.createElement('div');
+    ov.id = 'cloudFeCopyOverlay';
+    ov.style.cssText = 'display:none; position:fixed; inset:0; z-index:490; background:rgba(15,23,42,0.84); align-items:center; justify-content:center; padding:12px;';
+    ov.addEventListener('click', (e) => { if (e.target === ov) ov.style.display = 'none'; });
+    document.body.appendChild(ov);
+  }
+  const dt = rec.completedAt ? new Date(rec.completedAt).toLocaleString('fr-FR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) : '';
+  ov.innerHTML = `
+    <div class="v195-modal-card" style="background:#ffffff; color:#0f172a; border-radius:16px; max-width:680px; width:100%; max-height:88vh; overflow:auto; padding:16px 18px; display:flex; flex-direction:column; gap:10px; box-shadow:0 24px 60px rgba(0,0,0,0.45);">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; border-bottom:1.5px solid #e2e8f0; padding-bottom:8px;">
+        <div>
+          <strong style="font-size:1.02rem;">📝 Copie de ${_cloudEsc(stuName || stuCode)} — ${_cloudEsc(rec.title || evalId)}</strong>
+          <div style="font-size:0.76rem; color:#475569; font-weight:700;">Note : <strong>${String(rec.grade).replace('.', ',')} / ${rec.scale}</strong> (${rec.score}/${rec.total} • ${rec.pct} %) ${dt ? `• Rendu le ${dt}` : ''}</div>
+        </div>
+        <button type="button" class="btn btn-secondary" style="padding:4px 10px;" onclick="document.getElementById('cloudFeCopyOverlay').style.display='none'">✕</button>
+      </div>
+      <div style="display:flex; flex-direction:column; gap:6px;">
+        ${(rec.details || []).map((d, i) => `
+          <div style="background:${d.ok ? '#f0fdf4' : '#fef2f2'}; border:1px solid ${d.ok ? '#86efac' : '#fecaca'}; border-left:4px solid ${d.ok ? '#16a34a' : '#dc2626'}; border-radius:9px; padding:7px 10px; font-size:0.8rem;">
+            <div style="font-weight:800;">${d.ok ? '✅' : '❌'} Q${i + 1}. ${_cloudEsc(d.q)}</div>
+            <div style="margin-top:2px;">Réponse élève : <strong style="color:${d.ok ? '#15803d' : '#b91c1c'};">${_cloudEsc(d.user)}</strong> ${!d.ok ? ` • Attendu : <strong style="color:#15803d;">${_cloudEsc(d.ans)}</strong>` : ''}</div>
+          </div>`).join('') || '<div style="font-size:0.8rem; color:#64748b;">Détail question par question non disponible.</div>'}
+      </div>
+    </div>`;
+  ov.style.display = 'flex';
+}
+
+function exportCloudFlashEvalCsv(evalId) {
+  const profiles = (phCloudLastDashData && Array.isArray(phCloudLastDashData.profiles)) ? phCloudLastDashData.profiles : [];
+  const gRows = _buildFlashEvalGradeRows(evalId, loadCloudRosterCodes(), profiles);
+  if (!gRows.length) { phUiToast('Aucune donnée à exporter.', 'warn'); return; }
+  const escCsv = (v) => `"${String(v == null ? '' : v).replace(/"/g, '""')}"`;
+  const hdr = ['Élève', 'Classe', 'Code', 'Statut', 'Score', 'Total', 'Note', 'Barème', 'Pourcentage', 'Durée (s)', 'Date rendu'];
+  const lines = [hdr.map(escCsv).join(';')];
+  gRows.forEach(r => {
+    if (!r.rec) {
+      lines.push([r.name, r.cls, r.code, 'Non fait', '', '', '', '', '', '', ''].map(escCsv).join(';'));
+    } else {
+      const dt = r.rec.completedAt ? new Date(r.rec.completedAt).toLocaleString('fr-FR') : '';
+      lines.push([r.name, r.cls, r.code, 'Rendu', r.rec.score, r.rec.total, String(r.rec.grade).replace('.', ','), r.rec.scale, r.rec.pct + '%', r.rec.elapsedSec || '', dt].map(escCsv).join(';'));
+    }
+  });
+  const blob = new Blob(['\uFEFF' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8;' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `notes_minieval_${evalId}_${phCloudDashClassFilter}.csv`;
+  document.body.appendChild(a);
+  a.click();
+  setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 300);
+  phUiToast(`📥 CSV Notes Pronote téléchargé (${gRows.length} élèves).`);
+}
+
+function printCloudFlashEvalPdf(evalId) {
+  const profiles = (phCloudLastDashData && Array.isArray(phCloudLastDashData.profiles)) ? phCloudLastDashData.profiles : [];
+  const catalog = _collectAllFlashEvalCatalog(profiles);
+  const curEval = catalog.find(c => c.id === evalId) || { id: evalId, title: evalId, scale: 10 };
+  const gRows = _buildFlashEvalGradeRows(evalId, loadCloudRosterCodes(), profiles);
+  const done = gRows.filter(r => !!r.rec);
+  const scale = done[0] ? done[0].rec.scale : curEval.scale;
+  const avg = done.length ? (done.reduce((s, r) => s + Number(r.rec.grade || 0), 0) / done.length).toFixed(1).replace('.', ',') : '—';
+  const clsLbl = phCloudDashClassFilter === 'ALL' ? 'Toutes classes' : `Classe ${phCloudDashClassFilter}`;
+  const today = new Date().toLocaleDateString('fr-FR');
+  const logoUrl = new URL('assets/logo_cph.png', window.location.href).href;
+
+  const css = `
+    @page { size: A4 portrait; margin: 11mm; }
+    body { font-family: 'Segoe UI', Arial, sans-serif; color: #0f172a; margin: 0; font-size: 9pt; }
+    .hdr { display: flex; justify-content: space-between; align-items: center; border-bottom: 2.5px solid #4f46e5; padding-bottom: 8px; margin-bottom: 11px; }
+    .hdr h1 { margin: 0; font-size: 14pt; color: #1e3a8a; }
+    .stats { display: flex; gap: 14px; background: #eef2ff; border: 1.5px solid #a5b4fc; border-radius: 9px; padding: 8px 12px; margin-bottom: 12px; font-weight: 800; }
+    table { width: 100%; border-collapse: collapse; font-size: 8.6pt; }
+    th, td { border: 1px solid #cbd5e1; padding: 4px 7px; }
+    th { background: #f1f5f9; text-align: left; }
+    .c { text-align: center; }
+  `;
+  const body = `
+    <div class="hdr">
+      <div>
+        <div style="font-size:8pt; font-weight:900; color:#4f46e5; text-transform:uppercase;">Collège Paul Hermann • Mathématiques 4e</div>
+        <h1>🎯 Relevé de Notes — ${_cloudEsc(curEval.title)}</h1>
+        <div style="font-size:9pt; color:#475569; font-weight:700;">${_cloudEsc(clsLbl)} • ID : <code>${_cloudEsc(evalId)}</code> • Édité le ${today}</div>
+      </div>
+      <img src="${logoUrl}" alt="Collège Paul Hermann" style="height:16mm; width:auto; border-radius:5px; border:1px solid #cbd5e1;">
+    </div>
+    <div class="stats">
+      <span>📨 Copies rendues : ${done.length} / ${gRows.length}</span>
+      <span>📊 Moyenne : ${avg} / ${scale}</span>
+    </div>
+    <table>
+      <thead><tr><th>Élève</th><th class="c">Code</th><th class="c">Statut</th><th class="c">Score</th><th class="c">Note /${scale}</th><th class="c">Temps</th></tr></thead>
+      <tbody>
+        ${gRows.map(r => {
+          if (!r.rec) return `<tr><td>${_cloudEsc(r.name)}</td><td class="c">${_cloudEsc(r.code)}</td><td class="c">Non fait</td><td class="c">—</td><td class="c">—</td><td class="c">—</td></tr>`;
+          const m = Math.floor((r.rec.elapsedSec || 0) / 60), s = (r.rec.elapsedSec || 0) % 60;
+          return `<tr><td><strong>${_cloudEsc(r.name)}</strong></td><td class="c">${_cloudEsc(r.code)}</td><td class="c">Rendu</td><td class="c">${r.rec.score}/${r.rec.total} (${r.rec.pct}%)</td><td class="c"><strong>${String(r.rec.grade).replace('.', ',')} / ${r.rec.scale}</strong></td><td class="c">${m}:${String(s).padStart(2, '0')}</td></tr>`;
+        }).join('')}
+      </tbody>
+    </table>`;
+  const win = window.open('', '_blank', 'width=900,height=780');
+  if (!win) { phUiToast('Autorise les pop-ups pour imprimer le relevé.', 'warn'); return; }
+  win.document.open();
+  win.document.write(`<!DOCTYPE html><html lang="fr"><head><meta charset="UTF-8"><title>Relevé Mini-éval — ${_cloudEsc(curEval.title)}</title><style>${css}</style></head><body>${body}</body></html>`);
+  win.document.close();
+  win.focus();
+  setTimeout(() => win.print(), 300);
+}
+
+window.openCloudFlashEvalCopyModal = openCloudFlashEvalCopyModal;
+window.exportCloudFlashEvalCsv = exportCloudFlashEvalCsv;
+window.printCloudFlashEvalPdf = printCloudFlashEvalPdf;
 
 window.PH_CLOUD = {
   getConfig: getCloudConfig,

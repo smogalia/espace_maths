@@ -585,7 +585,8 @@ const EX_STORAGE_PREFIX = 'paul_hermann_exerciceur_v1_';
       const inDnb = !!(autoQuiz && autoQuiz.phase === 'playing' && autoQuiz.mode === 'dnb');
       const inCan = !!(typeof stuCan !== 'undefined' && stuCan && stuCan.phase === 'playing');
       const inBelt = !!(typeof stuBelt !== 'undefined' && stuBelt && stuBelt.phase === 'playing');
-      return inDnb || inCan || inBelt;
+      const inFlashEval = !!(window.PH_FLASH_EVAL && window.PH_FLASH_EVAL.isCalcLocked && window.PH_FLASH_EVAL.isCalcLocked());
+      return inDnb || inCan || inBelt || inFlashEval;
     };
 
     function syncStudentCalcLock() {

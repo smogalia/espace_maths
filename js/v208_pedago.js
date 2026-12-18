@@ -367,6 +367,7 @@
       jeux:         { lbl: '🕹️ Ouvrir les Jeux',      fn: "switchStudentTab('jeux');" }
     };
     const wAct = weeklyM && weeklyM.target ? weeklyTargetMap[weeklyM.target] : null;
+    const flashEvalBannerHtml = (window.PH_FLASH_EVAL && window.PH_FLASH_EVAL.getBannerHtml) ? window.PH_FLASH_EVAL.getBannerHtml() : '';
     const weeklyBannerHtml = weeklyM ? `
       <div class="ph-weekly-mission-banner" role="region" aria-label="Mission de la semaine">
         <div class="ph-wm-left">
@@ -387,7 +388,7 @@
       : null;
 
     if (isCollapsed) {
-      host.innerHTML = `${weeklyBannerHtml}
+      host.innerHTML = `${flashEvalBannerHtml}${weeklyBannerHtml}
         <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; padding:6px 12px; background:var(--surface,#fff); border:1px solid var(--border,#cbd5e1); border-radius:12px; font-size:0.8rem; font-weight:800;">
           <span>🧭 Raccourci « Ma séance en 3 actions » masqué</span>
           <button type="button" class="btn btn-secondary" style="padding:3px 10px; font-size:0.74rem;" onclick="localStorage.setItem('ph_maths4e_mission_cards_min_v1','0'); window.renderStudentMissionCards();">Afficher ▾</button>
@@ -406,7 +407,7 @@
     const c3Sub = nbBugs > 0 ? '2 réussites de suite pour nettoyer un bug (+30 XP Mécanicien).' : `${beltsDone}/10 paliers validés — entraîne-toi ou passe l’officiel.`;
     const c3Action = nbBugs > 0 ? "defisSubTab='errors'; prepareErrCleanItem(); switchStudentTab('defis');" : "defisSubTab='belts'; switchStudentTab('defis');";
 
-    host.innerHTML = `${weeklyBannerHtml}
+    host.innerHTML = `${flashEvalBannerHtml}${weeklyBannerHtml}
       <div class="mission3-wrap">
         <div class="mission3-head">
           <span>🧭 <strong>Par quoi commencer ?</strong> (3 actions rapides)</span>
