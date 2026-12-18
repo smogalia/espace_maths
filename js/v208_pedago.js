@@ -517,4 +517,215 @@
   window.renderStudentMissionCards = renderStudentMissionCards;
   window.renderUnifiedTrophyRoomHtml = renderUnifiedTrophyRoomHtml;
   window.openRgpdNoticeModal = openRgpdNoticeModal;
+
+
+  /* ==================== 6. 🔊 LECTURE AUDIO MATHÉMATIQUE (ACCESSIBILITÉ / MODE DYS — v220) ==================== */
+  const TTS_SLOW_KEY = 'ph_maths4e_tts_slow_v1';
+  let _phTtsActiveBtn = null;
+
+  function isTtsSupported() {
+    return typeof window !== 'undefined' && 'speechSynthesis' in window && typeof SpeechSynthesisUtterance === 'function';
+  }
+
+  function isTtsSlow() {
+    try {
+      const saved = localStorage.getItem(TTS_SLOW_KEY);
+      if (saved === '1') return true;
+      if (saved === '0') return false;
+      return !!(document.body && document.body.classList.contains('dys-mode'));
+    } catch (e) { return false; }
+  }
+
+  function updateTtsSlowOptionUi() {
+    const btn = document.getElementById('btnStudentTtsSlow');
+    if (!btn) return;
+    const slow = isTtsSlow();
+    btn.classList.toggle('active', slow);
+    btn.innerHTML = slow
+      ? '<span>🐢 Lecture audio lente (Dys) : ON</span>'
+      : '<span>🔊 Lecture audio : Vitesse normale</span>';
+  }
+
+  function toggleTtsSlow() {
+    const next = !isTtsSlow();
+    try { localStorage.setItem(TTS_SLOW_KEY, next ? '1' : '0'); } catch (e) {}
+    updateTtsSlowOptionUi();
+    if (typeof window.phUiToast === 'function') {
+      window.phUiToast(next ? '🐢 Lecture audio lente activée (confort Dys).' : '⚡ Lecture audio en vitesse normale.');
+    }
+  }
+
+  function mathHtmlToFrenchSpeech(rawHtmlOrText) {
+    if (!rawHtmlOrText) return '';
+    let s = String(rawHtmlOrText);
+    try {
+      const tmp = document.createElement('div');
+      tmp.innerHTML = s;
+      tmp.querySelectorAll('.ph-tts-btn, button.ph-tts-inline-btn, script, style').forEach(el => el.remove());
+      tmp.querySelectorAll('.frac').forEach(el => {
+        const num = el.querySelector('.num');
+        const den = el.querySelector('.den');
+        if (num && den) {
+          el.replaceWith(document.createTextNode(` ${num.textContent.trim()} sur ${den.textContent.trim()} `));
+        }
+      });
+      tmp.querySelectorAll('sup').forEach(el => {
+        const t = el.textContent.trim();
+        let spoken = ` puissance ${t} `;
+        if (t === '2') spoken = ' au carré ';
+        else if (t === '3') spoken = ' au cube ';
+        else if (t === 'e' || t === 'ème' || t === 're' || t === 'er') spoken = t;
+        el.replaceWith(document.createTextNode(spoken));
+      });
+      s = tmp.textContent || tmp.innerText || '';
+    } catch (e) {
+      s = s.replace(/<[^>]+>/g, ' ');
+    }
+
+    return s
+      .replace(/[\u{1F300}-\u{1FAFF}\u2600-\u27BF]/gu, ' ')
+      .replace(/(\d+)\s*\/\s*(\d+)/g, '$1 sur $2')
+      .replace(/10\s*\^\s*([−-]?\d+)/g, '10 puissance $1')
+      .replace(/(\w+)\s*\^\s*2\b/g, '$1 au carré')
+      .replace(/(\w+)\s*\^\s*3\b/g, '$1 au cube')
+      .replace(/\^/g, ' puissance ')
+      .replace(/cm²/gi, ' centimètres carrés ')
+      .replace(/m²/gi, ' mètres carrés ')
+      .replace(/dm²/gi, ' décimètres carrés ')
+      .replace(/mm²/gi, ' millimètres carrés ')
+      .replace(/cm³/gi, ' centimètres cubes ')
+      .replace(/m³/gi, ' mètres cubes ')
+      .replace(/dm³/gi, ' décimètres cubes ')
+      .replace(/km\/h/gi, ' kilomètres par heure ')
+      .replace(/m\/s/gi, ' mètres par seconde ')
+      .replace(/²/g, ' au carré ')
+      .replace(/³/g, ' au cube ')
+      .replace(/√/g, ' racine carrée de ')
+      .replace(/×/g, ' fois ')
+      .replace(/÷/g, ' divisé par ')
+      .replace(/≤/g, ' inférieur ou égal à ')
+      .replace(/≥/g, ' supérieur ou égal à ')
+      .replace(/≠/g, ' différent de ')
+      .replace(/≈/g, ' environ égal à ')
+      .replace(/=/g, ' égal ')
+      .replace(/π/g, ' pi ')
+      .replace(/°/g, ' degrés ')
+      .replace(/%/g, ' pour cent ')
+      .replace(/€/g, ' euros ')
+      .replace(/−/g, ' moins ')
+      .replace(/(^|[\s(])-(\d)/g, '$1 moins $2')
+      .replace(/\+/g, ' plus ')
+      .replace(/\.\.\.|…/g, ' pointillés ')
+      .replace(/\s+/g, ' ')
+      .trim();
+  }
+
+  function stopTts() {
+    try { if (isTtsSupported()) window.speechSynthesis.cancel(); } catch (e) {}
+    if (_phTtsActiveBtn) {
+      _phTtsActiveBtn.classList.remove('is-speaking');
+      const defLbl = _phTtsActiveBtn.dataset.ttsLabel || '🔊';
+      _phTtsActiveBtn.textContent = defLbl;
+      _phTtsActiveBtn = null;
+    }
+  }
+
+  function pickFrenchVoice() {
+    try {
+      const voices = window.speechSynthesis.getVoices() || [];
+      return voices.find(v => /^fr[-_]FR/i.test(v.lang))
+        || voices.find(v => /^fr/i.test(v.lang))
+        || null;
+    } catch (e) { return null; }
+  }
+
+  function speakMathHtml(rawHtmlOrText, btnEl) {
+    if (!isTtsSupported()) {
+      if (typeof window.phUiToast === 'function') window.phUiToast('🔇 Synthèse vocale non disponible sur ce navigateur.', 'warn');
+      return;
+    }
+    const wasSame = !!(btnEl && _phTtsActiveBtn === btnEl && window.speechSynthesis.speaking);
+    stopTts();
+    if (wasSame) return;
+
+    const spoken = mathHtmlToFrenchSpeech(rawHtmlOrText);
+    if (!spoken) return;
+
+    const utter = new SpeechSynthesisUtterance(spoken.slice(0, 950));
+    utter.lang = 'fr-FR';
+    utter.rate = isTtsSlow() ? 0.78 : 0.96;
+    const frV = pickFrenchVoice();
+    if (frV) utter.voice = frV;
+
+    if (btnEl) {
+      _phTtsActiveBtn = btnEl;
+      btnEl.classList.add('is-speaking');
+      btnEl.textContent = btnEl.dataset.ttsStopLabel || '⏹️ Stop';
+    }
+    utter.onend = () => stopTts();
+    utter.onerror = () => stopTts();
+    window.speechSynthesis.speak(utter);
+  }
+
+  function speakElement(elOrSelector, btnEl) {
+    const el = typeof elOrSelector === 'string' ? document.querySelector(elOrSelector) : elOrSelector;
+    if (!el) return;
+    speakMathHtml(el.innerHTML, btnEl);
+  }
+
+  function decorateAudioBoxes(root) {
+    if (!isTtsSupported()) return;
+    const scope = root || document;
+    const targets = scope.querySelectorAll('.auto-question-box, .sg-q-text');
+    targets.forEach(box => {
+      if (box.querySelector(':scope > .ph-tts-btn')) return;
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'ph-tts-btn';
+      btn.dataset.ttsLabel = '🔊';
+      btn.dataset.ttsStopLabel = '⏹️';
+      btn.title = 'Écouter l’énoncé à voix haute (Confort / Dys)';
+      btn.setAttribute('aria-label', 'Écouter l’énoncé à voix haute');
+      btn.textContent = '🔊';
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        speakElement(box, btn);
+      });
+      box.appendChild(btn);
+    });
+  }
+
+  function initStudentTtsObserver() {
+    if (!isTtsSupported() || document.getElementById('viewHub')) return;
+    updateTtsSlowOptionUi();
+    decorateAudioBoxes(document);
+    try {
+      const obs = new MutationObserver(() => {
+        decorateAudioBoxes(document);
+      });
+      const mainEl = document.querySelector('main.portal-main') || document.body;
+      if (mainEl) obs.observe(mainEl, { childList: true, subtree: true });
+    } catch (e) {}
+    window.addEventListener('pagehide', stopTts);
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initStudentTtsObserver);
+  } else {
+    initStudentTtsObserver();
+  }
+
+  window.PH_TTS = {
+    isSupported: isTtsSupported,
+    isSlow: isTtsSlow,
+    toggleSlow: toggleTtsSlow,
+    updateSlowUi: updateTtsSlowOptionUi,
+    mathHtmlToFrenchSpeech,
+    speak: speakMathHtml,
+    speakElement,
+    stop: stopTts,
+    decorate: decorateAudioBoxes
+  };
+  window.toggleStudentTtsSlow = toggleTtsSlow;
+
 })();

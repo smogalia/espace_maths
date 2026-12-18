@@ -354,6 +354,7 @@ const EX_STORAGE_PREFIX = 'paul_hermann_exerciceur_v1_';
       if (tab !== 'jeux' && typeof stopAllStuGameTimers === 'function') {
         stopAllStuGameTimers();
       }
+      if (window.PH_TTS && window.PH_TTS.stop) window.PH_TTS.stop();
       syncStudentCalcLock();
 
       if (advPanel) advPanel.style.display = 'none';
@@ -3885,8 +3886,11 @@ const EX_STORAGE_PREFIX = 'paul_hermann_exerciceur_v1_';
               <button type="button" class="btn btn-secondary" onclick="nextStuErrCopy()">🎲 Autre copie</button>
             </div>
             ${cur ? `
-              <div style="width:100%; max-width:700px; text-align:left; background:#f8fafc; border:1.5px solid #cbd5e1; border-radius:12px; padding:12px 14px;">
-                <div style="font-size:0.76rem; font-weight:900; color:#4f46e5; text-transform:uppercase;">${escapeHtml(cur.chapterLabel)} • ${stuErrGame.revealed ? escapeHtml(cur.title) : '🔎 Copie à analyser'}</div>
+              <div id="stuErrEnonceBox" style="width:100%; max-width:700px; text-align:left; background:#f8fafc; border:1.5px solid #cbd5e1; border-radius:12px; padding:12px 14px;">
+                <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+                  <div style="font-size:0.76rem; font-weight:900; color:#4f46e5; text-transform:uppercase;">${escapeHtml(cur.chapterLabel)} • ${stuErrGame.revealed ? escapeHtml(cur.title) : '🔎 Copie à analyser'}</div>
+                  <button type="button" class="ph-tts-inline-btn" data-tts-label="🔊 Écouter" data-tts-stop-label="⏹️ Stop" onclick="window.PH_TTS && window.PH_TTS.speakElement('#stuErrEnonceBox', this)">🔊 Écouter</button>
+                </div>
                 <div style="font-size:0.95rem; font-weight:700; margin-top:4px;">${cur.enonce}</div>
               </div>
               <div class="err-copy-sheet ${stuErrGame.revealed ? 'is-revealed' : ''}">
@@ -4594,6 +4598,7 @@ const EX_STORAGE_PREFIX = 'paul_hermann_exerciceur_v1_';
     }
 
     function closeStudentMethod() {
+      if (window.PH_TTS && window.PH_TTS.stop) window.PH_TTS.stop();
       stuMethodMode = 'normal';
       document.getElementById('studentMethodModal').classList.remove('open');
     }

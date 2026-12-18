@@ -513,8 +513,11 @@
           ${state.solvedCount > 0 ? `<span class="passport-pill" style="background:#dcfce7; color:#166534;">✅ ${state.solvedCount} réussie${state.solvedCount > 1 ? 's' : ''}</span>` : ''}
         </div>
       </div>
-      <div style="background:#eef2ff; border:1.5px solid #c7d2fe; border-left:5px solid #4f46e5; border-radius:11px; padding:11px 14px; text-align:left;">
-        <div style="font-size:0.74rem; font-weight:900; text-transform:uppercase; color:#4338ca;">${m.icon} ${esc(m.title)}</div>
+      <div id="phRedacEnonceBox" style="background:#eef2ff; border:1.5px solid #c7d2fe; border-left:5px solid #4f46e5; border-radius:11px; padding:11px 14px; text-align:left;">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+          <div style="font-size:0.74rem; font-weight:900; text-transform:uppercase; color:#4338ca;">${m.icon} ${esc(m.title)}</div>
+          <button type="button" class="ph-tts-inline-btn" data-tts-label="🔊 Écouter" data-tts-stop-label="⏹️ Stop" onclick="window.PH_TTS && window.PH_TTS.speakElement('#phRedacEnonceBox', this)">🔊 Écouter</button>
+        </div>
         <div style="font-size:0.96rem; font-weight:700; color:#0f172a; margin-top:4px;">${state.cur.enonce}</div>
       </div>
       ${bodyHtml}`;
