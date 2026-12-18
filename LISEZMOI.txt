@@ -1,28 +1,30 @@
-ESPACE VIDÉOPROJECTION MATHS 4e — COLLÈGE PAUL HERMANN (v220 — Chantier 1/4)
-Lecture Audio Mathématique des Énoncés (Accessibilité / Mode Dys — 100 % Hors-ligne)
-====================================================================================
+ESPACE VIDÉOPROJECTION MATHS 4e — COLLÈGE PAUL HERMANN (v221 — Étape 1/5)
+Pack Ergonomie Exercice « Zapmaths » : Clavier Maths Tactile + « Je ne sais pas » + Exemple Corrigé SVG
+=======================================================================================================
 
-1. NOUVEAUTÉS DE LA VERSION v220 (Aucune migration SQL requise !)
+1. NOUVEAUTÉS DE LA VERSION v221 (Aucune migration SQL requise !)
 -----------------------------------------------------------------
-1) 🔊 Moteur de lecture audio mathématique française (`window.PH_TTS` dans `js/v208_pedago.js`) :
-   * 100 % hors-ligne via SpeechSynthesis natif (voix fr-FR), zéro serveur, zéro API.
-   * Traduction vocale intelligente des notations mathématiques : fractions (`3/4` -> « 3 sur 4 »),
-     carrés/cubes/puissances (`10^5`, `²`, `³`), racines (`√`), unités (`cm²`, `km/h`, `°`, `%`, `€`),
-     opérations (`×`, `÷`, `−`, `=`, `≤`, `≥`).
-   * Option « 🐢 Lecture audio lente (Dys) » dans le menu « ⚙️ Options ▾ » (activée
-     automatiquement en mode Confort / Dys, vitesse 0,78× vs 0,96×).
-2) 🎧 Bouton « 🔊 Écouter / ⏹️ Stop » partout sur le Portail Élèves (`css/eleves.css`,
-   `js/eleves_app.js`, `js/redaction_guidee.js`, `eleves.html`) :
-   * Injection automatique sur toutes les questions : Automatismes (libre, DNB, Rituel Leitner),
-     Défi du jour, Boss, Course aux Nombres, Ceintures de calcul, Carnet d'erreurs et tous les
-     Jeux vs IA (Morpion, Puissance 4, Bataille Navale, Duel, Pyramide, Pixel Art, Labyrinthe).
-   * Boutons dédiés dans Trouve l'erreur, Rédaction guidée (10 modèles) et Fiches Méthodes.
-   * Arrêt automatique de la voix dès qu'on change d'onglet ou ferme une modale.
-- Cache PWA v220 (`maths4e-paul-hermann-v220`).
+1) ⌨️ Clavier mathématique tactile complet ancré en bas (`js/zap_ux.js`) :
+   * Remplace le clavier natif Android/iOS (`inputmode="none"`) sur smartphone/tablette
+     (et activable aussi sur PC/TBI en 1 clic) dans Automatismes, Ceintures, Défi du jour,
+     Boss, Course aux Nombres, Jeux en réponse libre ET dans les 12 Exerciseurs autonomes.
+   * Grille 5 colonnes : pavé numérique `0–9`, symboles maths (`x²`, `√`, `x`, `−`, `/`, `,`),
+     tiroir étendu `…` (`^`, `=`, `(`, `)`, `+`, `π`, `cm`, `cm²`, `%`, `€`, `°`, `min`),
+     raccourci 🧮 Calculatrice (respecte le verrouillage DNB/Ceintures), `⌫`, `↵` Valider,
+     et bouton `ABC` pour basculer vers le clavier texte natif si besoin.
+2) ❓ Tiroir « Exemple corrigé » parallèle sans spoiler (`js/zap_ux.js`, `js/eleves_app.js`) :
+   * Bouton « ❓ Exemple corrigé » dans Automatismes (hors DNB), Défi du jour, Boss et
+     Ceintures (mode Entraînement) ouvrant un tiroir bas d'écran avec un AUTRE exercice du
+     même type entièrement résolu + bouton « 🔄 Un autre exemple ».
+   * Schémas SVG dynamiques codés par couleur générés à la volée : quadrillage de produit de
+     fractions (façon Zapmaths), droite graduée des relatifs, triangle rectangle de Pythagore
+     et barre 100 % pour les pourcentages !
+3) Bouton discret « Je ne sais pas » sous les champs de saisie (Automatismes, Défi du jour,
+   Boss, Ceintures et Course aux Nombres) pour accéder proprement à la correction sans bloquer.
+- Cache PWA v221 (`maths4e-paul-hermann-v221`).
 
-2. FICHIERS POUR GITHUB (9 fichiers en 4 dossiers — NE PAS uploader cloud_setup/ ni cloud_config.js)
+2. FICHIERS POUR GITHUB (7 fichiers en 3 dossiers — NE PAS uploader cloud_setup/ ni cloud_config.js)
 ----------------------------------------------------------------------------------------------------
-- css/         : eleves.css
 - exerciceurs/ : exerciceur_core.js
-- js/          : v208_pedago.js, eleves_app.js, redaction_guidee.js
+- js/          : zap_ux.js (nouveau), eleves_app.js
 - Racine /     : index.html, eleves.html, sw.js, LISEZMOI.txt
