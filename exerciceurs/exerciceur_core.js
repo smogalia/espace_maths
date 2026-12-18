@@ -1929,9 +1929,14 @@
         runGate();
       } else {
         const accScr = document.createElement('script');
-        accScr.src = '../js/access_control.js?v=220';
+        accScr.src = '../js/access_control.js?v=221';
         accScr.onload = runGate;
         document.head.appendChild(accScr);
+      }
+      if (!window.PH_MATH_KEYPAD) {
+        const zapScr = document.createElement('script');
+        zapScr.src = '../js/zap_ux.js?v=221';
+        document.head.appendChild(zapScr);
       }
     };
 
@@ -1941,7 +1946,7 @@
     }
     const loadSyncScript = () => {
       const scr = document.createElement('script');
-      scr.src = '../js/cloud_sync.js?v=220';
+      scr.src = '../js/cloud_sync.js?v=221';
       scr.onload = onCloudReady;
       document.head.appendChild(scr);
     };
@@ -1949,7 +1954,7 @@
       loadSyncScript();
     } else {
       const cfgScr = document.createElement('script');
-      cfgScr.src = '../js/cloud_config.js?v=220';
+      cfgScr.src = '../js/cloud_config.js?v=221';
       cfgScr.onload = loadSyncScript;
       cfgScr.onerror = loadSyncScript;
       document.head.appendChild(cfgScr);
