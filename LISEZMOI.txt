@@ -1,32 +1,34 @@
-ESPACE VIDÉOPROJECTION MATHS 4e — COLLÈGE PAUL HERMANN (v225 — Étape 5/5)
-🎯 Devoir Flash / Mini-éval Chronométrée par Classe + Relevé de Notes (/10 ou /20) Cloud
-========================================================================================
+ESPACE VIDÉOPROJECTION MATHS 4e — COLLÈGE PAUL HERMANN (v226 — Étape 1/4)
+Vitrine 5 Domaines des Manipulateurs + 🎈 Balance à Ballons Hélium + 🎡 Roue des Élèves TBI
+===========================================================================================
 
-1. NOUVEAUTÉS DE LA VERSION v225 (Aucune migration SQL requise !)
+1. NOUVEAUTÉS DE LA VERSION v226 (Aucune migration SQL requise !)
 -----------------------------------------------------------------
-1) ⚙️ Création de Mini-éval Flash en 30 secondes par classe (`js/access_control.js`) :
-   * Dans « 🔐 Accès Élèves par Classe », active un Devoir Flash / Mini-éval chronométrée :
-     titre, 1 à 4 thèmes (Automatismes ouverts, Tables 2–10 ou chapitres 4e), 5 ou 10 questions,
-     chrono (5 / 8 / 10 / 15 min ou illimité), barème (/10 ou /20), tentatives (1 essai unique,
-     2 essais ou illimité), verrouillage calculatrice et date limite optionnelle.
-   * Bouton « 🆕 Nouvelle éval » pour publier une nouvelle évaluation sans perdre l'historique.
-2) 🎯 Épreuve chronométrée côté Élèves (`js/zap_ux.js`, `js/v208_pedago.js`, `js/eleves_app.js`,
-   `css/eleves.css`) :
-   * Bandeau prioritaire en haut du Portail Élèves (mode clair & sombre) : « ▶ Démarrer l'épreuve »,
-     puis « ✅ Mini-éval rendue — Note /10 ou /20 » + « 👁️ Voir ma copie ».
-   * Modale plein écran avec chrono en direct, soumission auto à 00:00, verrouillage calculatrice,
-     clavier mathématique tactile, lecture audio Dys, zéro spoiler en mode évaluation et synchro
-     immédiate vers Supabase (`ph_maths4e_flash_evals_v1` + journal `MINI_EVAL`).
-3) 📊 Relevé de Notes Pronote dans le Tableau de bord Cloud (`js/cloud_sync.js`) :
-   * Nouveau bouton « 🎯 Notes Éval » : sélecteur d'évaluation, 4 KPIs (copies rendues %, moyenne,
-     min/max, ≥ moyenne), tableau Fait / Non fait croisé avec la liste de classe locale, bouton
-     « 👁️ Copie » pour consulter les réponses exactes d'un élève, « 📥 CSV Pronote » et
-     « 🖨️ Relevé PDF (A4) ».
-- Cache PWA v225 (`maths4e-paul-hermann-v225`).
+1) 🧱 Refonte complète de la vitrine des 23 Manipulateurs Visuels (`js/bundle_pedago_b.js`,
+   `index.html`, `eleves.html`, `js/v145_modules.js`, `js/bundle_parite_ui.js`) :
+   * Accueil clair par 5 grands domaines (Nombres & Calculs, Littéral & Équations,
+     Géométrie & Espace, Fonctions & Grandeurs, Stats & Probas) avec cartes descriptives,
+     badges chapitres et recherche instantanée.
+   * Une fois dans un outil : bouton « ◀ Tous les outils (23) », onglets du domaine, menu
+     déroulant rapide et bouton « 📺 Plein écran TBI ».
+2) 🎈 Balance d'Équations aux Ballons Hélium (`js/bundle_manip_jeux.js`) :
+   * Boîtes x, poids (+1) et ballons hélium (−1 rouge-corail et −x bleu-canard) qui tirent
+     les plateaux vers le haut, avec fléau de Roberval qui penche réellement en cas de
+     déséquilibre !
+   * Case « ⚖️ Agir sur les deux plateaux en même temps », case « 👁️ Afficher l'équation »,
+     historique « ↩ Annuler », mode « ✏️ Personnaliser », générateur Niv. 1 / Niv. 2,
+     partage « ÷ Partager » en parts égales et inversion des signes (× −1).
+3) 🎡 Roue des Élèves à Confettis au TBI (`index.html`, `js/tbi_tools.js`, `css/app.css`) :
+   * Nouvel onglet « 🎡 Roue des élèves » dans Tirage au sort (et accès direct dans
+     « 👥 Classe ▾ » + Ctrl+K), relié à la classe active (absents & sans remise).
+   * Scène théâtrale à rideaux rouges, roue multicolore fluide, bascule Prénoms / Numéros,
+     médaillon central géant, explosion de confettis, bandeau « Déjà tirés » et mode
+     « 📺 Plein écran TBI ».
+- Cache PWA v226 (`maths4e-paul-hermann-v226`).
 
 2. FICHIERS POUR GITHUB (11 fichiers en 4 dossiers — NE PAS uploader cloud_setup/ ni cloud_config.js)
 -----------------------------------------------------------------------------------------------------
-- css/         : eleves.css
+- css/         : app.css
 - exerciceurs/ : exerciceur_core.js
-- js/          : access_control.js, zap_ux.js, v208_pedago.js, eleves_app.js, cloud_sync.js
+- js/          : bundle_pedago_b.js, bundle_manip_jeux.js, tbi_tools.js, v145_modules.js, bundle_parite_ui.js
 - Racine /     : index.html, eleves.html, sw.js, LISEZMOI.txt
