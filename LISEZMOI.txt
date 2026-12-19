@@ -1,43 +1,46 @@
-ESPACE VIDÉOPROJECTION MATHS 4e — COLLÈGE PAUL HERMANN (v241 — PACK COMPLET FINAL)
-Finitions PWA/Dys + Codages 20 + Playlist 10 min + Fiches 3 Niveaux + Heatmap + Live Poll TBI + Oral
-====================================================================================================
+ESPACE VIDÉOPROJECTION MATHS 4e — COLLÈGE PAUL HERMANN (v248 — PACK COMPLET FINAL)
+Fiabilité PWA/Audio + Split Cloud (−200 Ko mobile) + 6 Compétences LSU + PPRE QR + Import Pronote
+=================================================================================================
 
-1. NOUVEAUTÉS DU CYCLE v238 -> v241 (Aucune migration SQL requise !)
+1. NOUVEAUTÉS DU CYCLE v246 -> v248 (Aucune migration SQL requise !)
 --------------------------------------------------------------------
-1) 🔧 Consolidation, PWA Élèves & Mode Sombre intégral (v238) :
-   * `manifest_eleves.json` dédié aux élèves (`start_url: ./eleves.html` + raccourcis Défi,
-     Ceintures, Savoirs) : installer l'app depuis `eleves.html` ouvre bien le Portail Élèves !
-   * Synchronisation Cloud des aides Dys/accessibilité (`ph_maths4e_tts_slow_v1`,
-     `ph_maths4e_focus_ruler_v1`, `ph_maths4e_glossary_on_v1`, `ph_maths4e_stu_belt_lvl_v1`).
-   * Second palier de lazy-loading (`js/jeux_eleves.js` & `js/pack_v241_ateliers.js` différés
-     au 1er clic sur `eleves.html`) + Mode Sombre complet sur Tableur, Décortiquer, Calculatrice,
-     DNL, Rédaction guidée, Codages et Oral.
-2) 📐 Atelier « Lire les codages géométriques » (20 figures SVG pièges) & 🧭 Playlist Sur-Mesure (v239) :
-   * 20 figures SVG pièges (angle droit non codé, dessin à main levée codé, parallèles Thalès,
-     diamètre/corde, AAA vs CAC, médiatrice, hauteurs…) avec correction immédiate (+15 XP).
-   * « 🧭 Ma Séance Sur-Mesure (10 min) » en haut du Portail Élèves : assemble automatiquement
-     3 étapes adaptées à l'élève (travail prof / piège n°1 / routine / chapitre à renforcer).
-3) 🖨️ Fiches Différenciées 3 Niveaux (PDF A4) + 🗓️ Heatmap 12 semaines + 🎯 Contrat de confiance (v240) :
-   * Pack imprimable A4 en 1 clic depuis Groupes de besoin / Thermomètre Cloud / menu Classe :
-     Parcours ⭐ Soutien guidé + ⭐⭐ Consolidation + ⭐⭐⭐ Approfondissement + Corrigé Prof,
-     pré-ciblé automatiquement sur le piège dominant de la classe !
-   * Heatmap d'assiduité 12 semaines (84 jours façon GitHub, `ph_maths4e_activity_days_v1`
-     synchronisée Cloud) visible dans Mon Bilan, Espace Parents et Fiche Élève Cloud Prof.
-   * Contrat de confiance avant/après (`😰 / 😐 / 😎`) intégré au Mini-Brevet 2 parties (/20).
-4) 🗳️ Sondage Flash Live Classe ↔ TBI & 🎙️ Atelier Oral auto-évalué 100 % local (v241) :
-   * Sondage Live QCM au TBI (20 questions pièges 4e + question libre) : publie via Supabase
-     sans migration SQL, votes anonymes depuis `eleves.html`, histogramme temps réel + mode
-     Ardoises hors-ligne (+1 / −1) + bouton « 👁️ Révéler réponse ».
-   * Atelier « Expliquer à l'oral » (18 sujets 4e) : enregistrement micro local (`MediaRecorder`,
-     zéro envoi serveur, repli Chrono Oral sans micro), réécoute, grille 3 critères & modèle audio.
-- Cache PWA v241 (`maths4e-paul-hermann-v241`, 88 URLs hors-ligne).
+1) 🛠️ Consolidation, Fiabilité & Performance Mobile (v246) :
+   * Son WebAudio unifié `stuGameBeep()` déplacé dans `js/math_helpers.js` : les retours
+     sonores et le bouton « 🔇 Muet » fonctionnent dans tous les ateliers même avant le
+     chargement paresseux de `jeux_eleves.js`.
+   * Split propre `js/cloud_sync.js` → `js/cloud_core.js` (~63 Ko, partagé) + `js/cloud_teacher.js`
+     (~210 Ko, chargé UNIQUEMENT sur `index.html`) : −200 Ko économisés sur `eleves.html` et
+     sur chacun des 12 exerciseurs !
+   * Service Worker PWA résilient (`sw.js`) : précache critique allégé (26 fichiers cœur) via
+     `Promise.allSettled` (zéro échec d'installation sur 4G lente) + mise en cache à la volée.
+   * Sondage Live TBI (`js/pack_v241_ateliers.js`) : actualisation raisonnée (7,5 s), bouton
+     « ⏸️ / ▶️ Auto » et pause automatique après 10 min d'inactivité.
+   * Panneau Prof « 🩺 Santé & Auto-test Plateforme » (`js/pack_v248_pro.js`) : 11 contrôles
+     en temps réel (chapitres, manipulateurs, PWA, localStorage, ping latence Supabase).
+2) 🎓 Bilan des 6 Compétences du Socle (LSU) & Contrat PPRE avec 3 QR Codes (v247) :
+   * Calcul automatique des 6 compétences officielles Cycle 4 (Chercher, Modéliser, Représenter,
+     Raisonner, Calculer, Communiquer) sur l'échelle LSU 4 niveaux (`MI / MF / MS / TBM`) dans
+     `js/socle_competences_v248.js`.
+   * Côté Élève : bascule « 📊 5 Domaines / 🎓 6 Compétences » sur le Radar + intégré dans Mon Bilan.
+   * Côté Prof : onglet « 🎓 6 Compétences » dans le Tableau de bord Cloud + « 📥 Export CSV
+     LSU / Pronote » + résumé LSU dans chaque fiche élève.
+   * Générateur de « 📑 Contrat PPRE / PAP Individuel (PDF A4) » signable (Élève / Parents /
+     Prof) avec bilan 6 compétences, pièges prioritaires et 3 QR codes directs vers le Portail.
+3) 📥 Import CSV Pronote & 📦 Assistant Rentrée / Nouvelle Année (v248 — `js/pack_v248_pro.js`) :
+   * Import direct d'un export CSV Pronote (fichier UTF-8/Windows-1252 ou copier-coller) :
+     crée/met à jour les classes et génère automatiquement tous les codes anonymes Cloud.
+   * Assistant Rentrée guidé en 2 étapes : export d'archive complète de l'année écoulée (.json)
+     puis réinitialisation sélective des progressions tout en conservant Cloud, favoris TBI et prefs.
+- Cache PWA v248 (`maths4e-paul-hermann-v248`).
 
-2. DÉPLOIEMENT GITHUB CUMULATIF v237 -> v241 (17 fichiers en 4 dossiers)
+2. DÉPLOIEMENT GITHUB CUMULATIF COMPLET v241 -> v248 (22 fichiers en 4 dossiers)
    (NE PAS uploader cloud_setup/ ni js/cloud_config.js)
-------------------------------------------------------------------------
+--------------------------------------------------------------------------------
 - css/         : app.css, eleves.css
 - exerciceurs/ : exerciceur_core.js
-- js/          : playlist_heatmap_v241.js (nouveau), pack_v241_ateliers.js (nouveau),
-                 lazy_loader.js, access_control.js, cloud_sync.js, v208_pedago.js,
-                 revision_pack_v233.js, bundle_pedago_a.js, bundle_eleves_ext.js, eleves_app.js
-- Racine /     : manifest_eleves.json (nouveau), index.html, eleves.html, sw.js, LISEZMOI.txt
+- js/          : cloud_core.js (nouveau), cloud_teacher.js (nouveau),
+                 socle_competences_v248.js (nouveau), pack_v248_pro.js (nouveau),
+                 pack_v245_final.js (nouveau), math_helpers.js, jeux_eleves.js,
+                 pack_v241_ateliers.js, lazy_loader.js, eleves_app.js, bundle_pedago_a.js
+- Racine /     : mathematiciens.html, index.html, eleves.html, sw.js, LISEZMOI.txt
+  (Note : js/cloud_sync.js n'est plus chargé, remplacé par cloud_core.js + cloud_teacher.js.)

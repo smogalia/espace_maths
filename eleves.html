@@ -9,8 +9,8 @@
   <link rel="manifest" href="manifest_eleves.json">
   <link rel="icon" type="image/svg+xml" href="assets/icon.svg">
   <link rel="apple-touch-icon" href="assets/icon-192.png">
-  <link rel="stylesheet" href="css/calc_college.css?v=241">
-  <link rel="stylesheet" href="css/eleves.css?v=241">
+  <link rel="stylesheet" href="css/calc_college.css?v=248">
+  <link rel="stylesheet" href="css/eleves.css?v=248">
 </head>
 <body>
   <header class="portal-header">
@@ -47,6 +47,8 @@
             <button type="button" class="stu-dropdown-item" id="btnStudentClassMode" onclick="window.toggleStudentClassMode && window.toggleStudentClassMode()"><span>📺 Mode Classe</span></button>
             <div class="stu-dropdown-title" style="margin-top:4px;">Parcours &amp; Bilan</div>
             <button type="button" class="stu-dropdown-item" onclick="closeStuHeaderMenus(); window.openStudentProgressReport && window.openStudentProgressReport()"><span>📈 Mon Bilan imprimable</span></button>
+            <button type="button" class="stu-dropdown-item" onclick="closeStuHeaderMenus(); window.PH_V245 && window.PH_V245.openMementoPdf(false)"><span>📖 Mémento de Poche 4e (PDF)</span></button>
+            <button type="button" class="stu-dropdown-item" onclick="closeStuHeaderMenus(); window.PH_V245 && window.PH_V245.openDuo()"><span>⚔️ Duel Local Duo (2 Joueurs)</span></button>
             <button type="button" class="stu-dropdown-item" onclick="closeStuHeaderMenus(); openPortalTransferModal()"><span>🔄 Transférer mon parcours</span></button>
           </div>
         </div>
@@ -97,7 +99,7 @@
   </main>
 
   <footer class="portal-footer">
-    Portail Élèves Maths 4<sup>e</sup> — Collège Paul Hermann • <strong style="font-family:monospace;">v241</strong> • Progression enregistrée uniquement sur cet appareil (RGPD)
+    Portail Élèves Maths 4<sup>e</sup> — Collège Paul Hermann • <strong style="font-family:monospace;">v248</strong> • Progression enregistrée uniquement sur cet appareil (RGPD)
     <button type="button" class="parents-footer-btn" onclick="window.openParentsModal && window.openParentsModal()">👨‍👩‍👧‍👦 Espace Parents</button>
     <button type="button" class="parents-footer-btn" onclick="window.openRgpdNoticeModal && window.openRgpdNoticeModal()">🔒 Mentions RGPD</button>
   </footer>
@@ -247,51 +249,52 @@
 
   <!-- ==================== CHARGEMENT 100 % DEFER & BUNDLES THÉMATIQUES (v209) ==================== -->
   <!-- Phase 1 : Socle, Bundles cœur, Cloud, Pédagogie & Chapitres (ordre garanti avant DOMContentLoaded) -->
-  <script src="js/math_helpers.js?v=241" defer></script>
-  <script src="js/lazy_loader.js?v=241" defer></script>
-  <script src="js/bundle_outils.js?v=241" defer></script>
-  <script src="js/cartes_mentales_fc.js?v=241" defer></script>
-  <script src="js/questions_jeux.js?v=241" defer></script>
-  <script src="js/ceintures_niveaux.js?v=241" defer></script>
-  <script src="js/bundle_parite_ui.js?v=241" defer></script>
-  <script src="js/cloud_config.js?v=241" defer></script>
-  <script src="js/cloud_sync.js?v=241" defer></script>
-  <script src="js/access_control.js?v=241" defer></script>
-  <script src="js/v208_pedago.js?v=241" defer></script>
-  <script src="js/zap_ux.js?v=241" defer></script>
-  <script src="js/aides_eleves.js?v=241" defer></script>
-  <script src="js/revision_pack_v233.js?v=241" defer></script>
-  <script src="js/playlist_heatmap_v241.js?v=241" defer></script>
-  <script src="js/redaction_guidee.js?v=241" defer></script>
-  <script src="js/qr_svg.js?v=241" defer></script>
-  <script src="chapitres/ch01_produit_en_croix.js?v=241" defer></script>
-  <script src="chapitres/ch02_pythagore.js?v=241" defer></script>
-  <script src="chapitres/ch03_relatifs.js?v=241" defer></script>
-  <script src="chapitres/ch04_fractions.js?v=241" defer></script>
-  <script src="chapitres/ch05_calcul_litteral_equations.js?v=241" defer></script>
-  <script src="chapitres/ch06_puissances.js?v=241" defer></script>
-  <script src="chapitres/ch07_thales.js?v=241" defer></script>
-  <script src="chapitres/ch08_statistiques.js?v=241" defer></script>
-  <script src="chapitres/ch09_probabilites.js?v=241" defer></script>
-  <script src="chapitres/ch10_espace_volumes.js?v=241" defer></script>
-  <script src="chapitres/ch11_cosinus.js?v=241" defer></script>
-  <script src="chapitres/ch12_transformations.js?v=241" defer></script>
-  <script src="chapitres/ch13_grandeurs_composees.js?v=241" defer></script>
-  <script src="chapitres/ch14_arithmetique.js?v=241" defer></script>
-  <script src="chapitres/ch15_triangles_egaux.js?v=241" defer></script>
-  <script src="chapitres/ch16_notion_fonction.js?v=241" defer></script>
-  <script src="chapitres/ch17_milieux_cercle_circonscrit.js?v=241" defer></script>
-  <script src="chapitres/ch18_pensee_informatique_scratch.js?v=241" defer></script>
-  <script src="chapitres/ch19_modeles_en_barres.js?v=241" defer></script>
-  <script src="chapitres/automatismes_4e_flash.js?v=241" defer></script>
-  <script src="chapitres/trouve_erreur_4e.js?v=241" defer></script>
-  <script src="chapitres/objectifs_4e.js?v=241" defer></script>
-  <script src="exerciceurs/registre_exerciceurs.js?v=241" defer></script>
-  <script src="js/eleves_app.js?v=241" defer></script>
+  <script src="js/math_helpers.js?v=248" defer></script>
+  <script src="js/lazy_loader.js?v=248" defer></script>
+  <script src="js/bundle_outils.js?v=248" defer></script>
+  <script src="js/cartes_mentales_fc.js?v=248" defer></script>
+  <script src="js/questions_jeux.js?v=248" defer></script>
+  <script src="js/ceintures_niveaux.js?v=248" defer></script>
+  <script src="js/bundle_parite_ui.js?v=248" defer></script>
+  <script src="js/cloud_config.js?v=248" defer></script>
+  <script src="js/cloud_core.js?v=248" defer></script>
+  <script src="js/socle_competences_v248.js?v=248" defer></script>
+  <script src="js/access_control.js?v=248" defer></script>
+  <script src="js/v208_pedago.js?v=248" defer></script>
+  <script src="js/zap_ux.js?v=248" defer></script>
+  <script src="js/aides_eleves.js?v=248" defer></script>
+  <script src="js/revision_pack_v233.js?v=248" defer></script>
+  <script src="js/playlist_heatmap_v241.js?v=248" defer></script>
+  <script src="js/redaction_guidee.js?v=248" defer></script>
+  <script src="js/qr_svg.js?v=248" defer></script>
+  <script src="chapitres/ch01_produit_en_croix.js?v=248" defer></script>
+  <script src="chapitres/ch02_pythagore.js?v=248" defer></script>
+  <script src="chapitres/ch03_relatifs.js?v=248" defer></script>
+  <script src="chapitres/ch04_fractions.js?v=248" defer></script>
+  <script src="chapitres/ch05_calcul_litteral_equations.js?v=248" defer></script>
+  <script src="chapitres/ch06_puissances.js?v=248" defer></script>
+  <script src="chapitres/ch07_thales.js?v=248" defer></script>
+  <script src="chapitres/ch08_statistiques.js?v=248" defer></script>
+  <script src="chapitres/ch09_probabilites.js?v=248" defer></script>
+  <script src="chapitres/ch10_espace_volumes.js?v=248" defer></script>
+  <script src="chapitres/ch11_cosinus.js?v=248" defer></script>
+  <script src="chapitres/ch12_transformations.js?v=248" defer></script>
+  <script src="chapitres/ch13_grandeurs_composees.js?v=248" defer></script>
+  <script src="chapitres/ch14_arithmetique.js?v=248" defer></script>
+  <script src="chapitres/ch15_triangles_egaux.js?v=248" defer></script>
+  <script src="chapitres/ch16_notion_fonction.js?v=248" defer></script>
+  <script src="chapitres/ch17_milieux_cercle_circonscrit.js?v=248" defer></script>
+  <script src="chapitres/ch18_pensee_informatique_scratch.js?v=248" defer></script>
+  <script src="chapitres/ch19_modeles_en_barres.js?v=248" defer></script>
+  <script src="chapitres/automatismes_4e_flash.js?v=248" defer></script>
+  <script src="chapitres/trouve_erreur_4e.js?v=248" defer></script>
+  <script src="chapitres/objectifs_4e.js?v=248" defer></script>
+  <script src="exerciceurs/registre_exerciceurs.js?v=248" defer></script>
+  <script src="js/eleves_app.js?v=248" defer></script>
 
   <!-- Phase 2 : Extensions élèves & Socle (Manipulateurs 31, Animations 22, Calculatrice & Ateliers v237 chargés à la demande par lazy_loader.js !) -->
-  <script src="js/bundle_eleves_ext.js?v=241" defer></script>
-  <script src="js/bundle_pedago_a.js?v=241" defer></script>
-  <script src="js/bundle_manip_jeux.js?v=241" defer></script>
+  <script src="js/bundle_eleves_ext.js?v=248" defer></script>
+  <script src="js/bundle_pedago_a.js?v=248" defer></script>
+  <script src="js/bundle_manip_jeux.js?v=248" defer></script>
 </body>
 </html>

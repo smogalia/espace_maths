@@ -84,6 +84,27 @@
     @media(max-width:980px){.toolbar{grid-template-columns:1fr 1fr}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
     @media(max-width:600px){.grid,.toolbar{grid-template-columns:1fr}.card{min-height:0}.hero{border-radius:18px}}
     @media print{.top,.toolbar,.results-line,.grid,.callout,.footer,.close,.modal-foot{display:none!important}dialog{position:static;display:block!important;max-height:none;width:100%;box-shadow:none;border:1px solid #aaa}dialog::backdrop{display:none}}
+
+    /* === v245 : Mode Sombre, Audio & Quiz « Qui suis-je ? » === */
+    body.dark-mode{--ink:#f1f5f9;--muted:#94a3b8;--paper:#0f172a;--line:#334155;--blue:#60a5fa;--teal:#2dd4bf}
+    body.dark-mode .toolbar,body.dark-mode .card,body.dark-mode dialog,body.dark-mode .callout,body.dark-mode .quiz-box{background:#1e293b!important;border-color:#334155!important;color:#f1f5f9!important}
+    body.dark-mode .field input,body.dark-mode .field select,body.dark-mode .challenge input{background:#0f172a!important;color:#f8fafc!important;border-color:#475569!important}
+    body.dark-mode .modal-body h3,body.dark-mode .challenge label{color:#f8fafc!important}
+    body.dark-mode .modal-body p,body.dark-mode .card p{color:#cbd5e1!important}
+    body.dark-mode .challenge,body.dark-mode .diagram-art,body.dark-mode .story-art{background:#0f172a!important;border-color:#334155!important}
+    body.dark-mode .anecdote{background:#451a03!important;border-left-color:#f59e0b!important}
+    body.dark-mode .anecdote strong{color:#fde68a!important}
+    body.dark-mode .anecdote p{color:#fef3c7!important}
+    body.dark-mode .idea{background:#064e3b!important;color:#d1fae5!important}
+    body.dark-mode .print,body.dark-mode .hint{background:#334155!important;color:#f8fafc!important;border-color:#475569!important}
+    .top nav button{padding:6px 12px;border:1px solid rgba(255,255,255,0.4);border-radius:999px;background:rgba(255,255,255,0.12);color:#fff;font-weight:700;font-size:.86rem}
+    .top nav button:hover{background:rgba(255,255,255,0.24)}
+    .quiz-box{margin:18px 0;background:#ffffff;border:2px solid #6366f1;border-left:6px solid #4f46e5;border-radius:18px;padding:18px 20px;box-shadow:0 10px 28px rgba(15,23,42,0.08)}
+    .quiz-opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:9px;margin-top:12px}
+    .quiz-opt{padding:11px 13px;border-radius:11px;border:1.8px solid var(--line);background:var(--paper);color:var(--ink);font-weight:800;text-align:left;transition:transform .1s}
+    .quiz-opt:hover:not(:disabled){border-color:var(--blue);transform:translateY(-1px)}
+    .quiz-opt.is-ok{background:#dcfce7!important;border-color:#16a34a!important;color:#14532d!important}
+    .quiz-opt.is-ko{background:#fef2f2!important;border-color:#dc2626!important;color:#991b1b!important}
   </style>
 </head>
 <body>
@@ -93,6 +114,8 @@
       <a href="eleves.html">⛵ Parcours Cap St-Pierre</a>
       <a href="index.html">🖥️ Espace TBI / Prof</a>
       <a href="eleves.html?tab=jeux">🕹️ Salle de Jeux</a>
+      <button type="button" id="btnMthQuizToggle">🏛️ Quiz « Qui suis-je ? » (15 Q)</button>
+      <button type="button" id="btnMthDarkToggle">🌙 Sombre</button>
     </nav>
   </header>
 
@@ -107,6 +130,8 @@
         <span class="hero-pill">💡 Anecdotes &amp; Défis guidés</span>
       </div>
     </section>
+
+    <section id="mthQuizSection" class="quiz-box" hidden aria-label="Quiz Histoire des maths"></section>
 
     <section aria-label="Explorer les fiches">
       <div class="toolbar">
@@ -1034,7 +1059,10 @@
         </div>
         <div class="modal-body">
           <div class="story-art">${artFor(p, true)}</div>
-          <h3>📖 Son histoire</h3>
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+            <h3 style="margin:0;">📖 Son histoire</h3>
+            <button type="button" id="btnMthSpeakBio" class="print" style="background:#eef2ff; border-color:#818cf8; color:#312e81;">🔊 Écouter la biographie</button>
+          </div>
           <p>${p.story}</p>
           <aside class="anecdote">
             <strong>💡 Le savais-tu ? (Anecdote)</strong>
@@ -1091,6 +1119,24 @@
         if (e.key === 'Enter') document.querySelector('#check').click();
       });
       document.querySelector('#print').addEventListener('click', () => window.print());
+      const spkBtn = document.querySelector('#btnMthSpeakBio');
+      if (spkBtn) {
+        spkBtn.addEventListener('click', () => {
+          if (!('speechSynthesis' in window)) return;
+          if (window.speechSynthesis.speaking) {
+            window.speechSynthesis.cancel();
+            spkBtn.textContent = '🔊 Écouter la biographie';
+            return;
+          }
+          const txt = `${p.name}. ${p.story} Anecdote : ${p.anecdote} Lien 4e : ${p.idea}`.replace(/<[^>]+>/g, ' ');
+          const u = new SpeechSynthesisUtterance(txt);
+          u.lang = 'fr-FR';
+          u.rate = localStorage.getItem('ph_maths4e_tts_slow_v1') === '1' ? 0.8 : 0.96;
+          u.onend = () => { spkBtn.textContent = '🔊 Écouter la biographie'; };
+          spkBtn.textContent = '⏹️ Arrêter la lecture';
+          window.speechSynthesis.speak(u);
+        });
+      }
       document.querySelector('#answer').focus();
     }
 
@@ -1114,6 +1160,137 @@
         if (targetP) openProfile(targetP);
       }
     } catch (e) {}
+
+    /* === v245 : Mode Sombre synchronisé + Quiz « 🏛️ Qui suis-je ? » (15 Q + XP) === */
+    const darkBtn = document.getElementById('btnMthDarkToggle');
+    function applyMthDark(on) {
+      document.body.classList.toggle('dark-mode', !!on);
+      if (darkBtn) darkBtn.textContent = on ? '☀️ Clair' : '🌙 Sombre';
+    }
+    try { applyMthDark(localStorage.getItem('ph_maths4e_dark_mode_v1') === '1'); } catch (e) {}
+    if (darkBtn) {
+      darkBtn.addEventListener('click', () => {
+        const next = !document.body.classList.contains('dark-mode');
+        applyMthDark(next);
+        try { localStorage.setItem('ph_maths4e_dark_mode_v1', next ? '1' : '0'); } catch (e) {}
+      });
+    }
+    dialogEl.addEventListener('close', () => { try { window.speechSynthesis && window.speechSynthesis.cancel(); } catch (e) {} });
+
+    const quizSec = document.getElementById('mthQuizSection');
+    const quizToggleBtn = document.getElementById('btnMthQuizToggle');
+    const qSt = { deck: [], idx: 0, score: 0, picked: null, done: false };
+
+    function buildHistoryQuizDeck() {
+      const pool = [...PEOPLE].sort(() => Math.random() - 0.5).slice(0, 15);
+      return pool.map(p => {
+        const others = PEOPLE.filter(x => x.id !== p.id).sort(() => Math.random() - 0.5).slice(0, 3);
+        const opts = [p, ...others].sort(() => Math.random() - 0.5);
+        const clue = (p.anecdote || p.idea || p.story || '').replace(new RegExp(p.name.split(' ')[0], 'gi'), '« … »');
+        return { p, clue, opts, okIdx: opts.findIndex(x => x.id === p.id) };
+      });
+    }
+
+    function creditHistoryQuizXp(score, total) {
+      try {
+        const key = 'paul_hermann_exerciceur_v1_ex_histoire_maths';
+        let cur = { xp: 0, bestScore: 0 };
+        try { const raw = localStorage.getItem(key); if (raw) cur = JSON.parse(raw) || cur; } catch (e) {}
+        const pct = Math.round((score / total) * 100);
+        cur.xp = (Number(cur.xp) || 0) + 30;
+        cur.bestScore = Math.max(Number(cur.bestScore) || 0, pct);
+        cur.updatedAt = new Date().toISOString();
+        localStorage.setItem(key, JSON.stringify(cur));
+        const hKey = 'ph_maths4e_activity_days_v1';
+        const d = new Date();
+        const iso = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+        let hm = {};
+        try { hm = JSON.parse(localStorage.getItem(hKey) || '{}') || {}; } catch (e) {}
+        hm[iso] = (Number(hm[iso]) || 0) + 1;
+        localStorage.setItem(hKey, JSON.stringify(hm));
+      } catch (e) {}
+    }
+
+    function renderHistoryQuiz() {
+      if (!quizSec) return;
+      if (qSt.done) {
+        const pct = Math.round((qSt.score / qSt.deck.length) * 100);
+        quizSec.innerHTML = `
+          <div style="text-align:center; display:flex; flex-direction:column; gap:10px; align-items:center;">
+            <div style="font-size:2.4rem;">🏛️</div>
+            <strong style="font-size:1.3rem;">Quiz « Qui suis-je ? » terminé : ${qSt.score} / ${qSt.deck.length} (${pct} %) !</strong>
+            <div style="font-weight:800; color:#16a34a;">⭐ +30 XP enregistrés sur ton Portail Élèves !</div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <button type="button" class="check" style="padding:9px 16px; border-radius:10px; border:0; font-weight:800;" id="btnMthQuizRestart">🎲 Nouveau Quiz (15 Q)</button>
+              <button type="button" class="print" id="btnMthQuizClose">Fermer le Quiz</button>
+            </div>
+          </div>`;
+        document.getElementById('btnMthQuizRestart').onclick = () => { qSt.deck = buildHistoryQuizDeck(); qSt.idx = 0; qSt.score = 0; qSt.picked = null; qSt.done = false; renderHistoryQuiz(); };
+        document.getElementById('btnMthQuizClose').onclick = () => { quizSec.hidden = true; };
+        return;
+      }
+      const cur = qSt.deck[qSt.idx];
+      const ans = qSt.picked !== null;
+      quizSec.innerHTML = `
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+          <strong style="font-size:1.05rem;">🏛️ Quiz « Qui suis-je ? » — Question ${qSt.idx + 1} / ${qSt.deck.length}</strong>
+          <div style="display:flex; gap:8px; align-items:center;">
+            <span style="font-weight:900; color:#16a34a;">Score : ${qSt.score}</span>
+            <button type="button" class="print" id="btnMthQuizClose2">✕</button>
+          </div>
+        </div>
+        <div style="margin-top:8px; font-size:0.84rem; font-weight:800; color:var(--blue);">${cur.p.topic} • ${cur.p.period} (${cur.p.dates})</div>
+        <p style="margin:6px 0 0; font-size:1rem; font-weight:700;">« ${cur.clue} »</p>
+        <div class="quiz-opts">
+          ${cur.opts.map((o, i) => {
+            const cls = ans ? (i === cur.okIdx ? 'is-ok' : (i === qSt.picked ? 'is-ko' : '')) : '';
+            return `<button type="button" class="quiz-opt ${cls}" ${ans ? 'disabled' : ''} data-qidx="${i}">${o.emoji} ${o.name}</button>`;
+          }).join('')}
+        </div>
+        ${ans ? `
+          <div style="margin-top:12px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+            <strong style="color:${qSt.picked === cur.okIdx ? '#16a34a' : '#dc2626'};">${qSt.picked === cur.okIdx ? '✅ Bravo !' : `❌ C’était ${cur.p.name} !`} — ${cur.p.link4e}</strong>
+            <div style="display:flex; gap:7px;">
+              <button type="button" class="print" id="btnMthSeeCard">📖 Voir sa fiche</button>
+              <button type="button" class="check" style="padding:8px 14px; border-radius:9px; border:0; font-weight:800;" id="btnMthNextQ">${qSt.idx + 1 < qSt.deck.length ? 'Suivante →' : 'Voir mon score →'}</button>
+            </div>
+          </div>` : ''}`;
+      document.getElementById('btnMthQuizClose2').onclick = () => { quizSec.hidden = true; };
+      quizSec.querySelectorAll('[data-qidx]').forEach(b => {
+        b.onclick = () => {
+          if (qSt.picked !== null) return;
+          qSt.picked = Number(b.dataset.qidx);
+          if (qSt.picked === cur.okIdx) qSt.score++;
+          renderHistoryQuiz();
+        };
+      });
+      const seeBtn = document.getElementById('btnMthSeeCard');
+      if (seeBtn) seeBtn.onclick = () => openProfile(cur.p);
+      const nextBtn = document.getElementById('btnMthNextQ');
+      if (nextBtn) nextBtn.onclick = () => {
+        qSt.idx++;
+        qSt.picked = null;
+        if (qSt.idx >= qSt.deck.length) {
+          qSt.done = true;
+          creditHistoryQuizXp(qSt.score, qSt.deck.length);
+        }
+        renderHistoryQuiz();
+      };
+    }
+
+    if (quizToggleBtn && quizSec) {
+      quizToggleBtn.addEventListener('click', () => {
+        if (!quizSec.hidden) { quizSec.hidden = true; return; }
+        if (!qSt.deck.length || qSt.done) {
+          qSt.deck = buildHistoryQuizDeck();
+          qSt.idx = 0; qSt.score = 0; qSt.picked = null; qSt.done = false;
+        }
+        quizSec.hidden = false;
+        renderHistoryQuiz();
+        quizSec.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
+    }
+
   })();
   </script>
 </body>
