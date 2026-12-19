@@ -30,7 +30,19 @@
   let manipFullscreen = false;
   const extraManipTabs = [];
   window.registerManipTab = function (tabObj) {
-    if (tabObj && tabObj.id && !extraManipTabs.some(t => t.id === tabObj.id)) extraManipTabs.push(tabObj);
+    if (!tabObj || !tabObj.id) return;
+    if (tabObj.domain || tabObj.desc || tabObj.ch || tabObj.icon) {
+      const prev = MANIP_CATALOG_META[tabObj.id] || {};
+      MANIP_CATALOG_META[tabObj.id] = {
+        domain: tabObj.domain || prev.domain || 'nombres',
+        icon: tabObj.icon || prev.icon || '🧱',
+        ch: tabObj.ch || prev.ch || '4e',
+        desc: tabObj.desc || prev.desc || 'Atelier visuel interactif'
+      };
+    }
+    const idx = extraManipTabs.findIndex(t => t.id === tabObj.id);
+    if (idx !== -1) extraManipTabs[idx] = { ...extraManipTabs[idx], ...tabObj };
+    else extraManipTabs.push(tabObj);
   };
   window.refreshManipLab = function () { renderManipLab(); };
 
@@ -543,12 +555,18 @@
 
     ov.style.padding = manipFullscreen ? '0' : '14px';
 
-    const allTools = [
+    const coreTools = [
       { id: 'tokens',  label: '🔴🟢 Jetons de Relatifs' },
       { id: 'fracpow', label: '📐 Fractions / Puissances' },
       { id: 'splat',   label: '🎨 SPLAT! & ÉquaSplat' },
-      { id: 'tiles',   label: '🧱 Tuiles Algébriques' },
-      ...extraManipTabs.map(t => ({ id: t.id, label: t.label }))
+      { id: 'tiles',   label: '🧱 Tuiles Algébriques' }
+    ];
+    const allTools = [
+      ...coreTools.map(ct => {
+        const ovT = extraManipTabs.find(t => t.id === ct.id);
+        return ovT ? { id: ovT.id, label: ovT.label || ct.label } : ct;
+      }),
+      ...extraManipTabs.filter(t => !coreTools.some(ct => ct.id === t.id)).map(t => ({ id: t.id, label: t.label }))
     ].map(t => {
       const m = MANIP_CATALOG_META[t.id] || { domain: 'nombres', icon: '🧱', ch: '4e', desc: 'Atelier visuel interactif' };
       const domObj = MANIP_DOMAINS.find(d => d.id === m.domain) || MANIP_DOMAINS[0];
