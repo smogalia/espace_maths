@@ -466,6 +466,7 @@
     revealed: false,
     autoPoll: true,
     pollTimer: null,
+    startedAt: 0,
     votes: [0, 0, 0, 0], // comptes en direct (Cloud + Ardoises locales)
     manualVotes: [0, 0, 0, 0],
     totalVoters: 0,
@@ -524,7 +525,17 @@
           : '⏹️ Sondage clôturé sur tous les appareils élèves.';
         if (isActive && pollSt.autoPoll) {
           _stopPollTimer();
-          pollSt.pollTimer = setInterval(() => fetchLivePollVotes(), 4000);
+          pollSt.startedAt = Date.now();
+          pollSt.pollTimer = setInterval(() => {
+            if (Date.now() - (pollSt.startedAt || 0) > 600000) {
+              _stopPollTimer();
+              pollSt.autoPoll = false;
+              pollSt.statusMsg = '⏸️ Actualisation automatique mise en pause après 10 min (clique « 🔄 Actualiser » ou « ▶️ Auto »).';
+              renderLivePollTbi();
+              return;
+            }
+            fetchLivePollVotes();
+          }, 7500);
         }
       } catch (e) {
         pollSt.statusMsg = `⚠️ Erreur Cloud (${e.message || e}) — tu peux utiliser les boutons +1 en mode Ardoises hors-ligne.`;
@@ -643,6 +654,7 @@
               ${!pollSt.activePollId
                 ? `<button type="button" class="btn btn-success" style="padding:9px 18px; font-weight:900; font-size:0.9rem;" onclick="window.PH_V241._pollStart()">🚀 Lancer en Live</button>`
                 : `<button type="button" class="btn btn-primary" style="padding:8px 14px; font-weight:900;" onclick="window.PH_V241._pollFetch()">🔄 Actualiser (${tot})</button>
+                   <button type="button" class="btn btn-secondary" style="padding:8px 11px; font-size:0.8rem;" onclick="window.PH_V241._pollToggleAuto()" title="Mettre en pause ou reprendre l'actualisation automatique (7,5 s)">${pollSt.autoPoll ? '⏸️ Auto' : '▶️ Auto'}</button>
                    <button type="button" class="btn btn-danger" style="padding:8px 14px; font-weight:900;" onclick="window.PH_V241._pollStop()">⏹️ Clôturer</button>`}
               <button type="button" class="btn btn-secondary" style="padding:8px 14px; font-weight:900;" onclick="window.PH_V241._pollReveal()">${pollSt.revealed ? '🙈 Masquer réponse' : '👁️ Révéler réponse'}</button>
             </div>
@@ -763,6 +775,15 @@
     _pollStop: () => { publishLivePoll(false); },
     _pollReveal: () => { revealLivePollAnswer(); },
     _pollFetch: () => { fetchLivePollVotes(); },
+    _pollToggleAuto: () => {
+      pollSt.autoPoll = !pollSt.autoPoll;
+      _stopPollTimer();
+      if (pollSt.autoPoll && pollSt.activePollId) {
+        pollSt.startedAt = Date.now();
+        pollSt.pollTimer = setInterval(() => fetchLivePollVotes(), 7500);
+      }
+      renderLivePollTbi();
+    },
     _pollManual: (idx, delta) => {
       pollSt.manualVotes[idx] = Math.max(0, (Number(pollSt.manualVotes[idx]) || 0) + delta);
       pollSt.votes[idx] = Math.max(0, (Number(pollSt.votes[idx]) || 0) + delta);

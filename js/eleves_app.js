@@ -4317,6 +4317,9 @@ const EX_STORAGE_PREFIX = 'paul_hermann_exerciceur_v1_';
       } else if (defisSubTab === 'oral_studio') {
         inner = `<div class="boss-card"><div id="stuOralWrap" style="display:flex; flex-direction:column; gap:11px;"></div></div>`;
         setTimeout(() => { if (window.PH_V241 && window.PH_V241.renderOral) window.PH_V241.renderOral('stuOralWrap'); }, 15);
+      } else if (defisSubTab === 'prereq') {
+        inner = `<div class="boss-card"><div id="stuPrereqWrap" style="display:flex; flex-direction:column; gap:11px;"></div></div>`;
+        setTimeout(() => { if (window.PH_V245 && window.PH_V245.renderPrereq) window.PH_V245.renderPrereq('stuPrereqWrap'); }, 15);
       } else if (defisSubTab === 'dnl') {
         inner = `<div class="boss-card"><div id="stuDnlWrap" style="display:flex; flex-direction:column; gap:11px;"></div></div>`;
         setTimeout(() => {
@@ -4356,23 +4359,31 @@ const EX_STORAGE_PREFIX = 'paul_hermann_exerciceur_v1_';
           ${typeof window.renderUnifiedTrophyRoomHtml === 'function' ? window.renderUnifiedTrophyRoomHtml() : ''}
           <div class="boss-card">
             <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
-              <div style="font-size:1.04rem; font-weight:900; color:#1e1b4b;">📊 Mon Profil Radar 4<sup>e</sup> (5 grands domaines)</div>
+              <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                <div style="font-size:1.04rem; font-weight:900; color:#1e1b4b;">${window.__stuRadarMode === 'socle6' ? '🎓 Mes 6 Compétences du Socle (LSU)' : '📊 Mon Profil Radar 4<sup>e</sup> (5 grands domaines)'}</div>
+                <div style="display:inline-flex; gap:4px;">
+                  <button type="button" class="btn ${window.__stuRadarMode !== 'socle6' ? 'btn-primary' : 'btn-secondary'}" style="padding:4px 9px; font-size:0.75rem;" onclick="window.__stuRadarMode='domains'; renderDefisPanel();">📊 5 Domaines</button>
+                  <button type="button" class="btn ${window.__stuRadarMode === 'socle6' ? 'btn-primary' : 'btn-secondary'}" style="padding:4px 9px; font-size:0.75rem;" onclick="window.__stuRadarMode='socle6'; renderDefisPanel();">🎓 6 Compétences</button>
+                </div>
+              </div>
               <button type="button" class="btn btn-primary" style="padding:6px 13px; font-size:0.82rem;" onclick="printStudentBilanCertificate()">🖨️ Imprimer mon Bilan / Diplôme</button>
             </div>
-            <div class="radar-layout">
-              <div>${buildStudentRadarSvg(domainScores)}</div>
-              <div style="display:flex; flex-direction:column; gap:8px;">
-                ${domainScores.map(d => `
-                  <div>
-                    <div style="display:flex; justify-content:space-between; font-size:0.83rem; font-weight:800; color:#1e293b;">
-                      <span>${escapeHtml(d.label)}</span><span style="color:#4f46e5;">${d.pct} %</span>
-                    </div>
-                    <div style="height:8px; background:#e2e8f0; border-radius:999px; overflow:hidden; margin-top:3px;">
-                      <div style="height:100%; width:${d.pct}%; background:linear-gradient(90deg,#6366f1,#22c55e);"></div>
-                    </div>
-                  </div>`).join('')}
-              </div>
-            </div>
+            ${window.__stuRadarMode === 'socle6' && window.PH_SOCLE6 && window.PH_SOCLE6.renderWidgetHtml
+              ? window.PH_SOCLE6.renderWidgetHtml()
+              : `<div class="radar-layout">
+                  <div>${buildStudentRadarSvg(domainScores)}</div>
+                  <div style="display:flex; flex-direction:column; gap:8px;">
+                    ${domainScores.map(d => `
+                      <div>
+                        <div style="display:flex; justify-content:space-between; font-size:0.83rem; font-weight:800; color:#1e293b;">
+                          <span>${escapeHtml(d.label)}</span><span style="color:#4f46e5;">${d.pct} %</span>
+                        </div>
+                        <div style="height:8px; background:#e2e8f0; border-radius:999px; overflow:hidden; margin-top:3px;">
+                          <div style="height:100%; width:${d.pct}%; background:linear-gradient(90deg,#6366f1,#22c55e);"></div>
+                        </div>
+                      </div>`).join('')}
+                  </div>
+                </div>`}
           </div>
           <div class="boss-card">
             <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
@@ -4485,6 +4496,7 @@ const EX_STORAGE_PREFIX = 'paul_hermann_exerciceur_v1_';
       const catBtns = {
         evals: `
           <button type="button" class="defis-subbtn ${defisSubTab === 'daily' ? 'active' : ''}" onclick="openStudentDailyChallenge()">📅 Défi du jour (3 Q.)</button>
+          <button type="button" class="defis-subbtn ${defisSubTab === 'prereq' ? 'active' : ''}" onclick="defisSubTab='prereq'; renderDefisPanel();">🧭 Positionnement 5e→4e</button>
           <button type="button" class="defis-subbtn ${defisSubTab === 'prepds' ? 'active' : ''}" onclick="defisSubTab='prepds'; renderDefisPanel();">🎯 Préparer mon contrôle</button>
           <button type="button" class="defis-subbtn ${defisSubTab === 'boss' ? 'active' : ''}" onclick="defisSubTab='boss'; renderDefisPanel();">👑 Boss (${beatenCount}/19)</button>
           <button type="button" class="defis-subbtn ${defisSubTab === 'belts' ? 'active' : ''}" onclick="defisSubTab='belts'; renderDefisPanel();">🥋 Ceintures (${Object.keys(loadStudentBelts()).length})</button>
@@ -4509,11 +4521,13 @@ const EX_STORAGE_PREFIX = 'paul_hermann_exerciceur_v1_';
           <button type="button" class="defis-subbtn ${defisSubTab === 'dnl' ? 'active' : ''}" onclick="defisSubTab='dnl'; renderDefisPanel();">🇬🇧 Maths in English (DNL)</button>`,
         suivi: `
           <button type="button" class="defis-subbtn ${defisSubTab === 'errors' ? 'active' : ''}" onclick="defisSubTab='errors'; prepareErrCleanItem(); renderDefisPanel();">🧹 Carnet erreurs (${loadErrorNotebook().length})</button>
+          <button type="button" class="defis-subbtn" onclick="window.PH_V245 && window.PH_V245.openDuo()">⚔️ Duel Local Duo (2 J)</button>
+          <button type="button" class="defis-subbtn" onclick="window.PH_V245 && window.PH_V245.openMementoPdf(false)">📖 Mémento Poche (PDF)</button>
           <button type="button" class="defis-subbtn ${defisSubTab === 'badges' ? 'active' : ''}" onclick="defisSubTab='badges'; renderDefisPanel();">🏔️ Badges &amp; Piton</button>`
       };
 
       const defisLabels = {
-        daily: '📅 Défi du jour', boss: '👑 Boss 4e', belts: '🥋 Ceintures', can: '🏃‍♂️ Course aux Nombres',
+        daily: '📅 Défi du jour', prereq: '🧭 Positionnement 5e→4e', boss: '👑 Boss 4e', belts: '🥋 Ceintures', can: '🏃‍♂️ Course aux Nombres',
         minibrevet: '📄 Mini-Brevet (/20)', dsblanc: '📝 DS Blanc', dictation: '🎙️ Calcul Dicté', trouve_erreur: '🕵️ Trouve l’erreur',
         copieerr: '🔍 Copie Ligne fausse', taches: '🧩 Tâches Complexes', tachecomp: '🧩 Tâches Interactives',
         pieges: '🎯 Pièges 4e', vraifaux: '⚡ Vrai/Faux', enigma: '💡 Énigme', redaction: '✍️ Rédaction guidée', fc_swipe: '⚡ Flashcards Swipe', flashcards: '🃏 Flashcards',

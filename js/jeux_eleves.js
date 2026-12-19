@@ -24,7 +24,8 @@ const stuGameRoom = {
 };
 
 function stuGameBeep(freq, dur = 0.08, vol = 0.16) {
-  if (!stuGameRoom.soundOn) return;
+  if (!stuGameRoom.soundOn || window.__phStudentMuted) return;
+  try { if (localStorage.getItem('ph_maths4e_student_mute_v1') === '1') return; } catch (e) {}
   try {
     const AC = window.AudioContext || window.webkitAudioContext;
     if (!AC) return;

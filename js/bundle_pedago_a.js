@@ -4571,9 +4571,11 @@
           </div>
         </div>
 
+        ${window.PH_SOCLE6 && window.PH_SOCLE6.renderWidgetHtml ? `<div style="border:1.5px solid #cbd5e1; border-radius:12px; padding:10px 12px;"><strong style="font-size:0.84rem; color:#1e3a8a; display:block; margin-bottom:6px;">🎓 Mes 6 Compétences du Socle (Échelle LSU)</strong>${window.PH_SOCLE6.renderWidgetHtml(null, { compact: true })}</div>` : ''}
         ${window.PH_HEATMAP && window.PH_HEATMAP.renderHtml ? window.PH_HEATMAP.renderHtml(null, { weeks: 12, compact: false }) : ''}
 
         <div style="display:flex; justify-content:flex-end; gap:8px;">
+          <button type="button" class="btn btn-secondary" style="padding:9px 14px;" onclick="closeStudentProgressReport(); window.PH_V245 && window.PH_V245.openMementoPdf(false);">📖 Mémento de Poche 4e (PDF)</button>
           <button type="button" class="btn btn-primary" style="padding:9px 18px;" onclick="printStudentProgressReport()">🖨️ Imprimer mon bilan (A4 — Cahier / Parents)</button>
         </div>
       </div>`;

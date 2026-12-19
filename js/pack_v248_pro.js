@@ -1,0 +1,689 @@
+/* ==========================================================================
+ * PACK PRODUCTIVITÉ & PILOTAGE PROFESSEUR — COLLÈGE PAUL HERMANN (v248)
+ * Chargé UNIQUEMENT sur index.html (zéro surcharge côté élève !)
+ *   1. 🩺 Panneau « Santé & Auto-test Plateforme » (12 vérifications live + ping Cloud)
+ *   2. 📑 Générateur de Contrat PPRE / PAP Individuel (PDF A4 signable + 3 QR codes)
+ *   3. 📥 Import CSV Pronote des listes de classes (+ génération auto codes anonymes)
+ *   4. 📦 Assistant « Rentrée / Changement d’année scolaire » (Archive + Reset sûr)
+ * ========================================================================== */
+(function () {
+  'use strict';
+
+  const esc = (s) => (typeof window.escapeHtml === 'function'
+    ? window.escapeHtml(s)
+    : String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'));
+
+  function toast(msg, type) {
+    if (typeof window.phUiToast === 'function') window.phUiToast(msg, type);
+  }
+
+  /* ==========================================================================
+   * 1. 🩺 PANNEAU « SANTÉ & AUTO-TEST PLATEFORME » (v246)
+   * ========================================================================== */
+  async function openHealthCheckModal() {
+    let ov = document.getElementById('phHealthCheckOverlay');
+    if (!ov) {
+      ov = document.createElement('div');
+      ov.id = 'phHealthCheckOverlay';
+      ov.style.cssText = 'display:none; position:fixed; inset:0; z-index:492; background:rgba(15,23,42,0.84); align-items:center; justify-content:center; padding:12px;';
+      ov.addEventListener('click', (e) => { if (e.target === ov) ov.style.display = 'none'; });
+      document.body.appendChild(ov);
+    }
+
+    const checks = [];
+    const add = (label, ok, detail, warn) => checks.push({ label, state: ok ? 'ok' : (warn ? 'warn' : 'err'), detail });
+
+    const chN = (typeof CHAPTERS !== 'undefined' && Array.isArray(CHAPTERS)) ? CHAPTERS.length : 0;
+    add('Chapitres 4e chargés', chN >= 19, `${chN} / 19 chapitres actifs`);
+
+    const autoN = (typeof AUTOMATISMES_BANK !== 'undefined' && Array.isArray(AUTOMATISMES_BANK)) ? AUTOMATISMES_BANK.length : 0;
+    add('Banque Automatismes Flash', autoN >= 35, `${autoN} automatismes prêts`);
+
+    const errN = (typeof ERROR_BANK !== 'undefined' && Array.isArray(ERROR_BANK)) ? ERROR_BANK.length : 0;
+    add('Banque Trouve l’erreur', errN >= 70, `${errN} copies élèves`);
+
+    add('Vitrine 31 Manipulateurs Visuels', typeof window.openManipLab === 'function', typeof window.openManipLab === 'function' ? 'openManipLab() + modules manip_gods prêts' : 'Manquant');
+    add('Ateliers Brevet / DNL / Sondage Live / Duo', !!(window.PH_ATELIERS_237 && window.PH_V241 && window.PH_V245), 'v237 + v241 + v245 opérationnels');
+    add('Moteur 6 Compétences Socle LSU', !!(window.PH_SOCLE6 && window.PH_SOCLE6.compute), '6 compétences + 4 niveaux LSU');
+    add('Générateur QR SVG hors-ligne', typeof window.generateQrSvg === 'function', typeof window.generateQrSvg === 'function' ? 'Prêt pour codes élèves & contrats PPRE' : 'Manquant');
+    add('Son WebAudio unifié (stuGameBeep)', typeof window.stuGameBeep === 'function', 'Source unique dans math_helpers.js');
+
+    // LocalStorage usage
+    let lsBytes = 0;
+    try {
+      for (let i = 0; i < localStorage.length; i++) {
+        const k = localStorage.key(i);
+        lsBytes += (k ? k.length : 0) + (localStorage.getItem(k) || '').length;
+      }
+    } catch (e) {}
+    const lsKb = Math.round(lsBytes / 1024);
+    add('Espace localStorage navigateur', lsKb < 3500, `${lsKb} Ko utilisés (~${Math.min(100, Math.round((lsKb / 5120) * 100))} % de 5 Mo)`, lsKb >= 3500);
+
+    // Service Worker PWA
+    let swStatus = 'Non enregistré';
+    let swOk = false;
+    try {
+      if ('serviceWorker' in navigator) {
+        const reg = await navigator.serviceWorker.getRegistration();
+        if (reg && reg.active) { swOk = true; swStatus = 'Actif (hors-ligne prêt)'; }
+        else swStatus = 'En attente de 1er chargement HTTPS';
+      }
+    } catch (e) {}
+    add('Service Worker PWA (Hors-ligne)', swOk, swStatus, !swOk);
+
+    // Cloud Supabase config + live ping
+    const cloudCfg = (window.PH_CLOUD && window.PH_CLOUD.isConfigured && window.PH_CLOUD.isConfigured());
+    let pingDetail = cloudCfg ? 'Configuré (hors-ligne)' : 'Non configuré (mode local 100 % fonctionnel)';
+    let pingOk = cloudCfg;
+    if (cloudCfg && navigator.onLine && window.PH_CLOUD.dispatchAction) {
+      const t0 = performance.now();
+      try {
+        await window.PH_CLOUD.dispatchAction('get_class_access', { p_class_code: 'DEFAULT' }, null);
+        const ms = Math.round(performance.now() - t0);
+        pingDetail = `Connecté — latence RPC : ${ms} ms`;
+        pingOk = true;
+      } catch (e) {
+        pingDetail = `Erreur RPC : ${e.message || e}`;
+        pingOk = false;
+      }
+    }
+    add('Connexion Cloud Supabase', pingOk, pingDetail, !cloudCfg);
+
+    const okTotal = checks.filter(c => c.state === 'ok').length;
+    ov.innerHTML = `
+      <div class="v195-modal-card" style="background:#ffffff; color:#0f172a; border-radius:18px; max-width:740px; width:100%; max-height:90vh; overflow:auto; padding:18px 20px; box-shadow:0 24px 60px rgba(0,0,0,0.48); display:flex; flex-direction:column; gap:12px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1.5px solid #e2e8f0; padding-bottom:9px;">
+          <div>
+            <strong style="font-size:1.08rem; color:#1e3a8a;">🩺 Santé &amp; Auto-test de la Plateforme (v248)</strong>
+            <div style="font-size:0.78rem; color:#475569; font-weight:700;">${okTotal} / ${checks.length} contrôles au vert • Vérification en temps réel</div>
+          </div>
+          <button type="button" class="btn btn-secondary" style="padding:4px 10px;" onclick="document.getElementById('phHealthCheckOverlay').style.display='none'">✕ Fermer</button>
+        </div>
+        <div style="display:flex; flex-direction:column; gap:6px;">
+          ${checks.map(c => {
+            const ico = c.state === 'ok' ? '✅' : (c.state === 'warn' ? '🟠' : '❌');
+            const bg = c.state === 'ok' ? '#f0fdf4' : (c.state === 'warn' ? '#fffbeb' : '#fef2f2');
+            const bd = c.state === 'ok' ? '#86efac' : (c.state === 'warn' ? '#fcd34d' : '#fca5a5');
+            return `<div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; background:${bg}; border:1.3px solid ${bd}; border-radius:10px; padding:8px 11px; font-size:0.83rem;">
+              <strong style="color:#0f172a;">${ico} ${esc(c.label)}</strong>
+              <span style="font-weight:700; color:#334155;">${esc(c.detail)}</span>
+            </div>`;
+          }).join('')}
+        </div>
+        <div style="display:flex; justify-content:flex-end; gap:8px;">
+          <button type="button" class="btn btn-primary" onclick="window.PH_PRO_248.openHealthCheck()">🔄 Relancer le test</button>
+        </div>
+      </div>`;
+    ov.style.display = 'flex';
+  }
+
+  /* ==========================================================================
+   * 2. 📑 GÉNÉRATEUR DE CONTRAT PPRE / PAP INDIVIDUEL (PDF A4 + 3 QR CODES — v247)
+   * ========================================================================== */
+  function _mapTrapToManipTarget(tag) {
+    const t = String(tag || '').toLowerCase();
+    if (t.includes('relatif') || t.includes('signe') || t.includes('carré sans')) return { manip: 'tokens', label: 'Atelier Relatifs (4 modes)' };
+    if (t.includes('fraction') || t.includes('dénominateur')) return { manip: 'frac_cutter', label: 'Découpeuse de Fractions' };
+    if (t.includes('pythagore') || t.includes('racine')) return { manip: 'pythagore', label: 'Pythagore par les Aires' };
+    if (t.includes('puissance') || t.includes('exposant')) return { manip: 'scale_pow10', label: 'Échelle des Puissances 10ⁿ' };
+    if (t.includes('familles') || t.includes('distributiv')) return { manip: 'tiles', label: 'Tuiles Algébriques v2' };
+    if (t.includes('équation')) return { manip: 'eqbal', label: 'Balance aux Ballons Hélium' };
+    if (t.includes('thalès')) return { manip: 'thales', label: 'Thalès Dynamique' };
+    if (t.includes('cosinus')) return { manip: 'trigocercle', label: 'Cercle Cosinus (R=1)' };
+    if (t.includes('volume')) return { manip: 'patrons_3d', label: 'Patrons 3D & ÷ 3' };
+    return { manip: 'home', label: '31 Manipulateurs Visuels' };
+  }
+
+  function printStudentPpreContractPdf(stuCode) {
+    const code = String(stuCode || '').trim().toUpperCase();
+    const dashData = (typeof phCloudLastDashData !== 'undefined' && phCloudLastDashData) ? phCloudLastDashData : null;
+    const profiles = (dashData && Array.isArray(dashData.profiles)) ? dashData.profiles : [];
+    const prof = code ? profiles.find(p => String(p.student_code || '').toUpperCase() === code) : null;
+
+    if (!prof) {
+      // Si appelé sans code ou sans données Cloud, ouvrir un sélecteur rapide ou une trame vierge personnalisable
+      if (profiles.length) {
+        const firstCode = String(profiles[0].student_code || '').toUpperCase();
+        if (!code) { printStudentPpreContractPdf(firstCode); return; }
+      }
+    }
+
+    // Retrouver le nom local de l'élève (zéro PII sur le Cloud)
+    let stuName = code || 'Élève de 4e';
+    let clsLbl = (prof && prof.class_code) ? prof.class_code : '4e';
+    try {
+      const rosters = typeof loadCloudRosterCodes === 'function' ? loadCloudRosterCodes() : {};
+      Object.values(rosters).forEach(rObj => {
+        Object.keys(rObj || {}).forEach(nm => {
+          if (String(rObj[nm] || '').toUpperCase() === code) stuName = nm;
+        });
+      });
+    } catch (e) {}
+
+    const st = (prof && prof.state_json) ? prof.state_json : { keys: {}, ex: {} };
+    const keys = st.keys || {};
+    const beltsN = Object.keys(keys.ph_maths4e_belts_v1 || {}).length;
+    const diagCounts = keys.ph_maths4e_diag_counts_v1 || {};
+    const topTraps = Object.entries(diagCounts)
+      .sort((a, b) => (Number(b[1]) || 0) - (Number(a[1]) || 0))
+      .slice(0, 3);
+    const errList = Array.isArray(keys.ph_maths4e_error_notebook_v1) ? keys.ph_maths4e_error_notebook_v1 : [];
+    const actDays = Object.values(keys.ph_maths4e_activity_days_v1 || {}).filter(v => Number(v) > 0).length;
+    const socle6 = (window.PH_SOCLE6 && window.PH_SOCLE6.compute) ? window.PH_SOCLE6.compute(st) : [];
+    const weakComp = [...socle6].sort((a, b) => a.pct - b.pct).slice(0, 2);
+
+    // 3 QR Codes directs vers le Portail Élèves
+    const basePortalUrl = new URL('eleves.html', window.location.href).href.split('?')[0];
+    const manip1 = topTraps.length ? _mapTrapToManipTarget(topTraps[0][0]) : { manip: 'tokens', label: 'Atelier Relatifs (4 modes)' };
+    const qrTargets = [
+      {
+        title: `1. Atelier visuel prioritaire`,
+        sub: manip1.label,
+        url: `${basePortalUrl}?manip=${encodeURIComponent(manip1.manip)}`
+      },
+      {
+        title: `2. Réparer mes erreurs (${errList.length})`,
+        sub: 'Carnet d’erreurs & Coach',
+        url: `${basePortalUrl}?tab=defis&sub=errors`
+      },
+      {
+        title: `3. Ceintures de calcul (${beltsN})`,
+        sub: 'Automatismes quotidiens',
+        url: `${basePortalUrl}?tab=defis&sub=belts`
+      }
+    ];
+
+    const mkQr = (url) => (typeof window.generateQrSvg === 'function' ? window.generateQrSvg(url, 88) : '');
+    const today = new Date().toLocaleDateString('fr-FR');
+    const logoUrl = new URL('assets/logo_cph.png', window.location.href).href;
+
+    const css = `
+      @page { size: A4 portrait; margin: 11mm; }
+      * { box-sizing: border-box; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+      body { font-family: 'Segoe UI', Arial, sans-serif; color: #0f172a; margin: 0; font-size: 9.2pt; line-height: 1.4; }
+      .hdr { display: flex; justify-content: space-between; align-items: center; border-bottom: 3px solid #1e3a8a; padding-bottom: 8px; margin-bottom: 10px; }
+      .hdr h1 { margin: 2px 0; font-size: 14pt; color: #1e3a8a; }
+      .box { border: 1.4px solid #cbd5e1; border-radius: 10px; padding: 9px 12px; margin-bottom: 9px; page-break-inside: avoid; }
+      .box h2 { margin: 0 0 5px; font-size: 10pt; color: #1e3a8a; }
+      .socle-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+      .socle-pill { border: 1.2px solid #cbd5e1; border-radius: 8px; padding: 5px 7px; font-size: 8.2pt; text-align: center; }
+      .qr-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 6px; }
+      .qr-card { border: 1.4px solid #a5b4fc; background: #eef2ff; border-radius: 10px; padding: 8px; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+      .sig-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 10px; }
+      .sig-box { border: 1.3px solid #94a3b8; border-radius: 9px; padding: 8px; min-height: 24mm; font-size: 8.4pt; }
+      @media print { .no-print { display: none !important; } }
+    `;
+
+    const html = `<!DOCTYPE html><html lang="fr"><head><meta charset="UTF-8"><title>Contrat PPRE Maths 4e — ${esc(stuName)}</title><style>${css}</style></head><body>
+      <div class="no-print" style="background:#0f172a; color:#fff; padding:9px 14px; display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+        <strong>📑 Contrat PPRE / PAP Individuel — ${esc(stuName)} (${esc(code || 'Modèle')})</strong>
+        <button type="button" onclick="window.print()" style="padding:6px 14px; border-radius:8px; border:none; background:#16a34a; color:#fff; font-weight:900; cursor:pointer;">🖨️ Imprimer / Enregistrer PDF</button>
+      </div>
+      <div class="hdr">
+        <div>
+          <div style="font-size:8pt; font-weight:900; color:#4f46e5; text-transform:uppercase;">Collège Paul Hermann • Programme Personnalisé de Réussite Éducative (PPRE)</div>
+          <h1>📑 Contrat de Progrès en Mathématiques (4<sup>e</sup>)</h1>
+          <div style="font-size:9pt; color:#334155; font-weight:700;">Élève : <strong>${esc(stuName)}</strong> • Classe : <strong>${esc(clsLbl)}</strong> ${code ? `• Code Portail : <code>${esc(code)}</code>` : ''} • Date : ${today}</div>
+        </div>
+        <img src="${logoUrl}" alt="Collège Paul Hermann" style="height:15mm; width:auto; border-radius:5px; border:1px solid #cbd5e1;">
+      </div>
+
+      <div class="box">
+        <h2>1. 📊 Constat initial &amp; Bilan des 6 Compétences (Socle Cycle 4)</h2>
+        <div style="font-size:8.6pt; margin-bottom:6px; color:#334155;">
+          Ceintures validées : <strong>${beltsN}</strong> • Jours d’entraînement (12 sem.) : <strong>${actDays} j</strong> • Erreurs en cours de réparation : <strong>${errList.length}</strong>
+        </div>
+        <div class="socle-grid">
+          ${socle6.map(it => `<div class="socle-pill" style="background:${it.lsu.bg}; border-color:${it.lsu.border};">
+            <strong>${it.icon} ${esc(it.label)}</strong><br>
+            <span style="color:${it.lsu.color}; font-weight:900;">${it.lsu.emoji} ${esc(it.lsu.label)} (${it.pct}%)</span>
+          </div>`).join('')}
+        </div>
+      </div>
+
+      <div class="box" style="border-left:5px solid #dc2626; background:#fef2f2;">
+        <h2 style="color:#991b1b;">2. 🎯 3 Objectifs Prioritaires pour les 3 prochaines semaines</h2>
+        <ol style="margin:4px 0 0 18px; padding:0;">
+          ${topTraps.length ? topTraps.map(([tag, cnt]) => `<li><strong>Dépasser le piège :</strong> ${esc(tag)} <em>(repéré ${cnt}×)</em>.</li>`).join('') : '<li>Consolider les automatismes de base (Tables, Relatifs, Fractions) à raison de 10 min/jour.</li>'}
+          ${weakComp.map(w => `<li><strong>Renforcer la compétence « ${esc(w.label)} » :</strong> ${esc(w.desc)}</li>`).join('')}
+        </ol>
+      </div>
+
+      <div class="box">
+        <h2>3. 📱 Mes 3 Accès Directs par QR Code (Portail Élèves — 100 % gratuit &amp; hors-ligne)</h2>
+        <div style="font-size:8.4pt; color:#475569;">Scannez un QR code avec un smartphone ou une tablette pour ouvrir directement l’atelier ciblé (aides Dys, lecture audio 🔊 et brouillon tactile intégrés) :</div>
+        <div class="qr-grid">
+          ${qrTargets.map(q => `<div class="qr-card">
+            <strong style="font-size:8.4pt; color:#1e1b4b;">${esc(q.title)}</strong>
+            <div>${mkQr(q.url)}</div>
+            <span style="font-size:7.8pt; font-weight:800; color:#4338ca;">${esc(q.sub)}</span>
+          </div>`).join('')}
+        </div>
+      </div>
+
+      <div class="box" style="background:#f8fafc;">
+        <h2>4. 🤝 Engagements &amp; Routine hebdomadaire (3 × 10 min / semaine)</h2>
+        <ul style="margin:4px 0 0 18px; padding:0; font-size:8.6pt;">
+          <li><strong>L’élève s’engage à :</strong> réaliser le <em>Défi du jour</em> (3 min) et suivre sa <em>Playlist 10 min</em> 3 fois par semaine.</li>
+          <li><strong>La famille s’engage à :</strong> encourager cette routine courte et consulter la Heatmap dans l’<em>Espace Parents</em>.</li>
+          <li><strong>L’enseignant s’engage à :</strong> valoriser les progrès dans le suivi Cloud et faire un point bilan dans 3 semaines.</li>
+        </ul>
+        <div class="sig-grid">
+          <div class="sig-box"><strong>Signature de l’élève :</strong></div>
+          <div class="sig-box"><strong>Signature des parents :</strong></div>
+          <div class="sig-box"><strong>Signature du professeur :</strong><br><span style="font-size:7.6pt; color:#64748b;">Point bilan prévu le : .... / .... / 202..</span></div>
+        </div>
+      </div>
+    </body></html>`;
+
+    const win = window.open('', '_blank', 'width=940,height=820');
+    if (!win) { toast('Autorise les pop-ups pour imprimer le Contrat PPRE.', 'warn'); return; }
+    win.document.open();
+    win.document.write(html);
+    win.document.close();
+    win.focus();
+  }
+
+  /* ==========================================================================
+   * 3. 📥 IMPORT CSV PRONOTE DES LISTES DE CLASSES (+ CODES ANONYMES — v248)
+   * ========================================================================== */
+  const impSt = { rawText: '', parsedClasses: {}, mode: 'merge', genCodes: true, fb: '' };
+
+  function _parsePronoteCsvText(text) {
+    const clean = String(text || '').replace(/^\uFEFF/, '').replace(/\r\n/g, '\n').replace(/\r/g, '\n');
+    const lines = clean.split('\n').map(l => l.trim()).filter(Boolean);
+    if (!lines.length) return {};
+
+    // Détecter séparateur (; , \t)
+    const first = lines[0];
+    const sep = (first.split(';').length >= first.split(',').length && first.includes(';')) ? ';' : (first.includes('\t') ? '\t' : ',');
+    const splitRow = (line) => {
+      const cols = [];
+      let cur = '', inQ = false;
+      for (let i = 0; i < line.length; i++) {
+        const ch = line[i];
+        if (ch === '"') { inQ = !inQ; continue; }
+        if (ch === sep && !inQ) { cols.push(cur.trim()); cur = ''; continue; }
+        cur += ch;
+      }
+      cols.push(cur.trim());
+      return cols;
+    };
+
+    const rows = lines.map(splitRow);
+    const hdr = rows[0].map(h => h.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''));
+    let idxNom = hdr.findIndex(h => h === 'nom' || h.includes('nom de famille'));
+    let idxPre = hdr.findIndex(h => h === 'prenom' || h.includes('prenom'));
+    let idxFull = hdr.findIndex(h => h.includes('eleve') || h === 'nom prenom' || h === 'nom complet');
+    let idxCls = hdr.findIndex(h => h.includes('classe') || h.includes('groupe') || h.includes('division'));
+
+    const hasHeader = (idxNom !== -1 || idxPre !== -1 || idxFull !== -1 || idxCls !== -1);
+    const dataRows = hasHeader ? rows.slice(1) : rows;
+    if (!hasHeader) {
+      if (rows[0].length >= 3) { idxNom = 0; idxPre = 1; idxCls = 2; }
+      else if (rows[0].length === 2) { idxFull = 0; idxCls = 1; }
+      else { idxFull = 0; }
+    }
+
+    const byClass = {};
+    const defaultCls = (typeof getActiveClass === 'function' && getActiveClass()) ? getActiveClass().name : '4e A';
+
+    dataRows.forEach(cols => {
+      let fullName = '';
+      let firstName = '';
+      if (idxNom !== -1 && idxPre !== -1) {
+        const nom = (cols[idxNom] || '').trim();
+        const pre = (cols[idxPre] || '').trim();
+        if (!nom && !pre) return;
+        firstName = pre || nom;
+        fullName = pre && nom ? `${pre} ${nom.charAt(0).toUpperCase()}.` : (pre || nom);
+      } else if (idxFull !== -1) {
+        const raw = (cols[idxFull] || '').trim();
+        if (!raw) return;
+        const parts = raw.split(/\s+/);
+        // Pronote met souvent "DUPONT Emma" -> formater proprement "Emma D."
+        if (parts.length >= 2 && parts[0] === parts[0].toUpperCase() && parts[0].length > 1) {
+          firstName = parts.slice(1).join(' ');
+          fullName = `${firstName} ${parts[0].charAt(0)}.`;
+        } else {
+          firstName = parts[0];
+          fullName = raw;
+        }
+      } else {
+        const raw = (cols[0] || '').trim();
+        if (!raw) return;
+        firstName = raw.split(/\s+/)[0];
+        fullName = raw;
+      }
+
+      let clsName = (idxCls !== -1 && cols[idxCls]) ? cols[idxCls].trim() : defaultCls;
+      if (!clsName) clsName = defaultCls;
+      if (!byClass[clsName]) byClass[clsName] = [];
+      if (!byClass[clsName].some(x => x.fullName === fullName)) {
+        byClass[clsName].push({ fullName, firstName });
+      }
+    });
+    return byClass;
+  }
+
+  function openPronoteCsvImportModal() {
+    let ov = document.getElementById('phPronoteImportOverlay');
+    if (!ov) {
+      ov = document.createElement('div');
+      ov.id = 'phPronoteImportOverlay';
+      ov.style.cssText = 'display:none; position:fixed; inset:0; z-index:493; background:rgba(15,23,42,0.84); align-items:center; justify-content:center; padding:12px;';
+      ov.addEventListener('click', (e) => { if (e.target === ov) ov.style.display = 'none'; });
+      document.body.appendChild(ov);
+    }
+    impSt.fb = '';
+    ov.style.display = 'flex';
+    renderPronoteImportModal();
+  }
+
+  function renderPronoteImportModal() {
+    const ov = document.getElementById('phPronoteImportOverlay');
+    if (!ov) return;
+    const clsNames = Object.keys(impSt.parsedClasses || {});
+    const totStu = clsNames.reduce((s, k) => s + impSt.parsedClasses[k].length, 0);
+
+    ov.innerHTML = `
+      <div class="v195-modal-card" style="background:#ffffff; color:#0f172a; border-radius:18px; max-width:780px; width:100%; max-height:92vh; overflow:auto; padding:18px 20px; box-shadow:0 24px 60px rgba(0,0,0,0.48); display:flex; flex-direction:column; gap:12px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1.5px solid #e2e8f0; padding-bottom:9px;">
+          <div>
+            <strong style="font-size:1.08rem; color:#1e3a8a;">📥 Import CSV Pronote — Classes &amp; Codes Anonymes (Zéro PII Cloud)</strong>
+            <div style="font-size:0.78rem; color:#475569; font-weight:700;">Dépose un fichier CSV exporté depuis Pronote (ou colle directement la liste) : les noms restent 100 % locaux.</div>
+          </div>
+          <button type="button" class="btn btn-secondary" style="padding:4px 10px;" onclick="document.getElementById('phPronoteImportOverlay').style.display='none'">✕</button>
+        </div>
+
+        <div style="display:flex; gap:9px; flex-wrap:wrap; align-items:center; background:#f8fafc; border:1.5px dashed #6366f1; border-radius:12px; padding:10px 13px;">
+          <input type="file" id="phPronoteCsvFile" accept=".csv,.txt" onchange="window.PH_PRO_248._onCsvFile(event)" style="font-size:0.82rem; font-weight:700;">
+          <span style="font-size:0.75rem; color:#475569; font-weight:700;">Colonnes reconnues : <code>Nom;Prénom;Classe</code> ou <code>Élève;Classe</code> (UTF-8 / Windows-1252)</span>
+        </div>
+
+        <textarea rows="5" placeholder="Ou colle directement ici depuis Excel / Pronote :&#10;Nom;Prénom;Classe&#10;DUPONT;Emma;4e A&#10;MARTIN;Lucas;4e A&#10;HOARAU;Inès;4e B" oninput="window.PH_PRO_248._onCsvPaste(this.value)" style="width:100%; padding:9px 11px; border:1.5px solid #cbd5e1; border-radius:10px; font-family:monospace; font-size:0.82rem;">${esc(impSt.rawText)}</textarea>
+
+        <div style="display:flex; gap:14px; flex-wrap:wrap; align-items:center; font-size:0.82rem; font-weight:800; color:#334155;">
+          <label style="display:inline-flex; align-items:center; gap:5px; cursor:pointer;">
+            <input type="radio" name="phImpMode" ${impSt.mode === 'merge' ? 'checked' : ''} onchange="window.PH_PRO_248._setImpOpt('mode','merge')"> Fusionner avec mes classes existantes
+          </label>
+          <label style="display:inline-flex; align-items:center; gap:5px; cursor:pointer;">
+            <input type="radio" name="phImpMode" ${impSt.mode === 'replace' ? 'checked' : ''} onchange="window.PH_PRO_248._setImpOpt('mode','replace')"> Remplacer les listes des classes importées
+          </label>
+          <label style="display:inline-flex; align-items:center; gap:5px; cursor:pointer;">
+            <input type="checkbox" ${impSt.genCodes ? 'checked' : ''} onchange="window.PH_PRO_248._setImpOpt('genCodes', this.checked)"> 🔑 Générer automatiquement les codes anonymes Cloud
+          </label>
+        </div>
+
+        ${clsNames.length ? `
+          <div style="background:#f0fdf4; border:1.5px solid #86efac; border-radius:12px; padding:10px 13px; display:flex; flex-direction:column; gap:6px; max-height:190px; overflow:auto;">
+            <strong style="font-size:0.84rem; color:#14532d;">✅ Aperçu détecté : ${clsNames.length} classe(s) • ${totStu} élève(s)</strong>
+            ${clsNames.map(cn => `<div style="font-size:0.78rem; color:#1e293b;"><strong>${esc(cn)} (${impSt.parsedClasses[cn].length}) :</strong> ${esc(impSt.parsedClasses[cn].slice(0, 10).map(x => x.fullName).join(', '))}${impSt.parsedClasses[cn].length > 10 ? '…' : ''}</div>`).join('')}
+          </div>` : ''}
+
+        ${impSt.fb ? `<div style="background:#eef2ff; border:1.5px solid #818cf8; color:#1e1b4b; border-radius:10px; padding:8px 12px; font-size:0.84rem; font-weight:800;">${esc(impSt.fb)}</div>` : ''}
+
+        <div style="display:flex; justify-content:flex-end; gap:8px;">
+          <button type="button" class="btn btn-secondary" onclick="document.getElementById('phPronoteImportOverlay').style.display='none'">Fermer</button>
+          <button type="button" class="btn btn-success" ${!clsNames.length ? 'disabled' : ''} style="font-weight:900;" onclick="window.PH_PRO_248._applyCsvImport()">✅ Importer ${totStu} élève(s)</button>
+        </div>
+      </div>`;
+  }
+
+  function applyPronoteCsvImport() {
+    if (typeof appState === 'undefined' || !appState.classes) return;
+    const clsNames = Object.keys(impSt.parsedClasses || {});
+    if (!clsNames.length) return;
+
+    const rosters = (typeof loadCloudRosterCodes === 'function') ? loadCloudRosterCodes() : {};
+    const fnMap   = (typeof loadCloudRosterFirstNames === 'function') ? loadCloudRosterFirstNames() : {};
+    let createdCls = 0, totalAdded = 0, codesGen = 0;
+
+    clsNames.forEach(cName => {
+      const cleanId = cName.replace(/[^a-zA-Z0-9]/g, '') || ('cls_' + Date.now());
+      let cid = Object.keys(appState.classes).find(k => (appState.classes[k].name || '').trim().toLowerCase() === cName.trim().toLowerCase());
+      if (!cid) {
+        cid = cleanId;
+        while (appState.classes[cid]) cid += 'x';
+        appState.classes[cid] = {
+          name: cName,
+          students: [],
+          absent: [],
+          passed: [],
+          progress: (typeof buildEmptyProgress === 'function') ? buildEmptyProgress() : {},
+          automatismes: {},
+          sessionLog: [],
+          lastSession: null,
+          lastExitTicket: null,
+          exRecords: {},
+          objectifsDone: {},
+          objectifsToday: {}
+        };
+        createdCls++;
+      }
+      const clsObj = appState.classes[cid];
+      const imported = impSt.parsedClasses[cName];
+      if (impSt.mode === 'replace') clsObj.students = [];
+      const existingSet = new Set(clsObj.students || []);
+
+      if (!rosters[cid]) rosters[cid] = {};
+      if (!fnMap[cid]) fnMap[cid] = {};
+      const prefix = (typeof inferClassCodeFromName === 'function') ? inferClassCodeFromName(cName) : cleanId.toUpperCase().slice(0, 4);
+
+      imported.forEach((stu, idx) => {
+        if (!existingSet.has(stu.fullName)) {
+          clsObj.students.push(stu.fullName);
+          existingSet.add(stu.fullName);
+          totalAdded++;
+        }
+        if (stu.firstName) fnMap[cid][stu.fullName] = stu.firstName;
+        if (impSt.genCodes && !rosters[cid][stu.fullName]) {
+          const usedCodes = new Set(Object.values(rosters[cid]));
+          let num = idx + 1;
+          let cand = '';
+          do {
+            cand = `${prefix}-${String(num).padStart(2, '0')}`;
+            num++;
+          } while (usedCodes.has(cand));
+          rosters[cid][stu.fullName] = cand;
+          codesGen++;
+        }
+      });
+      clsObj.students.sort((a, b) => a.localeCompare(b, 'fr'));
+      appState.activeClassId = cid;
+    });
+
+    if (typeof saveAppState === 'function') saveAppState();
+    if (impSt.genCodes && typeof saveCloudRosterCodes === 'function') saveCloudRosterCodes(rosters);
+    if (typeof saveCloudRosterFirstNames === 'function') saveCloudRosterFirstNames(fnMap);
+    if (typeof renderHub === 'function') renderHub();
+
+    impSt.fb = `🎉 Import réussi ! ${clsNames.length} classe(s) traitée(s) (${createdCls} créée(s)), ${totalAdded} élève(s) ajouté(s), ${codesGen} code(s) anonyme(s) généré(s).`;
+    toast(`📥 ${totalAdded} élève(s) Pronote importé(s) !`);
+    renderPronoteImportModal();
+  }
+
+  /* ==========================================================================
+   * 4. 📦 ASSISTANT « RENTRÉE / CHANGEMENT D’ANNÉE SCOLAIRE » (v248)
+   * ========================================================================== */
+  const nySt = { archived: false, resetClasses: true, resetRoster: true, resetBelts: true, resetAccess: false, confirmTxt: '', doneMsg: '' };
+
+  function openNewYearWizardModal() {
+    let ov = document.getElementById('phNewYearOverlay');
+    if (!ov) {
+      ov = document.createElement('div');
+      ov.id = 'phNewYearOverlay';
+      ov.style.cssText = 'display:none; position:fixed; inset:0; z-index:494; background:rgba(15,23,42,0.86); align-items:center; justify-content:center; padding:12px;';
+      ov.addEventListener('click', (e) => { if (e.target === ov) ov.style.display = 'none'; });
+      document.body.appendChild(ov);
+    }
+    nySt.archived = false;
+    nySt.confirmTxt = '';
+    nySt.doneMsg = '';
+    ov.style.display = 'flex';
+    renderNewYearWizardModal();
+  }
+
+  function exportFullSchoolYearArchive() {
+    const dateTag = new Date().toISOString().slice(0, 10);
+    const snap = {
+      exportedAt: new Date().toISOString(),
+      version: 'v248',
+      appState: (typeof appState !== 'undefined') ? appState : null,
+      localStorageKeys: {}
+    };
+    [
+      'ph_maths4e_cloud_roster_codes_v1', 'ph_maths4e_cloud_roster_fn_v1',
+      'ph_maths4e_belts_tracker_v1', 'ph_maths4e_class_access_rules_v1',
+      'ph_maths4e_prog_timeline_v1', 'ph_maths4e_tbi_favs_v1', 'ph_maths4e_hub_favs_v1',
+      'ph_maths4e_cup_islands_v1', 'ph_maths4e_interclass_cfg_v1'
+    ].forEach(k => {
+      try {
+        const raw = localStorage.getItem(k);
+        if (raw) snap.localStorageKeys[k] = JSON.parse(raw);
+      } catch (e) {}
+    });
+    const blob = new Blob([JSON.stringify(snap, null, 2)], { type: 'application/json;charset=utf-8' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `archive_annee_scolaire_maths4e_${dateTag}.json`;
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 300);
+    nySt.archived = true;
+    toast('📦 Archive complète de l’année scolaire téléchargée !');
+    renderNewYearWizardModal();
+  }
+
+  function executeNewYearReset() {
+    if (!nySt.archived) { toast('Télécharge d’abord l’archive de l’année (Étape 1) !', 'warn'); return; }
+    if (nySt.confirmTxt.trim().toUpperCase() !== 'RENTREE') {
+      toast('Tape le mot RENTREE pour confirmer la remise à zéro.', 'warn');
+      return;
+    }
+    if (nySt.resetClasses && typeof appState !== 'undefined' && appState.classes) {
+      Object.values(appState.classes).forEach(c => {
+        c.absent = [];
+        c.passed = [];
+        c.progress = (typeof buildEmptyProgress === 'function') ? buildEmptyProgress() : {};
+        c.automatismes = {};
+        c.sessionLog = [];
+        c.lastSession = null;
+        c.lastExitTicket = null;
+        c.exRecords = {};
+        c.objectifsDone = {};
+        c.objectifsToday = {};
+      });
+      if (typeof saveAppState === 'function') saveAppState();
+    }
+    if (nySt.resetRoster) {
+      try {
+        localStorage.removeItem('ph_maths4e_cloud_roster_codes_v1');
+        localStorage.removeItem('ph_maths4e_cloud_roster_fn_v1');
+      } catch (e) {}
+    }
+    if (nySt.resetBelts) {
+      try {
+        localStorage.removeItem('ph_maths4e_belts_tracker_v1');
+        localStorage.removeItem('ph_maths4e_cup_islands_v1');
+      } catch (e) {}
+    }
+    if (nySt.resetAccess) {
+      try { localStorage.removeItem('ph_maths4e_class_access_rules_v1'); } catch (e) {}
+    }
+    if (typeof renderHub === 'function') renderHub();
+    nySt.doneMsg = '✅ Nouvelle année scolaire initialisée proprement ! Tes réglages Cloud, favoris TBI et préférences d’affichage ont été intégralement conservés.';
+    toast('🎉 Prêt pour la nouvelle année scolaire !');
+    renderNewYearWizardModal();
+  }
+
+  function renderNewYearWizardModal() {
+    const ov = document.getElementById('phNewYearOverlay');
+    if (!ov) return;
+    ov.innerHTML = `
+      <div class="v195-modal-card" style="background:#ffffff; color:#0f172a; border-radius:18px; max-width:680px; width:100%; max-height:92vh; overflow:auto; padding:18px 20px; box-shadow:0 24px 60px rgba(0,0,0,0.48); display:flex; flex-direction:column; gap:12px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1.5px solid #e2e8f0; padding-bottom:9px;">
+          <strong style="font-size:1.08rem; color:#1e3a8a;">📦 Assistant « Rentrée / Changement d’année scolaire »</strong>
+          <button type="button" class="btn btn-secondary" style="padding:4px 10px;" onclick="document.getElementById('phNewYearOverlay').style.display='none'">✕</button>
+        </div>
+
+        <div style="background:#ecfdf5; border:1.5px solid #86efac; border-radius:12px; padding:10px 13px; font-size:0.84rem; color:#14532d;">
+          <strong>🔒 Toujours conservés automatiquement :</strong> tes réglages Cloud Supabase/n8n, tes favoris TBI, tes préférences d’affichage/son et ton verrouillage Professeur.
+        </div>
+
+        <div style="background:#eef2ff; border:1.8px solid ${nySt.archived ? '#16a34a' : '#818cf8'}; border-radius:12px; padding:11px 14px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+          <div>
+            <strong style="font-size:0.9rem; color:#1e1b4b;">Étape 1 (Obligatoire) — Archiver l’année écoulée</strong>
+            <div style="font-size:0.78rem; color:#4338ca; font-weight:700;">Télécharge une copie JSON complète de toutes tes progressions et codes locaux.</div>
+          </div>
+          <button type="button" class="btn ${nySt.archived ? 'btn-success' : 'btn-primary'}" style="font-weight:900;" onclick="window.PH_PRO_248._nyExport()">${nySt.archived ? '✅ Archive téléchargée' : '💾 Télécharger l’archive (.json)'}</button>
+        </div>
+
+        <div style="background:#fef2f2; border:1.6px solid #fca5a5; border-radius:12px; padding:12px 14px; display:flex; flex-direction:column; gap:8px; ${nySt.archived ? '' : 'opacity:0.55;'}">
+          <strong style="font-size:0.9rem; color:#991b1b;">Étape 2 — Sélectionner ce qui doit être remis à zéro localement :</strong>
+          <label style="display:flex; align-items:center; gap:7px; font-size:0.83rem; font-weight:700; cursor:pointer;"><input type="checkbox" ${nySt.resetClasses ? 'checked' : ''} onchange="window.PH_PRO_248._nyOpt('resetClasses',this.checked)"> Réinitialiser progressions, séances, absents et objectifs des classes</label>
+          <label style="display:flex; align-items:center; gap:7px; font-size:0.83rem; font-weight:700; cursor:pointer;"><input type="checkbox" ${nySt.resetRoster ? 'checked' : ''} onchange="window.PH_PRO_248._nyOpt('resetRoster',this.checked)"> Effacer la table locale des codes anonymes élèves</label>
+          <label style="display:flex; align-items:center; gap:7px; font-size:0.83rem; font-weight:700; cursor:pointer;"><input type="checkbox" ${nySt.resetBelts ? 'checked' : ''} onchange="window.PH_PRO_248._nyOpt('resetBelts',this.checked)"> Remettre à zéro le suivi Ceintures &amp; Coupe des Îlots</label>
+          <label style="display:flex; align-items:center; gap:7px; font-size:0.83rem; font-weight:700; cursor:pointer;"><input type="checkbox" ${nySt.resetAccess ? 'checked' : ''} onchange="window.PH_PRO_248._nyOpt('resetAccess',this.checked)"> Réinitialiser aussi les règles d’accès chapitres par classe</label>
+
+          <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin-top:4px;">
+            <input type="text" placeholder="Tape RENTREE pour confirmer" value="${esc(nySt.confirmTxt)}" oninput="window.PH_PRO_248._nyConfirm(this.value)" style="flex:1; min-width:190px; padding:7px 10px; border:1.6px solid #dc2626; border-radius:9px; font-weight:900; font-size:0.85rem;">
+            <button type="button" class="btn btn-danger" ${!nySt.archived ? 'disabled' : ''} style="font-weight:900;" onclick="window.PH_PRO_248._nyRun()">🧹 Initialiser la nouvelle année</button>
+          </div>
+          <div style="font-size:0.75rem; color:#7f1d1d;">ℹ️ Pour purger aussi la base Supabase en fin d’année, utilise le bouton dédié dans <strong>☁️ Suivi Cloud → Config</strong>.</div>
+        </div>
+
+        ${nySt.doneMsg ? `<div style="background:#dcfce7; border:1.8px solid #16a34a; color:#14532d; border-radius:11px; padding:10px 13px; font-size:0.86rem; font-weight:900;">${esc(nySt.doneMsg)}</div>` : ''}
+      </div>`;
+  }
+
+  window.PH_PRO_248 = {
+    openHealthCheck: openHealthCheckModal,
+    printPprePdf: printStudentPpreContractPdf,
+    openPronoteImport: openPronoteCsvImportModal,
+    openNewYearWizard: openNewYearWizardModal,
+
+    _onCsvFile: (ev) => {
+      const f = ev.target.files && ev.target.files[0];
+      if (!f) return;
+      const rd = new FileReader();
+      rd.onload = () => {
+        let txt = String(rd.result || '');
+        // Repli Windows-1252 si des caractères de remplacement UTF-8 apparaissent (exports Pronote Excel)
+        if (txt.includes('\uFFFD')) {
+          const rd2 = new FileReader();
+          rd2.onload = () => {
+            impSt.rawText = String(rd2.result || '');
+            impSt.parsedClasses = _parsePronoteCsvText(impSt.rawText);
+            renderPronoteImportModal();
+          };
+          rd2.readAsText(f, 'ISO-8859-1');
+          return;
+        }
+        impSt.rawText = txt;
+        impSt.parsedClasses = _parsePronoteCsvText(txt);
+        renderPronoteImportModal();
+      };
+      rd.readAsText(f, 'UTF-8');
+    },
+    _onCsvPaste: (val) => {
+      impSt.rawText = val;
+      impSt.parsedClasses = _parsePronoteCsvText(val);
+      renderPronoteImportModal();
+    },
+    _setImpOpt: (k, v) => { impSt[k] = v; renderPronoteImportModal(); },
+    _applyCsvImport: applyPronoteCsvImport,
+
+    _nyExport: exportFullSchoolYearArchive,
+    _nyOpt: (k, v) => { nySt[k] = !!v; },
+    _nyConfirm: (v) => { nySt.confirmTxt = v; },
+    _nyRun: executeNewYearReset
+  };
+
+  if (typeof window.registerCmdTool === 'function') {
+    window.registerCmdTool({ id: 'tool_health_v248',  cat: '🩺 Système', icon: '🩺', label: 'Santé & Auto-test Plateforme (11 contrôles live + Ping Cloud)', kw: 'sante autotest diagnostic systeme pwa supabase latence', run: openHealthCheckModal });
+    window.registerCmdTool({ id: 'tool_ppre_v248',    cat: '🖨️ PDF',     icon: '📑', label: 'Générateur de Contrat PPRE / PAP Individuel (PDF A4 + 3 QR)', kw: 'ppre pap contrat individuel qr code parents pdf', run: () => printStudentPpreContractPdf('') });
+    window.registerCmdTool({ id: 'tool_proncsv_v248', cat: '👥 Classes', icon: '📥', label: 'Import CSV Pronote des listes de classes (+ codes anonymes)', kw: 'import csv pronote classes eleves codes anonymes rentree', run: openPronoteCsvImportModal });
+    window.registerCmdTool({ id: 'tool_newyear_v248', cat: '📦 Année',   icon: '📦', label: 'Assistant « Rentrée / Changement d’année scolaire » (Archive + Reset)', kw: 'rentree nouvelle annee archiver reinitialiser fin annee', run: openNewYearWizardModal });
+  }
+})();

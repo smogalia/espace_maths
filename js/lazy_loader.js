@@ -1,5 +1,5 @@
 /* ==========================================================================
- * CHARGEMENT À LA DEMANDE (LAZY LOADER MOBILE) — COLLÈGE PAUL HERMANN (v241)
+ * CHARGEMENT À LA DEMANDE (LAZY LOADER MOBILE) — COLLÈGE PAUL HERMANN (v248)
  * Diffère ~780 Ko de modules lourds sur eleves.html jusqu'au premier clic
  * (Manipulateurs 31 outils, Labo Animations 22, Calculatrice & Ateliers v237)
  * ========================================================================== */
@@ -8,7 +8,7 @@
 
   if (document.getElementById('viewHub') || document.getElementById('hubHomeView')) return;
 
-  const VER = '241';
+  const VER = '248';
   const loaded = {};
   const inflight = {};
 
@@ -90,6 +90,15 @@
       if (m) m.classList.remove('open');
     };
   }
+  const switchVLabProxy = function (tab) {
+    ensureVisualLab().then(() => {
+      if (typeof window.switchVisualLabTab === 'function' && !window.switchVisualLabTab._isLazyProxy) {
+        window.switchVisualLabTab(tab);
+      }
+    });
+  };
+  switchVLabProxy._isLazyProxy = true;
+  if (typeof window.switchVisualLabTab !== 'function') window.switchVisualLabTab = switchVLabProxy;
 
   let calcReady = false;
   const toggleCalcProxy = function (forceState) {
@@ -176,6 +185,22 @@
       _isLazyProxy: true,
       renderCodages: (id) => ensureV241Ateliers().then(() => window.PH_V241 && !window.PH_V241._isLazyProxy && window.PH_V241.renderCodages(id)),
       renderOral: (id) => ensureV241Ateliers().then(() => window.PH_V241 && !window.PH_V241._isLazyProxy && window.PH_V241.renderOral(id))
+    };
+  }
+
+
+  // Proxy Pack Final v245 (Positionnement Prérequis 5e->4e, Mémento PDF, Duel Local Duo)
+  let v245Ready = false;
+  function ensureV245Final() {
+    if (v245Ready && window.PH_V245 && !window.PH_V245._isLazyProxy) return Promise.resolve();
+    return loadScriptOnce('js/pack_v245_final.js').then(() => { v245Ready = true; });
+  }
+  if (!window.PH_V245) {
+    window.PH_V245 = {
+      _isLazyProxy: true,
+      renderPrereq: (id) => ensureV245Final().then(() => window.PH_V245 && !window.PH_V245._isLazyProxy && window.PH_V245.renderPrereq(id)),
+      openMementoPdf: (all) => ensureV245Final().then(() => window.PH_V245 && !window.PH_V245._isLazyProxy && window.PH_V245.openMementoPdf(all)),
+      openDuo: (th) => ensureV245Final().then(() => window.PH_V245 && !window.PH_V245._isLazyProxy && window.PH_V245.openDuo(th))
     };
   }
 

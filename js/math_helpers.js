@@ -619,3 +619,28 @@ window.checkFreeMathAnswer = checkFreeMathAnswer;
 window.renderFreeAnswerBoxHtml = renderFreeAnswerBoxHtml;
 window.freeKeyInsert = freeKeyInsert;
 window.freeKeyBackspace = freeKeyBackspace;
+
+
+/* ==================== SON WEBAUDIO UNIFIÉ & RESPECT DU MODE MUET (v246) ==================== */
+function stuGameBeep(freq, dur = 0.08, vol = 0.16) {
+  try {
+    if (window.__phStudentMuted || localStorage.getItem('ph_maths4e_student_mute_v1') === '1') return;
+    if (typeof stuGameRoom !== 'undefined' && stuGameRoom && stuGameRoom.soundOn === false) return;
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return;
+    if (!window._stuGameAudioCtx) window._stuGameAudioCtx = new AC();
+    const ctx = window._stuGameAudioCtx;
+    if (ctx.state === 'suspended') ctx.resume();
+    const osc = ctx.createOscillator();
+    const g = ctx.createGain();
+    osc.type = 'triangle';
+    osc.frequency.value = Number(freq) || 520;
+    g.gain.setValueAtTime(Number(vol) || 0.16, ctx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + (Number(dur) || 0.08));
+    osc.connect(g);
+    g.connect(ctx.destination);
+    osc.start();
+    osc.stop(ctx.currentTime + (Number(dur) || 0.08));
+  } catch (e) {}
+}
+window.stuGameBeep = stuGameBeep;
