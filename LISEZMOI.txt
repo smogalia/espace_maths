@@ -1,34 +1,31 @@
-ESPACE VIDÉOPROJECTION MATHS 4e — COLLÈGE PAUL HERMANN (v226 — Étape 1/4)
-Vitrine 5 Domaines des Manipulateurs + 🎈 Balance à Ballons Hélium + 🎡 Roue des Élèves TBI
-===========================================================================================
+ESPACE VIDÉOPROJECTION MATHS 4e — COLLÈGE PAUL HERMANN (v229 — Étape 4/4 — Pack Complet)
+📐 Transformations v2 (Pliage/Équerre/Calque/Rapporteur) + ⭕ Cercle Trigonométrique (R=1)
+==========================================================================================
 
-1. NOUVEAUTÉS DE LA VERSION v226 (Aucune migration SQL requise !)
+1. NOUVEAUTÉS DE LA VERSION v229 (Aucune migration SQL requise !)
 -----------------------------------------------------------------
-1) 🧱 Refonte complète de la vitrine des 23 Manipulateurs Visuels (`js/bundle_pedago_b.js`,
-   `index.html`, `eleves.html`, `js/v145_modules.js`, `js/bundle_parite_ui.js`) :
-   * Accueil clair par 5 grands domaines (Nombres & Calculs, Littéral & Équations,
-     Géométrie & Espace, Fonctions & Grandeurs, Stats & Probas) avec cartes descriptives,
-     badges chapitres et recherche instantanée.
-   * Une fois dans un outil : bouton « ◀ Tous les outils (23) », onglets du domaine, menu
-     déroulant rapide et bouton « 📺 Plein écran TBI ».
-2) 🎈 Balance d'Équations aux Ballons Hélium (`js/bundle_manip_jeux.js`) :
-   * Boîtes x, poids (+1) et ballons hélium (−1 rouge-corail et −x bleu-canard) qui tirent
-     les plateaux vers le haut, avec fléau de Roberval qui penche réellement en cas de
-     déséquilibre !
-   * Case « ⚖️ Agir sur les deux plateaux en même temps », case « 👁️ Afficher l'équation »,
-     historique « ↩ Annuler », mode « ✏️ Personnaliser », générateur Niv. 1 / Niv. 2,
-     partage « ÷ Partager » en parts égales et inversion des signes (× −1).
-3) 🎡 Roue des Élèves à Confettis au TBI (`index.html`, `js/tbi_tools.js`, `css/app.css`) :
-   * Nouvel onglet « 🎡 Roue des élèves » dans Tirage au sort (et accès direct dans
-     « 👥 Classe ▾ » + Ctrl+K), relié à la classe active (absents & sans remise).
-   * Scène théâtrale à rideaux rouges, roue multicolore fluide, bascule Prénoms / Numéros,
-     médaillon central géant, explosion de confettis, bandeau « Déjà tirés » et mode
-     « 📺 Plein écran TBI ».
-- Cache PWA v226 (`maths4e-paul-hermann-v226`).
+1) 📐 Transformations Visuelles v2 (`js/manip_gods.js` — Ch. 12 Transformations) :
+   * Symétrie axiale : 3 figures (Drapeau, Flèche, Maison), 4 axes (Oblique \, Oblique /,
+     Vertical, Horizontal), animation « ▶ Animer le pliage », équerre jaune graduée placée
+     perpendiculairement à l'axe avec angle droit et « 🎯 Quiz tactile (5 Q) » où l'élève
+     clique directement l'emplacement de l'image de chaque sommet sur le SVG !
+   * Symétrie centrale / Demi-tour : feuille de papier calque en pointillés qui tourne autour
+     de O, rapporteur gradué jaune (0°→180°), guidage en temps réel (« il manque X° pour faire
+     un demi-tour ») et animation « ▶ Animer le demi-tour ».
+   * Translation : glissement animé par vecteur avec flèches parallèles.
+2) ⭕ Quart de Cercle Trigonométrique — Rayon 1 (`js/manip_gods.js` — Ch. 11 Cosinus) :
+   * Point M mobile sur l'arc (5°→85°, raccourcis 30°/35°/45°/60°), projection H sur l'axe
+     des abscisses montrant immédiatement pourquoi cos(â) = OH/1 = OH est compris entre 0 et 1.
+   * 3 cartes dépliables à cases à cocher : Cosinus (coché par défaut pour la 4e) + ouverture
+     Sinus (ordonnées) et Tangente (tangente en A) pour la 3e.
+3) Catalogue unifié de 26 Manipulateurs Visuels en 5 domaines (TBI Prof + Portail Élèves)
+   et cache PWA v229 (`maths4e-paul-hermann-v229`, 80 URLs).
 
-2. FICHIERS POUR GITHUB (11 fichiers en 4 dossiers — NE PAS uploader cloud_setup/ ni cloud_config.js)
------------------------------------------------------------------------------------------------------
+2. FICHIERS POUR GITHUB — DÉPLOIEMENT CUMULATIF COMPLET v225 -> v229 (12 fichiers en 4 dossiers)
+   (NE PAS uploader cloud_setup/ ni cloud_config.js)
+------------------------------------------------------------------------------------------------
 - css/         : app.css
 - exerciceurs/ : exerciceur_core.js
-- js/          : bundle_pedago_b.js, bundle_manip_jeux.js, tbi_tools.js, v145_modules.js, bundle_parite_ui.js
+- js/          : manip_gods.js (nouveau), bundle_pedago_b.js, bundle_manip_jeux.js,
+                 tbi_tools.js, v145_modules.js, bundle_parite_ui.js
 - Racine /     : index.html, eleves.html, sw.js, LISEZMOI.txt
