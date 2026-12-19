@@ -3552,3 +3552,41 @@ body.dark-mode .ph-fev-modal {
 }
 body.dark-mode .ph-fev-top { border-bottom-color: #334155 !important; }
 body.dark-mode .ph-fev-clock { background: #1e293b !important; color: #f8fafc !important; border-color: #475569 !important; }
+
+
+/* ==================== MODE SOMBRE UNIFIÉ SUR LES 31 MANIPULATEURS (v234) ==================== */
+body.dark-mode #manipLabOverlay > div {
+  background: #0f172a !important;
+  color: #f1f5f9 !important;
+  border: 1.5px solid #334155 !important;
+}
+body.dark-mode #manipLabOverlay [style*="background:#ffffff"],
+body.dark-mode #manipLabOverlay [style*="background:#fff"],
+body.dark-mode #manipLabOverlay [style*="background:#f8fafc"],
+body.dark-mode #manipLabOverlay [style*="background:#fdf8ee"],
+body.dark-mode #manipLabOverlay [style*="background:#faf4e8"],
+body.dark-mode #manipLabOverlay [style*="background:#f3f0f8"],
+body.dark-mode #manipLabOverlay [style*="background:#fdf4e3"] {
+  background: #1e293b !important;
+  color: #f1f5f9 !important;
+  border-color: #334155 !important;
+}
+body.dark-mode #manipLabOverlay [style*="color:#0f172a"],
+body.dark-mode #manipLabOverlay [style*="color:#1e293b"],
+body.dark-mode #manipLabOverlay [style*="color:#1e3a8a"],
+body.dark-mode #manipLabOverlay [style*="color:#1e1b4b"],
+body.dark-mode #manipLabOverlay [style*="color:#334155"],
+body.dark-mode #manipLabOverlay [style*="color:#475569"] {
+  color: #e2e8f0 !important;
+}
+body.dark-mode #manipLabOverlay input,
+body.dark-mode #manipLabOverlay select {
+  background: #0f172a !important;
+  color: #f8fafc !important;
+  border-color: #475569 !important;
+}
+body.dark-mode #manipLabOverlay svg {
+  background: #ffffff;
+  border-radius: 12px;
+  color: #0f172a !important;
+}
