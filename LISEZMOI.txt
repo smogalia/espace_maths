@@ -1,31 +1,45 @@
-ESPACE VIDÉOPROJECTION MATHS 4e — COLLÈGE PAUL HERMANN (v229 — Étape 4/4 — Pack Complet)
-📐 Transformations v2 (Pliage/Équerre/Calque/Rapporteur) + ⭕ Cercle Trigonométrique (R=1)
-==========================================================================================
+ESPACE VIDÉOPROJECTION MATHS 4e — COLLÈGE PAUL HERMANN (v237 — PACK FINAL COMPLET)
+Optimisation Mobile + 12 Exerciseurs v2 + Thermomètre Cloud + Tableur Brevet + DNL & Calculatrice
+=================================================================================================
 
-1. NOUVEAUTÉS DE LA VERSION v229 (Aucune migration SQL requise !)
------------------------------------------------------------------
-1) 📐 Transformations Visuelles v2 (`js/manip_gods.js` — Ch. 12 Transformations) :
-   * Symétrie axiale : 3 figures (Drapeau, Flèche, Maison), 4 axes (Oblique \, Oblique /,
-     Vertical, Horizontal), animation « ▶ Animer le pliage », équerre jaune graduée placée
-     perpendiculairement à l'axe avec angle droit et « 🎯 Quiz tactile (5 Q) » où l'élève
-     clique directement l'emplacement de l'image de chaque sommet sur le SVG !
-   * Symétrie centrale / Demi-tour : feuille de papier calque en pointillés qui tourne autour
-     de O, rapporteur gradué jaune (0°→180°), guidage en temps réel (« il manque X° pour faire
-     un demi-tour ») et animation « ▶ Animer le demi-tour ».
-   * Translation : glissement animé par vecteur avec flèches parallèles.
-2) ⭕ Quart de Cercle Trigonométrique — Rayon 1 (`js/manip_gods.js` — Ch. 11 Cosinus) :
-   * Point M mobile sur l'arc (5°→85°, raccourcis 30°/35°/45°/60°), projection H sur l'axe
-     des abscisses montrant immédiatement pourquoi cos(â) = OH/1 = OH est compris entre 0 et 1.
-   * 3 cartes dépliables à cases à cocher : Cosinus (coché par défaut pour la 4e) + ouverture
-     Sinus (ordonnées) et Tangente (tangente en A) pour la 3e.
-3) Catalogue unifié de 26 Manipulateurs Visuels en 5 domaines (TBI Prof + Portail Élèves)
-   et cache PWA v229 (`maths4e-paul-hermann-v229`, 80 URLs).
+1. NOUVEAUTÉS DU CYCLE v234 -> v237 (Aucune migration SQL requise !)
+--------------------------------------------------------------------
+1) ⚡ Performance Mobile, Mode Sombre & Ergonomie unifiée (v234) :
+   * Chargement à la demande (`js/lazy_loader.js`) sur `eleves.html` : diffère ~780 Ko de
+     modules lourds (31 Manipulateurs, 22 Animations, Calculatrice Collège, Ateliers v237)
+     jusqu'au premier clic pour un démarrage quasi-instantané sur smartphone 4G.
+   * Mode Sombre complet sur les 31 Manipulateurs Visuels (`css/eleves.css`, `css/app.css`).
+   * Bascule directe « 🎬 Animations (22) » intégrée dans la vitrine des Manipulateurs et
+     fusion de « Mini-Brevet » + « DS Blanc » en un onglet unique « 📄 Examens Blancs (/20) ».
+   * Barre d'aide unifiée dans les 12 Exerciseurs (`exerciceurs/exerciceur_core.js`) :
+     bouton « 💡 Indice » gradué (1→3) pour les 12 thèmes, lien direct « 🧱 Manip » ouvrant
+     le bon outil via `?manip=...`, et diagnostic automatique d'erreur relié au Cloud.
+2) 🌡️ Télémétrie Cloud v2 & Espace Parents enrichi (v235) :
+   * Synchronisation Cloud de `ph_maths4e_diag_counts_v1` (`js/cloud_sync.js`) + prise en
+     compte des activités `MINI_BREVET`, `EXPRESS_10MIN`, `TABLEUR`, `MODELISATION`, `DNL`.
+   * « 🌡️ Thermomètre des Pièges de la Classe » en haut du Tableau de bord Cloud Prof :
+     agrège le Top 5 des pièges diagnostiqués sur toute la classe avec bouton 1 clic
+     « 🧱 Remédier au TBI » ouvrant directement le manipulateur correspondant !
+   * Espace Parents enrichi (`js/bundle_eleves_ext.js`) : 4 compteurs en direct (Ceintures,
+     Rosace, Étoiles, Régularité), priorités du Carnet d'erreurs, routine 10 min et copie.
+3) 📊 Mini-Tableur Interactif Brevet & 🖍️ Décortiquer un problème (v236 — `js/ateliers_v237.js`) :
+   * Vrai tableur A–G × 1–5 avec évaluateur de formules réelles (`=3*B1+5`, `=SOMME(B2:E2)`,
+     `=MOYENNE(...)`, `^2`, références fixes `$B$1`) et poignée de recopie relative (`→` / `↓`),
+     8 missions Brevet + Mode Libre (TBI Prof + Portail Élèves).
+   * Atelier « Décortiquer un problème » (12 problèmes avec donnée piège superflue) :
+     1. Surligner les données utiles → 2. Choisir l'outil → 3. Estimer l'ordre de grandeur.
+4) 🧮 15 Missions Calculatrice Guidées & 🇬🇧 Parcours DNL Maths in English (v237 — `js/ateliers_v237.js`) :
+   * 15 missions Casio fx-92 / TI-Collège Plus avec surlignage pas à pas de la touche suivante
+     et ouverture directe de la Calculatrice Collège.
+   * Parcours DNL bilingue en 6 unités (36 cartes vocabulaire + audio natif `en-GB`/`fr-FR`,
+     mode Vocab Match et mode Solve in English, TBI Prof + Portail Élèves).
+- Cache PWA v237 (`maths4e-paul-hermann-v237`, 85 URLs hors-ligne).
 
-2. FICHIERS POUR GITHUB — DÉPLOIEMENT CUMULATIF COMPLET v225 -> v229 (12 fichiers en 4 dossiers)
-   (NE PAS uploader cloud_setup/ ni cloud_config.js)
-------------------------------------------------------------------------------------------------
-- css/         : app.css
+2. DÉPLOIEMENT GITHUB CUMULATIF v233 -> v237 (13 fichiers en 4 dossiers)
+   (NE PAS uploader cloud_setup/ ni js/cloud_config.js)
+------------------------------------------------------------------------
+- css/         : app.css, eleves.css
 - exerciceurs/ : exerciceur_core.js
-- js/          : manip_gods.js (nouveau), bundle_pedago_b.js, bundle_manip_jeux.js,
-                 tbi_tools.js, v145_modules.js, bundle_parite_ui.js
+- js/          : lazy_loader.js (nouveau), ateliers_v237.js (nouveau),
+                 bundle_pedago_b.js, cloud_sync.js, bundle_eleves_ext.js, eleves_app.js
 - Racine /     : index.html, eleves.html, sw.js, LISEZMOI.txt
