@@ -1,45 +1,43 @@
-ESPACE VIDÉOPROJECTION MATHS 4e — COLLÈGE PAUL HERMANN (v237 — PACK FINAL COMPLET)
-Optimisation Mobile + 12 Exerciseurs v2 + Thermomètre Cloud + Tableur Brevet + DNL & Calculatrice
-=================================================================================================
+ESPACE VIDÉOPROJECTION MATHS 4e — COLLÈGE PAUL HERMANN (v241 — PACK COMPLET FINAL)
+Finitions PWA/Dys + Codages 20 + Playlist 10 min + Fiches 3 Niveaux + Heatmap + Live Poll TBI + Oral
+====================================================================================================
 
-1. NOUVEAUTÉS DU CYCLE v234 -> v237 (Aucune migration SQL requise !)
+1. NOUVEAUTÉS DU CYCLE v238 -> v241 (Aucune migration SQL requise !)
 --------------------------------------------------------------------
-1) ⚡ Performance Mobile, Mode Sombre & Ergonomie unifiée (v234) :
-   * Chargement à la demande (`js/lazy_loader.js`) sur `eleves.html` : diffère ~780 Ko de
-     modules lourds (31 Manipulateurs, 22 Animations, Calculatrice Collège, Ateliers v237)
-     jusqu'au premier clic pour un démarrage quasi-instantané sur smartphone 4G.
-   * Mode Sombre complet sur les 31 Manipulateurs Visuels (`css/eleves.css`, `css/app.css`).
-   * Bascule directe « 🎬 Animations (22) » intégrée dans la vitrine des Manipulateurs et
-     fusion de « Mini-Brevet » + « DS Blanc » en un onglet unique « 📄 Examens Blancs (/20) ».
-   * Barre d'aide unifiée dans les 12 Exerciseurs (`exerciceurs/exerciceur_core.js`) :
-     bouton « 💡 Indice » gradué (1→3) pour les 12 thèmes, lien direct « 🧱 Manip » ouvrant
-     le bon outil via `?manip=...`, et diagnostic automatique d'erreur relié au Cloud.
-2) 🌡️ Télémétrie Cloud v2 & Espace Parents enrichi (v235) :
-   * Synchronisation Cloud de `ph_maths4e_diag_counts_v1` (`js/cloud_sync.js`) + prise en
-     compte des activités `MINI_BREVET`, `EXPRESS_10MIN`, `TABLEUR`, `MODELISATION`, `DNL`.
-   * « 🌡️ Thermomètre des Pièges de la Classe » en haut du Tableau de bord Cloud Prof :
-     agrège le Top 5 des pièges diagnostiqués sur toute la classe avec bouton 1 clic
-     « 🧱 Remédier au TBI » ouvrant directement le manipulateur correspondant !
-   * Espace Parents enrichi (`js/bundle_eleves_ext.js`) : 4 compteurs en direct (Ceintures,
-     Rosace, Étoiles, Régularité), priorités du Carnet d'erreurs, routine 10 min et copie.
-3) 📊 Mini-Tableur Interactif Brevet & 🖍️ Décortiquer un problème (v236 — `js/ateliers_v237.js`) :
-   * Vrai tableur A–G × 1–5 avec évaluateur de formules réelles (`=3*B1+5`, `=SOMME(B2:E2)`,
-     `=MOYENNE(...)`, `^2`, références fixes `$B$1`) et poignée de recopie relative (`→` / `↓`),
-     8 missions Brevet + Mode Libre (TBI Prof + Portail Élèves).
-   * Atelier « Décortiquer un problème » (12 problèmes avec donnée piège superflue) :
-     1. Surligner les données utiles → 2. Choisir l'outil → 3. Estimer l'ordre de grandeur.
-4) 🧮 15 Missions Calculatrice Guidées & 🇬🇧 Parcours DNL Maths in English (v237 — `js/ateliers_v237.js`) :
-   * 15 missions Casio fx-92 / TI-Collège Plus avec surlignage pas à pas de la touche suivante
-     et ouverture directe de la Calculatrice Collège.
-   * Parcours DNL bilingue en 6 unités (36 cartes vocabulaire + audio natif `en-GB`/`fr-FR`,
-     mode Vocab Match et mode Solve in English, TBI Prof + Portail Élèves).
-- Cache PWA v237 (`maths4e-paul-hermann-v237`, 85 URLs hors-ligne).
+1) 🔧 Consolidation, PWA Élèves & Mode Sombre intégral (v238) :
+   * `manifest_eleves.json` dédié aux élèves (`start_url: ./eleves.html` + raccourcis Défi,
+     Ceintures, Savoirs) : installer l'app depuis `eleves.html` ouvre bien le Portail Élèves !
+   * Synchronisation Cloud des aides Dys/accessibilité (`ph_maths4e_tts_slow_v1`,
+     `ph_maths4e_focus_ruler_v1`, `ph_maths4e_glossary_on_v1`, `ph_maths4e_stu_belt_lvl_v1`).
+   * Second palier de lazy-loading (`js/jeux_eleves.js` & `js/pack_v241_ateliers.js` différés
+     au 1er clic sur `eleves.html`) + Mode Sombre complet sur Tableur, Décortiquer, Calculatrice,
+     DNL, Rédaction guidée, Codages et Oral.
+2) 📐 Atelier « Lire les codages géométriques » (20 figures SVG pièges) & 🧭 Playlist Sur-Mesure (v239) :
+   * 20 figures SVG pièges (angle droit non codé, dessin à main levée codé, parallèles Thalès,
+     diamètre/corde, AAA vs CAC, médiatrice, hauteurs…) avec correction immédiate (+15 XP).
+   * « 🧭 Ma Séance Sur-Mesure (10 min) » en haut du Portail Élèves : assemble automatiquement
+     3 étapes adaptées à l'élève (travail prof / piège n°1 / routine / chapitre à renforcer).
+3) 🖨️ Fiches Différenciées 3 Niveaux (PDF A4) + 🗓️ Heatmap 12 semaines + 🎯 Contrat de confiance (v240) :
+   * Pack imprimable A4 en 1 clic depuis Groupes de besoin / Thermomètre Cloud / menu Classe :
+     Parcours ⭐ Soutien guidé + ⭐⭐ Consolidation + ⭐⭐⭐ Approfondissement + Corrigé Prof,
+     pré-ciblé automatiquement sur le piège dominant de la classe !
+   * Heatmap d'assiduité 12 semaines (84 jours façon GitHub, `ph_maths4e_activity_days_v1`
+     synchronisée Cloud) visible dans Mon Bilan, Espace Parents et Fiche Élève Cloud Prof.
+   * Contrat de confiance avant/après (`😰 / 😐 / 😎`) intégré au Mini-Brevet 2 parties (/20).
+4) 🗳️ Sondage Flash Live Classe ↔ TBI & 🎙️ Atelier Oral auto-évalué 100 % local (v241) :
+   * Sondage Live QCM au TBI (20 questions pièges 4e + question libre) : publie via Supabase
+     sans migration SQL, votes anonymes depuis `eleves.html`, histogramme temps réel + mode
+     Ardoises hors-ligne (+1 / −1) + bouton « 👁️ Révéler réponse ».
+   * Atelier « Expliquer à l'oral » (18 sujets 4e) : enregistrement micro local (`MediaRecorder`,
+     zéro envoi serveur, repli Chrono Oral sans micro), réécoute, grille 3 critères & modèle audio.
+- Cache PWA v241 (`maths4e-paul-hermann-v241`, 88 URLs hors-ligne).
 
-2. DÉPLOIEMENT GITHUB CUMULATIF v233 -> v237 (13 fichiers en 4 dossiers)
+2. DÉPLOIEMENT GITHUB CUMULATIF v237 -> v241 (17 fichiers en 4 dossiers)
    (NE PAS uploader cloud_setup/ ni js/cloud_config.js)
 ------------------------------------------------------------------------
 - css/         : app.css, eleves.css
 - exerciceurs/ : exerciceur_core.js
-- js/          : lazy_loader.js (nouveau), ateliers_v237.js (nouveau),
-                 bundle_pedago_b.js, cloud_sync.js, bundle_eleves_ext.js, eleves_app.js
-- Racine /     : index.html, eleves.html, sw.js, LISEZMOI.txt
+- js/          : playlist_heatmap_v241.js (nouveau), pack_v241_ateliers.js (nouveau),
+                 lazy_loader.js, access_control.js, cloud_sync.js, v208_pedago.js,
+                 revision_pack_v233.js, bundle_pedago_a.js, bundle_eleves_ext.js, eleves_app.js
+- Racine /     : manifest_eleves.json (nouveau), index.html, eleves.html, sw.js, LISEZMOI.txt

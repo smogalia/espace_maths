@@ -1,0 +1,48 @@
+{
+  "name": "Portail Élèves Maths 4e — Collège Paul Hermann",
+  "short_name": "Maths 4e Élèves",
+  "description": "Portail Élèves Mathématiques 4e : 12 exerciseurs, 31 manipulateurs visuels, 45 ceintures, Défi du jour, Mini-Brevet et révisions 100 % hors-ligne.",
+  "start_url": "./eleves.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#f1f5f9",
+  "theme_color": "#0f172a",
+  "lang": "fr",
+  "icons": [
+    {
+      "src": "assets/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "assets/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "assets/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Défi du jour",
+      "short_name": "Défi",
+      "url": "./eleves.html?tab=defis&sub=daily"
+    },
+    {
+      "name": "Ceintures de calcul",
+      "short_name": "Ceintures",
+      "url": "./eleves.html?tab=defis&sub=belts"
+    },
+    {
+      "name": "Mes Objectifs (Rosace)",
+      "short_name": "Savoirs",
+      "url": "./eleves.html?tab=objectifs"
+    }
+  ]
+}
