@@ -44,6 +44,10 @@
     if (idx !== -1) extraManipTabs[idx] = { ...extraManipTabs[idx], ...tabObj };
     else extraManipTabs.push(tabObj);
   };
+  if (Array.isArray(window._phPendingManipTabs) && window._phPendingManipTabs.length) {
+    const queued = window._phPendingManipTabs.splice(0);
+    queued.forEach(t => window.registerManipTab(t));
+  }
   window.refreshManipLab = function () { renderManipLab(); };
 
   const MANIP_DOMAINS = [
@@ -656,7 +660,8 @@
                     ${allTools.filter(t => t.domain === d.id).map(t => `<option value="${t.id}" ${t.id === activeTab ? 'selected' : ''}>${esc(t.label)}</option>`).join('')}
                   </optgroup>`).join('')}
               </select>` : ''}
-            <button type="button" class="btn btn-secondary" style="padding:5px 10px; font-size:0.78rem;" onclick="manipToggleFullscreen()" title="Basculer en plein écran pour la vidéoprojection au TBI">${manipFullscreen ? '🗗 Réduire' : '📺 Plein écran TBI'}</button>
+            <button type="button" class="btn btn-secondary" style="padding:5px 10px; font-size:0.78rem;" onclick="closeManipLab(); window.openVisualLab && window.openVisualLab();" title="Basculer vers les 22 animations du Labo Visuel">🎬 Animations (22)</button>
+                        <button type="button" class="btn btn-secondary" style="padding:5px 10px; font-size:0.78rem;" onclick="manipToggleFullscreen()" title="Basculer en plein écran pour la vidéoprojection au TBI">${manipFullscreen ? '🗗 Réduire' : '📺 Plein écran TBI'}</button>
             <button type="button" class="btn btn-secondary" style="padding:5px 10px; font-size:0.8rem;" onclick="closeManipLab()">✕ Fermer</button>
           </div>
         </div>

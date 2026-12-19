@@ -586,7 +586,8 @@ const EX_STORAGE_PREFIX = 'paul_hermann_exerciceur_v1_';
       const inCan = !!(typeof stuCan !== 'undefined' && stuCan && stuCan.phase === 'playing');
       const inBelt = !!(typeof stuBelt !== 'undefined' && stuBelt && stuBelt.phase === 'playing');
       const inFlashEval = !!(window.PH_FLASH_EVAL && window.PH_FLASH_EVAL.isCalcLocked && window.PH_FLASH_EVAL.isCalcLocked());
-      return inDnb || inCan || inBelt || inFlashEval;
+      const inMiniBrevet = !!(window.PH_MINI_BREVET && window.PH_MINI_BREVET.isCalcLocked && window.PH_MINI_BREVET.isCalcLocked());
+      return inDnb || inCan || inBelt || inFlashEval || inMiniBrevet;
     };
 
     function syncStudentCalcLock() {
@@ -903,7 +904,7 @@ const EX_STORAGE_PREFIX = 'paul_hermann_exerciceur_v1_';
                 ${autoQuiz.draftValue ? `<div style="font-size:0.84rem; margin-top:4px; padding-top:6px; border-top:1px solid #bbf7d0;">Ta proposition : <strong>${escapeHtml(autoQuiz.draftValue)}</strong> ${autoQuiz.autoMatched ? '— ✨ Bravo, c’est validé automatiquement !' : '— ❌ À corriger'}</div>` : ''}
                 ${autoQuiz.evalRes && autoQuiz.evalRes.missingNote ? `<div class="unit-reminder-pill">${escapeHtml(autoQuiz.evalRes.missingNote)}</div>` : ''}
               </div>
-              ${autoQuiz.evalRes && autoQuiz.evalRes.diag ? `<div class="ph-diag-card"><strong>🔎 Diagnostic (${escapeHtml(autoQuiz.evalRes.diag.tag)}) :</strong> ${escapeHtml(autoQuiz.evalRes.diag.msg)}</div>` : ''}
+              ${autoQuiz.evalRes && autoQuiz.evalRes.diag ? (typeof window.renderDiagRepairCard === 'function' ? window.renderDiagRepairCard(autoQuiz.evalRes.diag) : `<div class="ph-diag-card"><strong>🔎 Diagnostic (${escapeHtml(autoQuiz.evalRes.diag.tag)}) :</strong> ${escapeHtml(autoQuiz.evalRes.diag.msg)}</div>`) : ''}
               <div style="display:flex; gap:10px; flex-wrap:wrap; justify-content:center;">
                 ${autoQuiz.autoMatched
                   ? `<button type="button" class="btn btn-success" style="padding:11px 24px; font-size:0.95rem;" onclick="recordAutoResult(true)">✅ Validé ! Question suivante ${isDnb ? '(+0,5 pt)' : '→'}</button>`
@@ -1176,6 +1177,7 @@ const EX_STORAGE_PREFIX = 'paul_hermann_exerciceur_v1_';
                 <div class="obj-remediation-box">
                   <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
                     <span style="font-size:0.8rem; font-weight:800; color:#065f46;">💡 Pour réviser ce chapitre :</span>
+                    <button type="button" class="btn btn-success" style="padding:6px 12px; font-size:0.8rem; font-weight:900;" onclick="window.PH_EXPRESS_10 && window.PH_EXPRESS_10.open('${ch.chapterId}')">⚡ Réviser 10 min</button>
                     <button type="button" class="btn btn-indigo" style="padding:6px 12px; font-size:0.8rem;" onclick="openStudentMethod('${ch.chapterId}')">📖 Fiche Méthode</button>
                     ${ex ? `<a class="btn btn-primary" style="padding:6px 12px; font-size:0.8rem;" href="${escapeHtml(buildStudentExUrl(ex.file))}">🎮 Exerciseur</a>` : ''}
                     <button type="button" class="btn btn-secondary" style="padding:6px 11px; font-size:0.8rem;" onclick="switchStudentTab('automatismes')">⚡ Automatismes</button>
@@ -3561,7 +3563,7 @@ const EX_STORAGE_PREFIX = 'paul_hermann_exerciceur_v1_';
                   ${bossQuiz.draftValue ? `<div style="font-size:0.82rem; margin-top:4px;">Ta proposition : <strong>${escapeHtml(bossQuiz.draftValue)}</strong> ${bossQuiz.autoMatched ? '— ✨ Coup réussi (validé automatiquement) !' : '— ❌ Le Boss bloque ce coup'}</div>` : ''}
                   ${bossQuiz.evalRes && bossQuiz.evalRes.missingNote ? `<div class="unit-reminder-pill">${escapeHtml(bossQuiz.evalRes.missingNote)}</div>` : ''}
                 </div>
-                ${bossQuiz.evalRes && bossQuiz.evalRes.diag ? `<div class="ph-diag-card"><strong>🔎 Diagnostic (${escapeHtml(bossQuiz.evalRes.diag.tag)}) :</strong> ${escapeHtml(bossQuiz.evalRes.diag.msg)}</div>` : ''}
+                ${bossQuiz.evalRes && bossQuiz.evalRes.diag ? (typeof window.renderDiagRepairCard === 'function' ? window.renderDiagRepairCard(bossQuiz.evalRes.diag) : `<div class="ph-diag-card"><strong>🔎 Diagnostic (${escapeHtml(bossQuiz.evalRes.diag.tag)}) :</strong> ${escapeHtml(bossQuiz.evalRes.diag.msg)}</div>`) : ''}
                 <div style="display:flex; gap:10px; flex-wrap:wrap; justify-content:center;">
                   ${bossQuiz.autoMatched
                     ? `<button type="button" class="btn btn-success" style="padding:10px 22px;" onclick="recordBossResult(true)">⚔️ Coup réussi ! Suite →</button>`
@@ -3685,7 +3687,7 @@ const EX_STORAGE_PREFIX = 'paul_hermann_exerciceur_v1_';
                   ${dailyState.draft ? `<div style="font-size:0.82rem; margin-top:4px;">Ta proposition : <strong>${escapeHtml(dailyState.draft)}</strong> ${dailyState.autoMatched ? '— ✨ Exact (validé automatiquement) !' : '— ❌ À corriger'}</div>` : ''}
                   ${dailyState.evalRes && dailyState.evalRes.missingNote ? `<div class="unit-reminder-pill">${escapeHtml(dailyState.evalRes.missingNote)}</div>` : ''}
                 </div>
-                ${dailyState.evalRes && dailyState.evalRes.diag ? `<div class="ph-diag-card"><strong>🔎 Diagnostic (${escapeHtml(dailyState.evalRes.diag.tag)}) :</strong> ${escapeHtml(dailyState.evalRes.diag.msg)}</div>` : ''}
+                ${dailyState.evalRes && dailyState.evalRes.diag ? (typeof window.renderDiagRepairCard === 'function' ? window.renderDiagRepairCard(dailyState.evalRes.diag) : `<div class="ph-diag-card"><strong>🔎 Diagnostic (${escapeHtml(dailyState.evalRes.diag.tag)}) :</strong> ${escapeHtml(dailyState.evalRes.diag.msg)}</div>`) : ''}
                 <div style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap;">
                   ${dailyState.autoMatched
                     ? `<button type="button" class="btn btn-success" onclick="recordDailyAnswer(true)">✅ Validé ! Question suivante →</button>`
@@ -4011,7 +4013,7 @@ const EX_STORAGE_PREFIX = 'paul_hermann_exerciceur_v1_';
               ${fb ? `
                 <div class="train-fb-box" style="background:${fb.ok ? '#f0fdf4' : '#fef2f2'}; border:2px solid ${fb.ok ? '#22c55e' : '#ef4444'}; color:${fb.ok ? '#14532d' : '#991b1b'};">
                   <div style="font-weight:900; font-size:1rem;">${fb.ok ? '✅ Bravo, bonne réponse !' : `❌ Pas tout à fait — Réponse attendue : ${fb.a}`}</div>
-                  ${fb.diag ? `<div class="ph-diag-card" style="margin-top:4px;"><strong>🔎 Diagnostic (${escapeHtml(fb.diag.tag)}) :</strong> ${escapeHtml(fb.diag.msg)}</div>` : ''}
+                  ${fb.diag ? (typeof window.renderDiagRepairCard === 'function' ? window.renderDiagRepairCard(fb.diag, 'margin-top:4px;') : `<div class="ph-diag-card" style="margin-top:4px;"><strong>🔎 Diagnostic (${escapeHtml(fb.diag.tag)}) :</strong> ${escapeHtml(fb.diag.msg)}</div>`) : ''}
                   ${fb.explain ? `<div style="font-size:0.84rem; font-weight:700; color:#334155;">💡 ${fb.explain}</div>` : ''}
                   ${fb.missingNote ? `<div class="unit-reminder-pill">${escapeHtml(fb.missingNote)}</div>` : ''}
                   <div style="display:flex; justify-content:flex-end; margin-top:4px;">
@@ -4191,12 +4193,32 @@ const EX_STORAGE_PREFIX = 'paul_hermann_exerciceur_v1_';
               </div>
             </div>`;
         }
+      } else if (defisSubTab === 'fc_swipe') {
+        inner = `
+          <div class="boss-card" style="align-items:center; gap:12px;">
+            <div class="stu-merge-switch" style="width:100%;">
+              <strong style="font-size:0.84rem; color:#312e81;">🃏 Mode de Flashcards :</strong>
+              <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                <button type="button" class="btn btn-primary" style="padding:5px 11px; font-size:0.8rem;" onclick="defisSubTab='fc_swipe'; renderDefisPanel();">⚡ Swipe Anki (60 formules)</button>
+                <button type="button" class="btn btn-secondary" style="padding:5px 11px; font-size:0.8rem;" onclick="defisSubTab='flashcards'; if(!stuFc.total) initStuFlashcards(); else renderDefisPanel();">🃏 Flashcards 3D (76)</button>
+              </div>
+            </div>
+            <div id="stuSwipeFcWrap" style="width:100%; display:flex; flex-direction:column; gap:11px; align-items:center;"></div>
+          </div>`;
+        setTimeout(() => { if (window.PH_SWIPE_FC && window.PH_SWIPE_FC.render) window.PH_SWIPE_FC.render(); }, 15);
       } else if (defisSubTab === 'flashcards') {
         if (!stuFc.total) initStuFlashcards();
         const cur = stuFc.queue[0];
         const chObj = cur ? (CHAPTERS || []).find(c => c.id === cur.ch) : null;
         inner = `
           <div class="boss-card" style="align-items:center; gap:14px;">
+            <div class="stu-merge-switch" style="width:100%;">
+              <strong style="font-size:0.84rem; color:#312e81;">🃏 Mode de Flashcards :</strong>
+              <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                <button type="button" class="btn btn-secondary" style="padding:5px 11px; font-size:0.8rem;" onclick="defisSubTab='fc_swipe'; renderDefisPanel();">⚡ Swipe Anki (60 formules)</button>
+                <button type="button" class="btn btn-primary" style="padding:5px 11px; font-size:0.8rem;" onclick="defisSubTab='flashcards'; renderDefisPanel();">🃏 Flashcards 3D (76)</button>
+              </div>
+            </div>
             <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; width:100%;">
               <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
                 <strong style="font-size:0.9rem;">🃏 Flashcards 3D :</strong>
@@ -4256,6 +4278,9 @@ const EX_STORAGE_PREFIX = 'paul_hermann_exerciceur_v1_';
       } else if (defisSubTab === 'vraifaux') {
         inner = `<div class="boss-card"><div id="stuVfxWrap" style="display:flex; flex-direction:column; gap:12px;"></div></div>`;
         setTimeout(() => { if (typeof window.startVfxGame === 'function') window.startVfxGame(true, 'stuVfxWrap'); }, 15);
+      } else if (defisSubTab === 'minibrevet') {
+        inner = `<div class="boss-card"><div id="stuMiniBrevetWrap" style="display:flex; flex-direction:column; gap:12px;"></div></div>`;
+        setTimeout(() => { if (window.PH_MINI_BREVET && window.PH_MINI_BREVET.render) window.PH_MINI_BREVET.render(); }, 15);
       } else if (defisSubTab === 'dsblanc') {
         inner = `<div class="boss-card"><div id="stuDsbWrap" style="display:flex; flex-direction:column; gap:12px;"></div></div>`;
         setTimeout(() => { if (typeof window.renderDsbUI === 'function') window.renderDsbUI(); }, 15);
@@ -4280,14 +4305,20 @@ const EX_STORAGE_PREFIX = 'paul_hermann_exerciceur_v1_';
             else renderScratchOrderUI();
           }
         }, 15);
+      } else if (defisSubTab === 'tableur') {
+        inner = `<div class="boss-card"><div id="stuTableurWrap" style="display:flex; flex-direction:column; gap:11px;"></div></div>`;
+        setTimeout(() => { if (window.PH_ATELIERS_237 && window.PH_ATELIERS_237.renderTableur) window.PH_ATELIERS_237.renderTableur('stuTableurWrap'); }, 15);
+      } else if (defisSubTab === 'decortiquer') {
+        inner = `<div class="boss-card"><div id="stuDecortWrap" style="display:flex; flex-direction:column; gap:11px;"></div></div>`;
+        setTimeout(() => { if (window.PH_ATELIERS_237 && window.PH_ATELIERS_237.renderDecortiquer) window.PH_ATELIERS_237.renderDecortiquer('stuDecortWrap'); }, 15);
       } else if (defisSubTab === 'dnl') {
-        inner = `<div class="boss-card"><div id="stuDnlWrap" style="display:flex; flex-direction:column; gap:12px;"></div></div>`;
+        inner = `<div class="boss-card"><div id="stuDnlWrap" style="display:flex; flex-direction:column; gap:11px;"></div></div>`;
         setTimeout(() => {
-          if (typeof startDnlSeries === 'function') {
-            dnlState.targetId = 'stuDnlWrap';
-            dnlState.isStudent = true;
-            if (!dnlState.questions.length) startDnlSeries('all', true, 'stuDnlWrap');
-            else renderDnlUI();
+          if (window.PH_ATELIERS_237 && window.PH_ATELIERS_237.renderDnlV2) {
+            window.PH_ATELIERS_237.renderDnlV2('stuDnlWrap');
+          } else if (typeof startDnlSeries === 'function') {
+            dnlState.targetId = 'stuDnlWrap'; dnlState.isStudent = true;
+            if (!dnlState.questions.length) startDnlSeries('all', true, 'stuDnlWrap'); else renderDnlUI();
           }
         }, 15);
       } else if (defisSubTab === 'taches') {
@@ -4308,27 +4339,8 @@ const EX_STORAGE_PREFIX = 'paul_hermann_exerciceur_v1_';
           }
         }, 15);
       } else if (defisSubTab === 'calc') {
-        const cc = CALC_CHALLENGES[calcDefiState.idx % CALC_CHALLENGES.length];
-        inner = `
-          <div class="boss-card">
-            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
-              <div>
-                <div style="font-size:1rem; font-weight:900; color:#1e1b4b;">🧮 Atelier « Défi Calculatrice Collège » (Casio fx-92 / TI-Collège Plus)</div>
-                <div style="font-size:0.83rem; color:#475569; font-weight:600;">Entraîne-toi sur les 8 manipulations qui font perdre des points en DS (ouvre la calculatrice en haut si besoin !).</div>
-              </div>
-              <span class="passport-pill">Défi ${(calcDefiState.idx % CALC_CHALLENGES.length) + 1} / ${CALC_CHALLENGES.length} • ✅ ${calcDefiState.solvedCount}</span>
-            </div>
-            <div style="background:#f8fafc; border:1.5px solid #cbd5e1; border-radius:12px; padding:16px; text-align:center;">
-              <div style="font-size:0.78rem; font-weight:900; color:#4f46e5; text-transform:uppercase; margin-bottom:6px;">${cc.title}</div>
-              <div style="font-size:1.15rem; font-weight:800; color:#0f172a;">${cc.q}</div>
-            </div>
-            <div style="display:flex; gap:8px; flex-wrap:wrap; justify-content:center;">
-              <input type="text" id="calcDefiInput" class="auto-draft-input" placeholder="Tape le résultat affiché" onkeydown="if(event.key==='Enter') checkCalcChallenge();">
-              <button type="button" class="btn btn-primary" onclick="checkCalcChallenge()">✅ Vérifier</button>
-              <button type="button" class="btn btn-secondary" onclick="calcDefiState.idx++; calcDefiState.feedback=''; renderDefisPanel();">Défi suivant →</button>
-            </div>
-            ${calcDefiState.feedback}
-          </div>`;
+        inner = `<div class="boss-card"><div id="stuCalcMissionsWrap" style="display:flex; flex-direction:column; gap:11px;"></div></div>`;
+        setTimeout(() => { if (window.PH_ATELIERS_237 && window.PH_ATELIERS_237.renderCalcMissions) window.PH_ATELIERS_237.renderCalcMissions('stuCalcMissionsWrap'); }, 15);
       } else {
         const badges = computeStudentBadges();
         const unlockedN = badges.filter(b => b.ok).length;
@@ -4432,13 +4444,14 @@ const EX_STORAGE_PREFIX = 'paul_hermann_exerciceur_v1_';
 
       const defisCatMap = {
         daily: 'evals', prepds: 'evals', boss: 'evals', belts: 'evals', can: 'evals', dsblanc: 'evals', dictation: 'evals',
-        trouve_erreur: 'erreurs', copieerr: 'erreurs', taches: 'erreurs', tachecomp: 'erreurs', pieges: 'erreurs', vraifaux: 'erreurs', enigma: 'erreurs',
-        redaction: 'ateliers', flashcards: 'ateliers', scratch: 'ateliers', dnl: 'ateliers', balance: 'ateliers', calc: 'ateliers', padlock: 'ateliers', ceb: 'ateliers',
+        trouve_erreur: 'erreurs', copieerr: 'erreurs', decortiquer: 'erreurs', taches: 'erreurs', tachecomp: 'erreurs', pieges: 'erreurs', vraifaux: 'erreurs', enigma: 'erreurs',
+        redaction: 'ateliers', tableur: 'ateliers', flashcards: 'ateliers', fc_swipe: 'ateliers', scratch: 'ateliers', dnl: 'ateliers', balance: 'ateliers', calc: 'ateliers', padlock: 'ateliers', ceb: 'ateliers',
         errors: 'suivi', badges: 'suivi'
       };
       const curDefisCat = defisCatMap[defisSubTab] || 'evals';
       const isTachesMerged = (defisSubTab === 'taches' || defisSubTab === 'tachecomp');
       const isCopiesMerged = (defisSubTab === 'trouve_erreur' || defisSubTab === 'copieerr');
+      const isExamsMerged  = (defisSubTab === 'minibrevet' || defisSubTab === 'dsblanc');
 
       const mergedBanner = isTachesMerged ? `
         <div class="stu-merge-switch">
@@ -4454,7 +4467,14 @@ const EX_STORAGE_PREFIX = 'paul_hermann_exerciceur_v1_';
             <button type="button" class="btn ${defisSubTab === 'trouve_erreur' ? 'btn-primary' : 'btn-secondary'}" style="padding:5px 11px; font-size:0.8rem;" onclick="defisSubTab='trouve_erreur'; if(!stuErrGame.cur) nextStuErrCopy(); else renderDefisPanel();">🕵️ Trouve l’erreur (77 modèles)</button>
             <button type="button" class="btn ${defisSubTab === 'copieerr' ? 'btn-primary' : 'btn-secondary'}" style="padding:5px 11px; font-size:0.8rem;" onclick="defisSubTab='copieerr'; renderDefisPanel();">🔍 Ligne fausse (36 copies • par thème)</button>
           </div>
-        </div>` : '');
+        </div>` : (isExamsMerged ? `
+        <div class="stu-merge-switch">
+          <strong style="font-size:0.84rem; color:#312e81;">📄 Examens Blancs (/20 — 2 formats) :</strong>
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <button type="button" class="btn ${defisSubTab === 'minibrevet' ? 'btn-primary' : 'btn-secondary'}" style="padding:5px 11px; font-size:0.8rem;" onclick="defisSubTab='minibrevet'; renderDefisPanel();">📄 Mini-Brevet 2 parties (/6 + /14)</button>
+            <button type="button" class="btn ${defisSubTab === 'dsblanc' ? 'btn-primary' : 'btn-secondary'}" style="padding:5px 11px; font-size:0.8rem;" onclick="defisSubTab='dsblanc'; renderDefisPanel();">📝 DS Blanc par chapitre (/20)</button>
+          </div>
+        </div>` : ''));
 
       const catBtns = {
         evals: `
@@ -4463,21 +4483,22 @@ const EX_STORAGE_PREFIX = 'paul_hermann_exerciceur_v1_';
           <button type="button" class="defis-subbtn ${defisSubTab === 'boss' ? 'active' : ''}" onclick="defisSubTab='boss'; renderDefisPanel();">👑 Boss (${beatenCount}/19)</button>
           <button type="button" class="defis-subbtn ${defisSubTab === 'belts' ? 'active' : ''}" onclick="defisSubTab='belts'; renderDefisPanel();">🥋 Ceintures (${Object.keys(loadStudentBelts()).length})</button>
           <button type="button" class="defis-subbtn ${defisSubTab === 'can' ? 'active' : ''}" onclick="openStudentCourseNombres()">🏃‍♂️ Course aux Nombres (/30)</button>
-          <button type="button" class="defis-subbtn ${defisSubTab === 'dsblanc' ? 'active' : ''}" onclick="defisSubTab='dsblanc'; renderDefisPanel();">📝 DS Blanc (/20)</button>
+          <button type="button" class="defis-subbtn ${isExamsMerged ? 'active' : ''}" onclick="defisSubTab='minibrevet'; renderDefisPanel();">📄 Examens Blancs (/20)</button>
           <button type="button" class="defis-subbtn ${defisSubTab === 'dictation' ? 'active' : ''}" onclick="defisSubTab='dictation'; renderDefisPanel();">🎙️ Calcul Dicté (Audio)</button>`,
         erreurs: `
           <button type="button" class="defis-subbtn ${isCopiesMerged ? 'active' : ''}" onclick="defisSubTab='trouve_erreur'; if(!stuErrGame.cur) nextStuErrCopy(); else renderDefisPanel();">🕵️ Analyser une Copie (113)</button>
+          <button type="button" class="defis-subbtn ${defisSubTab === 'decortiquer' ? 'active' : ''}" onclick="defisSubTab='decortiquer'; renderDefisPanel();">🖍️ Décortiquer un problème (12)</button>
           <button type="button" class="defis-subbtn ${isTachesMerged ? 'active' : ''}" onclick="defisSubTab='tachecomp'; renderDefisPanel();">🧩 Tâches Complexes (30)</button>
           <button type="button" class="defis-subbtn ${defisSubTab === 'pieges' ? 'active' : ''}" onclick="defisSubTab='pieges'; renderDefisPanel();">🎯 Pièges 4e (12)</button>
           <button type="button" class="defis-subbtn ${defisSubTab === 'vraifaux' ? 'active' : ''}" onclick="defisSubTab='vraifaux'; renderDefisPanel();">⚡ Vrai / Faux (30)</button>
           <button type="button" class="defis-subbtn ${defisSubTab === 'enigma' ? 'active' : ''}" onclick="defisSubTab='enigma'; renderDefisPanel();">💡 Énigme semaine</button>`,
         ateliers: `
-          <button type="button" class="defis-subbtn ${defisSubTab === 'redaction' ? 'active' : ''}" onclick="defisSubTab='redaction'; renderDefisPanel();">✍️ Rédaction guidée (10)</button>
-          <button type="button" class="defis-subbtn ${defisSubTab === 'flashcards' ? 'active' : ''}" onclick="defisSubTab='flashcards'; if(!stuFc.total) initStuFlashcards(); else renderDefisPanel();">🃏 Flashcards 3D (76)</button>
+          <button type="button" class="defis-subbtn ${defisSubTab === 'redaction' ? 'active' : ''}" onclick="defisSubTab='redaction'; renderDefisPanel();">✍️ Rédaction guidée (14)</button>
+          <button type="button" class="defis-subbtn ${defisSubTab === 'fc_swipe' || defisSubTab === 'flashcards' ? 'active' : ''}" onclick="defisSubTab='fc_swipe'; renderDefisPanel();">🃏 Flashcards Swipe &amp; 3D</button>
           <button type="button" class="defis-subbtn ${defisSubTab === 'scratch' ? 'active' : ''}" onclick="defisSubTab='scratch'; renderDefisPanel();">🐱 Blocs Scratch (10)</button>
-          <button type="button" class="defis-subbtn ${defisSubTab === 'dnl' ? 'active' : ''}" onclick="defisSubTab='dnl'; renderDefisPanel();">🇬🇧 Maths in English</button>
-          <button type="button" class="defis-subbtn ${defisSubTab === 'balance' ? 'active' : ''}" onclick="defisSubTab='balance'; renderDefisPanel();">⚖️ Balance Équations (XP)</button>
-          <button type="button" class="defis-subbtn ${defisSubTab === 'calc' ? 'active' : ''}" onclick="defisSubTab='calc'; renderDefisPanel();">🧮 Défi Calculatrice (Casio/TI)</button>`,
+          <button type="button" class="defis-subbtn ${defisSubTab === 'tableur' ? 'active' : ''}" onclick="defisSubTab='tableur'; renderDefisPanel();">📊 Mini-Tableur Brevet</button>
+          <button type="button" class="defis-subbtn ${defisSubTab === 'calc' ? 'active' : ''}" onclick="defisSubTab='calc'; renderDefisPanel();">🧮 15 Missions Calculatrice</button>
+          <button type="button" class="defis-subbtn ${defisSubTab === 'dnl' ? 'active' : ''}" onclick="defisSubTab='dnl'; renderDefisPanel();">🇬🇧 Maths in English (DNL)</button>`,
         suivi: `
           <button type="button" class="defis-subbtn ${defisSubTab === 'errors' ? 'active' : ''}" onclick="defisSubTab='errors'; prepareErrCleanItem(); renderDefisPanel();">🧹 Carnet erreurs (${loadErrorNotebook().length})</button>
           <button type="button" class="defis-subbtn ${defisSubTab === 'badges' ? 'active' : ''}" onclick="defisSubTab='badges'; renderDefisPanel();">🏔️ Badges &amp; Piton</button>`
@@ -4485,11 +4506,11 @@ const EX_STORAGE_PREFIX = 'paul_hermann_exerciceur_v1_';
 
       const defisLabels = {
         daily: '📅 Défi du jour', boss: '👑 Boss 4e', belts: '🥋 Ceintures', can: '🏃‍♂️ Course aux Nombres',
-        dsblanc: '📝 DS Blanc', dictation: '🎙️ Calcul Dicté', trouve_erreur: '🕵️ Trouve l’erreur',
+        minibrevet: '📄 Mini-Brevet (/20)', dsblanc: '📝 DS Blanc', dictation: '🎙️ Calcul Dicté', trouve_erreur: '🕵️ Trouve l’erreur',
         copieerr: '🔍 Copie Ligne fausse', taches: '🧩 Tâches Complexes', tachecomp: '🧩 Tâches Interactives',
-        pieges: '🎯 Pièges 4e', vraifaux: '⚡ Vrai/Faux', enigma: '💡 Énigme', redaction: '✍️ Rédaction guidée', flashcards: '🃏 Flashcards',
+        pieges: '🎯 Pièges 4e', vraifaux: '⚡ Vrai/Faux', enigma: '💡 Énigme', redaction: '✍️ Rédaction guidée', fc_swipe: '⚡ Flashcards Swipe', flashcards: '🃏 Flashcards',
         scratch: '🐱 Blocs Scratch', dnl: '🇬🇧 Maths in English', balance: '⚖️ Balance Équations',
-        calc: '🧮 Défi Calculatrice', errors: '🧹 Carnet erreurs', badges: '🏔️ Badges', padlock: '🔐 Cadenas', ceb: '🔢 Compte est Bon'
+        tableur: '📊 Mini-Tableur Brevet', decortiquer: '🖍️ Décortiquer un problème', calc: '🧮 15 Missions Calculatrice', errors: '🧹 Carnet erreurs', badges: '🏔️ Badges', padlock: '🔐 Cadenas', ceb: '🔢 Compte est Bon'
       };
       if (typeof saveLastStudentActivity === 'function') {
         saveLastStudentActivity('defis', defisSubTab, '', defisLabels[defisSubTab] || '👑 Défis');
@@ -4697,6 +4718,10 @@ const EX_STORAGE_PREFIX = 'paul_hermann_exerciceur_v1_';
         }
       }
       renderRevisionPackBanner();
+      const manipParam = (params.get('manip') || '').trim();
+      if (manipParam) {
+        setTimeout(() => { if (typeof window.openManipLab === 'function') window.openManipLab(manipParam); }, 180);
+      }
       const tabParam = params.get('tab');
       const chParam = params.get('ch');
       const modeParam = params.get('mode');

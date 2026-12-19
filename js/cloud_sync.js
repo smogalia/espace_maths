@@ -1,5 +1,5 @@
 /* ==========================================================================
- * MODULE DE SYNCHRONISATION CLOUD PSEUDONYMISÉE — COLLÈGE PAUL HERMANN (v225)
+ * MODULE DE SYNCHRONISATION CLOUD PSEUDONYMISÉE — COLLÈGE PAUL HERMANN (v237)
  * Compte élève complet : Parcours, 12 Exerciseurs, Ceintures, Boss, Cadenas,
  * Objectifs, Flashcards 3D, Leitner, Jeux vs IA, Thèmes & Confort (0 PII)
  * Architecture découplée : Supabase (EU) principal + Copie/Plan B Webhook n8n
@@ -36,6 +36,7 @@ const PH_CLOUD_META_KEY      = 'ph_maths4e_cloud_meta_v1';
 const PH_SYNCED_LOCAL_KEYS = [
   'ph_maths4e_belts_v1',
   'ph_maths4e_flash_evals_v1',
+  'ph_maths4e_diag_counts_v1',
   'ph_maths4e_belt_gamif_v1',
   'ph_maths4e_boss_v1',
   'ph_maths4e_padlock_v1',
@@ -747,6 +748,18 @@ function mergeStudentCloudState(remote) {
         }
       });
       try { localStorage.setItem('ph_maths4e_flash_evals_v1', JSON.stringify(loc)); } catch (e) {}
+    }
+
+    // 9c. Merge Compteur de Pièges Diagnostiqués (ph_maths4e_diag_counts_v1 — v235)
+    if (rKeys.ph_maths4e_diag_counts_v1 && typeof rKeys.ph_maths4e_diag_counts_v1 === 'object') {
+      let loc = {};
+      try { loc = JSON.parse(localStorage.getItem('ph_maths4e_diag_counts_v1') || '{}') || {}; } catch (e) {}
+      const rd = rKeys.ph_maths4e_diag_counts_v1;
+      Object.keys(rd).forEach(tag => {
+        const nextV = Math.max(Number(loc[tag]) || 0, Number(rd[tag]) || 0);
+        if (nextV !== (Number(loc[tag]) || 0)) { loc[tag] = nextV; changed = true; }
+      });
+      try { localStorage.setItem('ph_maths4e_diag_counts_v1', JSON.stringify(loc)); } catch (e) {}
     }
 
     // 10. Merge Parcours 4e Mini-défis (mini_rounds)
@@ -1984,6 +1997,7 @@ function renderCloudSyncModalBody() {
       const beltIds = Object.keys(keys.ph_maths4e_belts_v1 || {});
       const unloggedBelts = logs.length > 0 ? beltIds.filter(bid => !loggedBeltsForStu.has(bid.toLowerCase())).length : 0;
       const errList = Array.isArray(keys.ph_maths4e_error_notebook_v1) ? keys.ph_maths4e_error_notebook_v1 : [];
+      const diagCounts = (keys.ph_maths4e_diag_counts_v1 && typeof keys.ph_maths4e_diag_counts_v1 === 'object') ? keys.ph_maths4e_diag_counts_v1 : {};
       const ritualsDone = (keys.ph_maths4e_leitner_v1 && Number(keys.ph_maths4e_leitner_v1.ritualsDone)) || 0;
       const aiWins = (keys.ph_maths4e_games_ai_v1 && Number(keys.ph_maths4e_games_ai_v1.wins)) || 0;
       const tablesBeltsN = beltIds.filter(bid => String(bid).startsWith('tables_')).length;
@@ -2004,7 +2018,7 @@ function renderCloudSyncModalBody() {
       return {
         code, name: codeToName[code] || `(${code})`, cls: clsCode,
         beltsN, tablesBeltsN, beltIds, exPracticed, bossN, objMastered,
-        xp, streak, ritualsDone, aiWins, bugs, unloggedBelts, errList,
+        xp, streak, ritualsDone, aiWins, bugs, unloggedBelts, errList, diagCounts,
         upd, lastTs, daysInactive, recentLogs7d
       };
     });
@@ -2041,6 +2055,36 @@ function renderCloudSyncModalBody() {
     });
     const topBlockers = Object.values(blockerCounts).sort((a, b) => b.count - a.count).slice(0, 3);
 
+    // 🌡️ Thermomètre des Pièges de la Classe (d'après ph_maths4e_diag_counts_v1 — v235)
+    const trapAgg = {};
+    classRows.forEach(r => {
+      const dm = r.diagCounts || {};
+      Object.keys(dm).forEach(tag => {
+        const occ = Number(dm[tag]) || 0;
+        if (occ <= 0) return;
+        if (!trapAgg[tag]) trapAgg[tag] = { tag, students: 0, totalOcc: 0, names: [] };
+        trapAgg[tag].students++;
+        trapAgg[tag].totalOcc += occ;
+        trapAgg[tag].names.push(`${r.name} (${occ}×)`);
+      });
+    });
+    const topTraps = Object.values(trapAgg).sort((a, b) => b.students - a.students || b.totalOcc - a.totalOcc).slice(0, 5);
+    const mapTrapToManipId = (tag) => {
+      const t = String(tag || '').toLowerCase();
+      if (t.includes('relatif') || t.includes('signe') || t.includes('carré sans parenthèses')) return 'tokens';
+      if (t.includes('dénominateur') || t.includes('fraction')) return 'frac_cutter';
+      if (t.includes('racine') || t.includes('pythagore')) return 'pythagore';
+      if (t.includes('exposant') || t.includes('puissance') || t.includes('conversion')) return 'scale_pow10';
+      if (t.includes('familles') || t.includes('distributivité')) return 'tiles';
+      if (t.includes('équation')) return 'eqbal';
+      if (t.includes('thalès') || t.includes('cosinus')) return 'thales';
+      if (t.includes('volume')) return 'patrons_3d';
+      if (t.includes('durées') || t.includes('vitesse')) return 'vitesse';
+      return 'home';
+    };
+    const miniBrevetLogsCnt = filteredLogs.filter(l => String(l.activity_type || '') === 'MINI_BREVET').length;
+    const expressLogsCnt = filteredLogs.filter(l => String(l.activity_type || '') === 'EXPRESS_10MIN').length;
+
     tabHtml = `
       <div style="display:flex; flex-direction:column; gap:10px;">
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
@@ -2075,6 +2119,23 @@ function renderCloudSyncModalBody() {
             </div>
             <div style="display:flex; flex-wrap:wrap; gap:6px;">
               ${topBlockers.map((b, idx) => `<span title="Élèves concernés : ${_cloudEsc(b.students.join(', '))}" style="background:#ffffff; border:1px solid #fdba74; border-radius:8px; padding:4px 9px; font-size:0.76rem; font-weight:800; color:#7c2d12;">#${idx + 1} ${_cloudEsc(b.label.slice(0, 46))} <span style="background:#ea580c; color:#fff; border-radius:999px; padding:1px 6px; font-size:0.7rem; margin-left:4px;">${b.count} él.</span></span>`).join('')}
+            </div>
+          </div>` : ''}
+
+        ${topTraps.length ? `
+          <div style="background:#fef2f2; border:1.5px solid #fca5a5; border-left:5px solid #dc2626; border-radius:11px; padding:9px 12px; display:flex; flex-direction:column; gap:7px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">
+              <strong style="font-size:0.83rem; color:#991b1b;">🌡️ Thermomètre des Pièges de la Classe (Top ${topTraps.length} — Diagnostics automatiques)</strong>
+              <span style="font-size:0.72rem; font-weight:800; color:#7f1d1d;">${miniBrevetLogsCnt ? `📄 ${miniBrevetLogsCnt} Mini-Brevet(s) • ` : ''}${expressLogsCnt ? `⚡ ${expressLogsCnt} Parcours 10 min` : 'Clique « 🧱 Remédier » pour projeter au TBI'}</span>
+            </div>
+            <div style="display:flex; flex-direction:column; gap:5px;">
+              ${topTraps.map((tr, idx) => {
+                const mId = mapTrapToManipId(tr.tag);
+                return `<div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; background:#ffffff; border:1px solid #fecaca; border-radius:8px; padding:5px 9px; font-size:0.76rem;" title="Élèves : ${_cloudEsc(tr.names.join(', '))}">
+                  <span><strong style="color:#b91c1c;">#${idx + 1} ${_cloudEsc(tr.tag)}</strong> — <span style="color:#475569; font-weight:800;">${tr.students} élève${tr.students > 1 ? 's' : ''} (${tr.totalOcc}×)</span></span>
+                  <button type="button" class="btn btn-primary" style="padding:2px 9px; font-size:0.72rem; background:#dc2626; border-color:#dc2626;" onclick="document.getElementById('cloudSyncModalOverlay').style.display='none'; window.openManipLab && window.openManipLab('${mId}');">🧱 Remédier au TBI</button>
+                </div>`;
+              }).join('')}
             </div>
           </div>` : ''}
 

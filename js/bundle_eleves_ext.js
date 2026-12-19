@@ -550,6 +550,7 @@
 
               <div class="adv-actions-row">
                 ${unlocked ? `
+                  <button type="button" class="adv-btn-play" style="background:linear-gradient(135deg,#059669,#16a34a);" onclick="window.PH_EXPRESS_10 && window.PH_EXPRESS_10.open('${esc(ch.id)}')">⚡ 10 min</button>
                   ${prog.ex ? `<a href="${esc(prog.ex.file)}" class="adv-btn-play">🎮 S’entraîner</a>` : ''}
                   <button type="button" class="adv-btn-sec" onclick="openStudentMethod('${esc(ch.id)}')">📖 Méthode</button>
                   <button type="button" class="adv-btn-sec" onclick="launchQuestBoss('${esc(ch.id)}')">👑 Boss</button>
@@ -734,42 +735,75 @@
       ? window.getAdventureSummary()
       : { totalStars: 0, maxStars: 57, badgesUnlocked: 0, totalBadges: 12 };
     const rounds = loadMiniRounds();
+    let beltsCnt = 0, objAcquis = 0, objRevoir = 0, streakJ = 0, topErrs = [];
+    try {
+      beltsCnt = Object.keys(JSON.parse(localStorage.getItem('ph_maths4e_belts_v1') || '{}') || {}).length;
+      const oMap = JSON.parse(localStorage.getItem('ph_maths4e_student_objectifs_v1') || '{}') || {};
+      Object.values(oMap).forEach(v => { if (Number(v) === 2) objAcquis++; else if (Number(v) === 1) objRevoir++; });
+      const stO = JSON.parse(localStorage.getItem('ph_maths4e_daily_streak_v1') || '{}') || {};
+      streakJ = Number(stO.streak) || 0;
+      const eArr = JSON.parse(localStorage.getItem('ph_maths4e_error_notebook_v1') || '[]') || [];
+      topErrs = Array.isArray(eArr) ? eArr.slice(0, 3).map(e => String(e.title || e.source || '').trim()).filter(Boolean) : [];
+    } catch (e) {}
+
+    const summaryText = `Bilan Maths 4e : ${beltsCnt} ceinture(s) validée(s), ${objAcquis} objectifs acquis (${objRevoir} à retravailler), ${adv.totalStars}/${adv.maxStars} étoiles, série de ${streakJ} jour(s).${topErrs.length ? ' Priorités à revoir : ' + topErrs.join(', ') + '.' : ''}`;
 
     ov.style.display = 'flex';
     ov.innerHTML = `
-      <div style="background:#ffffff; color:#0f172a; border-radius:18px; max-width:740px; width:100%; max-height:88vh; overflow-y:auto; padding:22px 24px; box-shadow:0 24px 60px rgba(0,0,0,0.4); display:flex; flex-direction:column; gap:14px;">
+      <div class="v195-modal-card" style="background:#ffffff; color:#0f172a; border-radius:18px; max-width:780px; width:100%; max-height:90vh; overflow-y:auto; padding:20px 22px; box-shadow:0 24px 60px rgba(0,0,0,0.42); display:flex; flex-direction:column; gap:13px;">
         <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1.5px solid #e2e8f0; padding-bottom:10px;">
           <strong style="font-size:1.12rem; color:#1e3a8a;">👨‍👩‍👧‍👦 Espace Parents — Accompagner son enfant en Maths 4<sup>e</sup></strong>
           <button type="button" class="btn btn-secondary" style="padding:4px 10px;" onclick="closeParentsModal()">✕ Fermer</button>
         </div>
 
-        <div style="background:#ecfdf5; border:1.5px solid #86efac; border-radius:12px; padding:11px 14px; font-size:0.88rem; color:#14532d; line-height:1.45;">
-          <strong>🔒 100 % Hors-ligne, Gratuit &amp; RGPD :</strong> aucun compte à créer, aucune publicité, aucun traceur. Les progrès de votre enfant (étoiles, badges, carnet d’erreurs) restent uniquement enregistrés sur cet appareil.
+        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(130px, 1fr)); gap:8px;">
+          <div style="background:#f0fdf4; border:1.5px solid #86efac; border-radius:11px; padding:9px; text-align:center;">
+            <div style="font-size:0.72rem; font-weight:800; color:#166534;">🥋 Ceintures</div>
+            <div style="font-size:1.15rem; font-weight:900; color:#15803d;">${beltsCnt} validée${beltsCnt > 1 ? 's' : ''}</div>
+          </div>
+          <div style="background:#eef2ff; border:1.5px solid #a5b4fc; border-radius:11px; padding:9px; text-align:center;">
+            <div style="font-size:0.72rem; font-weight:800; color:#3730a3;">🌸 Savoirs 4e</div>
+            <div style="font-size:1.1rem; font-weight:900; color:#312e81;">🟢 ${objAcquis} • 🟠 ${objRevoir}</div>
+          </div>
+          <div style="background:#fffbeb; border:1.5px solid #fcd34d; border-radius:11px; padding:9px; text-align:center;">
+            <div style="font-size:0.72rem; font-weight:800; color:#92400e;">⭐ Parcours 4e</div>
+            <div style="font-size:1.1rem; font-weight:900; color:#b45309;">${adv.totalStars} / ${adv.maxStars} ★</div>
+          </div>
+          <div style="background:#fff7ed; border:1.5px solid #fdba74; border-radius:11px; padding:9px; text-align:center;">
+            <div style="font-size:0.72rem; font-weight:800; color:#9a3412;">🔥 Régularité</div>
+            <div style="font-size:1.1rem; font-weight:900; color:#c2410c;">${streakJ} jour${streakJ > 1 ? 's' : ''}</div>
+          </div>
         </div>
 
-        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(210px, 1fr)); gap:10px; font-size:0.85rem;">
+        ${topErrs.length ? `
+          <div style="background:#fef2f2; border:1.5px solid #fca5a5; border-left:5px solid #dc2626; border-radius:12px; padding:10px 13px; font-size:0.84rem; color:#7f1d1d;">
+            <strong>🎯 Points prioritaires à revoir cette semaine (Carnet d’erreurs) :</strong>
+            <div style="margin-top:4px; font-weight:800;">• ${topErrs.map(esc).join('<br>• ')}</div>
+          </div>` : `
+          <div style="background:#ecfdf5; border:1.5px solid #86efac; border-radius:12px; padding:10px 13px; font-size:0.84rem; color:#14532d; font-weight:700;">
+            ✨ Aucune erreur en attente dans le Carnet d’erreurs !
+          </div>`}
+
+        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:10px; font-size:0.84rem;">
           <div style="background:#f8fafc; border:1.5px solid #cbd5e1; border-radius:12px; padding:12px;">
-            <strong style="color:#1e3a8a;">⏱️ Routine idéale (10 min / jour)</strong>
-            <ol style="margin:6px 0 0 0; padding-left:18px; line-height:1.5;">
-              <li>Ouvrir le <strong>🎯 Coach Rattrapage</strong> (revoir 2 ou 3 erreurs récentes).</li>
-              <li>Relire la <strong>📖 Fiche Méthode</strong> du chapitre en cours (audio <code>🔊 Lire</code> disponible).</li>
-              <li>Faire une <strong>⚡ Mini-Manche (5 Q)</strong> ou un <strong>🎮 Exerciseur</strong>.</li>
+            <strong style="color:#1e3a8a;">⏱️ Routine idéale (10 min / jour sans stress)</strong>
+            <ol style="margin:6px 0 0 0; padding-left:18px; line-height:1.55;">
+              <li><strong>3 min :</strong> le <strong>📅 Défi du jour</strong> (3 questions) ou 10 cartes <strong>⚡ Flashcards Swipe</strong>.</li>
+              <li><strong>5 min :</strong> un <strong>⚡ Parcours Express 10 min</strong> sur le chapitre étudié en classe.</li>
+              <li><strong>2 min :</strong> utiliser <strong>🔊 Écouter</strong>, <strong>✏️ Brouillon</strong> ou <strong>❓ Exemple corrigé</strong> si une notion coince.</li>
             </ol>
           </div>
           <div style="background:#f8fafc; border:1.5px solid #cbd5e1; border-radius:12px; padding:12px;">
-            <strong style="color:#1e3a8a;">🔐 Comprendre les codes Pronote</strong>
+            <strong style="color:#1e3a8a;">🔒 Confidentialité RGPD &amp; Accessibilité</strong>
             <p style="margin:6px 0 0 0; line-height:1.5;">
-              En fin d’exercice, un code de preuve apparaît (ex. <code>PH-FRA-8R-80-...</code> ou <code>PH-DSB-...</code>). Il indique le thème, le nombre de réussites et le pourcentage obtenu — à copier dans Pronote si le professeur le demande.
+              100 % gratuit, sans publicité ni compte personnel (uniquement un code anonyme remis par l’enseignant si la synchro est activée). Modes <strong>👁️ Confort Dys</strong>, <strong>🐢 Audio lent</strong> et <strong>📏 Règle de lecture</strong> inclus dans <code>⚙️ Options</code>.
             </p>
           </div>
         </div>
 
-        <div style="background:#eef2ff; border:1.5px solid #c7d2fe; border-radius:12px; padding:11px 14px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
-          <div style="font-size:0.86rem; color:#1e1b4b;">
-            <strong>📊 Aperçu rapide sur cet appareil :</strong><br>
-            ⭐ ${adv.totalStars} / ${adv.maxStars} étoiles • 🏅 ${adv.badgesUnlocked} / ${adv.totalBadges} badges • ⚡ ${rounds.total || 0} mini-manche(s) express
-          </div>
-          <button type="button" class="btn btn-primary" onclick="closeParentsModal(); window.openStudentProgressReport && window.openStudentProgressReport();">📈 Voir / Imprimer le Bilan (A4)</button>
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; border-top:1px solid #e2e8f0; padding-top:10px;">
+          <button type="button" class="btn btn-secondary" onclick="navigator.clipboard && navigator.clipboard.writeText(${JSON.stringify(summaryText)}).then(()=>window.phUiToast&&window.phUiToast('📋 Résumé copié !'))">📋 Copier le résumé</button>
+          <button type="button" class="btn btn-primary" onclick="closeParentsModal(); window.openStudentProgressReport && window.openStudentProgressReport();">📈 Voir / Imprimer le Bilan complet (A4)</button>
         </div>
       </div>`;
   }
