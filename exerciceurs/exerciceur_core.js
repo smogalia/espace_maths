@@ -1155,6 +1155,170 @@
     window.speechSynthesis.speak(utter);
   }
 
+
+  /* ==================== BARRE D'AIDE UNIFIÉE & DIAGNOSTIC 12 EXERCISEURS (v234) ==================== */
+  const EX_HELP_DB = {
+    ex_arithmetique: {
+      manip: 'carrelage',
+      manipLbl: '💥 Carrelage PGCD & 🌳 Arbre',
+      hints: [
+        'Indice 1 — Critères rapides : pair (÷2), somme des chiffres (÷3 ou ÷9), finit par 0 ou 5 (÷5).',
+        'Indice 2 — Décomposition en facteurs premiers : divise toujours par 2, puis 3, puis 5, puis 7… (1 n’est pas premier).',
+        'Indice 3 — PGCD / Partage maximal : prends les facteurs premiers COMMUNS avec le plus petit exposant.'
+      ]
+    },
+    ex_calcul_litteral: {
+      manip: 'tiles',
+      manipLbl: '🧱 Tuiles Algébriques & 🎈 Balance',
+      hints: [
+        'Indice 1 — Réduire : on regroupe uniquement les termes de la MÊME famille (les x² ensemble, les x ensemble, les nombres seuls ensemble).',
+        'Indice 2 — Développer k(a + b) = k×a + k×b : distribue k à CHAQUE terme (attention aux signes − devant une parenthèse !).',
+        'Indice 3 — Équation : applique la même opération inverse des deux côtés (+ ↔ −, × ↔ ÷) pour isoler x.'
+      ]
+    },
+    ex_espace_volumes: {
+      manip: 'patrons_3d',
+      manipLbl: '📦 Patrons 3D & Transvasement ÷ 3',
+      hints: [
+        'Indice 1 — Solide droit (pavé, prisme, cylindre) : V = Aire de la base × hauteur.',
+        'Indice 2 — Solide pointu (pyramide ou cône) : n’oublie JAMAIS le « ÷ 3 » → V = (Aire_base × h) ÷ 3 !',
+        'Indice 3 — Conversions : 1 dm³ = 1 L • 1 m³ = 1 000 L • 1 cm³ = 1 mL.'
+      ]
+    },
+    ex_fonctions_scratch_barres: {
+      manip: 'prog_factory',
+      manipLbl: '⚙️ Usine Prog. Calcul & 📈 Fonctions',
+      hints: [
+        'Indice 1 — Fonction : l’IMAGE f(x) se lit sur l’axe vertical (y), l’ANTÉCÉDENT se lit sur l’axe horizontal (x).',
+        'Indice 2 — Scratch : « mettre x à 5 » remplace x par 5 ; « ajouter 5 à x » ajoute 5 à la valeur précédente.',
+        'Indice 3 — Modèles en barres : compte le nombre TOTAL de parts égales avant de diviser !'
+      ]
+    },
+    ex_fractions: {
+      manip: 'frac_cutter',
+      manipLbl: '🍕 Découpeuse de Fractions',
+      hints: [
+        'Indice 1 — Addition / Soustraction : mets OBLIGATOIREMENT au même dénominateur (on n’additionne jamais les dénominateurs !).',
+        'Indice 2 — Multiplication : pas besoin de dénominateur commun → (num × num) / (dén × dén), puis simplifie.',
+        'Indice 3 — Division : diviser par une fraction, c’est multiplier par son INVERSE (a/b ÷ c/d = a/b × d/c).'
+      ]
+    },
+    ex_geometrie_plane: {
+      manip: 'trans',
+      manipLbl: '📐 Transformations v2 & 🧩 Triangles',
+      hints: [
+        'Indice 1 — Transformations : la symétrie axiale plie le long d’une droite, la symétrie centrale fait un demi-tour (180°), la translation fait glisser.',
+        'Indice 2 — Triangles égaux : 3 cas valides (CCC, CAC, ACA). Attention : 3 angles égaux (AAA) ne suffisent PAS !',
+        'Indice 3 — Cercle circonscrit : si un côté du triangle est un diamètre du cercle, alors le triangle est RECTANGLE.'
+      ]
+    },
+    ex_proportionnalite: {
+      manip: 'propgraph',
+      manipLbl: '⚖️ Proportionnalité & 🚗 Vitesse',
+      hints: [
+        'Indice 1 — Produit en croix : multiplie les deux nombres de la diagonale complète, puis divise par le 3e nombre.',
+        'Indice 2 — Pourcentages : +t % → × (1 + t/100) ; −t % → × (1 − t/100).',
+        'Indice 3 — Vitesse & Durées : v = d ÷ t. Attention : 1 h 30 min = 1,5 h (30 min = 0,5 h, et non 0,3 h !).'
+      ]
+    },
+    ex_puissances: {
+      manip: 'scale_pow10',
+      manipLbl: '🔭 Échelle 10⁻⁹→10⁺⁹ & 📏 Glisse',
+      hints: [
+        'Indice 1 — Formules : 10ᵃ × 10ᵇ = 10ᵃ⁺ᵇ • 10ᵃ ÷ 10ᵇ = 10ᵃ⁻ᵇ • (10ᵃ)ᵇ = 10ᵃ×ᵇ • 10⁰ = 1.',
+        'Indice 2 — Exposant négatif : 10⁻³ = 0,001 est POSITIF (> 0), jamais négatif !',
+        'Indice 3 — Écriture scientifique : a × 10ⁿ avec 1 ≤ a < 10 (un seul chiffre non nul avant la virgule).'
+      ]
+    },
+    ex_pythagore: {
+      manip: 'pythagore',
+      manipLbl: '📐 Pythagore par les Aires',
+      hints: [
+        'Indice 1 — Repère d’abord l’HYPOTÉNUSE (le plus grand côté en face de l’angle droit) : elle s’écrit seule d’un côté du « = ».',
+        'Indice 2 — Chercher l’hypoténuse → ADDITION des carrés ; chercher un côté de l’angle droit → SOUSTRACTION des carrés.',
+        'Indice 3 — N’oublie jamais la RACINE CARRÉE (√) à la toute dernière étape !'
+      ]
+    },
+    ex_relatifs_prog: {
+      manip: 'tokens',
+      manipLbl: '🔴🟢 Atelier Relatifs (4 modes)',
+      hints: [
+        'Indice 1 — Addition : pense aux gains (+) et pertes (−) — jamais de « moins par moins = plus » en addition !',
+        'Indice 2 — Soustraction : soustraire un nombre revient à ajouter son opposé (ex : 5 − (−3) = 5 + 3 = 8).',
+        'Indice 3 — Multiplication / Division : même signe → (+) ; signes contraires → (−). Attention : (−3)² = +9 mais −3² = −9.'
+      ]
+    },
+    ex_stats_probas: {
+      manip: 'medetendue',
+      manipLbl: '📊 Médiane & 🎲 Probas',
+      hints: [
+        'Indice 1 — Médiane : range TOUJOURS les valeurs dans l’ordre croissant avant de prendre la valeur centrale !',
+        'Indice 2 — Étendue = Max − Min • Moyenne = Somme des valeurs ÷ Effectif total.',
+        'Indice 3 — Probabilité : toujours comprise entre 0 et 1 (favorables ÷ total) ; contraire = 1 − p(A).'
+      ]
+    },
+    ex_thales_cosinus: {
+      manip: 'trigocercle',
+      manipLbl: '⭕ Cercle Cosinus & 🔺 Thalès',
+      hints: [
+        'Indice 1 — Thalès : vérifie les parallèles (//), puis écris toujours Petit triangle ÷ Grand triangle depuis le sommet commun.',
+        'Indice 2 — Cosinus : cos(â) = Côté adjacent ÷ Hypoténuse (vérifie le mode Degrés D sur ta calculatrice !).',
+        'Indice 3 — Chercher un angle avec le cosinus : utilise Arccos (cos⁻¹).'
+      ]
+    }
+  };
+
+  let exHintLevel = 0;
+
+  function getActiveExHelpMeta() {
+    const id = sessionDiag.exStorageId || '';
+    return EX_HELP_DB[id] || {
+      manip: 'home',
+      manipLbl: '🧱 31 Manipulateurs Visuels',
+      hints: [
+        'Indice 1 — Relis calmement la consigne et repère les données utiles.',
+        'Indice 2 — Vérifie les signes, les unités et les priorités opératoires.',
+        'Indice 3 — Utilise l’ardoise ✏️ Brouillon pour poser tes étapes intermédiaires.'
+      ]
+    };
+  }
+
+  function showExGraduatedHint() {
+    const meta = getActiveExHelpMeta();
+    const msg = meta.hints[exHintLevel % meta.hints.length];
+    exHintLevel++;
+    showMotivationToast(`💡 ${msg}`, 'enc');
+  }
+
+  function injectExDiagnosticOnError(fbEl) {
+    if (!fbEl || fbEl.querySelector('.ph-ex-diag-box')) return;
+    const meta = getActiveExHelpMeta();
+    const id = sessionDiag.exStorageId || '';
+    const diagTags = {
+      ex_fractions: { tag: 'Piège fractions (dénominateur/inverse)', msg: 'Vérifie si tu devais mettre au même dénominateur (+/−) ou multiplier par l’inverse (÷).' },
+      ex_relatifs_prog: { tag: 'Erreur de signe sur les relatifs', msg: 'Distinguons bien Addition (gains/pertes) et Multiplication (règle des signes).' },
+      ex_pythagore: { tag: 'Piège Pythagore (+/− ou √)', msg: 'Vérifie l’hypoténuse (addition vs soustraction) et pense à prendre la racine carrée √.' },
+      ex_puissances: { tag: 'Piège puissances / exposants', msg: 'En produit on additionne les exposants ; un exposant négatif donne un petit nombre positif.' },
+      ex_calcul_litteral: { tag: 'Piège familles / distributivité / équation', msg: 'Ne mélange pas les x et les nombres seuls, et applique la même opération des deux côtés.' },
+      ex_espace_volumes: { tag: 'Piège volume (÷ 3 ou conversion)', msg: 'Pour une pyramide ou un cône, divise par 3 ! Rappel : 1 dm³ = 1 L.' },
+      ex_thales_cosinus: { tag: 'Piège Thalès / Cosinus', msg: 'Thalès : Petit ÷ Grand. Cosinus : Adjacent ÷ Hypoténuse (mode Degrés).' },
+      ex_proportionnalite: { tag: 'Piège proportionnalité / durées / %', msg: 'Vérifie la diagonale du produit en croix ou la conversion des minutes (30 min = 0,5 h).' }
+    };
+    const d = diagTags[id];
+    if (d) {
+      try {
+        const counts = JSON.parse(localStorage.getItem('ph_maths4e_diag_counts_v1') || '{}') || {};
+        counts[d.tag] = (Number(counts[d.tag]) || 0) + 1;
+        localStorage.setItem('ph_maths4e_diag_counts_v1', JSON.stringify(counts));
+      } catch (e) {}
+      const box = document.createElement('div');
+      box.className = 'ph-ex-diag-box mt-2 pt-2 border-t border-rose-400/35 text-xs flex flex-wrap items-center justify-between gap-2';
+      box.innerHTML = `<span><strong>🔎 Coup de pouce :</strong> ${d.msg}</span>
+        <a href="../eleves.html?manip=${encodeURIComponent(meta.manip)}" target="_blank" rel="noopener" class="px-2.5 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white font-bold no-underline">🛠️ ${meta.manipLbl}</a>`;
+      fbEl.appendChild(box);
+    }
+  }
+
   function recordDiagAttempt(isOk) {
     const topic = getActiveTopicLabel();
     if (!sessionDiag.byTopic[topic]) sessionDiag.byTopic[topic] = { ok: 0, err: 0 };
@@ -1204,6 +1368,7 @@
         if (sig === sessionDiag.lastFbSig) return;
         sessionDiag.lastFbSig = sig;
         recordDiagAttempt(isOk);
+        if (isErr) injectExDiagnosticOnError(el);
       });
     });
     fbNodes.forEach(n => obs.observe(n, { attributes: true, attributeFilter: ['class'], childList: true }));
@@ -1334,6 +1499,30 @@
           scBtn.innerHTML = '✏️ <span class="hidden md:inline">Brouillon</span>';
           scBtn.onclick = toggleScratchpad;
           rightGroup.insertBefore(scBtn, btn);
+        }
+
+        if (!document.getElementById('ph-core-hint-btn')) {
+          const hBtn = document.createElement('button');
+          hBtn.type = 'button';
+          hBtn.id = 'ph-core-hint-btn';
+          hBtn.className = 'bg-violet-600/25 hover:bg-violet-600/40 border border-violet-400/50 text-violet-100 px-2.5 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1 transition';
+          hBtn.title = 'Afficher un indice méthodologique gradué (1 → 3) pour ce chapitre';
+          hBtn.innerHTML = '💡 <span class="hidden sm:inline">Indice</span>';
+          hBtn.onclick = showExGraduatedHint;
+          rightGroup.insertBefore(hBtn, btn);
+        }
+
+        if (!document.getElementById('ph-core-manip-btn')) {
+          const metaH = getActiveExHelpMeta();
+          const mLink = document.createElement('a');
+          mLink.id = 'ph-core-manip-btn';
+          mLink.href = '../eleves.html?manip=' + encodeURIComponent(metaH.manip);
+          mLink.target = '_blank';
+          mLink.rel = 'noopener';
+          mLink.className = 'bg-teal-600/25 hover:bg-teal-600/40 border border-teal-400/50 text-teal-100 px-2.5 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1 transition no-underline';
+          mLink.title = 'Ouvrir le Manipulateur Visuel de ce chapitre (' + metaH.manipLbl + ')';
+          mLink.innerHTML = '🧱 <span class="hidden md:inline">Manip</span>';
+          rightGroup.insertBefore(mLink, btn);
         }
 
         if (!document.getElementById('ph-core-rules-btn')) {
@@ -1929,14 +2118,19 @@
         runGate();
       } else {
         const accScr = document.createElement('script');
-        accScr.src = '../js/access_control.js?v=229';
+        accScr.src = '../js/access_control.js?v=237';
         accScr.onload = runGate;
         document.head.appendChild(accScr);
       }
       if (!window.PH_MATH_KEYPAD) {
         const zapScr = document.createElement('script');
-        zapScr.src = '../js/zap_ux.js?v=229';
+        zapScr.src = '../js/zap_ux.js?v=237';
         document.head.appendChild(zapScr);
+      }
+      if (!window.PH_SCRATCHPAD) {
+        const aidScr = document.createElement('script');
+        aidScr.src = '../js/aides_eleves.js?v=237';
+        document.head.appendChild(aidScr);
       }
     };
 
@@ -1946,7 +2140,7 @@
     }
     const loadSyncScript = () => {
       const scr = document.createElement('script');
-      scr.src = '../js/cloud_sync.js?v=229';
+      scr.src = '../js/cloud_sync.js?v=237';
       scr.onload = onCloudReady;
       document.head.appendChild(scr);
     };
@@ -1954,7 +2148,7 @@
       loadSyncScript();
     } else {
       const cfgScr = document.createElement('script');
-      cfgScr.src = '../js/cloud_config.js?v=229';
+      cfgScr.src = '../js/cloud_config.js?v=237';
       cfgScr.onload = loadSyncScript;
       cfgScr.onerror = loadSyncScript;
       document.head.appendChild(cfgScr);
