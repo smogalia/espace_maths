@@ -4311,6 +4311,12 @@ const EX_STORAGE_PREFIX = 'paul_hermann_exerciceur_v1_';
       } else if (defisSubTab === 'decortiquer') {
         inner = `<div class="boss-card"><div id="stuDecortWrap" style="display:flex; flex-direction:column; gap:11px;"></div></div>`;
         setTimeout(() => { if (window.PH_ATELIERS_237 && window.PH_ATELIERS_237.renderDecortiquer) window.PH_ATELIERS_237.renderDecortiquer('stuDecortWrap'); }, 15);
+      } else if (defisSubTab === 'codages') {
+        inner = `<div class="boss-card"><div id="stuCodagesWrap" style="display:flex; flex-direction:column; gap:11px;"></div></div>`;
+        setTimeout(() => { if (window.PH_V241 && window.PH_V241.renderCodages) window.PH_V241.renderCodages('stuCodagesWrap'); }, 15);
+      } else if (defisSubTab === 'oral_studio') {
+        inner = `<div class="boss-card"><div id="stuOralWrap" style="display:flex; flex-direction:column; gap:11px;"></div></div>`;
+        setTimeout(() => { if (window.PH_V241 && window.PH_V241.renderOral) window.PH_V241.renderOral('stuOralWrap'); }, 15);
       } else if (defisSubTab === 'dnl') {
         inner = `<div class="boss-card"><div id="stuDnlWrap" style="display:flex; flex-direction:column; gap:11px;"></div></div>`;
         setTimeout(() => {
@@ -4444,8 +4450,8 @@ const EX_STORAGE_PREFIX = 'paul_hermann_exerciceur_v1_';
 
       const defisCatMap = {
         daily: 'evals', prepds: 'evals', boss: 'evals', belts: 'evals', can: 'evals', dsblanc: 'evals', dictation: 'evals',
-        trouve_erreur: 'erreurs', copieerr: 'erreurs', decortiquer: 'erreurs', taches: 'erreurs', tachecomp: 'erreurs', pieges: 'erreurs', vraifaux: 'erreurs', enigma: 'erreurs',
-        redaction: 'ateliers', tableur: 'ateliers', flashcards: 'ateliers', fc_swipe: 'ateliers', scratch: 'ateliers', dnl: 'ateliers', balance: 'ateliers', calc: 'ateliers', padlock: 'ateliers', ceb: 'ateliers',
+        trouve_erreur: 'erreurs', copieerr: 'erreurs', decortiquer: 'erreurs', codages: 'erreurs', taches: 'erreurs', tachecomp: 'erreurs', pieges: 'erreurs', vraifaux: 'erreurs', enigma: 'erreurs',
+        redaction: 'ateliers', tableur: 'ateliers', oral_studio: 'ateliers', flashcards: 'ateliers', fc_swipe: 'ateliers', scratch: 'ateliers', dnl: 'ateliers', balance: 'ateliers', calc: 'ateliers', padlock: 'ateliers', ceb: 'ateliers',
         errors: 'suivi', badges: 'suivi'
       };
       const curDefisCat = defisCatMap[defisSubTab] || 'evals';
@@ -4487,6 +4493,7 @@ const EX_STORAGE_PREFIX = 'paul_hermann_exerciceur_v1_';
           <button type="button" class="defis-subbtn ${defisSubTab === 'dictation' ? 'active' : ''}" onclick="defisSubTab='dictation'; renderDefisPanel();">🎙️ Calcul Dicté (Audio)</button>`,
         erreurs: `
           <button type="button" class="defis-subbtn ${isCopiesMerged ? 'active' : ''}" onclick="defisSubTab='trouve_erreur'; if(!stuErrGame.cur) nextStuErrCopy(); else renderDefisPanel();">🕵️ Analyser une Copie (113)</button>
+          <button type="button" class="defis-subbtn ${defisSubTab === 'codages' ? 'active' : ''}" onclick="defisSubTab='codages'; renderDefisPanel();">📐 Lire les codages (20)</button>
           <button type="button" class="defis-subbtn ${defisSubTab === 'decortiquer' ? 'active' : ''}" onclick="defisSubTab='decortiquer'; renderDefisPanel();">🖍️ Décortiquer un problème (12)</button>
           <button type="button" class="defis-subbtn ${isTachesMerged ? 'active' : ''}" onclick="defisSubTab='tachecomp'; renderDefisPanel();">🧩 Tâches Complexes (30)</button>
           <button type="button" class="defis-subbtn ${defisSubTab === 'pieges' ? 'active' : ''}" onclick="defisSubTab='pieges'; renderDefisPanel();">🎯 Pièges 4e (12)</button>
@@ -4498,6 +4505,7 @@ const EX_STORAGE_PREFIX = 'paul_hermann_exerciceur_v1_';
           <button type="button" class="defis-subbtn ${defisSubTab === 'scratch' ? 'active' : ''}" onclick="defisSubTab='scratch'; renderDefisPanel();">🐱 Blocs Scratch (10)</button>
           <button type="button" class="defis-subbtn ${defisSubTab === 'tableur' ? 'active' : ''}" onclick="defisSubTab='tableur'; renderDefisPanel();">📊 Mini-Tableur Brevet</button>
           <button type="button" class="defis-subbtn ${defisSubTab === 'calc' ? 'active' : ''}" onclick="defisSubTab='calc'; renderDefisPanel();">🧮 15 Missions Calculatrice</button>
+          <button type="button" class="defis-subbtn ${defisSubTab === 'oral_studio' ? 'active' : ''}" onclick="defisSubTab='oral_studio'; renderDefisPanel();">🎙️ Expliquer à l’oral (18)</button>
           <button type="button" class="defis-subbtn ${defisSubTab === 'dnl' ? 'active' : ''}" onclick="defisSubTab='dnl'; renderDefisPanel();">🇬🇧 Maths in English (DNL)</button>`,
         suivi: `
           <button type="button" class="defis-subbtn ${defisSubTab === 'errors' ? 'active' : ''}" onclick="defisSubTab='errors'; prepareErrCleanItem(); renderDefisPanel();">🧹 Carnet erreurs (${loadErrorNotebook().length})</button>
@@ -4510,7 +4518,7 @@ const EX_STORAGE_PREFIX = 'paul_hermann_exerciceur_v1_';
         copieerr: '🔍 Copie Ligne fausse', taches: '🧩 Tâches Complexes', tachecomp: '🧩 Tâches Interactives',
         pieges: '🎯 Pièges 4e', vraifaux: '⚡ Vrai/Faux', enigma: '💡 Énigme', redaction: '✍️ Rédaction guidée', fc_swipe: '⚡ Flashcards Swipe', flashcards: '🃏 Flashcards',
         scratch: '🐱 Blocs Scratch', dnl: '🇬🇧 Maths in English', balance: '⚖️ Balance Équations',
-        tableur: '📊 Mini-Tableur Brevet', decortiquer: '🖍️ Décortiquer un problème', calc: '🧮 15 Missions Calculatrice', errors: '🧹 Carnet erreurs', badges: '🏔️ Badges', padlock: '🔐 Cadenas', ceb: '🔢 Compte est Bon'
+        tableur: '📊 Mini-Tableur Brevet', codages: '📐 Lire les codages (20)', oral_studio: '🎙️ Expliquer à l’oral', decortiquer: '🖍️ Décortiquer un problème', calc: '🧮 15 Missions Calculatrice', errors: '🧹 Carnet erreurs', badges: '🏔️ Badges', padlock: '🔐 Cadenas', ceb: '🔢 Compte est Bon'
       };
       if (typeof saveLastStudentActivity === 'function') {
         saveLastStudentActivity('defis', defisSubTab, '', defisLabels[defisSubTab] || '👑 Défis');

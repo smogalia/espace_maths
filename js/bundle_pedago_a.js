@@ -4571,6 +4571,8 @@
           </div>
         </div>
 
+        ${window.PH_HEATMAP && window.PH_HEATMAP.renderHtml ? window.PH_HEATMAP.renderHtml(null, { weeks: 12, compact: false }) : ''}
+
         <div style="display:flex; justify-content:flex-end; gap:8px;">
           <button type="button" class="btn btn-primary" style="padding:9px 18px;" onclick="printStudentProgressReport()">🖨️ Imprimer mon bilan (A4 — Cahier / Parents)</button>
         </div>

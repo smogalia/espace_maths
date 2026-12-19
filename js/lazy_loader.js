@@ -1,5 +1,5 @@
 /* ==========================================================================
- * CHARGEMENT À LA DEMANDE (LAZY LOADER MOBILE) — COLLÈGE PAUL HERMANN (v234)
+ * CHARGEMENT À LA DEMANDE (LAZY LOADER MOBILE) — COLLÈGE PAUL HERMANN (v241)
  * Diffère ~780 Ko de modules lourds sur eleves.html jusqu'au premier clic
  * (Manipulateurs 31 outils, Labo Animations 22, Calculatrice & Ateliers v237)
  * ========================================================================== */
@@ -8,7 +8,7 @@
 
   if (document.getElementById('viewHub') || document.getElementById('hubHomeView')) return;
 
-  const VER = '237';
+  const VER = '241';
   const loaded = {};
   const inflight = {};
 
@@ -124,4 +124,59 @@
       renderDnlV2: (id) => ensureAteliers237().then(() => window.PH_ATELIERS_237 && !window.PH_ATELIERS_237._isLazyProxy && window.PH_ATELIERS_237.renderDnlV2(id))
     };
   }
+
+  // Proxy Jeux Élèves (js/jeux_eleves.js — ~124 Ko différés au 1er clic sur Jeux !)
+  let jeuxReady = false;
+  function ensureJeuxEleves() {
+    if (jeuxReady && window.renderStudentGamesPanel && !window.renderStudentGamesPanel._isLazyProxy) return Promise.resolve();
+    if (typeof window.phUiToast === 'function') window.phUiToast('⏳ Chargement de la Salle de Jeux…');
+    return loadScriptOnce('js/jeux_eleves.js').then(() => { jeuxReady = true; });
+  }
+  if (typeof window.loadStuAiGamesStats !== 'function') {
+    window.loadStuAiGamesStats = function () {
+      try {
+        const raw = localStorage.getItem('ph_maths4e_games_ai_v1');
+        if (raw) { const p = JSON.parse(raw); if (p && typeof p === 'object') return p; }
+      } catch (e) {}
+      return { wins: 0, played: 0, byGame: {} };
+    };
+  }
+  const renderGamesProxy = function () {
+    ensureJeuxEleves().then(() => {
+      if (typeof window.renderStudentGamesPanel === 'function' && !window.renderStudentGamesPanel._isLazyProxy) window.renderStudentGamesPanel();
+    });
+  };
+  renderGamesProxy._isLazyProxy = true;
+  if (typeof window.renderStudentGamesPanel !== 'function') window.renderStudentGamesPanel = renderGamesProxy;
+
+  const openGamesTabProxy = function (g) {
+    ensureJeuxEleves().then(() => {
+      if (typeof window.openStudentGamesTab === 'function' && !window.openStudentGamesTab._isLazyProxy) window.openStudentGamesTab(g);
+    });
+  };
+  openGamesTabProxy._isLazyProxy = true;
+  if (typeof window.openStudentGamesTab !== 'function') window.openStudentGamesTab = openGamesTabProxy;
+
+  const applyGameParamsProxy = function (g, th, ai) {
+    ensureJeuxEleves().then(() => {
+      if (typeof window.applyStuGameUrlParams === 'function' && !window.applyStuGameUrlParams._isLazyProxy) window.applyStuGameUrlParams(g, th, ai);
+    });
+  };
+  applyGameParamsProxy._isLazyProxy = true;
+  if (typeof window.applyStuGameUrlParams !== 'function') window.applyStuGameUrlParams = applyGameParamsProxy;
+
+  // Proxy Pack Ateliers v241 (Codages 20 SVG & Oral 18)
+  let v241Ready = false;
+  function ensureV241Ateliers() {
+    if (v241Ready && window.PH_V241 && !window.PH_V241._isLazyProxy) return Promise.resolve();
+    return loadScriptOnce('js/pack_v241_ateliers.js').then(() => { v241Ready = true; });
+  }
+  if (!window.PH_V241) {
+    window.PH_V241 = {
+      _isLazyProxy: true,
+      renderCodages: (id) => ensureV241Ateliers().then(() => window.PH_V241 && !window.PH_V241._isLazyProxy && window.PH_V241.renderCodages(id)),
+      renderOral: (id) => ensureV241Ateliers().then(() => window.PH_V241 && !window.PH_V241._isLazyProxy && window.PH_V241.renderOral(id))
+    };
+  }
+
 })();

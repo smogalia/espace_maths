@@ -1,5 +1,5 @@
 /* ==========================================================================
- * PILOTAGE DES ACCÈS PAR CLASSE & CONNEXION ÉLÈVE OBLIGATOIRE — v225
+ * PILOTAGE DES ACCÈS PAR CLASSE & CONNEXION ÉLÈVE OBLIGATOIRE — v241
  * Collège Paul Hermann (Maths 4e)
  * 1. Accès impossible sans code élève (Portail Élèves + 12 exerciseurs hors TBI)
  * 2. Panneau Prof « 🔐 Pilotage des Accès Élèves par Classe » (P1->P5, S1->S76,
@@ -82,7 +82,11 @@
     ecriture_sci: 'puissances',
     vitesse: 'grandeurs-composees',
     equation: 'calcul-litteral-equations',
-    pourcentage: 'produit-en-croix'
+    pourcentage: 'produit-en-croix',
+    cosinus_angle: 'cosinus',
+    volume_pyr: 'espace-volumes',
+    mediane_etendue: 'statistiques',
+    proba_simple: 'probabilites'
   };
 
   const DEFAULT_MODULES = {
@@ -355,7 +359,8 @@
         modules: { ...DEFAULT_MODULES },
         beltLevels: [...ALL_BELT_LEVELS],
         weeklyMission: { text: '', target: '' },
-        flashEval: null
+        flashEval: null,
+        livePoll: null
       };
     }
     const wm = (r.weeklyMission && typeof r.weeklyMission === 'object') ? r.weeklyMission : { text: '', target: '' };
@@ -383,7 +388,8 @@
         text: String(wm.text || '').trim().slice(0, 240),
         target: String(wm.target || '').trim().slice(0, 40)
       },
-      flashEval
+      flashEval,
+      livePoll: (r.livePoll && typeof r.livePoll === 'object' && r.livePoll.active) ? r.livePoll : null
     };
   }
 
@@ -1377,6 +1383,30 @@
       const r = getRuleForClass(clsCode);
       return (r && r.flashEval && r.flashEval.active) ? r.flashEval : null;
     },
+    getLivePoll(clsCode) {
+      const r = getRuleForClass(clsCode);
+      return (r && r.livePoll && r.livePoll.active) ? r.livePoll : null;
+    },
+    async publishLivePollForClass(clsCode, pollObj) {
+      const all = loadAllRulesLocal();
+      const targets = (clsCode && clsCode !== 'ALL')
+        ? [String(clsCode).trim().toUpperCase()]
+        : Array.from(new Set(['DEFAULT', ...getTeacherClassesList().map(c => c.code)]));
+      targets.forEach(c => {
+        if (!all[c] || typeof all[c] !== 'object') {
+          all[c] = { restricted: false, chapters: [], maxPeriod: 5, maxSeq: 76, modules: { ...DEFAULT_MODULES }, beltLevels: [...ALL_BELT_LEVELS], weeklyMission: { text: '', target: '' }, flashEval: null };
+        }
+        all[c].livePoll = pollObj ? { ...pollObj } : null;
+        all[c].updatedAt = new Date().toISOString();
+      });
+      saveAllRulesLocal(all);
+      const sec = (typeof window.getTeacherSecret === 'function') ? window.getTeacherSecret() : '';
+      if (window.PH_CLOUD && window.PH_CLOUD.dispatchAction && sec) {
+        await window.PH_CLOUD.dispatchAction('teacher_set_class_access', { p_teacher_secret: sec, p_rules: all }, sec);
+      }
+      return true;
+    },
+    fetchStudentClassAccess,
     _setFlashEvalField(field, val, silent) {
       const r = ensureDraftRule(teacherAccessState.selectedClassCode);
       if (!r.flashEval) return;

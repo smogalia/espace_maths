@@ -1,5 +1,5 @@
 /* ==========================================================================
- * MODULE DE SYNCHRONISATION CLOUD PSEUDONYMISÉE — COLLÈGE PAUL HERMANN (v237)
+ * MODULE DE SYNCHRONISATION CLOUD PSEUDONYMISÉE — COLLÈGE PAUL HERMANN (v241)
  * Compte élève complet : Parcours, 12 Exerciseurs, Ceintures, Boss, Cadenas,
  * Objectifs, Flashcards 3D, Leitner, Jeux vs IA, Thèmes & Confort (0 PII)
  * Architecture découplée : Supabase (EU) principal + Copie/Plan B Webhook n8n
@@ -37,6 +37,11 @@ const PH_SYNCED_LOCAL_KEYS = [
   'ph_maths4e_belts_v1',
   'ph_maths4e_flash_evals_v1',
   'ph_maths4e_diag_counts_v1',
+  'ph_maths4e_activity_days_v1',
+  'ph_maths4e_tts_slow_v1',
+  'ph_maths4e_focus_ruler_v1',
+  'ph_maths4e_glossary_on_v1',
+  'ph_maths4e_stu_belt_lvl_v1',
   'ph_maths4e_belt_gamif_v1',
   'ph_maths4e_boss_v1',
   'ph_maths4e_padlock_v1',
@@ -762,6 +767,18 @@ function mergeStudentCloudState(remote) {
       try { localStorage.setItem('ph_maths4e_diag_counts_v1', JSON.stringify(loc)); } catch (e) {}
     }
 
+    // 9d. Merge Calendrier d'assiduité 12 semaines (ph_maths4e_activity_days_v1 — v240)
+    if (rKeys.ph_maths4e_activity_days_v1 && typeof rKeys.ph_maths4e_activity_days_v1 === 'object') {
+      let loc = {};
+      try { loc = JSON.parse(localStorage.getItem('ph_maths4e_activity_days_v1') || '{}') || {}; } catch (e) {}
+      const rh = rKeys.ph_maths4e_activity_days_v1;
+      Object.keys(rh).forEach(dayK => {
+        const nextV = Math.max(Number(loc[dayK]) || 0, Number(rh[dayK]) || 0);
+        if (nextV !== (Number(loc[dayK]) || 0)) { loc[dayK] = nextV; changed = true; }
+      });
+      try { localStorage.setItem('ph_maths4e_activity_days_v1', JSON.stringify(loc)); } catch (e) {}
+    }
+
     // 10. Merge Parcours 4e Mini-défis (mini_rounds)
     if (rKeys.ph_maths4e_mini_rounds_v1 && typeof rKeys.ph_maths4e_mini_rounds_v1 === 'object') {
       let loc = { total: 0, byCh: {} };
@@ -1059,6 +1076,7 @@ function scheduleStudentCloudPush(immediate) {
 }
 
 function logStudentCloudActivity(activityType, activityId, score, total, pct, badges) {
+  try { if (window.PH_HEATMAP && window.PH_HEATMAP.record) window.PH_HEATMAP.record(1); } catch (e) {}
   const code = getStudentCloudCode();
   const cfg = getCloudConfig();
   if (!code || !isCloudConfigured(cfg)) return;
@@ -2102,6 +2120,7 @@ function renderCloudSyncModalBody() {
             <button type="button" class="btn btn-primary" style="font-size:0.78rem;" onclick="refreshCloudTeacherDashboard()">🔄 Actualiser</button>
             <button type="button" class="btn btn-success" style="font-size:0.78rem;" onclick="syncCloudBeltsToLocalTracker()">⬇️ Reporter grille &amp; TBI</button>
             <button type="button" class="btn btn-secondary" style="font-size:0.78rem; background:#fef3c7; color:#92400e; border-color:#f59e0b; font-weight:900;" onclick="openInterClassChallengeTbi()" title="Projeter au TBI le podium équitable entre toutes tes classes">🏆 Inter-Classes TBI</button>
+            <button type="button" class="btn btn-secondary" style="font-size:0.78rem; background:#fff7ed; color:#9a3412; border-color:#fb923c; font-weight:900;" onclick="document.getElementById('cloudSyncModalOverlay').style.display='none'; window.PH_V241 && window.PH_V241.openLivePoll();" title="Lancer un Sondage Flash Live QCM avec histogramme anonyme au TBI">🗳️ Sondage Live</button>
             <button type="button" class="btn ${phCloudShowNeedGroups ? 'btn-indigo' : 'btn-secondary'}" style="font-size:0.78rem; ${phCloudShowNeedGroups ? 'background:#4f46e5; color:#fff;' : ''}" onclick="phCloudShowNeedGroups=!phCloudShowNeedGroups; renderCloudSyncModalBody();" title="Répartir automatiquement la classe en 3 groupes de remédiation">📋 Groupes</button>
             <button type="button" class="btn ${phCloudShowRegularityPanel ? 'btn-indigo' : 'btn-secondary'}" style="font-size:0.78rem; ${phCloudShowRegularityPanel ? 'background:#b45309; color:#fff;' : ''}" onclick="phCloudShowRegularityPanel=!phCloudShowRegularityPanel; renderCloudSyncModalBody();" title="Repérer les élèves inactifs (7 j / 14 j) ou jamais connectés et copier des relances Pronote">📉 Relance${(inactive7Cnt + neverConnectedList.length) > 0 ? ` (${inactive7Cnt + neverConnectedList.length})` : ''}</button>
             <button type="button" class="btn ${phCloudShowBulletinsPanel ? 'btn-indigo' : 'btn-secondary'}" style="font-size:0.78rem; ${phCloudShowBulletinsPanel ? 'background:#0f766e; color:#fff;' : ''}" onclick="phCloudShowBulletinsPanel=!phCloudShowBulletinsPanel; renderCloudSyncModalBody();" title="Pré-remplir les appréciations de bulletins Pronote à partir des données Cloud">✍️ Bulletins</button>
@@ -2126,6 +2145,7 @@ function renderCloudSyncModalBody() {
           <div style="background:#fef2f2; border:1.5px solid #fca5a5; border-left:5px solid #dc2626; border-radius:11px; padding:9px 12px; display:flex; flex-direction:column; gap:7px;">
             <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">
               <strong style="font-size:0.83rem; color:#991b1b;">🌡️ Thermomètre des Pièges de la Classe (Top ${topTraps.length} — Diagnostics automatiques)</strong>
+              <button type="button" class="btn btn-success" style="padding:2px 9px; font-size:0.72rem; font-weight:900;" onclick="printCloudDiff3LevelsPdf()">📄 Générer Fiches 3 Niveaux (PDF)</button>
               <span style="font-size:0.72rem; font-weight:800; color:#7f1d1d;">${miniBrevetLogsCnt ? `📄 ${miniBrevetLogsCnt} Mini-Brevet(s) • ` : ''}${expressLogsCnt ? `⚡ ${expressLogsCnt} Parcours 10 min` : 'Clique « 🧱 Remédier » pour projeter au TBI'}</span>
             </div>
             <div style="display:flex; flex-direction:column; gap:5px;">
@@ -2169,6 +2189,7 @@ function renderCloudSyncModalBody() {
                 <div style="display:flex; gap:6px; flex-wrap:wrap;">
                   <button type="button" class="btn btn-secondary" style="padding:4px 9px; font-size:0.75rem;" onclick="copyCloudNeedGroupsText()">📋 Copier les groupes</button>
                   <button type="button" class="btn btn-primary" style="padding:4px 10px; font-size:0.75rem;" onclick="printCloudNeedGroupsPdf()">🖨️ Imprimer (A4)</button>
+                  <button type="button" class="btn btn-success" style="padding:4px 10px; font-size:0.75rem; font-weight:900;" onclick="printCloudDiff3LevelsPdf()" title="Générer un pack A4 prêt à photocopier (Parcours ⭐ Soutien, ⭐⭐ Standard, ⭐⭐⭐ Défi + Corrigé Prof) ciblé sur les pièges de la classe">📄 Fiches 3 Niveaux (PDF)</button>
                 </div>
               </div>
               <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(245px, 1fr)); gap:9px;">
@@ -2471,6 +2492,40 @@ function openCloudStudentDetailModal(stuCode) {
             }).join('')}
           </div>
         </div>` : ''}
+
+      ${(() => {
+        // Reconstruit la Heatmap 12 semaines depuis ph_maths4e_activity_days_v1 + activity_logs
+        const hmMap = { ...((keys.ph_maths4e_activity_days_v1 && typeof keys.ph_maths4e_activity_days_v1 === 'object') ? keys.ph_maths4e_activity_days_v1 : {}) };
+        logs.filter(l => String(l.student_code || '').toUpperCase() === code).forEach(l => {
+          if (!l.created_at) return;
+          const d = new Date(l.created_at);
+          if (isNaN(d.getTime())) return;
+          const iso = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+          hmMap[iso] = Math.max(Number(hmMap[iso]) || 0, 1);
+        });
+        const today = new Date(); today.setHours(12, 0, 0, 0);
+        let activeD = 0;
+        const cells = [];
+        for (let i = 83; i >= 0; i--) {
+          const d = new Date(today.getTime() - i * 86400000);
+          const iso = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+          const cnt = Number(hmMap[iso]) || 0;
+          if (cnt > 0) activeD++;
+          const col = cnt === 0 ? '#e2e8f0' : (cnt === 1 ? '#bbf7d0' : (cnt <= 3 ? '#4ade80' : (cnt <= 6 ? '#16a34a' : '#15803d')));
+          cells.push({ col, title: `${d.toLocaleDateString('fr-FR')} : ${cnt} act.` });
+        }
+        const colsHtml = [];
+        for (let w = 0; w < 12; w++) {
+          colsHtml.push(`<div style="display:flex; flex-direction:column; gap:2px;">${cells.slice(w * 7, (w + 1) * 7).map(c => `<span title="${_cloudEsc(c.title)}" style="width:11px; height:11px; border-radius:2.5px; background:${c.col}; display:block;"></span>`).join('')}</div>`);
+        }
+        return `<div style="background:#f8fafc; border:1.4px solid #cbd5e1; border-radius:11px; padding:9px 12px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+          <div>
+            <strong style="font-size:0.82rem; color:#1e293b;">🗓️ Assiduité sur 12 semaines (84 jours)</strong>
+            <div style="font-size:0.74rem; color:#475569; font-weight:700;"><strong>${activeD} jour${activeD > 1 ? 's' : ''}</strong> d’entraînement enregistré${activeD > 1 ? 's' : ''} sur les 3 derniers mois.</div>
+          </div>
+          <div style="display:flex; gap:3px;">${colsHtml.join('')}</div>
+        </div>`;
+      })()}
 
       ${(() => {
         const fakeRow = {
@@ -3926,6 +3981,224 @@ function printCloudFlashEvalPdf(evalId) {
 window.openCloudFlashEvalCopyModal = openCloudFlashEvalCopyModal;
 window.exportCloudFlashEvalCsv = exportCloudFlashEvalCsv;
 window.printCloudFlashEvalPdf = printCloudFlashEvalPdf;
+
+/* ==================== 🖨️ FICHES DIFFÉRENCIÉES 3 NIVEAUX (PDF A4 — v240) ==================== */
+const DIFF3_BANK = {
+  relatifs: {
+    label: 'Nombres relatifs (Additions, Soustractions & Signes)',
+    n1: [
+      { q: 'Calculer avec la méthode des gains (+) et pertes (−) :  A = (−5) + (−3)    ;    B = (−7) + 4', a: 'A = −8 ; B = −3' },
+      { q: 'Transformer la soustraction en addition de l’opposé :  C = 6 − (−4) = 6 + (……) = ……', a: 'C = 6 + 4 = 10' },
+      { q: 'Appliquer la règle des signes :  D = (−3) × (−5)    ;    E = 4 × (−6)', a: 'D = +15 ; E = −24' },
+      { q: 'Attention aux parenthèses ! Calculer :  F = (−4)² = (−4) × (−4) = ……    ;    G = −4² = −(4 × 4) = ……', a: 'F = 16 ; G = −16' }
+    ],
+    n2: [
+      { q: 'Calculer en détaillant :  A = −8 + 13 − 7 + 2    ;    B = −5 − (−9) − 12', a: 'A = 0 ; B = −8' },
+      { q: 'Calculer :  C = (−2) × (−3) × (−5)    ;    D = (−36) ÷ (−4)', a: 'C = −30 ; D = 9' },
+      { q: 'Priorités opératoires :  E = −3 + 4 × (−5)    ;    F = (−2)² − 3²', a: 'E = −23 ; F = 4 − 9 = −5' },
+      { q: 'Trouver le nombre manquant :  (−6) × …… = 42    ;    …… + (−8) = −3', a: '−7 ; +5' }
+    ],
+    n3: [
+      { q: 'Calculer l’expression :  A = −2 × (5 − 8)² − (−3) × (−4) + (−1)⁵', a: 'A = −2×9 − 12 − 1 = −31' },
+      { q: 'Programme de calcul : Choisir −4 → Multiplier par −3 → Soustraire 7 → Élever au carré. Quel résultat obtient-on ?', a: '(12 − 7)² = 25' },
+      { q: 'Défi : Trouver deux entiers relatifs dont la somme vaut −3 et le produit vaut −28.', a: '−7 et +4' }
+    ]
+  },
+  fractions: {
+    label: 'Fractions (Même dénominateur, Produit & Division)',
+    n1: [
+      { q: 'Mettre au même dénominateur (6) puis calculer :  A = 1/2 + 1/3 = …/6 + …/6 = ……', a: 'A = 3/6 + 2/6 = 5/6' },
+      { q: 'Mettre au même dénominateur (12) :  B = 3/4 − 1/6 = …/12 − …/12 = ……', a: 'B = 9/12 − 2/12 = 7/12' },
+      { q: 'Multiplier (numérateurs entre eux, dénominateurs entre eux) :  C = 2/5 × 3/7', a: 'C = 6/35' },
+      { q: 'Diviser = multiplier par l’inverse :  D = 3/4 ÷ 2/5 = 3/4 × …/… = ……', a: 'D = 3/4 × 5/2 = 15/8' }
+    ],
+    n2: [
+      { q: 'Calculer et simplifier au maximum :  A = 5/6 + 7/12    ;    B = 4/5 − 2/3', a: 'A = 17/12 ; B = 2/15' },
+      { q: 'Calculer et simplifier :  C = 9/10 × 5/6    ;    D = 7/8 ÷ 14/16', a: 'C = 3/4 ; D = 1' },
+      { q: 'Priorités :  E = 1/2 + 3/4 × 2/3', a: 'E = 1/2 + 1/2 = 1' },
+      { q: 'Problème : Un réservoir de 60 L est rempli aux 3/5. Combien de litres contient-il ?', a: '36 L' }
+    ],
+    n3: [
+      { q: 'Calculer et réduire :  A = (2/3 − 1/4) ÷ (5/6 + 1/3)', a: '(5/12) ÷ (7/6) = 5/14' },
+      { q: 'Problème de reste : Léo dépense 2/5 de son argent le samedi, puis 1/3 DU RESTE le dimanche. Quelle fraction lui reste-t-il ?', a: 'Il reste 3/5 après samedi ; dimanche il dépense 1/5 ; il lui reste 2/5.' },
+      { q: 'Défi : Trouver la fraction qui, ajoutée à 3/8, donne 5/6.', a: '5/6 − 3/8 = 20/24 − 9/24 = 11/24' }
+    ]
+  },
+  pythagore: {
+    label: 'Théorème & Réciproque de Pythagore',
+    n1: [
+      { q: 'Compléter la rédaction : Dans le triangle ABC rectangle en A, l’hypoténuse est [……]. D’après Pythagore : ……² = AB² + AC².', a: '[BC] ; BC² = AB² + AC²' },
+      { q: 'ABC est rectangle en A avec AB = 6 cm et AC = 8 cm. Calculer BC² puis BC = √(……) = …… cm.', a: 'BC² = 36 + 64 = 100 → BC = 10 cm' },
+      { q: 'DEF est rectangle en D avec DE = 5 cm et EF = 13 cm (hypoténuse). Calculer DF² = EF² − DE², puis DF.', a: 'DF² = 169 − 25 = 144 → DF = 12 cm' }
+    ],
+    n2: [
+      { q: 'RST est rectangle en S avec RS = 9 cm et ST = 12 cm. Calculer RT en rédigeant les 4 étapes.', a: 'RT² = 81 + 144 = 225 → RT = 15 cm' },
+      { q: 'MNP est rectangle en M avec NP = 10 cm et MN = 6 cm. Calculer MP.', a: 'MP² = 100 − 36 = 64 → MP = 8 cm' },
+      { q: 'Un triangle IJK a pour côtés IJ = 7 cm, JK = 24 cm et IK = 25 cm. Est-il rectangle ? (2 calculs séparés !)', a: 'IK² = 625 ; IJ²+JK² = 49+576 = 625 → Oui, rectangle en J (réciproque).' }
+    ],
+    n3: [
+      { q: 'Une échelle de 5 m est posée à 1,4 m du pied d’un mur vertical. À quelle hauteur atteint-elle le mur ?', a: 'h² = 25 − 1,96 = 23,04 → h = 4,8 m' },
+      { q: 'Un téléviseur 16/9 a une diagonale de 100 cm et une hauteur de 49 cm. Quelle est sa largeur (au mm près) ?', a: 'L = √(10000 − 2401) = √7599 ≈ 87,2 cm' },
+      { q: 'Défi : Un triangle a pour côtés 9 cm, 12 cm et 16 cm. Est-il rectangle ? Justifier avec le bon théorème.', a: '16² = 256 ≠ 81 + 144 = 225 → Non (contraposée de Pythagore).' }
+    ]
+  },
+  litteral: {
+    label: 'Calcul littéral & Équations (1er degré)',
+    n1: [
+      { q: 'Réduire (regrouper les x ensemble et les nombres ensemble) :  A = 4x + 5 + 2x − 1    ;    B = 7x − 3x + 8', a: 'A = 6x + 4 ; B = 4x + 8' },
+      { q: 'Développer avec la flèche :  C = 3(x + 4) = 3×x + 3×4 = ……    ;    D = 5(2x − 3)', a: 'C = 3x + 12 ; D = 10x − 15' },
+      { q: 'Résoudre en 2 étapes (balance) :  3x + 5 = 20  →  3x = ……  →  x = ……', a: '3x = 15 → x = 5' }
+    ],
+    n2: [
+      { q: 'Développer et réduire :  A = 4(2x − 3) + 5(x + 2)    ;    B = 7x − (3x − 4)', a: 'A = 13x − 2 ; B = 4x + 4' },
+      { q: 'Factoriser :  C = 6x + 18    ;    D = 5x² − 10x', a: 'C = 6(x + 3) ; D = 5x(x − 2)' },
+      { q: 'Résoudre les équations :  5x − 4 = 2x + 11    ;    4x + 7 = x − 5', a: 'x = 5 ; x = −4' }
+    ],
+    n3: [
+      { q: 'Développer et réduire :  A = (2x − 3)(x + 4) − 2x²', a: '2x² + 8x − 3x − 12 − 2x² = 5x − 12' },
+      { q: 'Mise en équation : Le périmètre d’un rectangle de largeur x et de longueur (x + 5) vaut 38 cm. Trouver x.', a: '2(x + x + 5) = 38 → 4x + 10 = 38 → x = 7 cm' },
+      { q: 'Programme de calcul : Montrer que « Choisir x → +3 → ×2 → −6 » donne toujours le double du nombre de départ.', a: '2(x + 3) − 6 = 2x + 6 − 6 = 2x ✓' }
+    ]
+  },
+  puissances: {
+    label: 'Puissances de 10 & Écriture scientifique',
+    n1: [
+      { q: 'Écrire sous forme décimale :  10⁴ = ……    ;    10⁻³ = …… (positif !)    ;    10⁰ = ……', a: '10 000 ; 0,001 ; 1' },
+      { q: 'Appliquer les formules :  10³ × 10⁵ = 10^(…+…) = ……    ;    10⁷ ÷ 10² = 10^(…−…) = ……', a: '10⁸ ; 10⁵' },
+      { q: 'Écrire en écriture scientifique (1 chiffre avant la virgule) :  4 500 = …… × 10^…', a: '4,5 × 10³' }
+    ],
+    n2: [
+      { q: 'Calculer sous forme 10ⁿ :  A = 10⁻⁴ × 10⁷    ;    B = 10⁵ ÷ 10⁻²    ;    C = (10³)⁴', a: 'A = 10³ ; B = 10⁷ ; C = 10¹²' },
+      { q: 'Donner l’écriture scientifique :  D = 320 000    ;    E = 0,0048', a: 'D = 3,2 × 10⁵ ; E = 4,8 × 10⁻³' },
+      { q: 'Convertir :  3,5 km = …… m    ;    250 nm = …… m (en puissance de 10)', a: '3,5 × 10³ m ; 2,5 × 10⁻⁷ m' }
+    ],
+    n3: [
+      { q: 'Calculer et donner l’écriture scientifique :  A = (4 × 10⁵ × 3 × 10⁻²) / (6 × 10⁴)', a: '(12 × 10³) / (6 × 10⁴) = 2 × 10⁻¹' },
+      { q: 'La lumière parcourt 3 × 10⁵ km/s. Quelle distance parcourt-elle en 500 s (distance Terre-Soleil) ?', a: '1,5 × 10⁸ km' }
+    ]
+  }
+};
+
+function _detectBestDiffThemeForClass() {
+  const rows = _getFilteredCloudDashRowsForGroups();
+  const scores = { relatifs: 0, fractions: 0, pythagore: 0, litteral: 0, puissances: 0 };
+  const profiles = (phCloudLastDashData && Array.isArray(phCloudLastDashData.profiles)) ? phCloudLastDashData.profiles : [];
+  profiles.forEach(p => {
+    const sc = String(p.student_code || '').toUpperCase();
+    const cls = String(p.class_code || inferClassCodeFromStudentCode(sc) || '4E').toUpperCase();
+    if (phCloudDashClassFilter !== 'ALL' && cls !== phCloudDashClassFilter) return;
+    const dm = (p.state_json && p.state_json.keys && p.state_json.keys.ph_maths4e_diag_counts_v1) || {};
+    Object.keys(dm).forEach(tag => {
+      const t = tag.toLowerCase();
+      const v = Number(dm[tag]) || 0;
+      if (t.includes('relatif') || t.includes('signe') || t.includes('carré sans')) scores.relatifs += v;
+      else if (t.includes('fraction') || t.includes('dénominateur')) scores.fractions += v;
+      else if (t.includes('pythagore') || t.includes('racine')) scores.pythagore += v;
+      else if (t.includes('familles') || t.includes('distributiv') || t.includes('équation')) scores.litteral += v;
+      else if (t.includes('puissance') || t.includes('exposant')) scores.puissances += v;
+    });
+  });
+  const best = Object.entries(scores).sort((a, b) => b[1] - a[1])[0];
+  if (best && best[1] > 0) return best[0];
+  if (typeof activeChapterId !== 'undefined') {
+    if (activeChapterId === 'fractions') return 'fractions';
+    if (activeChapterId === 'pythagore') return 'pythagore';
+    if (activeChapterId === 'calcul-litteral-equations') return 'litteral';
+    if (activeChapterId === 'puissances') return 'puissances';
+  }
+  return 'relatifs';
+}
+
+function printCloudDiff3LevelsPdf(forceTheme) {
+  const themeKey = (forceTheme && DIFF3_BANK[forceTheme]) ? forceTheme : _detectBestDiffThemeForClass();
+  const pack = DIFF3_BANK[themeKey] || DIFF3_BANK.relatifs;
+  const rows = _getFilteredCloudDashRowsForGroups();
+  const ng = rows.length ? buildCloudNeedGroups(rows) : null;
+  const clsLbl = phCloudDashClassFilter === 'ALL' ? 'Classe 4e' : `Classe ${phCloudDashClassFilter}`;
+  const today = new Date().toLocaleDateString('fr-FR');
+  const logoUrl = new URL('assets/logo_cph.png', window.location.href).href;
+
+  const renderSheet = (starLbl, title, color, bg, items, members) => `
+    <div class="sheet">
+      <div class="hdr" style="border-bottom-color:${color};">
+        <div>
+          <div style="font-size:8pt; font-weight:900; color:${color}; text-transform:uppercase; letter-spacing:0.06em;">Collège Paul Hermann • Mathématiques 4e • ${_cloudEsc(clsLbl)} • ${today}</div>
+          <h1 style="color:${color};">${starLbl} ${title} — ${_cloudEsc(pack.label)}</h1>
+          <div style="font-size:8.8pt; color:#475569; font-weight:700; margin-top:2px;">Nom / Prénom : ................................................................. &nbsp;•&nbsp; Date : ${today}</div>
+        </div>
+        <img src="${logoUrl}" alt="Collège Paul Hermann" style="height:15mm; width:auto; border-radius:5px; border:1px solid #cbd5e1;">
+      </div>
+      ${members && members.length ? `<div class="grp-note" style="background:${bg}; border-color:${color};"><strong>👥 Élèves suggérés pour ce parcours (${members.length}) :</strong> ${_cloudEsc(members.map(m => m.name).join(', '))}</div>` : ''}
+      <div class="exo-list">
+        ${items.map((it, idx) => `
+          <div class="exo" style="border-left-color:${color};">
+            <div class="exo-q"><strong>Exercice ${idx + 1}.</strong> ${_cloudEsc(it.q)}</div>
+            <div class="work-lines"></div>
+          </div>`).join('')}
+      </div>
+    </div>`;
+
+  const css = `
+    @page { size: A4 portrait; margin: 11mm; }
+    * { box-sizing: border-box; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+    body { font-family: 'Segoe UI', Arial, sans-serif; color: #0f172a; margin: 0; font-size: 9.8pt; }
+    .sheet { page-break-after: always; }
+    .sheet:last-child { page-break-after: auto; }
+    .hdr { display: flex; justify-content: space-between; align-items: center; border-bottom: 3px solid #2563eb; padding-bottom: 8px; margin-bottom: 11px; }
+    .hdr h1 { margin: 2px 0; font-size: 13.5pt; }
+    .grp-note { border: 1.4px solid #cbd5e1; border-radius: 8px; padding: 6px 10px; font-size: 8.2pt; margin-bottom: 10px; }
+    .exo { border: 1.3px solid #cbd5e1; border-left: 5px solid #2563eb; border-radius: 9px; padding: 9px 12px; margin-bottom: 10px; page-break-inside: avoid; }
+    .exo-q { font-weight: 700; line-height: 1.45; }
+    .work-lines { height: 24mm; border-top: 1px dashed #cbd5e1; margin-top: 8px; background: repeating-linear-gradient(to bottom, transparent 0, transparent 7mm, #e2e8f0 7mm, #e2e8f0 7.3mm); }
+    .corr-box { border: 1.4px solid #16a34a; border-radius: 10px; padding: 9px 12px; margin-bottom: 9px; background: #f0fdf4; }
+    @media print { .no-print { display: none !important; } }
+  `;
+
+  const switcher = `
+    <div class="no-print" style="background:#0f172a; color:#fff; padding:10px 14px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:12px;">
+      <strong>📄 Pack Différencié 3 Niveaux : ${_cloudEsc(pack.label)}</strong>
+      <div style="display:flex; gap:6px; flex-wrap:wrap;">
+        ${Object.keys(DIFF3_BANK).map(k => `<button type="button" onclick="window.opener && window.opener.printCloudDiff3LevelsPdf('${k}'); window.close();" style="padding:4px 9px; border-radius:7px; border:1px solid #475569; background:${k === themeKey ? '#2563eb' : '#1e293b'}; color:#fff; font-weight:800; cursor:pointer;">${k}</button>`).join('')}
+        <button type="button" onclick="window.print()" style="padding:5px 12px; border-radius:7px; border:none; background:#16a34a; color:#fff; font-weight:900; cursor:pointer;">🖨️ Imprimer / PDF</button>
+      </div>
+    </div>`;
+
+  const body = `
+    ${switcher}
+    ${renderSheet('⭐', 'Parcours Soutien (Guidé)', '#dc2626', '#fef2f2', pack.n1, ng && ng[0] ? ng[0].members : null)}
+    ${renderSheet('⭐⭐', 'Parcours Consolidation (Standard)', '#d97706', '#fffbeb', pack.n2, ng && ng[1] ? ng[1].members : null)}
+    ${renderSheet('⭐⭐⭐', 'Parcours Approfondissement (Défi)', '#16a34a', '#f0fdf4', pack.n3, ng && ng[2] ? ng[2].members : null)}
+    <div class="sheet">
+      <div class="hdr" style="border-bottom-color:#15803d;">
+        <div>
+          <div style="font-size:8pt; font-weight:900; color:#15803d; text-transform:uppercase;">Feuille Professeur • Corrigé Complet</div>
+          <h1 style="color:#14532d;">✅ Corrigé — Pack Différencié 3 Niveaux (${_cloudEsc(pack.label)})</h1>
+        </div>
+      </div>
+      <div class="corr-box"><strong>⭐ Parcours Soutien :</strong><ol style="margin:5px 0 0 18px;">${pack.n1.map(x => `<li>${_cloudEsc(x.a)}</li>`).join('')}</ol></div>
+      <div class="corr-box"><strong>⭐⭐ Parcours Consolidation :</strong><ol style="margin:5px 0 0 18px;">${pack.n2.map(x => `<li>${_cloudEsc(x.a)}</li>`).join('')}</ol></div>
+      <div class="corr-box"><strong>⭐⭐⭐ Parcours Approfondissement :</strong><ol style="margin:5px 0 0 18px;">${pack.n3.map(x => `<li>${_cloudEsc(x.a)}</li>`).join('')}</ol></div>
+    </div>`;
+
+  const win = window.open('', '_blank', 'width=940,height=820');
+  if (!win) { phUiToast('Autorise les pop-ups pour imprimer les fiches différenciées.', 'warn'); return; }
+  win.document.open();
+  win.document.write(`<!DOCTYPE html><html lang="fr"><head><meta charset="UTF-8"><title>Fiches Différenciées 3 Niveaux — ${_cloudEsc(pack.label)}</title><style>${css}</style></head><body>${body}</body></html>`);
+  win.document.close();
+  win.focus();
+}
+
+window.printCloudDiff3LevelsPdf = printCloudDiff3LevelsPdf;
+if (typeof window.registerCmdTool === 'function') {
+  window.registerCmdTool({
+    id: 'tool_diff3_pdf',
+    cat: '🖨️ PDF',
+    icon: '📄',
+    label: 'Fiches Différenciées 3 Niveaux (PDF A4 liées aux Groupes de Besoin)',
+    kw: 'fiches differenciees 3 niveaux soutien consolidation approfondissement pdf groupes besoin',
+    run: () => printCloudDiff3LevelsPdf()
+  });
+}
 
 window.PH_CLOUD = {
   getConfig: getCloudConfig,

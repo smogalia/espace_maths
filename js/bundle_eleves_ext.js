@@ -801,6 +801,8 @@
           </div>
         </div>
 
+        ${window.PH_HEATMAP && window.PH_HEATMAP.renderHtml ? window.PH_HEATMAP.renderHtml(null, { weeks: 12, compact: true }) : ''}
+
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; border-top:1px solid #e2e8f0; padding-top:10px;">
           <button type="button" class="btn btn-secondary" onclick="navigator.clipboard && navigator.clipboard.writeText(${JSON.stringify(summaryText)}).then(()=>window.phUiToast&&window.phUiToast('📋 Résumé copié !'))">📋 Copier le résumé</button>
           <button type="button" class="btn btn-primary" onclick="closeParentsModal(); window.openStudentProgressReport && window.openStudentProgressReport();">📈 Voir / Imprimer le Bilan complet (A4)</button>
