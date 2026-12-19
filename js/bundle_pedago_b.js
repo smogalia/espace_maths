@@ -24,19 +24,60 @@
     else if (typeof window.playPickerTone === 'function') window.playPickerTone(freq, dur, 0.42);
   }
 
-  let activeTab = 'splat'; // splat | tiles | tokens | fracpow + extra tabs
+  let activeTab = 'home'; // 'home' (Vitrine 5 domaines) | splat | tiles | tokens | fracpow + extra tabs
+  let manipDomainFilter = 'all';
+  let manipSearchQuery = '';
+  let manipFullscreen = false;
   const extraManipTabs = [];
   window.registerManipTab = function (tabObj) {
     if (tabObj && tabObj.id && !extraManipTabs.some(t => t.id === tabObj.id)) extraManipTabs.push(tabObj);
   };
   window.refreshManipLab = function () { renderManipLab(); };
 
+  const MANIP_DOMAINS = [
+    { id: 'nombres',   label: 'Nombres & Calculs',      icon: '🔢', color: '#2563eb', soft: '#eff6ff', border: '#93c5fd' },
+    { id: 'algebre',   label: 'Littéral & Équations',   icon: '🔤', color: '#7c3aed', soft: '#f5f3ff', border: '#c4b5fd' },
+    { id: 'geometrie', label: 'Géométrie & Espace',     icon: '📐', color: '#059669', soft: '#ecfdf5', border: '#6ee7b7' },
+    { id: 'grandeurs', label: 'Fonctions & Grandeurs',  icon: '📈', color: '#d97706', soft: '#fffbeb', border: '#fcd34d' },
+    { id: 'donnees',   label: 'Stats & Probas',         icon: '📊', color: '#db2777', soft: '#fdf2f8', border: '#f9a8d4' }
+  ];
+
+  const MANIP_CATALOG_META = {
+    tokens:     { domain: 'nombres',   icon: '🔴', ch: 'Ch. 3',  desc: 'Jetons +1 / −1, paires nulles visuelles et défis relatifs' },
+    fracpow:    { domain: 'nombres',   icon: '🍰', ch: 'Ch. 4–6',desc: 'Produit de fractions par aire & puissances par découpage' },
+    glisse:     { domain: 'nombres',   icon: '📏', ch: 'Ch. 6',  desc: 'Glisse-nombres ×10 / ÷10 et notation scientifique' },
+    divisors:   { domain: 'nombres',   icon: '🧱', ch: 'Ch. 14', desc: 'Mur des diviseurs, PGCD et partage en sachets' },
+    barres:     { domain: 'nombres',   icon: '📊', ch: 'Ch. 19', desc: 'Constructeur de modèles en barres pour problèmes' },
+
+    eqbal:      { domain: 'algebre',   icon: '🎈', ch: 'Ch. 5',  desc: 'Balance à ballons hélium (−1, −x), poids (+1) et boîtes x' },
+    splat:      { domain: 'algebre',   icon: '🎨', ch: 'Ch. 5',  desc: 'SPLAT! & ÉquaSplat : deviner l’inconnue sous les taches' },
+    tiles:      { domain: 'algebre',   icon: '🧱', ch: 'Ch. 5',  desc: 'Tuiles algébriques x², x, 1 et fusion des paires nulles' },
+
+    pythagore:  { domain: 'geometrie', icon: '📐', ch: 'Ch. 2',  desc: 'Carrés dynamiques des aires a² + b² = c²' },
+    thales:     { domain: 'geometrie', icon: '🔺', ch: 'Ch. 7',  desc: 'Configurations emboîtée & papillon avec curseur k' },
+    cosinus4e:  { domain: 'geometrie', icon: '📐', ch: 'Ch. 11', desc: 'Triangle rectangle, côté adjacent et rapport cosinus' },
+    cosinus:    { domain: 'geometrie', icon: '📐', ch: 'Ch. 11', desc: 'Variation interactive du cosinus de 15° à 75°' },
+    trans:      { domain: 'geometrie', icon: '🌀', ch: 'Ch. 12', desc: 'Translation & rotation animées sur quadrillage' },
+    volumes:    { domain: 'geometrie', icon: '🧊', ch: 'Ch. 10', desc: 'Pyramides, cônes (÷3) et conversions en litres' },
+    cercle:     { domain: 'geometrie', icon: '⭕', ch: 'Ch. 17', desc: 'Cercle circonscrit, médiane et angle droit à 90°' },
+
+    propgraph:  { domain: 'grandeurs', icon: '⚖️', ch: 'Ch. 1',  desc: 'Proportionnalité, produit en croix et droite passant par (0;0)' },
+    vitesse:    { domain: 'grandeurs', icon: '🚗', ch: 'Ch. 13', desc: 'Simulateur v = d ÷ t et conversion des durées décimales' },
+    fonctions:  { domain: 'grandeurs', icon: '📈', ch: 'Ch. 16', desc: 'Machine à fonctions, tableau de valeurs et courbe' },
+    graphread:  { domain: 'grandeurs', icon: '📉', ch: 'Ch. 16', desc: 'Lecture graphique d’images et d’antécédents sur repère' },
+
+    stats:      { domain: 'donnees',   icon: '📊', ch: 'Ch. 8',  desc: 'Comparer moyenne et médiane face à une valeur extrême' },
+    moyverres:  { domain: 'donnees',   icon: '🥤', ch: 'Ch. 8',  desc: 'Partage équitable des verres pour visualiser la moyenne' },
+    medetendue: { domain: 'donnees',   icon: '📊', ch: 'Ch. 8',  desc: 'Série ordonnée interactive : médiane, étendue et moyenne' },
+    probas:     { domain: 'donnees',   icon: '🎲', ch: 'Ch. 9',  desc: 'Simulateur 1 → 1 000 tirages & loi des grands nombres' }
+  };
+
   function ensureManipModal() {
     let ov = document.getElementById('manipLabOverlay');
     if (!ov) {
       ov = document.createElement('div');
       ov.id = 'manipLabOverlay';
-      ov.style.cssText = 'display:none; position:fixed; inset:0; z-index:365; background:rgba(15,23,42,0.75); align-items:center; justify-content:center; padding:14px;';
+      ov.style.cssText = 'display:none; position:fixed; inset:0; z-index:365; background:rgba(15,23,42,0.8); backdrop-filter:blur(3px); align-items:center; justify-content:center; padding:14px;';
       ov.addEventListener('click', (e) => { if (e.target === ov) closeManipLab(); });
       document.body.appendChild(ov);
     }
@@ -45,6 +86,7 @@
 
   function openManipLab(tab) {
     if (tab) activeTab = tab;
+    else if (!activeTab) activeTab = 'home';
     const ov = ensureManipModal();
     ov.style.display = 'flex';
     renderManipLab();
@@ -54,6 +96,10 @@
     const ov = document.getElementById('manipLabOverlay');
     if (ov) ov.style.display = 'none';
   }
+
+  window.manipSetDomainFilter = function (dom) { manipDomainFilter = dom || 'all'; renderManipLab(); };
+  window.manipSetSearch = function (val) { manipSearchQuery = String(val || ''); renderManipLab(); };
+  window.manipToggleFullscreen = function () { manipFullscreen = !manipFullscreen; renderManipLab(); };
 
   /* ========================================================================
    * 1. 🎨 SPLAT! & ÉQUASPLAT 4e (Résolution progressive en 3 étapes)
@@ -495,36 +541,121 @@
     const ov = document.getElementById('manipLabOverlay');
     if (!ov || ov.style.display === 'none') return;
 
-    const tabs = [
-      ['splat',   '🎨 SPLAT!'],
-      ['tiles',   '🧱 Tuiles'],
-      ['tokens',  '🔴🟢 Relatifs'],
-      ['fracpow', '📐 Fractions / Puissances'],
-      ...extraManipTabs.map(t => [t.id, t.label])
-    ];
+    ov.style.padding = manipFullscreen ? '0' : '14px';
+
+    const allTools = [
+      { id: 'tokens',  label: '🔴🟢 Jetons de Relatifs' },
+      { id: 'fracpow', label: '📐 Fractions / Puissances' },
+      { id: 'splat',   label: '🎨 SPLAT! & ÉquaSplat' },
+      { id: 'tiles',   label: '🧱 Tuiles Algébriques' },
+      ...extraManipTabs.map(t => ({ id: t.id, label: t.label }))
+    ].map(t => {
+      const m = MANIP_CATALOG_META[t.id] || { domain: 'nombres', icon: '🧱', ch: '4e', desc: 'Atelier visuel interactif' };
+      const domObj = MANIP_DOMAINS.find(d => d.id === m.domain) || MANIP_DOMAINS[0];
+      return { ...t, ...m, domObj };
+    });
+
+    const isHome = (activeTab === 'home');
+    const curTool = allTools.find(t => t.id === activeTab) || null;
+    if (!isHome && !curTool) {
+      activeTab = 'home';
+    }
+
+    const boxStyle = manipFullscreen
+      ? 'background:#ffffff; color:#0f172a; border-radius:0; width:100vw; height:100vh; max-width:none; max-height:100vh; overflow-y:auto; padding:14px 22px 24px; box-shadow:none; display:flex; flex-direction:column; gap:12px; box-sizing:border-box;'
+      : 'background:#ffffff; color:#0f172a; border-radius:18px; max-width:1020px; width:100%; max-height:92vh; overflow-y:auto; padding:16px 20px 20px; box-shadow:0 24px 60px rgba(0,0,0,0.48); display:flex; flex-direction:column; gap:12px; box-sizing:border-box;';
 
     let inner = '';
-    const extraMatch = extraManipTabs.find(t => t.id === activeTab);
-    if (extraMatch && typeof extraMatch.render === 'function') inner = extraMatch.render();
-    else if (activeTab === 'splat') inner = renderSplatTab();
-    else if (activeTab === 'tiles') inner = renderTilesTab();
-    else if (activeTab === 'tokens') inner = renderTokensTab();
-    else inner = renderFracPowTab();
+    if (activeTab === 'home') {
+      const qNorm = manipSearchQuery.trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+      const matchTool = (t) => {
+        if (manipDomainFilter !== 'all' && t.domain !== manipDomainFilter) return false;
+        if (!qNorm) return true;
+        const hay = `${t.label} ${t.desc} ${t.ch} ${t.domObj.label}`.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+        return hay.includes(qNorm);
+      };
+
+      const visibleDomains = MANIP_DOMAINS
+        .map(d => ({ ...d, items: allTools.filter(t => t.domain === d.id && matchTool(t)) }))
+        .filter(d => d.items.length > 0);
+
+      inner = `
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; background:#f8fafc; border:1.5px solid #e2e8f0; border-radius:13px; padding:10px 12px;">
+          <input type="search" id="manipSearchInp" value="${esc(manipSearchQuery)}" placeholder="🔍 Filtrer un outil (balance, relatifs, Pythagore, tuiles, cosinus…)" oninput="manipSetSearch(this.value)" style="flex:1; min-width:210px; padding:7px 11px; border:1.5px solid #cbd5e1; border-radius:10px; font-size:0.85rem; font-weight:700; font-family:inherit;">
+          <div style="display:flex; gap:5px; flex-wrap:wrap;">
+            <button type="button" class="btn ${manipDomainFilter === 'all' ? 'btn-primary' : 'btn-secondary'}" style="padding:5px 10px; font-size:0.77rem;" onclick="manipSetDomainFilter('all')">🌐 Tous (${allTools.length})</button>
+            ${MANIP_DOMAINS.map(d => {
+              const cnt = allTools.filter(t => t.domain === d.id).length;
+              const on = manipDomainFilter === d.id;
+              return `<button type="button" onclick="manipSetDomainFilter('${d.id}')" style="padding:5px 10px; border-radius:9px; border:1.5px solid ${on ? d.color : '#cbd5e1'}; background:${on ? d.color : '#ffffff'}; color:${on ? '#ffffff' : '#334155'}; font-size:0.76rem; font-weight:800; cursor:pointer; font-family:inherit;">${d.icon} ${esc(d.label.split(' ')[0])} (${cnt})</button>`;
+            }).join('')}
+          </div>
+        </div>
+
+        ${visibleDomains.length ? visibleDomains.map(d => `
+          <div style="display:flex; flex-direction:column; gap:7px;">
+            <div style="display:flex; align-items:center; gap:7px; font-size:0.86rem; font-weight:900; color:${d.color}; text-transform:uppercase; letter-spacing:0.04em;">
+              <span>${d.icon} ${esc(d.label)}</span>
+              <span style="flex:1; height:1.5px; background:${d.border}; opacity:0.75;"></span>
+            </div>
+            <div style="display:grid; grid-template-columns:repeat(auto-fill, minmax(225px, 1fr)); gap:9px;">
+              ${d.items.map(t => `
+                <button type="button" onclick="openManipLab('${t.id}')" style="text-align:left; background:${d.soft}; border:1.5px solid ${d.border}; border-left:5px solid ${d.color}; border-radius:13px; padding:10px 12px; cursor:pointer; font-family:inherit; display:flex; flex-direction:column; gap:4px; transition:transform 0.12s ease, box-shadow 0.14s ease;" onmouseover="this.style.transform='translateY(-2px)';this.style.boxShadow='0 8px 18px rgba(15,23,42,0.12)';" onmouseout="this.style.transform='';this.style.boxShadow='';">
+                  <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; width:100%;">
+                    <strong style="font-size:0.88rem; color:#0f172a;">${esc(t.label)}</strong>
+                    <span style="font-size:0.68rem; font-weight:900; background:#ffffff; color:${d.color}; border:1px solid ${d.border}; padding:1px 7px; border-radius:999px; white-space:nowrap;">${esc(t.ch)}</span>
+                  </div>
+                  <div style="font-size:0.76rem; font-weight:600; color:#475569; line-height:1.35;">${esc(t.desc)}</div>
+                </button>`).join('')}
+            </div>
+          </div>`).join('') : `<div style="padding:26px; text-align:center; color:#64748b; font-weight:800;">Aucun outil ne correspond à « ${esc(manipSearchQuery)} ».</div>`}`;
+    } else {
+      const extraMatch = extraManipTabs.find(t => t.id === activeTab);
+      if (extraMatch && typeof extraMatch.render === 'function') inner = extraMatch.render();
+      else if (activeTab === 'splat') inner = renderSplatTab();
+      else if (activeTab === 'tiles') inner = renderTilesTab();
+      else if (activeTab === 'tokens') inner = renderTokensTab();
+      else inner = renderFracPowTab();
+    }
+
+    const activeDom = curTool ? curTool.domObj : null;
+    const siblingTools = curTool ? allTools.filter(t => t.domain === curTool.domain) : [];
 
     ov.innerHTML = `
-      <div style="background:#ffffff; color:#0f172a; border-radius:18px; max-width:920px; width:100%; max-height:90vh; overflow-y:auto; padding:18px 20px; box-shadow:0 24px 60px rgba(0,0,0,0.45); display:flex; flex-direction:column; gap:12px;">
-        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; border-bottom:1.5px solid #e2e8f0; padding-bottom:10px;">
-          <strong style="font-size:1.1rem; color:#1e3a8a;">🧱 Manipulateurs Visuels 4<sup>e</sup> (TBI &amp; Autonomie)</strong>
-          <button type="button" class="btn btn-secondary" style="padding:4px 10px;" onclick="closeManipLab()">✕ Fermer</button>
+      <div class="v195-modal-card" style="${boxStyle}">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; border-bottom:1.5px solid #e2e8f0; padding-bottom:9px;">
+          <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+            ${activeTab !== 'home' ? `<button type="button" class="btn btn-secondary" style="padding:5px 11px; font-size:0.8rem; font-weight:900;" onclick="openManipLab('home')">◀ Tous les outils (${allTools.length})</button>` : ''}
+            <strong style="font-size:1.08rem; color:#1e3a8a;">${curTool ? `${esc(curTool.label)}` : `🧱 Manipulateurs Visuels 4<sup>e</sup> (${allTools.length} outils)`}</strong>
+            ${curTool && activeDom ? `<span style="font-size:0.72rem; font-weight:900; padding:2px 9px; border-radius:999px; background:${activeDom.soft}; color:${activeDom.color}; border:1px solid ${activeDom.border};">${activeDom.icon} ${esc(activeDom.label)}</span>` : ''}
+          </div>
+          <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
+            ${activeTab !== 'home' ? `
+              <select aria-label="Changer d'outil" onchange="openManipLab(this.value)" style="padding:5px 9px; border-radius:9px; border:1.5px solid #cbd5e1; font-size:0.78rem; font-weight:800; font-family:inherit; background:#f8fafc; color:#0f172a; max-width:210px;">
+                <option value="home">🏠 Catalogue (5 domaines)</option>
+                ${MANIP_DOMAINS.map(d => `
+                  <optgroup label="${d.icon} ${esc(d.label)}">
+                    ${allTools.filter(t => t.domain === d.id).map(t => `<option value="${t.id}" ${t.id === activeTab ? 'selected' : ''}>${esc(t.label)}</option>`).join('')}
+                  </optgroup>`).join('')}
+              </select>` : ''}
+            <button type="button" class="btn btn-secondary" style="padding:5px 10px; font-size:0.78rem;" onclick="manipToggleFullscreen()" title="Basculer en plein écran pour la vidéoprojection au TBI">${manipFullscreen ? '🗗 Réduire' : '📺 Plein écran TBI'}</button>
+            <button type="button" class="btn btn-secondary" style="padding:5px 10px; font-size:0.8rem;" onclick="closeManipLab()">✕ Fermer</button>
+          </div>
         </div>
 
-        <div style="display:flex; gap:6px; flex-wrap:wrap;">
-          ${tabs.map(([id, lbl]) => `
-            <button type="button" class="btn ${activeTab === id ? 'btn-primary' : 'btn-secondary'}" style="padding:6px 12px; font-size:0.84rem;" onclick="openManipLab('${id}')">${lbl}</button>`).join('')}
-        </div>
+        ${activeTab !== 'home' && siblingTools.length > 1 ? `
+          <div style="display:flex; gap:5px; flex-wrap:wrap; align-items:center;">
+            ${siblingTools.map(t => `
+              <button type="button" onclick="openManipLab('${t.id}')" style="padding:4px 10px; border-radius:999px; border:1.4px solid ${t.id === activeTab ? activeDom.color : '#cbd5e1'}; background:${t.id === activeTab ? activeDom.color : '#f8fafc'}; color:${t.id === activeTab ? '#ffffff' : '#334155'}; font-size:0.76rem; font-weight:800; cursor:pointer; font-family:inherit;">${esc(t.label)}</button>`).join('')}
+          </div>` : ''}
 
-        <div style="display:flex; flex-direction:column; gap:11px;">${inner}</div>
+        <div style="display:flex; flex-direction:column; gap:11px; flex:1;">${inner}</div>
       </div>`;
+
+    if (activeTab === 'home' && manipSearchQuery) {
+      const inp = document.getElementById('manipSearchInp');
+      if (inp) { inp.focus(); try { inp.setSelectionRange(inp.value.length, inp.value.length); } catch (e) {} }
+    }
   }
 
   document.addEventListener('keydown', (e) => {

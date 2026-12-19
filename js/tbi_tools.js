@@ -748,12 +748,18 @@ function openPickerModal(initialTab = 'single') {
 function switchPickerTab(tab) {
   pickerActiveTab = tab;
   document.querySelectorAll('#pickerModalTabs .modal-tab').forEach(b => b.classList.toggle('active', b.dataset.pickertab === tab));
-  document.getElementById('pickerTabSingle').style.display = tab === 'single' ? 'block' : 'none';
-  document.getElementById('pickerTabGroups').style.display = tab === 'groups' ? 'block' : 'none';
+  const tSingle = document.getElementById('pickerTabSingle');
+  const tWheel  = document.getElementById('pickerTabWheel');
+  const tGroups = document.getElementById('pickerTabGroups');
+  if (tSingle) tSingle.style.display = tab === 'single' ? 'block' : 'none';
+  if (tWheel)  tWheel.style.display  = tab === 'wheel'  ? 'block' : 'none';
+  if (tGroups) tGroups.style.display = tab === 'groups' ? 'block' : 'none';
   if (tab === 'groups') {
     if (groupsState.classId !== appState.activeClassId) loadGroupsStateForActiveClass();
     if (groupsState.groups.length === 0) generateClassGroups('size', groupsState.val || 4);
     else renderClassGroups();
+  } else if (tab === 'wheel') {
+    if (typeof renderStudentWheelUI === 'function') renderStudentWheelUI();
   }
 }
 
@@ -961,7 +967,14 @@ function renderGroupsFullscreen() {
       </div>`;
   }).join('');
 }
-function closePickerModal() { document.getElementById('pickerModal').classList.remove('open'); }
+function closePickerModal() {
+  const m = document.getElementById('pickerModal');
+  if (m) {
+    m.classList.remove('open');
+    m.classList.remove('wheel-fs-mode');
+  }
+  if (typeof stopWheelConfetti === 'function') stopWheelConfetti();
+}
 
 function renderPickerUI() {
   const cls = getActiveClass();
@@ -2331,4 +2344,358 @@ function renderSessionPacer() {
       <button type="button" class="btn btn-ghost" style="padding:4px 8px; font-size:0.77rem; color:#e2e8f0;" onclick="customizePacerDurations()" title="Modifier les durées">⚙️</button>
       <button type="button" class="btn btn-ghost" style="padding:4px 8px; font-size:0.77rem; color:#94a3b8;" onclick="toggleSessionPacer(false)" title="Masquer le séquenceur">✕</button>
     </div>`;
+}
+
+
+/* ==================== 🎡 ROUE DES ÉLÈVES À CONFETTIS (TBI — v226) ==================== */
+const wheelSt = {
+  angle: 0,           // radians
+  spinning: false,
+  labelMode: 'names', // 'names' | 'numbers'
+  lastWinner: null,
+  lastTickSlice: -1,
+  confettiRaf: null,
+  confettiParts: [],
+  fullscreen: false
+};
+
+function _getWheelPool() {
+  const cls = getActiveClass();
+  const present = (cls.students || []).filter(s => !(cls.absent || []).includes(s));
+  const useNoRep = !!appState.prefs.withoutReplacement;
+  const remaining = useNoRep ? present.filter(s => !(cls.passed || []).includes(s)) : [...present];
+  return { cls, present, pool: remaining.length ? remaining : present, exhausted: useNoRep && present.length > 0 && remaining.length === 0 };
+}
+
+function _wheelDisplayText(name, presentList) {
+  if (wheelSt.labelMode === 'numbers') {
+    const idx = presentList.indexOf(name);
+    return idx >= 0 ? String(idx + 1) : '?';
+  }
+  const clean = String(name || '').trim();
+  const parts = clean.split(/\s+/);
+  return parts.length > 1 ? `${parts[0]} ${parts[1][0]}.` : clean;
+}
+
+function drawStudentWheelCanvas() {
+  const canvas = document.getElementById('studentWheelCanvas');
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return;
+  const W = canvas.width, H = canvas.height;
+  const cx = W / 2, cy = H / 2;
+  const R = Math.min(W, H) / 2 - 14;
+
+  ctx.clearRect(0, 0, W, H);
+  const { present, pool } = _getWheelPool();
+  const n = pool.length;
+
+  // Anneau doré extérieur
+  ctx.save();
+  ctx.beginPath();
+  ctx.arc(cx, cy, R + 8, 0, Math.PI * 2);
+  ctx.fillStyle = '#f59e0b';
+  ctx.fill();
+  ctx.lineWidth = 3;
+  ctx.strokeStyle = '#fef08a';
+  ctx.stroke();
+  ctx.restore();
+
+  if (n === 0) {
+    ctx.beginPath();
+    ctx.arc(cx, cy, R, 0, Math.PI * 2);
+    ctx.fillStyle = '#334155';
+    ctx.fill();
+    return;
+  }
+
+  const slice = (Math.PI * 2) / n;
+  for (let i = 0; i < n; i++) {
+    const startA = wheelSt.angle + i * slice - Math.PI / 2;
+    const endA = startA + slice;
+    const hue = Math.round((i * 360) / n);
+
+    ctx.beginPath();
+    ctx.moveTo(cx, cy);
+    ctx.arc(cx, cy, R, startA, endA);
+    ctx.closePath();
+    ctx.fillStyle = `hsl(${hue}, 82%, 48%)`;
+    ctx.fill();
+    ctx.lineWidth = 2;
+    ctx.strokeStyle = '#ffffff';
+    ctx.stroke();
+
+    // Libellé du secteur
+    const midA = startA + slice / 2;
+    const lbl = _wheelDisplayText(pool[i], present);
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.rotate(midA);
+    ctx.textAlign = 'right';
+    ctx.textBaseline = 'middle';
+    ctx.fillStyle = '#ffffff';
+    ctx.shadowColor = 'rgba(0,0,0,0.45)';
+    ctx.shadowBlur = 3;
+    const fSize = n > 24 ? 12 : (n > 16 ? 14 : (wheelSt.labelMode === 'numbers' ? 20 : 16));
+    ctx.font = `900 ${fSize}px 'Segoe UI', system-ui, sans-serif`;
+    ctx.fillText(lbl.slice(0, 14), R - 14, 0);
+    ctx.restore();
+  }
+
+  // Petits clous dorés sur le pourtour
+  for (let i = 0; i < n; i++) {
+    const a = wheelSt.angle + i * slice - Math.PI / 2;
+    const px = cx + (R + 3) * Math.cos(a);
+    const py = cy + (R + 3) * Math.sin(a);
+    ctx.beginPath();
+    ctx.arc(px, py, 3.2, 0, Math.PI * 2);
+    ctx.fillStyle = '#ffffff';
+    ctx.fill();
+  }
+}
+
+function renderStudentWheelUI() {
+  const { cls, present } = _getWheelPool();
+  const lbl = document.getElementById('wheelClassLabel');
+  const cnt = document.getElementById('wheelCounterBadge');
+  const chk = document.getElementById('chkWheelNoRep');
+  const modeBtn = document.getElementById('btnWheelModeToggle');
+  const histEl = document.getElementById('wheelHistoryChips');
+  const fsBtn = document.getElementById('btnWheelFullscreen');
+
+  const passedPres = (cls.passed || []).filter(s => present.includes(s));
+  if (lbl) lbl.textContent = `Classe active : ${cls.name}`;
+  if (cnt) cnt.textContent = `${passedPres.length} / ${present.length} passés`;
+  if (chk) chk.checked = !!appState.prefs.withoutReplacement;
+  if (modeBtn) modeBtn.textContent = wheelSt.labelMode === 'numbers' ? '🔢 Numéros (1→N)' : '👤 Prénoms';
+  if (fsBtn) fsBtn.textContent = wheelSt.fullscreen ? '🗗 Réduire' : '📺 Plein écran TBI';
+
+  if (histEl) {
+    if (!passedPres.length) {
+      histEl.innerHTML = '<span style="color:#94a3b8; font-weight:700;">Aucun tirage pour l’instant</span>';
+    } else {
+      histEl.innerHTML = passedPres.map(s => `<span class="wheel-hist-chip">${escapeHtml(_wheelDisplayText(s, present))}</span>`).join('');
+    }
+  }
+  drawStudentWheelCanvas();
+}
+
+function toggleWheelLabelMode() {
+  wheelSt.labelMode = wheelSt.labelMode === 'names' ? 'numbers' : 'names';
+  if (wheelSt.lastWinner) {
+    const { present } = _getWheelPool();
+    const med = document.getElementById('wheelCenterLabel');
+    if (med) med.textContent = _wheelDisplayText(wheelSt.lastWinner, present);
+  }
+  renderStudentWheelUI();
+}
+
+function toggleWheelNoRep(val) {
+  appState.prefs.withoutReplacement = !!val;
+  const chk1 = document.getElementById('chkWithoutReplacement');
+  if (chk1) chk1.checked = !!val;
+  saveAppState();
+  renderStudentWheelUI();
+}
+
+function toggleWheelFullscreen() {
+  wheelSt.fullscreen = !wheelSt.fullscreen;
+  const m = document.getElementById('pickerModal');
+  if (m) m.classList.toggle('wheel-fs-mode', wheelSt.fullscreen);
+  renderStudentWheelUI();
+}
+
+function resetWheelTour() {
+  if (wheelSt.spinning) return;
+  getActiveClass().passed = [];
+  wheelSt.lastWinner = null;
+  saveAppState();
+  stopWheelConfetti();
+  const med = document.getElementById('wheelCenterLabel');
+  if (med) { med.textContent = '🎡'; med.style.fontSize = ''; }
+  const absBtn = document.getElementById('btnWheelAbsent');
+  if (absBtn) absBtn.style.display = 'none';
+  const spinBtn = document.getElementById('btnSpinWheel');
+  if (spinBtn) spinBtn.textContent = '🎡 Lancer la roue';
+  renderPickerUI();
+  renderStudentWheelUI();
+}
+
+function stopWheelConfetti() {
+  if (wheelSt.confettiRaf) {
+    cancelAnimationFrame(wheelSt.confettiRaf);
+    wheelSt.confettiRaf = null;
+  }
+  wheelSt.confettiParts = [];
+  const c = document.getElementById('studentWheelConfettiCanvas');
+  if (c) {
+    const ctx = c.getContext('2d');
+    if (ctx) ctx.clearRect(0, 0, c.width, c.height);
+  }
+}
+
+function launchWheelConfetti() {
+  stopWheelConfetti();
+  const c = document.getElementById('studentWheelConfettiCanvas');
+  if (!c) return;
+  const ctx = c.getContext('2d');
+  if (!ctx) return;
+  const W = c.width, H = c.height;
+  const colors = ['#f43f5e', '#f59e0b', '#10b981', '#3b82f6', '#a855f7', '#ec4899', '#eab308', '#06b6d4'];
+  wheelSt.confettiParts = Array.from({ length: 120 }, () => {
+    const ang = Math.random() * Math.PI * 2;
+    const spd = 2.8 + Math.random() * 6.5;
+    return {
+      x: W / 2 + (Math.random() - 0.5) * 40,
+      y: H / 2 + (Math.random() - 0.5) * 40,
+      vx: Math.cos(ang) * spd,
+      vy: Math.sin(ang) * spd - 3.2,
+      sz: 5 + Math.random() * 6,
+      rot: Math.random() * Math.PI * 2,
+      vrot: (Math.random() - 0.5) * 0.25,
+      col: colors[Math.floor(Math.random() * colors.length)],
+      life: 1
+    };
+  });
+
+  function animConf() {
+    ctx.clearRect(0, 0, W, H);
+    let alive = 0;
+    wheelSt.confettiParts.forEach(p => {
+      if (p.life <= 0) return;
+      p.x += p.vx;
+      p.y += p.vy;
+      p.vy += 0.14;
+      p.vx *= 0.99;
+      p.rot += p.vrot;
+      p.life -= 0.011;
+      if (p.life > 0) {
+        alive++;
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, p.life);
+        ctx.translate(p.x, p.y);
+        ctx.rotate(p.rot);
+        ctx.fillStyle = p.col;
+        ctx.fillRect(-p.sz / 2, -p.sz / 3, p.sz, p.sz * 0.65);
+        ctx.restore();
+      }
+    });
+    if (alive > 0) wheelSt.confettiRaf = requestAnimationFrame(animConf);
+    else stopWheelConfetti();
+  }
+  wheelSt.confettiRaf = requestAnimationFrame(animConf);
+}
+
+function spinStudentWheel() {
+  if (wheelSt.spinning) return;
+  let stateInfo = _getWheelPool();
+  if (stateInfo.present.length === 0) {
+    const med = document.getElementById('wheelCenterLabel');
+    if (med) med.textContent = 'Vide';
+    return;
+  }
+  if (stateInfo.exhausted) {
+    stateInfo.cls.passed = [];
+    saveAppState();
+    stateInfo = _getWheelPool();
+  }
+
+  const { cls, present, pool } = stateInfo;
+  const n = pool.length;
+  const chosenIdx = Math.floor(Math.random() * n);
+  const chosenName = pool[chosenIdx];
+
+  stopWheelConfetti();
+  wheelSt.spinning = true;
+  wheelSt.lastWinner = null;
+  wheelSt.lastTickSlice = -1;
+
+  const spinBtn = document.getElementById('btnSpinWheel');
+  const absBtn = document.getElementById('btnWheelAbsent');
+  const med = document.getElementById('wheelCenterLabel');
+  if (spinBtn) spinBtn.disabled = true;
+  if (absBtn) absBtn.style.display = 'none';
+
+  // Angle cible pour que le milieu du secteur chosenIdx arrive exactement sous la flèche (12h = -PI/2)
+  const slice = (Math.PI * 2) / n;
+  const jitter = (Math.random() - 0.5) * slice * 0.55;
+  const targetMod = (Math.PI * 2 - ((chosenIdx + 0.5) * slice + jitter) % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2);
+  const curMod = ((wheelSt.angle % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
+  const deltaMod = (targetMod - curMod + Math.PI * 2) % (Math.PI * 2);
+  const extraTurns = (5 + Math.floor(Math.random() * 3)) * Math.PI * 2;
+  const startAngle = wheelSt.angle;
+  const totalDelta = extraTurns + deltaMod;
+  const duration = 3600;
+  const t0 = performance.now();
+
+  function frame(now) {
+    const elapsed = now - t0;
+    const u = Math.min(1, elapsed / duration);
+    // Ease-out quartic pour un suspense naturel en fin de course
+    const eased = 1 - Math.pow(1 - u, 4);
+    wheelSt.angle = startAngle + totalDelta * eased;
+    drawStudentWheelCanvas();
+
+    // Quel secteur est sous la flèche (12h) ?
+    const normA = ((Math.PI * 2 - (wheelSt.angle % (Math.PI * 2))) + Math.PI * 2) % (Math.PI * 2);
+    const curSlice = Math.floor(normA / slice) % n;
+    if (curSlice !== wheelSt.lastTickSlice) {
+      wheelSt.lastTickSlice = curSlice;
+      if (med) {
+        const txt = _wheelDisplayText(pool[curSlice], present);
+        med.textContent = txt;
+        med.style.fontSize = txt.length > 8 ? '1.35rem' : (txt.length > 4 ? '1.85rem' : '2.8rem');
+      }
+      if (u < 0.98) playPickerTone(520 + (curSlice % 6) * 45, 0.035, 0.35);
+    }
+
+    if (u < 1) {
+      requestAnimationFrame(frame);
+    } else {
+      wheelSt.spinning = false;
+      wheelSt.lastWinner = chosenName;
+      if (appState.prefs.withoutReplacement && !cls.passed.includes(chosenName)) {
+        cls.passed.push(chosenName);
+      }
+      saveAppState();
+      if (med) {
+        const winTxt = _wheelDisplayText(chosenName, present);
+        med.textContent = winTxt;
+        med.style.fontSize = winTxt.length > 8 ? '1.5rem' : (winTxt.length > 4 ? '2.05rem' : '3.2rem');
+      }
+      if (spinBtn) {
+        spinBtn.disabled = false;
+        spinBtn.textContent = '🎡 Tirage suivant';
+      }
+      if (absBtn) absBtn.style.display = 'inline-flex';
+      renderPickerUI();
+      renderStudentWheelUI();
+      playPickerWinner();
+      launchWheelConfetti();
+    }
+  }
+  requestAnimationFrame(frame);
+}
+
+function markWheelWinnerAbsent() {
+  if (!wheelSt.lastWinner || wheelSt.spinning) return;
+  const cls = getActiveClass();
+  if (!cls.absent.includes(wheelSt.lastWinner)) cls.absent.push(wheelSt.lastWinner);
+  cls.passed = cls.passed.filter(s => s !== wheelSt.lastWinner);
+  wheelSt.lastWinner = null;
+  saveAppState();
+  renderPickerUI();
+  renderStudentWheelUI();
+  spinStudentWheel();
+}
+
+if (typeof window.registerCmdTool === 'function') {
+  window.registerCmdTool({
+    id: 'tool_wheel_tbi',
+    cat: '🎲 Classe',
+    icon: '🎡',
+    label: 'Roue des élèves au TBI (Confettis & Prénoms/Numéros)',
+    kw: 'roue eleves roulette tirage au sort confettis hasard classe tbi',
+    run: () => openPickerModal('wheel')
+  });
 }

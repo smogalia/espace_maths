@@ -1078,7 +1078,7 @@
     { id: 'fiveq',   label: '⏱️ 5 Q / 5 min',        run: () => window.openFiveQSetupModal && window.openFiveQSetupModal() },
     { id: 'err',     label: '🕵️ Trouve l’erreur',    run: () => window.openErrorRitual && window.openErrorRitual('all') },
     { id: 'morpion', label: '⭕ Morpion TBI',         run: () => window.openGamesModal && window.openGamesModal('morpion') },
-    { id: 'manip',   label: '🧱 Manipulateurs',       run: () => window.openManipLab && window.openManipLab('splat') },
+    { id: 'manip',   label: '🧱 Manipulateurs',       run: () => window.openManipLab && window.openManipLab('home') },
     { id: 'can',     label: '🏃‍♂️ Course Nombres',    run: () => window.openCourseNombresModal && window.openCourseNombresModal() },
     { id: 'crit',    label: '⚡ Esprit Critique',     run: () => openEspritCritiqueHub() },
     { id: 'oral',    label: '🎤 Oral & Débat',        run: () => openOralDebatHub() },

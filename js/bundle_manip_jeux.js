@@ -1444,52 +1444,80 @@
   }
 
   /* ========================================================================
-   * 3. ⚖️ SIMULATEUR « ÉQUATIONS À BALANCE / ÉTAPES GUIDÉES » (CH. 5 — MANIP 19)
+   * 3. 🎈 BALANCE D'ÉQUATIONS AUX BALLONS HÉLIUM (−1 / −x) — v226 (CH. 5)
    * ======================================================================== */
   const EQ_BANK = [
-    { label: '3x + 4 = 19', aL: 3, bL: 4, aR: 0, bR: 19, sol: 5 },
-    { label: '4x − 5 = 15', aL: 4, bL: -5, aR: 0, bR: 15, sol: 5 },
-    { label: '5x + 2 = 2x + 14', aL: 5, bL: 2, aR: 2, bR: 14, sol: 4 },
-    { label: '6x − 3 = 2x + 9', aL: 6, bL: -3, aR: 2, bR: 9, sol: 3 }
+    { label: '3x − 2 = x + 4',    aL: 3, bL: -2, aR: 1, bR: 4,  sol: 3 },
+    { label: '3x + 4 = 19',       aL: 3, bL: 4,  aR: 0, bR: 19, sol: 5 },
+    { label: '4x − 5 = 15',       aL: 4, bL: -5, aR: 0, bR: 15, sol: 5 },
+    { label: '5x + 2 = 2x + 14',  aL: 5, bL: 2,  aR: 2, bR: 14, sol: 4 },
+    { label: '2x − 3 = −x + 6',   aL: 2, bL: -3, aR: -1, bR: 6, sol: 3 }
   ];
-  const eqSt = { idx: 0, curAL: 3, curBL: 4, curAR: 0, curBR: 19, log: [] };
 
-  eqSt.mode = 'guided'; // 'guided' | 'free'
-  eqSt.freeLevel = 1;   // 1: ax+b=d | 2: ax+b=cx+d
-  eqSt.freeSol = 4;
-  eqSt.freeFb = 'Applique la MÊME opération des deux côtés de la balance pour isoler x.';
-  eqSt.freeCustomC = 3;
-  eqSt.freeCustomX = 1;
-  eqSt.freeCustomDiv = 2;
+  const eqSt = {
+    idx: 0,
+    curAL: 3, curBL: -2, curAR: 1, curBR: 4,
+    initAL: 3, initBL: -2, initAR: 1, initBR: 4,
+    trueSol: 3,
+    syncBoth: true,
+    showEquation: true,
+    showCustom: false,
+    divChoice: 2,
+    undoStack: [],
+    log: [],
+    fb: 'Ajoute des boîtes x, poids (+1) ou ballons hélium (−1 / −x) pour isoler x en gardant l’équilibre !'
+  };
+
+  function _eqSnapshot() {
+    return {
+      curAL: eqSt.curAL, curBL: eqSt.curBL, curAR: eqSt.curAR, curBR: eqSt.curBR,
+      fb: eqSt.fb, logLen: eqSt.log.length
+    };
+  }
+
+  function _eqPushUndo() {
+    eqSt.undoStack.push(_eqSnapshot());
+    if (eqSt.undoStack.length > 35) eqSt.undoStack.shift();
+  }
 
   function loadEqPreset(idx) {
     const e = EQ_BANK[idx % EQ_BANK.length];
     eqSt.idx = idx % EQ_BANK.length;
-    eqSt.curAL = e.aL; eqSt.curBL = e.bL; eqSt.curAR = e.aR; eqSt.curBR = e.bR;
+    eqSt.curAL = eqSt.initAL = e.aL;
+    eqSt.curBL = eqSt.initBL = e.bL;
+    eqSt.curAR = eqSt.initAR = e.aR;
+    eqSt.curBR = eqSt.initBR = e.bR;
+    eqSt.trueSol = e.sol;
+    eqSt.undoStack = [];
     eqSt.log = [];
-    eqSt.freeFb = 'Applique la MÊME opération des deux côtés de la balance pour isoler x.';
+    eqSt.showCustom = false;
+    eqSt.fb = 'Équation chargée : agis sur les plateaux (poids +1 ou ballons hélium −1 / −x) pour isoler x !';
   }
 
   function genFreeEq(lvl) {
-    if (lvl !== undefined) eqSt.freeLevel = lvl;
     const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
-    const sol = pick([-5, -4, -3, -2, 2, 3, 4, 5, 6, 7, 8]);
+    const sol = pick([-3, -2, 2, 3, 4, 5, 6]);
     let aL, bL, aR, bR;
-    if (eqSt.freeLevel === 1) {
-      aL = pick([2, 3, 4, 5, 6]);
+    if (lvl === 1) {
+      aL = pick([2, 3, 4, 5]);
       aR = 0;
-      bL = pick([-12, -9, -7, -5, -4, -3, 3, 4, 5, 6, 7, 8, 9]);
+      bL = pick([-6, -5, -4, -3, -2, 2, 3, 4, 5, 6]);
       bR = aL * sol + bL;
     } else {
-      aR = pick([1, 2, 3, 4]);
+      aR = pick([-2, -1, 1, 2, 3]);
       aL = aR + pick([2, 3, 4]);
-      bL = pick([-10, -7, -5, -3, 3, 4, 5, 8, 9]);
+      bL = pick([-6, -5, -4, -3, -2, 2, 3, 4, 5]);
       bR = (aL - aR) * sol + bL;
     }
-    eqSt.curAL = aL; eqSt.curBL = bL; eqSt.curAR = aR; eqSt.curBR = bR;
-    eqSt.freeSol = sol;
+    eqSt.curAL = eqSt.initAL = aL;
+    eqSt.curBL = eqSt.initBL = bL;
+    eqSt.curAR = eqSt.initAR = aR;
+    eqSt.curBR = eqSt.initBR = bR;
+    eqSt.trueSol = sol;
+    eqSt.undoStack = [];
     eqSt.log = [];
-    eqSt.freeFb = 'Équation générée ! Applique la même opération aux deux plateaux pour isoler x.';
+    eqSt.showCustom = false;
+    eqSt.fb = 'Nouvelle équation prête ! Garde la balance en équilibre pour trouver la valeur de x.';
   }
 
   function formatMember(a, b) {
@@ -1500,89 +1528,246 @@
     return parts.length ? parts.join(' ') : '0';
   }
 
+  function _drawPanObjectsSvg(panCx, panY, aVal, bVal) {
+    let svg = '';
+    const posX = aVal > 0 ? aVal : 0;
+    const negX = aVal < 0 ? Math.abs(aVal) : 0;
+    const pos1 = bVal > 0 ? bVal : 0;
+    const neg1 = bVal < 0 ? Math.abs(bVal) : 0;
+
+    // 1. Boîtes x (+x) posées à gauche du plateau
+    const boxSlotLeft = panCx - 76;
+    if (posX > 0 && posX <= 6) {
+      const bw = posX <= 4 ? 26 : 21;
+      const gap = 3;
+      for (let i = 0; i < posX; i++) {
+        const bx = boxSlotLeft + i * (bw + gap);
+        const by = panY - 28;
+        svg += `<rect x="${bx}" y="${by}" width="${bw}" height="26" rx="5" fill="#157a8a" stroke="#0e525d" stroke-width="1.6"/>
+          <text x="${bx + bw / 2}" y="${by + 18}" text-anchor="middle" font-size="${posX <= 4 ? 14 : 12}" font-weight="900" fill="#ffffff">x</text>`;
+      }
+    } else if (posX > 6) {
+      svg += `<rect x="${boxSlotLeft}" y="${panY - 30}" width="66" height="28" rx="6" fill="#157a8a" stroke="#0e525d" stroke-width="1.8"/>
+        <text x="${boxSlotLeft + 33}" y="${panY - 11}" text-anchor="middle" font-size="14" font-weight="900" fill="#ffffff">${posX} × x</text>`;
+    }
+
+    // 2. Poids (+1) posés à droite du plateau (forme poids de balance)
+    const wSlotStart = panCx + 8;
+    if (pos1 > 0 && pos1 <= 8) {
+      const cols = Math.min(4, pos1);
+      for (let i = 0; i < pos1; i++) {
+        const col = i % 4;
+        const row = Math.floor(i / 4);
+        const wx = wSlotStart + col * 18;
+        const wy = panY - 20 - row * 21;
+        svg += `<path d="M ${wx + 2} ${wy + 18} L ${wx + 15} ${wy + 18} L ${wx + 13} ${wy + 5} L ${wx + 4} ${wy + 5} Z" fill="#374151" stroke="#111827" stroke-width="1.2"/>
+          <circle cx="${wx + 8.5}" cy="${wy + 3.5}" r="2.8" fill="none" stroke="#374151" stroke-width="1.6"/>
+          <text x="${wx + 8.5}" y="${wy + 15}" text-anchor="middle" font-size="9.5" font-weight="900" fill="#ffffff">1</text>`;
+      }
+    } else if (pos1 > 8) {
+      svg += `<rect x="${wSlotStart}" y="${panY - 29}" width="66" height="27" rx="6" fill="#374151" stroke="#111827" stroke-width="1.6"/>
+        <text x="${wSlotStart + 33}" y="${panY - 11}" text-anchor="middle" font-size="13" font-weight="900" fill="#ffffff">${pos1} × (+1)</text>`;
+    }
+
+    // 3. Ballons hélium (−x) bleu-canard flottant vers le haut
+    if (negX > 0 && negX <= 5) {
+      for (let i = 0; i < negX; i++) {
+        const bx = panCx - 54 + i * 24;
+        const by = panY - 88 - (i % 2) * 10;
+        const tieX = panCx - 44 + i * 14;
+        svg += `<line x1="${bx}" y1="${by + 16}" x2="${tieX}" y2="${panY - 2}" stroke="#64748b" stroke-width="1.2"/>
+          <ellipse cx="${bx}" cy="${by}" rx="12" ry="15" fill="#0891b2" stroke="#155e75" stroke-width="1.5"/>
+          <ellipse cx="${bx - 4}" cy="${by - 5}" rx="3" ry="5" fill="rgba(255,255,255,0.32)"/>
+          <polygon points="${bx - 3},${by + 15} ${bx + 3},${by + 15} ${bx},${by + 19}" fill="#155e75"/>
+          <text x="${bx}" y="${by + 4}" text-anchor="middle" font-size="10.5" font-weight="900" fill="#ffffff">−x</text>`;
+      }
+    } else if (negX > 5) {
+      const bx = panCx - 38, by = panY - 92;
+      svg += `<line x1="${bx}" y1="${by + 18}" x2="${panCx - 32}" y2="${panY - 2}" stroke="#64748b" stroke-width="1.4"/>
+        <ellipse cx="${bx}" cy="${by}" rx="24" ry="17" fill="#0891b2" stroke="#155e75" stroke-width="1.6"/>
+        <text x="${bx}" y="${by + 4}" text-anchor="middle" font-size="11.5" font-weight="900" fill="#ffffff">${negX}×(−x)</text>`;
+    }
+
+    // 4. Ballons hélium (−1) rouge-corail flottant vers le haut
+    if (neg1 > 0 && neg1 <= 6) {
+      for (let i = 0; i < neg1; i++) {
+        const bx = panCx + 10 + (i % 3) * 23;
+        const by = panY - 86 - Math.floor(i / 3) * 32 - (i % 2) * 6;
+        const tieX = panCx + 16 + i * 7;
+        svg += `<line x1="${bx}" y1="${by + 15}" x2="${tieX}" y2="${panY - 2}" stroke="#78716c" stroke-width="1.15"/>
+          <ellipse cx="${bx}" cy="${by}" rx="11.5" ry="14.5" fill="#ea5838" stroke="#9a3412" stroke-width="1.5"/>
+          <ellipse cx="${bx - 3.5}" cy="${by - 5}" rx="2.8" ry="4.5" fill="rgba(255,255,255,0.32)"/>
+          <polygon points="${bx - 3},${by + 14} ${bx + 3},${by + 14} ${bx},${by + 18}" fill="#9a3412"/>
+          <text x="${bx}" y="${by + 4}" text-anchor="middle" font-size="10.5" font-weight="900" fill="#ffffff">−1</text>`;
+      }
+    } else if (neg1 > 6) {
+      const bx = panCx + 34, by = panY - 90;
+      svg += `<line x1="${bx}" y1="${by + 18}" x2="${panCx + 28}" y2="${panY - 2}" stroke="#78716c" stroke-width="1.4"/>
+        <ellipse cx="${bx}" cy="${by}" rx="25" ry="17" fill="#ea5838" stroke="#9a3412" stroke-width="1.6"/>
+        <text x="${bx}" y="${by + 4}" text-anchor="middle" font-size="11.5" font-weight="900" fill="#ffffff">${neg1}×(−1)</text>`;
+    }
+
+    return svg;
+  }
+
   function renderEqBalanceTab() {
-    const solved = (eqSt.curAL === 1 && eqSt.curBL === 0 && eqSt.curAR === 0) ||
-                   (eqSt.curAR === 1 && eqSt.curBR === 0 && eqSt.curAL === 0);
+    const wL = eqSt.curAL * eqSt.trueSol + eqSt.curBL;
+    const wR = eqSt.curAR * eqSt.trueSol + eqSt.curBR;
+    const diff = wL - wR;
+    const balanced = Math.abs(diff) < 1e-9;
+    const tiltDeg = balanced ? 0 : Math.max(-11, Math.min(11, -diff * 2.1));
+
+    const solved = balanced && (
+      (eqSt.curAL === 1 && eqSt.curBL === 0 && eqSt.curAR === 0) ||
+      (eqSt.curAR === 1 && eqSt.curBR === 0 && eqSt.curAL === 0)
+    );
     const solVal = (eqSt.curAL === 1 && eqSt.curBL === 0 && eqSt.curAR === 0) ? eqSt.curBR : eqSt.curBL;
     const leftTxt = formatMember(eqSt.curAL, eqSt.curBL);
     const rightTxt = formatMember(eqSt.curAR, eqSt.curBR);
-    const isFree = eqSt.mode === 'free';
+
+    // Géométrie Roberval (fléau pivote, plateaux restent horizontaux)
+    const cx = 290, cy = 192, arm = 148;
+    const rad = (tiltDeg * Math.PI) / 180;
+    const lx = cx - arm * Math.cos(rad);
+    const ly = cy - arm * Math.sin(rad);
+    const rx = cx + arm * Math.cos(rad);
+    const ry = cy + arm * Math.sin(rad);
+    const panOffY = 26;
+
+    const statusBg = balanced ? '#dcfce7' : '#fef2f2';
+    const statusFg = balanced ? '#166534' : '#991b1b';
+    const statusTxt = balanced ? 'En équilibre' : (diff > 0 ? 'Plateau gauche plus lourd' : 'Plateau droit plus lourd');
+
+    const panControlBox = (side, title, bg, bd) => {
+      const a = side === 'L' ? eqSt.curAL : eqSt.curAR;
+      const b = side === 'L' ? eqSt.curBL : eqSt.curBR;
+      const pX = a > 0 ? a : 0, nX = a < 0 ? Math.abs(a) : 0;
+      const p1 = b > 0 ? b : 0, n1 = b < 0 ? Math.abs(b) : 0;
+      const rowBtn = (icon, lbl, cnt, kind, delta) => `
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:5px; background:#ffffff; border:1px solid ${bd}; border-radius:9px; padding:4px 7px;">
+          <span style="font-size:0.78rem; font-weight:800; color:#0f172a; white-space:nowrap;">${icon} ${lbl}</span>
+          <div style="display:flex; align-items:center; gap:5px;">
+            <span style="font-size:0.82rem; font-weight:900; min-width:18px; text-align:center; color:#475569;">${cnt}</span>
+            <button type="button" onclick="mEqPanDelta('${side}','${kind}',${delta})" style="width:28px; height:26px; border-radius:7px; border:1.5px solid #d97706; background:#fef3c7; color:#78350f; font-weight:900; font-size:0.95rem; cursor:pointer; font-family:inherit; line-height:1;" title="Ajouter ${lbl}">+</button>
+          </div>
+        </div>`;
+      return `
+        <div style="background:${bg}; border:1.5px solid ${bd}; border-radius:13px; padding:9px 11px; display:flex; flex-direction:column; gap:6px;">
+          <div style="font-size:0.78rem; font-weight:900; color:#334155; text-align:center; text-transform:uppercase; letter-spacing:0.04em;">${title}</div>
+          <div style="display:grid; grid-template-columns:repeat(2, minmax(128px, 1fr)); gap:6px;">
+            ${rowBtn('🟦', 'Boîte x', pX, 'x', 1)}
+            ${rowBtn('⬛', 'Poids (+1)', p1, 'c', 1)}
+            ${rowBtn('🎈', 'Ballon (−x)', nX, 'x', -1)}
+            ${rowBtn('🎈', 'Ballon (−1)', n1, 'c', -1)}
+          </div>
+        </div>`;
+    };
+
+    const suggestedDiv = Math.abs(eqSt.curAL) > 1 && eqSt.curAR === 0 && eqSt.curBL === 0
+      ? Math.abs(eqSt.curAL)
+      : (Math.abs(eqSt.curAR) > 1 && eqSt.curAL === 0 && eqSt.curBR === 0 ? Math.abs(eqSt.curAR) : eqSt.divChoice);
 
     return `
-      <!-- Sélecteur de mode unifié (Guidé Pas-à-Pas / Libre + Générateur) -->
-      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; background:#f8fafc; border:1.5px solid #cbd5e1; border-radius:12px; padding:10px 14px;">
-        <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
-          <button type="button" class="btn ${!isFree ? 'btn-primary' : 'btn-secondary'}" style="padding:5px 12px; font-size:0.82rem;" onclick="mEqSetMode('guided')">🧭 Mode Guidé (Pas-à-Pas)</button>
-          <button type="button" class="btn ${isFree ? 'btn-primary' : 'btn-secondary'}" style="padding:5px 12px; font-size:0.82rem;" onclick="mEqSetMode('free')">🎛️ Mode Libre + Générateur</button>
-        </div>
-        ${!isFree ? `
+      <!-- Barre supérieure : Annuler / Recommencer / Personnaliser / Presets + 2 cases clés -->
+      <div style="background:#fdf8ee; border:1.5px solid #e7d8b9; border-radius:13px; padding:10px 13px; display:flex; flex-direction:column; gap:8px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">
           <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
-            ${EQ_BANK.map((e, i) => `<button type="button" class="btn ${eqSt.idx === i ? 'btn-primary' : 'btn-secondary'}" style="padding:4px 9px; font-size:0.78rem;" onclick="mEqSelect(${i})">${esc(e.label)}</button>`).join('')}
-            <button type="button" class="btn btn-secondary" style="padding:4px 9px; font-size:0.78rem;" onclick="mEqSelect(eqSt.idx)">↺</button>
-          </div>` : `
-          <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
-            <button type="button" class="btn ${eqSt.freeLevel === 1 ? 'btn-primary' : 'btn-secondary'}" style="padding:4px 10px; font-size:0.78rem;" onclick="mEqNewFree(1)">⭐ Niv. 1 (ax + b = d)</button>
-            <button type="button" class="btn ${eqSt.freeLevel === 2 ? 'btn-primary' : 'btn-secondary'}" style="padding:4px 10px; font-size:0.78rem;" onclick="mEqNewFree(2)">⭐⭐ Niv. 2 (ax + b = cx + d)</button>
-            <button type="button" class="btn btn-success" style="padding:4px 10px; font-size:0.78rem;" onclick="mEqNewFree(eqSt.freeLevel)">🎲 Nouvelle équation</button>
-          </div>`}
-      </div>
-
-      <!-- Balance visuelle SVG -->
-      <div style="background:#ffffff; border:1.8px solid #cbd5e1; border-radius:15px; padding:10px; text-align:center;">
-        <svg viewBox="0 0 460 155" style="width:100%; max-width:500px; height:auto; display:block; margin:0 auto;">
-          <polygon points="210,145 250,145 230,98" fill="#334155"/>
-          <line x1="75" y1="98" x2="385" y2="98" stroke="#0f172a" stroke-width="4" stroke-linecap="round"/>
-          <circle cx="230" cy="98" r="7" fill="#f59e0b"/>
-          <rect x="45" y="42" width="140" height="44" rx="10" fill="#dbeafe" stroke="#2563eb" stroke-width="2.4"/>
-          <text x="115" y="70" text-anchor="middle" font-size="17" font-weight="900" font-family="monospace" fill="#1e3a8a">${esc(leftTxt)}</text>
-          <line x1="115" y1="86" x2="115" y2="98" stroke="#2563eb" stroke-width="2.5"/>
-          <rect x="212" y="48" width="36" height="32" rx="8" fill="#0f172a"/>
-          <text x="230" y="70" text-anchor="middle" font-size="18" font-weight="900" fill="#fde047">=</text>
-          <rect x="275" y="42" width="140" height="44" rx="10" fill="#dcfce7" stroke="#16a34a" stroke-width="2.4"/>
-          <text x="345" y="70" text-anchor="middle" font-size="17" font-weight="900" font-family="monospace" fill="#14532d">${esc(rightTxt)}</text>
-          <line x1="345" y1="86" x2="345" y2="98" stroke="#16a34a" stroke-width="2.5"/>
-        </svg>
-      </div>
-
-      ${!isFree ? `
-        <!-- Opérations guidées des deux côtés -->
-        <div style="display:flex; justify-content:center; gap:8px; flex-wrap:wrap; background:#eef2ff; border:1.8px solid #818cf8; border-radius:13px; padding:11px;">
-          <span style="font-size:0.82rem; font-weight:900; color:#1e1b4b; width:100%; text-align:center;">⚖️ Applique la MÊME opération aux deux plateaux :</span>
-          ${eqSt.curAR !== 0 ? `<button type="button" class="btn btn-primary" style="padding:6px 12px; font-size:0.82rem;" onclick="mEqOp('subX', ${eqSt.curAR})">${eqSt.curAR > 0 ? '− ' + eqSt.curAR : '+ ' + Math.abs(eqSt.curAR)}x des deux côtés</button>` : ''}
-          ${eqSt.curBL !== 0 ? `<button type="button" class="btn btn-primary" style="padding:6px 12px; font-size:0.82rem;" onclick="mEqOp('addC', ${-eqSt.curBL})">${eqSt.curBL > 0 ? '− ' + eqSt.curBL : '+ ' + Math.abs(eqSt.curBL)} des deux côtés</button>` : ''}
-          ${eqSt.curBL === 0 && eqSt.curAR === 0 && Math.abs(eqSt.curAL) > 1 ? `<button type="button" class="btn btn-success" style="padding:6px 14px; font-size:0.84rem;" onclick="mEqOp('divA', ${eqSt.curAL})">÷ ${eqSt.curAL} des deux côtés</button>` : ''}
-        </div>` : `
-        <!-- Opérations libres personnalisées des deux côtés -->
-        <div style="background:#eef2ff; border:1.8px solid #818cf8; border-radius:13px; padding:12px; display:flex; flex-direction:column; gap:10px;">
-          <div style="font-size:0.82rem; font-weight:900; color:#1e1b4b; text-align:center;">🎛️ Choisis librement l’opération à appliquer des deux côtés :</div>
-          <div style="display:flex; flex-wrap:wrap; gap:8px; justify-content:center; align-items:center;">
-            <div style="display:inline-flex; align-items:center; gap:5px; background:#ffffff; padding:5px 8px; border-radius:10px; border:1.5px solid #c7d2fe;">
-              <input type="number" id="mEqInC" value="${eqSt.freeCustomC}" style="width:58px; padding:4px 6px; border:1.5px solid #94a3b8; border-radius:7px; font-weight:900; text-align:center;" oninput="mEqSetCustom('c', this.value)">
-              <button type="button" class="btn btn-primary" style="padding:5px 10px; font-size:0.8rem;" ${solved ? 'disabled' : ''} onclick="mEqFreeOp('addC', 1)">+ Nombre</button>
-              <button type="button" class="btn btn-primary" style="padding:5px 10px; font-size:0.8rem;" ${solved ? 'disabled' : ''} onclick="mEqFreeOp('addC', -1)">− Nombre</button>
-            </div>
-            <div style="display:inline-flex; align-items:center; gap:5px; background:#ffffff; padding:5px 8px; border-radius:10px; border:1.5px solid #c7d2fe;">
-              <input type="number" id="mEqInX" value="${eqSt.freeCustomX}" style="width:54px; padding:4px 6px; border:1.5px solid #94a3b8; border-radius:7px; font-weight:900; text-align:center;" oninput="mEqSetCustom('x', this.value)">
-              <span style="font-weight:900; color:#4338ca;">x</span>
-              <button type="button" class="btn btn-secondary" style="padding:5px 10px; font-size:0.8rem;" ${solved ? 'disabled' : ''} onclick="mEqFreeOp('addX', 1)">+ …x</button>
-              <button type="button" class="btn btn-secondary" style="padding:5px 10px; font-size:0.8rem;" ${solved ? 'disabled' : ''} onclick="mEqFreeOp('addX', -1)">− …x</button>
-            </div>
-            <div style="display:inline-flex; align-items:center; gap:5px; background:#ffffff; padding:5px 8px; border-radius:10px; border:1.5px solid #86efac;">
-              <span style="font-weight:900; color:#15803d;">÷</span>
-              <input type="number" id="mEqInDiv" value="${eqSt.freeCustomDiv}" style="width:54px; padding:4px 6px; border:1.5px solid #94a3b8; border-radius:7px; font-weight:900; text-align:center;" oninput="mEqSetCustom('div', this.value)">
-              <button type="button" class="btn btn-success" style="padding:5px 11px; font-size:0.8rem;" ${solved ? 'disabled' : ''} onclick="mEqFreeOp('divA', 1)">Diviser</button>
-            </div>
+            <button type="button" class="btn btn-secondary" ${eqSt.undoStack.length === 0 ? 'disabled' : ''} style="padding:5px 11px; font-size:0.8rem;" onclick="mEqUndo()">↩ Annuler</button>
+            <button type="button" class="btn btn-secondary" style="padding:5px 11px; font-size:0.8rem;" onclick="mEqRestart()">↺ Recommencer</button>
+            <button type="button" class="btn ${eqSt.showCustom ? 'btn-primary' : 'btn-secondary'}" style="padding:5px 11px; font-size:0.8rem;" onclick="mEqToggleCustom()">✏️ Personnaliser</button>
+            <button type="button" class="btn btn-success" style="padding:5px 10px; font-size:0.8rem;" onclick="mEqNewFree(1)">🎲 Niv. 1</button>
+            <button type="button" class="btn btn-success" style="padding:5px 10px; font-size:0.8rem;" onclick="mEqNewFree(2)">🎲 Niv. 2</button>
           </div>
-          <div style="font-size:0.8rem; font-weight:800; color:#312e81; text-align:center;">💡 ${esc(eqSt.freeFb)}</div>
-        </div>`}
+          <div style="display:flex; gap:5px; flex-wrap:wrap;">
+            ${EQ_BANK.map((e, i) => `<button type="button" class="btn ${eqSt.idx === i && eqSt.initAL === e.aL && eqSt.initBL === e.bL && eqSt.initAR === e.aR ? 'btn-primary' : 'btn-secondary'}" style="padding:3px 8px; font-size:0.74rem;" onclick="mEqSelect(${i})">${esc(e.label)}</button>`).join('')}
+          </div>
+        </div>
+
+        <div style="display:flex; gap:14px; flex-wrap:wrap; align-items:center; padding-top:4px; border-top:1px dashed #e2cfa8;">
+          <label style="display:inline-flex; align-items:center; gap:6px; font-size:0.82rem; font-weight:800; color:#1e293b; cursor:pointer; background:#ffffff; border:1.4px solid ${eqSt.syncBoth ? '#4f46e5' : '#cbd5e1'}; padding:4px 11px; border-radius:999px;">
+            <input type="checkbox" ${eqSt.syncBoth ? 'checked' : ''} onchange="mEqToggleOpt('syncBoth', this.checked)">
+            <span>⚖️ Agir sur les deux plateaux en même temps</span>
+          </label>
+          <label style="display:inline-flex; align-items:center; gap:6px; font-size:0.82rem; font-weight:800; color:#1e293b; cursor:pointer; background:#ffffff; border:1.4px solid ${eqSt.showEquation ? '#059669' : '#cbd5e1'}; padding:4px 11px; border-radius:999px;">
+            <input type="checkbox" ${eqSt.showEquation ? 'checked' : ''} onchange="mEqToggleOpt('showEquation', this.checked)">
+            <span>👁️ Afficher l’équation</span>
+          </label>
+        </div>
+
+        ${eqSt.showCustom ? `
+          <div style="background:#ffffff; border:1.5px solid #a5b4fc; border-radius:10px; padding:9px 11px; display:flex; align-items:center; gap:7px; flex-wrap:wrap; font-size:0.82rem; font-weight:800;">
+            <span>Créer :</span>
+            <input type="number" id="mEqCustAL" value="${eqSt.curAL}" style="width:52px; padding:4px; text-align:center; border:1.4px solid #94a3b8; border-radius:7px; font-weight:900;"> x +
+            <input type="number" id="mEqCustBL" value="${eqSt.curBL}" style="width:54px; padding:4px; text-align:center; border:1.4px solid #94a3b8; border-radius:7px; font-weight:900;">
+            <span style="font-size:1.1rem; color:#4f46e5;">=</span>
+            <input type="number" id="mEqCustAR" value="${eqSt.curAR}" style="width:52px; padding:4px; text-align:center; border:1.4px solid #94a3b8; border-radius:7px; font-weight:900;"> x +
+            <input type="number" id="mEqCustBR" value="${eqSt.curBR}" style="width:54px; padding:4px; text-align:center; border:1.4px solid #94a3b8; border-radius:7px; font-weight:900;">
+            <button type="button" class="btn btn-primary" style="padding:4px 11px; font-size:0.78rem;" onclick="mEqApplyCustom()">✓ Appliquer</button>
+          </div>` : ''}
+      </div>
+
+      <!-- Commandes Plateau gauche / Plateau droit -->
+      <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(280px, 1fr)); gap:10px;">
+        ${panControlBox('L', 'Plateau gauche', '#f3f0f8', '#d8cfe8')}
+        ${panControlBox('R', 'Plateau droit',  '#fdf4e3', '#ecd6ac')}
+      </div>
+
+      <!-- Scène SVG Balance aux ballons hélium -->
+      <div style="background:#faf4e8; border:1.8px solid #e2cfa8; border-radius:16px; padding:10px 12px 12px; text-align:center; position:relative;">
+        ${eqSt.showEquation ? `
+          <div style="display:inline-flex; align-items:center; gap:10px; background:#ffffff; border:2px solid ${balanced ? '#15803d' : '#dc2626'}; border-radius:12px; padding:5px 16px; font-family:monospace; font-size:1.25rem; font-weight:900; color:#0f172a; margin-bottom:4px; box-shadow:0 3px 10px rgba(0,0,0,0.08);">
+            <span style="color:#1e3a8a;">${esc(leftTxt)}</span>
+            <span style="color:${balanced ? '#15803d' : '#dc2626'};">${balanced ? '=' : (diff > 0 ? '>' : '<')}</span>
+            <span style="color:#14532d;">${esc(rightTxt)}</span>
+          </div>` : ''}
+
+        <svg viewBox="0 0 580 265" style="width:100%; max-width:660px; height:auto; display:block; margin:0 auto;">
+          <!-- Socle bois -->
+          <rect x="235" y="236" width="110" height="12" rx="5" fill="#7c4a21"/>
+          <polygon points="262,238 318,238 290,192" fill="#8b5a2b" stroke="#5c3614" stroke-width="2"/>
+
+          <!-- Fléau pivotant -->
+          <line x1="${lx.toFixed(1)}" y1="${ly.toFixed(1)}" x2="${rx.toFixed(1)}" y2="${ry.toFixed(1)}" stroke="#8b5a2b" stroke-width="8" stroke-linecap="round"/>
+          <!-- Supports verticaux des plateaux -->
+          <line x1="${lx.toFixed(1)}" y1="${ly.toFixed(1)}" x2="${lx.toFixed(1)}" y2="${(ly - panOffY).toFixed(1)}" stroke="#8b5a2b" stroke-width="5"/>
+          <line x1="${rx.toFixed(1)}" y1="${ry.toFixed(1)}" x2="${rx.toFixed(1)}" y2="${(ry - panOffY).toFixed(1)}" stroke="#8b5a2b" stroke-width="5"/>
+          <!-- Pivot central -->
+          <circle cx="${cx}" cy="${cy}" r="9" fill="#10b981" stroke="#5c3614" stroke-width="3"/>
+
+          <!-- Plateau gauche horizontal -->
+          <rect x="${(lx - 88).toFixed(1)}" y="${(ly - panOffY - 4).toFixed(1)}" width="176" height="9" rx="4.5" fill="#8b5a2b" stroke="#5c3614" stroke-width="1.5"/>
+          ${_drawPanObjectsSvg(lx, ly - panOffY - 4, eqSt.curAL, eqSt.curBL)}
+
+          <!-- Plateau droit horizontal -->
+          <rect x="${(rx - 88).toFixed(1)}" y="${(ry - panOffY - 4).toFixed(1)}" width="176" height="9" rx="4.5" fill="#8b5a2b" stroke="#5c3614" stroke-width="1.5"/>
+          ${_drawPanObjectsSvg(rx, ry - panOffY - 4, eqSt.curAR, eqSt.curBR)}
+
+          <!-- Pastille état d'équilibre -->
+          <rect x="200" y="229" width="180" height="26" rx="13" fill="${statusBg}" stroke="${balanced ? '#16a34a' : '#ef4444'}" stroke-width="1.6"/>
+          <text x="290" y="246" text-anchor="middle" font-size="12" font-weight="900" fill="${statusFg}">${statusTxt}</text>
+        </svg>
+
+        <div style="font-size:0.8rem; font-weight:800; color:#475569; margin-top:2px;">💡 ${esc(eqSt.fb)}</div>
+      </div>
+
+      <!-- Barre inférieure : Partager chaque plateau en N parts égales + Retourner signes -->
+      <div style="background:#ffffff; border:1.5px solid #cbd5e1; border-radius:13px; padding:9px 13px; display:flex; justify-content:center; align-items:center; flex-wrap:wrap; gap:8px;">
+        <span style="font-size:0.84rem; font-weight:800; color:#1e293b;">Partager chaque plateau en</span>
+        <select id="mEqDivSel" onchange="mEqSetDivChoice(this.value)" style="padding:5px 10px; border-radius:9px; border:1.5px solid #d97706; background:#fef3c7; font-weight:900; font-size:0.86rem; color:#78350f; font-family:inherit;">
+          ${[2, 3, 4, 5, 6].map(n => `<option value="${n}" ${suggestedDiv === n ? 'selected' : ''}>${n}</option>`).join('')}
+        </select>
+        <span style="font-size:0.84rem; font-weight:800; color:#1e293b;">parts égales</span>
+        <button type="button" class="btn btn-success" style="padding:6px 15px; font-size:0.84rem; font-weight:900;" onclick="mEqDivideBoth()">÷ Partager</button>
+        ${(eqSt.curAL < 0 || eqSt.curAR < 0) ? `<button type="button" class="btn btn-secondary" style="padding:6px 12px; font-size:0.82rem;" onclick="mEqFlipSigns()">± Opposer les deux plateaux (× −1)</button>` : ''}
+      </div>
 
       ${solved ? `
-        <div style="background:#dcfce7; border:2px solid #16a34a; border-radius:12px; padding:11px 14px; text-align:center; font-weight:900; color:#14532d; font-size:1rem;">
-          🏆 Équation résolue : <strong>x = ${solVal}</strong> ! (Balance toujours en équilibre)
+        <div style="background:#dcfce7; border:2px solid #16a34a; border-radius:12px; padding:11px 14px; text-align:center; font-weight:900; color:#14532d; font-size:1.05rem;">
+          🏆 Équation résolue : <strong>x = ${solVal}</strong> ! (Balance parfaitement en équilibre)
         </div>` : ''}
 
       ${eqSt.log.length ? `
-        <div style="background:#f8fafc; border:1.4px solid #cbd5e1; border-radius:11px; padding:9px 13px; font-family:monospace; font-size:0.86rem; font-weight:800; color:#334155;">
+        <div style="background:#f8fafc; border:1.4px solid #cbd5e1; border-radius:11px; padding:8px 12px; font-family:monospace; font-size:0.84rem; font-weight:800; color:#334155; max-height:110px; overflow:auto;">
           ${eqSt.log.map(line => `<div>→ ${esc(line)}</div>`).join('')}
         </div>` : ''}`;
   }
@@ -1659,7 +1844,7 @@
    * ENREGISTREMENTS AUTOMATIQUES (ZÉRO SURCHARGE)
    * ======================================================================== */
   if (typeof window.registerManipTab === 'function') {
-    window.registerManipTab({ id: 'eqbal', label: '⚖️ Balance d’Équations', render: renderEqBalanceTab });
+    window.registerManipTab({ id: 'eqbal', label: '🎈 Balance d’Équations', render: renderEqBalanceTab });
   }
 
   if (typeof window.registerCmdTool === 'function') {
@@ -1698,58 +1883,89 @@
   window.hmSet = (k, v) => { if (k === 'ch') hmSt.chId = v; else hmSt.dueText = v; };
   window.printHomeworkNoScreenPdf = printHomeworkNoScreenPdf;
 
-  window.mEqSelect = (i) => { eqSt.mode = 'guided'; loadEqPreset(i); refreshManip(); };
-  window.mEqSetMode = (m) => {
-    eqSt.mode = (m === 'free') ? 'free' : 'guided';
-    if (eqSt.mode === 'free') genFreeEq(eqSt.freeLevel);
-    else loadEqPreset(eqSt.idx);
+  window.mEqSelect = (i) => { loadEqPreset(i); refreshManip(); };
+  window.mEqSetMode = () => { refreshManip(); };
+  window.mEqNewFree = (lvl) => { genFreeEq(lvl || 2); refreshManip(); };
+  window.mEqRestart = () => {
+    _eqPushUndo();
+    eqSt.curAL = eqSt.initAL; eqSt.curBL = eqSt.initBL;
+    eqSt.curAR = eqSt.initAR; eqSt.curBR = eqSt.initBR;
+    eqSt.log = [];
+    eqSt.fb = 'Plateau remis à l’équation de départ.';
     refreshManip();
   };
-  window.mEqNewFree = (lvl) => { eqSt.mode = 'free'; genFreeEq(lvl); refreshManip(); };
-  window.mEqSetCustom = (k, v) => {
-    const n = Number(v);
-    if (k === 'c') eqSt.freeCustomC = isNaN(n) ? 0 : n;
-    else if (k === 'x') eqSt.freeCustomX = isNaN(n) ? 0 : n;
-    else if (k === 'div') eqSt.freeCustomDiv = isNaN(n) ? 1 : n;
+  window.mEqUndo = () => {
+    if (!eqSt.undoStack.length) return;
+    const prev = eqSt.undoStack.pop();
+    eqSt.curAL = prev.curAL; eqSt.curBL = prev.curBL;
+    eqSt.curAR = prev.curAR; eqSt.curBR = prev.curBR;
+    eqSt.fb = prev.fb;
+    eqSt.log = eqSt.log.slice(0, prev.logLen);
+    refreshManip();
   };
-  window.mEqFreeOp = (kind, sign) => {
-    if (kind === 'addC') {
-      const val = (Number(eqSt.freeCustomC) || 0) * sign;
-      if (!val) return;
-      eqSt.curBL += val; eqSt.curBR += val;
-      eqSt.log.push(`On ${val > 0 ? 'ajoute ' + val : 'soustrait ' + Math.abs(val)} des deux côtés → ${formatMember(eqSt.curAL, eqSt.curBL)} = ${formatMember(eqSt.curAR, eqSt.curBR)}`);
-      eqSt.freeFb = 'Bien joué : la balance reste équilibrée !';
-    } else if (kind === 'addX') {
-      const val = (Number(eqSt.freeCustomX) || 0) * sign;
-      if (!val) return;
-      eqSt.curAL += val; eqSt.curAR += val;
-      eqSt.log.push(`On ${val > 0 ? 'ajoute ' + val : 'soustrait ' + Math.abs(val)}x des deux côtés → ${formatMember(eqSt.curAL, eqSt.curBL)} = ${formatMember(eqSt.curAR, eqSt.curBR)}`);
-      eqSt.freeFb = 'Les termes en x ont été déplacés en gardant l’équilibre !';
-    } else if (kind === 'divA') {
-      const val = Number(eqSt.freeCustomDiv) || 0;
-      if (!val) { eqSt.freeFb = '⚠️ Impossible de diviser par 0 !'; refreshManip(); return; }
-      if (eqSt.curAL % val !== 0 || eqSt.curBL % val !== 0 || eqSt.curAR % val !== 0 || eqSt.curBR % val !== 0) {
-        eqSt.freeFb = `⚠️ Diviser par ${val} ici donnerait des décimaux : isole d’abord les x d’un seul côté !`;
-        refreshManip();
-        return;
-      }
-      eqSt.curAL /= val; eqSt.curBL /= val; eqSt.curAR /= val; eqSt.curBR /= val;
-      eqSt.log.push(`On divise par ${val} des deux côtés → ${formatMember(eqSt.curAL, eqSt.curBL)} = ${formatMember(eqSt.curAR, eqSt.curBR)}`);
-      eqSt.freeFb = 'Division équilibrée appliquée aux deux plateaux !';
+  window.mEqToggleOpt = (k, val) => { eqSt[k] = !!val; refreshManip(); };
+  window.mEqToggleCustom = () => { eqSt.showCustom = !eqSt.showCustom; refreshManip(); };
+  window.mEqApplyCustom = () => {
+    const aL = parseInt(document.getElementById('mEqCustAL')?.value, 10) || 0;
+    const bL = parseInt(document.getElementById('mEqCustBL')?.value, 10) || 0;
+    const aR = parseInt(document.getElementById('mEqCustAR')?.value, 10) || 0;
+    const bR = parseInt(document.getElementById('mEqCustBR')?.value, 10) || 0;
+    if (aL === aR) {
+      eqSt.fb = '⚠️ Choisis des nombres de boîtes x différents à gauche et à droite pour obtenir une solution unique.';
+      refreshManip();
+      return;
+    }
+    eqSt.curAL = eqSt.initAL = aL; eqSt.curBL = eqSt.initBL = bL;
+    eqSt.curAR = eqSt.initAR = aR; eqSt.curBR = eqSt.initBR = bR;
+    eqSt.trueSol = (bR - bL) / (aL - aR);
+    eqSt.undoStack = [];
+    eqSt.log = [];
+    eqSt.showCustom = false;
+    eqSt.fb = 'Équation personnalisée prête sur la balance !';
+    refreshManip();
+  };
+  window.mEqSetDivChoice = (v) => { eqSt.divChoice = Math.max(2, parseInt(v, 10) || 2); };
+  window.mEqPanDelta = (side, kind, delta) => {
+    _eqPushUndo();
+    const doL = eqSt.syncBoth || side === 'L';
+    const doR = eqSt.syncBoth || side === 'R';
+    if (kind === 'x') {
+      if (doL) eqSt.curAL += delta;
+      if (doR) eqSt.curAR += delta;
+    } else {
+      if (doL) eqSt.curBL += delta;
+      if (doR) eqSt.curBR += delta;
+    }
+    const objLbl = kind === 'x' ? (delta > 0 ? '+x (boîte)' : '−x (ballon)') : (delta > 0 ? '+1 (poids)' : '−1 (ballon)');
+    if (eqSt.syncBoth) {
+      eqSt.log.push(`Des deux côtés : ${objLbl} → ${formatMember(eqSt.curAL, eqSt.curBL)} = ${formatMember(eqSt.curAR, eqSt.curBR)}`);
+      eqSt.fb = `Action symétrique (${objLbl}) : les paires nulles se simplifient et la balance reste équilibrée !`;
+    } else {
+      eqSt.fb = `Action uniquement sur le plateau ${side === 'L' ? 'gauche' : 'droit'} : observe comment la balance penche !`;
     }
     refreshManip();
   };
-  window.mEqOp = (kind, val) => {
-    if (kind === 'subX') {
-      eqSt.curAL -= val; eqSt.curAR -= val;
-      eqSt.log.push(`On soustrait ${val}x des deux côtés → ${formatMember(eqSt.curAL, eqSt.curBL)} = ${formatMember(eqSt.curAR, eqSt.curBR)}`);
-    } else if (kind === 'addC') {
-      eqSt.curBL += val; eqSt.curBR += val;
-      eqSt.log.push(`On ${val >= 0 ? 'ajoute ' + val : 'soustrait ' + Math.abs(val)} des deux côtés → ${formatMember(eqSt.curAL, eqSt.curBL)} = ${formatMember(eqSt.curAR, eqSt.curBR)}`);
-    } else if (kind === 'divA' && val !== 0) {
-      eqSt.curAL = eqSt.curAL / val; eqSt.curBR = eqSt.curBR / val;
-      eqSt.log.push(`On divise par ${val} des deux côtés → x = ${eqSt.curBR}`);
+  window.mEqDivideBoth = () => {
+    const sel = document.getElementById('mEqDivSel');
+    const n = Math.max(2, parseInt(sel ? sel.value : eqSt.divChoice, 10) || 2);
+    eqSt.divChoice = n;
+    if (eqSt.curAL % n !== 0 || eqSt.curBL % n !== 0 || eqSt.curAR % n !== 0 || eqSt.curBR % n !== 0) {
+      eqSt.fb = `⚠️ Impossible de partager équitablement en ${n} parts entières : isole d’abord les boîtes x d’un seul côté !`;
+      refreshManip();
+      return;
     }
+    _eqPushUndo();
+    eqSt.curAL /= n; eqSt.curBL /= n; eqSt.curAR /= n; eqSt.curBR /= n;
+    eqSt.log.push(`Partage ÷ ${n} des deux plateaux → ${formatMember(eqSt.curAL, eqSt.curBL)} = ${formatMember(eqSt.curAR, eqSt.curBR)}`);
+    eqSt.fb = `Bravo ! Chaque plateau a été partagé en ${n} parts égales.`;
+    refreshManip();
+  };
+  window.mEqFlipSigns = () => {
+    _eqPushUndo();
+    eqSt.curAL = -eqSt.curAL; eqSt.curBL = -eqSt.curBL;
+    eqSt.curAR = -eqSt.curAR; eqSt.curBR = -eqSt.curBR;
+    eqSt.log.push(`Opposé (× −1) des deux plateaux → ${formatMember(eqSt.curAL, eqSt.curBL)} = ${formatMember(eqSt.curAR, eqSt.curBR)}`);
+    eqSt.fb = 'Les signes des deux plateaux ont été inversés (poids ↔ ballons) en conservant l’équilibre !';
     refreshManip();
   };
 
