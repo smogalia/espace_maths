@@ -20,22 +20,28 @@
   <!-- ==================== CALCULATRICE COLLÈGE PLUS SOLAIRE (100 % HORS-LIGNE — v101) ==================== -->
   <div class="calc-widget" id="calcWidget" role="region" aria-label="Calculatrice Collège Plus Solaire" style="--cs:0.8;">
     <div class="calc-header" id="calcDragHandle">
-      <div class="calc-header-left">
-        <span class="calc-header-title" id="calcHeaderTitle">🧮 TI-Collège+</span>
-        <span class="calc-mini-res" id="calcMiniRes" onclick="toggleCalcMinimize(false)" title="Cliquer pour rouvrir la calculatrice"></span>
+      <div class="calc-header-row-top">
+        <div class="calc-header-left">
+          <span class="calc-header-title" id="calcHeaderTitle">🧮 TI-Collège+</span>
+          <span class="calc-mini-res" id="calcMiniRes" onclick="toggleCalcMinimize(false)" title="Cliquer pour rouvrir la calculatrice"></span>
+        </div>
+        <div class="calc-header-primary">
+          <button type="button" class="calc-brand-btn" id="btnCalcBrand" onclick="toggleCalcBrand()" title="Basculer entre le modèle TI-Collège Plus et Casio fx-92 Collège">TI ⇄ Casio</button>
+          <button type="button" class="calc-guide-btn" id="btnCalcMinimize" onclick="toggleCalcMinimize()" title="Réduire en pilule flottante sans perdre le calcul">➖</button>
+          <button type="button" class="calc-close" onclick="toggleCalc(false)" aria-label="Fermer la calculatrice" title="Fermer la calculatrice">✕</button>
+        </div>
       </div>
-      <div class="calc-header-actions">
-        <button type="button" class="calc-brand-btn" id="btnCalcBrand" onclick="toggleCalcBrand()" title="Basculer entre le modèle TI-Collège Plus et Casio fx-92 Collège">TI ⇄ Casio</button>
+      <div class="calc-header-row-tools">
         <div class="calc-zoom-group" title="Ajuster la taille de la calculatrice (ou tirer le coin bas-droit)">
           <button type="button" class="calc-zoom-btn" onclick="adjustCalcScale(-0.1)" aria-label="Réduire la calculatrice" title="Réduire (−10 %)">−</button>
           <button type="button" class="calc-zoom-val" id="calcScaleLabel" onclick="cycleCalcScalePreset()" title="Cliquer pour alterner : Compact (65 %) / Normal (80 %) / TBI (105 %)">80%</button>
           <button type="button" class="calc-zoom-btn" onclick="adjustCalcScale(0.1)" aria-label="Agrandir la calculatrice" title="Agrandir (+10 %)">+</button>
         </div>
-        <button type="button" class="calc-guide-btn" id="btnCalcBigLcd" onclick="toggleCalcBigLcd()" title="Mode Grand Écran LCD (ultra-lisible au TBI)">🖥️</button>
-        <button type="button" class="calc-guide-btn" id="btnCalcKeys" onclick="toggleCalcKeyTrail()" title="Afficher / Masquer le fil des touches pressées au TBI">⌨️</button>
-        <button type="button" class="calc-guide-btn" id="btnCalcMemoGuide" onclick="openCalcGuideModal()" title="Ouvrir le mémo des touches Casio fx-92 et TI-Collège">📱</button>
-        <button type="button" class="calc-guide-btn" id="btnCalcMinimize" onclick="toggleCalcMinimize()" title="Réduire en pilule flottante sans perdre le calcul">➖</button>
-        <button type="button" class="calc-close" onclick="toggleCalc(false)" aria-label="Fermer">✕</button>
+        <div class="calc-header-tools-right">
+          <button type="button" class="calc-guide-btn" id="btnCalcBigLcd" onclick="toggleCalcBigLcd()" title="Mode Grand Écran LCD (ultra-lisible au TBI)">🖥️</button>
+          <button type="button" class="calc-guide-btn" id="btnCalcKeys" onclick="toggleCalcKeyTrail()" title="Afficher / Masquer le fil des touches pressées au TBI">⌨️</button>
+          <button type="button" class="calc-guide-btn" id="btnCalcMemoGuide" onclick="openCalcGuideModal()" title="Ouvrir le mémo des touches Casio fx-92 et TI-Collège">📱</button>
+        </div>
       </div>
     </div>
 

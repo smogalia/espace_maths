@@ -300,6 +300,103 @@
           ]
         };
       }
+    },
+    {
+      id: 'cosinus_angle',
+      icon: '🧭',
+      short: 'Cosinus — Calculer un angle (Arccos)',
+      title: 'Cosinus d’un angle aigu — Calculer une mesure d’angle (Arccos)',
+      gen() {
+        const cases = [
+          { adj: 5, hyp: 10, ang: 60 },
+          { adj: 4, hyp: 8,  ang: 60 },
+          { adj: 6, hyp: 10, ang: 53 },
+          { adj: 8, hyp: 10, ang: 37 },
+          { adj: 7, hyp: 10, ang: 46 }
+        ];
+        const c = pick(cases);
+        const ratio = fFr(c.adj / c.hyp);
+        return {
+          enonce: `Soit un triangle <strong>RST</strong> rectangle en <strong>R</strong> tel que <strong>RS = ${c.adj} cm</strong> et <strong>ST = ${c.hyp} cm</strong>. Calculer la mesure de l’angle <strong>RŜT</strong> (arrondie au degré près).`,
+          steps: [
+            { tag: '1. Hypothèse & Repérage', full: `Dans le triangle RST rectangle en R, [ST] est l’hypoténuse et [RS] est le côté adjacent à l’angle RŜT.`, tpl: `Dans le triangle RST rectangle en {0}, le côté adjacent à RŜT est [{1}] et l’hypoténuse est [ST].`, blanks: [{ ans: 'R', ph: 'R', w: 54 }, { ans: 'RS', alts: ['SR'], ph: 'RS', w: 66 }] },
+            { tag: '2. Formule du cosinus', full: `cos(RŜT) = côté adjacent / hypoténuse = RS / ST.`, tpl: `cos(RŜT) = {0} / ST.`, blanks: [{ ans: 'RS', alts: ['SR'], ph: 'adj', w: 66 }] },
+            { tag: '3. Substitution', full: `cos(RŜT) = ${c.adj} / ${c.hyp} = ${ratio}.`, tpl: `cos(RŜT) = ${c.adj} / {0} = ${ratio}.`, blanks: [{ ans: String(c.hyp), ph: 'hyp', w: 66 }] },
+            { tag: '4. Arccos & Conclusion', full: `Avec la touche Arccos (cos⁻¹) : RŜT = arccos(${ratio}) ≈ ${c.ang}°.`, tpl: `À la calculatrice (Arccos / cos⁻¹) : RŜT ≈ {0}°.`, blanks: [{ ans: String(c.ang), ph: 'angle', w: 72 }] }
+          ]
+        };
+      }
+    },
+    {
+      id: 'volume_pyr',
+      icon: '🧊',
+      short: 'Volume d’une pyramide (÷ 3)',
+      title: 'Calculer le volume d’une pyramide à base rectangulaire (÷ 3)',
+      gen() {
+        const L = pick([6, 8, 9, 10, 12]);
+        const l = pick([3, 4, 5, 6]);
+        const h = pick([3, 6, 9, 12]);
+        const aireB = L * l;
+        const vol = (aireB * h) / 3;
+        return {
+          enonce: `Une pyramide a pour base un rectangle de <strong>${L} cm</strong> sur <strong>${l} cm</strong> et une hauteur de <strong>${h} cm</strong>. Calculer son <strong>volume</strong> en cm³.`,
+          steps: [
+            { tag: '1. Aire de la base', full: `La base est un rectangle : Aire_base = ${L} × ${l} = ${aireB} cm².`, tpl: `Aire de la base rectangulaire : A = ${L} × ${l} = {0} cm².`, blanks: [{ ans: String(aireB), ph: 'aire', w: 74 }] },
+            { tag: '2. Formule du volume', full: `Volume d’une pyramide : V = (Aire_base × hauteur) ÷ 3.`, tpl: `Pour une pyramide (solide pointu), on divise par {0} : V = (A × h) ÷ 3.`, blanks: [{ ans: '3', ph: '?', w: 56 }] },
+            { tag: '3. Calcul', full: `V = (${aireB} × ${h}) ÷ 3 = ${aireB * h} ÷ 3 = ${vol} cm³.`, tpl: `V = (${aireB} × ${h}) ÷ 3 = {0} cm³.`, blanks: [{ ans: String(vol), ph: 'volume', w: 78 }] },
+            { tag: '4. Conclusion', full: `Le volume de cette pyramide est exactement de ${vol} cm³.`, tpl: `Phrase réponse : le volume est de {0} cm³.`, blanks: [{ ans: String(vol), ph: 'volume', w: 78 }] }
+          ]
+        };
+      }
+    },
+    {
+      id: 'mediane_etendue',
+      icon: '📊',
+      short: 'Médiane & Étendue (Stats)',
+      title: 'Déterminer la médiane et l’étendue d’une série statistique',
+      gen() {
+        const sets = [
+          { raw: [14, 8, 17, 11, 12], sorted: [8, 11, 12, 14, 17], med: 12, et: 9 },
+          { raw: [15, 7, 19, 10, 13], sorted: [7, 10, 13, 15, 19], med: 13, et: 12 },
+          { raw: [16, 6, 18, 9, 14, 11, 15], sorted: [6, 9, 11, 14, 15, 16, 18], med: 14, et: 12 },
+          { raw: [12, 5, 17, 8, 10], sorted: [5, 8, 10, 12, 17], med: 10, et: 12 }
+        ];
+        const s = pick(sets);
+        const minV = s.sorted[0], maxV = s.sorted[s.sorted.length - 1];
+        return {
+          enonce: `Voici les notes d’un élève : <strong>${s.raw.join(' ; ')}</strong>. Déterminer la <strong>médiane</strong> et l’<strong>étendue</strong> de cette série.`,
+          steps: [
+            { tag: '1. Ranger dans l’ordre croissant', full: `On range d’abord les notes dans l’ordre croissant : ${s.sorted.join(' ; ')}.`, tpl: `Ordre croissant : {0} ; … ; {1} (effectif N = ${s.sorted.length}).`, blanks: [{ ans: String(minV), ph: 'min', w: 62 }, { ans: String(maxV), ph: 'max', w: 62 }] },
+            { tag: '2. Médiane (valeur centrale)', full: `L’effectif est impair (${s.sorted.length}) : la valeur centrale est la ${Math.ceil(s.sorted.length / 2)}e note, donc Médiane = ${s.med}.`, tpl: `La note exactement au milieu de la série ordonnée est : Médiane = {0}.`, blanks: [{ ans: String(s.med), ph: 'médiane', w: 72 }] },
+            { tag: '3. Étendue (Max − Min)', full: `Étendue = valeur max − valeur min = ${maxV} − ${minV} = ${s.et}.`, tpl: `Étendue = ${maxV} − ${minV} = {0}.`, blanks: [{ ans: String(s.et), ph: 'étendue', w: 72 }] },
+            { tag: '4. Interprétation', full: `Au moins la moitié des notes sont supérieures ou égales à ${s.med}, et l’écart entre la meilleure et la moins bonne est de ${s.et} points.`, tpl: `Conclusion : la médiane est {0} et l’étendue est ${s.et}.`, blanks: [{ ans: String(s.med), ph: 'médiane', w: 72 }] }
+          ]
+        };
+      }
+    },
+    {
+      id: 'proba_simple',
+      icon: '🎲',
+      short: 'Probabilité simple (Urne)',
+      title: 'Calculer une probabilité simple (équiprobabilité)',
+      gen() {
+        const cases = [
+          { r: 3, b: 5, v: 2, tot: 10, fav: 3, dec: '0,3' },
+          { r: 4, b: 3, v: 3, tot: 10, fav: 4, dec: '0,4' },
+          { r: 5, b: 8, v: 7, tot: 20, fav: 5, dec: '0,25' },
+          { r: 6, b: 9, v: 5, tot: 20, fav: 6, dec: '0,3' }
+        ];
+        const c = pick(cases);
+        return {
+          enonce: `Une urne opaque contient <strong>${c.r} boules rouges</strong>, <strong>${c.b} boules bleues</strong> et <strong>${c.v} boules vertes</strong> indiscernables au toucher. Calculer la probabilité de tirer une <strong>boule rouge</strong>.`,
+          steps: [
+            { tag: '1. Effectif total (issues)', full: `Nombre total de boules : ${c.r} + ${c.b} + ${c.v} = ${c.tot} issues équiprobables.`, tpl: `Nombre total d’issues possibles : ${c.r} + ${c.b} + ${c.v} = {0}.`, blanks: [{ ans: String(c.tot), ph: 'total', w: 68 }] },
+            { tag: '2. Formule (Équiprobabilité)', full: `p(Rouge) = (nombre de boules rouges) / (nombre total de boules).`, tpl: `p(Rouge) = {0} / ${c.tot}.`, blanks: [{ ans: String(c.fav), ph: 'fav', w: 66 }] },
+            { tag: '3. Calcul décimal / %', full: `p(Rouge) = ${c.fav} / ${c.tot} = ${c.dec} (soit ${Math.round((c.fav / c.tot) * 100)} %).`, tpl: `En écriture décimale : p(Rouge) = {0}.`, blanks: [{ ans: c.dec, alts: [c.dec.replace(',', '.'), `${c.fav}/${c.tot}`], ph: '0,...', w: 76 }] },
+            { tag: '4. Conclusion', full: `La probabilité de tirer une boule rouge est ${c.fav}/${c.tot} (soit ${c.dec}).`, tpl: `Phrase réponse : on a une probabilité de {0} de tirer une boule rouge.`, blanks: [{ ans: c.dec, alts: [c.dec.replace(',', '.'), `${c.fav}/${c.tot}`], ph: 'proba', w: 76 }] }
+          ]
+        };
+      }
     }
   ];
 
@@ -315,7 +412,9 @@
     blankVals: {},
     blankResults: null,
     blankAllOk: false,
-    solvedCount: 0
+    solvedCount: 0,
+    figClicked: null,
+    figOk: false
   };
 
   function startRedaction(modelId, isStudent, targetId, mode) {
@@ -347,6 +446,8 @@
     state.blankVals = {};
     state.blankResults = null;
     state.blankAllOk = false;
+    state.figClicked = null;
+    state.figOk = false;
     renderRedactionUI();
   }
 
@@ -420,6 +521,75 @@
     renderRedactionUI();
   }
 
+  function renderRedacFigurePreStep(modelId) {
+    const isPyth = ['pyth_hyp', 'pyth_cote', 'pyth_recip'].includes(modelId);
+    const isThal = modelId === 'thales';
+    const isCos  = ['cosinus', 'cosinus_angle'].includes(modelId);
+    if (!isPyth && !isThal && !isCos) return '';
+
+    let prompt = '';
+    let svgInner = '';
+    let expected = '';
+    const pick = state.figClicked;
+
+    if (isPyth) {
+      expected = 'hyp';
+      prompt = '👆 Étape 0 (Sur la figure) : clique sur l’HYPOTÉNUSE (le plus grand côté en face de l’angle droit) !';
+      const col = (id) => (pick === id ? (id === expected ? '#16a34a' : '#dc2626') : '#334155');
+      svgInner = `
+        <polygon points="36,104 216,104 36,24" fill="#eff6ff" stroke="none"/>
+        <rect x="36" y="90" width="14" height="14" fill="none" stroke="#1e293b" stroke-width="1.8"/>
+        <line x1="36" y1="24" x2="36" y2="104" stroke="${col('c1')}" stroke-width="7" stroke-linecap="round" style="cursor:pointer;" onclick="window._clickRedacFig('c1','hyp')"/>
+        <line x1="36" y1="104" x2="216" y2="104" stroke="${col('c2')}" stroke-width="7" stroke-linecap="round" style="cursor:pointer;" onclick="window._clickRedacFig('c2','hyp')"/>
+        <line x1="36" y1="24" x2="216" y2="104" stroke="${col('hyp')}" stroke-width="7" stroke-linecap="round" style="cursor:pointer;" onclick="window._clickRedacFig('hyp','hyp')"/>
+        <text x="20" y="68" font-size="11.5" font-weight="900" fill="${col('c1')}" text-anchor="end">Côté 1</text>
+        <text x="126" y="122" font-size="11.5" font-weight="900" fill="${col('c2')}" text-anchor="middle">Côté 2</text>
+        <text x="148" y="54" font-size="11.5" font-weight="900" fill="${col('hyp')}">Grand côté</text>`;
+    } else if (isThal) {
+      expected = 'par';
+      prompt = '👆 Étape 0 (Sur la figure) : clique sur l’une des DEUX DROITES PARALLÈLES qui permettent d’appliquer Thalès !';
+      const col = (id) => (pick === id ? (id === expected ? '#16a34a' : '#dc2626') : '#334155');
+      svgInner = `
+        <polygon points="44,112 224,112 104,18" fill="#f8fafc" stroke="none"/>
+        <line x1="104" y1="18" x2="44" y2="112" stroke="${col('s1')}" stroke-width="6" style="cursor:pointer;" onclick="window._clickRedacFig('s1','par')"/>
+        <line x1="104" y1="18" x2="224" y2="112" stroke="${col('s2')}" stroke-width="6" style="cursor:pointer;" onclick="window._clickRedacFig('s2','par')"/>
+        <line x1="74" y1="65" x2="164" y2="65" stroke="${col('par')}" stroke-width="7" stroke-linecap="round" style="cursor:pointer;" onclick="window._clickRedacFig('par','par')"/>
+        <line x1="44" y1="112" x2="224" y2="112" stroke="${col('par')}" stroke-width="7" stroke-linecap="round" style="cursor:pointer;" onclick="window._clickRedacFig('par','par')"/>
+        <text x="104" y="13" text-anchor="middle" font-size="11" font-weight="900" fill="#0f172a">Sommet</text>
+        <text x="172" y="69" font-size="11" font-weight="900" fill="${col('par')}">(MN)</text>
+        <text x="232" y="116" font-size="11" font-weight="900" fill="${col('par')}">(BC)</text>`;
+    } else {
+      expected = 'adj';
+      prompt = '👆 Étape 0 (Sur la figure) : clique sur le CÔTÉ ADJACENT à l’angle orange â (celui qui touche â sans être l’hypoténuse) !';
+      const col = (id) => (pick === id ? (id === expected ? '#16a34a' : '#dc2626') : '#334155');
+      svgInner = `
+        <polygon points="36,104 216,104 36,24" fill="#eff6ff" stroke="none"/>
+        <rect x="36" y="90" width="14" height="14" fill="none" stroke="#1e293b" stroke-width="1.8"/>
+        <path d="M 184 104 A 32 32 0 0 1 188 91" fill="none" stroke="#ea580c" stroke-width="3"/>
+        <text x="170" y="97" font-size="13" font-weight="900" fill="#ea580c">â</text>
+        <line x1="36" y1="24" x2="36" y2="104" stroke="${col('opp')}" stroke-width="7" stroke-linecap="round" style="cursor:pointer;" onclick="window._clickRedacFig('opp','adj')"/>
+        <line x1="36" y1="104" x2="216" y2="104" stroke="${col('adj')}" stroke-width="7" stroke-linecap="round" style="cursor:pointer;" onclick="window._clickRedacFig('adj','adj')"/>
+        <line x1="36" y1="24" x2="216" y2="104" stroke="${col('hyp')}" stroke-width="7" stroke-linecap="round" style="cursor:pointer;" onclick="window._clickRedacFig('hyp','adj')"/>`;
+    }
+
+    const status = state.figOk
+      ? '<span style="color:#15803d; font-weight:900;">✅ Bien repéré sur la figure ! Tu peux maintenant rédiger sereinement ci-dessous.</span>'
+      : (pick ? '<span style="color:#dc2626; font-weight:900;">❌ Pas ce côté ! Regarde bien l’angle droit / l’angle marqué et réessaie.</span>' : '');
+
+    return `
+      <div style="background:${state.figOk ? '#f0fdf4' : '#fffbeb'}; border:1.5px solid ${state.figOk ? '#86efac' : '#fcd34d'}; border-radius:12px; padding:9px 12px; display:flex; flex-direction:column; align-items:center; gap:6px;">
+        <div style="font-size:0.8rem; font-weight:900; color:${state.figOk ? '#15803d' : '#92400e'};">${prompt}</div>
+        <svg viewBox="0 0 264 132" style="width:100%; max-width:270px; height:auto;">${svgInner}</svg>
+        ${status ? `<div style="font-size:0.78rem;">${status}</div>` : ''}
+      </div>`;
+  }
+
+  window._clickRedacFig = (clicked, expected) => {
+    state.figClicked = clicked;
+    state.figOk = (clicked === expected);
+    renderRedactionUI();
+  };
+
   function renderRedactionUI() {
     const wrap = document.getElementById(state.targetId);
     if (!wrap) return;
@@ -489,6 +659,9 @@
           <div style="padding:10px 13px; border-radius:10px; font-weight:800; font-size:0.88rem; ${state.blankAllOk ? 'background:#dcfce7; color:#14532d; border:1.5px solid #22c55e;' : 'background:#fffbeb; color:#92400e; border:1.5px solid #fcd34d;'}">
             ${state.blankAllOk ? '🏆 Rédaction modèle 100 % juste (+30 XP) ! C’est exactement la rédaction attendue au contrôle et au Brevet.' : '🔎 Corrige les cases encadrées en rouge puis re-clique sur « ✓ Vérifier ma rédaction » (ou clique sur « 👁️ Corrigé » pour voir le modèle).'}
           </div>` : ''}
+        ${state.blankAllOk && typeof window.renderPythThalesCorrectionSvgHtml === 'function'
+          ? window.renderPythThalesCorrectionSvgHtml(state.cur.enonce, state.cur.steps.map(s => s.full).join(' '), '', m.title || m.id)
+          : ''}
         <div style="display:flex; gap:8px; flex-wrap:wrap; justify-content:center;">
           <button type="button" class="btn btn-primary" onclick="window.checkRedacBlanks()">✓ Vérifier ma rédaction</button>
           <button type="button" class="btn btn-secondary" onclick="window.revealRedacSolution()">👁️ Corrigé complet</button>
@@ -520,6 +693,7 @@
         </div>
         <div style="font-size:0.96rem; font-weight:700; color:#0f172a; margin-top:4px;">${state.cur.enonce}</div>
       </div>
+      ${renderRedacFigurePreStep(m.id)}
       ${bodyHtml}`;
   }
 

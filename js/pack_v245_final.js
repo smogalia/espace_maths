@@ -12,6 +12,7 @@
     ? window.escapeHtml(s)
     : String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'));
 
+  const _ff = (s) => (typeof window.formatInlineFractionsHtml === 'function' ? window.formatInlineFractionsHtml(esc(s)) : esc(s));
   function beep(freq, dur) {
     try {
       if (typeof window.stuGameBeep === 'function') window.stuGameBeep(freq, dur);
@@ -195,7 +196,7 @@
           <button type="button" class="btn btn-secondary" style="padding:4px 10px; font-size:0.78rem;" onclick="window.PH_V245._prePick()">◀ Tous les tests</button>
         </div>
         <div class="auto-progress-bar" style="width:100%;"><div class="auto-progress-fill" style="width:${Math.round((preSt.qIdx / t.qs.length) * 100)}%;"></div></div>
-        <div class="auto-question-box">${esc(q.q)}</div>
+        <div class="auto-question-box">${_ff(q.q)}</div>
         <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(190px, 1fr)); gap:8px;">
           ${q.opts.map((opt, idx) => {
             let bg = '#ffffff', bd = '#cbd5e1', col = '#0f172a';
@@ -204,13 +205,13 @@
               else if (idx === preSt.picked) { bg = '#fef2f2'; bd = '#dc2626'; col = '#991b1b'; }
             }
             return `<button type="button" ${answered ? 'disabled' : ''} onclick="window.PH_V245._preAnswer(${idx})" style="padding:11px 13px; border-radius:11px; border:2px solid ${bd}; background:${bg}; color:${col}; font-size:0.9rem; font-weight:800; cursor:${answered ? 'default' : 'pointer'}; font-family:inherit; text-align:left;">
-              ${answered && idx === q.ok ? '✅ ' : (answered && idx === preSt.picked ? '❌ ' : '🔹 ')}${esc(opt)}
+              ${answered && idx === q.ok ? '✅ ' : (answered && idx === preSt.picked ? '❌ ' : '🔹 ')}${_ff(opt)}
             </button>`;
           }).join('')}
         </div>
         ${answered ? `
           <div style="background:${isOk ? '#f0fdf4' : '#fffbeb'}; border:1.8px solid ${isOk ? '#16a34a' : '#f59e0b'}; border-radius:12px; padding:10px 13px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
-            <span style="font-size:0.85rem; font-weight:700; color:#0f172a; flex:1;">💡 ${esc(q.why)}</span>
+            <div style="flex:1;"><span style="font-size:0.85rem; font-weight:700; color:#0f172a;">💡 ${_ff(q.why)}</span>${typeof window.renderPythThalesCorrectionSvgHtml === 'function' ? window.renderPythThalesCorrectionSvgHtml(q.q, q.opts[q.ok], q.why, t.title || '', { compact: true }) : ''}</div>
             <button type="button" class="btn btn-primary" onclick="window.PH_V245._preNext()">${preSt.qIdx + 1 < t.qs.length ? 'Question suivante →' : 'Voir mon diagnostic →'}</button>
           </div>` : ''}`;
       return;
@@ -730,12 +731,12 @@
           <span style="background:${col}; color:#ffffff; padding:3px 13px; border-radius:999px; font-weight:900; font-size:1.15rem;">${score}${duoSt.goalMode === 'pts10' ? ' / 10' : ''}</span>
         </div>
         <div style="background:rgba(15,23,42,0.75); border:2px solid ${col}; border-radius:14px; padding:12px 14px; text-align:center; font-size:clamp(1.2rem, 3vw, 1.8rem); font-weight:900; color:#ffffff;">
-          ${esc(duoSt.curQ.q)}
+          ${_ff(duoSt.curQ.q)}
         </div>
         <div style="display:grid; grid-template-columns:1fr 1fr; gap:9px;">
           ${duoSt.curQ.opts.map((opt, idx) => `
             <button type="button" ${locked ? 'disabled' : ''} onclick="window.PH_V245._duoAns(${pNum}, ${idx})" style="padding:14px 10px; border-radius:13px; border:2px solid ${col}; background:#ffffff; color:#0f172a; font-size:clamp(1rem, 2.5vw, 1.35rem); font-weight:900; cursor:pointer; font-family:inherit; box-shadow:0 4px 12px rgba(0,0,0,0.22);">
-              ${esc(opt)}
+              ${_ff(opt)}
             </button>`).join('')}
         </div>
       </div>`;

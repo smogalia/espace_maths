@@ -801,7 +801,14 @@ function renderCorrectionContent(exo) {
       </div>`;
   }
 
+  const _chMeta = (typeof activeChapterId !== 'undefined' ? activeChapterId : '') + ' ' + (exo.title || '');
+  const _lastRevealed = revealedSet.size > 0;
+  const _allStepsTxt = exo.steps.map(s => `${s.title || ''} ${s.calc || ''} ${s.response || ''}`).join(' ');
+  const _geoCorrSvg = (_lastRevealed && typeof window.renderPythThalesCorrectionSvgHtml === 'function')
+    ? window.renderPythThalesCorrectionSvgHtml(exo.statement || '', _allStepsTxt, exo.hint || '', _chMeta)
+    : '';
   return `
+    ${_geoCorrSvg}
     <div class="steps-stack">
       ${exo.steps.map((st, idx) => {
         const isRev = revealedSet.has(idx);

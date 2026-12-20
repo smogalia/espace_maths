@@ -89,8 +89,8 @@
       .swfc-stage {
         position: relative;
         width: 100%;
-        max-width: 440px;
-        min-height: 270px;
+        max-width: 500px;
+        min-height: 280px;
         margin: 4px auto;
         perspective: 1100px;
         touch-action: pan-y;
@@ -134,6 +134,40 @@
       }
       .swfc-stamp.is-ok { right: 14px; border: 2.5px solid #16a34a; color: #15803d; background: rgba(220,252,231,0.92); transform: rotate(8deg); }
       .swfc-stamp.is-ko { left: 14px; border: 2.5px solid #dc2626; color: #b91c1c; background: rgba(254,226,226,0.92); transform: rotate(-8deg); }
+      .swfc-formula {
+        display: inline-block;
+        margin: 8px auto 4px;
+        padding: 6px 14px;
+        border-radius: 10px;
+        background: rgba(79, 70, 229, 0.10);
+        border: 1.5px solid rgba(99, 102, 241, 0.35);
+        color: #1e1b4b;
+        font-weight: 900;
+        font-size: 1.06rem;
+        white-space: nowrap;
+        max-width: 100%;
+        overflow-x: auto;
+      }
+      .swfc-ex {
+        display: block;
+        margin-top: 8px;
+        font-size: 0.92rem;
+        font-weight: 700;
+        color: #334155;
+        line-height: 1.55;
+      }
+      .math-nowrap {
+        white-space: nowrap;
+        display: inline-block;
+      }
+      body.dark-mode .swfc-formula {
+        background: rgba(129, 140, 248, 0.18) !important;
+        border-color: rgba(165, 180, 252, 0.5) !important;
+        color: #e0e7ff !important;
+      }
+      body.dark-mode .swfc-ex {
+        color: #cbd5e1 !important;
+      }
 
       /* --- Modale Parcours Express 10 min --- */
       #phExpress10Overlay {
@@ -208,86 +242,90 @@
   /* ==========================================================================
    * 1. 🃏 FLASHCARDS SWIPE 60 CARTES (FORMULES, MÉTHODES & PIÈGES 4e — ANKI)
    * ========================================================================== */
+  const _f = (n, d) => `<span class="frac"><span class="num">${n}</span><span class="den">${d}</span></span>`;
+  const _fm = (txt) => `<div class="swfc-formula">${txt}</div>`;
+  const _nw = (txt) => `<span class="math-nowrap">${txt}</span>`;
+
   const SWIPE_FC_60 = [
     // Ch. 1 Proportionnalité & %
-    { id: 'sw01', ch: 'produit-en-croix', q: 'Comment reconnaître une situation de proportionnalité sur un graphique ?', a: 'Les points sont alignés sur une <strong>droite passant par l’origine O(0 ; 0)</strong>.' },
-    { id: 'sw02', ch: 'produit-en-croix', q: 'Comment calculer une 4e proportionnelle (produit en croix) ?', a: 'On multiplie les deux nombres de la <strong>diagonale complète</strong>, puis on divise par le 3e nombre.' },
-    { id: 'sw03', ch: 'produit-en-croix', q: 'Quel coefficient multiplicateur correspond à une augmentation de +20 % ?', a: '<strong>× 1,20</strong> (car 1 + 20/100 = 1,20).' },
-    { id: 'sw04', ch: 'produit-en-croix', q: 'Quel coefficient multiplicateur correspond à une réduction de −15 % ?', a: '<strong>× 0,85</strong> (car 1 − 15/100 = 0,85).' },
+    { id: 'sw01', ch: 'produit-en-croix', q: 'Comment reconnaître une situation de proportionnalité sur un graphique ?', a: 'Les points sont alignés sur une <strong>droite passant par l’origine</strong><br>' + _fm('O (0 ; 0)') },
+    { id: 'sw02', ch: 'produit-en-croix', q: 'Comment calculer une 4<sup>e</sup> proportionnelle (produit en croix) ?', a: 'On multiplie les deux nombres de la <strong>diagonale complète</strong>,<br>puis on <strong>divise</strong> par le 3<sup>e</sup> nombre.' },
+    { id: 'sw03', ch: 'produit-en-croix', q: 'Quel coefficient multiplicateur correspond à une augmentation de +20 % ?', a: _fm('× 1,20') + `<div class="swfc-ex">car ${_nw('1 + ' + _f('20', '100') + ' = 1,20')}</div>` },
+    { id: 'sw04', ch: 'produit-en-croix', q: 'Quel coefficient multiplicateur correspond à une réduction de −15 % ?', a: _fm('× 0,85') + `<div class="swfc-ex">car ${_nw('1 − ' + _f('15', '100') + ' = 0,85')}</div>` },
     // Ch. 2 Pythagore
-    { id: 'sw05', ch: 'pythagore', q: 'Énoncé du théorème de Pythagore (triangle ABC rectangle en A) ?', a: '<strong>BC² = AB² + AC²</strong> (le carré de l’hypoténuse égale la somme des carrés des deux côtés de l’angle droit).' },
-    { id: 'sw06', ch: 'pythagore', q: 'Dans Pythagore, quand fait-on une SOUSTRACTION ?', a: 'Quand on cherche un <strong>côté de l’angle droit</strong> (plus petit que l’hypoténuse) : c² = hyp² − autre².' },
-    { id: 'sw07', ch: 'pythagore', q: 'Comment rédiger la Réciproque de Pythagore pour prouver qu’un triangle est rectangle ?', a: 'Faire <strong>deux calculs SÉPARÉS</strong> : d’une part (plus grand côté)², d’autre part somme des carrés des 2 autres, puis comparer !' },
-    { id: 'sw08', ch: 'pythagore', q: 'Quelle est la dernière étape indispensable pour trouver une longueur avec Pythagore ?', a: 'Prendre la <strong>racine carrée (√)</strong> ! (Ex : si BC² = 25, alors BC = √25 = 5 cm).' },
+    { id: 'sw05', ch: 'pythagore', q: 'Énoncé du théorème de Pythagore (triangle ABC rectangle en A) ?', a: _fm('BC² = AB² + AC²') + '<div class="swfc-ex">Le carré de l’<strong>hypoténuse</strong> est égal à la somme des carrés des deux côtés de l’angle droit.</div>' },
+    { id: 'sw06', ch: 'pythagore', q: 'Dans Pythagore, quand fait-on une SOUSTRACTION ?', a: 'Quand on cherche un <strong>côté de l’angle droit</strong><br>(plus petit que l’hypoténuse) :' + _fm('c² = hyp² − autre²') },
+    { id: 'sw07', ch: 'pythagore', q: 'Comment rédiger la Réciproque de Pythagore pour prouver qu’un triangle est rectangle ?', a: 'Faire <strong>deux calculs SÉPARÉS</strong> :<br>• d’une part : <strong>(plus grand côté)²</strong><br>• d’autre part : <strong>somme des carrés des 2 autres</strong><br>Puis comparer les deux résultats !' },
+    { id: 'sw08', ch: 'pythagore', q: 'Quelle est la dernière étape indispensable pour trouver une longueur avec Pythagore ?', a: 'Prendre la <strong>racine carrée (√)</strong> !' + `<div class="swfc-ex">Exemple : si ${_nw('<strong>BC² = 25</strong>')}, alors<br>${_fm('BC = √25 = 5 cm')}</div>` },
     // Ch. 3 Relatifs
-    { id: 'sw09', ch: 'nombres-relatifs', q: 'Comment additionner deux nombres relatifs de MÊME signe (ex : −4 + (−7)) ?', a: 'On garde le <strong>signe commun</strong> et on <strong>additionne</strong> les distances à zéro : −11.' },
-    { id: 'sw10', ch: 'nombres-relatifs', q: 'Comment additionner deux relatifs de SIGNES CONTRAIRES (ex : −8 + 5) ?', a: 'On garde le signe du <strong>plus grand en distance à zéro</strong> et on <strong>soustrait</strong> : −3.' },
-    { id: 'sw11', ch: 'nombres-relatifs', q: 'Comment soustraire un nombre relatif (ex : 5 − (−3)) ?', a: 'Soustraire un nombre revient à <strong>ajouter son opposé</strong> : 5 + (+3) = 8.' },
-    { id: 'sw12', ch: 'nombres-relatifs', q: 'Règle des signes pour un PRODUIT ou un QUOTIENT de relatifs ?', a: 'Même signe → <strong>+</strong> (ex : (−3)×(−4) = +12). Signes contraires → <strong>−</strong>.' },
-    { id: 'sw13', ch: 'nombres-relatifs', q: 'Différence entre (−3)² et −3² ?', a: '<strong>(−3)² = (−3)×(−3) = +9</strong>, alors que <strong>−3² = −(3×3) = −9</strong> !' },
+    { id: 'sw09', ch: 'nombres-relatifs', q: `Comment additionner deux relatifs de MÊME signe ?<br>${_fm('(−4) + (−7)')}`, a: 'On garde le <strong>signe commun</strong> et on <strong>additionne</strong> les distances à zéro :' + _fm('(−4) + (−7) = −11') },
+    { id: 'sw10', ch: 'nombres-relatifs', q: `Comment additionner deux relatifs de SIGNES CONTRAIRES ?<br>${_fm('(−8) + 5')}`, a: 'On garde le signe du <strong>plus grand en distance à zéro</strong> et on <strong>soustrait</strong> :' + _fm('(−8) + 5 = −3') },
+    { id: 'sw11', ch: 'nombres-relatifs', q: `Comment soustraire un nombre relatif ?<br>${_fm('5 − (−3)')}`, a: 'Soustraire un nombre revient à <strong>ajouter son opposé</strong> :' + _fm('5 − (−3) = 5 + 3 = 8') },
+    { id: 'sw12', ch: 'nombres-relatifs', q: 'Règle des signes pour un PRODUIT ou un QUOTIENT de relatifs ?', a: '• <strong>Même signe → +</strong> ' + _nw('(ex. (−3) × (−4) = +12)') + '<br>• <strong>Signes contraires → −</strong> ' + _nw('(ex. 3 × (−4) = −12)') },
+    { id: 'sw13', ch: 'nombres-relatifs', q: `Différence entre ${_nw('<strong>(−3)²</strong>')} et ${_nw('<strong>−3²</strong>')} ?`, a: _fm('(−3)² = (−3) × (−3) = +9') + '<br>alors que' + _fm('−3² = −(3 × 3) = −9') },
     // Ch. 4 Fractions
-    { id: 'sw14', ch: 'fractions', q: 'Comment additionner ou soustraire deux fractions ?', a: 'Il faut d’abord les mettre au <strong>MÊME DÉNOMINATEUR</strong>, puis additionner/soustraire uniquement les numérateurs.' },
-    { id: 'sw15', ch: 'fractions', q: 'Comment multiplier deux fractions (a/b × c/d) ?', a: 'Pas besoin de dénominateur commun : on multiplie <strong>numérateurs entre eux</strong> et <strong>dénominateurs entre eux</strong> = (a×c)/(b×d).' },
-    { id: 'sw16', ch: 'fractions', q: 'Comment diviser par une fraction (a/b ÷ c/d) ?', a: 'Diviser par un nombre non nul, c’est <strong>multiplier par son INVERSE</strong> : a/b × d/c.' },
-    { id: 'sw17', ch: 'fractions', q: 'Quelle est la différence entre l’OPPOSÉ et l’INVERSE de 3/4 ?', a: 'Opposé : <strong>−3/4</strong> (somme = 0). Inverse : <strong>4/3</strong> (produit = 1).' },
+    { id: 'sw14', ch: 'fractions', q: 'Comment additionner ou soustraire deux fractions ?', a: 'Il faut d’abord les mettre au <strong>MÊME DÉNOMINATEUR</strong>,<br>puis additionner ou soustraire uniquement les <strong>numérateurs</strong>.' },
+    { id: 'sw15', ch: 'fractions', q: `Comment multiplier deux fractions ?<br>${_fm(_f('a', 'b') + ' × ' + _f('c', 'd'))}`, a: 'Pas besoin de dénominateur commun :<br>on multiplie <strong>numérateurs entre eux</strong> et <strong>dénominateurs entre eux</strong> :' + _fm(_f('a', 'b') + ' × ' + _f('c', 'd') + ' = ' + _f('a × c', 'b × d')) },
+    { id: 'sw16', ch: 'fractions', q: `Comment diviser par une fraction ?<br>${_fm(_f('a', 'b') + ' ÷ ' + _f('c', 'd'))}`, a: 'Diviser par un nombre non nul, c’est <strong>multiplier par son INVERSE</strong> :' + _fm(_f('a', 'b') + ' ÷ ' + _f('c', 'd') + ' = ' + _f('a', 'b') + ' × ' + _f('d', 'c')) },
+    { id: 'sw17', ch: 'fractions', q: `Quelle est la différence entre l’OPPOSÉ et l’INVERSE de ${_f('3', '4')} ?`, a: `• <strong>Opposé :</strong> ${_nw('<strong>−' + _f('3', '4') + '</strong>')} (somme = 0)<br>• <strong>Inverse :</strong> ${_nw('<strong>' + _f('4', '3') + '</strong>')} (produit = 1)` },
     // Ch. 5 Calcul littéral & Équations
-    { id: 'sw18', ch: 'calcul-litteral-equations', q: 'Peut-on réduire 3x + 5 en 8x ?', a: '<strong>NON !</strong> On ne mélange jamais les <strong>x</strong> et les <strong>nombres seuls</strong> (familles différentes).' },
-    { id: 'sw19', ch: 'calcul-litteral-equations', q: 'Différence entre x + x et x × x ?', a: '<strong>x + x = 2x</strong> (le double), alors que <strong>x × x = x²</strong> (le carré).' },
-    { id: 'sw20', ch: 'calcul-litteral-equations', q: 'Formule de la simple distributivité : k(a + b) = ?', a: '<strong>k(a + b) = k×a + k×b</strong> (on distribue k à TOUS les termes dans la parenthèse).' },
-    { id: 'sw21', ch: 'calcul-litteral-equations', q: 'Que fait un signe « − » devant une parenthèse, comme −(3x − 5) ?', a: 'Il <strong>inverse tous les signes</strong> à l’intérieur : <strong>−3x + 5</strong>.' },
-    { id: 'sw22', ch: 'calcul-litteral-equations', q: 'Formule de la double distributivité : (a + b)(c + d) = ?', a: '<strong>ac + ad + bc + bd</strong> (4 produits à développer puis réduire).' },
-    { id: 'sw23', ch: 'calcul-litteral-equations', q: 'Règle d’or pour résoudre une équation (balance) ?', a: 'On applique toujours la <strong>MÊME opération inverse aux deux membres</strong> pour isoler x.' },
+    { id: 'sw18', ch: 'calcul-litteral-equations', q: `Peut-on réduire ${_nw('<strong>3x + 5</strong>')} en ${_nw('<strong>8x</strong>')} ?`, a: '<strong>NON !</strong><br>On ne mélange jamais les <strong>x</strong> et les <strong>nombres seuls</strong> (familles différentes).' },
+    { id: 'sw19', ch: 'calcul-litteral-equations', q: `Différence entre ${_nw('<strong>x + x</strong>')} et ${_nw('<strong>x × x</strong>')} ?`, a: _fm('x + x = 2x') + ' (le double)<br>' + _fm('x × x = x²') + ' (le carré)' },
+    { id: 'sw20', ch: 'calcul-litteral-equations', q: `Formule de la simple distributivité :<br>${_fm('k(a + b) = ?')}`, a: _fm('k(a + b) = k×a + k×b') + '<div class="swfc-ex">On distribue <strong>k</strong> à TOUS les termes dans la parenthèse.</div>' },
+    { id: 'sw21', ch: 'calcul-litteral-equations', q: `Que fait un signe « − » devant une parenthèse ?<br>${_fm('−(3x − 5)')}`, a: 'Il <strong>inverse tous les signes</strong> à l’intérieur :' + _fm('−(3x − 5) = −3x + 5') },
+    { id: 'sw22', ch: 'calcul-litteral-equations', q: `Formule de la double distributivité :<br>${_fm('(a + b)(c + d) = ?')}`, a: _fm('(a + b)(c + d) = ac + ad + bc + bd') + '<div class="swfc-ex">4 produits à développer puis réduire.</div>' },
+    { id: 'sw23', ch: 'calcul-litteral-equations', q: 'Règle d’or pour résoudre une équation (balance) ?', a: 'On applique toujours la <strong>MÊME opération inverse aux deux membres</strong><br>pour garder l’équilibre et isoler <strong>x</strong>.' },
     // Ch. 6 Puissances
-    { id: 'sw24', ch: 'puissances', q: 'Que vaut 10⁰ (et tout nombre non nul à la puissance 0) ?', a: '<strong>10⁰ = 1</strong> (et a⁰ = 1 pour tout a ≠ 0).' },
-    { id: 'sw25', ch: 'puissances', q: 'Un nombre comme 10⁻³ est-il négatif ?', a: '<strong>NON !</strong> 10⁻³ = 1/10³ = <strong>0,001 &gt; 0</strong>. Un exposant négatif donne un petit nombre positif.' },
-    { id: 'sw26', ch: 'puissances', q: 'Formules des puissances de 10 : 10ᵃ × 10ᵇ et 10ᵃ ÷ 10ᵇ ?', a: '<strong>10ᵃ × 10ᵇ = 10ᵃ⁺ᵇ</strong> et <strong>10ᵃ ÷ 10ᵇ = 10ᵃ⁻ᵇ</strong>.' },
-    { id: 'sw27', ch: 'puissances', q: 'Qu’est-ce que l’écriture scientifique d’un nombre positif ?', a: '<strong>a × 10ⁿ</strong> avec <strong>1 ≤ a &lt; 10</strong> (un seul chiffre non nul avant la virgule) et n entier relatif.' },
-    { id: 'sw28', ch: 'puissances', q: 'Préfixes SI à connaître : kilo, méga, giga, milli, micro, nano ?', a: 'k = 10³, M = 10⁶, G = 10⁹ • m = 10⁻³, µ = 10⁻⁶, n = 10⁻⁹.' },
+    { id: 'sw24', ch: 'puissances', q: 'Que vaut 10⁰ (et tout nombre non nul à la puissance 0) ?', a: _fm('10⁰ = 1') + '<div class="swfc-ex">Et <strong>a⁰ = 1</strong> pour tout nombre a ≠ 0.</div>' },
+    { id: 'sw25', ch: 'puissances', q: 'Un nombre comme 10⁻³ est-il négatif ?', a: '<strong>NON !</strong> Un exposant négatif donne un petit nombre <strong>positif</strong> :' + _fm('10⁻³ = ' + _f('1', '10³') + ' = 0,001 > 0') },
+    { id: 'sw26', ch: 'puissances', q: `Formules des puissances de 10 :<br>${_nw('10ᵃ × 10ᵇ')} et ${_nw('10ᵃ ÷ 10ᵇ')} ?`, a: _fm('10ᵃ × 10ᵇ = 10ᵃ⁺ᵇ') + '<br>' + _fm('10ᵃ ÷ 10ᵇ = 10ᵃ⁻ᵇ') },
+    { id: 'sw27', ch: 'puissances', q: 'Qu’est-ce que l’écriture scientifique d’un nombre positif ?', a: _fm('a × 10ⁿ') + '<div class="swfc-ex">avec <strong>1 ≤ a &lt; 10</strong> (1 seul chiffre non nul avant la virgule) et n entier relatif.</div>' },
+    { id: 'sw28', ch: 'puissances', q: 'Préfixes SI à connaître : kilo, méga, giga, milli, micro, nano ?', a: '• <strong>k = 10³</strong> &nbsp;•&nbsp; <strong>M = 10⁶</strong> &nbsp;•&nbsp; <strong>G = 10⁹</strong><br>• <strong>m = 10⁻³</strong> &nbsp;•&nbsp; <strong>µ = 10⁻⁶</strong> &nbsp;•&nbsp; <strong>n = 10⁻⁹</strong>' },
     // Ch. 7 Thalès
-    { id: 'sw29', ch: 'thales', q: 'Quelle condition géométrique est OBLIGATOIRE pour appliquer Thalès ?', a: 'Des <strong>points alignés</strong> (droites sécantes) ET deux <strong>droites PARALLÈLES</strong> (MN) // (BC).' },
-    { id: 'sw30', ch: 'thales', q: 'Comment écrire les 3 rapports égaux de Thalès sans se tromper ?', a: 'Toujours <strong>Petit triangle ÷ Grand triangle</strong> depuis le sommet commun : AM/AB = AN/AC = MN/BC.' },
-    { id: 'sw31', ch: 'thales', q: 'Si une figure est agrandie de rapport k, par combien est multipliée son AIRE ? Et son VOLUME ?', a: 'Longueurs × <strong>k</strong> • Aires × <strong>k²</strong> • Volumes × <strong>k³</strong>.' },
+    { id: 'sw29', ch: 'thales', q: 'Quelle condition géométrique est OBLIGATOIRE pour appliquer Thalès ?', a: 'Des <strong>points alignés</strong> (droites sécantes)<br>ET deux <strong>droites PARALLÈLES</strong> :' + _fm('(MN) // (BC)') },
+    { id: 'sw30', ch: 'thales', q: 'Comment écrire les 3 rapports égaux de Thalès sans se tromper ?', a: 'Toujours <strong>Petit triangle ÷ Grand triangle</strong> depuis le sommet commun :' + _fm(_f('AM', 'AB') + ' = ' + _f('AN', 'AC') + ' = ' + _f('MN', 'BC')) },
+    { id: 'sw31', ch: 'thales', q: 'Si une figure est agrandie de rapport k, par combien sont multipliées son AIRE et son VOLUME ?', a: '• Longueurs : <strong>× k</strong><br>• Aires : <strong>× k²</strong><br>• Volumes : <strong>× k³</strong>' },
     // Ch. 8 Statistiques
-    { id: 'sw32', ch: 'statistiques', q: 'Comment calculer une moyenne pondérée (avec effectifs) ?', a: '<strong>(Somme des valeur × effectif) ÷ Effectif total</strong>.' },
-    { id: 'sw33', ch: 'statistiques', q: 'Quelle est la 1re étape OBLIGATOIRE avant de chercher la médiane ?', a: '<strong>Ranger toutes les valeurs dans l’ordre croissant !</strong>' },
-    { id: 'sw34', ch: 'statistiques', q: 'Comment calculer l’étendue d’une série statistique ?', a: '<strong>Étendue = Valeur maximale − Valeur minimale</strong>.' },
-    { id: 'sw35', ch: 'statistiques', q: 'Que signifie une médiane égale à 12 sur les notes d’une classe ?', a: '<strong>Au moins la moitié (50 %)</strong> des élèves ont eu 12 ou plus (et au moins la moitié 12 ou moins).' },
+    { id: 'sw32', ch: 'statistiques', q: 'Comment calculer une moyenne pondérée (avec effectifs) ?', a: _fm(_f('Somme des (valeur × effectif)', 'Effectif total')) },
+    { id: 'sw33', ch: 'statistiques', q: 'Quelle est la 1<sup>re</sup> étape OBLIGATOIRE avant de chercher la médiane ?', a: '<strong>Ranger toutes les valeurs dans l’ordre croissant !</strong>' },
+    { id: 'sw34', ch: 'statistiques', q: 'Comment calculer l’étendue d’une série statistique ?', a: _fm('Étendue = Valeur max − Valeur min') },
+    { id: 'sw35', ch: 'statistiques', q: 'Que signifie une médiane égale à 12 sur les notes d’une classe ?', a: '<strong>Au moins la moitié (50 %)</strong> des élèves ont eu 12 ou plus<br>(et au moins la moitié 12 ou moins).' },
     // Ch. 9 Probabilités
-    { id: 'sw36', ch: 'probabilites', q: 'Entre quels nombres est toujours comprise une probabilité p(A) ?', a: 'Toujours entre <strong>0 et 1</strong> : 0 ≤ p(A) ≤ 1 (0 = impossible, 1 = certain).' },
-    { id: 'sw37', ch: 'probabilites', q: 'Formule de la probabilité de l’événement contraire (non A) ?', a: '<strong>p(non A) = 1 − p(A)</strong> (car la somme des probabilités de toutes les issues vaut 1).' },
-    { id: 'sw38', ch: 'probabilites', q: 'Formule d’une probabilité en situation d’équiprobabilité ?', a: '<strong>p(A) = (Nombre d’issues favorables) ÷ (Nombre total d’issues)</strong>.' },
+    { id: 'sw36', ch: 'probabilites', q: 'Entre quels nombres est toujours comprise une probabilité p(A) ?', a: _fm('0 ≤ p(A) ≤ 1') + '<div class="swfc-ex">0 = impossible • 1 = certain.</div>' },
+    { id: 'sw37', ch: 'probabilites', q: 'Formule de la probabilité de l’événement contraire (non A) ?', a: _fm('p(non A) = 1 − p(A)') + '<div class="swfc-ex">Car la somme des probabilités de toutes les issues vaut 1.</div>' },
+    { id: 'sw38', ch: 'probabilites', q: 'Formule d’une probabilité en situation d’équiprobabilité ?', a: _fm('p(A) = ' + _f('Nombre d’issues favorables', 'Nombre total d’issues')) },
     // Ch. 10 Espace & Volumes
-    { id: 'sw39', ch: 'espace-volumes', q: 'Formule du volume d’un pavé droit ou d’un prisme droit ?', a: '<strong>V = Aire de la base × hauteur</strong> (pour un pavé : L × l × h).' },
-    { id: 'sw40', ch: 'espace-volumes', q: 'Formule du volume d’un cylindre de rayon r et hauteur h ?', a: '<strong>V = π × r² × h</strong>.' },
-    { id: 'sw41', ch: 'espace-volumes', q: 'Formule du volume d’une PYRAMIDE ou d’un CÔNE ?', a: '<strong>V = (Aire de la base × hauteur) ÷ 3</strong> (solide pointu → toujours ÷ 3 !).' },
-    { id: 'sw42', ch: 'espace-volumes', q: 'Correspondance magique entre dm³ et litres (L) ?', a: '<strong>1 dm³ = 1 L</strong> (et 1 m³ = 1 000 L ; 1 cm³ = 1 mL).' },
+    { id: 'sw39', ch: 'espace-volumes', q: 'Formule du volume d’un pavé droit ou d’un prisme droit ?', a: _fm('V = Aire de la base × hauteur') + '<div class="swfc-ex">Pour un pavé droit : <strong>V = L × l × h</strong>.</div>' },
+    { id: 'sw40', ch: 'espace-volumes', q: 'Formule du volume d’un cylindre de rayon r et hauteur h ?', a: _fm('V = π × r² × h') },
+    { id: 'sw41', ch: 'espace-volumes', q: 'Formule du volume d’une PYRAMIDE ou d’un CÔNE ?', a: _fm('V = ' + _f('Aire de la base × hauteur', '3')) + '<div class="swfc-ex">Solide pointu → toujours <strong>÷ 3</strong> !</div>' },
+    { id: 'sw42', ch: 'espace-volumes', q: 'Correspondance magique entre dm³ et litres (L) ?', a: _fm('1 dm³ = 1 L') + '<div class="swfc-ex">Et <strong>1 m³ = 1 000 L</strong> • <strong>1 cm³ = 1 mL</strong>.</div>' },
     // Ch. 11 Cosinus
-    { id: 'sw43', ch: 'cosinus', q: 'Formule du cosinus d’un angle aigu dans un triangle rectangle ?', a: '<strong>cos(â) = Côté adjacent ÷ Hypoténuse</strong>.' },
-    { id: 'sw44', ch: 'cosinus', q: 'Le cosinus d’un angle aigu peut-il être égal à 1,2 ?', a: '<strong>NON !</strong> Comme l’hypoténuse est le plus grand côté, on a toujours <strong>0 &lt; cos(â) &lt; 1</strong>.' },
-    { id: 'sw45', ch: 'cosinus', q: 'Quelle touche calculatrice utilise-t-on pour trouver la MESURE d’un angle à partir de son cosinus ?', a: '<strong>Arccos</strong> (ou <strong>cos⁻¹</strong> / Seconde + cos), calculatrice réglée en <strong>DEGRÉS (D)</strong>.' },
+    { id: 'sw43', ch: 'cosinus', q: 'Formule du cosinus d’un angle aigu dans un triangle rectangle ?', a: _fm('cos(â) = ' + _f('Côté adjacent', 'Hypoténuse')) },
+    { id: 'sw44', ch: 'cosinus', q: 'Le cosinus d’un angle aigu peut-il être égal à 1,2 ?', a: '<strong>NON !</strong> L’hypoténuse étant le plus grand côté :' + _fm('0 < cos(â) < 1') },
+    { id: 'sw45', ch: 'cosinus', q: 'Quelle touche calculatrice utilise-t-on pour trouver la MESURE d’un angle à partir de son cosinus ?', a: _fm('Arccos (ou cos⁻¹)') + '<div class="swfc-ex">Touche Seconde + cos, calculatrice réglée en <strong>DEGRÉS (D)</strong>.</div>' },
     // Ch. 12 Transformations
-    { id: 'sw46', ch: 'transformations', q: 'Quelles sont les 3 caractéristiques d’une translation ?', a: 'Une <strong>direction</strong> (droite), un <strong>sens</strong> (flèche) et une <strong>longueur</strong> (distance du glissement).' },
-    { id: 'sw47', ch: 'transformations', q: 'Une symétrie centrale de centre O équivaut à quelle rotation ?', a: 'Une <strong>rotation de centre O et d’angle 180°</strong> (un demi-tour exact).' },
-    { id: 'sw48', ch: 'transformations', q: 'Que conservent les symétries, translations et rotations ?', a: 'Elles conservent les <strong>longueurs, les angles, l’alignement, le parallélisme et les aires</strong>.' },
+    { id: 'sw46', ch: 'transformations', q: 'Quelles sont les 3 caractéristiques d’une translation ?', a: '• Une <strong>direction</strong> (droite)<br>• Un <strong>sens</strong> (flèche)<br>• Une <strong>longueur</strong> (distance du glissement)' },
+    { id: 'sw47', ch: 'transformations', q: 'Une symétrie centrale de centre O équivaut à quelle rotation ?', a: 'Une <strong>rotation de centre O et d’angle 180°</strong><br>(un demi-tour exact).' },
+    { id: 'sw48', ch: 'transformations', q: 'Que conservent les symétries, translations et rotations ?', a: 'Elles conservent les <strong>longueurs</strong>, les <strong>angles</strong>, l’<strong>alignement</strong>, le <strong>parallélisme</strong> et les <strong>aires</strong>.' },
     // Ch. 13 Grandeurs composées
-    { id: 'sw49', ch: 'grandeurs-composees', q: 'Les 3 formules du triangle Vitesse / Distance / Temps ?', a: '<strong>v = d ÷ t</strong> • <strong>d = v × t</strong> • <strong>t = d ÷ v</strong>.' },
-    { id: 'sw50', ch: 'grandeurs-composees', q: 'Combien vaut 1 h 30 min en heures décimales ? (Piège classique !)', a: '<strong>1,5 h</strong> (et NON 1,3 h ! Car 30 min = 30/60 = 0,5 h). De même 15 min = 0,25 h et 45 min = 0,75 h.' },
-    { id: 'sw51', ch: 'grandeurs-composees', q: 'Comment convertir des m/s en km/h (et inversement) ?', a: 'm/s → km/h : <strong>× 3,6</strong> • km/h → m/s : <strong>÷ 3,6</strong>.' },
+    { id: 'sw49', ch: 'grandeurs-composees', q: 'Les 3 formules du triangle Vitesse / Distance / Temps ?', a: _fm('v = ' + _f('d', 't')) + ' &nbsp; ' + _fm('d = v × t') + ' &nbsp; ' + _fm('t = ' + _f('d', 'v')) },
+    { id: 'sw50', ch: 'grandeurs-composees', q: 'Combien vaut 1 h 30 min en heures décimales ? (Piège classique !)', a: _fm('1 h 30 min = 1,5 h') + `<div class="swfc-ex">Et NON 1,3 h ! Car 30 min = ${_f('30', '60')} = <strong>0,5 h</strong>.<br>De même : 15 min = 0,25 h • 45 min = 0,75 h.</div>` },
+    { id: 'sw51', ch: 'grandeurs-composees', q: 'Comment convertir des m/s en km/h (et inversement) ?', a: '• m/s → km/h : <strong>× 3,6</strong><br>• km/h → m/s : <strong>÷ 3,6</strong>' },
     // Ch. 14 Arithmétique
-    { id: 'sw52', ch: 'arithmetique', q: 'Quels sont les 8 premiers nombres premiers ?', a: '<strong>2 ; 3 ; 5 ; 7 ; 11 ; 13 ; 17 ; 19</strong> (attention : 1 n’est PAS premier, et 2 est le seul pair).' },
-    { id: 'sw53', ch: 'arithmetique', q: 'Critère de divisibilité par 3 et par 9 ?', a: 'On <strong>additionne tous les chiffres</strong> du nombre : si la somme est dans la table de 3 (ou 9), le nombre est divisible par 3 (ou 9).' },
-    { id: 'sw54', ch: 'arithmetique', q: 'À quoi sert la décomposition en facteurs premiers ?', a: 'À <strong>simplifier une fraction</strong> au maximum (irréductible) et à trouver le <strong>PGCD</strong> (problèmes de partage / carrelage).' },
+    { id: 'sw52', ch: 'arithmetique', q: 'Quels sont les 8 premiers nombres premiers ?', a: _fm('2 ; 3 ; 5 ; 7 ; 11 ; 13 ; 17 ; 19') + '<div class="swfc-ex">Attention : <strong>1 n’est PAS premier</strong>, et 2 est le seul pair.</div>' },
+    { id: 'sw53', ch: 'arithmetique', q: 'Critère de divisibilité par 3 et par 9 ?', a: 'On <strong>additionne tous les chiffres</strong> du nombre :<br>si la somme est dans la table de 3 (ou 9), le nombre est divisible par 3 (ou 9).' },
+    { id: 'sw54', ch: 'arithmetique', q: 'À quoi sert la décomposition en facteurs premiers ?', a: 'À <strong>simplifier une fraction</strong> au maximum (irréductible)<br>et à trouver le <strong>PGCD</strong> (partages / carrelage sans découpe).' },
     // Ch. 15 Triangles égaux
-    { id: 'sw55', ch: 'triangles-egaux', q: 'Quels sont les 3 cas d’égalité de deux triangles ?', a: '<strong>CCC</strong> (3 côtés égaux), <strong>CAC</strong> (1 angle entre 2 côtés égaux), <strong>ACA</strong> (1 côté entre 2 angles égaux).' },
-    { id: 'sw56', ch: 'triangles-egaux', q: 'Deux triangles qui ont les 3 mêmes angles sont-ils forcément égaux ?', a: '<strong>NON !</strong> Ils sont seulement <em>semblables</em> (l’un peut être plus grand que l’autre).' },
+    { id: 'sw55', ch: 'triangles-egaux', q: 'Quels sont les 3 cas d’égalité de deux triangles ?', a: '• <strong>CCC</strong> (3 côtés égaux)<br>• <strong>CAC</strong> (1 angle entre 2 côtés égaux)<br>• <strong>ACA</strong> (1 côté entre 2 angles égaux)' },
+    { id: 'sw56', ch: 'triangles-egaux', q: 'Deux triangles qui ont les 3 mêmes angles sont-ils forcément égaux ?', a: '<strong>NON !</strong><br>Ils sont seulement <em>semblables</em> (l’un peut être un agrandissement de l’autre).' },
     // Ch. 16 Fonctions
-    { id: 'sw57', ch: 'notion-fonction', q: 'Dans f(3) = 7, qui est l’IMAGE et qui est l’ANTÉCÉDENT ?', a: '<strong>7 est l’image</strong> de 3 (axe vertical y) • <strong>3 est un antécédent</strong> de 7 (axe horizontal x).' },
+    { id: 'sw57', ch: 'notion-fonction', q: `Dans ${_nw('<strong>f(3) = 7</strong>')}, qui est l’IMAGE et qui est l’ANTÉCÉDENT ?`, a: '• <strong>7 est l’image</strong> de 3 (axe vertical y)<br>• <strong>3 est un antécédent</strong> de 7 (axe horizontal x)' },
     // Ch. 17 Milieux & Cercle
-    { id: 'sw58', ch: 'milieux-cercle-circonscrit', q: 'Si un triangle est inscrit dans un cercle ayant un de ses côtés pour diamètre, quelle est sa nature ?', a: 'C’est un <strong>triangle RECTANGLE</strong> (l’angle droit est en face du diamètre).' },
+    { id: 'sw58', ch: 'milieux-cercle-circonscrit', q: 'Si un triangle est inscrit dans un cercle ayant un de ses côtés pour diamètre, quelle est sa nature ?', a: 'C’est un <strong>triangle RECTANGLE</strong><br>(l’angle droit est situé en face du diamètre).' },
     // Ch. 18 Scratch
-    { id: 'sw59', ch: 'pensee-informatique-scratch', q: 'Dans Scratch, différence entre « mettre x à 5 » et « ajouter 5 à x » ?', a: '<strong>Mettre à 5</strong> remplace la valeur par 5 • <strong>Ajouter 5</strong> additionne 5 à la valeur précédente (x + 5).' },
+    { id: 'sw59', ch: 'pensee-informatique-scratch', q: 'Dans Scratch, différence entre « mettre x à 5 » et « ajouter 5 à x » ?', a: '• <strong>Mettre à 5</strong> remplace la valeur par 5<br>• <strong>Ajouter 5</strong> additionne 5 à la valeur précédente (x + 5)' },
     // Ch. 19 Modèles en barres
-    { id: 'sw60', ch: 'modeles-en-barres', q: 'Dans un problème « Léa a 3 fois plus que Tom, et ensemble ils ont 48 € », combien de parts égales dessine-t-on ?', a: '<strong>4 parts égales</strong> (1 part pour Tom + 3 parts pour Léa), donc 1 part = 48 ÷ 4 = 12 € !' }
+    { id: 'sw60', ch: 'modeles-en-barres', q: 'Léa a 3 fois plus que Tom, et ensemble ils ont 48 €. Combien de parts égales dessine-t-on ?', a: '<strong>4 parts égales</strong> (1 part pour Tom + 3 parts pour Léa)' + _fm('1 part = 48 ÷ 4 = 12 €') }
   ];
 
   const swFcSt = {
@@ -737,6 +775,7 @@
             <div style="font-size:0.78rem; font-weight:800; text-transform:uppercase; color:#15803d;">Réponse attendue</div>
             <div style="font-size:1.3rem; font-weight:900;">${q.answer}</div>
             ${q.detail ? `<div style="font-size:0.86rem; color:#166534;">💡 ${q.detail}</div>` : ''}
+            ${typeof window.renderPythThalesCorrectionSvgHtml === 'function' ? window.renderPythThalesCorrectionSvgHtml(q.question, q.answer, q.detail, ch.title || ch.id) : ''}
           </div>
           ${expSt.qEval && expSt.qEval.diag && typeof window.renderDiagRepairCard === 'function' ? window.renderDiagRepairCard(expSt.qEval.diag) : ''}
           <div style="display:flex; justify-content:center; gap:9px; flex-wrap:wrap;">
@@ -773,6 +812,7 @@
             <strong>${expSt.errOk ? '🎯 Bien vu ! Tu as repéré le piège du premier coup !' : '🔎 Voici le piège qu’il fallait repérer :'}</strong>
             <div style="margin-top:4px;">${c.erreurHtml}</div>
             ${c.reflexe ? `<div style="margin-top:5px; font-weight:900; color:#1e3a8a;">💡 Réflexe : ${c.reflexe}</div>` : ''}
+            ${typeof window.renderPythThalesCorrectionSvgHtml === 'function' ? window.renderPythThalesCorrectionSvgHtml(c.enonce, c.correctionHtml || '', c.erreurHtml || '', ch.title || ch.id, { compact: true }) : ''}
           </div>
           <div style="display:flex; justify-content:flex-end;">
             <button type="button" class="btn btn-success" style="padding:10px 18px; font-weight:900;" onclick="window.PH_EXPRESS_10._finish()">🏁 Terminer mon Parcours 10 min →</button>
@@ -1020,6 +1060,7 @@
         <div style="margin-top:3px;">Question : ${esc(stripHtml(m.question))}</div>
         <div style="margin-top:3px;">Ta réponse : <strong style="color:#b91c1c;">${esc(m.user)}</strong> • Attendu : <strong style="color:#15803d;">${esc(stripHtml(m.answer))}</strong></div>
         ${m.detail ? `<div style="margin-top:3px; color:#334155;">💡 ${esc(stripHtml(m.detail))}</div>` : ''}
+        ${typeof window.renderPythThalesCorrectionSvgHtml === 'function' ? window.renderPythThalesCorrectionSvgHtml(m.question, m.answer, m.detail, m.label || m.chId || '', { compact: true }) : ''}
       </div>`).join('') : '<p style="color:#15803d;font-weight:900;">🏆 Aucune erreur sur ce Mini-Brevet — félicitations !</p>'}
     </body></html>`;
     const w = window.open('', '_blank', 'width=860,height=740');
@@ -1187,6 +1228,7 @@
                   <div style="margin-top:2px;">${m.question}</div>
                   <div style="margin-top:2px;">Ta réponse : <strong style="color:#dc2626;">${esc(m.user)}</strong> • Attendu : <strong style="color:#15803d;">${m.answer}</strong></div>
                   ${m.detail ? `<div style="font-size:0.75rem; color:#475569; margin-top:2px;">💡 ${m.detail}</div>` : ''}
+                  ${typeof window.renderPythThalesCorrectionSvgHtml === 'function' ? window.renderPythThalesCorrectionSvgHtml(m.question, m.answer, m.detail, m.label || m.chId || '', { compact: true }) : ''}
                 </div>`).join('')}
             </div>` : `<div style="color:#15803d; font-weight:900; font-size:0.9rem;">🏆 Zéro faute sur tout le Mini-Brevet ! Tu es prêt(e) pour le contrôle et la 3e !</div>`}
         </div>

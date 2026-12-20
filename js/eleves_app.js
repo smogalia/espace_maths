@@ -307,6 +307,31 @@ const EX_STORAGE_PREFIX = 'paul_hermann_exerciceur_v1_';
       try { localStorage.setItem('ph_maths4e_student_dys', isDys ? '1' : '0'); } catch (e) {}
     }
 
+
+    function scrollToStudentWorkspace(selector, toastMsg) {
+      if (toastMsg && typeof window.phUiToast === 'function') {
+        window.phUiToast(toastMsg);
+      }
+      setTimeout(() => {
+        const el = (selector && document.querySelector(selector))
+          || document.getElementById('defisPanel')
+          || document.getElementById('autoPanel')
+          || document.getElementById('aventurePanel')
+          || document.getElementById('portalGrid');
+        if (!el || el.style.display === 'none') return;
+        try {
+          el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        } catch (e) {
+          el.scrollIntoView();
+        }
+        el.classList.remove('ph-focus-flash');
+        void el.offsetWidth;
+        el.classList.add('ph-focus-flash');
+        setTimeout(() => el.classList.remove('ph-focus-flash'), 1400);
+      }, 75);
+    }
+    window.scrollToStudentWorkspace = scrollToStudentWorkspace;
+
     function switchStudentTab(tab) {
       currentTab = tab;
       if (typeof saveLastStudentTab === 'function') saveLastStudentTab(tab);
@@ -901,6 +926,7 @@ const EX_STORAGE_PREFIX = 'paul_hermann_exerciceur_v1_';
                 <div style="font-size:0.8rem; font-weight:800; text-transform:uppercase; color:#15803d;">Réponse attendue</div>
                 <div style="font-size:1.35rem; font-weight:900;">${q.answer}</div>
                 ${q.detail ? `<div style="font-size:0.9rem; color:#166534;">💡 ${q.detail}</div>` : ''}
+                ${typeof window.renderPythThalesCorrectionSvgHtml === 'function' ? window.renderPythThalesCorrectionSvgHtml(q.question, q.answer, q.detail, q.title || q.category || '') : ''}
                 ${autoQuiz.draftValue ? `<div style="font-size:0.84rem; margin-top:4px; padding-top:6px; border-top:1px solid #bbf7d0;">Ta proposition : <strong>${escapeHtml(autoQuiz.draftValue)}</strong> ${autoQuiz.autoMatched ? '— ✨ Bravo, c’est validé automatiquement !' : '— ❌ À corriger'}</div>` : ''}
                 ${autoQuiz.evalRes && autoQuiz.evalRes.missingNote ? `<div class="unit-reminder-pill">${escapeHtml(autoQuiz.evalRes.missingNote)}</div>` : ''}
               </div>
@@ -3560,6 +3586,7 @@ const EX_STORAGE_PREFIX = 'paul_hermann_exerciceur_v1_';
                   <div style="font-size:0.8rem; font-weight:800; text-transform:uppercase; color:#15803d;">Réponse attendue</div>
                   <div style="font-size:1.3rem; font-weight:900;">${q.answer}</div>
                   ${q.detail ? `<div style="font-size:0.88rem; color:#166534;">💡 ${q.detail}</div>` : ''}
+                  ${typeof window.renderPythThalesCorrectionSvgHtml === 'function' ? window.renderPythThalesCorrectionSvgHtml(q.question, q.answer, q.detail, (bossQuiz.chTitle || '') + ' ' + (q.category || '')) : ''}
                   ${bossQuiz.draftValue ? `<div style="font-size:0.82rem; margin-top:4px;">Ta proposition : <strong>${escapeHtml(bossQuiz.draftValue)}</strong> ${bossQuiz.autoMatched ? '— ✨ Coup réussi (validé automatiquement) !' : '— ❌ Le Boss bloque ce coup'}</div>` : ''}
                   ${bossQuiz.evalRes && bossQuiz.evalRes.missingNote ? `<div class="unit-reminder-pill">${escapeHtml(bossQuiz.evalRes.missingNote)}</div>` : ''}
                 </div>
@@ -3684,6 +3711,7 @@ const EX_STORAGE_PREFIX = 'paul_hermann_exerciceur_v1_';
                 <div class="auto-answer-card">
                   <div style="font-size:1.3rem; font-weight:900;">${dq.answer}</div>
                   ${dq.detail ? `<div style="font-size:0.88rem; color:#166534;">💡 ${dq.detail}</div>` : ''}
+                  ${typeof window.renderPythThalesCorrectionSvgHtml === 'function' ? window.renderPythThalesCorrectionSvgHtml(dq.question, dq.answer, dq.detail, dq.title || '') : ''}
                   ${dailyState.draft ? `<div style="font-size:0.82rem; margin-top:4px;">Ta proposition : <strong>${escapeHtml(dailyState.draft)}</strong> ${dailyState.autoMatched ? '— ✨ Exact (validé automatiquement) !' : '— ❌ À corriger'}</div>` : ''}
                   ${dailyState.evalRes && dailyState.evalRes.missingNote ? `<div class="unit-reminder-pill">${escapeHtml(dailyState.evalRes.missingNote)}</div>` : ''}
                 </div>
@@ -3739,6 +3767,7 @@ const EX_STORAGE_PREFIX = 'paul_hermann_exerciceur_v1_';
                 <div class="auto-answer-card">
                   <div style="font-size:1.3rem; font-weight:900;">${typeof window.phSanitizeMathHtml === 'function' ? window.phSanitizeMathHtml(fq.answer) : escapeHtml(fq.answer)}</div>
                   ${fq.detail ? `<div style="font-size:0.88rem; color:#166534;">💡 ${typeof window.phSanitizeMathHtml === 'function' ? window.phSanitizeMathHtml(fq.detail) : escapeHtml(fq.detail)}</div>` : ''}
+                  ${typeof window.renderPythThalesCorrectionSvgHtml === 'function' ? window.renderPythThalesCorrectionSvgHtml(fq.question, fq.answer, fq.detail, (curItem.source || '') + ' ' + (curItem.title || '')) : ''}
                 </div>
                 <div style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap;">
                   <button type="button" class="btn btn-success" onclick="answerErrorNotebook(true)">✅ Réussi (${(curItem.streakOk || 0) + 1}/2)</button>
@@ -3972,6 +4001,7 @@ const EX_STORAGE_PREFIX = 'paul_hermann_exerciceur_v1_';
                   </div>
                   <div style="background:#f0fdf4; border:1.5px solid #86efac; border-radius:12px; padding:10px 14px; font-size:0.88rem; color:#14532d;">
                     <strong>✅ Correction juste :</strong> ${cur.correctionHtml}
+                    ${typeof window.renderPythThalesCorrectionSvgHtml === 'function' ? window.renderPythThalesCorrectionSvgHtml(cur.enonce, cur.correctionHtml, cur.erreurHtml, (cur.chapterLabel || '') + ' ' + (cur.chapterId || '')) : ''}
                   </div>
                   <div style="background:#eef2ff; border:1.5px solid #818cf8; border-radius:10px; padding:8px 12px; font-size:0.84rem; font-weight:700; color:#312e81;">
                     🧠 <strong>Réflexe anti-erreur :</strong> ${cur.reflexe}
@@ -4015,6 +4045,7 @@ const EX_STORAGE_PREFIX = 'paul_hermann_exerciceur_v1_';
                   <div style="font-weight:900; font-size:1rem;">${fb.ok ? '✅ Bravo, bonne réponse !' : `❌ Pas tout à fait — Réponse attendue : ${fb.a}`}</div>
                   ${fb.diag ? (typeof window.renderDiagRepairCard === 'function' ? window.renderDiagRepairCard(fb.diag, 'margin-top:4px;') : `<div class="ph-diag-card" style="margin-top:4px;"><strong>🔎 Diagnostic (${escapeHtml(fb.diag.tag)}) :</strong> ${escapeHtml(fb.diag.msg)}</div>`) : ''}
                   ${fb.explain ? `<div style="font-size:0.84rem; font-weight:700; color:#334155;">💡 ${fb.explain}</div>` : ''}
+                  ${typeof window.renderPythThalesCorrectionSvgHtml === 'function' ? window.renderPythThalesCorrectionSvgHtml(cq.q, fb.expected || '', fb.explain || '', bObj ? bObj.name : '', { compact: true }) : ''}
                   ${fb.missingNote ? `<div class="unit-reminder-pill">${escapeHtml(fb.missingNote)}</div>` : ''}
                   <div style="display:flex; justify-content:flex-end; margin-top:4px;">
                     <button type="button" class="btn btn-primary" onclick="nextStuBeltTrainStep()">Question suivante →</button>
@@ -4245,12 +4276,12 @@ const EX_STORAGE_PREFIX = 'paul_hermann_exerciceur_v1_';
                 <div class="fc3d-card ${stuFc.flipped ? 'flipped' : ''}">
                   <div class="fc3d-face fc3d-front">
                     <span class="passport-pill" style="background:#eef2ff; color:#3730a3;">${chObj ? `${escapeHtml(chObj.tag)} — ${escapeHtml(chObj.title)}` : 'Cours 4e'}</span>
-                    <div style="font-size:1.18rem; font-weight:900; line-height:1.4;">${cur.q}</div>
+                    <div style="font-size:1.18rem; font-weight:900; line-height:1.4;">${typeof window.formatInlineFractionsHtml === 'function' ? window.formatInlineFractionsHtml(cur.q) : cur.q}</div>
                     <div style="font-size:0.78rem; color:#64748b; font-weight:700;">👆 Clique sur la carte pour retourner et voir la réponse</div>
                   </div>
                   <div class="fc3d-face fc3d-back">
                     <span class="passport-pill" style="background:#16a34a; color:#ffffff;">✅ Réponse attendue</span>
-                    <div style="font-size:1.12rem; font-weight:800; line-height:1.45;">${cur.a}</div>
+                    <div style="font-size:1.12rem; font-weight:800; line-height:1.45;">${typeof window.formatInlineFractionsHtml === 'function' ? window.formatInlineFractionsHtml(cur.a) : cur.a}</div>
                   </div>
                 </div>
               </div>

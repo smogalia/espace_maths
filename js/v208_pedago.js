@@ -421,9 +421,9 @@
     const c2Sub = lastAct ? 'Reprends exactement là où tu t’es arrêté.' : 'Choisis ton chapitre actuel et progresse étape par étape.';
     const c2Action = lastAct ? 'resumeLastStudentActivity()' : "switchStudentTab('aventure')";
 
-    const c3Title = nbBugs > 0 ? `Réparer mes ${nbBugs} bug${nbBugs > 1 ? 's' : ''}` : (nextBelt ? `Passer : ${nextBelt.isDan ? nextBelt.name : 'Ceinture ' + nextBelt.name}` : 'Ceintures de calcul');
+    const c3Title = nbBugs > 0 ? (nbBugs === 1 ? 'Réparer mon bug' : `Réparer mes ${nbBugs} bugs`) : (nextBelt ? `Passer : ${nextBelt.isDan ? nextBelt.name : 'Ceinture ' + nextBelt.name}` : 'Ceintures de calcul');
     const c3Sub = nbBugs > 0 ? '2 réussites de suite pour nettoyer un bug (+30 XP Mécanicien).' : `${beltsDone}/10 paliers validés — entraîne-toi ou passe l’officiel.`;
-    const c3Action = nbBugs > 0 ? "defisSubTab='errors'; prepareErrCleanItem(); switchStudentTab('defis');" : "defisSubTab='belts'; switchStudentTab('defis');";
+    const c3Action = nbBugs > 0 ? "defisSubTab='errors'; prepareErrCleanItem(); switchStudentTab('defis'); window.scrollToStudentWorkspace && window.scrollToStudentWorkspace('#defisPanel');" : "defisSubTab='belts'; switchStudentTab('defis'); window.scrollToStudentWorkspace && window.scrollToStudentWorkspace('#defisPanel');";
 
     host.innerHTML = `${livePollBannerHtml}${flashEvalBannerHtml}${weeklyBannerHtml}${smartPlaylistBtnHtml}
       <div class="mission3-wrap">

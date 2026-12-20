@@ -658,16 +658,16 @@ function renderAutomatismesSelectorPanel() {
   const cls = getActiveClass();
   const counts = getAutoStatusCounts(cls);
   const toFixCount = counts.red.length + counts.orange.length;
-  const stBadgeStyle = (st) => {
-    if (st === 'red') return 'background:#fee2e2; border-color:#ef4444; color:#991b1b;';
-    if (st === 'orange') return 'background:#fef3c7; border-color:#f59e0b; color:#92400e;';
-    if (st === 'green') return 'background:#dcfce7; border-color:#22c55e; color:#166534;';
-    return 'background:#fff; border-color:#cbd5e1; color:#334155;';
+  const stBadgeCls = (st) => {
+    if (st === 'red') return 'st-red';
+    if (st === 'orange') return 'st-orange';
+    if (st === 'green') return 'st-green';
+    return 'st-none';
   };
 
   const remediationBanner = toFixCount > 0 ? `
-    <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px; padding:8px 12px; background:#fef2f2; border:1.5px solid #fca5a5; border-radius:9px;">
-      <span style="font-size:0.82rem; font-weight:800; color:#991b1b;">
+    <div class="flash-auto-remed-banner">
+      <span class="flash-auto-remed-text">
         🎯 Suivi ${escapeHtml(cls.name)} : ${counts.red.length} 🔴 fragile${counts.red.length > 1 ? 's' : ''} • ${counts.orange.length} 🟠 en cours • ${counts.green.length} 🟢 acquis
       </span>
       <button type="button" class="btn btn-pdf" style="padding:5px 11px; font-size:0.8rem;" onclick="launchRemediationFlash(true)">⚡ Lancer Flash remédiation (${toFixCount})</button>
@@ -678,9 +678,9 @@ function renderAutomatismesSelectorPanel() {
     innerHtml = `
       ${remediationBanner}
       <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
-        <span style="font-size:0.82rem; font-weight:700; color:var(--slate-800);">Choisis la période de la progression :</span>
+        <span class="flash-auto-sublabel">Choisis la période de la progression :</span>
         ${flashState.autoPeriod !== 'all' ? `
-          <label style="display:inline-flex; align-items:center; gap:6px; font-size:0.82rem; font-weight:700; cursor:pointer; color:var(--slate-800);">
+          <label class="flash-auto-sublabel" style="display:inline-flex; align-items:center; gap:6px; cursor:pointer;">
             <input type="checkbox" ${flashState.autoIncludePrev ? 'checked' : ''} onchange="setFlashConfig('autoIncludePrev', this.checked)">
             Inclure aussi les périodes précédentes (réactivation spiralée)
           </label>` : ''}
@@ -688,10 +688,10 @@ function renderAutomatismesSelectorPanel() {
       <div class="flash-pill-row">
         ${pBtns.map(p => `<button class="flash-pill ${flashState.autoPeriod === p.id ? 'selected' : ''}" onclick="setFlashConfig('autoPeriod', '${p.id}')">${p.label}</button>`).join('')}
       </div>
-      <div style="font-size:0.82rem; color:var(--text-secondary); line-height:1.5;">
+      <div class="flash-auto-active-line">
         <strong>${list.length} items actifs :</strong> ${list.map(it => {
           const st = getAutoItemStatus(it.n, cls);
-          return `<span title="${it.title.replace(/"/g, '&quot;')}" style="display:inline-block; border:1.5px solid; border-radius:6px; padding:1px 7px; margin:2px; font-weight:800; cursor:help; ${stBadgeStyle(st)}">#${it.n}</span>`;
+          return `<span title="${it.title.replace(/"/g, '&quot;')}" class="flash-auto-num-badge ${stBadgeCls(st)}">#${it.n}</span>`;
         }).join('')}
       </div>`;
   } else {
@@ -711,7 +711,7 @@ function renderAutomatismesSelectorPanel() {
     innerHtml = `
       ${remediationBanner}
       <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
-        <span style="font-size:0.84rem; font-weight:800; color:${selSet.size > 0 ? 'var(--green-700)' : '#b91c1c'};">
+        <span class="flash-auto-sel-status ${selSet.size > 0 ? 'is-ok' : 'is-empty'}">
           ${selSet.size > 0 ? `✓ ${selSet.size} item${selSet.size > 1 ? 's' : ''} sélectionné${selSet.size > 1 ? 's' : ''} : ${flashState.selectedAutoNums.map(n => '#' + n).join(', ')}` : '⚠️ Clique sur au moins 1 item ci-dessous (ex : ceux en rouge dans ton suivi)'}
         </span>
         <div style="display:flex; gap:5px; flex-wrap:wrap;">
@@ -743,10 +743,10 @@ function renderAutomatismesSelectorPanel() {
   }
 
   return `
-    <div class="flash-option-group" style="background:#eef2ff; border-color:#c7d2fe;">
+    <div class="flash-option-group flash-auto-panel">
       <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
-        <span class="flash-option-label" style="color:var(--indigo-700);">🎯 39 Automatismes 4e (numéros alignés sur ton fichier de suivi)</span>
-        <div style="display:inline-flex; background:#ffffff; border:1.5px solid #c7d2fe; border-radius:9px; padding:3px; gap:3px;">
+        <span class="flash-option-label flash-auto-panel-title">🎯 39 Automatismes 4e (numéros alignés sur ton fichier de suivi)</span>
+        <div class="flash-auto-mode-switch">
           <button type="button" class="flash-pill ${!isCustom ? 'selected' : ''}" style="padding:5px 12px; font-size:0.82rem; border:none;" onclick="setFlashConfig('autoMode', 'period')">📅 Par période (P1–P5)</button>
           <button type="button" class="flash-pill ${isCustom ? 'selected' : ''}" style="padding:5px 12px; font-size:0.82rem; border:none;" onclick="setFlashConfig('autoMode', 'custom')">🎯 À la carte (#1 à #39)</button>
         </div>
@@ -821,9 +821,9 @@ function renderFlashUI() {
           const cls = getActiveClass();
           const counts = getAutoStatusCounts(cls);
           const fragN = counts.red.length + counts.orange.length;
-          return `<div class="flash-option-group" style="background:#f0fdf4; border-color:#86efac;">
-            <span class="flash-option-label" style="color:#15803d;">🌀 Réactivation spiralée automatique (${escapeHtml(cls.name)})</span>
-            <div style="font-size:0.88rem; color:#14532d; font-weight:700;">
+          return `<div class="flash-option-group flash-spiral-panel">
+            <span class="flash-option-label flash-spiral-title">🌀 Réactivation spiralée automatique (${escapeHtml(cls.name)})</span>
+            <div class="flash-spiral-body">
               Composition de la série : <strong>${chN} question${chN > 1 ? 's' : ''} du chapitre actif</strong> + <strong>${recN} rappel${recN > 1 ? 's' : ''} spiralé${recN > 1 ? 's' : ''}</strong>
               (${fragN > 0 ? `priorité aux <strong>${fragN} automatisme${fragN > 1 ? 's' : ''} 🔴/🟠</strong> et aux chapitres déjà vus` : 'piochés dans les chapitres déjà vus et les automatismes de la période'}).
             </div>
@@ -831,7 +831,7 @@ function renderFlashUI() {
         })() : ''}
 
         <div class="flash-summary-banner">
-          <div style="font-size:0.95rem; font-weight:700; color:var(--indigo-700);">
+          <div class="flash-summary-text">
             ⏱️ Durée prévue : <strong>${flashState.count} × ${flashState.secPerQ} s = ${durLabel}</strong> (+ correction)
           </div>
           <button class="btn btn-flash" style="padding:12px 24px; font-size:1.05rem;" ${cannotLaunch ? 'disabled' : ''} onclick="startFlashSeries()">
@@ -871,6 +871,7 @@ function renderFlashUI() {
           <div class="flash-inline-answer">
             ✓ Réponse : ${q.answer}
             ${q.detail ? `<div style="font-size:0.65em; font-weight:600; color:var(--text-secondary); margin-top:6px;">${q.detail}</div>` : ''}
+            ${typeof window.renderPythThalesCorrectionSvgHtml === 'function' ? window.renderPythThalesCorrectionSvgHtml(q.question, q.answer, q.detail, q.category || '', { compact: true }) : ''}
           </div>` : ''}
 
         <div class="flash-controls">
@@ -894,7 +895,7 @@ function renderFlashUI() {
   container.innerHTML = `
     <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; background:var(--bg-card); padding:16px 20px; border-radius:14px; border:1.5px solid var(--border-color); box-shadow:var(--shadow-sm);">
       <div>
-        <h2 style="margin:0; font-size:1.3rem; color:var(--text-main);">✅ Correction des Questions Flash <span style="font-size:0.88rem; color:var(--indigo-700); font-weight:800;">(${escapeHtml(cls.name)})</span></h2>
+        <h2 style="margin:0; font-size:1.3rem; color:var(--text-main);">✅ Correction des Questions Flash <span class="flash-review-cls">(${escapeHtml(cls.name)})</span></h2>
         <div style="font-size:0.86rem; color:var(--text-muted); font-weight:600;">
           Clique sur une question ou appuie sur Espace pour révéler la réponse.${hasRatedItems ? ' Note la réussite de la classe (🔴 / 🟠 / 🟢) pour piloter les prochaines remédiations.' : ''}
         </div>
@@ -923,7 +924,7 @@ function renderFlashUI() {
             <div class="flash-review-q">
               <span class="item-badge">Q${idx + 1}</span>
               <div>
-                <div style="font-size:0.75rem; font-weight:800; color:var(--indigo-700); text-transform:uppercase; margin-bottom:2px;">${q.category}</div>
+                <div class="flash-review-cat">${q.category}</div>
                 <div>${q.question}</div>
               </div>
             </div>
@@ -931,6 +932,7 @@ function renderFlashUI() {
               ${isRev ? `
                 <span class="ans-value" style="font-size:1.15rem;">${q.answer}</span>
                 ${q.detail ? `<span style="font-size:0.86rem; color:var(--text-secondary); font-weight:600;">${q.detail}</span>` : ''}
+                ${typeof window.renderPythThalesCorrectionSvgHtml === 'function' ? window.renderPythThalesCorrectionSvgHtml(q.question, q.answer, q.detail, q.category || '', { compact: true }) : ''}
               ` : `<span class="item-hidden-prompt">👁️ Cliquer pour dévoiler</span>`}
               ${rateHtml}
             </div>
@@ -1328,6 +1330,7 @@ function renderErrorRitualUI() {
         <div class="err-reveal-box err-reveal-fix">
           <div style="font-size:0.8rem; font-weight:800; text-transform:uppercase; letter-spacing:0.4px; margin-bottom:6px;">✅ La bonne démarche</div>
           <div>${item.correctionHtml}</div>
+          ${typeof window.renderPythThalesCorrectionSvgHtml === 'function' ? window.renderPythThalesCorrectionSvgHtml(item.enonce, item.correctionHtml, item.erreurHtml, (item.chapterLabel || '') + ' ' + (item.chapterId || '')) : ''}
           <div class="err-reflexe-box">💡 Réflexe à retenir : ${item.reflexe}</div>
         </div>` : ''}
     </div>`;

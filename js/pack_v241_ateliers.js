@@ -12,6 +12,7 @@
     ? window.escapeHtml(s)
     : String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'));
 
+  const _ff = (s) => (typeof window.formatInlineFractionsHtml === 'function' ? window.formatInlineFractionsHtml(esc(s)) : esc(s));
   function beep(freq, dur) {
     try {
       if (typeof window.stuGameBeep === 'function') window.stuGameBeep(freq, dur);
@@ -385,7 +386,7 @@
 
       <div style="background:#eef2ff; border:1.8px solid #a5b4fc; border-left:5px solid #4f46e5; border-radius:14px; padding:14px 16px; text-align:center;">
         <div style="font-size:0.74rem; font-weight:900; color:#4338ca; text-transform:uppercase;">🎯 Explique en 20 à 40 secondes comme à un camarade :</div>
-        <div style="font-size:1.12rem; font-weight:900; color:#0f172a; margin-top:4px; line-height:1.4;">${esc(item.q)}</div>
+        <div style="font-size:1.12rem; font-weight:900; color:#0f172a; margin-top:4px; line-height:1.4;">${_ff(item.q)}</div>
       </div>
 
       <div style="background:#f8fafc; border:1.6px solid #cbd5e1; border-radius:14px; padding:13px; display:flex; flex-direction:column; gap:10px; align-items:center;">
@@ -412,7 +413,7 @@
             ${window.PH_TTS && window.PH_TTS.isSupported && window.PH_TTS.isSupported()
               ? `<button type="button" class="ph-tts-inline-btn" data-tts-label="🔊 Écouter le modèle" data-tts-stop-label="⏹️ Stop" onclick="window.PH_TTS.speak(${JSON.stringify(item.model)}, this)">🔊 Écouter le modèle</button>` : ''}
           </div>
-          <div style="font-size:0.88rem; font-weight:700; color:#0f172a; line-height:1.5;">« ${esc(item.model)} »</div>
+          <div style="font-size:0.88rem; font-weight:700; color:#0f172a; line-height:1.5;">« ${_ff(item.model)} »</div>
         </div>` : ''}
 
       <div style="background:#ffffff; border:1.5px solid #cbd5e1; border-radius:13px; padding:11px 14px; display:flex; flex-direction:column; gap:7px;">
@@ -664,7 +665,7 @@
           <!-- Grande question + Histogramme anonyme en temps réel -->
           <div style="background:var(--bg-card,#ffffff); border:1.8px solid var(--border-color,#cbd5e1); border-radius:18px; padding:18px 22px; display:flex; flex-direction:column; gap:14px;">
             <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
-              <div style="font-size:1.45rem; font-weight:900; color:var(--text-main,#0f172a);">${esc(pollSt.question)}</div>
+              <div style="font-size:1.45rem; font-weight:900; color:var(--text-main,#0f172a);">${_ff(pollSt.question)}</div>
               <span style="background:#eef2ff; color:#312e81; border:1.5px solid #a5b4fc; padding:4px 12px; border-radius:999px; font-size:0.9rem; font-weight:900;">👥 ${tot} réponse${tot > 1 ? 's' : ''}</span>
             </div>
 

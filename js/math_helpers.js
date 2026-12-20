@@ -644,3 +644,482 @@ function stuGameBeep(freq, dur = 0.08, vol = 0.16) {
   } catch (e) {}
 }
 window.stuGameBeep = stuGameBeep;
+
+
+/* ==========================================================================
+ * MOTEUR UNIVERSEL DE SCHÉMAS CORRIGÉS PYTHAGORE & THALÈS (SVG — v251)
+ * Analyse dynamiquement l'énoncé + le corrigé pour tracer le triangle exact
+ * (sommets réels, angle droit / parallèles, longueurs données & résultat vert)
+ * ========================================================================== */
+(function () {
+  'use strict';
+
+  function _ptStrip(html) {
+    return String(html || '')
+      .replace(/<span[^>]*class="num"[^>]*>(.*?)<\/span>\s*<span[^>]*class="den"[^>]*>(.*?)<\/span>/gi, '$1/$2')
+      .replace(/<[^>]+>/g, ' ')
+      .replace(/&nbsp;/g, ' ')
+      .replace(/&times;/g, '×')
+      .replace(/&divide;/g, '÷')
+      .replace(/&minus;/g, '−')
+      .replace(/&isin;/g, '∈')
+      .replace(/&ne;/g, '≠')
+      .replace(/&asymp;/g, '≈')
+      .replace(/\s+/g, ' ')
+      .trim();
+  }
+
+  function _ptEsc(s) {
+    return String(s == null ? '' : s)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+
+  function _segKey(a, b) {
+    a = String(a || '').toUpperCase();
+    b = String(b || '').toUpperCase();
+    return a < b ? (a + b) : (b + a);
+  }
+
+  function _extractSegLengths(txt) {
+    const map = {};
+    const rx = /\b([A-Z]{2})\s*(?:=|≈)\s*(\d+(?:[.,]\d+)?)\s*(km|dm|cm|mm|m)?\b/g;
+    let m;
+    while ((m = rx.exec(txt)) !== null) {
+      const pair = m[1];
+      if (pair[0] === pair[1]) continue;
+      // Ignore obvious non-segment 2-letter acronyms
+      if (/^(CM|DM|MM|KM|OK|XP|Q1|Q2|Q3|Q4|Q5|DS|TV)$/.test(pair)) continue;
+      const k = _segKey(pair[0], pair[1]);
+      const valStr = m[2].replace('.', ',');
+      const unit = m[3] || '';
+      const num = parseFloat(m[2].replace(',', '.'));
+      if (!isNaN(num) && num > 0 && num < 100000) {
+        map[k] = { raw: valStr + (unit ? ' ' + unit : ''), num, unit };
+      }
+    }
+    return map;
+  }
+
+  function _extractSingleNumAnswer(ansTxt) {
+    // Match e.g. "10 cm", "≈ 7,8 cm", "BC = 10 cm", "MN = 4,5", "5"
+    const m = String(ansTxt || '').match(/(?:=|≈|^|\s)(\d+(?:[.,]\d+)?)\s*(km|dm|cm|mm|m)?(?:\s|$|\.|;|\))/i);
+    if (!m) return null;
+    const num = parseFloat(m[1].replace(',', '.'));
+    if (isNaN(num) || num <= 0) return null;
+    const unit = m[2] || '';
+    return { raw: m[1].replace('.', ',') + (unit ? ' ' + unit : ''), num, unit };
+  }
+
+  function _detectThalesVsPyth(q, a, d, meta) {
+    const all = `${q} ${a} ${d} ${meta || ''}`;
+    const low = all.toLowerCase();
+    const qLow = q.toLowerCase();
+
+    // Exclure les calculs purs sans figure (carrés purs, racines pures, produits en croix purs)
+    const isPureSqOrSqrt = /^(?:calcule|calculer|encadre|entre quels deux entiers)[\s:]+(?:[\d.,]+\s*[²²]|\√\d+|\d+²\s*\+\s*\d+²)/i.test(q.trim());
+    if (isPureSqOrSqrt && !/triangle|rectangle|hypot|parall|\/\//i.test(all)) return null;
+    if (/^\s*calcule[rz]?\s+x\s*[:]/i.test(q) && !/triangle|parall|\/\//i.test(q)) return null;
+
+    // 1. Thalès ?
+    const hasParSym = /\([A-Z]{2}\)\s*(?:\/\/|et\s*\([A-Z]{2}\)\s*sont\s*parall)/i.test(all) || /\/\//.test(q);
+    const mentionsThales = /thal[eè]s/i.test(all);
+    const hasThalesGeo = hasParSym || /papillon|embo[iî]t|∈\s*\[[A-Z]{2}\]|petit triangle|grand triangle|ombre.*b[aâ]ton|b[aâ]ton.*ombre|phare/i.test(all);
+    if (hasParSym || (mentionsThales && (hasThalesGeo || /\b[A-Z]{2}\s*=\s*\d/.test(all) || /triangle\s+[A-Z]{3}/i.test(all)))) {
+      return 'thales';
+    }
+
+    // 2. Pythagore ? (Ne pas capturer les exos purement Cosinus / Arccos)
+    const isPureCos = /\bcos(?:inus)?\b|\barccos\b/i.test(all) && !/pythagore/i.test(all);
+    if (isPureCos) return null;
+
+    const mentionsPyth = /pythagore|r[eé]ciproque|contrapos[eé]e|hypot[eé]nuse/i.test(all);
+    const hasRectTri = /rectangle\s+en\s+[A-Z]\b|triangle\s+rectangle|est-il\s+rectangle|c[oô]t[eé]s?\s+de\s+l['’]angle\s+droit/i.test(all);
+    const hasConcretePyth = /(?:[eé]chelle|diagonale|t[eé]l[eé]viseur|portail|m[aâ]t|voile)/i.test(qLow) && (mentionsPyth || /√|\b\d+(?:[.,]\d+)?²/.test(a + ' ' + d));
+
+    if ((mentionsPyth || hasRectTri || hasConcretePyth) && (hasRectTri || /triangle|hypot[eé]nuse|c[oô]t[eé]|[eé]chelle|diagonale|t[eé]l[eé]viseur|portail|\b[A-Z]{2}\s*=/.test(all))) {
+      return 'pythagore';
+    }
+    return null;
+  }
+
+  function _renderPythagoreSvg(q, a, d, meta) {
+    const all = `${q} ${a} ${d}`;
+    const qLens = _extractSegLengths(q);
+    const ansLens = _extractSegLengths(`${a} ${d}`);
+
+    // 1. Sommets du triangle
+    let triLetters = ['A', 'B', 'C'];
+    const mTri = all.match(/\btriangle\s+([A-Z]{3})\b/i) || all.match(/\b([A-Z]{3})\s+est\s+(?:un\s+triangle\s+)?rectangle/i) || all.match(/\bDans\s+([A-Z]{3})\b/);
+    if (mTri) {
+      const u = mTri[1].toUpperCase();
+      if (u[0] !== u[1] && u[1] !== u[2] && u[0] !== u[2]) triLetters = [u[0], u[1], u[2]];
+    } else {
+      // Déduire des segments nommés (ex: RS, ST, RT)
+      const pts = new Set();
+      Object.keys({ ...qLens, ...ansLens }).forEach(k => { pts.add(k[0]); pts.add(k[1]); });
+      if (pts.size === 3) triLetters = Array.from(pts).sort();
+    }
+
+    // 2. Sommet de l'angle droit
+    let vRA = triLetters[0];
+    const mRA = all.match(/rectangle\s+en\s+([A-Z])\b/i);
+    if (mRA && triLetters.includes(mRA[1].toUpperCase())) {
+      vRA = mRA[1].toUpperCase();
+    }
+    let others = triLetters.filter(l => l !== vRA);
+    if (others.length < 2) { vRA = 'A'; others = ['B', 'C']; }
+    let vTop = others[0], vRight = others[1];
+
+    // Détection Réciproque / Contraposée (3 côtés donnés, on teste s'il est rectangle)
+    const isRecip = /est-il\s+rectangle|r[eé]ciproque|contrapos[eé]e/i.test(`${q} ${a} ${d} ${meta || ''}`);
+    let recipIsRect = true;
+    if (isRecip) {
+      const ansLow = `${a} ${d}`.toLowerCase();
+      if (/\bnon\b|n['’]est pas|contrapos[eé]e|≠/.test(ansLow)) recipIsRect = false;
+      // Si 3 longueurs nommées sont présentes, placer le plus grand côté en hypoténuse !
+      const allMap = { ...qLens, ...ansLens };
+      const k1 = _segKey(triLetters[0], triLetters[1]);
+      const k2 = _segKey(triLetters[1], triLetters[2]);
+      const k3 = _segKey(triLetters[0], triLetters[2]);
+      const segs = [
+        { k: k1, opp: triLetters[2], num: allMap[k1] ? allMap[k1].num : 0 },
+        { k: k2, opp: triLetters[0], num: allMap[k2] ? allMap[k2].num : 0 },
+        { k: k3, opp: triLetters[1], num: allMap[k3] ? allMap[k3].num : 0 }
+      ].sort((x, y) => y.num - x.num);
+      if (segs[0].num > 0) {
+        vRA = segs[0].opp;
+        others = triLetters.filter(l => l !== vRA);
+        vTop = others[0];
+        vRight = others[1];
+      }
+    }
+
+    const kLeg1 = _segKey(vRA, vTop);     // côté vertical
+    const kLeg2 = _segKey(vRA, vRight);   // côté horizontal
+    const kHyp  = _segKey(vTop, vRight);  // hypoténuse
+
+    // Récupérer les valeurs données & calculées
+    const sideInfo = (k) => {
+      if (qLens[k]) return { text: qLens[k].raw, num: qLens[k].num, found: false };
+      if (ansLens[k]) return { text: ansLens[k].raw, num: ansLens[k].num, found: true };
+      return { text: '', num: 0, found: false };
+    };
+    let s1 = sideInfo(kLeg1);
+    let s2 = sideInfo(kLeg2);
+    let sH = sideInfo(kHyp);
+
+    // Cas anonymes (sans noms de segments : ex. "hypoténuse = 10 cm, un côté = 6 cm" ou "côtés 6 cm, 8 cm et 10 cm" ou "côtés de l'angle droit : 3 cm et 4 cm")
+    if (!s1.num && !s2.num && !sH.num) {
+      const m3 = q.match(/c[oô]t[eé]s?\s+(\d+(?:[.,]\d+)?)\s*(km|dm|cm|mm|m)?\s*,\s*(\d+(?:[.,]\d+)?)\s*(?:km|dm|cm|mm|m)?\s*et\s*(\d+(?:[.,]\d+)?)\s*(km|dm|cm|mm|m)?/i);
+      const mLegs = q.match(/(?:c[oô]t[eé]s?\s+de\s+l['’]angle\s+droit|haut(?:eur)?[^0-9]{0,12}|largeur[^0-9]{0,12})[^0-9]{0,18}(\d+(?:[.,]\d+)?)\s*(km|dm|cm|mm|m)?[^0-9]{1,22}(\d+(?:[.,]\d+)?)\s*(km|dm|cm|mm|m)?/i);
+      const mHyp = q.match(/(?:hypot[eé]nuse|[eé]chelle|diagonale)[^0-9]{0,18}(\d+(?:[.,]\d+)?)\s*(km|dm|cm|mm|m)?/i);
+      const mOne = q.match(/(?:un\s+c[oô]t[eé]|pied|hauteur|largeur|base)[^0-9]{0,18}(\d+(?:[.,]\d+)?)\s*(km|dm|cm|mm|m)?/i);
+
+      if (m3) {
+        const u = m3[2] || m3[5] || '';
+        const nums = [m3[1], m3[3], m3[4]].map(x => ({ raw: x.replace('.', ',') + (u ? ' ' + u : ''), num: parseFloat(x.replace(',', '.')) })).sort((x, y) => x.num - y.num);
+        s1 = { ...nums[0], found: false };
+        s2 = { ...nums[1], found: false };
+        sH = { ...nums[2], found: false };
+      } else if (mHyp && mOne) {
+        const u = mHyp[2] || mOne[2] || '';
+        const nh = parseFloat(mHyp[1].replace(',', '.'));
+        const no = parseFloat(mOne[1].replace(',', '.'));
+        if (nh > no) {
+          sH = { raw: mHyp[1].replace('.', ',') + (u ? ' ' + u : ''), text: mHyp[1].replace('.', ',') + (u ? ' ' + u : ''), num: nh, found: false };
+          s2 = { raw: mOne[1].replace('.', ',') + (u ? ' ' + u : ''), text: mOne[1].replace('.', ',') + (u ? ' ' + u : ''), num: no, found: false };
+        }
+      } else if (mLegs) {
+        const u = mLegs[2] || mLegs[4] || '';
+        s1 = { text: mLegs[1].replace('.', ',') + (u ? ' ' + u : ''), num: parseFloat(mLegs[1].replace(',', '.')), found: false };
+        s2 = { text: mLegs[3].replace('.', ',') + (u ? ' ' + u : ''), num: parseFloat(mLegs[3].replace(',', '.')), found: false };
+      }
+    }
+
+    // Affecter la réponse numérique unique au côté manquant
+    const singleAns = _extractSingleNumAnswer(a);
+    const defaultUnit = (s1.text.match(/\b(km|dm|cm|mm|m)\b/) || s2.text.match(/\b(km|dm|cm|mm|m)\b/) || sH.text.match(/\b(km|dm|cm|mm|m)\b/) || ['', ''])[1];
+    const fmtFound = (obj) => {
+      if (!obj) return '';
+      return obj.unit ? obj.raw : (obj.raw + (defaultUnit ? ' ' + defaultUnit : ''));
+    };
+
+    if (!isRecip && singleAns) {
+      if (s1.num && s2.num && !sH.num) sH = { text: fmtFound(singleAns), num: singleAns.num, found: true };
+      else if (sH.num && s2.num && !s1.num) s1 = { text: fmtFound(singleAns), num: singleAns.num, found: true };
+      else if (sH.num && s1.num && !s2.num) s2 = { text: fmtFound(singleAns), num: singleAns.num, found: true };
+    }
+
+    // Si question symbolique sur l'hypoténuse
+    const asksHypName = /quelle est l['’]hypot[eé]nuse|nomme l['’]hypot[eé]nuse|quel c[oô]t[eé] est l['’]hypot/i.test(q);
+    if (asksHypName && !sH.text) {
+      sH = { text: `Hypoténuse [${vTop}${vRight}]`, num: 0, found: true };
+    }
+
+    // Proportions visuelles harmonieuses
+    let hPx = 92, wPx = 148;
+    if (s1.num > 0 && s2.num > 0) {
+      const ratio = Math.max(0.45, Math.min(1.35, s1.num / s2.num));
+      wPx = 148;
+      hPx = Math.round(Math.max(68, Math.min(112, wPx * ratio)));
+    }
+    const x0 = 66, y0 = 132;
+    const xTop = x0, yTop = y0 - hPx;
+    const xRight = x0 + wPx, yRight = y0;
+
+    // Angle droit (carré ou symbole ≠ 90°)
+    const raSvg = isRecip
+      ? (recipIsRect
+        ? `<rect x="${x0}" y="${y0 - 14}" width="14" height="14" fill="rgba(22,163,74,0.22)" stroke="#15803d" stroke-width="2"/>
+           <text x="${x0 + 19}" y="${y0 - 5}" font-size="10" font-weight="900" fill="#15803d">90° ✓</text>`
+        : `<path d="M ${x0} ${y0 - 16} A 16 16 0 0 1 ${x0 + 16} ${y0}" fill="none" stroke="#dc2626" stroke-width="2" stroke-dasharray="3,2"/>
+           <text x="${x0 + 20}" y="${y0 - 5}" font-size="10" font-weight="900" fill="#dc2626">≠ 90° ✗</text>`)
+      : `<rect x="${x0}" y="${y0 - 13}" width="13" height="13" fill="rgba(37,99,235,0.12)" stroke="#1e3a8a" stroke-width="1.8"/>`;
+
+    const pill = (x, y, txt, isFound, isHyp) => {
+      if (!txt) return '';
+      const bg = isFound ? '#dcfce7' : (isHyp ? '#fef2f2' : '#eff6ff');
+      const bd = isFound ? '#16a34a' : (isHyp ? '#dc2626' : '#3b82f6');
+      const fg = isFound ? '#14532d' : (isHyp ? '#991b1b' : '#1e3a8a');
+      const bw = Math.max(46, Math.min(130, txt.length * 6.8 + 14));
+      return `<g>
+        <rect x="${(x - bw / 2).toFixed(1)}" y="${(y - 10).toFixed(1)}" width="${bw.toFixed(1)}" height="19" rx="6" fill="${bg}" stroke="${bd}" stroke-width="${isFound ? 1.8 : 1.2}"/>
+        <text x="${x.toFixed(1)}" y="${(y + 3).toFixed(1)}" text-anchor="middle" font-size="10.5" font-weight="900" fill="${fg}">${_ptEsc(isFound ? '✓ ' + txt : txt)}</text>
+      </g>`;
+    };
+
+    const caption = isRecip
+      ? (recipIsRect
+        ? `Réciproque : ${vTop}${vRight}² = ${vRA}${vTop}² + ${vRA}${vRight}² → Rectangle en ${vRA}`
+        : `Contraposée : ${vTop}${vRight}² ≠ ${vRA}${vTop}² + ${vRA}${vRight}² → Non rectangle`)
+      : `Pythagore (rectangle en ${vRA}) : ${vTop}${vRight}² = ${vRA}${vTop}² + ${vRA}${vRight}²`;
+
+    return `<svg viewBox="0 0 320 176" style="width:100%; max-width:320px; height:auto; display:block; margin:0 auto;" role="img" aria-label="Schéma corrigé Pythagore triangle ${vRA}${vTop}${vRight}">
+      <polygon points="${x0},${y0} ${xRight},${yRight} ${xTop},${yTop}" fill="rgba(59,130,246,0.09)" stroke="none"/>
+      <line x1="${x0}" y1="${y0}" x2="${xTop}" y2="${yTop}" stroke="${s1.found ? '#16a34a' : '#2563eb'}" stroke-width="${s1.found ? 3.4 : 2.5}" stroke-linecap="round"/>
+      <line x1="${x0}" y1="${y0}" x2="${xRight}" y2="${yRight}" stroke="${s2.found ? '#16a34a' : '#2563eb'}" stroke-width="${s2.found ? 3.4 : 2.5}" stroke-linecap="round"/>
+      <line x1="${xTop}" y1="${yTop}" x2="${xRight}" y2="${yRight}" stroke="${sH.found ? '#16a34a' : '#dc2626'}" stroke-width="${sH.found ? 3.6 : 2.8}" stroke-linecap="round"/>
+      ${raSvg}
+      <circle cx="${x0}" cy="${y0}" r="3.2" fill="#0f172a"/>
+      <circle cx="${xTop}" cy="${yTop}" r="3.2" fill="#0f172a"/>
+      <circle cx="${xRight}" cy="${yRight}" r="3.2" fill="#0f172a"/>
+      <text x="${x0 - 12}" y="${y0 + 12}" text-anchor="end" font-size="13" font-weight="900" fill="#0f172a">${vRA}</text>
+      <text x="${xTop - 10}" y="${yTop + 4}" text-anchor="end" font-size="13" font-weight="900" fill="#0f172a">${vTop}</text>
+      <text x="${xRight + 10}" y="${yRight + 12}" font-size="13" font-weight="900" fill="#0f172a">${vRight}</text>
+      ${pill(x0 - 30, (y0 + yTop) / 2, s1.text || (asksHypName ? '' : `${vRA}${vTop}`), s1.found, false)}
+      ${pill((x0 + xRight) / 2, y0 + 17, s2.text || (asksHypName ? '' : `${vRA}${vRight}`), s2.found, false)}
+      ${pill((xTop + xRight) / 2 + 28, (yTop + yRight) / 2 - 12, sH.text || `${vTop}${vRight} (hyp.)`, sH.found, true)}
+      <text x="160" y="168" text-anchor="middle" font-size="10" font-weight="800" fill="#475569">${_ptEsc(caption)}</text>
+    </svg>`;
+  }
+
+  function _renderThalesSvg(q, a, d, meta) {
+    const all = `${q} ${a} ${d}`;
+    const qLens = _extractSegLengths(q);
+    const ansLens = _extractSegLengths(`${a} ${d}`);
+
+    // 1. Droites parallèles (p1a p1b) // (p2a p2b)
+    let m1 = 'M', n1 = 'N', b1 = 'B', c1 = 'C', vS = 'A';
+    const mPar = all.match(/\(([A-Z]{2})\)\s*\/\/\s*\(([A-Z]{2})\)/) || all.match(/\(([A-Z]{2})\)\s*et\s*\(([A-Z]{2})\)\s*sont\s*parall/i);
+    if (mPar) {
+      m1 = mPar[1][0].toUpperCase(); n1 = mPar[1][1].toUpperCase();
+      b1 = mPar[2][0].toUpperCase(); c1 = mPar[2][1].toUpperCase();
+    }
+
+    // 2. Sommet commun vS
+    const mSom = all.match(/sommet\s+commun\s*[:]\s*([A-Z])\b/i) || all.match(/s[eé]cantes?\s+en\s+([A-Z])\b/i) || all.match(/coupent\s+en\s+([A-Z])\b/i);
+    const mTri = all.match(/\btriangle\s+([A-Z]{3})\b/i);
+    const parPts = new Set([m1, n1, b1, c1]);
+    if (mSom && !parPts.has(mSom[1].toUpperCase())) {
+      vS = mSom[1].toUpperCase();
+    } else if (mTri) {
+      const rem = mTri[1].toUpperCase().split('').find(ch => !parPts.has(ch));
+      if (rem) vS = rem;
+    } else {
+      // Chercher une lettre fréquente dans les segments qui n'est pas dans les parallèles
+      const freq = {};
+      Object.keys({ ...qLens, ...ansLens }).forEach(k => {
+        [k[0], k[1]].forEach(ch => { if (!parPts.has(ch)) freq[ch] = (freq[ch] || 0) + 1; });
+      });
+      const best = Object.entries(freq).sort((x, y) => y[1] - x[1])[0];
+      if (best) vS = best[0];
+    }
+
+    // Alignement : vérifier si m1 ∈ [vS b1] ou [vS c1] pour ne pas croiser M et N
+    const mIn1 = all.match(new RegExp(`\\b${m1}\\s*[∈e]\\s*\\[${vS}${c1}\\]`, 'i'));
+    if (mIn1) { const tmp = b1; b1 = c1; c1 = tmp; }
+
+    // 3. Configuration Papillon ou Emboîtée ?
+    const isButterfly = /papillon|crois[eé]|s[eé]cantes?\s+en\s+[A-Z]/i.test(`${q} ${a} ${d} ${meta || ''}`) && !/embo[iî]t/i.test(q);
+
+    // 4. Longueurs par segment clé
+    const getInfo = (p, qPt) => {
+      const k = _segKey(p, qPt);
+      if (qLens[k]) return { text: qLens[k].raw, num: qLens[k].num, found: false };
+      if (ansLens[k]) return { text: ansLens[k].raw, num: ansLens[k].num, found: true };
+      return { text: '', num: 0, found: false };
+    };
+    let sSM = getInfo(vS, m1);
+    let sSB = getInfo(vS, b1);
+    let sMB = getInfo(m1, b1);
+    let sSN = getInfo(vS, n1);
+    let sSC = getInfo(vS, c1);
+    let sNC = getInfo(n1, c1);
+    let sMN = getInfo(m1, n1);
+    let sBC = getInfo(b1, c1);
+
+    // Affecter la réponse unique au segment demandé (ex: "Calculer MN", "BC = ?")
+    const singleAns = _extractSingleNumAnswer(a);
+    const mTarget = q.match(/(?:calculer|trouver|d[eé]terminer|longueur|→)\s*(?:la\s+longueur\s+)?([A-Z]{2})\b/i) || q.match(/\b([A-Z]{2})\s*=\s*\?/);
+    if (singleAns && mTarget) {
+      const tk = _segKey(mTarget[1][0], mTarget[1][1]);
+      const anyUnit = Object.values(qLens).map(x => x.unit).find(Boolean) || '';
+      const txt = singleAns.unit ? singleAns.raw : (singleAns.raw + (anyUnit ? ' ' + anyUnit : ''));
+      const setIf = (p, qPt, cur) => (_segKey(p, qPt) === tk ? { text: txt, num: singleAns.num, found: true } : cur);
+      sSM = setIf(vS, m1, sSM);
+      sSB = setIf(vS, b1, sSB);
+      sSN = setIf(vS, n1, sSN);
+      sSC = setIf(vS, c1, sSC);
+      sMN = setIf(m1, n1, sMN);
+      sBC = setIf(b1, c1, sBC);
+    }
+
+    const badge = (x, y, txt, isFound, col) => {
+      if (!txt) return '';
+      const bg = isFound ? '#dcfce7' : '#ffffff';
+      const bd = isFound ? '#16a34a' : (col || '#64748b');
+      const fg = isFound ? '#14532d' : (col || '#0f172a');
+      const bw = Math.max(38, Math.min(96, txt.length * 6.4 + 12));
+      return `<g>
+        <rect x="${(x - bw / 2).toFixed(1)}" y="${(y - 9).toFixed(1)}" width="${bw.toFixed(1)}" height="18" rx="5" fill="${bg}" stroke="${bd}" stroke-width="${isFound ? 1.8 : 1.1}"/>
+        <text x="${x.toFixed(1)}" y="${(y + 3.5).toFixed(1)}" text-anchor="middle" font-size="9.8" font-weight="900" fill="${fg}">${_ptEsc(isFound ? '✓ ' + txt : txt)}</text>
+      </g>`;
+    };
+
+    const eqCaption = `Thalès (${m1}${n1} // ${b1}${c1}) : ${vS}${m1}/${vS}${b1} = ${vS}${n1}/${vS}${c1} = ${m1}${n1}/${b1}${c1}`;
+
+    if (isButterfly) {
+      // Configuration papillon centrée en O (vS)
+      const ox = 165, oy = 84;
+      const ax = 92, ay = 30, bx = 232, by = 30;
+      const cx = 248, cy = 142, dx = 82, dy = 142;
+      return `<svg viewBox="0 0 330 180" style="width:100%; max-width:330px; height:auto; display:block; margin:0 auto;" role="img" aria-label="Schéma corrigé Thalès papillon">
+        <polygon points="${ox},${oy} ${ax},${ay} ${bx},${by}" fill="rgba(37,99,235,0.14)" stroke="#2563eb" stroke-width="2"/>
+        <polygon points="${ox},${oy} ${cx},${cy} ${dx},${dy}" fill="rgba(217,119,6,0.12)" stroke="#b45309" stroke-width="2"/>
+        <line x1="${ax}" y1="${ay}" x2="${bx}" y2="${by}" stroke="#dc2626" stroke-width="2.6"/>
+        <line x1="${dx}" y1="${dy}" x2="${cx}" y2="${cy}" stroke="#dc2626" stroke-width="2.6"/>
+        <text x="${(ax + bx) / 2}" y="${ay + 4}" text-anchor="middle" font-size="10" font-weight="900" fill="#dc2626">»</text>
+        <text x="${(dx + cx) / 2}" y="${dy + 4}" text-anchor="middle" font-size="10" font-weight="900" fill="#dc2626">»</text>
+        <circle cx="${ox}" cy="${oy}" r="3.2" fill="#0f172a"/>
+        <text x="${ox + 10}" y="${oy + 4}" font-size="12" font-weight="900" fill="#0f172a">${vS}</text>
+        <text x="${ax - 12}" y="${ay + 4}" font-size="12" font-weight="900" fill="#1d4ed8">${m1}</text>
+        <text x="${bx + 7}" y="${by + 4}" font-size="12" font-weight="900" fill="#1d4ed8">${n1}</text>
+        <text x="${cx + 7}" y="${cy + 6}" font-size="12" font-weight="900" fill="#92400e">${b1}</text>
+        <text x="${dx - 13}" y="${dy + 6}" font-size="12" font-weight="900" fill="#92400e">${c1}</text>
+        ${badge((ax + bx) / 2, ay - 12, sMN.text, sMN.found, '#dc2626')}
+        ${badge((dx + cx) / 2, dy + 15, sBC.text, sBC.found, '#dc2626')}
+        ${badge((ox + ax) / 2 - 22, (oy + ay) / 2, sSM.text, sSM.found, '#2563eb')}
+        ${badge((ox + bx) / 2 + 24, (oy + by) / 2, sSN.text, sSN.found, '#2563eb')}
+        ${badge((ox + cx) / 2 + 26, (oy + cy) / 2, sSB.text, sSB.found, '#b45309')}
+        ${badge((ox + dx) / 2 - 26, (oy + dy) / 2, sSC.text, sSC.found, '#b45309')}
+        <text x="165" y="174" text-anchor="middle" font-size="9.6" font-weight="800" fill="#475569">${_ptEsc(eqCaption)}</text>
+      </svg>`;
+    }
+
+    // Configuration emboîtée (grand triangle vS-b1-c1, petit triangle vS-m1-n1)
+    let kRatio = 0.48;
+    if (sSM.num > 0 && sSB.num > sSM.num) kRatio = Math.max(0.32, Math.min(0.72, sSM.num / sSB.num));
+    else if (sSN.num > 0 && sSC.num > sSN.num) kRatio = Math.max(0.32, Math.min(0.72, sSN.num / sSC.num));
+    else if (sSM.num > 0 && sMB.num > 0) kRatio = Math.max(0.32, Math.min(0.72, sSM.num / (sSM.num + sMB.num)));
+
+    const ax = 152, ay = 20;
+    const bx = 54,  by = 140;
+    const cx = 276, cy = 140;
+    const mx = ax + (bx - ax) * kRatio, my = ay + (by - ay) * kRatio;
+    const nx = ax + (cx - ax) * kRatio, ny = ay + (cy - ay) * kRatio;
+
+    return `<svg viewBox="0 0 330 182" style="width:100%; max-width:330px; height:auto; display:block; margin:0 auto;" role="img" aria-label="Schéma corrigé Thalès emboîté">
+      <polygon points="${ax},${ay} ${bx},${by} ${cx},${cy}" fill="rgba(148,163,184,0.10)" stroke="#334155" stroke-width="2.1"/>
+      <polygon points="${ax},${ay} ${mx.toFixed(1)},${my.toFixed(1)} ${nx.toFixed(1)},${ny.toFixed(1)}" fill="rgba(37,99,235,0.16)" stroke="#2563eb" stroke-width="2.2"/>
+      <line x1="${mx.toFixed(1)}" y1="${my.toFixed(1)}" x2="${nx.toFixed(1)}" y2="${ny.toFixed(1)}" stroke="#dc2626" stroke-width="2.6"/>
+      <line x1="${bx}" y1="${by}" x2="${cx}" y2="${cy}" stroke="#dc2626" stroke-width="2.6"/>
+      <text x="${((mx + nx) / 2 - 22).toFixed(1)}" y="${(my + 3.5).toFixed(1)}" font-size="10" font-weight="900" fill="#dc2626">»</text>
+      <text x="${((bx + cx) / 2 - 26).toFixed(1)}" y="${(by + 3.5).toFixed(1)}" font-size="10" font-weight="900" fill="#dc2626">»</text>
+      <circle cx="${ax}" cy="${ay}" r="3" fill="#0f172a"/>
+      <circle cx="${mx.toFixed(1)}" cy="${my.toFixed(1)}" r="3" fill="#2563eb"/>
+      <circle cx="${nx.toFixed(1)}" cy="${ny.toFixed(1)}" r="3" fill="#2563eb"/>
+      <text x="${ax}" y="${ay - 6}" text-anchor="middle" font-size="12.5" font-weight="900" fill="#0f172a">${vS}</text>
+      <text x="${(mx - 12).toFixed(1)}" y="${(my + 3).toFixed(1)}" text-anchor="end" font-size="12" font-weight="900" fill="#1d4ed8">${m1}</text>
+      <text x="${(nx + 10).toFixed(1)}" y="${(ny + 3).toFixed(1)}" font-size="12" font-weight="900" fill="#1d4ed8">${n1}</text>
+      <text x="${bx - 12}" y="${by + 6}" text-anchor="end" font-size="12.5" font-weight="900" fill="#0f172a">${b1}</text>
+      <text x="${cx + 10}" y="${cy + 6}" font-size="12.5" font-weight="900" fill="#0f172a">${c1}</text>
+      ${badge((ax + mx) / 2 - 26, (ay + my) / 2, sSM.text, sSM.found, '#2563eb')}
+      ${sMB.text ? badge((mx + bx) / 2 - 28, (my + by) / 2, sMB.text, sMB.found, '#475569') : ''}
+      ${sSB.text ? badge(bx - 14, (ay + by) / 2 + 12, `${vS}${b1}=${sSB.text}`, sSB.found, '#334155') : ''}
+      ${badge((ax + nx) / 2 + 28, (ay + ny) / 2, sSN.text, sSN.found, '#2563eb')}
+      ${sNC.text ? badge((nx + cx) / 2 + 28, (ny + cy) / 2, sNC.text, sNC.found, '#475569') : ''}
+      ${sSC.text ? badge(cx + 12, (ay + cy) / 2 + 16, `${vS}${c1}=${sSC.text}`, sSC.found, '#334155') : ''}
+      ${badge((mx + nx) / 2 + 6, my - 11, sMN.text, sMN.found, '#dc2626')}
+      ${badge((bx + cx) / 2 + 6, by + 15, sBC.text, sBC.found, '#dc2626')}
+      <text x="165" y="176" text-anchor="middle" font-size="9.5" font-weight="800" fill="#475569">${_ptEsc(eqCaption)}</text>
+    </svg>`;
+  }
+
+  function buildPythThalesCorrectionSvg(qHtml, ansHtml, detailHtml, metaHint) {
+    const q = _ptStrip(qHtml);
+    const a = _ptStrip(ansHtml);
+    const d = _ptStrip(detailHtml);
+    const kind = _detectThalesVsPyth(q, a, d, metaHint);
+    if (kind === 'thales') return _renderThalesSvg(q, a, d, metaHint);
+    if (kind === 'pythagore') return _renderPythagoreSvg(q, a, d, metaHint);
+    return '';
+  }
+
+  function renderPythThalesCorrectionSvgHtml(qHtml, ansHtml, detailHtml, metaHint, opts) {
+    const svg = buildPythThalesCorrectionSvg(qHtml, ansHtml, detailHtml, metaHint);
+    if (!svg) return '';
+    const compact = !!(opts && opts.compact);
+    return `<div class="ph-geo-corr-svg ${compact ? 'is-compact' : ''}" style="margin:${compact ? '6px auto 2px' : '8px auto 4px'}; padding:${compact ? '6px 8px' : '8px 10px'}; background:#ffffff; border:1.5px solid #cbd5e1; border-radius:12px; max-width:${compact ? '300px' : '350px'}; text-align:center;">
+      <div style="font-size:0.7rem; font-weight:900; color:#4338ca; text-transform:uppercase; letter-spacing:0.04em; margin-bottom:3px;">📐 Schéma de la situation</div>
+      ${svg}
+    </div>`;
+  }
+
+  window.buildPythThalesCorrectionSvg = buildPythThalesCorrectionSvg;
+  window.renderPythThalesCorrectionSvgHtml = renderPythThalesCorrectionSvgHtml;
+})();
+
+
+/* ==================== FORMATAGE AUTOMATIQUE DES FRACTIONS HORIZONTALES (v252) ==================== */
+function formatInlineFractionsHtml(html) {
+  const s = String(html == null ? '' : html);
+  if (!s.includes('/')) return s;
+  const mkFrac = (n, d) => `<span class="frac"><span class="num">${n}</span><span class="den">${d}</span></span>`;
+  // Ne transformer que les segments texte hors balises HTML (<...>)
+  return s.split(/(<[^>]+>)/g).map((seg, idx) => {
+    if (idx % 2 === 1) return seg; // balise HTML intacte
+    let out = seg;
+    // 1. Fractions entre parenthèses type (a×c)/(b×d) ou (18 + 6) / (10 − 4)
+    out = out.replace(/\(([a-zA-Z0-9\s×+\-−]+)\)\s*\/\s*\(([a-zA-Z0-9\s×+\-−]+)\)/g, (_, n, d) => mkFrac(n.trim(), d.trim()));
+    // 2. Rapports géométriques de Thalès (AM/AB, AN/AC, MN/BC)
+    out = out.replace(/\b([A-Z]{2})\s*\/\s*([A-Z]{2})\b/g, (full, n, d) => {
+      if (n === 'KM' || d === 'KM') return full;
+      return mkFrac(n, d);
+    });
+    // 3. Fractions littérales simples (a/b, c/d, d/c, x/10, 1/10³)
+    out = out.replace(/\b([a-z]|1)\s*\/\s*(10[⁰¹²³⁴⁵⁶⁷⁸⁹]+|[a-z]|\d+)\b/g, (full, n, d) => {
+      if (n === 'm' && d === 's') return full; // m/s
+      if (n === 'L' && d === 's') return full;
+      return mkFrac(n, d);
+    });
+    // 4. Fractions numériques simples (ex: 3/4, 1/2, 20/100, 42/56, 30/60) — protège les scores (/20, /100) et dates
+    out = out.replace(/(^|[\s(×÷=+−\-:;«])(\d{1,3})\s*\/\s*(\d{1,3})(?=$|[\s),.;:!?»×÷=+−\-])/g, (full, pre, n, d, offset, whole) => {
+      // Éviter de transformer les scores "8/10" ou "14/20" quand précédés de "score", "note", "≥"
+      const ctxBefore = whole.slice(Math.max(0, offset - 14), offset).toLowerCase();
+      if (/(?:score|note|≥|sur|q\d|question|étape|etape|sur\s)/.test(ctxBefore)) return full;
+      return pre + mkFrac(n, d);
+    });
+    return out;
+  }).join('');
+}
+window.formatInlineFractionsHtml = formatInlineFractionsHtml;

@@ -2997,9 +2997,10 @@ function printCloudDiff3LevelsPdf(forceTheme) {
           <h1 style="color:#14532d;">✅ Corrigé — Pack Différencié 3 Niveaux (${_cloudEsc(pack.label)})</h1>
         </div>
       </div>
-      <div class="corr-box"><strong>⭐ Parcours Soutien :</strong><ol style="margin:5px 0 0 18px;">${pack.n1.map(x => `<li>${_cloudEsc(x.a)}</li>`).join('')}</ol></div>
-      <div class="corr-box"><strong>⭐⭐ Parcours Consolidation :</strong><ol style="margin:5px 0 0 18px;">${pack.n2.map(x => `<li>${_cloudEsc(x.a)}</li>`).join('')}</ol></div>
-      <div class="corr-box"><strong>⭐⭐⭐ Parcours Approfondissement :</strong><ol style="margin:5px 0 0 18px;">${pack.n3.map(x => `<li>${_cloudEsc(x.a)}</li>`).join('')}</ol></div>
+      ${[['⭐ Parcours Soutien', pack.n1], ['⭐⭐ Parcours Consolidation', pack.n2], ['⭐⭐⭐ Parcours Approfondissement', pack.n3]].map(([lbl, arr]) => `
+        <div class="corr-box"><strong>${lbl} :</strong><ol style="margin:5px 0 0 18px;">
+          ${arr.map(x => `<li style="margin-bottom:6px;">${_cloudEsc(x.a)}${(themeKey === 'pythagore' || themeKey === 'thales') && typeof window.renderPythThalesCorrectionSvgHtml === 'function' ? window.renderPythThalesCorrectionSvgHtml(x.q, x.a, '', pack.label, { compact: true }) : ''}</li>`).join('')}
+        </ol></div>`).join('')}
     </div>`;
 
   const win = window.open('', '_blank', 'width=940,height=820');

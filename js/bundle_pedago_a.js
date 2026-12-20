@@ -1317,6 +1317,7 @@
             <div style="font-weight:900; color:${q.ok ? '#14532d' : '#991b1b'};">${q.ok ? '✅' : '❌'} Q${i + 1} (${esc(q.cat)}) : ${q.question}</div>
             <div style="margin-top:3px;">Ta réponse : <strong>${esc(dsbState.answers[i] || '(vide)')}</strong> • Attendu : <strong>${q.answer}</strong></div>
             ${q.detail ? `<div style="font-size:0.8rem; color:#475569; margin-top:2px;">💡 ${q.detail}</div>` : ''}
+            ${typeof window.renderPythThalesCorrectionSvgHtml === 'function' ? window.renderPythThalesCorrectionSvgHtml(q.question, q.answer, q.detail, q.cat || '', { compact: true }) : ''}
           </div>`).join('')}
       </div>`;
   }

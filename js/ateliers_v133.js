@@ -113,11 +113,11 @@ function renderBeltsModalBody() {
     </div>`;
 
   body.innerHTML = `
-    <div style="display:flex; flex-wrap:wrap; gap:6px; align-items:center; padding-bottom:6px; border-bottom:1px dashed #cbd5e1;">
-      <span style="font-size:0.78rem; font-weight:900; color:#475569;">📚 Niveau :</span>
+    <div class="belt-tbi-lvl-bar" style="display:flex; flex-wrap:wrap; gap:6px; align-items:center; padding-bottom:6px; border-bottom:1px dashed var(--border-strong, #cbd5e1);">
+      <span class="belt-tbi-lvl-label" style="font-size:0.78rem; font-weight:900; color:var(--text-secondary, #475569);">📚 Niveau :</span>
       ${levelsMeta.map(lv => {
         const active = lv.id === beltsTbiState.level;
-        return `<button type="button" class="btn" style="padding:4px 11px; font-size:0.78rem; font-weight:900; border:2px solid ${active ? lv.accent : lv.border}; background:${active ? lv.accent : lv.bg}; color:${active ? '#ffffff' : '#0f172a'}; border-radius:999px;" onclick="selectBeltTbiLevel('${lv.id}')">${lv.icon} ${lv.label}</button>`;
+        return `<button type="button" class="btn belt-tbi-lvl-btn ${active ? 'is-active' : ''}" data-lvl="${lv.id}" style="padding:4px 11px; font-size:0.78rem; font-weight:900; border:2px solid ${active ? lv.accent : lv.border}; background:${active ? lv.accent : lv.bg}; color:${active ? '#ffffff' : '#0f172a'}; border-radius:999px;" onclick="selectBeltTbiLevel('${lv.id}')">${lv.icon} ${lv.label}</button>`;
       }).join('')}
     </div>
     <div style="display:flex; flex-wrap:wrap; gap:6px;">
@@ -130,7 +130,7 @@ function renderBeltsModalBody() {
       <div>
         <div class="belt-banner-title" style="color:${belt.color};">${belt.emoji} ${belt.name} — ${uMeta.desc || belt.desc}</div>
         <div class="belt-banner-sub">4 coupons par feuille A4 (2 Sujets A + 2 Sujets B) + corrigé enseignant compact — <strong>100 % aligné sur le Portail Élèves</strong> (code <code>PH-CEI-...</code>).</div>
-        ${(uMeta.skills && uMeta.skills.length) ? `<div style="display:flex; flex-wrap:wrap; gap:4px; margin-top:6px;">${uMeta.skills.map(s => `<span style="font-size:0.72rem; font-weight:800; padding:2px 8px; border-radius:999px; background:#ffffff; border:1px solid ${belt.border}; color:${belt.color};">✓ ${s}</span>`).join('')}</div>` : ''}
+        ${(uMeta.skills && uMeta.skills.length) ? `<div style="display:flex; flex-wrap:wrap; gap:4px; margin-top:6px;">${uMeta.skills.map(s => `<span class="belt-skill-chip" style="font-size:0.72rem; font-weight:800; padding:2px 8px; border-radius:999px; background:#ffffff; border:1px solid ${belt.border}; color:${belt.color};">✓ ${s}</span>`).join('')}</div>` : ''}
       </div>
       <div style="display:flex; gap:7px; flex-wrap:wrap;">
         <button type="button" class="btn btn-secondary" onclick="window.openBeltTipsModal && window.openBeltTipsModal('${belt.id}', false)">💡 Astuces</button>

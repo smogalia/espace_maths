@@ -166,7 +166,7 @@
           title: 'Flashcards Swipe (Formules & Méthodes)',
           desc: 'Glisse 10 cartes essentielles pour réactiver ta mémoire avant de calculer.',
           btn: '🃏 Lancer Swipe',
-          runJs: "window.PH_SMART_PLAYLIST.close(); defisSubTab='fc_swipe'; switchStudentTab('defis');"
+          runJs: "window.PH_SMART_PLAYLIST.close(); defisSubTab='fc_swipe'; switchStudentTab('defis'); window.scrollToStudentWorkspace && window.scrollToStudentWorkspace('#stuSwipeFcWrap', '⚡ Flashcards Swipe ouvertes !');"
         });
       }
     }
@@ -190,7 +190,7 @@
         title: 'Défi du jour (3 questions)',
         desc: 'Entretiens ta régularité quotidienne et allume la case d’aujourd’hui dans ta Heatmap !',
         btn: '📅 Lancer les 3 Q',
-        runJs: "window.PH_SMART_PLAYLIST.close(); openStudentDailyChallenge();"
+        runJs: "window.PH_SMART_PLAYLIST.close(); openStudentDailyChallenge(); window.scrollToStudentWorkspace && window.scrollToStudentWorkspace('#defisPanel', '📅 Défi du jour lancé !');"
       });
     } else if (bugsN > 0) {
       items.push({
@@ -199,7 +199,7 @@
         title: `Réparer ${Math.min(2, bugsN)} erreur${bugsN > 1 ? 's' : ''} du Carnet`,
         desc: `Tu as ${bugsN} notion(s) en cours de réparation : 2 réussites de suite pour les valider !`,
         btn: '🧹 Ouvrir le Carnet',
-        runJs: "window.PH_SMART_PLAYLIST.close(); defisSubTab='errors'; prepareErrCleanItem(); switchStudentTab('defis');"
+        runJs: "window.PH_SMART_PLAYLIST.close(); defisSubTab='errors'; prepareErrCleanItem(); switchStudentTab('defis'); window.scrollToStudentWorkspace && window.scrollToStudentWorkspace('#defisPanel', '🧹 Carnet d’erreurs ouvert !');"
       });
     } else {
       items.push({
@@ -208,7 +208,7 @@
         title: 'Lire les codages d’une figure (Pièges SVG)',
         desc: 'Entraîne ton œil à distinguer ce qui est vraiment codé de ce qu’on croit voir.',
         btn: '📐 Tester 3 figures',
-        runJs: "window.PH_SMART_PLAYLIST.close(); defisSubTab='codages'; switchStudentTab('defis');"
+        runJs: "window.PH_SMART_PLAYLIST.close(); defisSubTab='codages'; switchStudentTab('defis'); window.scrollToStudentWorkspace && window.scrollToStudentWorkspace('#stuCodagesWrap', '📐 Atelier Codages ouvert !');"
       });
     }
 
@@ -244,7 +244,7 @@
         title: 'Avancer sur ta prochaine Ceinture de calcul',
         desc: 'Un entraînement libre ou un passage officiel pour décrocher ton prochain diplôme.',
         btn: '🥋 Ouvrir les Ceintures',
-        runJs: "window.PH_SMART_PLAYLIST.close(); defisSubTab='belts'; switchStudentTab('defis');"
+        runJs: "window.PH_SMART_PLAYLIST.close(); defisSubTab='belts'; switchStudentTab('defis'); window.scrollToStudentWorkspace && window.scrollToStudentWorkspace('#defisPanel', '🥋 Ceintures de calcul ouvertes !');"
       });
     }
     return items;

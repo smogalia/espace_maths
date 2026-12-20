@@ -124,7 +124,12 @@ function buildPrintableCorrection(exo, includeBarModels = false) {
         </div>`).join('')}
     </div>`;
   }
-  return `<div style="display:flex; flex-direction:column; gap:8px; margin-top:8px;">
+  const _expStepsTxt = (exo.steps || []).map(s => `${s.title || ''} ${s.calc || ''} ${s.response || ''}`).join(' ');
+  const _expChMeta = (typeof activeChapterId !== 'undefined' ? activeChapterId : '') + ' ' + (exo.title || '');
+  const _expGeoSvg = (typeof window.renderPythThalesCorrectionSvgHtml === 'function')
+    ? window.renderPythThalesCorrectionSvgHtml(exo.statement || '', _expStepsTxt, exo.hint || '', _expChMeta, { compact: true })
+    : '';
+  return `${_expGeoSvg}<div style="display:flex; flex-direction:column; gap:8px; margin-top:8px;">
     ${exo.steps.map(st => `
       <div style="border:1px solid #cbd5e1; border-left:4px solid #16a34a; border-radius:0 8px 8px 0; padding:10px 14px; background:#ffffff;">
         <div style="font-size:0.84rem; font-weight:800; color:#1e293b; text-transform:uppercase; margin-bottom:6px;">${st.title}</div>
