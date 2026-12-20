@@ -769,3 +769,61 @@ body.dys-mode .ti-lcd {
   border-color: #475569;
 }
 .calc-widget.brand-casio .ti-dpad-btn { color: #0f172a; }
+
+
+/* ==================== CORRECTIF EN-TÊTE CALCULATRICE 2 RANGÉES (CROIX ✕ VISIBLE DÈS 65 % — v252) ==================== */
+.calc-widget {
+  min-width: 244px;
+}
+.calc-header {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 5px;
+  padding: 6px 8px;
+}
+.calc-header-row-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  min-width: 0;
+}
+.calc-header-primary {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+}
+.calc-header-row-tools {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 4px;
+  width: 100%;
+  padding-top: 4px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+.calc-header-tools-right {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.calc-close {
+  background: rgba(239, 68, 68, 0.28);
+  border: 1px solid rgba(252, 165, 165, 0.6);
+  color: #ffffff;
+  width: 24px;
+  height: 24px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.calc-close:hover {
+  background: #dc2626;
+  border-color: #fecaca;
+}
+.calc-widget.minimized .calc-header-row-tools {
+  display: none !important;
+}

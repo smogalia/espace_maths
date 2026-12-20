@@ -3807,3 +3807,33 @@ body.dark-mode #phNewYearOverlay input[type="text"] {
   color: #f8fafc !important;
   border-color: #475569 !important;
 }
+
+
+/* ==================== SCHÉMAS CORRIGÉS PYTHAGORE & THALÈS (v251) ==================== */
+.ph-geo-corr-svg {
+  box-shadow: 0 3px 10px rgba(15, 23, 42, 0.08);
+  page-break-inside: avoid;
+}
+body.dark-mode .ph-geo-corr-svg {
+  background: #ffffff !important;
+  border-color: #6366f1 !important;
+  color: #0f172a !important;
+}
+body.dark-mode .ph-geo-corr-svg svg {
+  background: #ffffff !important;
+}
+
+
+/* ==================== POLISH FRACTIONS & FOCUS SCROLL (v252) ==================== */
+.frac .num { border-bottom-color: currentColor !important; }
+body.dark-mode .frac .num { border-bottom-color: currentColor !important; }
+
+@keyframes phFocusPulse {
+  0%   { box-shadow: 0 0 0 0 rgba(79, 70, 229, 0.55); }
+  45%  { box-shadow: 0 0 0 6px rgba(79, 70, 229, 0.25); }
+  100% { box-shadow: 0 0 0 0 rgba(79, 70, 229, 0); }
+}
+.ph-focus-flash {
+  animation: phFocusPulse 1.25s ease-out;
+  border-radius: 16px;
+}
