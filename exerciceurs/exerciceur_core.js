@@ -1354,6 +1354,24 @@
     } catch (e) {}
   }
 
+
+  function injectExGeoCorrSvg(fbEl) {
+    if (!fbEl || fbEl.querySelector('.ph-geo-corr-svg')) return;
+    if (typeof window.renderPythThalesCorrectionSvgHtml !== 'function') return;
+    const sec = fbEl.closest('section') || document.querySelector('main section:not(.hidden)');
+    if (!sec) return;
+    const clone = sec.cloneNode(true);
+    clone.querySelectorAll('[id$="-feedback"], button, input, select, script, style, svg').forEach(n => n.remove());
+    const qText = (clone.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 600);
+    const fbText = (fbEl.textContent || '').replace(/\s+/g, ' ').trim();
+    const metaHint = `${sessionDiag.exStorageId || ''} ${getActiveTopicLabel()}`;
+    const html = window.renderPythThalesCorrectionSvgHtml(qText, fbText, '', metaHint, { compact: true });
+    if (!html) return;
+    const wrap = document.createElement('div');
+    wrap.innerHTML = html;
+    if (wrap.firstElementChild) fbEl.appendChild(wrap.firstElementChild);
+  }
+
   function initDiagObserver() {
     const fbNodes = document.querySelectorAll('[id$="-feedback"]');
     if (!fbNodes.length || typeof MutationObserver === 'undefined') return;
@@ -1369,6 +1387,7 @@
         sessionDiag.lastFbSig = sig;
         recordDiagAttempt(isOk);
         if (isErr) injectExDiagnosticOnError(el);
+        injectExGeoCorrSvg(el);
       });
     });
     fbNodes.forEach(n => obs.observe(n, { attributes: true, attributeFilter: ['class'], childList: true }));
@@ -2118,19 +2137,24 @@
         runGate();
       } else {
         const accScr = document.createElement('script');
-        accScr.src = '../js/access_control.js?v=248';
+        accScr.src = '../js/access_control.js?v=252';
         accScr.onload = runGate;
         document.head.appendChild(accScr);
       }
       if (!window.PH_MATH_KEYPAD) {
         const zapScr = document.createElement('script');
-        zapScr.src = '../js/zap_ux.js?v=248';
+        zapScr.src = '../js/zap_ux.js?v=252';
         document.head.appendChild(zapScr);
       }
       if (!window.PH_SCRATCHPAD) {
         const aidScr = document.createElement('script');
-        aidScr.src = '../js/aides_eleves.js?v=248';
+        aidScr.src = '../js/aides_eleves.js?v=252';
         document.head.appendChild(aidScr);
+      }
+      if (!window.renderPythThalesCorrectionSvgHtml) {
+        const mhScr = document.createElement('script');
+        mhScr.src = '../js/math_helpers.js?v=252';
+        document.head.appendChild(mhScr);
       }
     };
 
@@ -2140,7 +2164,7 @@
     }
     const loadSyncScript = () => {
       const scr = document.createElement('script');
-      scr.src = '../js/cloud_core.js?v=248';
+      scr.src = '../js/cloud_core.js?v=252';
       scr.onload = onCloudReady;
       document.head.appendChild(scr);
     };
@@ -2148,7 +2172,7 @@
       loadSyncScript();
     } else {
       const cfgScr = document.createElement('script');
-      cfgScr.src = '../js/cloud_config.js?v=248';
+      cfgScr.src = '../js/cloud_config.js?v=252';
       cfgScr.onload = loadSyncScript;
       cfgScr.onerror = loadSyncScript;
       document.head.appendChild(cfgScr);
