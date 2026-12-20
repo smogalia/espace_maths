@@ -1186,7 +1186,31 @@
       return pool.map(p => {
         const others = PEOPLE.filter(x => x.id !== p.id).sort(() => Math.random() - 0.5).slice(0, 3);
         const opts = [p, ...others].sort(() => Math.random() - 0.5);
-        const clue = (p.anecdote || p.idea || p.story || '').replace(new RegExp(p.name.split(' ')[0], 'gi'), '« … »');
+        const maskNameInClue = (txt, fullName) => {
+          let out = String(txt || '');
+          const stop = new Set(['de', 'du', 'la', 'le', 'les', 'des', 'von', 'van', 'pise', 'milet', 'samos', 'syracuse', 'alexandrie', 'cyrene', 'cyrène', 'perga']);
+          const escRx = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+          const rawTokens = String(fullName || '').split(/[\s()'’,]+/).filter(Boolean);
+          const allTokens = [];
+          rawTokens.forEach(t => {
+            allTokens.push(t);
+            if (t.includes('-')) t.split('-').forEach(sub => { if (sub) allTokens.push(sub); });
+          });
+          const targets = [String(fullName || '').replace(/\s*\([^)]*\)/g, '').trim(), ...allTokens]
+            .map(s => s.trim())
+            .filter(s => s.length >= 3 && !stop.has(s.toLowerCase()))
+            .sort((a, b) => b.length - a.length);
+          const seen = new Set();
+          targets.forEach(tok => {
+            const key = tok.toLowerCase();
+            if (seen.has(key)) return;
+            seen.add(key);
+            const rx = new RegExp(`(?:\\bd['’])?${escRx(tok)}(?=[\\s.,;:!?»"')\\-]|$)`, 'gi');
+            out = out.replace(rx, (match) => (/^d['’]/i.test(match) ? 'de « … »' : '« … »'));
+          });
+          return out.replace(/(?:« … »[\s,;-]*){2,}/g, '« … » ');
+        };
+        const clue = maskNameInClue(p.anecdote || p.idea || p.story || '', p.name);
         return { p, clue, opts, okIdx: opts.findIndex(x => x.id === p.id) };
       });
     }

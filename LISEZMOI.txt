@@ -1,46 +1,29 @@
-ESPACE VIDÉOPROJECTION MATHS 4e — COLLÈGE PAUL HERMANN (v248 — PACK COMPLET FINAL)
-Fiabilité PWA/Audio + Split Cloud (−200 Ko mobile) + 6 Compétences LSU + PPRE QR + Import Pronote
-=================================================================================================
+ESPACE VIDÉOPROJECTION MATHS 4e — COLLÈGE PAUL HERMANN (v252 — POLISH UX PORTAIL ÉLÈVES)
+Calculatrice ✕ dès 65 % + Scroll Auto Playlist + Fractions horizontales + Flashcards aérées
+===========================================================================================
 
-1. NOUVEAUTÉS DU CYCLE v246 -> v248 (Aucune migration SQL requise !)
---------------------------------------------------------------------
-1) 🛠️ Consolidation, Fiabilité & Performance Mobile (v246) :
-   * Son WebAudio unifié `stuGameBeep()` déplacé dans `js/math_helpers.js` : les retours
-     sonores et le bouton « 🔇 Muet » fonctionnent dans tous les ateliers même avant le
-     chargement paresseux de `jeux_eleves.js`.
-   * Split propre `js/cloud_sync.js` → `js/cloud_core.js` (~63 Ko, partagé) + `js/cloud_teacher.js`
-     (~210 Ko, chargé UNIQUEMENT sur `index.html`) : −200 Ko économisés sur `eleves.html` et
-     sur chacun des 12 exerciseurs !
-   * Service Worker PWA résilient (`sw.js`) : précache critique allégé (26 fichiers cœur) via
-     `Promise.allSettled` (zéro échec d'installation sur 4G lente) + mise en cache à la volée.
-   * Sondage Live TBI (`js/pack_v241_ateliers.js`) : actualisation raisonnée (7,5 s), bouton
-     « ⏸️ / ▶️ Auto » et pause automatique après 10 min d'inactivité.
-   * Panneau Prof « 🩺 Santé & Auto-test Plateforme » (`js/pack_v248_pro.js`) : 11 contrôles
-     en temps réel (chapitres, manipulateurs, PWA, localStorage, ping latence Supabase).
-2) 🎓 Bilan des 6 Compétences du Socle (LSU) & Contrat PPRE avec 3 QR Codes (v247) :
-   * Calcul automatique des 6 compétences officielles Cycle 4 (Chercher, Modéliser, Représenter,
-     Raisonner, Calculer, Communiquer) sur l'échelle LSU 4 niveaux (`MI / MF / MS / TBM`) dans
-     `js/socle_competences_v248.js`.
-   * Côté Élève : bascule « 📊 5 Domaines / 🎓 6 Compétences » sur le Radar + intégré dans Mon Bilan.
-   * Côté Prof : onglet « 🎓 6 Compétences » dans le Tableau de bord Cloud + « 📥 Export CSV
-     LSU / Pronote » + résumé LSU dans chaque fiche élève.
-   * Générateur de « 📑 Contrat PPRE / PAP Individuel (PDF A4) » signable (Élève / Parents /
-     Prof) avec bilan 6 compétences, pièges prioritaires et 3 QR codes directs vers le Portail.
-3) 📥 Import CSV Pronote & 📦 Assistant Rentrée / Nouvelle Année (v248 — `js/pack_v248_pro.js`) :
-   * Import direct d'un export CSV Pronote (fichier UTF-8/Windows-1252 ou copier-coller) :
-     crée/met à jour les classes et génère automatiquement tous les codes anonymes Cloud.
-   * Assistant Rentrée guidé en 2 étapes : export d'archive complète de l'année écoulée (.json)
-     puis réinitialisation sélective des progressions tout en conservant Cloud, favoris TBI et prefs.
-- Cache PWA v248 (`maths4e-paul-hermann-v248`).
-
-2. DÉPLOIEMENT GITHUB CUMULATIF COMPLET v241 -> v248 (22 fichiers en 4 dossiers)
-   (NE PAS uploader cloud_setup/ ni js/cloud_config.js)
---------------------------------------------------------------------------------
-- css/         : app.css, eleves.css
-- exerciceurs/ : exerciceur_core.js
-- js/          : cloud_core.js (nouveau), cloud_teacher.js (nouveau),
-                 socle_competences_v248.js (nouveau), pack_v248_pro.js (nouveau),
-                 pack_v245_final.js (nouveau), math_helpers.js, jeux_eleves.js,
-                 pack_v241_ateliers.js, lazy_loader.js, eleves_app.js, bundle_pedago_a.js
-- Racine /     : mathematiciens.html, index.html, eleves.html, sw.js, LISEZMOI.txt
-  (Note : js/cloud_sync.js n'est plus chargé, remplacé par cloud_core.js + cloud_teacher.js.)
+1. CORRECTIFS DE LA VERSION v252 (Aucune migration SQL requise !)
+-----------------------------------------------------------------
+1) 🧮 Calculatrice Collège (`js/calc_college.js`, `css/calc_college.css`) :
+   * En-tête réorganisé sur 2 micro-rangées propres (`min-width: 244px`) : la croix rouge
+     « ✕ » de fermeture, « ➖ » et « TI ⇄ Casio » restent désormais 100 % visibles à toutes
+     les tailles (dès 65 %, 70 % et 80 % par défaut !).
+2) ✍️ Accord singulier/pluriel (`js/v208_pedago.js`) :
+   * Dans « Par quoi commencer ? (3 actions rapides) », affichage propre « Réparer mon bug »
+     au singulier (au lieu de « Réparer mes 1 bug ») et « Réparer mes N bugs » au pluriel.
+3) 🧭 Défilement automatique depuis « Ma Séance Sur-Mesure (10 min) » (`js/eleves_app.js`,
+   `js/playlist_heatmap_v241.js`, `js/v208_pedago.js`) :
+   * Lancer Flashcards Swipe, Défi du jour, Carnet d'erreurs, Codages ou Ceintures fait
+     désormais défiler automatiquement la page directement sur le module ouvert avec un halo
+     visuel + toast de confirmation (plus besoin de chercher tout en bas de la page !).
+4) 🍰 Fractions avec vraie barre horizontale `.frac` au lieu du slash `/` (`js/math_helpers.js`,
+   `js/revision_pack_v233.js`, `js/manip_gods_2.js`, `js/pack_v245_final.js`, `js/pack_v241_ateliers.js`,
+   `js/ateliers_v237.js`, `js/eleves_app.js`, `css/eleves.css`, `css/app.css`) :
+   * Conversion automatique en fractions empilées horizontales dans Flashcards Swipe & 3D,
+     Découpeuse de Fractions, Tests de Positionnement, Duel Duo, Oral, Sondage Live,
+     Décortiquer, Missions Calculatrice et DNL (barre contrastée en mode clair et sombre).
+5) 🃏 Flashcards Swipe aérées (`js/revision_pack_v233.js`) :
+   * Formules isolées dans des blocs `.swfc-formula` insécables (`white-space: nowrap`) avec
+     retours à la ligne propres (ex. Pythagore « c² = hyp² − autre² » et « BC = √25 = 5 cm »
+     jamais coupés au milieu d'une expression).
+* Inclut tout le pack cumulatif v242 -> v251. Cache PWA v252 (`maths4e-paul-hermann-v252`).
