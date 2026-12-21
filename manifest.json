@@ -1,7 +1,7 @@
 {
   "name": "Espace Vidéoprojection Maths 4e — Collège Paul Hermann",
   "short_name": "Maths 4e PH",
-  "description": "Espace de vidéoprojection Maths 4e (19 chapitres, 456 exercices, 31 manipulateurs, 41 jeux & défis (19/19 chapitres) TBI, Export QCM Pronote/Éléa, Brevet Blanc 55 min) — 100 % hors-ligne.",
+  "description": "Espace de vidéoprojection Maths 4e (19 chapitres, 456 exercices, 31 manipulateurs, 45 jeux & défis (19/19 chapitres) TBI, Export QCM Pronote/Éléa, Brevet Blanc 55 min) — 100 % hors-ligne.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
