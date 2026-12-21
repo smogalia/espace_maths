@@ -419,7 +419,7 @@
               {
                 title: 'Étape 1 — Mise au même dénominateur (60)',
                 calc: `${calcLine('Aïcha', `${frac('9', '12')} = ${frac('3', '4')}`, frac('45', '60'))}<div style="margin-top:6px;">${calcLine('Yanis', frac('11 × 4', '15 × 4'), frac('44', '60'))}</div><div style="margin-top:6px;">${calcLine('Victor', frac('14 × 3', '20 × 3'), frac('42', '60'))}</div>`,
-                response: `Sur 60, on obtient : Aïcha = <strong>45/60</strong>, Yanis = <strong>44/60</strong>, Victor = <strong>42/60</strong>.`
+                response: `Sur 60, on obtient : Aïcha = <strong>${frac('45', '60')}</strong>, Yanis = <strong>${frac('44', '60')}</strong>, Victor = <strong>${frac('42', '60')}</strong>.`
               },
               {
                 title: 'Étape 2 — Classement final',
