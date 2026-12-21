@@ -250,7 +250,7 @@
           category: 'Notation ensembliste (∩)',
           question: `On lance un dé à 6 faces. Soit <strong>A = {2 ; 4 ; 6}</strong> et <strong>B = {3 ; 6}</strong>.<br>Quel ensemble correspond à l'intersection <strong>A ∩ B</strong> ?`,
           answer: `{6}`,
-          detail: `A ∩ B contient les issues appartenant à la fois à A ET à B : uniquement 6 (P = 1/6).`
+          detail: `A ∩ B contient les issues appartenant à la fois à A ET à B : uniquement 6 (P = ${frac('1', '6')}).`
         };
       },
       function flashUnion() {
@@ -258,7 +258,7 @@
           category: 'Notation ensembliste (∪)',
           question: `On lance un dé à 6 faces. Soit <strong>A = {1 ; 2}</strong> et <strong>B = {2 ; 4 ; 6}</strong>.<br>Quel ensemble correspond à la réunion <strong>A ∪ B</strong> ?`,
           answer: `{1 ; 2 ; 4 ; 6}`,
-          detail: `A ∪ B rassemble les issues appartenant à A OU à B (sans écrire 2 deux fois) → P = 4/6 = 2/3.`
+          detail: `A ∪ B rassemble les issues appartenant à A OU à B (sans écrire 2 deux fois) → P = ${frac('4', '6')} = ${frac('2', '3')}.`
         };
       }
     ],

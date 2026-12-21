@@ -129,7 +129,7 @@
           category: 'Aléatoire & Simulation',
           question: `Dans Scratch, que simule le bloc <strong>« nombre aléatoire entre 1 et 6 »</strong> ?`,
           answer: `Le lancer d'un dé équilibré à 6 faces`,
-          detail: `Chaque entier 1, 2, 3, 4, 5, 6 a la même probabilité (1/6) d'être choisi.`
+          detail: `Chaque entier 1, 2, 3, 4, 5, 6 a la même probabilité (${frac('1', '6')}) d'être choisi.`
         };
       }
       ,

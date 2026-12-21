@@ -867,7 +867,7 @@
             statement: `<p>Un verre conique plein contient <strong>16 cL</strong> de jus. Rayan remplit ce verre exactement à <strong>mi-hauteur</strong> et pense avoir versé <strong>8 cL</strong> (la moitié).</p>
               <p>Rayan a-t-il raison ? Quelle quantité exacte de jus (en cL) a-t-il réellement versée ?</p>`,
             steps: [
-              { title: 'Calcul du volume à mi-hauteur', calc: calcLine('V liquide', `16 × (${frac('1', '2')})³ = 16 ÷ 8`, '2 cL'), response: `<strong>Rayan a tort !</strong> À mi-hauteur, le cône de liquide est une réduction de rapport 1/2, donc son volume est divisé par <strong>2³ = 8</strong> : il n'a versé que <strong>2 cL</strong> !` }
+              { title: 'Calcul du volume à mi-hauteur', calc: calcLine('V liquide', `16 × (${frac('1', '2')})³ = 16 ÷ 8`, '2 cL'), response: `<strong>Rayan a tort !</strong> À mi-hauteur, le cône de liquide est une réduction de rapport ${frac('1', '2')}, donc son volume est divisé par <strong>2³ = 8</strong> : il n'a versé que <strong>2 cL</strong> !` }
             ]
           },
           {

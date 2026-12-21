@@ -582,7 +582,7 @@
               </ol>`,
             steps: [
               { title: 'Question 1 — Valeur commune des rapports', calc: calcLine('k', `${frac('b', '3')} = ${frac('15', '3')}`, '5'), response: `Les trois rapports valent tous <strong>5</strong>.` },
-              { title: 'Question 2 — Calcul de a et c', calc: `${calcLine('a', '2 × 5', '10')} &nbsp; ${calcLine('c', '7 × 5', '35')}`, response: `On obtient <strong>a = 10</strong> et <strong>c = 35</strong> (vérif : 10/2 = 15/3 = 35/7 = 5 ✓).` }
+              { title: 'Question 2 — Calcul de a et c', calc: `${calcLine('a', '2 × 5', '10')} &nbsp; ${calcLine('c', '7 × 5', '35')}`, response: `On obtient <strong>a = 10</strong> et <strong>c = 35</strong> (vérif : ${frac('10', '2')} = ${frac('15', '3')} = ${frac('35', '7')} = 5 ✓).` }
             ]
           },
           {
