@@ -1,7 +1,7 @@
 {
   "name": "Portail Élèves Maths 4e — Collège Paul Hermann",
   "short_name": "Maths 4e Élèves",
-  "description": "Portail Élèves Mathématiques 4e : 12 exerciseurs, 31 manipulateurs visuels, 45 ceintures, Défi du jour, Mini-Brevet et révisions 100 % hors-ligne.",
+  "description": "Portail Élèves Maths 4e : 12 exerciseurs, 31 manipulateurs, 34 jeux & défis interactifs, 45 ceintures, Motus Maths, Escape Game Piton et révisions 100 % hors-ligne.",
   "start_url": "./eleves.html",
   "scope": "./",
   "display": "standalone",
@@ -33,6 +33,11 @@
       "name": "Défi du jour",
       "short_name": "Défi",
       "url": "./eleves.html?tab=defis&sub=daily"
+    },
+    {
+      "name": "Motus Maths (Mot du jour)",
+      "short_name": "Motus",
+      "url": "./eleves.html?open=motus"
     },
     {
       "name": "Ceintures de calcul",

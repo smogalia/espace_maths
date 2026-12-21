@@ -1,28 +1,33 @@
-ESPACE VIDÉOPROJECTION MATHS 4e — COLLÈGE PAUL HERMANN (v295)
-Correctif Global Mode Sombre (Prof : Jeux/Duel/Rituels/Modales + Élèves : Boss/14 Badges/Piton/Jeux)
-====================================================================================================
+ESPACE VIDÉOPROJECTION MATHS 4e — COLLÈGE PAUL HERMANN (v315 — ÉDITION FINALE RELEASE)
+Maillage Unifié 19/19 Chapitres + Manifests PWA Actualisés + Rapport Santé 34 Contrôles
+=======================================================================================
 
-1. CORRECTIFS DE LA VERSION v295 (Aucune migration SQL requise)
----------------------------------------------------------------
-1) 🌙 Mode Sombre Interface Professeur (`css/app.css`) :
-   * Correction du ton sur ton sur `.duel-opt`, `.pyr-opt-btn` et `.tourney-team-btn`
-     (utilisés par Pixel Art, Labyrinthe, Morpion, Duel TBI, Puissance 4, Pyramide, Tournoi) :
-     fond `#1e293b` et texte clair `#f8fafc` au lieu de texte blanc sur fond `#ffffff`.
-   * Protection du texte noir `#0f172a` sur les surlignages jaunes `#fef08a` / `#facc15` /
-     `#fde68a` (Labyrinthe, Tarsia, Mots Mêlés TBI, Pixel Art).
-   * Harmonisation Mode Sombre complète sur : Morpion (`.ttt-*`), Cartes Duel (`.duel-p1/p2-card`),
-     Memory, Relais, Bingo, Puissance 4, Bataille Navale, Compte est Bon, Labyrinthe, Pyramides
-     de Calcul, Carré Magique, Plan de Classe, Trouve l'erreur, Modales de configuration, EDT,
-     Tableur et Tableau de conversions.
-2) 🌙 Mode Sombre Portail Élèves (`css/eleves.css`) :
-   * Section Boss (`.boss-ch-tile` et `.boss-ch-tile.beaten`) : fond `#1e293b` / émeraude sombre
-     avec titres `#f8fafc` et tags lisibles (fin du ton sur ton blanc sur fond clair).
-   * « 🏅 Mes 14 Badges de persévérance & de maîtrise » (`.badge-tile` et `.badge-tile.unlocked`) :
-     fond sombre `#1e293b` / dégradé ambre-émeraude sombre contrasté avec titres `#f8fafc`.
-   * Harmonisation également sur : Carte Piton des Neiges (`.piton-node`), `.auto-answer-card`,
-     `.auto-item-chip`, Salle de Jeux Élèves (`.sg-opt-btn`, `.sg-ttt-*`, `.sg-bn-*`, `.sg-maze-*`,
-     `.sg-cp-*`, `.stu-mem-card`), Coach, Fiches Méthodes & Tableaux de conversion.
-* Inclut tout le pack cumulatif v257 -> v294 (Mobile < 2 Mo, Ateliers Ch. 16 Fonctions, Ch. 17
-  Cercle & Milieux, Ch. 19 Modèles en barres, Bataille de Fractions, Motus Maths 4e, Escape Game
-  Piton, Scratch Tortue, Repérage, Brevet Blanc 55 min, RGAA & 8 Schémas SVG corrigés).
-- Cache PWA v295 (`maths4e-paul-hermann-v295`).
+1. FINITIONS DU CYCLE FINAL v313 -> v315 (Aucune migration SQL requise)
+-----------------------------------------------------------------------
+1) 🔗 Maillage 100 % unifié des 19 chapitres (`js/eleves_app.js`, `js/bundle_eleves_ext.js`,
+   `js/core.js`, v313) :
+   * Table canonique `PH_CHAPTER_DEFI_MAP` + `openChapterDefiDirect(chId)` injectant un
+     bouton direct « 🎯 Défi » sur chaque escale concernée du Parcours 4e, dans chaque
+     Fiche Méthode Élève et dans les résultats de la Recherche unifiée tout-en-un.
+   * Côté TBI Prof : `launchActiveChapterDefiTbi()` couvre désormais 19 / 19 chapitres
+     (les 12 Défis interactifs dédiés + les 7 Manipulateurs phares pour Ch. 1, 2, 3, 5, 6, 7, 11).
+2) 📱 Manifests PWA & Compteurs actualisés (`manifest.json`, `manifest_eleves.json`,
+   `index.html`, v314) :
+   * Descriptions et raccourcis PWA mis à jour (ajout du raccourci mobile « 🟩 Motus Maths »).
+   * Nettoyage des derniers tooltips obsolètes (« 19 jeux » -> « 34 jeux & défis »).
+3) 🩺 Auto-test Santé enrichi à 34 contrôles live + Export Rapport TXT (`js/pack_v248_pro.js`,
+   v315) + Cache PWA `maths4e-paul-hermann-v315` (29 URLs critiques).
+
+2. DÉPLOIEMENT GITHUB DEPUIS v295 (39 fichiers en 4 commits — NE PAS uploader cloud_setup/
+   ni js/cloud_config.js)
+------------------------------------------------------------------------------------------
+- css/         : app.css, eleves.css
+- exerciceurs/ : exerciceur_core.js + les 12 ex_*.html
+- js/          : 8 nouveaux (arithmetique_defi_v312.js, export_moodle_xml_v300.js,
+                 flash_hebdo_6sem_v308.js, probas_defi_v304.js, stats_defi_v308.js,
+                 triangles_egaux_v300.js, vitesse_defi_v300.js, volumes_defi_v304.js)
+                 + 10 modifiés (bundle_eleves_ext.js, cloud_core.js, core.js, eleves_app.js,
+                 jeux_eleves.js, lazy_loader.js, math_helpers.js, pack_v248_pro.js,
+                 rituels_jeux.js, socle_competences_v248.js)
+- Racine /     : eleves.html, index.html, manifest.json, manifest_eleves.json,
+                 sw.js, LISEZMOI.txt
