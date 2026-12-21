@@ -4959,3 +4959,177 @@ body.dark-mode .cc-opt-btn.is-ko { background: rgba(127, 29, 29, 0.52) !importan
 body.dark-mode .fn-hint-box, body.dark-mode .cc-hint-box { background: rgba(120, 53, 15, 0.45) !important; border-color: #fbbf24 !important; color: #fef3c7 !important; }
 body.dark-mode .fn-fb.is-ok, body.dark-mode .cc-fb.is-ok { background: rgba(20, 83, 45, 0.48) !important; border-color: #22c55e !important; color: #dcfce7 !important; }
 body.dark-mode .fn-fb.is-ko, body.dark-mode .cc-fb.is-ko { background: rgba(127, 29, 29, 0.48) !important; border-color: #f87171 !important; color: #fecaca !important; }
+
+
+/* ==================== CORRECTIF CONTRASTE MODE SOMBRE PORTAIL ÉLÈVES : BOSS, 14 BADGES, PITON & JEUX (v295) ==================== */
+@media screen {
+  /* 1. Section Boss (tuiles chapitres .boss-ch-tile — auparavant fond clair #f8fafc/#f0fdf4 avec texte forcé blanc !) */
+  body.dark-mode .boss-ch-tile {
+    background: #1e293b !important;
+    border-color: #475569 !important;
+    color: #f1f5f9 !important;
+  }
+  body.dark-mode .boss-ch-tile:hover:not(.is-locked) {
+    background: #312e81 !important;
+    border-color: #818cf8 !important;
+  }
+  body.dark-mode .boss-ch-tile.beaten {
+    background: rgba(20, 83, 45, 0.48) !important;
+    border-color: #22c55e !important;
+    color: #dcfce7 !important;
+  }
+  body.dark-mode .boss-ch-tile [style*="color:#4f46e5"] { color: #a5b4fc !important; }
+  body.dark-mode .boss-ch-tile [style*="color:#b45309"] { color: #fcd34d !important; }
+  body.dark-mode .boss-ch-tile [style*="color:#15803d"] { color: #86efac !important; }
+  body.dark-mode .boss-ch-tile [style*="color:#64748b"] { color: #94a3b8 !important; }
+  body.dark-mode .boss-ch-tile [style*="color:#0f172a"] { color: #f8fafc !important; }
+
+  /* 2. Mes 14 Badges de persévérance & de maîtrise (.badge-tile & .badge-tile.unlocked) */
+  body.dark-mode .badge-tile {
+    background: #1e293b !important;
+    border-color: #475569 !important;
+    color: #f1f5f9 !important;
+    opacity: 0.72;
+  }
+  body.dark-mode .badge-tile.unlocked {
+    opacity: 1 !important;
+    background: linear-gradient(135deg, rgba(120, 53, 15, 0.45), rgba(20, 83, 45, 0.5)) !important;
+    border-color: #4ade80 !important;
+    color: #f8fafc !important;
+  }
+  body.dark-mode .badge-tile [style*="color:#0f172a"] { color: #f8fafc !important; }
+  body.dark-mode .badge-tile [style*="color:#475569"] { color: #cbd5e1 !important; }
+
+  /* 3. Carte Piton des Neiges (.piton-node), Réponses Automatismes/Boss & Puces */
+  body.dark-mode .piton-node {
+    background: #1e293b !important;
+    border-color: #475569 !important;
+    color: #e2e8f0 !important;
+  }
+  body.dark-mode .piton-node.lit {
+    background: #1e1b4b !important;
+    border-color: #818cf8 !important;
+    color: #e0e7ff !important;
+  }
+  body.dark-mode .piton-node.gold {
+    background: linear-gradient(135deg, rgba(120, 53, 15, 0.5), rgba(20, 83, 45, 0.55)) !important;
+    border-color: #4ade80 !important;
+    color: #dcfce7 !important;
+  }
+  body.dark-mode .auto-answer-card {
+    background: rgba(20, 83, 45, 0.45) !important;
+    border-color: #22c55e !important;
+    color: #dcfce7 !important;
+  }
+  body.dark-mode .auto-answer-card [style*="color:#15803d"],
+  body.dark-mode .auto-answer-card [style*="color:#166534"] {
+    color: #bbf7d0 !important;
+  }
+  body.dark-mode .auto-item-chip:not(.is-locked) {
+    background: #1e293b !important;
+    border-color: #475569 !important;
+    color: #e2e8f0 !important;
+  }
+
+  /* 4. Salle de Jeux Élèves : Morpion, Puissance 4, Bataille Navale, Labyrinthe, Pyramides Calcul, Memory, Options QCM */
+  body.dark-mode .sg-opt-btn {
+    background: #1e293b !important;
+    border-color: #475569 !important;
+    color: #f8fafc !important;
+  }
+  body.dark-mode .sg-opt-btn:hover:not(:disabled) {
+    background: #312e81 !important;
+    border-color: #818cf8 !important;
+    color: #ffffff !important;
+  }
+  body.dark-mode .sg-ttt-board,
+  body.dark-mode .sg-maze-board {
+    background: #0f172a !important;
+    border: 1.5px solid #334155;
+  }
+  body.dark-mode .sg-ttt-cell,
+  body.dark-mode .sg-maze-tile,
+  body.dark-mode .sg-cp-brick.edit {
+    background: #1e293b !important;
+    border-color: #475569 !important;
+    color: #f8fafc !important;
+  }
+  body.dark-mode .sg-ttt-cell:hover:not(:disabled) {
+    background: #312e81 !important;
+    border-color: #818cf8 !important;
+  }
+  body.dark-mode .sg-ttt-cell.is-sel,
+  body.dark-mode .sg-maze-tile.end {
+    background: rgba(120, 53, 15, 0.55) !important;
+    border-color: #fbbf24 !important;
+    color: #fef3c7 !important;
+  }
+  body.dark-mode .sg-ttt-cell.is-win,
+  body.dark-mode .sg-maze-tile.vis,
+  body.dark-mode .sg-cp-brick.edit.ok {
+    background: rgba(20, 83, 45, 0.55) !important;
+    border-color: #22c55e !important;
+    color: #dcfce7 !important;
+  }
+  body.dark-mode .sg-maze-tile.cur,
+  body.dark-mode .sg-cp-brick.given {
+    background: #312e81 !important;
+    border-color: #818cf8 !important;
+    color: #e0e7ff !important;
+  }
+  body.dark-mode .sg-cp-brick.edit.err {
+    background: rgba(127, 29, 29, 0.55) !important;
+    border-color: #f87171 !important;
+    color: #fecaca !important;
+  }
+  body.dark-mode .sg-cp-in { color: #f8fafc !important; }
+  body.dark-mode .sg-c4-slot.tok-e { background: #334155 !important; }
+
+  body.dark-mode .sg-bn-box { background: #111827 !important; border-color: #334155 !important; }
+  body.dark-mode .sg-bn-cell { background: #1e293b !important; border-color: #475569 !important; color: #e2e8f0 !important; }
+  body.dark-mode .sg-bn-cell.axis { background: #0c4a6e !important; border-color: #38bdf8 !important; color: #e0f2fe !important; }
+  body.dark-mode .sg-bn-cell.sel { color: #0f172a !important; }
+  body.dark-mode .sg-bn-cell.hit { background: rgba(127, 29, 29, 0.65) !important; border-color: #f87171 !important; color: #fecaca !important; }
+  body.dark-mode .sg-bn-cell.miss { background: #0f172a !important; color: #64748b !important; }
+  body.dark-mode .sg-bn-cell.ship { background: rgba(20, 83, 45, 0.55) !important; border-color: #22c55e !important; color: #dcfce7 !important; }
+
+  body.dark-mode .stu-mem-card.open { background: #312e81 !important; border-color: #818cf8 !important; color: #e0e7ff !important; }
+  body.dark-mode .stu-mem-card.matched { background: rgba(20, 83, 45, 0.55) !important; border-color: #22c55e !important; color: #dcfce7 !important; }
+  body.dark-mode .stu-mem-card.wrong { background: rgba(127, 29, 29, 0.55) !important; border-color: #f87171 !important; color: #fecaca !important; }
+
+  /* 5. Fiches méthodes, Coach, Révision, Labo & Tableaux */
+  body.dark-mode .modal-toolbar,
+  body.dark-mode .coach-card,
+  body.dark-mode .coach-session-box,
+  body.dark-mode .rev-pack-row,
+  body.dark-mode .method-formula,
+  body.dark-mode .method-sq-pill,
+  body.dark-mode .vlab-pan,
+  body.dark-mode .vlab-bar-step-card,
+  body.dark-mode .vlab-bar-eq-box,
+  body.dark-mode .bn-repere-wrap,
+  body.dark-mode .mz-cell,
+  body.dark-mode .mz-arr,
+  body.dark-mode .tabl-grid,
+  body.dark-mode .conv-tbl,
+  body.dark-mode .flash-mini-table,
+  body.dark-mode .prop-table {
+    background: #1e293b !important;
+    border-color: #475569 !important;
+    color: #f1f5f9 !important;
+  }
+  body.dark-mode .obj-remediation-box,
+  body.dark-mode .err-ok-line,
+  body.dark-mode .coach-card.is-clear,
+  body.dark-mode .mz-cell.is-end,
+  body.dark-mode .mz-cell.is-path {
+    background: rgba(20, 83, 45, 0.45) !important;
+    border-color: #22c55e !important;
+    color: #dcfce7 !important;
+  }
+  body.dark-mode .conv-tbl th { background: #0f172a !important; color: #f1f5f9 !important; border-color: #475569 !important; }
+  body.dark-mode .conv-tbl td { color: #f1f5f9 !important; border-color: #475569 !important; }
+  body.dark-mode .conv-tbl td.to-col { background: rgba(20, 83, 45, 0.48) !important; color: #dcfce7 !important; }
+  body.dark-mode .ms-cell.edit.err,
+  body.dark-mode .scr-row.is-err { background: rgba(127, 29, 29, 0.5) !important; border-color: #f87171 !important; color: #fecaca !important; }
+}

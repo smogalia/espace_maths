@@ -9414,3 +9414,224 @@ body.dark-mode .cc-opt-btn.is-ko { background: rgba(127, 29, 29, 0.52) !importan
 body.dark-mode .fn-hint-box, body.dark-mode .cc-hint-box { background: rgba(120, 53, 15, 0.45) !important; border-color: #fbbf24 !important; color: #fef3c7 !important; }
 body.dark-mode .fn-fb.is-ok, body.dark-mode .cc-fb.is-ok { background: rgba(20, 83, 45, 0.48) !important; border-color: #22c55e !important; color: #dcfce7 !important; }
 body.dark-mode .fn-fb.is-ko, body.dark-mode .cc-fb.is-ko { background: rgba(127, 29, 29, 0.48) !important; border-color: #f87171 !important; color: #fecaca !important; }
+
+
+/* ==================== CORRECTIF CONTRASTE MODE SOMBRE PROF : JEUX, DUEL, RITUELS & MODALES (v295) ==================== */
+@media screen {
+  /* 1. Boutons de réponse QCM communs (Pixel Art, Labyrinthe, Morpion, Puissance 4, Duel, etc.) */
+  body.dark-mode .duel-opt,
+  body.dark-mode .pyr-opt-btn,
+  body.dark-mode .tourney-team-btn {
+    background: #1e293b !important;
+    color: #f8fafc !important;
+    border-color: #475569 !important;
+  }
+  body.dark-mode .duel-opt:hover:not(:disabled),
+  body.dark-mode .duel-pane.p1 .duel-opt:hover:not(:disabled),
+  body.dark-mode .pyr-opt-btn:hover:not(:disabled),
+  body.dark-mode .tourney-team-btn:hover:not(:disabled) {
+    background: #1e3a8a !important;
+    border-color: #60a5fa !important;
+    color: #ffffff !important;
+  }
+  body.dark-mode .duel-pane.p2 .duel-opt:hover:not(:disabled) {
+    background: #831843 !important;
+    border-color: #f472b6 !important;
+    color: #ffffff !important;
+  }
+  body.dark-mode .pyr-opt-btn.correct,
+  body.dark-mode .tourney-team-btn.is-win {
+    background: rgba(20, 83, 45, 0.55) !important;
+    border-color: #22c55e !important;
+    color: #dcfce7 !important;
+  }
+  body.dark-mode .pyr-opt-btn.wrong {
+    background: rgba(127, 29, 29, 0.55) !important;
+    border-color: #f87171 !important;
+    color: #fecaca !important;
+  }
+
+  /* 2. Surlignages jaunes inline (Labyrinthe, Tarsia, Mots Mêlés TBI, Pixel Art) : garder contraste noir sur jaune */
+  body.dark-mode div[id$="Overlay"] [style*="background:#fef08a"]:not(svg):not(rect):not(circle):not(path),
+  body.dark-mode div[id$="Overlay"] [style*="background:#facc15"]:not(svg):not(rect):not(circle):not(path),
+  body.dark-mode div[id$="Overlay"] [style*="background:#fde68a"]:not(svg):not(rect):not(circle):not(path) {
+    color: #0f172a !important;
+  }
+  body.dark-mode #gamesOverlay [style*="background:#ffffff"][style*="color:#94a3b8"] {
+    background: #1e293b !important;
+    color: #cbd5e1 !important;
+  }
+
+  /* 3. Morpion, Bandeaux de feedback & Cartes Duel */
+  body.dark-mode .ttt-check-pill {
+    background: #1e293b !important;
+    color: #f1f5f9 !important;
+    border-color: #475569 !important;
+  }
+  body.dark-mode .ttt-cell.is-selected {
+    background: rgba(120, 53, 15, 0.55) !important;
+    border-color: #fbbf24 !important;
+    color: #fef3c7 !important;
+  }
+  body.dark-mode .ttt-cell.is-x { background: #172554 !important; border-color: #60a5fa !important; color: #93c5fd !important; }
+  body.dark-mode .ttt-cell.is-o { background: #500724 !important; border-color: #f472b6 !important; color: #fbcfe8 !important; }
+  body.dark-mode .ttt-cell.is-t { background: #064e3b !important; border-color: #34d399 !important; color: #a7f3d0 !important; }
+  body.dark-mode .ttt-cell.is-win { background: #14532d !important; border-color: #4ade80 !important; color: #dcfce7 !important; }
+  body.dark-mode .ttt-feedback-box.err {
+    background: rgba(127, 29, 29, 0.45) !important;
+    border-color: #f87171 !important;
+    border-left-color: #ef4444 !important;
+    color: #fecaca !important;
+  }
+  body.dark-mode .ttt-feedback-box.bonus {
+    background: rgba(120, 53, 15, 0.45) !important;
+    border-color: #fbbf24 !important;
+    border-left-color: #f59e0b !important;
+    color: #fef3c7 !important;
+  }
+  body.dark-mode .duel-p1-card,
+  body.dark-mode .duel-final-box[style*="eff6ff"] {
+    background: #172554 !important;
+    border-color: #60a5fa !important;
+    color: #e0e7ff !important;
+  }
+  body.dark-mode .duel-p2-card,
+  body.dark-mode .duel-final-box[style*="fdf2f8"] {
+    background: #500724 !important;
+    border-color: #f472b6 !important;
+    color: #fce7f3 !important;
+  }
+
+  /* 4. Memory, Relais, Bingo, Puissance 4, Bataille Navale, Tournoi, Compte est Bon */
+  body.dark-mode .mem-card.is-open { background: #1e293b !important; color: #f8fafc !important; border-color: #818cf8 !important; }
+  body.dark-mode .mem-card.is-matched { background: rgba(20, 83, 45, 0.48) !important; color: #bbf7d0 !important; border-color: #22c55e !important; }
+  body.dark-mode .mem-card.is-wrong { background: rgba(127, 29, 29, 0.48) !important; color: #fecaca !important; border-color: #f87171 !important; }
+
+  body.dark-mode .relay-track-card,
+  body.dark-mode .tourney-match {
+    background: #111827 !important;
+    border-color: #334155 !important;
+    color: #f1f5f9 !important;
+  }
+  body.dark-mode .tourney-match.is-final {
+    background: linear-gradient(135deg, #451a03, #1e293b) !important;
+    border-color: #fbbf24 !important;
+  }
+  body.dark-mode .tourney-col-title { color: #e2e8f0 !important; background: #1e293b !important; }
+  body.dark-mode .relay-lane { background: #1e293b !important; }
+
+  body.dark-mode .bingo-big-q,
+  body.dark-mode .bingo-hist-row {
+    background: #1e293b !important;
+    border-color: #475569 !important;
+    color: #f8fafc !important;
+  }
+  body.dark-mode .bingo-hist-row.latest { background: #312e81 !important; border-color: #818cf8 !important; }
+  body.dark-mode .bingo-big-ans { background: rgba(20, 83, 45, 0.5) !important; border-color: #22c55e !important; color: #dcfce7 !important; }
+
+  body.dark-mode .c4-drop-btn { background: #312e81 !important; border-color: #818cf8 !important; color: #e0e7ff !important; }
+  body.dark-mode .c4-drop-btn.selected { background: #f59e0b !important; color: #0f172a !important; }
+  body.dark-mode .c4-slot.tok-empty { background: #334155 !important; }
+
+  body.dark-mode .bn-repere-wrap { background: #111827 !important; border-color: #334155 !important; }
+  body.dark-mode .bn-cell { background: #1e293b !important; border-color: #475569 !important; color: #e2e8f0 !important; }
+  body.dark-mode .bn-cell.on-axis { background: #0c4a6e !important; border-color: #38bdf8 !important; color: #e0f2fe !important; }
+  body.dark-mode .bn-cell.is-selected { color: #0f172a !important; }
+  body.dark-mode .bn-cell.is-hit { background: rgba(127, 29, 29, 0.65) !important; color: #fecaca !important; border-color: #f87171 !important; }
+  body.dark-mode .bn-cell.is-miss { background: #0f172a !important; color: #64748b !important; }
+  body.dark-mode .bn-cell.is-revealed { background: rgba(20, 83, 45, 0.55) !important; color: #dcfce7 !important; border-color: #22c55e !important; }
+
+  body.dark-mode .ceb-plate { background: #312e81 !important; border-color: #818cf8 !important; color: #eef2ff !important; }
+  body.dark-mode .ceb-plate.derived { background: #134e4a !important; border-color: #2dd4bf !important; color: #ccfbf1 !important; }
+
+  /* 5. Labyrinthe, Pyramides Calcul, Carré Magique, Plan de classe & Trouve l'erreur */
+  body.dark-mode .mz-cell,
+  body.dark-mode .calcpyr-brick.edit,
+  body.dark-mode .ms-cell {
+    background: #1e293b !important;
+    border-color: #475569 !important;
+    color: #f8fafc !important;
+  }
+  body.dark-mode .mz-cell.is-start { background: #172554 !important; border-color: #60a5fa !important; }
+  body.dark-mode .mz-cell.is-end,
+  body.dark-mode .mz-cell.is-path,
+  body.dark-mode .calcpyr-brick.edit.ok,
+  body.dark-mode .ms-cell.edit.ok { background: rgba(20, 83, 45, 0.5) !important; border-color: #22c55e !important; color: #dcfce7 !important; }
+  body.dark-mode .calcpyr-brick.edit.err,
+  body.dark-mode .ms-cell.edit.err { background: rgba(127, 29, 29, 0.5) !important; border-color: #f87171 !important; color: #fecaca !important; }
+  body.dark-mode .calcpyr-brick.given,
+  body.dark-mode .ms-cell.given { background: #312e81 !important; border-color: #818cf8 !important; color: #e0e7ff !important; }
+  body.dark-mode .mz-arr { background: #0f172a !important; border-color: #475569 !important; color: #e2e8f0 !important; }
+  body.dark-mode .calcpyr-input,
+  body.dark-mode .ms-in { color: #f8fafc !important; }
+  body.dark-mode .ms-cage-tag { color: #cbd5e1 !important; }
+
+  body.dark-mode .seating-ilot-cluster { background: #111827 !important; border-color: #334155 !important; }
+  body.dark-mode .seat-tile { background: #1e293b !important; border-color: #475569 !important; color: #f1f5f9 !important; }
+  body.dark-mode .seat-tile.is-empty { background: #0f172a !important; border-color: #334155 !important; color: #94a3b8 !important; }
+  body.dark-mode .seat-tile.is-absent { background: rgba(127, 29, 29, 0.42) !important; border-color: #f87171 !important; color: #fecaca !important; }
+  body.dark-mode .seat-tile.is-selected { background: rgba(120, 53, 15, 0.5) !important; border-color: #fbbf24 !important; color: #fef3c7 !important; }
+  body.dark-mode .seat-tile.is-winner { background: rgba(20, 83, 45, 0.55) !important; border-color: #22c55e !important; color: #dcfce7 !important; }
+
+  body.dark-mode .err-copie-sheet { background: #1e293b !important; border-color: #475569 !important; border-left-color: #f43f5e !important; color: #f8fafc !important; }
+  body.dark-mode .err-copie-header { color: #fda4af !important; border-bottom-color: #fb7185 !important; }
+  body.dark-mode .err-line { background: rgba(225, 29, 72, 0.22) !important; }
+  body.dark-mode .err-ok-line,
+  body.dark-mode .err-reveal-fix { background: rgba(20, 83, 45, 0.42) !important; border-color: #22c55e !important; color: #dcfce7 !important; }
+  body.dark-mode .err-reveal-diag { background: rgba(127, 29, 29, 0.42) !important; border-color: #f87171 !important; color: #fecaca !important; }
+  body.dark-mode .err-reflexe-box { background: #1e1b4b !important; border-color: #818cf8 !important; color: #e0e7ff !important; }
+
+  /* 6. Modales Prof, Cartes de correction, EDT, Conversions & Tableur */
+  body.dark-mode .item-answer-card.revealed-card,
+  body.dark-mode .method-sq-pill,
+  body.dark-mode .eval-exo-row,
+  body.dark-mode .pdt-exo-chip,
+  body.dark-mode .fc-preview-card,
+  body.dark-mode .sched-day-group,
+  body.dark-mode .sqrt-tile,
+  body.dark-mode .conv-tbl,
+  body.dark-mode .tabl-grid {
+    background: #1e293b !important;
+    color: #f1f5f9 !important;
+    border-color: #475569 !important;
+  }
+  body.dark-mode .modal-config,
+  body.dark-mode .modal-tabs,
+  body.dark-mode .picker-options-bar,
+  body.dark-mode .groups-toolbar,
+  body.dark-mode .eval-exo-picker,
+  body.dark-mode .eval-scope-bar,
+  body.dark-mode .eval-chapter-chips,
+  body.dark-mode .pdt-parcours-col,
+  body.dark-mode .sqrt-anim-stage,
+  body.dark-mode .fc-config-grid,
+  body.dark-mode .sched-week-switch {
+    background: #111827 !important;
+    color: #f1f5f9 !important;
+    border-color: #334155 !important;
+  }
+  body.dark-mode .eval-summary-bar,
+  body.dark-mode .eval-exo-row.selected,
+  body.dark-mode .pdt-exo-chip.selected,
+  body.dark-mode .sched-slot-row.is-now,
+  body.dark-mode .sqrt-tile.seen {
+    background: #312e81 !important;
+    border-color: #818cf8 !important;
+    color: #eef2ff !important;
+  }
+  body.dark-mode .sched-slot-row.is-editing {
+    background: rgba(120, 53, 15, 0.45) !important;
+    border-left-color: #fbbf24 !important;
+  }
+  body.dark-mode .conv-tbl td,
+  body.dark-mode .conv-tbl th {
+    border-color: #475569 !important;
+    color: #f1f5f9 !important;
+  }
+  body.dark-mode .conv-tbl th { background: #0f172a !important; }
+  body.dark-mode .conv-tbl th.from-u { background: #1e3a8a !important; color: #dbeafe !important; }
+  body.dark-mode .conv-tbl th.to-u,
+  body.dark-mode .conv-tbl td.to-col,
+  body.dark-mode .conv-tbl td.z-add { background: rgba(20, 83, 45, 0.48) !important; color: #dcfce7 !important; }
+  body.dark-mode .conv-liter-row th { background: #164e63 !important; color: #cffafe !important; }
+}
