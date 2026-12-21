@@ -1,29 +1,42 @@
-ESPACE VIDÉOPROJECTION MATHS 4e — COLLÈGE PAUL HERMANN (v252 — POLISH UX PORTAIL ÉLÈVES)
-Calculatrice ✕ dès 65 % + Scroll Auto Playlist + Fractions horizontales + Flashcards aérées
+ESPACE VIDÉOPROJECTION MATHS 4e — COLLÈGE PAUL HERMANN (v256 — PACK COMPLET FINAL)
+Cure minceur Portail + Zéro slash Fractions + Schémas SVG Cosinus/Volumes/% + Sonomètre TBI
 ===========================================================================================
 
-1. CORRECTIFS DE LA VERSION v252 (Aucune migration SQL requise !)
------------------------------------------------------------------
-1) 🧮 Calculatrice Collège (`js/calc_college.js`, `css/calc_college.css`) :
-   * En-tête réorganisé sur 2 micro-rangées propres (`min-width: 244px`) : la croix rouge
-     « ✕ » de fermeture, « ➖ » et « TI ⇄ Casio » restent désormais 100 % visibles à toutes
-     les tailles (dès 65 %, 70 % et 80 % par défaut !).
-2) ✍️ Accord singulier/pluriel (`js/v208_pedago.js`) :
-   * Dans « Par quoi commencer ? (3 actions rapides) », affichage propre « Réparer mon bug »
-     au singulier (au lieu de « Réparer mes 1 bug ») et « Réparer mes N bugs » au pluriel.
-3) 🧭 Défilement automatique depuis « Ma Séance Sur-Mesure (10 min) » (`js/eleves_app.js`,
-   `js/playlist_heatmap_v241.js`, `js/v208_pedago.js`) :
-   * Lancer Flashcards Swipe, Défi du jour, Carnet d'erreurs, Codages ou Ceintures fait
-     désormais défiler automatiquement la page directement sur le module ouvert avec un halo
-     visuel + toast de confirmation (plus besoin de chercher tout en bas de la page !).
-4) 🍰 Fractions avec vraie barre horizontale `.frac` au lieu du slash `/` (`js/math_helpers.js`,
-   `js/revision_pack_v233.js`, `js/manip_gods_2.js`, `js/pack_v245_final.js`, `js/pack_v241_ateliers.js`,
-   `js/ateliers_v237.js`, `js/eleves_app.js`, `css/eleves.css`, `css/app.css`) :
-   * Conversion automatique en fractions empilées horizontales dans Flashcards Swipe & 3D,
-     Découpeuse de Fractions, Tests de Positionnement, Duel Duo, Oral, Sondage Live,
-     Décortiquer, Missions Calculatrice et DNL (barre contrastée en mode clair et sombre).
-5) 🃏 Flashcards Swipe aérées (`js/revision_pack_v233.js`) :
-   * Formules isolées dans des blocs `.swfc-formula` insécables (`white-space: nowrap`) avec
-     retours à la ligne propres (ex. Pythagore « c² = hyp² − autre² » et « BC = √25 = 5 cm »
-     jamais coupés au milieu d'une expression).
-* Inclut tout le pack cumulatif v242 -> v251. Cache PWA v252 (`maths4e-paul-hermann-v252`).
+1. NOUVEAUTÉS DU CYCLE v253 -> v256 (Aucune migration SQL requise !)
+--------------------------------------------------------------------
+1) 🧹 Cure minceur du haut du Portail Élèves (v253 — `js/v208_pedago.js`, `js/eleves_app.js`,
+   `css/eleves.css`) :
+   * Fusion du bouton « ▶ Ma Séance Sur-Mesure (10 min) » dans l'en-tête des 3 Actions rapides
+     (suppression d'un bandeau redondant).
+   * Repli automatique des bandeaux d'accueil (3 Actions, Rituel 5 min, Pack révision) dès que
+     l'élève entre dans un onglet de travail (Automatismes, Défis, Jeux, Objectifs, Parcours),
+     remplacés par une barre compacte 1 ligne « 🧭 Ma Séance (10 min) • Accueil rapide ▾ ».
+     Les bandeaux prioritaires du prof (Sondage Live, Mini-Éval, Mission) restent toujours visibles.
+2) 🍰 Zéro slash `/` sur les fractions (v254 — `js/ceintures_niveaux.js`, `js/questions_jeux.js`,
+   `chapitres/ch04_fractions.js`, `js/eleves_app.js`, `js/math_helpers.js`) :
+   * Toutes les fractions restantes dans les Ceintures (CM2 / 6e / 5e / 4e : questions, réponses,
+     explications et astuces), Probas et Chapitre 4 passent en vraies fractions horizontales `.frac`.
+3) 📐 Extension des Schémas SVG automatiques dans TOUS les corrigés (v255 — `js/math_helpers.js`) :
+   * En plus de Pythagore et Thalès, le moteur trace désormais automatiquement des schémas cotés
+     dans les corrigés pour :
+     - Cosinus (Ch. 11) : triangle rectangle, angle aigu, côté adjacent bleu, hypoténuse rouge, ✓ vert.
+     - Volumes (Ch. 10) : cône, pyramide (rappel ÷ 3), cylindre, pavé droit + conversion 1 dm³ = 1 L.
+     - Pourcentages d'évolution (Ch. 1) : barres 100 % vs 100 ± t % avec coefficient multiplicateur.
+4) 🌙 Finition Mode Sombre Prof + 🎙️ Sonomètre Visuel & Minuteur Multi-Phases TBI (v256 —
+   `js/pack_v256_tbi.js`, `css/app.css`, `index.html`) :
+   * Finition Mode Sombre sur les 25 derniers conteneurs clairs des modales secondaires d'`index.html`
+     (tout en conservant le fond blanc pur des QR codes pour leur scannabilité).
+   * Nouvel outil TBI 100 % local (zéro envoi audio) : Sonomètre visuel 18 barres (micro WebAudio
+     + seuil réglable + compteur d'alertes + curseur manuel sans micro) couplé à un Minuteur
+     Multi-Phases enchaînées (4 préréglages de séance + étapes personnalisables + carillon doux).
+- Cache PWA v256 (`maths4e-paul-hermann-v256`).
+
+2. DÉPLOIEMENT GITHUB DIRECT DEPUIS v252 (15 fichiers en 5 dossiers)
+   (NE PAS uploader cloud_setup/ ni js/cloud_config.js)
+--------------------------------------------------------------------
+- chapitres/   : ch04_fractions.js
+- css/         : app.css, eleves.css
+- exerciceurs/ : exerciceur_core.js
+- js/          : pack_v256_tbi.js (nouveau), v208_pedago.js, eleves_app.js,
+                 ceintures_niveaux.js, questions_jeux.js, math_helpers.js, lazy_loader.js
+- Racine /     : index.html, eleves.html, sw.js, LISEZMOI.txt
