@@ -728,9 +728,9 @@ window.stuGameBeep = stuGameBeep;
       return 'thales';
     }
 
-    // 2. Pythagore ? (Ne pas capturer les exos purement Cosinus / Arccos)
+    // 2. Cosinus (Ch. 11) ?
     const isPureCos = /\bcos(?:inus)?\b|\barccos\b/i.test(all) && !/pythagore/i.test(all);
-    if (isPureCos) return null;
+    if (isPureCos && (/triangle|rectangle|adjacent|hypot|°|arccos/i.test(all))) return 'cosinus';
 
     const mentionsPyth = /pythagore|r[eé]ciproque|contrapos[eé]e|hypot[eé]nuse/i.test(all);
     const hasRectTri = /rectangle\s+en\s+[A-Z]\b|triangle\s+rectangle|est-il\s+rectangle|c[oô]t[eé]s?\s+de\s+l['’]angle\s+droit/i.test(all);
@@ -738,6 +738,16 @@ window.stuGameBeep = stuGameBeep;
 
     if ((mentionsPyth || hasRectTri || hasConcretePyth) && (hasRectTri || /triangle|hypot[eé]nuse|c[oô]t[eé]|[eé]chelle|diagonale|t[eé]l[eé]viseur|portail|\b[A-Z]{2}\s*=/.test(all))) {
       return 'pythagore';
+    }
+
+    // 3. Volumes / Solides (Ch. 10) ?
+    if (/\b(pyramide|c[oô]ne|cylindre|pav[eé]\s+droit|prisme\s+droit)\b/i.test(all) && /volume|cm³|dm³|m³|litre|hauteur|rayon|base/i.test(all)) {
+      return 'volume';
+    }
+
+    // 4. Pourcentages d'évolution (hausse / baisse / réduction / soldes — Ch. 1) ?
+    if (/\d+(?:[,.]\d+)?\s*%/.test(q) && /r[eé]duction|remise|baisse|sold[eé]|augmentation|hausse|augment[eé]|diminu/i.test(all)) {
+      return 'pourcentage';
     }
     return null;
   }
@@ -1065,6 +1075,165 @@ window.stuGameBeep = stuGameBeep;
     </svg>`;
   }
 
+  function _renderCosinusSvg(q, a, d, meta) {
+    const all = `${q} ${a} ${d}`;
+    const qLens = _extractSegLengths(q);
+    const ansLens = _extractSegLengths(`${a} ${d}`);
+
+    let tri = ['A', 'B', 'C'];
+    const mTri = all.match(/\btriangle\s+([A-Z]{3})\b/i) || all.match(/\b([A-Z]{3})\s+rectangle/i);
+    if (mTri) {
+      const u = mTri[1].toUpperCase();
+      if (u[0] !== u[1] && u[1] !== u[2] && u[0] !== u[2]) tri = [u[0], u[1], u[2]];
+    }
+    let vRA = tri[0];
+    const mRA = all.match(/rectangle\s+en\s+([A-Z])\b/i);
+    if (mRA && tri.includes(mRA[1].toUpperCase())) vRA = mRA[1].toUpperCase();
+    const others = tri.filter(l => l !== vRA);
+    let vAngle = others[1] || 'B';
+    let vTop   = others[0] || 'C';
+
+    // Repérer le sommet de l'angle aigu (ex: B̂, Ŝ, cos(RŜT), angle ABC)
+    const mAngVertex = all.match(/([A-Z])[̂^]/) || all.match(/cos\(\s*([A-Z])\s*\)/i);
+    if (mAngVertex && others.includes(mAngVertex[1].toUpperCase())) {
+      vAngle = mAngVertex[1].toUpperCase();
+      vTop = others.find(l => l !== vAngle) || vTop;
+    }
+
+    const mDegQ = q.match(/(\d+(?:[.,]\d+)?)\s*°/);
+    const mDegA = `${a} ${d}`.match(/(?:≈|=|^|\s)(\d+(?:[.,]\d+)?)\s*°/);
+    const isFindAngle = !mDegQ && (/arccos|angle|mesure|°/i.test(`${q} ${a} ${d}`));
+    const degTxt = mDegQ ? `${mDegQ[1]}°` : (mDegA ? `✓ ${mDegA[1]}°` : 'â');
+    const degFound = !mDegQ && !!mDegA;
+
+    const kAdj = _segKey(vRA, vAngle);
+    const kHyp = _segKey(vTop, vAngle);
+    const getS = (k) => qLens[k] ? { text: qLens[k].raw, found: false } : (ansLens[k] ? { text: ansLens[k].raw, found: true } : { text: '', found: false });
+    let sAdj = getS(kAdj);
+    let sHyp = getS(kHyp);
+    const singleAns = _extractSingleNumAnswer(a);
+    if (!isFindAngle && singleAns) {
+      const u = (sAdj.text.match(/\b(km|dm|cm|mm|m)\b/) || sHyp.text.match(/\b(km|dm|cm|mm|m)\b/) || ['', ''])[1];
+      const txt = singleAns.unit ? singleAns.raw : (singleAns.raw + (u ? ' ' + u : ''));
+      if (sHyp.text && !sAdj.text) sAdj = { text: txt, found: true };
+      else if (sAdj.text && !sHyp.text) sHyp = { text: txt, found: true };
+    }
+
+    const x0 = 56, y0 = 128, xTop = 56, yTop = 34, xRight = 232, yRight = 128;
+    const pill = (x, y, txt, isFound, isHyp) => {
+      if (!txt) return '';
+      const bg = isFound ? '#dcfce7' : (isHyp ? '#fef2f2' : '#dbeafe');
+      const bd = isFound ? '#16a34a' : (isHyp ? '#dc2626' : '#2563eb');
+      const fg = isFound ? '#14532d' : (isHyp ? '#991b1b' : '#1e3a8a');
+      const bw = Math.max(54, Math.min(130, txt.length * 6.5 + 14));
+      return `<g><rect x="${(x - bw / 2).toFixed(1)}" y="${(y - 10).toFixed(1)}" width="${bw.toFixed(1)}" height="19" rx="6" fill="${bg}" stroke="${bd}" stroke-width="${isFound ? 1.8 : 1.2}"/><text x="${x.toFixed(1)}" y="${(y + 3.2).toFixed(1)}" text-anchor="middle" font-size="10.2" font-weight="900" fill="${fg}">${_ptEsc(isFound ? '✓ ' + txt : txt)}</text></g>`;
+    };
+
+    return `<svg viewBox="0 0 320 176" style="width:100%; max-width:320px; height:auto; display:block; margin:0 auto;" role="img" aria-label="Schéma corrigé Cosinus">
+      <polygon points="${x0},${y0} ${xRight},${yRight} ${xTop},${yTop}" fill="rgba(59,130,246,0.08)" stroke="#94a3b8" stroke-width="1.6"/>
+      <rect x="${x0}" y="${y0 - 13}" width="13" height="13" fill="none" stroke="#334155" stroke-width="1.8"/>
+      <line x1="${x0}" y1="${y0}" x2="${xRight}" y2="${yRight}" stroke="${sAdj.found ? '#16a34a' : '#2563eb'}" stroke-width="3.6" stroke-linecap="round"/>
+      <line x1="${xTop}" y1="${yTop}" x2="${xRight}" y2="${yRight}" stroke="${sHyp.found ? '#16a34a' : '#dc2626'}" stroke-width="3.4" stroke-linecap="round"/>
+      <path d="M ${xRight - 36} ${yRight} A 36 36 0 0 1 ${xRight - 31} ${yRight - 17}" fill="none" stroke="${degFound ? '#16a34a' : '#ea580c'}" stroke-width="3"/>
+      <text x="${xRight - 42}" y="${yRight - 10}" text-anchor="end" font-size="11.5" font-weight="900" fill="${degFound ? '#15803d' : '#c2410c'}">${_ptEsc(degTxt)}</text>
+      <text x="${x0 - 10}" y="${y0 + 12}" text-anchor="end" font-size="13" font-weight="900" fill="#0f172a">${vRA}</text>
+      <text x="${xTop - 10}" y="${yTop + 4}" text-anchor="end" font-size="13" font-weight="900" fill="#0f172a">${vTop}</text>
+      <text x="${xRight + 10}" y="${yRight + 12}" font-size="13" font-weight="900" fill="#c2410c">${vAngle}</text>
+      ${pill((x0 + xRight) / 2, y0 + 17, sAdj.text || `Adjacent [${vRA}${vAngle}]`, sAdj.found, false)}
+      ${pill((xTop + xRight) / 2 + 26, (yTop + yRight) / 2 - 12, sHyp.text || `Hypoténuse [${vTop}${vAngle}]`, sHyp.found, true)}
+      <text x="160" y="169" text-anchor="middle" font-size="10" font-weight="800" fill="#475569">cos(${vAngle}̂) = ${vRA}${vAngle} (Adjacent) ÷ ${vTop}${vAngle} (Hypoténuse)${isFindAngle ? ' • Arccos' : ''}</text>
+    </svg>`;
+  }
+
+  function _renderVolumeSvg(q, a, d, meta) {
+    const all = `${q} ${a} ${d}`;
+    const low = all.toLowerCase();
+    const isCone = /c[oô]ne/.test(low);
+    const isPyr  = /pyramide/.test(low);
+    const isCyl  = /cylindre/.test(low);
+    const hasLitre = /litre|\bdm³|\b\d+\s*L\b/.test(all);
+
+    const mR = q.match(/rayon[^0-9]{0,14}(\d+(?:[.,]\d+)?)\s*(km|dm|cm|mm|m)?/i);
+    const mH = q.match(/hauteur[^0-9]{0,14}(\d+(?:[.,]\d+)?)\s*(km|dm|cm|mm|m)?/i);
+    const mB = q.match(/base[^0-9]{0,22}(\d+(?:[.,]\d+)?)\s*(cm²|dm²|m²|cm|dm|m)?/i);
+    const ansClean = String(a || '').slice(0, 32);
+
+    let solidSvg = '';
+    let formula = '';
+    if (isCone) {
+      solidSvg = `
+        <polygon points="105,22 52,120 158,120" fill="rgba(14,165,233,0.18)" stroke="#0284c7" stroke-width="2.2"/>
+        <ellipse cx="105" cy="120" rx="53" ry="13" fill="rgba(2,132,199,0.22)" stroke="#0284c7" stroke-width="2"/>
+        <line x1="105" y1="22" x2="105" y2="120" stroke="#dc2626" stroke-width="2" stroke-dasharray="4,3"/>
+        <line x1="105" y1="120" x2="158" y2="120" stroke="#2563eb" stroke-width="2.2"/>
+        ${mH ? `<text x="111" y="74" font-size="10.5" font-weight="900" fill="#dc2626">h = ${_ptEsc(mH[1])}${mH[2] ? ' ' + mH[2] : ''}</text>` : ''}
+        ${mR ? `<text x="132" y="138" text-anchor="middle" font-size="10.5" font-weight="900" fill="#2563eb">r = ${_ptEsc(mR[1])}${mR[2] ? ' ' + mR[2] : ''}</text>` : ''}`;
+      formula = 'Cône (pointu → ÷ 3) : V = (π × r² × h) ÷ 3';
+    } else if (isPyr) {
+      solidSvg = `
+        <polygon points="105,20 46,118 126,128 164,98" fill="rgba(139,92,246,0.18)" stroke="#7c3aed" stroke-width="2.2"/>
+        <line x1="105" y1="20" x2="126" y2="128" stroke="#7c3aed" stroke-width="2"/>
+        <line x1="46" y1="118" x2="84" y2="92" stroke="#7c3aed" stroke-width="1.4" stroke-dasharray="4,3"/>
+        <line x1="84" y1="92" x2="164" y2="98" stroke="#7c3aed" stroke-width="1.4" stroke-dasharray="4,3"/>
+        <line x1="105" y1="20" x2="105" y2="108" stroke="#dc2626" stroke-width="2" stroke-dasharray="4,3"/>
+        ${mH ? `<text x="111" y="72" font-size="10.5" font-weight="900" fill="#dc2626">h = ${_ptEsc(mH[1])}${mH[2] ? ' ' + mH[2] : ''}</text>` : ''}
+        ${mB ? `<text x="105" y="142" text-anchor="middle" font-size="10" font-weight="900" fill="#6d28d9">Base : ${_ptEsc(mB[1])}${mB[2] ? ' ' + mB[2] : ''}</text>` : ''}`;
+      formula = 'Pyramide (pointue → ÷ 3) : V = (Aire_base × h) ÷ 3';
+    } else if (isCyl) {
+      solidSvg = `
+        <rect x="60" y="34" width="90" height="86" fill="rgba(16,185,129,0.15)" stroke="none"/>
+        <line x1="60" y1="34" x2="60" y2="120" stroke="#059669" stroke-width="2.2"/>
+        <line x1="150" y1="34" x2="150" y2="120" stroke="#059669" stroke-width="2.2"/>
+        <ellipse cx="105" cy="34" rx="45" ry="12" fill="rgba(16,185,129,0.22)" stroke="#059669" stroke-width="2"/>
+        <ellipse cx="105" cy="120" rx="45" ry="12" fill="rgba(16,185,129,0.18)" stroke="#059669" stroke-width="2"/>
+        <line x1="105" y1="34" x2="150" y2="34" stroke="#2563eb" stroke-width="2"/>
+        ${mR ? `<text x="127" y="29" text-anchor="middle" font-size="10" font-weight="900" fill="#2563eb">r=${_ptEsc(mR[1])}</text>` : ''}
+        ${mH ? `<text x="156" y="80" font-size="10.5" font-weight="900" fill="#dc2626">h=${_ptEsc(mH[1])}</text>` : ''}`;
+      formula = 'Cylindre : V = π × r² × h';
+    } else {
+      solidSvg = `
+        <polygon points="48,54 134,54 162,32 76,32" fill="rgba(59,130,246,0.22)" stroke="#2563eb" stroke-width="2"/>
+        <rect x="48" y="54" width="86" height="66" fill="rgba(59,130,246,0.14)" stroke="#2563eb" stroke-width="2"/>
+        <polygon points="134,54 162,32 162,98 134,120" fill="rgba(37,99,235,0.24)" stroke="#2563eb" stroke-width="2"/>`;
+      formula = 'Pavé / Prisme droit : V = Aire_base × h';
+    }
+
+    return `<svg viewBox="0 0 320 164" style="width:100%; max-width:320px; height:auto; display:block; margin:0 auto;" role="img" aria-label="Schéma corrigé Volume">
+      ${solidSvg}
+      <rect x="186" y="40" width="122" height="58" rx="10" fill="#dcfce7" stroke="#16a34a" stroke-width="1.8"/>
+      <text x="247" y="58" text-anchor="middle" font-size="9.5" font-weight="900" fill="#166534">VOLUME CALCULÉ</text>
+      <text x="247" y="79" text-anchor="middle" font-size="12" font-weight="900" fill="#14532d">✓ ${_ptEsc(ansClean)}</text>
+      ${hasLitre ? '<rect x="192" y="106" width="110" height="22" rx="6" fill="#eef2ff" stroke="#6366f1" stroke-width="1.2"/><text x="247" y="121" text-anchor="middle" font-size="10" font-weight="900" fill="#312e81">💧 1 dm³ = 1 L</text>' : ''}
+      <text x="160" y="156" text-anchor="middle" font-size="9.8" font-weight="800" fill="#475569">${_ptEsc(formula)}</text>
+    </svg>`;
+  }
+
+  function _renderPercentBarCorrSvg(q, a, d, meta) {
+    const mPct = q.match(/(\d+(?:[.,]\d+)?)\s*%/);
+    if (!mPct) return '';
+    const pct = parseFloat(mPct[1].replace(',', '.'));
+    if (isNaN(pct) || pct <= 0 || pct >= 100) return '';
+    const isDown = /r[eé]duction|remise|baisse|sold|diminu/i.test(`${q} ${a} ${d}`);
+    const coeff = isDown ? (1 - pct / 100) : (1 + pct / 100);
+    const coeffStr = String(Math.round(coeff * 1000) / 1000).replace('.', ',');
+    const col = isDown ? '#dc2626' : '#16a34a';
+    const wBase = 170;
+    const wFinal = Math.max(48, Math.min(248, Math.round(wBase * coeff)));
+    const ansClean = String(a || '').slice(0, 26);
+
+    return `<svg viewBox="0 0 320 124" style="width:100%; max-width:320px; height:auto; display:block; margin:0 auto;" role="img" aria-label="Schéma barre pourcentage">
+      <text x="16" y="20" font-size="10" font-weight="900" fill="#334155">Prix initial (100 %)</text>
+      <rect x="16" y="25" width="${wBase}" height="22" rx="6" fill="#dbeafe" stroke="#2563eb" stroke-width="1.6"/>
+      <text x="${16 + wBase / 2}" y="40" text-anchor="middle" font-size="10.5" font-weight="900" fill="#1e3a8a">100 %</text>
+
+      <text x="16" y="64" font-size="10" font-weight="900" fill="${col}">Après ${isDown ? '−' : '+'}${mPct[1]} % (× ${coeffStr})</text>
+      <rect x="16" y="69" width="${wFinal}" height="24" rx="6" fill="#dcfce7" stroke="#16a34a" stroke-width="2"/>
+      <text x="${16 + wFinal / 2}" y="85" text-anchor="middle" font-size="11" font-weight="900" fill="#14532d">✓ ${_ptEsc(ansClean)}</text>
+
+      <text x="160" y="114" text-anchor="middle" font-size="9.8" font-weight="800" fill="#475569">${isDown ? `Baisse de ${mPct[1]} % : on garde ${100 - pct} % → × ${coeffStr}` : `Hausse de ${mPct[1]} % : on obtient ${100 + pct} % → × ${coeffStr}`}</text>
+    </svg>`;
+  }
+
   function buildPythThalesCorrectionSvg(qHtml, ansHtml, detailHtml, metaHint) {
     const q = _ptStrip(qHtml);
     const a = _ptStrip(ansHtml);
@@ -1072,6 +1241,9 @@ window.stuGameBeep = stuGameBeep;
     const kind = _detectThalesVsPyth(q, a, d, metaHint);
     if (kind === 'thales') return _renderThalesSvg(q, a, d, metaHint);
     if (kind === 'pythagore') return _renderPythagoreSvg(q, a, d, metaHint);
+    if (kind === 'cosinus') return _renderCosinusSvg(q, a, d, metaHint);
+    if (kind === 'volume') return _renderVolumeSvg(q, a, d, metaHint);
+    if (kind === 'pourcentage') return _renderPercentBarCorrSvg(q, a, d, metaHint);
     return '';
   }
 
@@ -1087,6 +1259,8 @@ window.stuGameBeep = stuGameBeep;
 
   window.buildPythThalesCorrectionSvg = buildPythThalesCorrectionSvg;
   window.renderPythThalesCorrectionSvgHtml = renderPythThalesCorrectionSvgHtml;
+  window.buildGeoCorrectionSvg = buildPythThalesCorrectionSvg;
+  window.renderGeoCorrectionSvgHtml = renderPythThalesCorrectionSvgHtml;
 })();
 
 
@@ -1108,7 +1282,7 @@ function formatInlineFractionsHtml(html) {
     });
     // 3. Fractions littérales simples (a/b, c/d, d/c, x/10, 1/10³)
     out = out.replace(/\b([a-z]|1)\s*\/\s*(10[⁰¹²³⁴⁵⁶⁷⁸⁹]+|[a-z]|\d+)\b/g, (full, n, d) => {
-      if (n === 'm' && d === 's') return full; // m/s
+      if ((n === 'm' || n === 'L' || n === 'g') && (d === 's' || d === 'L' || d === 'h' || d === 'm')) return full;
       if (n === 'L' && d === 's') return full;
       return mkFrac(n, d);
     });

@@ -334,6 +334,11 @@ const EX_STORAGE_PREFIX = 'paul_hermann_exerciceur_v1_';
 
     function switchStudentTab(tab) {
       currentTab = tab;
+      const isWorkTab = ['automatismes', 'defis', 'jeux', 'objectifs', 'aventure'].includes(tab);
+      if (document.body) {
+        document.body.classList.toggle('stu-work-tab', isWorkTab);
+        document.body.classList.remove('stu-home-expanded');
+      }
       if (typeof saveLastStudentTab === 'function') saveLastStudentTab(tab);
       const tabsMap = [
         ['tabBtnAdv', 'aventure'],
@@ -4039,12 +4044,12 @@ const EX_STORAGE_PREFIX = 'paul_hermann_exerciceur_v1_';
               </div>
               <div class="auto-progress-bar"><div class="auto-progress-fill" style="width:${Math.round((stuBelt.idx / (stuBelt.questions.length || 10)) * 100)}%;"></div></div>
               <div style="font-size:0.8rem; font-weight:800; color:${bObj.color};">${isTrain ? 'Mode Entraînement : correction immédiate après chaque calcul pour bien comprendre' : `Sans calculatrice • ⏳ Chrono : ${typeof window.formatBeltDurLabel === 'function' ? window.formatBeltDurLabel(stuBelt.durationSec) : formatChrono(stuBelt.durationSec)} • Seuil : ${stuBelt.passScore || 8} / ${stuBelt.questions.length || 10}`}</div>
-              <div class="auto-question-box">${cq.q}</div>
+              <div class="auto-question-box">${typeof window.formatInlineFractionsHtml === 'function' ? window.formatInlineFractionsHtml(cq.q) : cq.q}</div>
               ${fb ? `
                 <div class="train-fb-box" style="background:${fb.ok ? '#f0fdf4' : '#fef2f2'}; border:2px solid ${fb.ok ? '#22c55e' : '#ef4444'}; color:${fb.ok ? '#14532d' : '#991b1b'};">
                   <div style="font-weight:900; font-size:1rem;">${fb.ok ? '✅ Bravo, bonne réponse !' : `❌ Pas tout à fait — Réponse attendue : ${fb.a}`}</div>
                   ${fb.diag ? (typeof window.renderDiagRepairCard === 'function' ? window.renderDiagRepairCard(fb.diag, 'margin-top:4px;') : `<div class="ph-diag-card" style="margin-top:4px;"><strong>🔎 Diagnostic (${escapeHtml(fb.diag.tag)}) :</strong> ${escapeHtml(fb.diag.msg)}</div>`) : ''}
-                  ${fb.explain ? `<div style="font-size:0.84rem; font-weight:700; color:#334155;">💡 ${fb.explain}</div>` : ''}
+                  ${fb.explain ? `<div style="font-size:0.84rem; font-weight:700; color:#334155;">💡 ${typeof window.formatInlineFractionsHtml === 'function' ? window.formatInlineFractionsHtml(fb.explain) : fb.explain}</div>` : ''}
                   ${typeof window.renderPythThalesCorrectionSvgHtml === 'function' ? window.renderPythThalesCorrectionSvgHtml(cq.q, fb.expected || '', fb.explain || '', bObj ? bObj.name : '', { compact: true }) : ''}
                   ${fb.missingNote ? `<div class="unit-reminder-pill">${escapeHtml(fb.missingNote)}</div>` : ''}
                   <div style="display:flex; justify-content:flex-end; margin-top:4px;">

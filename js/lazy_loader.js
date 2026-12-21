@@ -1,5 +1,5 @@
 /* ==========================================================================
- * CHARGEMENT À LA DEMANDE (LAZY LOADER MOBILE) — COLLÈGE PAUL HERMANN (v252)
+ * CHARGEMENT À LA DEMANDE (LAZY LOADER MOBILE) — COLLÈGE PAUL HERMANN (v256)
  * Diffère ~780 Ko de modules lourds sur eleves.html jusqu'au premier clic
  * (Manipulateurs 31 outils, Labo Animations 22, Calculatrice & Ateliers v237)
  * ========================================================================== */
@@ -8,7 +8,7 @@
 
   if (document.getElementById('viewHub') || document.getElementById('hubHomeView')) return;
 
-  const VER = '252';
+  const VER = '256';
   const loaded = {};
   const inflight = {};
 

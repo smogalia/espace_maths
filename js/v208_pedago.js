@@ -377,14 +377,16 @@
     };
     const wAct = weeklyM && weeklyM.target ? weeklyTargetMap[weeklyM.target] : null;
     const livePollBannerHtml = (window.PH_LIVE_POLL_STU && window.PH_LIVE_POLL_STU.getBannerHtml) ? window.PH_LIVE_POLL_STU.getBannerHtml() : '';
-    const smartPlaylistBtnHtml = (window.PH_SMART_PLAYLIST && window.PH_SMART_PLAYLIST.open)
-      ? `<div class="ph-smart-bar">
-           <div>
-             <strong style="font-size:0.88rem;">🧭 Pas le temps de chercher ? Lance ta séance sur-mesure (10 min)</strong>
-             <div style="font-size:0.75rem; opacity:0.85; font-weight:600;">3 étapes choisies automatiquement d’après tes pièges, ton Défi du jour et les chapitres de ta classe.</div>
-           </div>
-           <button type="button" class="btn btn-primary" style="padding:7px 14px; font-size:0.82rem; font-weight:900; white-space:nowrap;" onclick="window.PH_SMART_PLAYLIST.open()">▶ Ma Séance (10 min)</button>
-         </div>` : '';
+    const hasSmart = !!(window.PH_SMART_PLAYLIST && window.PH_SMART_PLAYLIST.open);
+    const workCompactBarHtml = `
+      <div class="ph-work-compact-strip">
+        <span style="font-size:0.78rem; font-weight:800; color:var(--text-muted,#475569);">🧭 Raccourcis rapides :</span>
+        <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
+          ${hasSmart ? `<button type="button" class="btn btn-primary" style="padding:4px 11px; font-size:0.76rem; font-weight:900;" onclick="window.PH_SMART_PLAYLIST.open()">▶ Ma Séance (10 min)</button>` : ''}
+          <button type="button" class="btn btn-secondary" style="padding:4px 10px; font-size:0.75rem;" onclick="document.body.classList.toggle('stu-home-expanded')">🏠 Accueil / Rituel ▾</button>
+        </div>
+      </div>`;
+    const smartPlaylistBtnHtml = '';
     const flashEvalBannerHtml = (window.PH_FLASH_EVAL && window.PH_FLASH_EVAL.getBannerHtml) ? window.PH_FLASH_EVAL.getBannerHtml() : '';
     const weeklyBannerHtml = weeklyM ? `
       <div class="ph-weekly-mission-banner" role="region" aria-label="Mission de la semaine">
@@ -406,10 +408,13 @@
       : null;
 
     if (isCollapsed) {
-      host.innerHTML = `${livePollBannerHtml}${flashEvalBannerHtml}${weeklyBannerHtml}${smartPlaylistBtnHtml}
-        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; padding:6px 12px; background:var(--surface,#fff); border:1px solid var(--border,#cbd5e1); border-radius:12px; font-size:0.8rem; font-weight:800;">
-          <span>🧭 Raccourci « Ma séance en 3 actions » masqué</span>
-          <button type="button" class="btn btn-secondary" style="padding:3px 10px; font-size:0.74rem;" onclick="localStorage.setItem('ph_maths4e_mission_cards_min_v1','0'); window.renderStudentMissionCards();">Afficher ▾</button>
+      host.innerHTML = `${livePollBannerHtml}${flashEvalBannerHtml}${weeklyBannerHtml}${workCompactBarHtml}
+        <div class="mission3-min-strip" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; padding:6px 12px; background:var(--surface,#fff); border:1px solid var(--border,#cbd5e1); border-radius:12px; font-size:0.8rem; font-weight:800;">
+          <span>🧭 Accueil rapide masqué</span>
+          <div style="display:flex; gap:6px; align-items:center;">
+            ${hasSmart ? `<button type="button" class="btn btn-primary" style="padding:3px 10px; font-size:0.74rem; font-weight:900;" onclick="window.PH_SMART_PLAYLIST.open()">▶ Ma Séance (10 min)</button>` : ''}
+            <button type="button" class="btn btn-secondary" style="padding:3px 10px; font-size:0.74rem;" onclick="localStorage.setItem('ph_maths4e_mission_cards_min_v1','0'); window.renderStudentMissionCards();">Afficher ▾</button>
+          </div>
         </div>`;
       return;
     }
@@ -425,11 +430,14 @@
     const c3Sub = nbBugs > 0 ? '2 réussites de suite pour nettoyer un bug (+30 XP Mécanicien).' : `${beltsDone}/10 paliers validés — entraîne-toi ou passe l’officiel.`;
     const c3Action = nbBugs > 0 ? "defisSubTab='errors'; prepareErrCleanItem(); switchStudentTab('defis'); window.scrollToStudentWorkspace && window.scrollToStudentWorkspace('#defisPanel');" : "defisSubTab='belts'; switchStudentTab('defis'); window.scrollToStudentWorkspace && window.scrollToStudentWorkspace('#defisPanel');";
 
-    host.innerHTML = `${livePollBannerHtml}${flashEvalBannerHtml}${weeklyBannerHtml}${smartPlaylistBtnHtml}
+    host.innerHTML = `${livePollBannerHtml}${flashEvalBannerHtml}${weeklyBannerHtml}${workCompactBarHtml}
       <div class="mission3-wrap">
         <div class="mission3-head">
           <span>🧭 <strong>Par quoi commencer ?</strong> (3 actions rapides)</span>
-          <button type="button" class="btn btn-secondary" style="padding:2px 9px; font-size:0.72rem;" onclick="localStorage.setItem('ph_maths4e_mission_cards_min_v1','1'); window.renderStudentMissionCards();">Masquer ▴</button>
+          <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
+            ${hasSmart ? `<button type="button" class="btn btn-primary" style="padding:3px 11px; font-size:0.75rem; font-weight:900;" onclick="window.PH_SMART_PLAYLIST.open()">▶ Ma Séance Sur-Mesure (10 min)</button>` : ''}
+            <button type="button" class="btn btn-secondary" style="padding:2px 9px; font-size:0.72rem;" onclick="localStorage.setItem('ph_maths4e_mission_cards_min_v1','1'); window.renderStudentMissionCards();">Masquer ▴</button>
+          </div>
         </div>
         <div class="mission3-grid">
           <button type="button" class="mission3-card ${!dailyOk ? 'ph-locked-card' : (c1Done ? 'is-ok' : 'is-pri')}" onclick="${dailyOk ? 'openStudentDailyChallenge()' : "window.PH_ACCESS && window.PH_ACCESS.showLockedNotice('Défi du jour')"}">

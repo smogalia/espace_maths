@@ -177,8 +177,8 @@
     ),
     mkBelt('cm2', 'verte',
       'Fractions simples : demi, tiers, quart, dixième d’un nombre & écritures décimales usuelles',
-      ['1/2, 1/3, 1/4, 1/10', '3/4, 2/3 d’un nombre', 'Fractions ↔ Décimaux'],
-      ['Prendre 3/4 de 20 : d’abord 1/4 de 20 = 5, puis 3 × 5 = 15.', 'À connaître par cœur : 1/2 = 0,5 ; 1/4 = 0,25 ; 3/4 = 0,75 ; 1/10 = 0,1.']
+      [`${fracHtml(1,2)}, ${fracHtml(1,3)}, ${fracHtml(1,4)}, ${fracHtml(1,10)}`, `${fracHtml(3,4)}, ${fracHtml(2,3)} d’un nombre`, 'Fractions ↔ Décimaux'],
+      [`Prendre ${fracHtml(3,4)} de 20 : d’abord ${fracHtml(1,4)} de 20 = 5, puis 3 × 5 = 15.`, `À connaître par cœur : ${fracHtml(1,2)} = 0,5 ; ${fracHtml(1,4)} = 0,25 ; ${fracHtml(3,4)} = 0,75 ; ${fracHtml(1,10)} = 0,1.`]
     ),
     mkBelt('cm2', 'bleue',
       'Calcul astucieux (× 5, × 50, × 0,5) & division euclidienne (quotient et reste)',
@@ -252,7 +252,7 @@
     mkBelt('5e', 'verte',
       'Fractions (5e) : simplifications, additions & soustractions (dénominateurs multiples)',
       ['Simplifier une fraction', 'Même dénominateur', 'Dénominateurs multiples'],
-      ['Si un dénominateur est multiple de l’autre (ex : 1/2 + 3/8), transforme 1/2 en 4/8 puis additionne : 7/8 !']
+      [`Si un dénominateur est multiple de l’autre (ex : ${fracHtml(1,2)} + ${fracHtml(3,8)}), transforme ${fracHtml(1,2)} en ${fracHtml(4,8)} puis additionne : ${fracHtml(7,8)} !`]
     ),
     mkBelt('5e', 'bleue',
       'Calcul littéral (5e) : substitution, réduction simple (ax + bx) & distributivité simple',
@@ -406,7 +406,7 @@
       const d = pk([5, 7, 8, 9, 10]), a = rInt(1, d - 1), b = rInt(1, d - 1);
       const g = gcd(a + b, d);
       const ans = (d / g === 1) ? String((a + b) / g) : `${(a + b) / g}/${d / g}`;
-      return { q: `${fracHtml(a, d)} + ${fracHtml(b, d)} = ?`, a: ans, explain: `Même dénominateur : (${a} + ${b})/${d} = ${a + b}/${d}${g > 1 ? ` = ${ans}` : ''}` };
+      return { q: `${fracHtml(a, d)} + ${fracHtml(b, d)} = ?`, a: ans, explain: `Même dénominateur : ${fracHtml(`${a} + ${b}`, d)} = ${fracHtml(a + b, d)}${g > 1 ? ` = ${d / g === 1 ? (a + b) / g : fracHtml((a + b) / g, d / g)}` : ''}` };
     }
     if (colKey === 'bleue') {
       const m = pk(['pct10', 'pct25', 'pct50', 'pct20', 'divCrit']);
@@ -464,7 +464,7 @@
       const num = isAdd ? (n1 * k + n2) : (n1 * k - n2);
       const g = gcd(num, d2);
       const ans = (d2 / g === 1) ? String(num / g) : `${num / g}/${d2 / g}`;
-      return { q: `${fracHtml(n1, d1)} ${isAdd ? '+' : '−'} ${fracHtml(n2, d2)} = ?`, a: ans, explain: `${n1 * k}/${d2} ${isAdd ? '+' : '−'} ${n2}/${d2} = ${num}/${d2}${g > 1 ? ` = ${ans}` : ''}` };
+      return { q: `${fracHtml(n1, d1)} ${isAdd ? '+' : '−'} ${fracHtml(n2, d2)} = ?`, a: ans, explain: `${fracHtml(n1 * k, d2)} ${isAdd ? '+' : '−'} ${fracHtml(n2, d2)} = ${fracHtml(num, d2)}${g > 1 ? ` = ${d2 / g === 1 ? num / g : fracHtml(num / g, d2 / g)}` : ''}` };
     }
     if (colKey === 'bleue') {
       const m = pk(['subst', 'red', 'dist']);
