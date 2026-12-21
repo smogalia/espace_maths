@@ -1495,6 +1495,41 @@ window.formatInlineFractionsHtml = formatInlineFractionsHtml;
       const el = document.getElementById(id);
       return !!(el && (el.classList.contains('open') || (el.style.display && el.style.display !== 'none')));
     };
+    if (isVis('phArithOverlay')) {
+      if (window.PH_ARITH_312 && window.PH_ARITH_312.closeTbi) window.PH_ARITH_312.closeTbi();
+      else document.getElementById('phArithOverlay').style.display = 'none';
+      return;
+    }
+    if (isVis('phStatsOverlay')) {
+      if (window.PH_STATS_308 && window.PH_STATS_308.closeTbi) window.PH_STATS_308.closeTbi();
+      else document.getElementById('phStatsOverlay').style.display = 'none';
+      return;
+    }
+    if (isVis('phVolumesOverlay')) {
+      if (window.PH_VOLUMES_304 && window.PH_VOLUMES_304.closeTbi) window.PH_VOLUMES_304.closeTbi();
+      else document.getElementById('phVolumesOverlay').style.display = 'none';
+      return;
+    }
+    if (isVis('phProbasOverlay')) {
+      if (window.PH_PROBAS_304 && window.PH_PROBAS_304.closeTbi) window.PH_PROBAS_304.closeTbi();
+      else document.getElementById('phProbasOverlay').style.display = 'none';
+      return;
+    }
+    if (isVis('phMoodleXmlOverlay')) {
+      if (window.PH_MOODLE_XML_300 && window.PH_MOODLE_XML_300.close) window.PH_MOODLE_XML_300.close();
+      else document.getElementById('phMoodleXmlOverlay').style.display = 'none';
+      return;
+    }
+    if (isVis('phTrianglesOverlay')) {
+      if (window.PH_TRIANGLES_300 && window.PH_TRIANGLES_300.closeTbi) window.PH_TRIANGLES_300.closeTbi();
+      else document.getElementById('phTrianglesOverlay').style.display = 'none';
+      return;
+    }
+    if (isVis('phVitesseOverlay')) {
+      if (window.PH_VITESSE_300 && window.PH_VITESSE_300.closeTbi) window.PH_VITESSE_300.closeTbi();
+      else document.getElementById('phVitesseOverlay').style.display = 'none';
+      return;
+    }
     if (isVis('phCercleOverlay')) {
       if (window.PH_CERCLE_294 && window.PH_CERCLE_294.closeTbi) window.PH_CERCLE_294.closeTbi();
       else document.getElementById('phCercleOverlay').style.display = 'none';

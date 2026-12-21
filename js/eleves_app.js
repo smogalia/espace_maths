@@ -452,6 +452,37 @@ const EX_STORAGE_PREFIX = 'paul_hermann_exerciceur_v1_';
 
 
     /* ==================== 🔍 RECHERCHE UNIFIÉE « TOUT-EN-UN » PORTAIL ÉLÈVES (v258) ==================== */
+
+    /* ==================== TABLE CANONIQUE DÉFIS PAR CHAPITRE (v313) ==================== */
+    const PH_CHAPTER_DEFI_MAP = {
+      'fractions':                   { sub: 'bataille_frac',  wrap: '#stuBatailleFracWrap',  label: '🃏 Bataille Fractions' },
+      'statistiques':                { sub: 'stats_ch08',     wrap: '#stuStatsWrap',         label: '📊 Défi Stats 360°' },
+      'probabilites':                { sub: 'probas_ch09',    wrap: '#stuProbasWrap',        label: '🎲 Défi Probas' },
+      'espace-volumes':              { sub: 'volumes_ch10',   wrap: '#stuVolumesWrap',       label: '📦 Défi Volumes' },
+      'transformations':             { sub: 'reperage',       wrap: '#stuReperageWrap',      label: '📍 Défi Repérage' },
+      'grandeurs-composees':         { sub: 'vitesse_ch13',   wrap: '#stuVitesseWrap',       label: '🚗 Défi Vitesse' },
+      'arithmetique':                { sub: 'arith_ch14',     wrap: '#stuArithWrap',         label: '🔢 Défi Arithmétique' },
+      'triangles-egaux':             { sub: 'triangles_ch15', wrap: '#stuTrianglesWrap',     label: '🧩 Défi Triangles' },
+      'notion-fonction':             { sub: 'fonctions_ch16', wrap: '#stuFonctionsWrap',     label: '📈 Défi Fonctions' },
+      'milieux-cercle-circonscrit':  { sub: 'cercle_ch17',    wrap: '#stuCercleWrap',        label: '⭕ Défi Cercle' },
+      'pensee-informatique-scratch': { sub: 'scratch_tortue', wrap: '#stuScratchTurtleWrap', label: '🐢 Scratch Tortue' },
+      'modeles-en-barres':           { sub: 'barres_ch19',    wrap: '#stuBarresWrap',        label: '🧱 Défi Barres' }
+    };
+    window.PH_CHAPTER_DEFI_MAP = PH_CHAPTER_DEFI_MAP;
+    window.openChapterDefiDirect = function (chId) {
+      const entry = PH_CHAPTER_DEFI_MAP[chId];
+      if (!entry) return false;
+      if (!_accChOk(chId)) {
+        const ch = (CHAPTERS || []).find(c => c.id === chId);
+        _accLockedNotice(ch ? ch.title : 'Ce chapitre');
+        return false;
+      }
+      defisSubTab = entry.sub;
+      switchStudentTab('defis');
+      scrollToStudentWorkspace(entry.wrap || '#defisPanel');
+      return true;
+    };
+
     const _GS_CH_TO_MANIP = {
       'produit-en-croix': 'propgraph', 'pythagore': 'pythagore', 'nombres-relatifs': 'tokens',
       'fractions': 'frac_cutter', 'calcul-litteral-equations': 'eqbal', 'puissances': 'scale_pow10',
@@ -485,7 +516,13 @@ const EX_STORAGE_PREFIX = 'paul_hermann_exerciceur_v1_';
       { kw: 'bataille fractions comparer plus grand denominateur barres negatifs jeu 4e', icon: '🃏', label: 'Bataille de Fractions (Solo / 2 Joueurs)', run: "clearStudentGlobalSearch(); defisSubTab='bataille_frac'; switchStudentTab('defis'); scrollToStudentWorkspace('#stuBatailleFracWrap');" },
       { kw: 'modeles en barres schema singapour partage ecart fraction equation dnl ch19 probleme', icon: '🧱', label: 'Défi Modèles en Barres (Ch. 19 + DNL)', run: "clearStudentGlobalSearch(); defisSubTab='barres_ch19'; switchStudentTab('defis'); scrollToStudentWorkspace('#stuBarresWrap');" },
       { kw: 'fonction image antecedent tableau lecture graphique tracer droite affine dnl ch16', icon: '📈', label: 'Défi Notion de Fonction (Ch. 16 + DNL)', run: "clearStudentGlobalSearch(); defisSubTab='fonctions_ch16'; switchStudentTab('defis'); scrollToStudentWorkspace('#stuFonctionsWrap');" },
-      { kw: 'cercle circonscrit diametre hypotenuse rayon droite milieux cocycliques equerre ch17', icon: '⭕', label: 'Défi Cercle Circonscrit & Milieux (Ch. 17 + DNL)', run: "clearStudentGlobalSearch(); defisSubTab='cercle_ch17'; switchStudentTab('defis'); scrollToStudentWorkspace('#stuCercleWrap');" }
+      { kw: 'cercle circonscrit diametre hypotenuse rayon droite milieux cocycliques equerre ch17', icon: '⭕', label: 'Défi Cercle Circonscrit & Milieux (Ch. 17 + DNL)', run: "clearStudentGlobalSearch(); defisSubTab='cercle_ch17'; switchStudentTab('defis'); scrollToStudentWorkspace('#stuCercleWrap');" },
+      { kw: 'vitesse distance duree decimale heure minute ms kmh debit energie kwh grandeurs composees ch13', icon: '🚗', label: 'Défi Vitesse, Durées & Conversions (Ch. 13 + DNL)', run: "clearStudentGlobalSearch(); defisSubTab='vitesse_ch13'; switchStudentTab('defis'); scrollToStudentWorkspace('#stuVitesseWrap');" },
+      { kw: 'triangles egaux ccc cac aca aaa cca homologues cerf volant semblables ch15', icon: '🧩', label: 'Défi Triangles Égaux (Ch. 15 + DNL)', run: "clearStudentGlobalSearch(); defisSubTab='triangles_ch15'; switchStudentTab('defis'); scrollToStudentWorkspace('#stuTrianglesWrap');" },
+      { kw: 'probabilites urne roue contraire 2 epreuves tableau intersection union venn ch09', icon: '🎲', label: 'Défi Probabilités (Ch. 9 + DNL)', run: "clearStudentGlobalSearch(); defisSubTab='probas_ch09'; switchStudentTab('defis'); scrollToStudentWorkspace('#stuProbasWrap');" },
+      { kw: 'volumes espace pyramide cone cylindre pave litres dm3 agrandissement k3 patron ch10', icon: '📦', label: 'Défi Espace & Volumes (Ch. 10 + DNL)', run: "clearStudentGlobalSearch(); defisSubTab='volumes_ch10'; switchStudentTab('defis'); scrollToStudentWorkspace('#stuVolumesWrap');" },
+      { kw: 'statistiques moyenne ponderee mediane etendue frequence 360 diagramme circulaire batons ch08', icon: '📊', label: 'Défi Statistiques & 360° (Ch. 8 + DNL)', run: "clearStudentGlobalSearch(); defisSubTab='stats_ch08'; switchStudentTab('defis'); scrollToStudentWorkspace('#stuStatsWrap');" },
+      { kw: 'arithmetique nombres premiers decomposition facteurs pgcd ppcm engrenages divisibilite ch14', icon: '🔢', label: 'Défi Arithmétique & Premiers (Ch. 14 + DNL)', run: "clearStudentGlobalSearch(); defisSubTab='arith_ch14'; switchStudentTab('defis'); scrollToStudentWorkspace('#stuArithWrap');" }
     ];
 
     function clearStudentGlobalSearch() {
@@ -556,6 +593,7 @@ const EX_STORAGE_PREFIX = 'paul_hermann_exerciceur_v1_';
                     <div class="stu-gsearch-actions">
                       <button type="button" class="btn btn-secondary" onclick="clearStudentGlobalSearch(); openStudentMethod('${ch.id}')">📖 Fiche</button>
                       <button type="button" class="btn btn-success" onclick="clearStudentGlobalSearch(); window.PH_EXPRESS_10 && window.PH_EXPRESS_10.open('${ch.id}')">⚡ 10 min</button>
+                      ${PH_CHAPTER_DEFI_MAP[ch.id] ? `<button type="button" class="btn btn-indigo" onclick="clearStudentGlobalSearch(); window.openChapterDefiDirect('${ch.id}')">${PH_CHAPTER_DEFI_MAP[ch.id].label}</button>` : ''}
                       ${ex ? `<a class="btn btn-primary" style="text-decoration:none;" href="${escapeHtml(buildStudentExUrl(ex.file))}">🎮 Exerciseur</a>` : ''}
                       <button type="button" class="btn btn-secondary" onclick="clearStudentGlobalSearch(); window.openManipLab && window.openManipLab('${mId}')">🧱 Manip</button>
                       <button type="button" class="btn btn-secondary" onclick="clearStudentGlobalSearch(); defisSubTab='fc_swipe'; switchStudentTab('defis'); setTimeout(()=>{ window.PH_SWIPE_FC && window.PH_SWIPE_FC.init('${ch.id}'); scrollToStudentWorkspace('#stuSwipeFcWrap'); }, 40);">🃏 Swipe</button>
@@ -4495,6 +4533,24 @@ const EX_STORAGE_PREFIX = 'paul_hermann_exerciceur_v1_';
       } else if (defisSubTab === 'cercle_ch17') {
         inner = `<div class="boss-card"><div id="stuCercleWrap" class="cc-wrap"></div></div>`;
         setTimeout(() => { if (window.PH_CERCLE_294 && window.PH_CERCLE_294.render) window.PH_CERCLE_294.render('stuCercleWrap'); }, 15);
+      } else if (defisSubTab === 'vitesse_ch13') {
+        inner = `<div class="boss-card"><div id="stuVitesseWrap" class="vt-wrap"></div></div>`;
+        setTimeout(() => { if (window.PH_VITESSE_300 && window.PH_VITESSE_300.render) window.PH_VITESSE_300.render('stuVitesseWrap'); }, 15);
+      } else if (defisSubTab === 'triangles_ch15') {
+        inner = `<div class="boss-card"><div id="stuTrianglesWrap" class="te-wrap"></div></div>`;
+        setTimeout(() => { if (window.PH_TRIANGLES_300 && window.PH_TRIANGLES_300.render) window.PH_TRIANGLES_300.render('stuTrianglesWrap'); }, 15);
+      } else if (defisSubTab === 'probas_ch09') {
+        inner = `<div class="boss-card"><div id="stuProbasWrap" class="pr-wrap"></div></div>`;
+        setTimeout(() => { if (window.PH_PROBAS_304 && window.PH_PROBAS_304.render) window.PH_PROBAS_304.render('stuProbasWrap'); }, 15);
+      } else if (defisSubTab === 'volumes_ch10') {
+        inner = `<div class="boss-card"><div id="stuVolumesWrap" class="vl-wrap"></div></div>`;
+        setTimeout(() => { if (window.PH_VOLUMES_304 && window.PH_VOLUMES_304.render) window.PH_VOLUMES_304.render('stuVolumesWrap'); }, 15);
+      } else if (defisSubTab === 'stats_ch08') {
+        inner = `<div class="boss-card"><div id="stuStatsWrap" class="st-wrap"></div></div>`;
+        setTimeout(() => { if (window.PH_STATS_308 && window.PH_STATS_308.render) window.PH_STATS_308.render('stuStatsWrap'); }, 15);
+      } else if (defisSubTab === 'arith_ch14') {
+        inner = `<div class="boss-card"><div id="stuArithWrap" class="ar-wrap"></div></div>`;
+        setTimeout(() => { if (window.PH_ARITH_312 && window.PH_ARITH_312.render) window.PH_ARITH_312.render('stuArithWrap'); }, 15);
       } else if (defisSubTab === 'tableur') {
         inner = `<div class="boss-card"><div id="stuTableurWrap" style="display:flex; flex-direction:column; gap:11px;"></div></div>`;
         setTimeout(() => { if (window.PH_ATELIERS_237 && window.PH_ATELIERS_237.renderTableur) window.PH_ATELIERS_237.renderTableur('stuTableurWrap'); }, 15);
@@ -4647,9 +4703,10 @@ const EX_STORAGE_PREFIX = 'paul_hermann_exerciceur_v1_';
       }
 
       const defisCatMap = {
-        daily: 'evals', prepds: 'evals', boss: 'evals', belts: 'evals', can: 'evals', dsblanc: 'evals', dictation: 'evals',
+        daily: 'evals', prereq: 'evals', prepds: 'evals', boss: 'evals', belts: 'evals', can: 'evals', minibrevet: 'evals', dsblanc: 'evals', dictation: 'evals',
         trouve_erreur: 'erreurs', copieerr: 'erreurs', decortiquer: 'erreurs', codages: 'erreurs', taches: 'erreurs', tachecomp: 'erreurs', pieges: 'erreurs', vraifaux: 'erreurs', enigma: 'erreurs',
-        redaction: 'ateliers', tableur: 'ateliers', oral_studio: 'ateliers', flashcards: 'ateliers', fc_swipe: 'ateliers', scratch: 'ateliers', scratch_tortue: 'ateliers', reperage: 'ateliers', motus: 'ateliers', bataille_frac: 'ateliers', barres_ch19: 'ateliers', fonctions_ch16: 'ateliers', cercle_ch17: 'ateliers', dnl: 'ateliers', balance: 'ateliers', calc: 'ateliers', padlock: 'ateliers', ceb: 'ateliers',
+        bataille_frac: 'chapitres', stats_ch08: 'chapitres', probas_ch09: 'chapitres', volumes_ch10: 'chapitres', reperage: 'chapitres', vitesse_ch13: 'chapitres', arith_ch14: 'chapitres', triangles_ch15: 'chapitres', fonctions_ch16: 'chapitres', cercle_ch17: 'chapitres', scratch_tortue: 'chapitres', barres_ch19: 'chapitres',
+        redaction: 'ateliers', tableur: 'ateliers', oral_studio: 'ateliers', flashcards: 'ateliers', fc_swipe: 'ateliers', motus: 'ateliers', scratch: 'ateliers', dnl: 'ateliers', balance: 'ateliers', calc: 'ateliers', padlock: 'ateliers', ceb: 'ateliers',
         errors: 'suivi', badges: 'suivi'
       };
       const curDefisCat = defisCatMap[defisSubTab] || 'evals';
@@ -4698,16 +4755,23 @@ const EX_STORAGE_PREFIX = 'paul_hermann_exerciceur_v1_';
           <button type="button" class="defis-subbtn ${defisSubTab === 'pieges' ? 'active' : ''}" onclick="defisSubTab='pieges'; renderDefisPanel();">🎯 Pièges 4e (12)</button>
           <button type="button" class="defis-subbtn ${defisSubTab === 'vraifaux' ? 'active' : ''}" onclick="defisSubTab='vraifaux'; renderDefisPanel();">⚡ Vrai / Faux (30)</button>
           <button type="button" class="defis-subbtn ${defisSubTab === 'enigma' ? 'active' : ''}" onclick="defisSubTab='enigma'; renderDefisPanel();">💡 Énigme semaine</button>`,
+        chapitres: `
+          <button type="button" class="defis-subbtn ${defisSubTab === 'bataille_frac' ? 'active' : ''}" onclick="defisSubTab='bataille_frac'; renderDefisPanel();">🃏 Fractions (Ch. 4)</button>
+          <button type="button" class="defis-subbtn ${defisSubTab === 'stats_ch08' ? 'active' : ''}" onclick="defisSubTab='stats_ch08'; renderDefisPanel();">📊 Stats (Ch. 8)</button>
+          <button type="button" class="defis-subbtn ${defisSubTab === 'probas_ch09' ? 'active' : ''}" onclick="defisSubTab='probas_ch09'; renderDefisPanel();">🎲 Probas (Ch. 9)</button>
+          <button type="button" class="defis-subbtn ${defisSubTab === 'volumes_ch10' ? 'active' : ''}" onclick="defisSubTab='volumes_ch10'; renderDefisPanel();">📦 Volumes (Ch. 10)</button>
+          <button type="button" class="defis-subbtn ${defisSubTab === 'reperage' ? 'active' : ''}" onclick="defisSubTab='reperage'; renderDefisPanel();">📍 Repérage (Ch. 12)</button>
+          <button type="button" class="defis-subbtn ${defisSubTab === 'vitesse_ch13' ? 'active' : ''}" onclick="defisSubTab='vitesse_ch13'; renderDefisPanel();">🚗 Vitesse (Ch. 13)</button>
+          <button type="button" class="defis-subbtn ${defisSubTab === 'arith_ch14' ? 'active' : ''}" onclick="defisSubTab='arith_ch14'; renderDefisPanel();">🔢 Arithmétique (Ch. 14)</button>
+          <button type="button" class="defis-subbtn ${defisSubTab === 'triangles_ch15' ? 'active' : ''}" onclick="defisSubTab='triangles_ch15'; renderDefisPanel();">🧩 Triangles (Ch. 15)</button>
+          <button type="button" class="defis-subbtn ${defisSubTab === 'fonctions_ch16' ? 'active' : ''}" onclick="defisSubTab='fonctions_ch16'; renderDefisPanel();">📈 Fonctions (Ch. 16)</button>
+          <button type="button" class="defis-subbtn ${defisSubTab === 'cercle_ch17' ? 'active' : ''}" onclick="defisSubTab='cercle_ch17'; renderDefisPanel();">⭕ Cercle (Ch. 17)</button>
+          <button type="button" class="defis-subbtn ${defisSubTab === 'scratch_tortue' ? 'active' : ''}" onclick="defisSubTab='scratch_tortue'; renderDefisPanel();">🐢 Tortue (Ch. 18)</button>
+          <button type="button" class="defis-subbtn ${defisSubTab === 'barres_ch19' ? 'active' : ''}" onclick="defisSubTab='barres_ch19'; renderDefisPanel();">🧱 Barres (Ch. 19)</button>`,
         ateliers: `
           <button type="button" class="defis-subbtn ${defisSubTab === 'redaction' ? 'active' : ''}" onclick="defisSubTab='redaction'; renderDefisPanel();">✍️ Rédaction guidée (14)</button>
           <button type="button" class="defis-subbtn ${defisSubTab === 'fc_swipe' || defisSubTab === 'flashcards' ? 'active' : ''}" onclick="defisSubTab='fc_swipe'; renderDefisPanel();">🃏 Flashcards Swipe &amp; 3D</button>
-          <button type="button" class="defis-subbtn ${defisSubTab === 'fonctions_ch16' ? 'active' : ''}" onclick="defisSubTab='fonctions_ch16'; renderDefisPanel();">📈 Fonctions (Ch. 16)</button>
-          <button type="button" class="defis-subbtn ${defisSubTab === 'cercle_ch17' ? 'active' : ''}" onclick="defisSubTab='cercle_ch17'; renderDefisPanel();">⭕ Cercle &amp; Milieux (Ch. 17)</button>
-          <button type="button" class="defis-subbtn ${defisSubTab === 'barres_ch19' ? 'active' : ''}" onclick="defisSubTab='barres_ch19'; renderDefisPanel();">🧱 Barres (Ch. 19)</button>
-          <button type="button" class="defis-subbtn ${defisSubTab === 'bataille_frac' ? 'active' : ''}" onclick="defisSubTab='bataille_frac'; renderDefisPanel();">🃏 Bataille Fractions</button>
           <button type="button" class="defis-subbtn ${defisSubTab === 'motus' ? 'active' : ''}" onclick="defisSubTab='motus'; renderDefisPanel();">🟩 Motus Maths (42)</button>
-          <button type="button" class="defis-subbtn ${defisSubTab === 'reperage' ? 'active' : ''}" onclick="defisSubTab='reperage'; renderDefisPanel();">📍 Repérage &amp; Transf.</button>
-          <button type="button" class="defis-subbtn ${defisSubTab === 'scratch_tortue' ? 'active' : ''}" onclick="defisSubTab='scratch_tortue'; renderDefisPanel();">🐢 Scratch Tortue (8 Défis)</button>
           <button type="button" class="defis-subbtn ${defisSubTab === 'scratch' ? 'active' : ''}" onclick="defisSubTab='scratch'; renderDefisPanel();">🐱 Blocs Scratch (10)</button>
           <button type="button" class="defis-subbtn ${defisSubTab === 'tableur' ? 'active' : ''}" onclick="defisSubTab='tableur'; renderDefisPanel();">📊 Mini-Tableur Brevet</button>
           <button type="button" class="defis-subbtn ${defisSubTab === 'calc' ? 'active' : ''}" onclick="defisSubTab='calc'; renderDefisPanel();">🧮 15 Missions Calculatrice</button>
@@ -4726,7 +4790,7 @@ const EX_STORAGE_PREFIX = 'paul_hermann_exerciceur_v1_';
         minibrevet: '📄 Mini-Brevet (/20)', dsblanc: '📝 DS Blanc', dictation: '🎙️ Calcul Dicté', trouve_erreur: '🕵️ Trouve l’erreur',
         copieerr: '🔍 Copie Ligne fausse', taches: '🧩 Tâches Complexes', tachecomp: '🧩 Tâches Interactives',
         pieges: '🎯 Pièges 4e', vraifaux: '⚡ Vrai/Faux', enigma: '💡 Énigme', redaction: '✍️ Rédaction guidée', fc_swipe: '⚡ Flashcards Swipe', flashcards: '🃏 Flashcards',
-        scratch_tortue: '🐢 Scratch Tortue', reperage: '📍 Repérage & Transf.', motus: '🟩 Motus Maths', bataille_frac: '🃏 Bataille Fractions', barres_ch19: '🧱 Barres Ch. 19', fonctions_ch16: '📈 Fonctions Ch. 16', cercle_ch17: '⭕ Cercle Ch. 17', scratch: '🐱 Blocs Scratch', dnl: '🇬🇧 Maths in English', balance: '⚖️ Balance Équations',
+        scratch_tortue: '🐢 Scratch Tortue', reperage: '📍 Repérage & Transf.', motus: '🟩 Motus Maths', bataille_frac: '🃏 Bataille Fractions', barres_ch19: '🧱 Barres Ch. 19', fonctions_ch16: '📈 Fonctions Ch. 16', cercle_ch17: '⭕ Cercle Ch. 17', vitesse_ch13: '🚗 Vitesse Ch. 13', triangles_ch15: '🧩 Triangles Ch. 15', probas_ch09: '🎲 Probas Ch. 9', volumes_ch10: '📦 Volumes Ch. 10', stats_ch08: '📊 Stats Ch. 8', arith_ch14: '🔢 Arithmétique Ch. 14', scratch: '🐱 Blocs Scratch', dnl: '🇬🇧 Maths in English', balance: '⚖️ Balance Équations',
         tableur: '📊 Mini-Tableur Brevet', codages: '📐 Lire les codages (20)', oral_studio: '🎙️ Expliquer à l’oral', decortiquer: '🖍️ Décortiquer un problème', calc: '🧮 15 Missions Calculatrice', errors: '🧹 Carnet erreurs', badges: '🏔️ Badges', padlock: '🔐 Cadenas', ceb: '🔢 Compte est Bon'
       };
       if (typeof saveLastStudentActivity === 'function') {
@@ -4737,7 +4801,8 @@ const EX_STORAGE_PREFIX = 'paul_hermann_exerciceur_v1_';
         <div class="stu-cat-pills" style="margin-bottom:8px;">
           <button type="button" class="stu-cat-pill ${curDefisCat === 'evals' ? 'active' : ''}" onclick="defisSubTab='daily'; openStudentDailyChallenge();">🔥 Quotidiens &amp; Évals</button>
           <button type="button" class="stu-cat-pill ${curDefisCat === 'erreurs' ? 'active' : ''}" onclick="defisSubTab='trouve_erreur'; if(!stuErrGame.cur) nextStuErrCopy(); else renderDefisPanel();">🕵️ Erreurs &amp; Problèmes</button>
-          <button type="button" class="stu-cat-pill ${curDefisCat === 'ateliers' ? 'active' : ''}" onclick="defisSubTab='flashcards'; if(!stuFc.total) initStuFlashcards(); else renderDefisPanel();">🛠️ Ateliers &amp; Révisions</button>
+          <button type="button" class="stu-cat-pill ${curDefisCat === 'chapitres' ? 'active' : ''}" onclick="defisSubTab='bataille_frac'; renderDefisPanel();">🎯 Défis par Chapitre (12)</button>
+          <button type="button" class="stu-cat-pill ${curDefisCat === 'ateliers' ? 'active' : ''}" onclick="defisSubTab='fc_swipe'; renderDefisPanel();">🛠️ Ateliers Brevet &amp; DNL</button>
           <button type="button" class="stu-cat-pill ${curDefisCat === 'suivi' ? 'active' : ''}" onclick="defisSubTab='errors'; prepareErrCleanItem(); renderDefisPanel();">🏅 Suivi &amp; Badges</button>
         </div>
         <div class="defis-subtabs">
@@ -4872,6 +4937,7 @@ const EX_STORAGE_PREFIX = 'paul_hermann_exerciceur_v1_';
           <div style="display:flex; flex-direction:column; gap:4px;">
             <div style="display:flex; gap:8px; flex-wrap:wrap;">
               <a class="btn btn-indigo" href="${escapeHtml(buildStudentExUrl(ex.file))}">🎮 S'entraîner sur ce chapitre (${escapeHtml(ex.badge)})</a>
+              ${PH_CHAPTER_DEFI_MAP[ch.id] ? `<button type="button" class="btn btn-success" onclick="closeStudentMethod(); window.openChapterDefiDirect('${escapeHtml(ch.id)}')">${PH_CHAPTER_DEFI_MAP[ch.id].label}</button>` : ''}
               <button type="button" class="btn btn-primary" style="background:#d97706;" onclick="closeStudentMethod(); launchChapterBoss('${escapeHtml(ch.id)}')">👑 Affronter le Boss du chapitre</button>
             </div>
             ${chipsHtml}
@@ -4959,6 +5025,12 @@ const EX_STORAGE_PREFIX = 'paul_hermann_exerciceur_v1_';
           else if (openParam === 'barres' && window.PH_BARRES_290) window.PH_BARRES_290.openTbi('mix');
           else if (openParam === 'fonctions' && window.PH_FONCTIONS_294) window.PH_FONCTIONS_294.openTbi('mix');
           else if (openParam === 'cercle' && window.PH_CERCLE_294) window.PH_CERCLE_294.openTbi('mix');
+          else if (openParam === 'vitesse' && window.PH_VITESSE_300) window.PH_VITESSE_300.openTbi('mix');
+          else if (openParam === 'triangles' && window.PH_TRIANGLES_300) window.PH_TRIANGLES_300.openTbi('mix');
+          else if (openParam === 'probas' && window.PH_PROBAS_304) window.PH_PROBAS_304.openTbi('mix');
+          else if (openParam === 'volumes' && window.PH_VOLUMES_304) window.PH_VOLUMES_304.openTbi('mix');
+          else if (openParam === 'stats' && window.PH_STATS_308) window.PH_STATS_308.openTbi('mix');
+          else if (openParam === 'arithmetique' && window.PH_ARITH_312) window.PH_ARITH_312.openTbi('mix');
         }, 260);
       }
       const tabParam = params.get('tab');
@@ -4978,7 +5050,7 @@ const EX_STORAGE_PREFIX = 'paul_hermann_exerciceur_v1_';
         if (subParam === 'belts' && beltParam && typeof startStudentBelt === 'function') {
           startStudentBelt(beltParam);
         }
-        if (['scratch_tortue', 'prereq', 'codages', 'oral_studio', 'tableur', 'calc', 'decortiquer', 'dnl', 'fc_swipe', 'reperage', 'motus', 'bataille_frac', 'barres_ch19', 'fonctions_ch16', 'cercle_ch17'].includes(subParam)) {
+        if (['scratch_tortue', 'prereq', 'codages', 'oral_studio', 'tableur', 'calc', 'decortiquer', 'dnl', 'fc_swipe', 'reperage', 'motus', 'bataille_frac', 'barres_ch19', 'fonctions_ch16', 'cercle_ch17', 'vitesse_ch13', 'triangles_ch15', 'probas_ch09', 'volumes_ch10', 'stats_ch08', 'arith_ch14'].includes(subParam)) {
           scrollToStudentWorkspace('#defisPanel');
         }
       } else if (tabParam === 'automatismes') {

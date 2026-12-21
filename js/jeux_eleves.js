@@ -2497,12 +2497,11 @@ function applyStuGameUrlParams(game, theme, ai) {
  * ========================================================================== */
 const STU_GAME_CATS = [
   {
-    id: 'strategy', label: '🧠 Stratégie & Plateau (6)',
+    id: 'strategy', label: '🧠 Stratégie & Plateau (5)',
     items: [
       { id: 'morpion', label: '⭕ Morpion vs IA', desc: 'Aligne 3 ou 4 symboles contre l’IA ou à 2' },
       { id: 'connect4', label: '🔴 Puissance 4 vs IA', desc: 'Aligne 4 jetons avec gravité' },
       { id: 'battleship', label: '🚢 Bataille Navale', desc: 'Coule la flotte dans le repère (−3..+3)' },
-      { id: 'bataille_frac', label: '🃏 Bataille Fractions', desc: 'Compare 2 fractions avec barres visuelles (Solo ou 2 J)', jumpDefis: 'bataille_frac' },
       { id: 'memory', label: '🃏 Memory Équivalences', desc: 'Associe les paires mathématiques' },
       { id: 'bingo', label: '🎱 Bingo Maths', desc: 'Complète une ligne sur ta grille 3×3' }
     ]
@@ -2520,12 +2519,10 @@ const STU_GAME_CATS = [
     ]
   },
   {
-    id: 'puzzle', label: '🧩 Puzzles & Aventures (15)',
+    id: 'puzzle', label: '🧩 Puzzles & Aventures (10)',
     items: [
       { id: 'motus', label: '🟩 Motus Maths (42)', desc: 'Devine le mot mathématique du jour en 6 essais', jumpDefis: 'motus' },
       { id: 'escape_piton', label: '🌋 Escape Game Piton', desc: '6 balises volcanologiques (code secret + diplôme)', launchFn: "window.PH_ESCAPE_267 && window.PH_ESCAPE_267.open('full')" },
-      { id: 'reperage', label: '📍 Repérage & Transf.', desc: 'Clique sur le repère (points, symétries, translation)', jumpDefis: 'reperage' },
-      { id: 'scratch_tortue', label: '🐢 Scratch Tortue', desc: '8 défis géométriques avec angle extérieur en direct', jumpDefis: 'scratch_tortue' },
       { id: 'pixelart', label: '🎨 Pixel Art', desc: 'Dévoile un dessin caché calcul par calcul' },
       { id: 'maze', label: '🌀 Labyrinthe', desc: 'Trouve la sortie avec 3 cœurs' },
       { id: 'calcpyr', label: '🧱 Pyramides Calcul', desc: 'Complète les briques jusqu’au sommet' },
@@ -2533,10 +2530,24 @@ const STU_GAME_CATS = [
       { id: 'tarsia', label: '🔺 Tarsia', desc: 'Assemble les paires d’expressions' },
       { id: 'magicsudo', label: '🔢 Magique / Sudo', desc: 'Carrés magiques et mini-sudokus maths' },
       { id: 'ceb', label: '🔢 Compte est Bon', desc: 'Atteins le nombre cible avec 6 plaques', jumpDefis: 'ceb' },
-      { id: 'padlock', label: '🔐 Cadenas Escape', desc: 'Déverrouille les 19 cadenas de 4e', jumpDefis: 'padlock' },
-      { id: 'barres_ch19', label: '🧱 Barres (Ch. 19)', desc: 'Résous des problèmes avec la méthode en barres (+ DNL)', jumpDefis: 'barres_ch19' },
-      { id: 'fonctions_ch16', label: '📈 Fonctions (Ch. 16)', desc: 'Image, antécédent, lecture graphique & tracé (+ DNL)', jumpDefis: 'fonctions_ch16' },
-      { id: 'cercle_ch17', label: '⭕ Cercle & Milieux (Ch. 17)', desc: 'Triangle inscrit, rayon, droite des milieux & cocycliques', jumpDefis: 'cercle_ch17' }
+      { id: 'padlock', label: '🔐 Cadenas Escape', desc: 'Déverrouille les 19 cadenas de 4e', jumpDefis: 'padlock' }
+    ]
+  },
+  {
+    id: 'chapitres', label: '🎯 Défis par Chapitre (12)',
+    items: [
+      { id: 'bataille_frac', label: '🃏 Fractions (Ch. 4)', desc: 'Compare 2 fractions avec barres visuelles (Solo ou 2 J)', jumpDefis: 'bataille_frac' },
+      { id: 'stats_ch08', label: '📊 Statistiques (Ch. 8)', desc: 'Moyenne pondérée, médiane, étendue, 360° & bâtons', jumpDefis: 'stats_ch08' },
+      { id: 'probas_ch09', label: '🎲 Probabilités (Ch. 9)', desc: 'Urne, contraire 1−p(A), 2 épreuves & A∩B / A∪B', jumpDefis: 'probas_ch09' },
+      { id: 'volumes_ch10', label: '📦 Volumes (Ch. 10)', desc: 'Solides ÷ 3, dm³⇄L, rapport k³ & patrons 3D', jumpDefis: 'volumes_ch10' },
+      { id: 'reperage', label: '📍 Repérage (Ch. 12)', desc: 'Clique sur le repère (points, symétries, translation)', jumpDefis: 'reperage' },
+      { id: 'vitesse_ch13', label: '🚗 Vitesse (Ch. 13)', desc: 'Durées décimales, triangle v/d/t, m/s⇄km/h & débit', jumpDefis: 'vitesse_ch13' },
+      { id: 'arith_ch14', label: '🔢 Arithmétique (Ch. 14)', desc: 'Nombres premiers, décomposition, PGCD & engrenages PPCM', jumpDefis: 'arith_ch14' },
+      { id: 'triangles_ch15', label: '🧩 Triangles (Ch. 15)', desc: 'Cas CCC / CAC / ACA, pièges AAA/CCA & homologues', jumpDefis: 'triangles_ch15' },
+      { id: 'fonctions_ch16', label: '📈 Fonctions (Ch. 16)', desc: 'Image, antécédent, lecture graphique & tracé', jumpDefis: 'fonctions_ch16' },
+      { id: 'cercle_ch17', label: '⭕ Cercle (Ch. 17)', desc: 'Triangle inscrit, rayon, droite des milieux & cocycliques', jumpDefis: 'cercle_ch17' },
+      { id: 'scratch_tortue', label: '🐢 Tortue (Ch. 18)', desc: '8 défis géométriques avec angle extérieur en direct', jumpDefis: 'scratch_tortue' },
+      { id: 'barres_ch19', label: '🧱 Barres (Ch. 19)', desc: 'Résous des problèmes avec la méthode en barres', jumpDefis: 'barres_ch19' }
     ]
   }
 ];

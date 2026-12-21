@@ -551,6 +551,7 @@
               <div class="adv-actions-row">
                 ${unlocked ? `
                   <button type="button" class="adv-btn-play" style="background:linear-gradient(135deg,#059669,#16a34a);" onclick="window.PH_EXPRESS_10 && window.PH_EXPRESS_10.open('${esc(ch.id)}')">⚡ 10 min</button>
+                  ${(window.PH_CHAPTER_DEFI_MAP && window.PH_CHAPTER_DEFI_MAP[ch.id]) ? `<button type="button" class="adv-btn-sec" style="border-color:#6366f1;" onclick="window.openChapterDefiDirect && window.openChapterDefiDirect('${esc(ch.id)}')">🎯 Défi</button>` : ''}
                   ${prog.ex ? `<a href="${esc(prog.ex.file)}" class="adv-btn-play">🎮 S’entraîner</a>` : ''}
                   <button type="button" class="adv-btn-sec" onclick="openStudentMethod('${esc(ch.id)}')">📖 Méthode</button>
                   <button type="button" class="adv-btn-sec" onclick="launchQuestBoss('${esc(ch.id)}')">👑 Boss</button>

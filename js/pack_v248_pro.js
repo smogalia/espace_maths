@@ -55,7 +55,18 @@
     add('Défi Modèles en Barres (Ch. 19 + DNL)', !!(window.PH_BARRES_290 && window.PH_BARRES_290.generateProblem), '4 types guidés en 2 étapes + SVG + audio EN optionnel');
     add('Défi Notion de Fonction (Ch. 16 + DNL)', !!(window.PH_FONCTIONS_294 && window.PH_FONCTIONS_294.makeTask), 'Tableau, formule, lecture graphique cliquable & tracé de droite');
     add('Défi Cercle Circonscrit & Milieux (Ch. 17 + DNL)', !!(window.PH_CERCLE_294 && window.PH_CERCLE_294.makeTask), 'Triangle inscrit, centre/rayon, droite des milieux & cocycliques');
-    add('Parité Coin Jeux TBI (28 activités)', !!document.querySelector('.tbi-game-quick-btn[title*="Notion de Fonction"]') && !!document.querySelector('.tbi-game-quick-btn[title*="Cercle Circonscrit"]'), 'Bataille Frac., Motus, Escape, Repérage, Tortue, Barres, Fonctions & Cercle');
+    add('Défi Grandeurs Composées (Ch. 13 + DNL)', !!(window.PH_VITESSE_300 && window.PH_VITESSE_300.makeTask), 'Durées décimales, triangle v/d/t, m/s⇄km/h & débit/kWh');
+    add('Défi Triangles Égaux (Ch. 15 + DNL)', !!(window.PH_TRIANGLES_300 && window.PH_TRIANGLES_300.makeTask), 'Cas CCC/CAC/ACA, pièges AAA/CCA, homologues & côté commun');
+    add('Export QCM Pronote & Éléa (Moodle XML / GIFT)', !!(window.PH_MOODLE_XML_300 && window.PH_MOODLE_XML_300.buildMoodleXml), '24 thèmes QCM exportables vers Pronote & Éléa');
+    add('Défi Probabilités (Ch. 9 + DNL)', !!(window.PH_PROBAS_304 && window.PH_PROBAS_304.makeTask), 'Urne, contraire 1−p(A), 2 épreuves & A∩B / A∪B');
+    add('Défi Espace & Volumes (Ch. 10 + DNL)', !!(window.PH_VOLUMES_304 && window.PH_VOLUMES_304.makeTask), 'Solides ÷3, dm³⇄L, rapport k³ & Patrons 3D');
+    add('Défi Statistiques & 360° (Ch. 8 + DNL)', !!(window.PH_STATS_308 && window.PH_STATS_308.makeTask), 'Moyenne pondérée, médiane, étendue, camembert 360° & bâtons');
+    add('Plan Spiralé Automatismes 6 Semaines (PDF)', !!(window.PH_FLASH_6SEM && window.PH_FLASH_6SEM.open), '6 fiches 5 min (2/A4) + corrigé synthétique Prof');
+    add('Défi Arithmétique & Premiers (Ch. 14 + DNL)', !!(window.PH_ARITH_312 && window.PH_ARITH_312.parseDecompInput), 'Premiers (51/57/91), arbre décomposition, PGCD & engrenages PPCM');
+    add('Lanceur Contextuel « Défi du Chapitre actif »', typeof window.launchActiveChapterDefiTbi === 'function', '1 clic depuis la vue Séance ou Ctrl+K sur les 12 défis');
+    add('Menus Prof & Élèves désencombrés (34 activités)', typeof window.renderTbiDefisHubUI === 'function' && !!document.querySelector('#hubClassToolsPopover .mega-search-bar'), 'Tous les popovers équilibrés avec recherche sans accents');
+    add('Maillage 19/19 chapitres (Lanceur TBI actif)', window.PH_TBI_ACTIVE_DEFI_COUNT === 19, '12 défis dédiés + 7 manipulateurs phares (100 % du programme)');
+    add('Manifests PWA & Contraste Mode Sombre', !!document.querySelector('link[rel="manifest"]'), 'Manifests actualisés + correctifs contraste Prof/Élèves v295–v315');
     add('Moteur 6 Compétences Socle LSU', !!(window.PH_SOCLE6 && window.PH_SOCLE6.compute), '6 compétences + 4 niveaux LSU');
     add('Générateur QR SVG hors-ligne', typeof window.generateQrSvg === 'function', typeof window.generateQrSvg === 'function' ? 'Prêt pour codes élèves & contrats PPRE' : 'Manquant');
     add('Son WebAudio unifié (stuGameBeep)', typeof window.stuGameBeep === 'function', 'Source unique dans math_helpers.js');
@@ -102,11 +113,13 @@
     add('Connexion Cloud Supabase', pingOk, pingDetail, !cloudCfg);
 
     const okTotal = checks.filter(c => c.state === 'ok').length;
+    window._phLastHealthReport = `Espace Maths 4e (v315) — Santé Plateforme (${new Date().toLocaleString('fr-FR')})\nScore : ${okTotal}/${checks.length} contrôles OK\n` +
+      checks.map(c => `[${c.state === 'ok' ? 'OK' : (c.state === 'warn' ? 'WARN' : 'ERR')}] ${c.label} : ${c.detail}`).join('\n');
     ov.innerHTML = `
       <div class="v195-modal-card" style="background:#ffffff; color:#0f172a; border-radius:18px; max-width:740px; width:100%; max-height:90vh; overflow:auto; padding:18px 20px; box-shadow:0 24px 60px rgba(0,0,0,0.48); display:flex; flex-direction:column; gap:12px;">
         <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1.5px solid #e2e8f0; padding-bottom:9px;">
           <div>
-            <strong style="font-size:1.08rem; color:#1e3a8a;">🩺 Santé &amp; Auto-test de la Plateforme (v295)</strong>
+            <strong style="font-size:1.08rem; color:#1e3a8a;">🩺 Santé &amp; Auto-test de la Plateforme (v315)</strong>
             <div style="font-size:0.78rem; color:#475569; font-weight:700;">${okTotal} / ${checks.length} contrôles au vert • Vérification en temps réel</div>
           </div>
           <button type="button" class="btn btn-secondary" style="padding:4px 10px;" onclick="document.getElementById('phHealthCheckOverlay').style.display='none'">✕ Fermer</button>
@@ -122,7 +135,8 @@
             </div>`;
           }).join('')}
         </div>
-        <div style="display:flex; justify-content:flex-end; gap:8px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+          <button type="button" class="btn btn-secondary" onclick="window.PH_PRO_248.copyHealthReport()">📋 Copier le rapport (TXT)</button>
           <button type="button" class="btn btn-primary" onclick="window.PH_PRO_248.openHealthCheck()">🔄 Relancer le test</button>
         </div>
       </div>`;
@@ -651,6 +665,15 @@
 
   window.PH_PRO_248 = {
     openHealthCheck: openHealthCheckModal,
+    copyHealthReport: () => {
+      const txt = window._phLastHealthReport || '';
+      if (!txt) return;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(txt).then(() => {
+          if (typeof window.phUiToast === 'function') window.phUiToast('📋 Rapport Santé copié dans le presse-papiers !');
+        }).catch(() => {});
+      }
+    },
     printPprePdf: printStudentPpreContractPdf,
     openPronoteImport: openPronoteCsvImportModal,
     openNewYearWizard: openNewYearWizardModal,
@@ -693,7 +716,7 @@
   };
 
   if (typeof window.registerCmdTool === 'function') {
-    window.registerCmdTool({ id: 'tool_health_v248',  cat: '🩺 Système', icon: '🩺', label: 'Santé & Auto-test Plateforme (11 contrôles live + Ping Cloud)', kw: 'sante autotest diagnostic systeme pwa supabase latence', run: openHealthCheckModal });
+    window.registerCmdTool({ id: 'tool_health_v248',  cat: '🩺 Système', icon: '🩺', label: 'Santé & Auto-test Plateforme (34 contrôles live + Ping Cloud)', kw: 'sante autotest diagnostic systeme pwa supabase latence', run: openHealthCheckModal });
     window.registerCmdTool({ id: 'tool_ppre_v248',    cat: '🖨️ PDF',     icon: '📑', label: 'Générateur de Contrat PPRE / PAP Individuel (PDF A4 + 3 QR)', kw: 'ppre pap contrat individuel qr code parents pdf', run: () => printStudentPpreContractPdf('') });
     window.registerCmdTool({ id: 'tool_proncsv_v248', cat: '👥 Classes', icon: '📥', label: 'Import CSV Pronote des listes de classes (+ codes anonymes)', kw: 'import csv pronote classes eleves codes anonymes rentree', run: openPronoteCsvImportModal });
     window.registerCmdTool({ id: 'tool_newyear_v248', cat: '📦 Année',   icon: '📦', label: 'Assistant « Rentrée / Changement d’année scolaire » (Archive + Reset)', kw: 'rentree nouvelle annee archiver reinitialiser fin annee', run: openNewYearWizardModal });

@@ -2477,13 +2477,17 @@ function switchPopoverTab(popId, tabId, ev) {
   });
 }
 
+function _normMenuTxt(s) {
+  return String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+}
+
 function filterTabbedPopover(popId, query) {
   const pop = document.getElementById(popId);
   if (!pop) return;
-  const q = String(query || '').trim().toLowerCase();
+  const q = _normMenuTxt(query).trim();
   pop.classList.toggle('is-filtering', !!q);
   pop.querySelectorAll('.class-popover-item, .mega-game-tile').forEach(btn => {
-    const txt = (btn.textContent || '').toLowerCase();
+    const txt = _normMenuTxt(btn.textContent || '');
     btn.style.display = (!q || txt.includes(q)) ? '' : 'none';
   });
   pop.querySelectorAll('.mega-tab-pane').forEach(pane => {
@@ -2721,3 +2725,48 @@ document.addEventListener('click', (e) => {
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', setup);
   else setup();
 })();
+
+
+/* ==================== LANCEUR INTELLIGENT « DÉFI DU CHAPITRE ACTIF » (v311) ==================== */
+function launchActiveChapterDefiTbi() {
+  const cid = (typeof activeChapterId !== 'undefined' && activeChapterId) ? activeChapterId : '';
+  const map = {
+    'produit-en-croix':            () => window.openManipLab && window.openManipLab('propgraph'),
+    'pythagore':                   () => window.openManipLab && window.openManipLab('pythagore'),
+    'nombres-relatifs':            () => window.openManipLab && window.openManipLab('tokens'),
+    'fractions':                   () => window.PH_BAT_FRAC && window.PH_BAT_FRAC.openTbi(2),
+    'calcul-litteral-equations':   () => window.openManipLab && window.openManipLab('eqbal'),
+    'puissances':                  () => window.openManipLab && window.openManipLab('scale_pow10'),
+    'thales':                      () => window.openManipLab && window.openManipLab('thales'),
+    'statistiques':                () => window.PH_STATS_308 && window.PH_STATS_308.openTbi('mix'),
+    'probabilites':                () => window.PH_PROBAS_304 && window.PH_PROBAS_304.openTbi('mix'),
+    'espace-volumes':              () => window.PH_VOLUMES_304 && window.PH_VOLUMES_304.openTbi('mix'),
+    'cosinus':                     () => window.openManipLab && window.openManipLab('trigocercle'),
+    'transformations':             () => window.PH_REPERAGE_278 && window.PH_REPERAGE_278.openTbi('mix'),
+    'grandeurs-composees':         () => window.PH_VITESSE_300 && window.PH_VITESSE_300.openTbi('mix'),
+    'arithmetique':                () => window.PH_ARITH_312 && window.PH_ARITH_312.openTbi('mix'),
+    'triangles-egaux':             () => window.PH_TRIANGLES_300 && window.PH_TRIANGLES_300.openTbi('mix'),
+    'notion-fonction':             () => window.PH_FONCTIONS_294 && window.PH_FONCTIONS_294.openTbi('mix'),
+    'milieux-cercle-circonscrit':  () => window.PH_CERCLE_294 && window.PH_CERCLE_294.openTbi('mix'),
+    'pensee-informatique-scratch': () => window.PH_SCRATCH_TURTLE && window.PH_SCRATCH_TURTLE.openTbi(),
+    'modeles-en-barres':           () => window.PH_BARRES_290 && window.PH_BARRES_290.openTbi('mix')
+  };
+  if (map[cid]) {
+    map[cid]();
+    return;
+  }
+  if (typeof openGamesModal === 'function') openGamesModal('defis_hub');
+  else if (window.PH_MOTUS_281 && window.PH_MOTUS_281.openTbi) window.PH_MOTUS_281.openTbi('daily');
+}
+window.launchActiveChapterDefiTbi = launchActiveChapterDefiTbi;
+window.PH_TBI_ACTIVE_DEFI_COUNT = 19;
+if (typeof window.registerCmdTool === 'function') {
+  window.registerCmdTool({
+    id: 'tool_active_ch_defi_v311',
+    cat: '🎯 TBI',
+    icon: '🎯',
+    label: 'Lancer le Défi Interactif du Chapitre actif',
+    kw: 'defi chapitre actif lancer atelier interactif tbi',
+    run: launchActiveChapterDefiTbi
+  });
+}

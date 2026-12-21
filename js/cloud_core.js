@@ -64,6 +64,12 @@ const PH_SYNCED_LOCAL_KEYS = [
   'ph_maths4e_barres_stats_v1',
   'ph_maths4e_fonctions_stats_v1',
   'ph_maths4e_cercle_stats_v1',
+  'ph_maths4e_vitesse_stats_v1',
+  'ph_maths4e_triangles_stats_v1',
+  'ph_maths4e_probas_stats_v1',
+  'ph_maths4e_volumes_stats_v1',
+  'ph_maths4e_stats_ch08_v1',
+  'ph_maths4e_arithmetique_stats_v1',
   'ph_maths4e_stu_last_act_v1',
   'ph_maths4e_stu_last_tab_v1',
   'ph_maths4e_student_dys',
@@ -741,7 +747,7 @@ function mergeStudentCloudState(remote) {
       try { localStorage.setItem('ph_maths4e_barres_stats_v1', JSON.stringify(mergedBr)); changed = true; } catch (e) {}
     }
 
-    ['ph_maths4e_fonctions_stats_v1', 'ph_maths4e_cercle_stats_v1'].forEach(k => {
+    ['ph_maths4e_fonctions_stats_v1', 'ph_maths4e_cercle_stats_v1', 'ph_maths4e_vitesse_stats_v1', 'ph_maths4e_triangles_stats_v1', 'ph_maths4e_probas_stats_v1', 'ph_maths4e_volumes_stats_v1', 'ph_maths4e_stats_ch08_v1', 'ph_maths4e_arithmetique_stats_v1'].forEach(k => {
       if (rKeys[k] && typeof rKeys[k] === 'object') {
         const rr = rKeys[k];
         let lr = { ok: 0, total: 0, bestStreak: 0 };

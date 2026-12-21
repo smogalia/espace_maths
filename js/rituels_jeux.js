@@ -3109,9 +3109,12 @@ function switchGamesTab(tab) {
   const tbiGameCatMap = {
     morpion: 'strategy', connect4: 'strategy', battleship: 'strategy', memory: 'strategy', bingo: 'strategy',
     rally: 'speed', pyramid: 'speed', relay: 'speed', tournament: 'speed', taboo: 'speed',
-    pixelart: 'puzzle', maze: 'puzzle', calcpyr: 'puzzle', wordsearch: 'puzzle', tarsia: 'puzzle', magicsudo: 'puzzle', ceb: 'puzzle', padlock: 'puzzle'
+    pixelart: 'puzzle', maze: 'puzzle', calcpyr: 'puzzle', wordsearch: 'puzzle', tarsia: 'puzzle', magicsudo: 'puzzle', ceb: 'puzzle', padlock: 'puzzle',
+    defis_hub: 'chapitres'
   };
   const activeCat = tbiGameCatMap[tab] || 'strategy';
+  const stripEl = document.querySelector('#gamesOverlay .tbi-game-tabs-strip');
+  if (stripEl) stripEl.style.display = (tab === 'defis_hub') ? 'none' : 'inline-flex';
   window._tbiGameActiveCat = activeCat;
   document.querySelectorAll('#tbiGameCatBar .tbi-game-cat-btn').forEach(btn => {
     btn.classList.toggle('active', btn.dataset.gcat === activeCat);
@@ -3164,6 +3167,8 @@ function switchGamesTab(tab) {
     renderTbiWordSearchUI();
   } else if (tab === 'tarsia' && typeof renderTbiTarsiaUI === 'function') {
     renderTbiTarsiaUI();
+  } else if (tab === 'defis_hub') {
+    renderTbiDefisHubUI();
   } else {
     renderRallyUI();
   }
@@ -5074,6 +5079,12 @@ function updateMissionPreview() {
     prereq:         { url: 'eleves.html?tab=defis&sub=prereq', title: '🧭 Tests de Positionnement Prérequis (5e → 4e)',           lines: ['🧭 MISSION POSITIONNEMENT PRÉREQUIS (5e → 4e)', '📌 Fais le diagnostic express en 5 questions (3 min) avant le prochain chapitre !'] },
     duo:            { url: 'eleves.html?open=duo',             title: '⚔️ Duel Local Duo (2 Joueurs sur un écran)',               lines: ['⚔️ DÉFI DUEL LOCAL DUO 4e (en binôme)', '📌 Choisissez un thème et jouez en mode Face-à-face 180° ou Côte-à-côte !'] },
     flashcards_a4:  { url: 'eleves.html?open=flashcards_a4',   title: '🃏 Flashcards Papier A4 à découper (PDF)',                 lines: ['🃏 RÉVISION SANS ÉCRAN — FLASHCARDS PAPIER A4', '📌 Imprime la planche (mode Pliable 1 face ou Recto-Verso Miroir), découpe et révise tes formules !'] },
+    arithmetique:   { url: 'eleves.html?open=arithmetique',    title: '🔢 Défi Arithmétique & Premiers — Ch. 14',                   lines: ['🔢 MISSION ARITHMÉTIQUE 4e (Ch. 14)', '📌 Attention aux pièges 51, 57, 87, 91, décompose en facteurs premiers et résous PGCD / engrenages !'] },
+    stats:          { url: 'eleves.html?open=stats',           title: '📊 Défi Statistiques — Ch. 8',                               lines: ['📊 MISSION STATISTIQUES 4e (Ch. 8)', '📌 Pense à TOUJOURS ranger les valeurs avant la médiane, et ×360° pour le diagramme circulaire !'] },
+    probas:         { url: 'eleves.html?open=probas',          title: '🎲 Défi Probabilités — Ch. 9',                                lines: ['🎲 MISSION PROBABILITÉS 4e (Ch. 9 — BO 2026)', '📌 Travaille équiprobabilité, événement contraire 1−p(A), tableaux à 2 épreuves et A∩B / A∪B !'] },
+    volumes:        { url: 'eleves.html?open=volumes',         title: '📦 Défi Espace & Volumes — Ch. 10',                          lines: ['📦 MISSION ESPACE & VOLUMES 4e (Ch. 10 — BO 2026)', '📌 N’oublie pas ÷ 3 pour pyramides & cônes, 1 dm³ = 1 L et × k³ pour les volumes !'] },
+    vitesse:        { url: 'eleves.html?open=vitesse',         title: '🚗 Défi Grandeurs Composées — Ch. 13',                       lines: ['🚗 MISSION VITESSE & DURÉES 4e (Ch. 13)', '📌 Attention au piège des durées décimales (1 h 30 = 1,5 h ≠ 1,3 h) et aux conversions m/s ⇄ km/h !'] },
+    triangles:      { url: 'eleves.html?open=triangles',       title: '🧩 Défi Triangles Égaux — Ch. 15',                           lines: ['🧩 MISSION TRIANGLES ÉGAUX 4e (Ch. 15)', '📌 Reconnais les 3 cas (CCC, CAC, ACA) et déjoue les pièges AAA et CCA !'] },
     fonctions:      { url: 'eleves.html?open=fonctions',       title: '📈 Défi Notion de Fonction — Ch. 16',                        lines: ['📈 MISSION NOTION DE FONCTION 4e (Ch. 16)', '📌 Travaille images, antécédents, lecture graphique et tracé de droite !', '💡 Active le bouton 🇬🇧 DNL si tu veux lire aussi les consignes en anglais.'] },
     cercle:         { url: 'eleves.html?open=cercle',          title: '⭕ Défi Cercle Circonscrit & Milieux — Ch. 17',            lines: ['⭕ MISSION CERCLE CIRCONSCRIT & MILIEUX 4e (Ch. 17)', '📌 Vérifie les deux conditions (diamètre + sommet sur le cercle), le rayon et la droite des milieux !', '💡 Attention aux pièges visuels des figures !'] },
     barres:         { url: 'eleves.html?open=barres',          title: '🧱 Défi Modèles en Barres — Ch. 19',                       lines: ['🧱 MISSION MODÈLES EN BARRES 4e (Ch. 19 — Singapour)', '📌 Résous au moins 4 problèmes guidés en 2 étapes (schéma en barres puis calcul).', '💡 Essaie aussi l’option 🇬🇧 DNL pour t’entraîner sur les énoncés en anglais !'] },
@@ -5315,7 +5326,7 @@ document.addEventListener('click', (e) => {
 });
 
 function selectTbiGameCat(catId) {
-  const firstByCat = { strategy: 'morpion', speed: 'rally', puzzle: 'pixelart' };
+  const firstByCat = { strategy: 'morpion', speed: 'rally', puzzle: 'pixelart', chapitres: 'defis_hub' };
   const target = firstByCat[catId] || 'morpion';
   switchGamesTab(target);
 }
@@ -5387,3 +5398,56 @@ function renderVerifiedCodeHist() {
 }
 window.clearVerifiedCodeHist = clearVerifiedCodeHist;
 window.renderVerifiedCodeHist = renderVerifiedCodeHist;
+
+/* ==================== CATALOGUE VISUEL « 🎯 DÉFIS & ESCAPE (14) » AU COIN JEUX TBI (v305 -> v308) ==================== */
+function renderTbiDefisHubUI() {
+  const c = document.getElementById('gamesContainer');
+  if (!c) return;
+  const groups = [
+    {
+      title: '🌋 Aventures, Mots & Duels TBI (3)',
+      accent: '#ea580c',
+      items: [
+        { ico: '🌋', title: 'Escape Game : Piton de la Fournaise', desc: '6 balises (ou 4 Express) • code secret + diplôme PDF', fn: "closeGamesModal(); window.PH_ESCAPE_267 && window.PH_ESCAPE_267.open('full');" },
+        { ico: '🟩', title: 'Motus Maths 4e (Mot du jour)', desc: '42 mots de vocabulaire • clavier AZERTY • 0 spoiler EN', fn: "closeGamesModal(); window.PH_MOTUS_281 && window.PH_MOTUS_281.openTbi('daily');" },
+        { ico: '⚔️', title: 'Duel Local Duo (2 Joueurs)', desc: 'Écran scindé 180° tablette ou côte-à-côte au TBI', fn: "closeGamesModal(); window.PH_V245 && window.PH_V245.openDuo();" }
+      ]
+    },
+    {
+      title: '🎯 Défis Interactifs par Chapitre (12 — avec bonus 🇬🇧 DNL)',
+      accent: '#4f46e5',
+      items: [
+        { ico: '🃏', title: 'Ch. 4 — Bataille de Fractions', desc: 'Comparer 2 fractions (barres SVG synchronisées & négatifs)', fn: "closeGamesModal(); window.PH_BAT_FRAC && window.PH_BAT_FRAC.openTbi(2);" },
+        { ico: '📊', title: 'Ch. 8 — Statistiques & 360°', desc: 'Moyenne pondérée, médiane, étendue, camembert & bâtons', fn: "closeGamesModal(); window.PH_STATS_308 && window.PH_STATS_308.openTbi('mix');" },
+        { ico: '🎲', title: 'Ch. 9 — Probabilités (BO 2026)', desc: 'Urne SVG, contraire 1−p(A), 2 épreuves & A∩B / A∪B', fn: "closeGamesModal(); window.PH_PROBAS_304 && window.PH_PROBAS_304.openTbi('mix');" },
+        { ico: '📦', title: 'Ch. 10 — Espace & Volumes', desc: 'Solides ÷3, conversions dm³⇄L, rapport k³ & patrons 3D', fn: "closeGamesModal(); window.PH_VOLUMES_304 && window.PH_VOLUMES_304.openTbi('mix');" },
+        { ico: '📍', title: 'Ch. 12 — Repérage & Transf.', desc: 'Clic direct sur repère : points, symétries & translation', fn: "closeGamesModal(); window.PH_REPERAGE_278 && window.PH_REPERAGE_278.openTbi('mix');" },
+        { ico: '🚗', title: 'Ch. 13 — Vitesse & Durées', desc: 'Durées décimales, triangle v/d/t, m/s⇄km/h & débit/kWh', fn: "closeGamesModal(); window.PH_VITESSE_300 && window.PH_VITESSE_300.openTbi('mix');" },
+        { ico: '🔢', title: 'Ch. 14 — Arithmétique & Premiers', desc: 'Premiers (51/57/91), décomposition, PGCD & engrenages PPCM', fn: "closeGamesModal(); window.PH_ARITH_312 && window.PH_ARITH_312.openTbi('mix');" },
+        { ico: '🧩', title: 'Ch. 15 — Triangles Égaux', desc: 'Cas CCC / CAC / ACA, pièges AAA/CCA & côté commun', fn: "closeGamesModal(); window.PH_TRIANGLES_300 && window.PH_TRIANGLES_300.openTbi('mix');" },
+        { ico: '📈', title: 'Ch. 16 — Notion de Fonction', desc: 'Tableau, formule, lecture graphique cliquable & tracé', fn: "closeGamesModal(); window.PH_FONCTIONS_294 && window.PH_FONCTIONS_294.openTbi('mix');" },
+        { ico: '⭕', title: 'Ch. 17 — Cercle & Milieux', desc: 'Triangle inscrit, rayon, droite des milieux & cocycliques', fn: "closeGamesModal(); window.PH_CERCLE_294 && window.PH_CERCLE_294.openTbi('mix');" },
+        { ico: '🐢', title: 'Ch. 18 — Scratch Tortue', desc: '8 défis géométriques animés avec angle extérieur en direct', fn: "closeGamesModal(); window.PH_SCRATCH_TURTLE && window.PH_SCRATCH_TURTLE.openTbi();" },
+        { ico: '🧱', title: 'Ch. 19 — Modèles en Barres', desc: 'Méthode Singapour guidée en 2 étapes (4 familles)', fn: "closeGamesModal(); window.PH_BARRES_290 && window.PH_BARRES_290.openTbi('mix');" }
+      ]
+    }
+  ];
+
+  c.innerHTML = `<div class="games-wrap">
+    ${groups.map(g => `
+      <div class="tbi-defis-hub-sec" style="border-top:4px solid ${g.accent};">
+        <div class="tbi-defis-hub-title">${g.title}</div>
+        <div class="tbi-defis-hub-grid">
+          ${g.items.map(it => `
+            <button type="button" class="tbi-defis-hub-card" onclick="${it.fn}">
+              <span class="tbi-dh-ico">${it.ico}</span>
+              <div>
+                <div class="tbi-dh-name">${it.title}</div>
+                <div class="tbi-dh-desc">${it.desc}</div>
+              </div>
+            </button>`).join('')}
+        </div>
+      </div>`).join('')}
+  </div>`;
+}
+window.renderTbiDefisHubUI = renderTbiDefisHubUI;

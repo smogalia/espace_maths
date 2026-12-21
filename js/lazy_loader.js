@@ -1,5 +1,5 @@
 /* ==========================================================================
- * CHARGEMENT À LA DEMANDE (LAZY LOADER MOBILE) — COLLÈGE PAUL HERMANN (v295)
+ * CHARGEMENT À LA DEMANDE (LAZY LOADER MOBILE) — COLLÈGE PAUL HERMANN (v315)
  * Diffère ~780 Ko de modules lourds sur eleves.html jusqu'au premier clic
  * (Manipulateurs 31 outils, Labo Animations 22, Calculatrice & Ateliers v237)
  * ========================================================================== */
@@ -8,7 +8,7 @@
 
   if (document.getElementById('viewHub') || document.getElementById('hubHomeView')) return;
 
-  const VER = '295';
+  const VER = '315';
   const loaded = {};
   const inflight = {};
 
@@ -393,6 +393,102 @@
       render: (id) => ensureCercle294().then(() => window.PH_CERCLE_294 && !window.PH_CERCLE_294._isLazyProxy && window.PH_CERCLE_294.render(id)),
       openTbi: (m) => ensureCercle294().then(() => window.PH_CERCLE_294 && !window.PH_CERCLE_294._isLazyProxy && window.PH_CERCLE_294.openTbi(m)),
       closeTbi: () => { const ov = document.getElementById('phCercleOverlay'); if (ov) ov.style.display = 'none'; }
+    };
+  }
+
+
+  // Proxies Défi Vitesse Ch. 13 (js/vitesse_defi_v300.js) & Triangles Égaux Ch. 15 (js/triangles_egaux_v300.js)
+  let vt300Ready = false;
+  function ensureVitesse300() {
+    if (vt300Ready && window.PH_VITESSE_300 && !window.PH_VITESSE_300._isLazyProxy) return Promise.resolve();
+    if (typeof window.phUiToast === 'function') window.phUiToast('🚗 Chargement du Défi Vitesse & Durées…');
+    return loadScriptOnce('js/vitesse_defi_v300.js').then(() => { vt300Ready = true; });
+  }
+  if (!window.PH_VITESSE_300) {
+    window.PH_VITESSE_300 = {
+      _isLazyProxy: true,
+      render: (id) => ensureVitesse300().then(() => window.PH_VITESSE_300 && !window.PH_VITESSE_300._isLazyProxy && window.PH_VITESSE_300.render(id)),
+      openTbi: (m) => ensureVitesse300().then(() => window.PH_VITESSE_300 && !window.PH_VITESSE_300._isLazyProxy && window.PH_VITESSE_300.openTbi(m)),
+      closeTbi: () => { const ov = document.getElementById('phVitesseOverlay'); if (ov) ov.style.display = 'none'; }
+    };
+  }
+  let te300Ready = false;
+  function ensureTriangles300() {
+    if (te300Ready && window.PH_TRIANGLES_300 && !window.PH_TRIANGLES_300._isLazyProxy) return Promise.resolve();
+    if (typeof window.phUiToast === 'function') window.phUiToast('🧩 Chargement du Défi Triangles Égaux…');
+    return loadScriptOnce('js/triangles_egaux_v300.js').then(() => { te300Ready = true; });
+  }
+  if (!window.PH_TRIANGLES_300) {
+    window.PH_TRIANGLES_300 = {
+      _isLazyProxy: true,
+      render: (id) => ensureTriangles300().then(() => window.PH_TRIANGLES_300 && !window.PH_TRIANGLES_300._isLazyProxy && window.PH_TRIANGLES_300.render(id)),
+      openTbi: (m) => ensureTriangles300().then(() => window.PH_TRIANGLES_300 && !window.PH_TRIANGLES_300._isLazyProxy && window.PH_TRIANGLES_300.openTbi(m)),
+      closeTbi: () => { const ov = document.getElementById('phTrianglesOverlay'); if (ov) ov.style.display = 'none'; }
+    };
+  }
+
+
+  // Proxies Défi Probabilités Ch. 9 (js/probas_defi_v304.js) & Espace/Volumes Ch. 10 (js/volumes_defi_v304.js)
+  let pr304Ready = false;
+  function ensureProbas304() {
+    if (pr304Ready && window.PH_PROBAS_304 && !window.PH_PROBAS_304._isLazyProxy) return Promise.resolve();
+    if (typeof window.phUiToast === 'function') window.phUiToast('🎲 Chargement du Défi Probabilités…');
+    return loadScriptOnce('js/probas_defi_v304.js').then(() => { pr304Ready = true; });
+  }
+  if (!window.PH_PROBAS_304) {
+    window.PH_PROBAS_304 = {
+      _isLazyProxy: true,
+      render: (id) => ensureProbas304().then(() => window.PH_PROBAS_304 && !window.PH_PROBAS_304._isLazyProxy && window.PH_PROBAS_304.render(id)),
+      openTbi: (m) => ensureProbas304().then(() => window.PH_PROBAS_304 && !window.PH_PROBAS_304._isLazyProxy && window.PH_PROBAS_304.openTbi(m)),
+      closeTbi: () => { const ov = document.getElementById('phProbasOverlay'); if (ov) ov.style.display = 'none'; }
+    };
+  }
+  let vl304Ready = false;
+  function ensureVolumes304() {
+    if (vl304Ready && window.PH_VOLUMES_304 && !window.PH_VOLUMES_304._isLazyProxy) return Promise.resolve();
+    if (typeof window.phUiToast === 'function') window.phUiToast('📦 Chargement du Défi Espace & Volumes…');
+    return loadScriptOnce('js/volumes_defi_v304.js').then(() => { vl304Ready = true; });
+  }
+  if (!window.PH_VOLUMES_304) {
+    window.PH_VOLUMES_304 = {
+      _isLazyProxy: true,
+      render: (id) => ensureVolumes304().then(() => window.PH_VOLUMES_304 && !window.PH_VOLUMES_304._isLazyProxy && window.PH_VOLUMES_304.render(id)),
+      openTbi: (m) => ensureVolumes304().then(() => window.PH_VOLUMES_304 && !window.PH_VOLUMES_304._isLazyProxy && window.PH_VOLUMES_304.openTbi(m)),
+      closeTbi: () => { const ov = document.getElementById('phVolumesOverlay'); if (ov) ov.style.display = 'none'; }
+    };
+  }
+
+
+  // Proxy Défi Statistiques Ch. 8 (js/stats_defi_v308.js)
+  let st308Ready = false;
+  function ensureStats308() {
+    if (st308Ready && window.PH_STATS_308 && !window.PH_STATS_308._isLazyProxy) return Promise.resolve();
+    if (typeof window.phUiToast === 'function') window.phUiToast('📊 Chargement du Défi Statistiques…');
+    return loadScriptOnce('js/stats_defi_v308.js').then(() => { st308Ready = true; });
+  }
+  if (!window.PH_STATS_308) {
+    window.PH_STATS_308 = {
+      _isLazyProxy: true,
+      render: (id) => ensureStats308().then(() => window.PH_STATS_308 && !window.PH_STATS_308._isLazyProxy && window.PH_STATS_308.render(id)),
+      openTbi: (m) => ensureStats308().then(() => window.PH_STATS_308 && !window.PH_STATS_308._isLazyProxy && window.PH_STATS_308.openTbi(m)),
+      closeTbi: () => { const ov = document.getElementById('phStatsOverlay'); if (ov) ov.style.display = 'none'; }
+    };
+  }
+
+
+  // Proxy Défi Arithmétique Ch. 14 (js/arithmetique_defi_v312.js)
+  let ar312Ready = false;
+  function ensureArith312() {
+    if (ar312Ready && window.PH_ARITH_312 && !window.PH_ARITH_312._isLazyProxy) return Promise.resolve();
+    if (typeof window.phUiToast === 'function') window.phUiToast('🔢 Chargement du Défi Arithmétique…');
+    return loadScriptOnce('js/arithmetique_defi_v312.js').then(() => { ar312Ready = true; });
+  }
+  if (!window.PH_ARITH_312) {
+    window.PH_ARITH_312 = {
+      _isLazyProxy: true,
+      render: (id) => ensureArith312().then(() => window.PH_ARITH_312 && !window.PH_ARITH_312._isLazyProxy && window.PH_ARITH_312.render(id)),
+      openTbi: (m) => ensureArith312().then(() => window.PH_ARITH_312 && !window.PH_ARITH_312._isLazyProxy && window.PH_ARITH_312.openTbi(m)),
+      closeTbi: () => { const ov = document.getElementById('phArithOverlay'); if (ov) ov.style.display = 'none'; }
     };
   }
 
