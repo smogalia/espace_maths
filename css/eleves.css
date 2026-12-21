@@ -5640,3 +5640,212 @@ body.dark-mode .ar-opt-btn.is-ko { background: rgba(127, 29, 29, 0.52) !importan
 body.dark-mode .ar-hint-box { background: rgba(120, 53, 15, 0.45) !important; border-color: #fbbf24 !important; color: #fef3c7 !important; }
 body.dark-mode .ar-fb.is-ok { background: rgba(20, 83, 45, 0.48) !important; border-color: #22c55e !important; color: #dcfce7 !important; }
 body.dark-mode .ar-fb.is-ko { background: rgba(127, 29, 29, 0.48) !important; border-color: #f87171 !important; color: #fecaca !important; }
+
+
+/* ==================== DÉFIS CH. 6 (PUISSANCES) & CH. 11 (COSINUS) (v320) ==================== */
+.ps-modal-card, .co-modal-card {
+  background: var(--bg-card, #ffffff);
+  color: var(--text-main, #0f172a);
+  border-radius: 20px;
+  max-width: 740px;
+  width: 100%;
+  max-height: 94vh;
+  overflow: auto;
+  padding: 16px 20px;
+  box-shadow: 0 26px 65px rgba(0, 0, 0, 0.55);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.ps-wrap, .co-wrap { display: flex; flex-direction: column; gap: 10px; }
+.ps-topbar, .co-topbar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
+.ps-prompt-box {
+  background: #fefce8;
+  border: 1.6px solid #fde047;
+  border-left: 5px solid #ca8a04;
+  border-radius: 13px;
+  padding: 10px 13px;
+  color: #713f12;
+}
+.co-prompt-box {
+  background: #eff6ff;
+  border: 1.6px solid #93c5fd;
+  border-left: 5px solid #1d4ed8;
+  border-radius: 13px;
+  padding: 10px 13px;
+  color: #1e3a8a;
+}
+.ps-en-box, .co-en-box {
+  margin-top: 7px;
+  padding-top: 6px;
+  border-top: 1px dashed #93c5fd;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: #1e3a8a;
+}
+.ps-svg, .co-svg {
+  width: 100%;
+  max-width: 350px;
+  height: auto;
+  background: #ffffff;
+  border: 1.6px solid #94a3b8;
+  border-radius: 14px;
+  display: block;
+  margin: 0 auto;
+}
+.ps-opts-grid, .co-opts-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+  gap: 8px;
+}
+.ps-opt-btn, .co-opt-btn {
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1.8px solid #cbd5e1;
+  background: #ffffff;
+  color: #0f172a;
+  font-size: 0.94rem;
+  font-weight: 800;
+  cursor: pointer;
+  font-family: inherit;
+  transition: border-color 0.12s, transform 0.1s;
+}
+.ps-opt-btn:hover:not(:disabled), .co-opt-btn:hover:not(:disabled) { border-color: #2563eb; transform: translateY(-1px); }
+.ps-opt-btn.is-ok, .co-opt-btn.is-ok { background: #dcfce7; border-color: #16a34a; color: #14532d; }
+.ps-opt-btn.is-ko, .co-opt-btn.is-ko { background: #fee2e2; border-color: #dc2626; color: #991b1b; }
+.ps-hint-box, .co-hint-box {
+  background: #fffbeb;
+  border: 1.4px solid #fcd34d;
+  border-radius: 9px;
+  padding: 7px 10px;
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: #78350f;
+}
+.ps-fb, .co-fb {
+  border-radius: 11px;
+  padding: 9px 13px;
+  font-size: 0.88rem;
+  font-weight: 800;
+  border: 1.8px solid #cbd5e1;
+}
+.ps-fb.is-ok, .co-fb.is-ok { background: #dcfce7; border-color: #16a34a; color: #14532d; }
+.ps-fb.is-ko, .co-fb.is-ko { background: #fef2f2; border-color: #f87171; color: #991b1b; }
+
+body.dark-mode .ps-modal-card, body.dark-mode .co-modal-card {
+  background: #0f172a !important;
+  color: #f1f5f9 !important;
+  border: 1.5px solid #334155 !important;
+}
+body.dark-mode .ps-prompt-box { background: rgba(113, 63, 18, 0.45) !important; border-color: #facc15 !important; color: #fef9c3 !important; }
+body.dark-mode .co-prompt-box { background: #172554 !important; border-color: #60a5fa !important; color: #dbeafe !important; }
+body.dark-mode .ps-en-box, body.dark-mode .co-en-box { color: #bfdbfe !important; border-top-color: #60a5fa !important; }
+body.dark-mode .ps-svg, body.dark-mode .co-svg { background: #ffffff !important; border-color: #6366f1 !important; }
+body.dark-mode .ps-opt-btn, body.dark-mode .co-opt-btn { background: #1e293b !important; border-color: #475569 !important; color: #f1f5f9 !important; }
+body.dark-mode .ps-opt-btn.is-ok, body.dark-mode .co-opt-btn.is-ok { background: rgba(20, 83, 45, 0.52) !important; border-color: #22c55e !important; color: #dcfce7 !important; }
+body.dark-mode .ps-opt-btn.is-ko, body.dark-mode .co-opt-btn.is-ko { background: rgba(127, 29, 29, 0.52) !important; border-color: #f87171 !important; color: #fecaca !important; }
+body.dark-mode .ps-hint-box, body.dark-mode .co-hint-box { background: rgba(120, 53, 15, 0.45) !important; border-color: #fbbf24 !important; color: #fef3c7 !important; }
+body.dark-mode .ps-fb.is-ok, body.dark-mode .co-fb.is-ok { background: rgba(20, 83, 45, 0.48) !important; border-color: #22c55e !important; color: #dcfce7 !important; }
+body.dark-mode .ps-fb.is-ko, body.dark-mode .co-fb.is-ko { background: rgba(127, 29, 29, 0.48) !important; border-color: #f87171 !important; color: #fecaca !important; }
+
+
+/* ==================== STYLES UNIFIÉS DÉFIS CH. 1, 2, 3, 5, 7 (19/19 COMPLET — v325) ==================== */
+.d325-modal {
+  background: var(--bg-card, #ffffff);
+  color: var(--text-main, #0f172a);
+  border-radius: 20px;
+  max-width: 740px;
+  width: 100%;
+  max-height: 94vh;
+  overflow: auto;
+  padding: 16px 20px;
+  box-shadow: 0 26px 65px rgba(0, 0, 0, 0.55);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.d325-wrap { display: flex; flex-direction: column; gap: 10px; }
+.d325-topbar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
+.d325-prompt {
+  background: #f8fafc;
+  border: 1.6px solid #cbd5e1;
+  border-left: 5px solid #4f46e5;
+  border-radius: 13px;
+  padding: 10px 13px;
+  color: #0f172a;
+}
+.d325-en {
+  margin-top: 7px;
+  padding-top: 6px;
+  border-top: 1px dashed #93c5fd;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: #1e3a8a;
+}
+.d325-svg {
+  width: 100%;
+  max-width: 350px;
+  height: auto;
+  background: #ffffff;
+  border: 1.6px solid #94a3b8;
+  border-radius: 14px;
+  display: block;
+  margin: 0 auto;
+}
+.d325-opts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
+  gap: 8px;
+}
+.d325-opt {
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1.8px solid #cbd5e1;
+  background: #ffffff;
+  color: #0f172a;
+  font-size: 0.9rem;
+  font-weight: 800;
+  cursor: pointer;
+  font-family: inherit;
+  transition: border-color 0.12s, transform 0.1s;
+}
+.d325-opt:hover:not(:disabled) { border-color: #4f46e5; transform: translateY(-1px); }
+.d325-opt.is-ok { background: #dcfce7; border-color: #16a34a; color: #14532d; }
+.d325-opt.is-ko { background: #fee2e2; border-color: #dc2626; color: #991b1b; }
+.d325-hint {
+  background: #fffbeb;
+  border: 1.4px solid #fcd34d;
+  border-radius: 9px;
+  padding: 7px 10px;
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: #78350f;
+}
+.d325-fb {
+  border-radius: 11px;
+  padding: 9px 13px;
+  font-size: 0.88rem;
+  font-weight: 800;
+  border: 1.8px solid #cbd5e1;
+}
+.d325-fb.is-ok { background: #dcfce7; border-color: #16a34a; color: #14532d; }
+.d325-fb.is-ko { background: #fef2f2; border-color: #f87171; color: #991b1b; }
+
+body.dark-mode .d325-modal { background: #0f172a !important; color: #f1f5f9 !important; border: 1.5px solid #334155 !important; }
+body.dark-mode .d325-prompt { background: #1e293b !important; border-color: #475569 !important; color: #f1f5f9 !important; }
+body.dark-mode .d325-en { color: #bfdbfe !important; border-top-color: #6366f1 !important; }
+body.dark-mode .d325-svg { background: #ffffff !important; border-color: #6366f1 !important; }
+body.dark-mode .d325-opt { background: #1e293b !important; border-color: #475569 !important; color: #f1f5f9 !important; }
+body.dark-mode .d325-opt.is-ok { background: rgba(20, 83, 45, 0.52) !important; border-color: #22c55e !important; color: #dcfce7 !important; }
+body.dark-mode .d325-opt.is-ko { background: rgba(127, 29, 29, 0.52) !important; border-color: #f87171 !important; color: #fecaca !important; }
+body.dark-mode .d325-hint { background: rgba(120, 53, 15, 0.45) !important; border-color: #fbbf24 !important; color: #fef3c7 !important; }
+body.dark-mode .d325-fb.is-ok { background: rgba(20, 83, 45, 0.48) !important; border-color: #22c55e !important; color: #dcfce7 !important; }
+body.dark-mode .d325-fb.is-ko { background: rgba(127, 29, 29, 0.48) !important; border-color: #f87171 !important; color: #fecaca !important; }
