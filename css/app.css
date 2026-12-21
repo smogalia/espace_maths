@@ -8332,3 +8332,40 @@ body.dark-mode .frac .num { border-bottom-color: currentColor !important; }
   animation: phFocusPulse 1.25s ease-out;
   border-radius: 16px;
 }
+
+
+/* ==================== FINITION MODE SOMBRE PROF : 25 CONTENEURS MODALES SECONDAIRES (v256) ==================== */
+body.dark-mode #methodClozeCounter,
+body.dark-mode #evalObjectivesPickerList,
+body.dark-mode #dnbQuestionList,
+body.dark-mode #missionExGoalBar,
+body.dark-mode #missionUrlBox,
+body.dark-mode #missionPronoteText,
+body.dark-mode #revPackUrlBox,
+body.dark-mode #revPackPronoteText {
+  background: #0f172a !important;
+  color: #f1f5f9 !important;
+  border-color: #475569 !important;
+}
+body.dark-mode #evalABInfoBanner {
+  background: #1e1b4b !important;
+  color: #e0e7ff !important;
+  border-color: #6366f1 !important;
+}
+body.dark-mode #missionLocalWarn {
+  background: #422006 !important;
+  color: #fef3c7 !important;
+  border-color: #f59e0b !important;
+}
+body.dark-mode .modal-body [style*="background:#f0fdf4"],
+body.dark-mode .modal-body [style*="background:#eef2ff"],
+body.dark-mode .modal-body [style*="background:#f8fafc"] {
+  border-color: #475569 !important;
+}
+/* Préserver le fond blanc pur sur les QR Codes et Mind Maps pour scannabilité & lisibilité */
+body.dark-mode #missionQrWrap,
+body.dark-mode #revPackQrWrap,
+body.dark-mode #methodMindMapSvgWrap {
+  background: #ffffff !important;
+  color: #0f172a !important;
+}
