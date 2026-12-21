@@ -106,7 +106,7 @@
       <div class="v195-modal-card" style="background:#ffffff; color:#0f172a; border-radius:18px; max-width:740px; width:100%; max-height:90vh; overflow:auto; padding:18px 20px; box-shadow:0 24px 60px rgba(0,0,0,0.48); display:flex; flex-direction:column; gap:12px;">
         <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1.5px solid #e2e8f0; padding-bottom:9px;">
           <div>
-            <strong style="font-size:1.08rem; color:#1e3a8a;">🩺 Santé &amp; Auto-test de la Plateforme (v294)</strong>
+            <strong style="font-size:1.08rem; color:#1e3a8a;">🩺 Santé &amp; Auto-test de la Plateforme (v295)</strong>
             <div style="font-size:0.78rem; color:#475569; font-weight:700;">${okTotal} / ${checks.length} contrôles au vert • Vérification en temps réel</div>
           </div>
           <button type="button" class="btn btn-secondary" style="padding:4px 10px;" onclick="document.getElementById('phHealthCheckOverlay').style.display='none'">✕ Fermer</button>
