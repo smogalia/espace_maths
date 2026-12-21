@@ -40,7 +40,7 @@
     ov.innerHTML = `
       <div class="v195-modal-card" style="background:#ffffff; color:#0f172a; border-radius:18px; max-width:560px; width:100%; padding:18px 20px; box-shadow:0 24px 60px rgba(0,0,0,0.5); display:flex; flex-direction:column; gap:12px;">
         <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1.5px solid #e2e8f0; padding-bottom:8px;">
-          <strong style="font-size:1.06rem; color:#1e3a8a;">📦 Préchargement Hors-Ligne Intégral (v350)</strong>
+          <strong style="font-size:1.06rem; color:#1e3a8a;">📦 Préchargement Hors-Ligne Intégral (v351)</strong>
           <button type="button" class="btn btn-secondary" style="padding:4px 10px;" aria-label="Fermer" onclick="document.getElementById('phOfflinePackOverlay').style.display='none'">✕</button>
         </div>
         <div style="font-size:0.86rem; color:#334155; font-weight:600; line-height:1.45;">
@@ -66,7 +66,7 @@
     if (!('caches' in window)) return;
     if (btn) { btn.disabled = true; btn.textContent = '⏳ Téléchargement en cours…'; }
     try {
-      const cache = await caches.open('maths4e-paul-hermann-v350');
+      const cache = await caches.open('maths4e-paul-hermann-v351');
       const total = PH_ALL_OFFLINE_ASSETS.length;
       let done = 0, ok = 0;
       const BATCH = 6;
@@ -209,13 +209,13 @@
     add('Connexion Cloud Supabase', pingOk, pingDetail, !cloudCfg);
 
     const okTotal = checks.filter(c => c.state === 'ok').length;
-    window._phLastHealthReport = `Espace Maths 4e (v350) — Santé Plateforme (${new Date().toLocaleString('fr-FR')})\nScore : ${okTotal}/${checks.length} contrôles OK\n` +
+    window._phLastHealthReport = `Espace Maths 4e (v351) — Santé Plateforme (${new Date().toLocaleString('fr-FR')})\nScore : ${okTotal}/${checks.length} contrôles OK\n` +
       checks.map(c => `[${c.state === 'ok' ? 'OK' : (c.state === 'warn' ? 'WARN' : 'ERR')}] ${c.label} : ${c.detail}`).join('\n');
     ov.innerHTML = `
       <div class="v195-modal-card" style="background:#ffffff; color:#0f172a; border-radius:18px; max-width:740px; width:100%; max-height:90vh; overflow:auto; padding:18px 20px; box-shadow:0 24px 60px rgba(0,0,0,0.48); display:flex; flex-direction:column; gap:12px;">
         <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1.5px solid #e2e8f0; padding-bottom:9px;">
           <div>
-            <strong style="font-size:1.08rem; color:#1e3a8a;">🩺 Santé &amp; Auto-test de la Plateforme (v350)</strong>
+            <strong style="font-size:1.08rem; color:#1e3a8a;">🩺 Santé &amp; Auto-test de la Plateforme (v351)</strong>
             <div style="font-size:0.78rem; color:#475569; font-weight:700;">${okTotal} / ${checks.length} contrôles au vert • Vérification en temps réel</div>
           </div>
           <button type="button" class="btn btn-secondary" style="padding:4px 10px;" onclick="document.getElementById('phHealthCheckOverlay').style.display='none'">✕ Fermer</button>

@@ -1,19 +1,27 @@
 /* ==========================================================================
- * CHARGEMENT À LA DEMANDE (LAZY LOADER MOBILE) — COLLÈGE PAUL HERMANN (v350)
+ * CHARGEMENT À LA DEMANDE (LAZY LOADER MOBILE) — COLLÈGE PAUL HERMANN (v351)
  * Diffère ~780 Ko de modules lourds sur eleves.html jusqu'au premier clic
  * (Manipulateurs 31 outils, Labo Animations 22, Calculatrice & Ateliers v237)
  * ========================================================================== */
 (function () {
   'use strict';
 
-  if (document.getElementById('viewHub') || document.getElementById('hubHomeView')) return;
-
-  const VER = '350';
+  // Actif sur eleves.html ET sur index.html (correctif v351 : suppression de l'ancien garde-fou v237)
+  const VER = '351';
   const loaded = {};
   const inflight = {};
 
   function loadScriptOnce(relPath) {
     if (loaded[relPath]) return Promise.resolve();
+    // Anti-doublon DOM : ne jamais recharger un script déjà présent en <script src="..."> (ex: bundle_outils.js sur index.html)
+    const domScripts = document.scripts || [];
+    for (let i = 0; i < domScripts.length; i++) {
+      const src = domScripts[i].getAttribute('src') || '';
+      if (src === relPath || src.startsWith(relPath + '?')) {
+        loaded[relPath] = true;
+        return Promise.resolve();
+      }
+    }
     if (inflight[relPath]) return inflight[relPath];
     inflight[relPath] = new Promise((resolve, reject) => {
       const sc = document.createElement('script');
