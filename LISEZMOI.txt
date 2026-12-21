@@ -1,23 +1,19 @@
-ESPACE VIDÉOPROJECTION MATHS 4e — COLLÈGE PAUL HERMANN (v350 — ÉDITION CAP 350)
-Pilote Séance Clé en Main 55 min + Atelier Constructions Règle & Compas + Santé 56 Contrôles
-============================================================================================
+ESPACE VIDÉOPROJECTION MATHS 4e — COLLÈGE PAUL HERMANN (v351 — CORRECTIF LAZY LOADER TBI)
+Correctif ciblé (6 fichiers) : Activation complète des 56/56 contrôles Santé sur index.html
+===========================================================================================
 
-1. NOUVEAUTÉS DU CYCLE v346 -> v350 (Aucune migration SQL requise)
-------------------------------------------------------------------
-1) ⏱️ Pilote de Séance Clé en Main 55 min (`js/seance_55_pilote_v350.js`, Prof uniquement,
-   lazy-loaded sur `index.html`) :
-   * 19 chapitres × 4 profils de séance (Découverte, Entraînement & Îlots, Révision Contrôle,
-     Remplaçant / Autonome) découpés en 4 phases minutées.
-   * Minuteur live par phase + barre globale 55 min + mini-dock flottant en bas à droite
-     pendant la projection TBI (lancement 1 clic vers Flash, Défi du chapitre, Solveur,
-     Buzzer, Sonomètre, Ticket de sortie & Mission Pronote).
-   * Impression Fiche de Préparation A4 (1 page cahier journal / inspection / remplaçant).
-2) 📐 Atelier Constructions Géométriques Pas-à-Pas (`js/geo_constructions_v350.js`,
-   lazy-loaded Prof & Élèves) :
-   * 6 animations SVG pas-à-pas avec règle, équerre & compas visibles : Médiatrice [AB],
-     Triangle CCC, Cercle circonscrit (triangle rectangle), Parallèle (règle + équerre),
-     Translation et Rotation 90°.
-   * Mode ▶ Auto + option 🇬🇧 DNL (audio en-GB) + Quiz « Gestes & Instruments » (+25 XP,
-     Cloud `GEO_CONSTRUCT`) + Impression Programme de Construction A4 à faire sur papier.
-3) 🩺 Cap v350 : 45 activités Jeux & Ateliers, 36 cibles Mission Pronote (`?open=constructions`),
-   134 ressources dans le Pack Hors-Ligne, Auto-test Santé à 56 contrôles live & Cache PWA v350.
+1. CORRECTIF DE LA VERSION v351 (Aucune migration SQL requise)
+--------------------------------------------------------------
+* `js/lazy_loader.js` :
+  - Suppression de l'ancien garde-fou hérité de la v237 (`if (viewHub || hubHomeView) return;`)
+    qui empêchait `lazy_loader.js` d'initialiser les 37 proxies à la demande sur `index.html`
+    (cause des 37 `[ERR]` dans l'Auto-test Santé).
+  - Ajout d'un contrôle anti-doublon dans `loadScriptOnce()` vérifiant `document.scripts` afin
+    de ne jamais recharger un script déjà présent en `<script>` sur `index.html` (notamment
+    `bundle_outils.js` lors de l'ouverture du Labo Animations).
+* Cache PWA mis à jour en `maths4e-paul-hermann-v351`.
+
+2. DÉPLOIEMENT RAPIDE DEPUIS v350 (6 fichiers seulement)
+--------------------------------------------------------
+- js/     : lazy_loader.js, pack_v248_pro.js
+- Racine/ : eleves.html, index.html, sw.js, LISEZMOI.txt
