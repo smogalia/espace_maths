@@ -4577,6 +4577,7 @@
 
         <div style="display:flex; justify-content:flex-end; gap:8px;">
           <button type="button" class="btn btn-secondary" style="padding:9px 14px;" onclick="closeStudentProgressReport(); window.PH_V245 && window.PH_V245.openMementoPdf(false);">📖 Mémento de Poche 4e (PDF)</button>
+          <button type="button" class="btn btn-secondary" style="padding:9px 14px;" onclick="closeStudentProgressReport(); window.PH_LIVRET_264 && window.PH_LIVRET_264.open({scope:'unlocked'});">☀️ Cahier de Vacances (PDF)</button>
           <button type="button" class="btn btn-primary" style="padding:9px 18px;" onclick="printStudentProgressReport()">🖨️ Imprimer mon bilan (A4 — Cahier / Parents)</button>
         </div>
       </div>`;

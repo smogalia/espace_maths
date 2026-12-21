@@ -843,6 +843,7 @@ const wsState = {
   foundWords: new Set(),
   selStart: null, // [r, c]
   showWords: false,
+  showEnHints: false, // Anti-spoiler DNL : masqué par défaut (v279)
   valCode: ''
 };
 
@@ -936,6 +937,7 @@ function clickStudentWsCell(r, c) {
   });
   if (hit && !wsState.foundWords.has(hit.word)) {
     wsState.foundWords.add(hit.word);
+    if (typeof window.phAnnounce === 'function') window.phAnnounce(`Mot trouvé : ${hit.term} (${wsState.foundWords.size} sur ${wsState.placed.length})`);
     if (typeof stuGameBeep === 'function') stuGameBeep(840, 0.1);
     if (wsState.foundWords.size === wsState.placed.length && typeof recordStuGameOutcome === 'function') {
       wsState.valCode = recordStuGameOutcome('wordsearch', true, 45, wsState.placed.length, wsState.placed.length);
@@ -966,6 +968,9 @@ function renderStudentWordSearchHtml() {
         <label style="font-size:0.8rem; font-weight:800; display:inline-flex; align-items:center; gap:4px; cursor:pointer;">
           <input type="checkbox" ${wsState.showWords ? 'checked' : ''} onchange="wsState.showWords=this.checked; renderStudentGamesPanel();"> Aide (liste mots)
         </label>
+        <label style="font-size:0.8rem; font-weight:800; display:inline-flex; align-items:center; gap:4px; cursor:pointer;" title="Afficher la traduction anglaise à côté des définitions non trouvées (désactivé par défaut pour éviter de donner la réponse)">
+          <input type="checkbox" ${wsState.showEnHints ? 'checked' : ''} onchange="wsState.showEnHints=this.checked; renderStudentGamesPanel();"> 🇬🇧 Indice EN
+        </label>
       </div>
       <div class="sg-bar-group">
         <span class="passport-pill" style="background:#dcfce7; color:#166534;">✅ ${wsState.foundWords.size} / ${wsState.placed.length} trouvés</span>
@@ -983,7 +988,7 @@ function renderStudentWordSearchHtml() {
           ${wsState.grid.map((row, r) => row.map((ch, c) => {
             const isStart = wsState.selStart && wsState.selStart[0] === r && wsState.selStart[1] === c;
             const bg = cellColors[`${r},${c}`] || (isStart ? '#fef08a' : '#ffffff');
-            return `<button type="button" class="ws-cell ${isStart ? 'is-start' : ''}" style="background:${bg};" onclick="clickStudentWsCell(${r},${c})">${ch}</button>`;
+            return `<button type="button" class="ws-cell ${isStart ? 'is-start' : ''}" style="background:${bg};" aria-label="Case ligne ${r + 1} colonne ${c + 1} lettre ${ch}" onclick="clickStudentWsCell(${r},${c})">${ch}</button>`;
           }).join('')).join('')}
         </div>
         <div style="font-size:0.76rem; color:#64748b; font-weight:700; text-align:center; margin-top:6px;">
@@ -994,12 +999,12 @@ function renderStudentWordSearchHtml() {
         <div style="font-size:0.86rem; font-weight:900; color:#1e1b4b;">📖 Définitions à retrouver (${wsState.placed.length} mots) :</div>
         ${wsState.placed.map((p, i) => {
           const ok = wsState.foundWords.has(p.word);
-          return `<div style="background:${ok ? '#f0fdf4' : '#ffffff'}; border:1.5px solid ${ok ? '#16a34a' : '#cbd5e1'}; border-radius:10px; padding:7px 10px; font-size:0.81rem;">
+          return `<div class="ws-clue-card ${ok ? 'is-found' : ''}" style="background:${ok ? '#f0fdf4' : '#ffffff'}; border:1.5px solid ${ok ? '#16a34a' : '#cbd5e1'}; border-radius:10px; padding:7px 10px; font-size:0.81rem;">
             <div style="display:flex; justify-content:space-between; gap:6px; font-weight:900; color:${ok ? '#15803d' : '#312e81'};">
               <span>${ok ? '✅ ' + escapeHtml(p.term) : `Mot #${i + 1} (${p.word.length} lettres)${wsState.showWords ? ' : ' + p.word : ''}`}</span>
-              <span style="font-size:0.72rem; color:#64748b;">🇬🇧 ${escapeHtml(p.en)}</span>
+              ${(ok || wsState.showEnHints) ? `<span class="ws-en-tag" style="font-size:0.72rem; color:#64748b;">🇬🇧 ${escapeHtml(p.en)}</span>` : ''}
             </div>
-            <div style="color:#334155; font-weight:600; margin-top:2px;">${escapeHtml(p.def)}</div>
+            <div class="ws-clue-def" style="color:#334155; font-weight:600; margin-top:2px;">${escapeHtml(p.def)}</div>
           </div>`;
         }).join('')}
       </div>

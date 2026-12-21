@@ -8,7 +8,7 @@
 /* --- CONFIGURATION PUBLIQUE CHARGÉE DEPUIS js/cloud_config.js ---
  * Important : la configuration publique (URL Supabase, clé anon, URL Webhook n8n)
  * est isolée dans js/cloud_config.js (window.PH_CLOUD_DEFAULTS) afin de ne jamais
- * être écrasée lors des mises à jour de js/cloud_sync.js.
+ * être écrasée lors des mises à jour de js/cloud_core.js.
  */
 function getCloudDefaults() {
   const ext = (typeof window !== 'undefined' && window.PH_CLOUD_DEFAULTS && typeof window.PH_CLOUD_DEFAULTS === 'object')
@@ -56,6 +56,14 @@ const PH_SYNCED_LOCAL_KEYS = [
   'ph_maths4e_meth_read_v1',
   'ph_maths4e_mini_rounds_v1',
   'ph_maths4e_enigmes_v1',
+  'ph_maths4e_scratch_turtle_done_v1',
+  'ph_maths4e_escape_fournaise_v1',
+  'ph_maths4e_reperage_stats_v1',
+  'ph_maths4e_motus_stats_v1',
+  'ph_maths4e_bataille_frac_v1',
+  'ph_maths4e_barres_stats_v1',
+  'ph_maths4e_fonctions_stats_v1',
+  'ph_maths4e_cercle_stats_v1',
   'ph_maths4e_stu_last_act_v1',
   'ph_maths4e_stu_last_tab_v1',
   'ph_maths4e_student_dys',
@@ -648,7 +656,7 @@ function mergeStudentCloudState(remote) {
     }
 
     // 5. Merge Cadenas, Fiches méthodes lues, Énigmes (unions)
-    ['ph_maths4e_padlock_v1', 'ph_maths4e_meth_read_v1', 'ph_maths4e_enigmes_v1'].forEach(k => {
+    ['ph_maths4e_padlock_v1', 'ph_maths4e_meth_read_v1', 'ph_maths4e_enigmes_v1', 'ph_maths4e_scratch_turtle_done_v1'].forEach(k => {
       if (rKeys[k] && typeof rKeys[k] === 'object') {
         let loc = {};
         try { loc = JSON.parse(localStorage.getItem(k) || '{}') || {}; } catch (e) {}
@@ -665,6 +673,84 @@ function mergeStudentCloudState(remote) {
         Object.keys(rKeys[k]).forEach(id => {
           merged[id] = Math.max(Number(merged[id]) || 0, Number(rKeys[k][id]) || 0);
         });
+        try { localStorage.setItem(k, JSON.stringify(merged)); changed = true; } catch (e) {}
+      }
+    });
+
+    // 6b. Merge Palmarès Escape Game Fournaise & Repérage sur Quadrillage (v275–v278)
+    if (rKeys.ph_maths4e_escape_fournaise_v1 && typeof rKeys.ph_maths4e_escape_fournaise_v1 === 'object') {
+      const re = rKeys.ph_maths4e_escape_fournaise_v1;
+      let le = { runs: 0, bestFullSec: 0, bestExpressSec: 0, lastDate: '' };
+      try { le = { ...le, ...(JSON.parse(localStorage.getItem('ph_maths4e_escape_fournaise_v1') || '{}') || {}) }; } catch (e) {}
+      const pickMinPos = (a, b) => (a > 0 && b > 0) ? Math.min(a, b) : (a > 0 ? a : (b > 0 ? b : 0));
+      const mergedE = {
+        runs: Math.max(Number(le.runs) || 0, Number(re.runs) || 0),
+        bestFullSec: pickMinPos(Number(le.bestFullSec) || 0, Number(re.bestFullSec) || 0),
+        bestExpressSec: pickMinPos(Number(le.bestExpressSec) || 0, Number(re.bestExpressSec) || 0),
+        lastDate: le.lastDate || re.lastDate || ''
+      };
+      try { localStorage.setItem('ph_maths4e_escape_fournaise_v1', JSON.stringify(mergedE)); changed = true; } catch (e) {}
+    }
+    if (rKeys.ph_maths4e_reperage_stats_v1 && typeof rKeys.ph_maths4e_reperage_stats_v1 === 'object') {
+      const rr = rKeys.ph_maths4e_reperage_stats_v1;
+      let lr = { ok: 0, total: 0, bestStreak: 0 };
+      try { lr = { ...lr, ...(JSON.parse(localStorage.getItem('ph_maths4e_reperage_stats_v1') || '{}') || {}) }; } catch (e) {}
+      const mergedR = {
+        ok: Math.max(Number(lr.ok) || 0, Number(rr.ok) || 0),
+        total: Math.max(Number(lr.total) || 0, Number(rr.total) || 0),
+        bestStreak: Math.max(Number(lr.bestStreak) || 0, Number(rr.bestStreak) || 0)
+      };
+      try { localStorage.setItem('ph_maths4e_reperage_stats_v1', JSON.stringify(mergedR)); changed = true; } catch (e) {}
+    }
+
+    if (rKeys.ph_maths4e_motus_stats_v1 && typeof rKeys.ph_maths4e_motus_stats_v1 === 'object') {
+      const rm = rKeys.ph_maths4e_motus_stats_v1;
+      let lm = { played: 0, wins: 0, streak: 0, bestStreak: 0, dailyDoneDate: '' };
+      try { lm = { ...lm, ...(JSON.parse(localStorage.getItem('ph_maths4e_motus_stats_v1') || '{}') || {}) }; } catch (e) {}
+      const mergedM = {
+        played: Math.max(Number(lm.played) || 0, Number(rm.played) || 0),
+        wins: Math.max(Number(lm.wins) || 0, Number(rm.wins) || 0),
+        streak: Math.max(Number(lm.streak) || 0, Number(rm.streak) || 0),
+        bestStreak: Math.max(Number(lm.bestStreak) || 0, Number(rm.bestStreak) || 0),
+        dailyDoneDate: (String(lm.dailyDoneDate || '') >= String(rm.dailyDoneDate || '')) ? String(lm.dailyDoneDate || '') : String(rm.dailyDoneDate || '')
+      };
+      try { localStorage.setItem('ph_maths4e_motus_stats_v1', JSON.stringify(mergedM)); changed = true; } catch (e) {}
+    }
+
+    if (rKeys.ph_maths4e_bataille_frac_v1 && typeof rKeys.ph_maths4e_bataille_frac_v1 === 'object') {
+      const rb = rKeys.ph_maths4e_bataille_frac_v1;
+      let lb = { played: 0, bestScore: 0, bestStreak: 0 };
+      try { lb = { ...lb, ...(JSON.parse(localStorage.getItem('ph_maths4e_bataille_frac_v1') || '{}') || {}) }; } catch (e) {}
+      const mergedBf = {
+        played: Math.max(Number(lb.played) || 0, Number(rb.played) || 0),
+        bestScore: Math.max(Number(lb.bestScore) || 0, Number(rb.bestScore) || 0),
+        bestStreak: Math.max(Number(lb.bestStreak) || 0, Number(rb.bestStreak) || 0)
+      };
+      try { localStorage.setItem('ph_maths4e_bataille_frac_v1', JSON.stringify(mergedBf)); changed = true; } catch (e) {}
+    }
+
+    if (rKeys.ph_maths4e_barres_stats_v1 && typeof rKeys.ph_maths4e_barres_stats_v1 === 'object') {
+      const rbr = rKeys.ph_maths4e_barres_stats_v1;
+      let lbr = { ok: 0, total: 0, bestStreak: 0 };
+      try { lbr = { ...lbr, ...(JSON.parse(localStorage.getItem('ph_maths4e_barres_stats_v1') || '{}') || {}) }; } catch (e) {}
+      const mergedBr = {
+        ok: Math.max(Number(lbr.ok) || 0, Number(rbr.ok) || 0),
+        total: Math.max(Number(lbr.total) || 0, Number(rbr.total) || 0),
+        bestStreak: Math.max(Number(lbr.bestStreak) || 0, Number(rbr.bestStreak) || 0)
+      };
+      try { localStorage.setItem('ph_maths4e_barres_stats_v1', JSON.stringify(mergedBr)); changed = true; } catch (e) {}
+    }
+
+    ['ph_maths4e_fonctions_stats_v1', 'ph_maths4e_cercle_stats_v1'].forEach(k => {
+      if (rKeys[k] && typeof rKeys[k] === 'object') {
+        const rr = rKeys[k];
+        let lr = { ok: 0, total: 0, bestStreak: 0 };
+        try { lr = { ...lr, ...(JSON.parse(localStorage.getItem(k) || '{}') || {}) }; } catch (e) {}
+        const merged = {
+          ok: Math.max(Number(lr.ok) || 0, Number(rr.ok) || 0),
+          total: Math.max(Number(lr.total) || 0, Number(rr.total) || 0),
+          bestStreak: Math.max(Number(lr.bestStreak) || 0, Number(rr.bestStreak) || 0)
+        };
         try { localStorage.setItem(k, JSON.stringify(merged)); changed = true; } catch (e) {}
       }
     });

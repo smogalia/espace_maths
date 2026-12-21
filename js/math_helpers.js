@@ -749,6 +749,21 @@ window.stuGameBeep = stuGameBeep;
     if (/\d+(?:[,.]\d+)?\s*%/.test(q) && /r[eé]duction|remise|baisse|sold[eé]|augmentation|hausse|augment[eé]|diminu/i.test(all)) {
       return 'pourcentage';
     }
+
+    // 5. Équations du 1er degré (Balance visuelle — Ch. 5) ?
+    if (/r[eé]sou|[eé]quation|valeur\s+de\s+x|trouve(?:r)?\s+x/i.test(all) && /[-+−]?\s*\d*\s*x[^=]{0,18}=[^=]{1,22}/i.test(q) && !/x²|x\^2/.test(q)) {
+      return 'equation';
+    }
+
+    // 6. Probabilités (Roue / Secteurs proportionnels — Ch. 9) ?
+    if (/probabilit[eé]|d[eé]\s+[eé]quilibr|urne|sac\s+contient|billes?|boules?|issue|tirer\s+au\s+hasard/i.test(all) && /\b\d{1,2}\s*\/\s*\d{1,2}\b/.test(`${a} ${d}`)) {
+      return 'probabilite';
+    }
+
+    // 7. Nombres relatifs + / − (Droite graduée fléchée — Ch. 3) ?
+    if (!/[×*÷/²³^x]/.test(q) && /(?:^|[:\s])\(?[-−+]?\s*\d+(?:[.,]\d+)?\)?\s*[+\-−]\s*\(?[-−+]?\s*\d+(?:[.,]\d+)?\)?/.test(q) && (/[-−]/.test(q) || /relatif/i.test(meta || ''))) {
+      return 'relatifs';
+    }
     return null;
   }
 
@@ -1234,6 +1249,121 @@ window.stuGameBeep = stuGameBeep;
     </svg>`;
   }
 
+  function _renderEquationBalanceSvg(q, a, d, meta) {
+    const mEq = q.match(/([-+−]?\s*\d*\s*x(?:\s*[+\-−]\s*\d+)?)\s*=\s*([-+−]?\s*\d*\s*x?(?:\s*[+\-−]\s*\d+)?)/i);
+    if (!mEq) return '';
+    const lhs = mEq[1].replace(/\s+/g, ' ').trim();
+    const rhs = mEq[2].replace(/\s+/g, ' ').trim();
+    const mAns = `${a} ${d}`.match(/x\s*=\s*([-−]?\d+(?:[.,]\d+)?(?:\/\d+)?)/i) || `${a}`.match(/^([-−]?\d+(?:[.,]\d+)?(?:\/\d+)?)$/);
+    const ansTxt = mAns ? `x = ${mAns[1]}` : String(a || '').slice(0, 22);
+
+    const mConst = lhs.match(/([+\-−])\s*(\d+)\s*$/);
+    const stepOp = mConst
+      ? (mConst[1] === '+' ? `− ${mConst[2]} des 2 côtés` : `+ ${mConst[2]} des 2 côtés`)
+      : 'Même opération des 2 côtés';
+
+    return `<svg viewBox="0 0 320 156" style="width:100%; max-width:320px; height:auto; display:block; margin:0 auto;" role="img" aria-label="Balance visuelle équation">
+      <polygon points="160,118 140,140 180,140" fill="#475569"/>
+      <line x1="160" y1="54" x2="160" y2="118" stroke="#334155" stroke-width="3.5"/>
+      <line x1="48" y1="56" x2="272" y2="56" stroke="#1e3a8a" stroke-width="4" stroke-linecap="round"/>
+      <circle cx="160" cy="56" r="5" fill="#4f46e5"/>
+      <rect x="20" y="22" width="114" height="30" rx="8" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/>
+      <text x="77" y="42" text-anchor="middle" font-size="12.5" font-weight="900" fill="#1e3a8a">${_ptEsc(lhs)}</text>
+      <rect x="186" y="22" width="114" height="30" rx="8" fill="#fef3c7" stroke="#d97706" stroke-width="2"/>
+      <text x="243" y="42" text-anchor="middle" font-size="12.5" font-weight="900" fill="#92400e">${_ptEsc(rhs)}</text>
+      <rect x="74" y="66" width="172" height="21" rx="999" fill="#eef2ff" stroke="#6366f1" stroke-width="1.3"/>
+      <text x="160" y="80" text-anchor="middle" font-size="9.8" font-weight="900" fill="#312e81">⚖️ ${_ptEsc(stepOp)}</text>
+      <rect x="96" y="92" width="128" height="23" rx="8" fill="#dcfce7" stroke="#16a34a" stroke-width="1.8"/>
+      <text x="160" y="108" text-anchor="middle" font-size="11.5" font-weight="900" fill="#14532d">✓ ${_ptEsc(ansTxt)}</text>
+      <text x="160" y="152" text-anchor="middle" font-size="9.4" font-weight="800" fill="#475569">Équation en équilibre : on isole x en gardant l’égalité</text>
+    </svg>`;
+  }
+
+  function _renderRelatifsLineSvg(q, a, d, meta) {
+    const cleanQ = q.replace(/−/g, '-').replace(/,/g, '.');
+    const mOp = cleanQ.match(/(?:^|[:\s])\(\s*([+-]?\d+(?:\.\d+)?)\s*\)\s*([+-])\s*\(\s*([+-]?\d+(?:\.\d+)?)\s*\)/)
+      || cleanQ.match(/(?:^|[:\s])([+-]?\d+(?:\.\d+)?)\s*([+-])\s*\(\s*([+-]?\d+(?:\.\d+)?)\s*\)/)
+      || cleanQ.match(/(?:^|[:\s])\(\s*([+-]?\d+(?:\.\d+)?)\s*\)\s*([+-])\s*([+-]?\d+(?:\.\d+)?)(?=\s|$|=|\?)/)
+      || cleanQ.match(/(?:^|[:\s])(-\d+(?:\.\d+)?)\s*([+-])\s*(\d+(?:\.\d+)?)(?=\s|$|=|\?)/);
+    if (!mOp) return '';
+    const v1 = parseFloat(mOp[1]);
+    const op = mOp[2];
+    const v2 = parseFloat(mOp[3]);
+    if (isNaN(v1) || isNaN(v2)) return '';
+    const delta = (op === '+') ? v2 : -v2;
+    const res = Math.round((v1 + delta) * 100) / 100;
+    if (Math.abs(v1) > 40 || Math.abs(res) > 40) return '';
+
+    const lo = Math.min(0, v1, res) - 2;
+    const hi = Math.max(0, v1, res) + 2;
+    const span = Math.max(4, hi - lo);
+    const mapX = (v) => 24 + ((v - lo) / span) * 272;
+    const x0 = mapX(0), xStart = mapX(v1), xEnd = mapX(res);
+    const fmt = (n) => (n < 0 ? '−' + String(Math.abs(n)).replace('.', ',') : String(n).replace('.', ','));
+    const jumpCol = delta >= 0 ? '#16a34a' : '#dc2626';
+    const jumpLbl = `${delta >= 0 ? '+' : '−'}${String(Math.abs(delta)).replace('.', ',')}`;
+    const midX = (xStart + xEnd) / 2;
+
+    return `<svg viewBox="0 0 320 128" style="width:100%; max-width:320px; height:auto; display:block; margin:0 auto;" role="img" aria-label="Droite graduée nombres relatifs">
+      <line x1="16" y1="84" x2="304" y2="84" stroke="#334155" stroke-width="2.4"/>
+      <polygon points="304,84 296,79 296,89" fill="#334155"/>
+      <line x1="${x0.toFixed(1)}" y1="76" x2="${x0.toFixed(1)}" y2="92" stroke="#0f172a" stroke-width="2.2"/>
+      <text x="${x0.toFixed(1)}" y="105" text-anchor="middle" font-size="10.5" font-weight="900" fill="#64748b">0</text>
+      <path d="M ${xStart.toFixed(1)} 78 Q ${midX.toFixed(1)} 28 ${xEnd.toFixed(1)} 78" fill="none" stroke="${jumpCol}" stroke-width="2.8" stroke-dasharray="5,3"/>
+      <rect x="${(midX - 24).toFixed(1)}" y="18" width="48" height="20" rx="6" fill="${delta >= 0 ? '#dcfce7' : '#fee2e2'}" stroke="${jumpCol}" stroke-width="1.4"/>
+      <text x="${midX.toFixed(1)}" y="32" text-anchor="middle" font-size="11" font-weight="900" fill="${delta >= 0 ? '#14532d' : '#991b1b'}">${jumpLbl} ${delta >= 0 ? '→' : '←'}</text>
+      <circle cx="${xStart.toFixed(1)}" cy="84" r="5" fill="#2563eb" stroke="#ffffff" stroke-width="1.6"/>
+      <text x="${xStart.toFixed(1)}" y="106" text-anchor="middle" font-size="11" font-weight="900" fill="#1d4ed8">${fmt(v1)}</text>
+      <circle cx="${xEnd.toFixed(1)}" cy="84" r="6" fill="#16a34a" stroke="#ffffff" stroke-width="1.8"/>
+      <rect x="${(xEnd - 24).toFixed(1)}" y="96" width="48" height="19" rx="6" fill="#dcfce7" stroke="#16a34a" stroke-width="1.5"/>
+      <text x="${xEnd.toFixed(1)}" y="109" text-anchor="middle" font-size="11" font-weight="900" fill="#14532d">✓ ${fmt(res)}</text>
+      <text x="160" y="124" text-anchor="middle" font-size="9.4" font-weight="800" fill="#475569">Départ en ${fmt(v1)}, puis déplacement de ${jumpLbl} → ${fmt(res)}</text>
+    </svg>`;
+  }
+
+  function _renderProbaWheelSvg(q, a, d, meta) {
+    const mF = `${a} ${d}`.match(/\b(\d{1,2})\s*\/\s*(\d{1,2})\b/);
+    if (!mF) return '';
+    const num = parseInt(mF[1], 10);
+    const den = parseInt(mF[2], 10);
+    if (!den || num < 0 || num > den || den > 36) return '';
+    const pct = Math.round((num / den) * 1000) / 10;
+    const cx = 86, cy = 76, R = 52;
+
+    let sectorsSvg = '';
+    if (den <= 12) {
+      for (let i = 0; i < den; i++) {
+        const a1 = -Math.PI / 2 + (i * 2 * Math.PI) / den;
+        const a2 = -Math.PI / 2 + ((i + 1) * 2 * Math.PI) / den;
+        const x1 = cx + R * Math.cos(a1), y1 = cy + R * Math.sin(a1);
+        const x2 = cx + R * Math.cos(a2), y2 = cy + R * Math.sin(a2);
+        const large = (a2 - a1) > Math.PI ? 1 : 0;
+        const isFav = i < num;
+        sectorsSvg += `<path d="M ${cx} ${cy} L ${x1.toFixed(1)} ${y1.toFixed(1)} A ${R} ${R} 0 ${large} 1 ${x2.toFixed(1)} ${y2.toFixed(1)} Z" fill="${isFav ? '#22c55e' : '#e2e8f0'}" fill-opacity="${isFav ? '0.82' : '0.85'}" stroke="#ffffff" stroke-width="1.8"/>`;
+      }
+    } else {
+      const ang = (num / den) * 2 * Math.PI;
+      const x2 = cx + R * Math.cos(-Math.PI / 2 + ang);
+      const y2 = cy + R * Math.sin(-Math.PI / 2 + ang);
+      const large = ang > Math.PI ? 1 : 0;
+      sectorsSvg = `<circle cx="${cx}" cy="${cy}" r="${R}" fill="#e2e8f0" stroke="#94a3b8" stroke-width="1.6"/>` +
+        (num === den
+          ? `<circle cx="${cx}" cy="${cy}" r="${R}" fill="#22c55e" fill-opacity="0.82"/>`
+          : (num > 0 ? `<path d="M ${cx} ${cy} L ${cx} ${cy - R} A ${R} ${R} 0 ${large} 1 ${x2.toFixed(1)} ${y2.toFixed(1)} Z" fill="#22c55e" fill-opacity="0.82" stroke="#ffffff" stroke-width="1.6"/>` : ''));
+    }
+
+    return `<svg viewBox="0 0 320 152" style="width:100%; max-width:320px; height:auto; display:block; margin:0 auto;" role="img" aria-label="Roue des probabilités">
+      ${sectorsSvg}
+      <circle cx="${cx}" cy="${cy}" r="${R}" fill="none" stroke="#1e293b" stroke-width="2"/>
+      <rect x="164" y="28" width="140" height="86" rx="11" fill="#f0fdf4" stroke="#16a34a" stroke-width="1.8"/>
+      <text x="234" y="48" text-anchor="middle" font-size="9.5" font-weight="900" fill="#166534">ISSUES FAVORABLES</text>
+      <text x="234" y="72" text-anchor="middle" font-size="14" font-weight="900" fill="#14532d">✓ ${num} sur ${den}</text>
+      <text x="234" y="92" text-anchor="middle" font-size="11" font-weight="800" fill="#15803d">≈ ${String(pct).replace('.', ',')} %</text>
+      <text x="234" y="106" text-anchor="middle" font-size="8.8" font-weight="800" fill="#475569">0 ≤ p(A) ≤ 1</text>
+      <text x="160" y="144" text-anchor="middle" font-size="9.5" font-weight="800" fill="#475569">p(A) = issues favorables (${num}) ÷ total (${den})</text>
+    </svg>`;
+  }
+
   function buildPythThalesCorrectionSvg(qHtml, ansHtml, detailHtml, metaHint) {
     const q = _ptStrip(qHtml);
     const a = _ptStrip(ansHtml);
@@ -1244,6 +1374,9 @@ window.stuGameBeep = stuGameBeep;
     if (kind === 'cosinus') return _renderCosinusSvg(q, a, d, metaHint);
     if (kind === 'volume') return _renderVolumeSvg(q, a, d, metaHint);
     if (kind === 'pourcentage') return _renderPercentBarCorrSvg(q, a, d, metaHint);
+    if (kind === 'equation') return _renderEquationBalanceSvg(q, a, d, metaHint);
+    if (kind === 'relatifs') return _renderRelatifsLineSvg(q, a, d, metaHint);
+    if (kind === 'probabilite') return _renderProbaWheelSvg(q, a, d, metaHint);
     return '';
   }
 
@@ -1297,3 +1430,134 @@ function formatInlineFractionsHtml(html) {
   }).join('');
 }
 window.formatInlineFractionsHtml = formatInlineFractionsHtml;
+
+
+/* ==================== MODE SOMBRE & SYNTHÈSE MATHÉMATIQUE UNIFIÉS (v271) ==================== */
+(function () {
+  'use strict';
+  const DM_KEY = 'ph_maths4e_dark_mode_v1';
+
+  function _applyDark(isDark) {
+    if (!document.body) return;
+    document.body.classList.toggle('dark-mode', !!isDark);
+    ['btnHubDark', 'btnSessionDark', 'btnStudentDark'].forEach(id => {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.textContent = (id === 'btnHubDark') ? (isDark ? '☀️' : '🌙') : (isDark ? '☀️ Clair' : '🌙 Sombre');
+      el.setAttribute('aria-pressed', isDark ? 'true' : 'false');
+    });
+  }
+
+  function _toggleDark(forceVal) {
+    const next = typeof forceVal === 'boolean' ? forceVal : !(document.body && document.body.classList.contains('dark-mode'));
+    try { localStorage.setItem(DM_KEY, next ? '1' : '0'); } catch (e) {}
+    _applyDark(next);
+  }
+
+  function _mathToSpeech(html) {
+    let s = String(html || '');
+    s = s.replace(/<span[^>]*class="num"[^>]*>(.*?)<\/span>\s*<span[^>]*class="den"[^>]*>(.*?)<\/span>/gi, '$1 sur $2');
+    s = s.replace(/<mfrac>\s*<mn>([^<]+)<\/mn>\s*<mn>([^<]+)<\/mn>\s*<\/mfrac>/gi, (_, a, b) => `${a} sur ${b}`);
+    s = s.replace(/<mfrac>\s*<mrow>([\s\S]*?)<\/mrow>\s*<mrow>([\s\S]*?)<\/mrow>\s*<\/mfrac>/gi, (_, a, b) => `${a} sur ${b}`);
+    s = s.replace(/<sup>\s*2\s*<\/sup>/gi, ' au carré ');
+    s = s.replace(/<sup>\s*3\s*<\/sup>/gi, ' au cube ');
+    s = s.replace(/<sup>([^<]+)<\/sup>/gi, ' puissance $1 ');
+    s = s.replace(/<[^>]+>/g, ' ');
+    s = s.replace(/&nbsp;/g, ' ').replace(/&times;/g, ' fois ').replace(/&divide;/g, ' divisé par ').replace(/&minus;/g, ' moins ');
+    s = s.replace(/√\s*(\d+)/g, 'racine carrée de $1');
+    s = s.replace(/²/g, ' au carré ').replace(/³/g, ' au cube ');
+    s = s.replace(/×/g, ' fois ').replace(/÷/g, ' divisé par ');
+    s = s.replace(/(\d+)\s*\/\s*(\d+)/g, '$1 sur $2');
+    s = s.replace(/[−–-]/g, ' moins ').replace(/\+/g, ' plus ').replace(/=/g, ' égale ');
+    s = s.replace(/%/g, ' pour cent ').replace(/°/g, ' degrés ').replace(/€/g, ' euros ');
+    return s.replace(/\s+/g, ' ').trim();
+  }
+
+  if (typeof window.applyDarkModeUI !== 'function') window.applyDarkModeUI = _applyDark;
+  if (typeof window.toggleDarkMode !== 'function') window.toggleDarkMode = _toggleDark;
+  if (typeof window.mathHtmlToFrenchSpeech !== 'function') window.mathHtmlToFrenchSpeech = _mathToSpeech;
+
+  let saved = false;
+  try { saved = localStorage.getItem(DM_KEY) === '1'; } catch (e) {}
+  if (document.body) _applyDark(saved);
+  else document.addEventListener('DOMContentLoaded', () => _applyDark(saved));
+})();
+
+
+/* ==================== FERMETURE CLAVIER ÉCHAP UNIVERSELLE MODALES v245–v278 ==================== */
+(function () {
+  'use strict';
+  if (window.__PH_GLOBAL_ESC_BOUND) return;
+  window.__PH_GLOBAL_ESC_BOUND = true;
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape') return;
+    const isVis = (id) => {
+      const el = document.getElementById(id);
+      return !!(el && (el.classList.contains('open') || (el.style.display && el.style.display !== 'none')));
+    };
+    if (isVis('phCercleOverlay')) {
+      if (window.PH_CERCLE_294 && window.PH_CERCLE_294.closeTbi) window.PH_CERCLE_294.closeTbi();
+      else document.getElementById('phCercleOverlay').style.display = 'none';
+      return;
+    }
+    if (isVis('phFonctionsOverlay')) {
+      if (window.PH_FONCTIONS_294 && window.PH_FONCTIONS_294.closeTbi) window.PH_FONCTIONS_294.closeTbi();
+      else document.getElementById('phFonctionsOverlay').style.display = 'none';
+      return;
+    }
+    if (isVis('phBarresOverlay')) {
+      if (window.PH_BARRES_290 && window.PH_BARRES_290.closeTbi) window.PH_BARRES_290.closeTbi();
+      else document.getElementById('phBarresOverlay').style.display = 'none';
+      return;
+    }
+    if (isVis('phBatailleFracOverlay')) {
+      if (window.PH_BAT_FRAC && window.PH_BAT_FRAC.closeTbi) window.PH_BAT_FRAC.closeTbi();
+      else document.getElementById('phBatailleFracOverlay').style.display = 'none';
+      return;
+    }
+    if (isVis('phMotusOverlay')) {
+      if (window.PH_MOTUS_281 && window.PH_MOTUS_281.closeTbi) window.PH_MOTUS_281.closeTbi();
+      else document.getElementById('phMotusOverlay').style.display = 'none';
+      return;
+    }
+    if (isVis('phReperageOverlay')) {
+      if (window.PH_REPERAGE_278 && window.PH_REPERAGE_278.closeTbi) window.PH_REPERAGE_278.closeTbi();
+      else document.getElementById('phReperageOverlay').style.display = 'none';
+      return;
+    }
+    if (isVis('phScratchTurtleOverlay')) {
+      if (window.PH_SCRATCH_TURTLE && window.PH_SCRATCH_TURTLE.closeTbi) window.PH_SCRATCH_TURTLE.closeTbi();
+      else document.getElementById('phScratchTurtleOverlay').style.display = 'none';
+      return;
+    }
+    if (isVis('phDuoDuelOverlay')) {
+      if (window.PH_V245 && window.PH_V245.closeDuo) window.PH_V245.closeDuo();
+      else document.getElementById('phDuoDuelOverlay').style.display = 'none';
+      return;
+    }
+    if (isVis('phPrereqTbiOverlay')) {
+      document.getElementById('phPrereqTbiOverlay').style.display = 'none';
+      return;
+    }
+    if (isVis('phSoundTimerTbiOverlay')) {
+      if (window.PH_TBI_256 && window.PH_TBI_256.close) window.PH_TBI_256.close();
+      else document.getElementById('phSoundTimerTbiOverlay').classList.remove('open');
+      return;
+    }
+    if (isVis('phExamPlanOverlay')) {
+      document.getElementById('phExamPlanOverlay').style.display = 'none';
+      return;
+    }
+  });
+})();
+
+
+/* ==================== ANNONCEUR ARIA-LIVE RGAA (v280) ==================== */
+window.phAnnounce = function (msg) {
+  try {
+    const el = document.getElementById('phLiveAnnounce');
+    if (!el) return;
+    el.textContent = '';
+    setTimeout(() => { el.textContent = String(msg || ''); }, 20);
+  } catch (e) {}
+};

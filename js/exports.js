@@ -879,6 +879,10 @@ function openMethodModal(defaultTab = 'single') {
   resetMethodClozeUI();
   const rawHtml = getActiveMethodRawHtml();
   methodOriginalHtml = rawHtml;
+  const dnlTH = document.getElementById('tbiMethodDnlHost');
+  if (dnlTH) { dnlTH.style.display = 'none'; dnlTH.innerHTML = ''; }
+  const dnlTB = document.getElementById('btnTbiMethodDnl');
+  if (dnlTB) dnlTB.classList.remove('btn-indigo');
   container.innerHTML = rawHtml;
   const stBar = document.getElementById('carnetStatusBar');
   if (stBar) stBar.classList.remove('show');

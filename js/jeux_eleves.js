@@ -2497,19 +2497,21 @@ function applyStuGameUrlParams(game, theme, ai) {
  * ========================================================================== */
 const STU_GAME_CATS = [
   {
-    id: 'strategy', label: '🧠 Stratégie & Plateau (5)',
+    id: 'strategy', label: '🧠 Stratégie & Plateau (6)',
     items: [
       { id: 'morpion', label: '⭕ Morpion vs IA', desc: 'Aligne 3 ou 4 symboles contre l’IA ou à 2' },
       { id: 'connect4', label: '🔴 Puissance 4 vs IA', desc: 'Aligne 4 jetons avec gravité' },
       { id: 'battleship', label: '🚢 Bataille Navale', desc: 'Coule la flotte dans le repère (−3..+3)' },
+      { id: 'bataille_frac', label: '🃏 Bataille Fractions', desc: 'Compare 2 fractions avec barres visuelles (Solo ou 2 J)', jumpDefis: 'bataille_frac' },
       { id: 'memory', label: '🃏 Memory Équivalences', desc: 'Associe les paires mathématiques' },
       { id: 'bingo', label: '🎱 Bingo Maths', desc: 'Complète une ligne sur ta grille 3×3' }
     ]
   },
   {
-    id: 'speed', label: '⚡ Rapidité & Quiz (6)',
+    id: 'speed', label: '⚡ Rapidité & Quiz (7)',
     items: [
       { id: 'duel', label: '⚔️ Duel Chrono vs IA', desc: 'Réponds plus vite que l’ordinateur' },
+      { id: 'duo_local', label: '⚔️ Duel Duo (2 J)', desc: 'Écran scindé face-à-face 180° ou côte-à-côte', launchFn: 'window.PH_V245 && window.PH_V245.openDuo()' },
       { id: 'pyramid', label: '🏔️ Pyramide 4e', desc: '10 paliers de difficulté + 3 jokers' },
       { id: 'rally', label: '⚡ Quiz Express', desc: '10 questions enchaînées avec combos' },
       { id: 'relay', label: '🏁 Relais Chrono', desc: '5 étapes progressives contre la montre' },
@@ -2518,8 +2520,12 @@ const STU_GAME_CATS = [
     ]
   },
   {
-    id: 'puzzle', label: '🧩 Puzzles & Logique (8)',
+    id: 'puzzle', label: '🧩 Puzzles & Aventures (15)',
     items: [
+      { id: 'motus', label: '🟩 Motus Maths (42)', desc: 'Devine le mot mathématique du jour en 6 essais', jumpDefis: 'motus' },
+      { id: 'escape_piton', label: '🌋 Escape Game Piton', desc: '6 balises volcanologiques (code secret + diplôme)', launchFn: "window.PH_ESCAPE_267 && window.PH_ESCAPE_267.open('full')" },
+      { id: 'reperage', label: '📍 Repérage & Transf.', desc: 'Clique sur le repère (points, symétries, translation)', jumpDefis: 'reperage' },
+      { id: 'scratch_tortue', label: '🐢 Scratch Tortue', desc: '8 défis géométriques avec angle extérieur en direct', jumpDefis: 'scratch_tortue' },
       { id: 'pixelart', label: '🎨 Pixel Art', desc: 'Dévoile un dessin caché calcul par calcul' },
       { id: 'maze', label: '🌀 Labyrinthe', desc: 'Trouve la sortie avec 3 cœurs' },
       { id: 'calcpyr', label: '🧱 Pyramides Calcul', desc: 'Complète les briques jusqu’au sommet' },
@@ -2527,7 +2533,10 @@ const STU_GAME_CATS = [
       { id: 'tarsia', label: '🔺 Tarsia', desc: 'Assemble les paires d’expressions' },
       { id: 'magicsudo', label: '🔢 Magique / Sudo', desc: 'Carrés magiques et mini-sudokus maths' },
       { id: 'ceb', label: '🔢 Compte est Bon', desc: 'Atteins le nombre cible avec 6 plaques', jumpDefis: 'ceb' },
-      { id: 'padlock', label: '🔐 Cadenas Escape', desc: 'Déverrouille les 19 cadenas de 4e', jumpDefis: 'padlock' }
+      { id: 'padlock', label: '🔐 Cadenas Escape', desc: 'Déverrouille les 19 cadenas de 4e', jumpDefis: 'padlock' },
+      { id: 'barres_ch19', label: '🧱 Barres (Ch. 19)', desc: 'Résous des problèmes avec la méthode en barres (+ DNL)', jumpDefis: 'barres_ch19' },
+      { id: 'fonctions_ch16', label: '📈 Fonctions (Ch. 16)', desc: 'Image, antécédent, lecture graphique & tracé (+ DNL)', jumpDefis: 'fonctions_ch16' },
+      { id: 'cercle_ch17', label: '⭕ Cercle & Milieux (Ch. 17)', desc: 'Triangle inscrit, rayon, droite des milieux & cocycliques', jumpDefis: 'cercle_ch17' }
     ]
   }
 ];
@@ -2540,8 +2549,8 @@ function getStuGameCatFor(gameId) {
 function selectStuGameCat(catId) {
   stuGameRoom.activeCat = catId;
   const cat = STU_GAME_CATS.find(c => c.id === catId) || STU_GAME_CATS[0];
-  if (!cat.items.some(it => it.id === stuGameRoom.activeGame && !it.jumpDefis)) {
-    const first = cat.items.find(it => !it.jumpDefis);
+  if (!cat.items.some(it => it.id === stuGameRoom.activeGame && !it.jumpDefis && !it.launchFn)) {
+    const first = cat.items.find(it => !it.jumpDefis && !it.launchFn);
     if (first) switchStuGame(first.id);
     else renderStudentGamesPanel();
   } else {
@@ -2585,8 +2594,8 @@ function renderStudentGamesPanel() {
     <div class="boss-card" style="gap:12px;">
       <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
         <div>
-          <div style="font-size:1.08rem; font-weight:900; color:#1e1b4b;">🕹️ Salle de Jeux Maths 4<sup>e</sup> (19 jeux)</div>
-          <div style="font-size:0.82rem; color:#475569; font-weight:600;">${curItem ? `${curItem.label} — ${curItem.desc}` : 'Choisis une catégorie puis ton jeu pour gagner des XP et tes codes Pronote.'}</div>
+          <div class="stu-games-title" style="font-size:1.08rem; font-weight:900; color:#1e1b4b;">🕹️ Salle de Jeux Maths 4<sup>e</sup> (${STU_GAME_CATS.reduce((s, c) => s + c.items.length, 0)} activités)</div>
+          <div class="stu-games-sub" style="font-size:0.82rem; color:#475569; font-weight:600;">${curItem ? `${curItem.label} — ${curItem.desc}` : 'Choisis une catégorie puis ton jeu pour gagner des XP et tes codes Pronote.'}</div>
         </div>
         <div style="display:flex; gap:6px; align-items:center;">
           <span class="passport-pill" style="background:#fef3c7; color:#92400e;">🏆 ${stats.wins || 0} victoire${(stats.wins || 0) > 1 ? 's' : ''}</span>
@@ -2600,9 +2609,11 @@ function renderStudentGamesPanel() {
       </div>
 
       <div class="defis-subtabs">
-        ${activeCat.items.map(it => it.jumpDefis
-          ? `<button type="button" class="defis-subbtn" title="${it.desc}" onclick="defisSubTab='${it.jumpDefis}'; switchStudentTab('defis');">${it.label}</button>`
-          : `<button type="button" class="defis-subbtn ${g === it.id ? 'active' : ''}" title="${it.desc}" onclick="stuGameRoom.activeCat='${activeCat.id}'; switchStuGame('${it.id}')">${it.label}</button>`
+        ${activeCat.items.map(it => it.launchFn
+          ? `<button type="button" class="defis-subbtn" title="${it.desc}" onclick="${it.launchFn}">${it.label}</button>`
+          : (it.jumpDefis
+            ? `<button type="button" class="defis-subbtn" title="${it.desc}" onclick="defisSubTab='${it.jumpDefis}'; switchStudentTab('defis'); window.scrollToStudentWorkspace && window.scrollToStudentWorkspace('#defisPanel');">${it.label}</button>`
+            : `<button type="button" class="defis-subbtn ${g === it.id ? 'active' : ''}" title="${it.desc}" onclick="stuGameRoom.activeCat='${activeCat.id}'; switchStuGame('${it.id}')">${it.label}</button>`)
         ).join('')}
       </div>
 

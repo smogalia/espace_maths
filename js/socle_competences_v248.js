@@ -81,11 +81,11 @@
     const aiWins = Number((keys.ph_maths4e_games_ai_v1 && keys.ph_maths4e_games_ai_v1.wins) || 0);
 
     const calcEx = _avgBest(ex, ['ex_relatifs_prog', 'ex_fractions', 'ex_puissances', 'ex_calcul_litteral', 'ex_arithmetique']);
-    const modEx  = _avgBest(ex, ['ex_proportionnalite', 'ex_calcul_litteral', 'ex_fonctions_scratch_barres', 'ex_tableur_brevet', 'ex_decortiquer']);
-    const repEx  = _avgBest(ex, ['ex_geometrie_plane', 'ex_espace_volumes', 'ex_thales_cosinus', 'ex_stats_probas', 'ex_codages_geo']);
-    const raiEx  = _avgBest(ex, ['ex_pythagore', 'ex_thales_cosinus', 'ex_geometrie_plane', 'ex_trouve_erreur', 'ex_codages_geo', 'ex_mini_brevet']);
-    const comEx  = _avgBest(ex, ['ex_redaction_guidee', 'ex_oral_maths', 'ex_dnl_en', 'ex_flashcards_3d']);
-    const cheEx  = _avgBest(ex, ['ex_arithmetique', 'ex_taches_complexes', 'ex_stats_probas', 'ex_decortiquer', 'ex_mini_brevet']);
+    const modEx  = _avgBest(ex, ['ex_proportionnalite', 'ex_calcul_litteral', 'ex_fonctions_scratch_barres', 'ex_tableur_brevet', 'ex_decortiquer', 'ex_barres_ch19', 'ex_fonctions_ch16']);
+    const repEx  = _avgBest(ex, ['ex_geometrie_plane', 'ex_espace_volumes', 'ex_thales_cosinus', 'ex_stats_probas', 'ex_codages_geo', 'ex_reperage_geo', 'ex_fonctions_ch16', 'ex_cercle_ch17', 'ex_scratch_tortue']);
+    const raiEx  = _avgBest(ex, ['ex_pythagore', 'ex_thales_cosinus', 'ex_geometrie_plane', 'ex_trouve_erreur', 'ex_codages_geo', 'ex_mini_brevet', 'ex_cercle_ch17']);
+    const comEx  = _avgBest(ex, ['ex_redaction_guidee', 'ex_oral_maths', 'ex_dnl_en', 'ex_flashcards_3d', 'ex_motus_maths']);
+    const cheEx  = _avgBest(ex, ['ex_arithmetique', 'ex_taches_complexes', 'ex_stats_probas', 'ex_decortiquer', 'ex_mini_brevet', 'ex_escape_fournaise']);
 
     const clamp = (v) => Math.max(0, Math.min(100, Math.round(v)));
 

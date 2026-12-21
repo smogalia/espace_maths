@@ -477,6 +477,7 @@
         <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
           <span class="passport-pill" style="background:#eef2ff; color:#312e81;">🧠 Global : ${knownGlobal} / ${bankAll.length}</span>
           <button type="button" class="btn btn-secondary" style="padding:5px 10px; font-size:0.78rem;" onclick="window.PH_SWIPE_FC.init()">🎲 Nouveau paquet</button>
+          <button type="button" class="btn btn-primary" style="padding:5px 10px; font-size:0.78rem; font-weight:800;" onclick="window.PH_SWIPE_FC.printA4()" title="Imprimer les Flashcards papier A4 à découper (Pliables 1 face ou Recto-Verso Miroir)">🖨️ Cartes A4</button>
         </div>
       </div>
 
@@ -1256,6 +1257,11 @@
     render: renderSwipeFcPanel,
     flip: () => { swFcSt.flipped = !swFcSt.flipped; renderSwipeFcPanel(); },
     rate: rateSwipeFc,
+    printA4: () => {
+      if (!window.PH_V270 || !window.PH_V270.printFlashcardsPdf) return;
+      const isCh = swFcSt.filter && swFcSt.filter !== 'all' && swFcSt.filter !== 'review';
+      window.PH_V270.printFlashcardsPdf({ scope: isCh ? 'chapter' : 'unlocked', chapterId: isCh ? swFcSt.filter : '', layout: 'fold' });
+    },
     _curSpeech: () => {
       const c = swFcSt.queue[0];
       return c ? (swFcSt.flipped ? c.a : c.q) : '';

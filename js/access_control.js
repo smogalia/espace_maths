@@ -1,5 +1,5 @@
 /* ==========================================================================
- * PILOTAGE DES ACCÈS PAR CLASSE & CONNEXION ÉLÈVE OBLIGATOIRE — v241
+ * PILOTAGE DES ACCÈS PAR CLASSE & CONNEXION ÉLÈVE OBLIGATOIRE — v270
  * Collège Paul Hermann (Maths 4e)
  * 1. Accès impossible sans code élève (Portail Élèves + 12 exerciseurs hors TBI)
  * 2. Panneau Prof « 🔐 Pilotage des Accès Élèves par Classe » (P1->P5, S1->S76,
@@ -360,7 +360,8 @@
         beltLevels: [...ALL_BELT_LEVELS],
         weeklyMission: { text: '', target: '' },
         flashEval: null,
-        livePoll: null
+        livePoll: null,
+        nextExam: null
       };
     }
     const wm = (r.weeklyMission && typeof r.weeklyMission === 'object') ? r.weeklyMission : { text: '', target: '' };
@@ -389,7 +390,13 @@
         target: String(wm.target || '').trim().slice(0, 40)
       },
       flashEval,
-      livePoll: (r.livePoll && typeof r.livePoll === 'object' && r.livePoll.active) ? r.livePoll : null
+      livePoll: (r.livePoll && typeof r.livePoll === 'object' && r.livePoll.active) ? r.livePoll : null,
+      nextExam: (r.nextExam && typeof r.nextExam === 'object' && r.nextExam.active) ? {
+        active: true,
+        title: String(r.nextExam.title || '').trim().slice(0, 120),
+        date: String(r.nextExam.date || '').trim().slice(0, 10),
+        chapters: Array.isArray(r.nextExam.chapters) ? r.nextExam.chapters : []
+      } : null
     };
   }
 
@@ -1249,6 +1256,34 @@
         </div>
 
         ${(() => {
+          const ne = (r.nextExam && typeof r.nextExam === 'object') ? r.nextExam : { active: false, title: '', date: '', chapters: [] };
+          const chListNe = (typeof CHAPTERS !== 'undefined' && Array.isArray(CHAPTERS)) ? CHAPTERS : [];
+          return `
+            <div style="background:${ne.active ? '#fff1f2' : '#f8fafc'}; border:1.5px solid ${ne.active ? '#fda4af' : '#cbd5e1'}; border-left:5px solid ${ne.active ? '#e11d48' : '#94a3b8'}; border-radius:12px; padding:10px 12px; display:flex; flex-direction:column; gap:8px;">
+              <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+                <label style="display:inline-flex; align-items:center; gap:7px; cursor:pointer; font-size:0.84rem; font-weight:900; color:${ne.active ? '#9f1239' : '#334155'};">
+                  <input type="checkbox" ${ne.active ? 'checked' : ''} onchange="window.PH_ACCESS._setNextExamField('active', this.checked)">
+                  <span>📅 Compte à rebours « Prochain Contrôle / DS » (bandeau J−X + Plan Révision ciblé côté Élève)</span>
+                </label>
+              </div>
+              ${ne.active ? `
+                <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+                  <input type="text" class="hub-input" style="flex:1; min-width:220px; padding:5px 9px; font-size:0.83rem; font-weight:700;" maxlength="120" value="${esc(ne.title || '')}" placeholder="Ex : Contrôle Pythagore & Fractions" oninput="window.PH_ACCESS._setNextExamField('title', this.value, true)">
+                  <label style="display:inline-flex; align-items:center; gap:5px; font-size:0.78rem; font-weight:800; color:#334155;">
+                    Date du DS :
+                    <input type="date" class="hub-input" style="padding:4px 8px; font-size:0.8rem;" value="${esc(ne.date || '')}" onchange="window.PH_ACCESS._setNextExamField('date', this.value, true)">
+                  </label>
+                </div>
+                <div style="display:flex; flex-wrap:wrap; gap:5px;">
+                  ${chListNe.map(ch => {
+                    const sel = Array.isArray(ne.chapters) && ne.chapters.includes(ch.id);
+                    return `<button type="button" onclick="window.PH_ACCESS._toggleNextExamChapter('${ch.id}')" style="padding:3px 8px; border-radius:999px; border:1.4px solid ${sel ? '#e11d48' : '#cbd5e1'}; background:${sel ? '#e11d48' : '#ffffff'}; color:${sel ? '#ffffff' : '#334155'}; font-size:0.73rem; font-weight:800; cursor:pointer; font-family:inherit;">${sel ? '✓ ' : ''}${esc(ch.tag)} ${esc(ch.title.slice(0, 18))}</button>`;
+                  }).join('')}
+                </div>` : ''}
+            </div>`;
+        })()}
+
+        ${(() => {
           const fe = r.flashEval || { active: false, id: 'EV_1', title: 'Mini-éval Flash 4e', chapters: ['__auto__'], nbQ: 5, durationMin: 8, scale: 10, maxAttempts: 1, noCalc: true, dueDate: '' };
           const chListFe = (typeof CHAPTERS !== 'undefined' && Array.isArray(CHAPTERS)) ? CHAPTERS : [];
           const specialSources = [
@@ -1386,6 +1421,28 @@
     getLivePoll(clsCode) {
       const r = getRuleForClass(clsCode);
       return (r && r.livePoll && r.livePoll.active) ? r.livePoll : null;
+    },
+    getNextExam(clsCode) {
+      const r = getRuleForClass(clsCode);
+      return (r && r.nextExam && r.nextExam.active) ? r.nextExam : null;
+    },
+    _setNextExamField(field, val, silent) {
+      const r = ensureDraftRule(teacherAccessState.selectedClassCode);
+      if (!r.nextExam || typeof r.nextExam !== 'object') {
+        r.nextExam = { active: false, title: 'Contrôle de Mathématiques 4e', date: '', chapters: [] };
+      }
+      r.nextExam[field] = val;
+      if (!silent) renderClassAccessModal();
+    },
+    _toggleNextExamChapter(chId) {
+      const r = ensureDraftRule(teacherAccessState.selectedClassCode);
+      if (!r.nextExam || typeof r.nextExam !== 'object') {
+        r.nextExam = { active: true, title: 'Contrôle de Mathématiques 4e', date: '', chapters: [] };
+      }
+      const set = new Set(Array.isArray(r.nextExam.chapters) ? r.nextExam.chapters : []);
+      if (set.has(chId)) set.delete(chId); else set.add(chId);
+      r.nextExam.chapters = Array.from(set);
+      renderClassAccessModal();
     },
     async publishLivePollForClass(clsCode, pollObj) {
       const all = loadAllRulesLocal();

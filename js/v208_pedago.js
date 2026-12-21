@@ -377,6 +377,7 @@
     };
     const wAct = weeklyM && weeklyM.target ? weeklyTargetMap[weeklyM.target] : null;
     const livePollBannerHtml = (window.PH_LIVE_POLL_STU && window.PH_LIVE_POLL_STU.getBannerHtml) ? window.PH_LIVE_POLL_STU.getBannerHtml() : '';
+    const nextExamBannerHtml = (window.PH_V270 && window.PH_V270.getNextExamBannerHtml) ? window.PH_V270.getNextExamBannerHtml() : '';
     const hasSmart = !!(window.PH_SMART_PLAYLIST && window.PH_SMART_PLAYLIST.open);
     const workCompactBarHtml = `
       <div class="ph-work-compact-strip">
@@ -408,7 +409,7 @@
       : null;
 
     if (isCollapsed) {
-      host.innerHTML = `${livePollBannerHtml}${flashEvalBannerHtml}${weeklyBannerHtml}${workCompactBarHtml}
+      host.innerHTML = `${livePollBannerHtml}${flashEvalBannerHtml}${nextExamBannerHtml}${weeklyBannerHtml}${workCompactBarHtml}
         <div class="mission3-min-strip" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; padding:6px 12px; background:var(--surface,#fff); border:1px solid var(--border,#cbd5e1); border-radius:12px; font-size:0.8rem; font-weight:800;">
           <span>🧭 Accueil rapide masqué</span>
           <div style="display:flex; gap:6px; align-items:center;">
@@ -430,7 +431,7 @@
     const c3Sub = nbBugs > 0 ? '2 réussites de suite pour nettoyer un bug (+30 XP Mécanicien).' : `${beltsDone}/10 paliers validés — entraîne-toi ou passe l’officiel.`;
     const c3Action = nbBugs > 0 ? "defisSubTab='errors'; prepareErrCleanItem(); switchStudentTab('defis'); window.scrollToStudentWorkspace && window.scrollToStudentWorkspace('#defisPanel');" : "defisSubTab='belts'; switchStudentTab('defis'); window.scrollToStudentWorkspace && window.scrollToStudentWorkspace('#defisPanel');";
 
-    host.innerHTML = `${livePollBannerHtml}${flashEvalBannerHtml}${weeklyBannerHtml}${workCompactBarHtml}
+    host.innerHTML = `${livePollBannerHtml}${flashEvalBannerHtml}${nextExamBannerHtml}${weeklyBannerHtml}${workCompactBarHtml}
       <div class="mission3-wrap">
         <div class="mission3-head">
           <span>🧭 <strong>Par quoi commencer ?</strong> (3 actions rapides)</span>

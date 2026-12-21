@@ -814,6 +814,7 @@ function renderCloudSyncModalBody() {
             <button type="button" class="btn ${phCloudShowBulletinsPanel ? 'btn-indigo' : 'btn-secondary'}" style="font-size:0.78rem; ${phCloudShowBulletinsPanel ? 'background:#0f766e; color:#fff;' : ''}" onclick="phCloudShowBulletinsPanel=!phCloudShowBulletinsPanel; renderCloudSyncModalBody();" title="Pré-remplir les appréciations de bulletins Pronote à partir des données Cloud">✍️ Bulletins</button>
             <button type="button" class="btn ${phCloudShowFlashEvalsPanel ? 'btn-indigo' : 'btn-secondary'}" style="font-size:0.78rem; ${phCloudShowFlashEvalsPanel ? 'background:#4f46e5; color:#fff;' : ''}" onclick="phCloudShowFlashEvalsPanel=!phCloudShowFlashEvalsPanel; renderCloudSyncModalBody();" title="Relevé de notes (/10 ou /20) des Devoirs Flash / Mini-évals par classe">🎯 Notes Éval</button>
             <button type="button" class="btn ${phCloudShowSoclePanel ? 'btn-indigo' : 'btn-secondary'}" style="font-size:0.78rem; ${phCloudShowSoclePanel ? 'background:#0891b2; color:#fff;' : ''}" onclick="phCloudShowSoclePanel=!phCloudShowSoclePanel; renderCloudSyncModalBody();" title="Bilan automatique des 6 Compétences du Socle Cycle 4 (échelle LSU + Export CSV)">🎓 6 Compétences</button>
+            <button type="button" class="btn btn-primary" style="font-size:0.78rem; background:#0f766e; border-color:#0f766e; font-weight:900;" onclick="printCloudClassCouncilSynthesisPdf()" title="Générer une synthèse anonyme 1 page A4 prête pour le Conseil de Classe ou la Réunion Parents">📊 Synthèse Conseil (PDF)</button>
             <button type="button" class="btn btn-secondary" style="font-size:0.78rem;" onclick="exportCloudDashboardCsv()" title="Exporter le tableau au format CSV (Excel / LibreOffice / Pronote)">📥 CSV</button>
             <button type="button" class="btn btn-secondary" style="font-size:0.78rem; color:#b91c1c;" onclick="triggerCloudEndOfYearPurge()">🗑️ Purge</button>
           </div>
@@ -3134,3 +3135,168 @@ window.toggleCloudStrictCodesFromModal = toggleCloudStrictCodesFromModal;
 window.exportCloudDashboardCsv = exportCloudDashboardCsv;
 window.launchTbiFlashForBlockingTopic = launchTbiFlashForBlockingTopic;
 window.exportCloudSocleLsuCsv = exportCloudSocleLsuCsv;
+
+/* ==================== 📊 SYNTHÈSE DE CLASSE 1 PAGE A4 (CONSEIL / RÉUNION PARENTS — v267) ==================== */
+function printCloudClassCouncilSynthesisPdf() {
+  const rows = _getFilteredCloudDashRowsForGroups();
+  if (!rows.length) {
+    phUiToast('Actualise d’abord le tableau de bord Cloud pour générer la synthèse de classe.', 'warn');
+    return;
+  }
+  const profiles = (phCloudLastDashData && Array.isArray(phCloudLastDashData.profiles)) ? phCloudLastDashData.profiles : [];
+  const logs = (phCloudLastDashData && Array.isArray(phCloudLastDashData.logs)) ? phCloudLastDashData.logs : [];
+  const profByCode = {};
+  profiles.forEach(p => { profByCode[String(p.student_code || '').toUpperCase()] = p; });
+
+  const clsLbl = phCloudDashClassFilter === 'ALL' ? 'Toutes classes 4e' : `Classe ${phCloudDashClassFilter}`;
+  const today = new Date().toLocaleDateString('fr-FR');
+  const logoUrl = new URL('assets/logo_cph.png', window.location.href).href;
+
+  // KPIs globaux
+  const nStu = rows.length;
+  const avgBelts = (rows.reduce((s, r) => s + (r.beltsN || 0), 0) / nStu).toFixed(1);
+  const avgEx    = (rows.reduce((s, r) => s + (r.exPracticed || 0), 0) / nStu).toFixed(1);
+  const avgXp    = Math.round(rows.reduce((s, r) => s + (r.xp || 0), 0) / nStu);
+  const clsCodes = new Set(rows.map(r => String(r.code || '').toUpperCase()));
+  const clsLogs  = logs.filter(l => clsCodes.has(String(l.student_code || '').toUpperCase()));
+  const weekAgo  = Date.now() - 7 * 86400000;
+  const active7Set = new Set();
+  clsLogs.forEach(l => {
+    if (l.created_at && Date.parse(l.created_at) >= weekAgo) active7Set.add(String(l.student_code || '').toUpperCase());
+  });
+  const pctActive7 = Math.round((active7Set.size / nStu) * 100);
+
+  // 6 Compétences LSU moyennes de la classe
+  let socleAvgs = [];
+  if (window.PH_SOCLE6 && window.PH_SOCLE6.compute) {
+    const meta = window.PH_SOCLE6.META;
+    const sums = meta.map(() => 0);
+    rows.forEach(r => {
+      const p = profByCode[String(r.code || '').toUpperCase()];
+      const comp = window.PH_SOCLE6.compute((p && p.state_json) ? p.state_json : { keys: {}, ex: {} });
+      comp.forEach((c, idx) => { sums[idx] += c.pct; });
+    });
+    socleAvgs = meta.map((m, idx) => {
+      const pct = Math.round(sums[idx] / nStu);
+      return { ...m, pct, lsu: window.PH_SOCLE6.scoreToLsu(pct) };
+    });
+  }
+
+  // Top 5 pièges diagnostiqués
+  const trapAgg = {};
+  rows.forEach(r => {
+    const p = profByCode[String(r.code || '').toUpperCase()];
+    const dm = (p && p.state_json && p.state_json.keys && p.state_json.keys.ph_maths4e_diag_counts_v1) || {};
+    Object.keys(dm).forEach(tag => {
+      const v = Number(dm[tag]) || 0;
+      if (v <= 0) return;
+      if (!trapAgg[tag]) trapAgg[tag] = { tag, students: 0, occ: 0 };
+      trapAgg[tag].students++;
+      trapAgg[tag].occ += v;
+    });
+  });
+  const topTraps = Object.values(trapAgg).sort((a, b) => b.students - a.students || b.occ - a.occ).slice(0, 5);
+
+  // Groupes de besoin (effectifs & % uniquement — 100 % anonyme pour projection Conseil / Parents !)
+  const ng = buildCloudNeedGroups(rows);
+
+  const css = `
+    @page { size: A4 portrait; margin: 10mm; }
+    * { box-sizing: border-box; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+    body { font-family: 'Segoe UI', Arial, sans-serif; color: #0f172a; margin: 0; font-size: 9pt; line-height: 1.38; }
+    .hdr { display: flex; justify-content: space-between; align-items: center; border-bottom: 3px solid #0f766e; padding-bottom: 8px; margin-bottom: 10px; }
+    .hdr h1 { margin: 2px 0; font-size: 14.5pt; color: #134e4a; }
+    .kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 10px; }
+    .kpi { background: #f8fafc; border: 1.4px solid #cbd5e1; border-radius: 10px; padding: 8px; text-align: center; }
+    .kpi .v { font-size: 14pt; font-weight: 900; color: #1e3a8a; }
+    .kpi .l { font-size: 7.5pt; font-weight: 800; color: #475569; text-transform: uppercase; }
+    .box { border: 1.4px solid #cbd5e1; border-radius: 11px; padding: 10px 13px; margin-bottom: 10px; page-break-inside: avoid; }
+    .box h2 { margin: 0 0 7px; font-size: 10.2pt; color: #1e3a8a; }
+    .bar-row { display: flex; align-items: center; gap: 8px; margin-bottom: 5px; font-size: 8.5pt; }
+    .bar-track { flex: 1; height: 9px; background: #e2e8f0; border-radius: 999px; overflow: hidden; }
+    .grp-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .grp-card { border-radius: 10px; padding: 9px 10px; border: 1.5px solid #cbd5e1; }
+    @media print { .no-print { display: none !important; } }
+  `;
+
+  const html = `<!DOCTYPE html><html lang="fr"><head><meta charset="UTF-8"><title>Synthèse Classe Maths 4e — ${_cloudEsc(clsLbl)}</title><style>${css}</style></head><body>
+    <div class="no-print" style="background:#0f172a; color:#fff; padding:9px 14px; display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+      <strong>📊 Synthèse de Classe 100 % Anonyme (Conseil de Classe / Réunion Parents) — ${_cloudEsc(clsLbl)}</strong>
+      <button type="button" onclick="window.print()" style="padding:6px 14px; border-radius:8px; border:none; background:#16a34a; color:#fff; font-weight:900; cursor:pointer;">🖨️ Imprimer / Enregistrer PDF</button>
+    </div>
+
+    <div class="hdr">
+      <div>
+        <div style="font-size:8pt; font-weight:900; color:#0f766e; text-transform:uppercase; letter-spacing:0.06em;">Collège Paul Hermann • Mathématiques 4<sup>e</sup> • Document de Synthèse Anonyme</div>
+        <h1>📊 Bilan de Classe — ${_cloudEsc(clsLbl)}</h1>
+        <div style="font-size:8.6pt; color:#475569; font-weight:700;">Conseil de classe / Rencontre Parents-Professeurs • Édité le ${today} • Données issues du Portail Maths 4e</div>
+      </div>
+      <img src="${logoUrl}" alt="Collège Paul Hermann" style="height:15mm; width:auto; border-radius:5px; border:1px solid #cbd5e1;">
+    </div>
+
+    <div class="kpi-grid">
+      <div class="kpi"><div class="v">${nStu}</div><div class="l">Élèves suivis</div></div>
+      <div class="kpi"><div class="v" style="color:#15803d;">${pctActive7} %</div><div class="l">Actifs (7 derniers j.)</div></div>
+      <div class="kpi"><div class="v" style="color:#4f46e5;">${avgBelts}</div><div class="l">Ceintures / élève (moy.)</div></div>
+      <div class="kpi"><div class="v" style="color:#d97706;">${avgEx} / 12</div><div class="l">Exerciseurs / élève</div></div>
+    </div>
+
+    ${socleAvgs.length ? `
+      <div class="box">
+        <h2>1. 🎓 Profil de la classe sur les 6 Compétences du Socle (Échelle LSU)</h2>
+        ${socleAvgs.map(a => `
+          <div class="bar-row">
+            <span style="width:128px; font-weight:800;">${a.icon} ${_cloudEsc(a.label)}</span>
+            <div class="bar-track"><div style="height:100%; width:${a.pct}%; background:${a.color};"></div></div>
+            <span style="width:145px; text-align:right; font-weight:900; color:${a.lsu.color};">${a.lsu.emoji} ${a.lsu.short} — ${a.pct} %</span>
+          </div>`).join('')}
+      </div>` : ''}
+
+    <div class="box">
+      <h2>2. 👥 Répartition de la classe par Groupes de Besoin (Anonyme — Différenciation)</h2>
+      <div class="grp-grid">
+        ${ng.map(g => {
+          const pct = Math.round((g.members.length / nStu) * 100);
+          return `<div class="grp-card" style="background:${g.bg}; border-color:${g.border};">
+            <div style="font-size:8.4pt; font-weight:900; color:${g.accent};">${g.icon} ${_cloudEsc(g.title)}</div>
+            <div style="font-size:15pt; font-weight:900; color:#0f172a; margin:4px 0;">${g.members.length} él. <span style="font-size:9.5pt; color:#475569;">(${pct} %)</span></div>
+            <div style="font-size:7.6pt; color:#334155;">${_cloudEsc(g.advice)}</div>
+          </div>`;
+        }).join('')}
+      </div>
+    </div>
+
+    <div class="box" style="border-left:5px solid #dc2626; background:#fef2f2;">
+      <h2 style="color:#991b1b;">3. 🌡️ Points de vigilance &amp; Remédiations engagées en classe</h2>
+      ${topTraps.length ? `
+        <ul style="margin:4px 0 6px 18px; padding:0; font-size:8.6pt;">
+          ${topTraps.map(tr => `<li><strong>${_cloudEsc(tr.tag)}</strong> — repéré chez <strong>${tr.students} élève${tr.students > 1 ? 's' : ''}</strong> (${tr.occ} occurrences) → retravaillé en Questions Flash, Manipulateurs TBI et Fiches 3 niveaux.</li>`).join('')}
+        </ul>` : `<div style="font-size:8.6pt; color:#334155;">Aucun piège récurrent majeur remonté sur la période. Poursuite de l’entraînement spiralé aux automatismes et ceintures de calcul.</div>`}
+      <div style="font-size:8.2pt; color:#1e293b; border-top:1px dashed #fca5a5; padding-top:5px;">
+        <strong>Dispositifs actifs :</strong> Entraînement différencié (45 ceintures CE2→4e + 3 DAN), Parcours Express 10 min, aides Dys (audio lent, règle de lecture, brouillon tactile) et suivi bienveillant sur 12 semaines (Heatmap).
+      </div>
+    </div>
+
+    <div style="text-align:center; font-size:7.6pt; color:#64748b; margin-top:6px;">
+      Collège Paul Hermann • Espace Maths 4e • Synthèse générée sans donnée nominative (100 % conforme RGPD) • Moyenne XP classe : ${avgXp} XP
+    </div>
+  </body></html>`;
+
+  const win = window.open('', '_blank', 'width=940,height=820');
+  if (!win) { phUiToast('Autorise les pop-ups pour imprimer la synthèse de classe.', 'warn'); return; }
+  win.document.open();
+  win.document.write(html);
+  win.document.close();
+  win.focus();
+}
+window.printCloudClassCouncilSynthesisPdf = printCloudClassCouncilSynthesisPdf;
+if (typeof window.registerCmdTool === 'function') {
+  window.registerCmdTool({
+    id: 'tool_council_pdf_v267',
+    cat: '🖨️ PDF',
+    icon: '📊',
+    label: 'Synthèse de Classe 1 page A4 (Conseil de Classe / Réunion Parents)',
+    kw: 'synthese classe conseil parents reunion bilan pdf anonyme lsu 6 competences',
+    run: printCloudClassCouncilSynthesisPdf
+  });
+}

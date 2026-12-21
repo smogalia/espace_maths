@@ -395,7 +395,7 @@ const EX_STORAGE_PREFIX = 'paul_hermann_exerciceur_v1_';
 
       if (advPanel) advPanel.style.display = 'none';
       if (tab === 'aventure') {
-        if (searchWrap) searchWrap.style.display = 'none';
+        if (searchWrap) searchWrap.style.display = 'block';
         if (grid) grid.style.display = 'none';
         if (autoPanel) autoPanel.style.display = 'none';
         if (objPanel) objPanel.style.display = 'none';
@@ -404,7 +404,7 @@ const EX_STORAGE_PREFIX = 'paul_hermann_exerciceur_v1_';
         if (advPanel) advPanel.style.display = 'flex';
         if (typeof window.renderAventurePanel === 'function') window.renderAventurePanel();
       } else if (tab === 'automatismes') {
-        if (searchWrap) searchWrap.style.display = 'none';
+        if (searchWrap) searchWrap.style.display = 'block';
         if (grid) grid.style.display = 'none';
         if (autoPanel) autoPanel.style.display = 'block';
         if (objPanel) objPanel.style.display = 'none';
@@ -412,7 +412,7 @@ const EX_STORAGE_PREFIX = 'paul_hermann_exerciceur_v1_';
         if (defisPanel) defisPanel.style.display = 'none';
         renderAutoPanel();
       } else if (tab === 'objectifs') {
-        if (searchWrap) searchWrap.style.display = 'none';
+        if (searchWrap) searchWrap.style.display = 'block';
         if (grid) grid.style.display = 'none';
         if (autoPanel) autoPanel.style.display = 'none';
         if (objPanel) objPanel.style.display = 'flex';
@@ -420,7 +420,7 @@ const EX_STORAGE_PREFIX = 'paul_hermann_exerciceur_v1_';
         if (defisPanel) defisPanel.style.display = 'none';
         renderObjectifsPanel();
       } else if (tab === 'jeux') {
-        if (searchWrap) searchWrap.style.display = 'none';
+        if (searchWrap) searchWrap.style.display = 'block';
         if (grid) grid.style.display = 'none';
         if (autoPanel) autoPanel.style.display = 'none';
         if (objPanel) objPanel.style.display = 'none';
@@ -432,7 +432,7 @@ const EX_STORAGE_PREFIX = 'paul_hermann_exerciceur_v1_';
           renderStudentGamesPanel();
         }
       } else if (tab === 'defis') {
-        if (searchWrap) searchWrap.style.display = 'none';
+        if (searchWrap) searchWrap.style.display = 'block';
         if (grid) grid.style.display = 'none';
         if (autoPanel) autoPanel.style.display = 'none';
         if (objPanel) objPanel.style.display = 'none';
@@ -449,6 +449,130 @@ const EX_STORAGE_PREFIX = 'paul_hermann_exerciceur_v1_';
         renderStudentPortal();
       }
     }
+
+
+    /* ==================== 🔍 RECHERCHE UNIFIÉE « TOUT-EN-UN » PORTAIL ÉLÈVES (v258) ==================== */
+    const _GS_CH_TO_MANIP = {
+      'produit-en-croix': 'propgraph', 'pythagore': 'pythagore', 'nombres-relatifs': 'tokens',
+      'fractions': 'frac_cutter', 'calcul-litteral-equations': 'eqbal', 'puissances': 'scale_pow10',
+      'thales': 'thales', 'statistiques': 'medetendue', 'probabilites': 'probas',
+      'espace-volumes': 'patrons_3d', 'cosinus': 'trigocercle', 'transformations': 'trans',
+      'grandeurs-composees': 'vitesse', 'arithmetique': 'carrelage', 'triangles-egaux': 'triangles_egaux',
+      'notion-fonction': 'fonctions', 'milieux-cercle-circonscrit': 'cercle',
+      'pensee-informatique-scratch': 'prog_factory', 'modeles-en-barres': 'barres'
+    };
+    const _GS_PREREQ_CHS = new Set(['produit-en-croix', 'pythagore', 'nombres-relatifs', 'fractions', 'calcul-litteral-equations', 'puissances', 'thales', 'statistiques', 'espace-volumes', 'cosinus']);
+    const _GS_QUICK_TOOLS = [
+      { kw: 'tableur excel calc formule somme moyenne brevet', icon: '📊', label: 'Mini-Tableur Interactif Brevet', run: "clearStudentGlobalSearch(); defisSubTab='tableur'; switchStudentTab('defis'); scrollToStudentWorkspace('#stuTableurWrap');" },
+      { kw: 'calculatrice casio ti touches missions arccos', icon: '🧮', label: '15 Missions Calculatrice (Casio/TI)', run: "clearStudentGlobalSearch(); defisSubTab='calc'; switchStudentTab('defis'); scrollToStudentWorkspace('#stuCalcMissionsWrap');" },
+      { kw: 'codages figure geometrie piege angle droit', icon: '📐', label: 'Lire les codages d’une figure (20)', run: "clearStudentGlobalSearch(); defisSubTab='codages'; switchStudentTab('defis'); scrollToStudentWorkspace('#stuCodagesWrap');" },
+      { kw: 'decortiquer probleme lecture enonce ordre grandeur', icon: '🖍️', label: 'Décortiquer un problème (12)', run: "clearStudentGlobalSearch(); defisSubTab='decortiquer'; switchStudentTab('defis'); scrollToStudentWorkspace('#stuDecortWrap');" },
+      { kw: 'oral expliquer micro justification dnb', icon: '🎙️', label: 'Expliquer à l’oral (18 sujets)', run: "clearStudentGlobalSearch(); defisSubTab='oral_studio'; switchStudentTab('defis'); scrollToStudentWorkspace('#stuOralWrap');" },
+      { kw: 'brevet ds blanc examen controle note 20', icon: '📄', label: 'Examens Blancs : Mini-Brevet & DS (/20)', run: "clearStudentGlobalSearch(); defisSubTab='minibrevet'; switchStudentTab('defis'); scrollToStudentWorkspace('#defisPanel');" },
+      { kw: 'dnl english anglais vocabulaire audio bilingue', icon: '🇬🇧', label: 'Maths in English (Parcours DNL)', run: "clearStudentGlobalSearch(); defisSubTab='dnl'; switchStudentTab('defis'); scrollToStudentWorkspace('#stuDnlWrap');" },
+      { kw: 'ceintures calcul mental tables cm1 cm2 6e 5e 4e dan', icon: '🥋', label: 'Ceintures de Calcul Multi-Niveaux', run: "clearStudentGlobalSearch(); defisSubTab='belts'; switchStudentTab('defis'); scrollToStudentWorkspace('#defisPanel');" },
+      { kw: 'flashcards swipe anki cartes formules memoire', icon: '🃏', label: 'Flashcards Swipe & 3D', run: "clearStudentGlobalSearch(); defisSubTab='fc_swipe'; switchStudentTab('defis'); scrollToStudentWorkspace('#stuSwipeFcWrap');" },
+      { kw: 'redaction guidee demonstration pythagore thales cosinus', icon: '✍️', label: 'Rédaction guidée (14 modèles)', run: "clearStudentGlobalSearch(); defisSubTab='redaction'; switchStudentTab('defis'); scrollToStudentWorkspace('#defisPanel');" },
+      { kw: 'duel duo 2 joueurs binome tablette', icon: '⚔️', label: 'Duel Local Duo (2 Joueurs)', run: "clearStudentGlobalSearch(); window.PH_V245 && window.PH_V245.openDuo();" },
+      { kw: 'memento poche formulaire pdf imprimer cahier', icon: '📖', label: 'Mémento de Poche 4e (PDF A4)', run: "clearStudentGlobalSearch(); window.PH_V245 && window.PH_V245.openMementoPdf(false);" },
+      { kw: 'cahier vacances livret revision 5 seances pdf imprimer brevet', icon: '☀️', label: 'Cahier de Vacances / Livret Révision (PDF)', run: "clearStudentGlobalSearch(); window.PH_LIVRET_264 && window.PH_LIVRET_264.open({scope:'unlocked'});" },
+      { kw: 'escape game piton fournaise volcan reunion mission 6 balises aventure', icon: '🌋', label: 'Grand Escape Game : Piton de la Fournaise', run: "clearStudentGlobalSearch(); window.PH_ESCAPE_267 && window.PH_ESCAPE_267.open('full');" },
+      { kw: 'flashcards papier a4 decouper pliable recto verso imprimer dnl', icon: '🃏', label: 'Flashcards Papier A4 à découper (PDF)', run: "clearStudentGlobalSearch(); window.PH_V270 && window.PH_V270.printFlashcardsPdf({scope:'unlocked', layout:'fold'});" },
+      { kw: 'histoire mathematiciens euler pythagore thales quiz qui suis je portraits', icon: '🏛️', label: 'Galerie Histoire des Maths (57 fiches + Quiz)', run: "window.location.href='mathematiciens.html';" },
+      { kw: 'scratch tortue lutin polygone angle exterieur triangle equilateral 120 etoile spirale', icon: '🐢', label: 'Simulateur Scratch Tortue (8 Défis Brevet)', run: "clearStudentGlobalSearch(); defisSubTab='scratch_tortue'; switchStudentTab('defis'); scrollToStudentWorkspace('#stuScratchTurtleWrap');" },
+      { kw: 'reperage coordonnees abscisse ordonnee placer point symetrie axiale centrale translation quadrillage', icon: '📍', label: 'Repérage & Transformations sur Quadrillage', run: "clearStudentGlobalSearch(); defisSubTab='reperage'; switchStudentTab('defis'); scrollToStudentWorkspace('#stuReperageWrap');" },
+      { kw: 'motus sutom wordle vocabulaire definitions mots mysteres lettres 4e', icon: '🟩', label: 'Motus Maths 4e (Déduction + Mot du jour)', run: "clearStudentGlobalSearch(); defisSubTab='motus'; switchStudentTab('defis'); scrollToStudentWorkspace('#stuMotusWrap');" },
+      { kw: 'bataille fractions comparer plus grand denominateur barres negatifs jeu 4e', icon: '🃏', label: 'Bataille de Fractions (Solo / 2 Joueurs)', run: "clearStudentGlobalSearch(); defisSubTab='bataille_frac'; switchStudentTab('defis'); scrollToStudentWorkspace('#stuBatailleFracWrap');" },
+      { kw: 'modeles en barres schema singapour partage ecart fraction equation dnl ch19 probleme', icon: '🧱', label: 'Défi Modèles en Barres (Ch. 19 + DNL)', run: "clearStudentGlobalSearch(); defisSubTab='barres_ch19'; switchStudentTab('defis'); scrollToStudentWorkspace('#stuBarresWrap');" },
+      { kw: 'fonction image antecedent tableau lecture graphique tracer droite affine dnl ch16', icon: '📈', label: 'Défi Notion de Fonction (Ch. 16 + DNL)', run: "clearStudentGlobalSearch(); defisSubTab='fonctions_ch16'; switchStudentTab('defis'); scrollToStudentWorkspace('#stuFonctionsWrap');" },
+      { kw: 'cercle circonscrit diametre hypotenuse rayon droite milieux cocycliques equerre ch17', icon: '⭕', label: 'Défi Cercle Circonscrit & Milieux (Ch. 17 + DNL)', run: "clearStudentGlobalSearch(); defisSubTab='cercle_ch17'; switchStudentTab('defis'); scrollToStudentWorkspace('#stuCercleWrap');" }
+    ];
+
+    function clearStudentGlobalSearch() {
+      const inp = document.getElementById('studentSearch');
+      const panel = document.getElementById('stuGlobalSearchPanel');
+      if (inp) inp.value = '';
+      if (panel) { panel.style.display = 'none'; panel.innerHTML = ''; }
+      if (currentTab === 'exerciceurs' || currentTab === 'methodes') renderStudentPortal();
+    }
+
+    function onStudentGlobalSearchInput() {
+      const inp = document.getElementById('studentSearch');
+      const panel = document.getElementById('stuGlobalSearchPanel');
+      const rawQ = inp ? inp.value.trim() : '';
+      const q = normSearch(rawQ);
+
+      if (currentTab === 'exerciceurs' || currentTab === 'methodes') {
+        renderStudentPortal();
+      }
+      if (!panel) return;
+      if (q.length < 2) {
+        panel.style.display = 'none';
+        panel.innerHTML = '';
+        return;
+      }
+
+      const tokens = q.split(/\s+/).filter(Boolean);
+      const matchStr = (hay) => tokens.every(tok => normSearch(hay).includes(tok));
+
+      const matchedChs = (CHAPTERS || []).filter(ch => {
+        const dnl = (window.PH_DNL_LEX && window.PH_DNL_LEX.BY_CHAPTER && window.PH_DNL_LEX.BY_CHAPTER[ch.id]) || null;
+        const ex = getExForChapterId(ch.id);
+        const hay = `${ch.tag} ${ch.title} ${ch.description || ''} ${ch.id} ${ex ? ex.title : ''} ${dnl ? dnl.enTitle + ' ' + dnl.terms.map(t => t.en + ' ' + t.fr).join(' ') : ''}`;
+        return matchStr(hay);
+      }).slice(0, 6);
+
+      const matchedTools = _GS_QUICK_TOOLS.filter(t => matchStr(t.label + ' ' + t.kw)).slice(0, 5);
+
+      if (!matchedChs.length && !matchedTools.length) {
+        panel.innerHTML = `
+          <div class="stu-gsearch-hdr">
+            <span>🔍 Recherche « <strong>${escapeHtml(rawQ)}</strong> » — aucun thème trouvé</span>
+            <button type="button" class="btn btn-secondary" style="padding:3px 9px; font-size:0.75rem;" onclick="clearStudentGlobalSearch()">✕ Effacer</button>
+          </div>`;
+        panel.style.display = 'flex';
+        return;
+      }
+
+      panel.innerHTML = `
+        <div class="stu-gsearch-hdr">
+          <span>🔍 Accès direct tout-en-un pour « <strong>${escapeHtml(rawQ)}</strong> » (${matchedChs.length + matchedTools.length} résultat${matchedChs.length + matchedTools.length > 1 ? 's' : ''})</span>
+          <button type="button" class="btn btn-secondary" style="padding:3px 9px; font-size:0.75rem;" onclick="clearStudentGlobalSearch()">✕ Fermer</button>
+        </div>
+        ${matchedChs.length ? `
+          <div class="stu-gsearch-list">
+            ${matchedChs.map(ch => {
+              const unlocked = _accChOk(ch.id);
+              const ex = getExForChapterId(ch.id);
+              const mId = _GS_CH_TO_MANIP[ch.id] || 'home';
+              const hasPre = _GS_PREREQ_CHS.has(ch.id);
+              return `
+                <div class="stu-gsearch-row ${unlocked ? '' : 'is-locked'}">
+                  <div class="stu-gsearch-ch-info">
+                    <strong>${unlocked ? '' : '🔒 '}${escapeHtml(ch.tag)} — ${escapeHtml(ch.title)}</strong>
+                    ${!unlocked ? '<span style="font-size:0.72rem; color:#92400e; font-weight:800;">Bientôt ouvert en classe</span>' : ''}
+                  </div>
+                  ${unlocked ? `
+                    <div class="stu-gsearch-actions">
+                      <button type="button" class="btn btn-secondary" onclick="clearStudentGlobalSearch(); openStudentMethod('${ch.id}')">📖 Fiche</button>
+                      <button type="button" class="btn btn-success" onclick="clearStudentGlobalSearch(); window.PH_EXPRESS_10 && window.PH_EXPRESS_10.open('${ch.id}')">⚡ 10 min</button>
+                      ${ex ? `<a class="btn btn-primary" style="text-decoration:none;" href="${escapeHtml(buildStudentExUrl(ex.file))}">🎮 Exerciseur</a>` : ''}
+                      <button type="button" class="btn btn-secondary" onclick="clearStudentGlobalSearch(); window.openManipLab && window.openManipLab('${mId}')">🧱 Manip</button>
+                      <button type="button" class="btn btn-secondary" onclick="clearStudentGlobalSearch(); defisSubTab='fc_swipe'; switchStudentTab('defis'); setTimeout(()=>{ window.PH_SWIPE_FC && window.PH_SWIPE_FC.init('${ch.id}'); scrollToStudentWorkspace('#stuSwipeFcWrap'); }, 40);">🃏 Swipe</button>
+                      ${hasPre ? `<button type="button" class="btn btn-secondary" onclick="clearStudentGlobalSearch(); defisSubTab='prereq'; switchStudentTab('defis'); scrollToStudentWorkspace('#stuPrereqWrap');">🧭 Prérequis</button>` : ''}
+                    </div>` : ''}
+                </div>`;
+            }).join('')}
+          </div>` : ''}
+        ${matchedTools.length ? `
+          <div class="stu-gsearch-tools">
+            <span style="font-size:0.74rem; font-weight:900; color:var(--text-muted,#64748b); align-self:center;">🛠️ Ateliers :</span>
+            ${matchedTools.map(t => `<button type="button" class="btn btn-secondary" style="padding:5px 10px; font-size:0.78rem;" onclick="${t.run}">${t.icon} ${escapeHtml(t.label)}</button>`).join('')}
+          </div>` : ''}`;
+      panel.style.display = 'flex';
+    }
+    window.onStudentGlobalSearchInput = onStudentGlobalSearchInput;
+    window.clearStudentGlobalSearch = clearStudentGlobalSearch;
 
     function renderStudentPortal() {
       const grid = document.getElementById('portalGrid');
@@ -4301,7 +4425,12 @@ const EX_STORAGE_PREFIX = 'paul_hermann_exerciceur_v1_';
             ` : '')}
           </div>`;
       } else if (defisSubTab === 'enigma') {
-        inner = typeof renderStudentEnigmaHtml === 'function' ? renderStudentEnigmaHtml() : '';
+        if (typeof renderStudentEnigmaHtml === 'function') {
+          inner = renderStudentEnigmaHtml();
+        } else {
+          inner = `<div class="boss-card" style="text-align:center; padding:22px; font-weight:800; color:#475569;">⏳ Chargement de l’Énigme de la semaine…</div>`;
+          if (window.PH_LAZY && window.PH_LAZY.ensureBundleOutils) window.PH_LAZY.ensureBundleOutils().then(() => renderDefisPanel());
+        }
       } else if (defisSubTab === 'balance') {
         inner = `<div class="boss-card"><div id="stuBalWrap" style="display:flex; flex-direction:column; gap:12px;"></div></div>`;
         setTimeout(() => { if (typeof window.startBalanceEq === 'function') window.startBalanceEq(true, 'stuBalWrap'); }, 15);
@@ -4332,15 +4461,40 @@ const EX_STORAGE_PREFIX = 'paul_hermann_exerciceur_v1_';
         inner = `<div class="boss-card"><div id="stuRedacWrap" style="display:flex; flex-direction:column; gap:11px;"></div></div>`;
         setTimeout(() => { if (typeof window.startRedaction === 'function') window.startRedaction(null, true, 'stuRedacWrap'); }, 15);
       } else if (defisSubTab === 'scratch') {
-        inner = `<div class="boss-card"><div id="stuScratchWrap" style="display:flex; flex-direction:column; gap:12px;"></div></div>`;
-        setTimeout(() => {
+        inner = `<div class="boss-card"><div id="stuScratchWrap" style="display:flex; flex-direction:column; gap:12px;"><div style="text-align:center; padding:18px; font-weight:800; color:#475569;">⏳ Chargement des Blocs Scratch…</div></div></div>`;
+        const _runScr = () => {
           if (typeof loadScratchChallenge === 'function') {
             scratchOrdState.targetId = 'stuScratchWrap';
             scratchOrdState.isStudent = true;
             if (!scratchOrdState.order.length) loadScratchChallenge(0, true, 'stuScratchWrap');
             else renderScratchOrderUI();
           }
+        };
+        setTimeout(() => {
+          if (typeof loadScratchChallenge === 'function') _runScr();
+          else if (window.PH_LAZY && window.PH_LAZY.ensureBundleOutils) window.PH_LAZY.ensureBundleOutils().then(_runScr);
         }, 15);
+      } else if (defisSubTab === 'scratch_tortue') {
+        inner = `<div class="boss-card"><div id="stuScratchTurtleWrap" style="display:flex; flex-direction:column; gap:11px;"></div></div>`;
+        setTimeout(() => { if (window.PH_SCRATCH_TURTLE && window.PH_SCRATCH_TURTLE.render) window.PH_SCRATCH_TURTLE.render('stuScratchTurtleWrap'); }, 15);
+      } else if (defisSubTab === 'reperage') {
+        inner = `<div class="boss-card"><div id="stuReperageWrap" style="display:flex; flex-direction:column; gap:11px;"></div></div>`;
+        setTimeout(() => { if (window.PH_REPERAGE_278 && window.PH_REPERAGE_278.render) window.PH_REPERAGE_278.render('stuReperageWrap'); }, 15);
+      } else if (defisSubTab === 'motus') {
+        inner = `<div class="boss-card"><div id="stuMotusWrap" class="motus-wrap"></div></div>`;
+        setTimeout(() => { if (window.PH_MOTUS_281 && window.PH_MOTUS_281.render) window.PH_MOTUS_281.render('stuMotusWrap'); }, 15);
+      } else if (defisSubTab === 'bataille_frac') {
+        inner = `<div class="boss-card"><div id="stuBatailleFracWrap" class="bf-wrap"></div></div>`;
+        setTimeout(() => { if (window.PH_BAT_FRAC && window.PH_BAT_FRAC.render) window.PH_BAT_FRAC.render('stuBatailleFracWrap'); }, 15);
+      } else if (defisSubTab === 'barres_ch19') {
+        inner = `<div class="boss-card"><div id="stuBarresWrap" class="br-wrap"></div></div>`;
+        setTimeout(() => { if (window.PH_BARRES_290 && window.PH_BARRES_290.render) window.PH_BARRES_290.render('stuBarresWrap'); }, 15);
+      } else if (defisSubTab === 'fonctions_ch16') {
+        inner = `<div class="boss-card"><div id="stuFonctionsWrap" class="fn-wrap"></div></div>`;
+        setTimeout(() => { if (window.PH_FONCTIONS_294 && window.PH_FONCTIONS_294.render) window.PH_FONCTIONS_294.render('stuFonctionsWrap'); }, 15);
+      } else if (defisSubTab === 'cercle_ch17') {
+        inner = `<div class="boss-card"><div id="stuCercleWrap" class="cc-wrap"></div></div>`;
+        setTimeout(() => { if (window.PH_CERCLE_294 && window.PH_CERCLE_294.render) window.PH_CERCLE_294.render('stuCercleWrap'); }, 15);
       } else if (defisSubTab === 'tableur') {
         inner = `<div class="boss-card"><div id="stuTableurWrap" style="display:flex; flex-direction:column; gap:11px;"></div></div>`;
         setTimeout(() => { if (window.PH_ATELIERS_237 && window.PH_ATELIERS_237.renderTableur) window.PH_ATELIERS_237.renderTableur('stuTableurWrap'); }, 15);
@@ -4367,21 +4521,18 @@ const EX_STORAGE_PREFIX = 'paul_hermann_exerciceur_v1_';
           }
         }, 15);
       } else if (defisSubTab === 'taches') {
-        inner = `<div class="boss-card"><div id="stuTachesWrap" style="display:flex; flex-direction:column; gap:12px;"></div></div>`;
+        inner = `<div class="boss-card"><div id="stuTachesWrap" style="display:flex; flex-direction:column; gap:12px;"><div style="text-align:center; padding:18px; font-weight:800; color:#475569;">⏳ Chargement des Tâches Complexes…</div></div></div>`;
+        const _runTc = () => { if (typeof tcState !== 'undefined') { tcState.isStudent = true; if (typeof renderComplexTasksUI === 'function') renderComplexTasksUI('stuTachesWrap'); } };
         setTimeout(() => {
-          if (typeof tcState !== 'undefined') {
-            tcState.isStudent = true;
-            if (typeof renderComplexTasksUI === 'function') renderComplexTasksUI('stuTachesWrap');
-          }
+          if (typeof renderComplexTasksUI === 'function') _runTc();
+          else if (window.PH_LAZY && window.PH_LAZY.ensureBundleOutils) window.PH_LAZY.ensureBundleOutils().then(_runTc);
         }, 15);
       } else if (defisSubTab === 'dictation') {
-        inner = `<div class="boss-card"><div id="stuDictationWrap"></div></div>`;
+        inner = `<div class="boss-card"><div id="stuDictationWrap"><div style="text-align:center; padding:18px; font-weight:800; color:#475569;">⏳ Chargement du Calcul Dicté Audio…</div></div></div>`;
+        const _runDict = () => { if (typeof dictState !== 'undefined') { dictState.targetElId = 'stuDictationWrap'; dictState.isStudent = true; if (typeof renderDictationUI === 'function') renderDictationUI(); } };
         setTimeout(() => {
-          if (typeof dictState !== 'undefined') {
-            dictState.targetElId = 'stuDictationWrap';
-            dictState.isStudent = true;
-            if (typeof renderDictationUI === 'function') renderDictationUI();
-          }
+          if (typeof renderDictationUI === 'function') _runDict();
+          else if (window.PH_LAZY && window.PH_LAZY.ensureBundleOutils) window.PH_LAZY.ensureBundleOutils().then(_runDict);
         }, 15);
       } else if (defisSubTab === 'calc') {
         inner = `<div class="boss-card"><div id="stuCalcMissionsWrap" style="display:flex; flex-direction:column; gap:11px;"></div></div>`;
@@ -4498,7 +4649,7 @@ const EX_STORAGE_PREFIX = 'paul_hermann_exerciceur_v1_';
       const defisCatMap = {
         daily: 'evals', prepds: 'evals', boss: 'evals', belts: 'evals', can: 'evals', dsblanc: 'evals', dictation: 'evals',
         trouve_erreur: 'erreurs', copieerr: 'erreurs', decortiquer: 'erreurs', codages: 'erreurs', taches: 'erreurs', tachecomp: 'erreurs', pieges: 'erreurs', vraifaux: 'erreurs', enigma: 'erreurs',
-        redaction: 'ateliers', tableur: 'ateliers', oral_studio: 'ateliers', flashcards: 'ateliers', fc_swipe: 'ateliers', scratch: 'ateliers', dnl: 'ateliers', balance: 'ateliers', calc: 'ateliers', padlock: 'ateliers', ceb: 'ateliers',
+        redaction: 'ateliers', tableur: 'ateliers', oral_studio: 'ateliers', flashcards: 'ateliers', fc_swipe: 'ateliers', scratch: 'ateliers', scratch_tortue: 'ateliers', reperage: 'ateliers', motus: 'ateliers', bataille_frac: 'ateliers', barres_ch19: 'ateliers', fonctions_ch16: 'ateliers', cercle_ch17: 'ateliers', dnl: 'ateliers', balance: 'ateliers', calc: 'ateliers', padlock: 'ateliers', ceb: 'ateliers',
         errors: 'suivi', badges: 'suivi'
       };
       const curDefisCat = defisCatMap[defisSubTab] || 'evals';
@@ -4550,6 +4701,13 @@ const EX_STORAGE_PREFIX = 'paul_hermann_exerciceur_v1_';
         ateliers: `
           <button type="button" class="defis-subbtn ${defisSubTab === 'redaction' ? 'active' : ''}" onclick="defisSubTab='redaction'; renderDefisPanel();">✍️ Rédaction guidée (14)</button>
           <button type="button" class="defis-subbtn ${defisSubTab === 'fc_swipe' || defisSubTab === 'flashcards' ? 'active' : ''}" onclick="defisSubTab='fc_swipe'; renderDefisPanel();">🃏 Flashcards Swipe &amp; 3D</button>
+          <button type="button" class="defis-subbtn ${defisSubTab === 'fonctions_ch16' ? 'active' : ''}" onclick="defisSubTab='fonctions_ch16'; renderDefisPanel();">📈 Fonctions (Ch. 16)</button>
+          <button type="button" class="defis-subbtn ${defisSubTab === 'cercle_ch17' ? 'active' : ''}" onclick="defisSubTab='cercle_ch17'; renderDefisPanel();">⭕ Cercle &amp; Milieux (Ch. 17)</button>
+          <button type="button" class="defis-subbtn ${defisSubTab === 'barres_ch19' ? 'active' : ''}" onclick="defisSubTab='barres_ch19'; renderDefisPanel();">🧱 Barres (Ch. 19)</button>
+          <button type="button" class="defis-subbtn ${defisSubTab === 'bataille_frac' ? 'active' : ''}" onclick="defisSubTab='bataille_frac'; renderDefisPanel();">🃏 Bataille Fractions</button>
+          <button type="button" class="defis-subbtn ${defisSubTab === 'motus' ? 'active' : ''}" onclick="defisSubTab='motus'; renderDefisPanel();">🟩 Motus Maths (42)</button>
+          <button type="button" class="defis-subbtn ${defisSubTab === 'reperage' ? 'active' : ''}" onclick="defisSubTab='reperage'; renderDefisPanel();">📍 Repérage &amp; Transf.</button>
+          <button type="button" class="defis-subbtn ${defisSubTab === 'scratch_tortue' ? 'active' : ''}" onclick="defisSubTab='scratch_tortue'; renderDefisPanel();">🐢 Scratch Tortue (8 Défis)</button>
           <button type="button" class="defis-subbtn ${defisSubTab === 'scratch' ? 'active' : ''}" onclick="defisSubTab='scratch'; renderDefisPanel();">🐱 Blocs Scratch (10)</button>
           <button type="button" class="defis-subbtn ${defisSubTab === 'tableur' ? 'active' : ''}" onclick="defisSubTab='tableur'; renderDefisPanel();">📊 Mini-Tableur Brevet</button>
           <button type="button" class="defis-subbtn ${defisSubTab === 'calc' ? 'active' : ''}" onclick="defisSubTab='calc'; renderDefisPanel();">🧮 15 Missions Calculatrice</button>
@@ -4557,6 +4715,7 @@ const EX_STORAGE_PREFIX = 'paul_hermann_exerciceur_v1_';
           <button type="button" class="defis-subbtn ${defisSubTab === 'dnl' ? 'active' : ''}" onclick="defisSubTab='dnl'; renderDefisPanel();">🇬🇧 Maths in English (DNL)</button>`,
         suivi: `
           <button type="button" class="defis-subbtn ${defisSubTab === 'errors' ? 'active' : ''}" onclick="defisSubTab='errors'; prepareErrCleanItem(); renderDefisPanel();">🧹 Carnet erreurs (${loadErrorNotebook().length})</button>
+          <button type="button" class="defis-subbtn" style="border-color:#fb923c;" onclick="window.PH_ESCAPE_267 && window.PH_ESCAPE_267.open('full')">🌋 Escape Game Piton</button>
           <button type="button" class="defis-subbtn" onclick="window.PH_V245 && window.PH_V245.openDuo()">⚔️ Duel Local Duo (2 J)</button>
           <button type="button" class="defis-subbtn" onclick="window.PH_V245 && window.PH_V245.openMementoPdf(false)">📖 Mémento Poche (PDF)</button>
           <button type="button" class="defis-subbtn ${defisSubTab === 'badges' ? 'active' : ''}" onclick="defisSubTab='badges'; renderDefisPanel();">🏔️ Badges &amp; Piton</button>`
@@ -4567,7 +4726,7 @@ const EX_STORAGE_PREFIX = 'paul_hermann_exerciceur_v1_';
         minibrevet: '📄 Mini-Brevet (/20)', dsblanc: '📝 DS Blanc', dictation: '🎙️ Calcul Dicté', trouve_erreur: '🕵️ Trouve l’erreur',
         copieerr: '🔍 Copie Ligne fausse', taches: '🧩 Tâches Complexes', tachecomp: '🧩 Tâches Interactives',
         pieges: '🎯 Pièges 4e', vraifaux: '⚡ Vrai/Faux', enigma: '💡 Énigme', redaction: '✍️ Rédaction guidée', fc_swipe: '⚡ Flashcards Swipe', flashcards: '🃏 Flashcards',
-        scratch: '🐱 Blocs Scratch', dnl: '🇬🇧 Maths in English', balance: '⚖️ Balance Équations',
+        scratch_tortue: '🐢 Scratch Tortue', reperage: '📍 Repérage & Transf.', motus: '🟩 Motus Maths', bataille_frac: '🃏 Bataille Fractions', barres_ch19: '🧱 Barres Ch. 19', fonctions_ch16: '📈 Fonctions Ch. 16', cercle_ch17: '⭕ Cercle Ch. 17', scratch: '🐱 Blocs Scratch', dnl: '🇬🇧 Maths in English', balance: '⚖️ Balance Équations',
         tableur: '📊 Mini-Tableur Brevet', codages: '📐 Lire les codages (20)', oral_studio: '🎙️ Expliquer à l’oral', decortiquer: '🖍️ Décortiquer un problème', calc: '🧮 15 Missions Calculatrice', errors: '🧹 Carnet erreurs', badges: '🏔️ Badges', padlock: '🔐 Cadenas', ceb: '🔢 Compte est Bon'
       };
       if (typeof saveLastStudentActivity === 'function') {
@@ -4694,6 +4853,10 @@ const EX_STORAGE_PREFIX = 'paul_hermann_exerciceur_v1_';
       if (!_accChOk(chId)) { _accLockedNotice(ch.title); return; }
       activeMethodChapter = ch;
       stuMethodMode = 'normal';
+      const dnlH = document.getElementById('stuMethodDnlHost');
+      if (dnlH) { dnlH.style.display = 'none'; dnlH.innerHTML = ''; }
+      const dnlB = document.getElementById('btnStuMethodDnl');
+      if (dnlB) dnlB.classList.remove('btn-indigo');
       document.getElementById('studentMethodTitle').innerHTML = `📖 Fiche Méthode — ${escapeHtml(ch.title)}`;
       renderStudentMethodBody();
       const ex = getExForChapterId(ch.id);
@@ -4780,6 +4943,24 @@ const EX_STORAGE_PREFIX = 'paul_hermann_exerciceur_v1_';
       if (manipParam) {
         setTimeout(() => { if (typeof window.openManipLab === 'function') window.openManipLab(manipParam); }, 180);
       }
+      const openParam = (params.get('open') || '').trim().toLowerCase();
+      if (openParam) {
+        setTimeout(() => {
+          if (openParam === 'escape' && window.PH_ESCAPE_267) window.PH_ESCAPE_267.open('full');
+          else if (openParam === 'escape_express' && window.PH_ESCAPE_267) window.PH_ESCAPE_267.open('express');
+          else if (openParam === 'duo' && window.PH_V245) window.PH_V245.openDuo();
+          else if (openParam === 'memento' && window.PH_V245) window.PH_V245.openMementoPdf(false);
+          else if (openParam === 'livret' && window.PH_LIVRET_264) window.PH_LIVRET_264.open({ scope: 'unlocked' });
+          else if (openParam === 'flashcards_a4' && window.PH_V270) window.PH_V270.printFlashcardsPdf({ scope: 'unlocked', layout: 'fold' });
+          else if (openParam === 'exam_plan' && window.PH_V270) window.PH_V270.openExamPlan();
+          else if (openParam === 'reperage' && window.PH_REPERAGE_278) window.PH_REPERAGE_278.openTbi('mix');
+          else if (openParam === 'motus' && window.PH_MOTUS_281) window.PH_MOTUS_281.openTbi('daily');
+          else if (openParam === 'bataille_frac' && window.PH_BAT_FRAC) window.PH_BAT_FRAC.openTbi(2);
+          else if (openParam === 'barres' && window.PH_BARRES_290) window.PH_BARRES_290.openTbi('mix');
+          else if (openParam === 'fonctions' && window.PH_FONCTIONS_294) window.PH_FONCTIONS_294.openTbi('mix');
+          else if (openParam === 'cercle' && window.PH_CERCLE_294) window.PH_CERCLE_294.openTbi('mix');
+        }, 260);
+      }
       const tabParam = params.get('tab');
       const chParam = params.get('ch');
       const modeParam = params.get('mode');
@@ -4796,6 +4977,9 @@ const EX_STORAGE_PREFIX = 'paul_hermann_exerciceur_v1_';
         switchStudentTab('defis');
         if (subParam === 'belts' && beltParam && typeof startStudentBelt === 'function') {
           startStudentBelt(beltParam);
+        }
+        if (['scratch_tortue', 'prereq', 'codages', 'oral_studio', 'tableur', 'calc', 'decortiquer', 'dnl', 'fc_swipe', 'reperage', 'motus', 'bataille_frac', 'barres_ch19', 'fonctions_ch16', 'cercle_ch17'].includes(subParam)) {
+          scrollToStudentWorkspace('#defisPanel');
         }
       } else if (tabParam === 'automatismes') {
         if (modeParam === 'dnb') autoQuiz.mode = 'dnb';

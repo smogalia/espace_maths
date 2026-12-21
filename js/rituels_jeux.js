@@ -5066,6 +5066,36 @@ function updateMissionPreview() {
     return;
   }
 
+  const QUICK_MISSIONS = {
+    escape:         { url: 'eleves.html?open=escape',          title: '🌋 Escape Game : Piton de la Fournaise (6 balises)',       lines: ['🌋 MISSION ESCAPE GAME 4e — PITON DE LA FOURNAISE (6 balises)', '📌 Résous les 6 énigmes (Relatifs, Fractions, Pythagore, Équations, Puissances, Vitesse) pour trouver le code d’alerte final !', '🏅 Imprime ou montre ton Diplôme « Sauveur du Piton » en fin de partie.'] },
+    escape_express: { url: 'eleves.html?open=escape_express',  title: '🌱 Escape Game Express (4 balises début d’année)',         lines: ['🌱 MISSION ESCAPE GAME EXPRESS 4e (4 balises)', '📌 Sécurise les 4 capteurs (Relatifs, Fractions, Pythagore, Équations).'] },
+    scratch_tortue: { url: 'eleves.html?tab=defis&sub=scratch_tortue', title: '🐢 Simulateur Scratch Tortue (8 Défis Brevet)',    lines: ['🐢 MISSION SCRATCH TORTUE 4e (Ch. 18)', '📌 Valide au moins les 3 premiers défis (Carré, Triangle équilatéral piège 120°, Hexagone) !'] },
+    reperage:       { url: 'eleves.html?tab=defis&sub=reperage', title: '📍 Repérage & Transformations sur Quadrillage',          lines: ['📍 MISSION REPÉRAGE & TRANSFORMATIONS 4e', '📌 Entraîne-toi directement sur le quadrillage interactif (Points, Symétries, Translation).'] },
+    prereq:         { url: 'eleves.html?tab=defis&sub=prereq', title: '🧭 Tests de Positionnement Prérequis (5e → 4e)',           lines: ['🧭 MISSION POSITIONNEMENT PRÉREQUIS (5e → 4e)', '📌 Fais le diagnostic express en 5 questions (3 min) avant le prochain chapitre !'] },
+    duo:            { url: 'eleves.html?open=duo',             title: '⚔️ Duel Local Duo (2 Joueurs sur un écran)',               lines: ['⚔️ DÉFI DUEL LOCAL DUO 4e (en binôme)', '📌 Choisissez un thème et jouez en mode Face-à-face 180° ou Côte-à-côte !'] },
+    flashcards_a4:  { url: 'eleves.html?open=flashcards_a4',   title: '🃏 Flashcards Papier A4 à découper (PDF)',                 lines: ['🃏 RÉVISION SANS ÉCRAN — FLASHCARDS PAPIER A4', '📌 Imprime la planche (mode Pliable 1 face ou Recto-Verso Miroir), découpe et révise tes formules !'] },
+    fonctions:      { url: 'eleves.html?open=fonctions',       title: '📈 Défi Notion de Fonction — Ch. 16',                        lines: ['📈 MISSION NOTION DE FONCTION 4e (Ch. 16)', '📌 Travaille images, antécédents, lecture graphique et tracé de droite !', '💡 Active le bouton 🇬🇧 DNL si tu veux lire aussi les consignes en anglais.'] },
+    cercle:         { url: 'eleves.html?open=cercle',          title: '⭕ Défi Cercle Circonscrit & Milieux — Ch. 17',            lines: ['⭕ MISSION CERCLE CIRCONSCRIT & MILIEUX 4e (Ch. 17)', '📌 Vérifie les deux conditions (diamètre + sommet sur le cercle), le rayon et la droite des milieux !', '💡 Attention aux pièges visuels des figures !'] },
+    barres:         { url: 'eleves.html?open=barres',          title: '🧱 Défi Modèles en Barres — Ch. 19',                       lines: ['🧱 MISSION MODÈLES EN BARRES 4e (Ch. 19 — Singapour)', '📌 Résous au moins 4 problèmes guidés en 2 étapes (schéma en barres puis calcul).', '💡 Essaie aussi l’option 🇬🇧 DNL pour t’entraîner sur les énoncés en anglais !'] },
+    bataille_frac:  { url: 'eleves.html?open=bataille_frac',   title: '🃏 Bataille de Fractions (Solo / 2 Joueurs)',             lines: ['🃏 MISSION BATAILLE DE FRACTIONS 4e (Ch. 4)', '📌 Réussis au moins 8/10 au Niveau 2 (multiples) ou Niveau 3 (dénominateurs quelconques & négatifs) !', '💡 Observe bien les barres au même dénominateur lors de chaque correction.'] },
+    motus:          { url: 'eleves.html?open=motus',           title: '🟩 Motus Maths 4e (Déduction vocabulaire)',                lines: ['🟩 MISSION MOTUS MATHS 4e (Défi vocabulaire)', '📌 Trouve le mot mathématique du jour en 6 essais sans traduction anglaise !', '🏅 Valide au moins 2 mots et retiens bien leurs définitions.'] },
+    livret:         { url: 'eleves.html?open=livret',          title: '☀️ Cahier de Vacances / Livret de Révision (5 séances PDF)', lines: ['☀️ CAHIER DE RÉVISION 4e (5 séances × 15 min + Corrigé détachable)', '📌 Imprime ton livret sur mesure et réalise 1 séance tous les 2–3 jours.'] }
+  };
+  if (QUICK_MISSIONS[mType]) {
+    const qm = QUICK_MISSIONS[mType];
+    relUrl = qm.url;
+    titleDesc = qm.title;
+    let fullUrl = relUrl;
+    try { fullUrl = new URL(relUrl, window.location.href).href; } catch (e) {}
+    pronoteLines = [
+      ...qm.lines,
+      msg ? `💬 Message du prof : ${msg}` : '',
+      `🔗 Lien direct : ${fullUrl}`
+    ].filter(Boolean).join('\n');
+    renderMissionOutputs(relUrl, fullUrl, titleDesc, pronoteLines);
+    return;
+  }
+
   if (mType === 'can') {
     relUrl = `eleves.html?tab=defis&sub=can`;
     titleDesc = 'Course aux Nombres (30 questions • 9 min)';

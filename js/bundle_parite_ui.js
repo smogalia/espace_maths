@@ -373,7 +373,7 @@
     stat: { label: '📊 Stats, Probas & Fonctions', words: ['MEDIANE', 'MOYENNE', 'ETENDUE', 'EFFECTIF', 'FONCTION', 'IMAGE', 'PROBABILITE', 'ISSUE'] }
   };
 
-  const tbiWs = { theme: 'geo', grid: [], words: [], placed: [], found: [], selStart: null, showSol: false, teamIdx: 0, awarded: false };
+  const tbiWs = { theme: 'geo', grid: [], words: [], placed: [], found: [], selStart: null, showSol: false, showDefs: false, showEn: false, teamIdx: 0, awarded: false };
 
   function initTbiWordSearch() {
     const th = TBI_WS_THEMES[tbiWs.theme] || TBI_WS_THEMES.geo;
@@ -456,6 +456,8 @@
           <span class="flash-cat-pill">✅ ${tbiWs.found.length} / ${tbiWs.placed.length} mots trouvés</span>
         </div>
         <div style="display:flex; gap:7px; flex-wrap:wrap;">
+          <button type="button" class="btn ${tbiWs.showDefs ? 'btn-primary' : 'btn-secondary'}" onclick="tbiWsToggleDefs()" title="Masquer la liste des mots et projeter uniquement leurs définitions">${tbiWs.showDefs ? '📖 Définitions ON' : '📖 Définitions'}</button>
+          ${tbiWs.showDefs ? `<button type="button" class="btn ${tbiWs.showEn ? 'btn-primary' : 'btn-secondary'}" onclick="tbiWsToggleEn()" title="Afficher ou masquer l’indice anglais DNL (masqué par défaut)">🇬🇧 ${tbiWs.showEn ? 'EN ON' : 'EN OFF'}</button>` : ''}
           <button type="button" class="btn btn-secondary" onclick="tbiWsToggleSol()">${tbiWs.showSol ? '🙈 Masquer corrigé' : '👁️ Corrigé'}</button>
           <button type="button" class="btn btn-primary" onclick="initTbiWordSearch()">🔀 Nouvelle grille</button>
         </div>
@@ -469,15 +471,25 @@
             const isS = solCells.has(k) && !isF;
             const bg = isSel ? '#facc15' : (isF ? '#22c55e' : (isS ? '#fde68a' : '#ffffff'));
             const colTxt = isF ? '#ffffff' : '#0f172a';
-            return `<button type="button" style="aspect-ratio:1/1; border:none; border-radius:5px; background:${bg}; color:${colTxt}; font-weight:900; font-size:0.9rem; cursor:pointer;" onclick="clickTbiWsCell(${r},${col})">${ch}</button>`;
+            return `<button type="button" class="tbi-ws-cell" aria-label="Case ligne ${r + 1} colonne ${col + 1} lettre ${ch}" style="aspect-ratio:1/1; border:none; border-radius:5px; background:${bg}; color:${colTxt}; font-weight:900; font-size:0.9rem; cursor:pointer;" onclick="clickTbiWsCell(${r},${col})">${ch}</button>`;
           }).join('')).join('')}
         </div>
         <div style="background:var(--bg-card); border:2px solid var(--border-color); border-radius:16px; padding:16px; display:flex; flex-direction:column; gap:10px;">
           <strong style="font-size:0.98rem;">👆 Clique sur la 1<sup>re</sup> lettre puis la dernière lettre d’un mot :</strong>
-          <div style="display:flex; flex-wrap:wrap; gap:7px;">
-            ${tbiWs.placed.map(p => {
+          <div style="${tbiWs.showDefs ? 'display:flex; flex-direction:column; gap:6px;' : 'display:flex; flex-wrap:wrap; gap:7px;'}">
+            ${tbiWs.placed.map((p, idx) => {
               const ok = tbiWs.found.includes(p.word);
-              return `<span style="padding:5px 10px; border-radius:999px; font-weight:900; font-size:0.84rem; background:${ok ? '#dcfce7' : '#f1f5f9'}; color:${ok ? '#15803d' : '#1e293b'}; text-decoration:${ok ? 'line-through' : 'none'}; border:1.5px solid ${ok ? '#22c55e' : '#cbd5e1'};">${ok ? '✓ ' : ''}${p.word}</span>`;
+              if (tbiWs.showDefs) {
+                const gl = (typeof GLOSSARY_4E !== 'undefined' && Array.isArray(GLOSSARY_4E)) ? GLOSSARY_4E.find(g => g.word === p.word) : null;
+                return `<div class="tbi-ws-def-card ${ok ? 'is-found' : ''}">
+                  <div style="display:flex; justify-content:space-between; gap:6px; font-weight:900;">
+                    <span>${ok ? '✅ ' + p.word : `Mot #${idx + 1} (${p.word.length} lettres)`}</span>
+                    ${(gl && (ok || tbiWs.showEn)) ? `<span class="tbi-ws-en">🇬🇧 ${escapeHtml(gl.en)}</span>` : ''}
+                  </div>
+                  <div class="tbi-ws-def-txt">${gl ? escapeHtml(gl.def) : `Terme de vocabulaire de 4e (${p.word.length} lettres)`}</div>
+                </div>`;
+              }
+              return `<span class="tbi-ws-pill ${ok ? 'is-found' : ''}">${ok ? '✓ ' : ''}${p.word}</span>`;
             }).join('')}
           </div>
           ${allFound ? `<div class="ttt-feedback-box bonus">🏆 Tous les mots de vocabulaire 4e ont été trouvés !
@@ -1017,6 +1029,8 @@
   window.tbiWs = tbiWs;
   window.tbiWsSetTheme = (v) => { tbiWs.theme = v; initTbiWordSearch(); };
   window.tbiWsToggleSol = () => { tbiWs.showSol = !tbiWs.showSol; renderTbiWordSearchUI(); };
+  window.tbiWsToggleDefs = () => { tbiWs.showDefs = !tbiWs.showDefs; renderTbiWordSearchUI(); };
+  window.tbiWsToggleEn = () => { tbiWs.showEn = !tbiWs.showEn; renderTbiWordSearchUI(); };
   window.tbiWsAward = () => { if (!tbiWs.awarded) { awardTbiIlot(tbiWs.teamIdx, 2); tbiWs.awarded = true; renderTbiWordSearchUI(); } };
 
   window.renderTbiTarsiaUI = renderTbiTarsiaUI;

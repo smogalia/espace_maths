@@ -44,6 +44,18 @@
 
     add('Vitrine 31 Manipulateurs Visuels', typeof window.openManipLab === 'function', typeof window.openManipLab === 'function' ? 'openManipLab() + modules manip_gods prêts' : 'Manquant');
     add('Ateliers Brevet / DNL / Sondage Live / Duo', !!(window.PH_ATELIERS_237 && window.PH_V241 && window.PH_V245), 'v237 + v241 + v245 opérationnels');
+    add('Modules Classe & Examens (v256–v274)', !!(window.PH_TBI_256 && window.PH_DNL_LEX && window.PH_LIVRET_264 && window.PH_ESCAPE_267 && window.PH_V270 && window.PH_BREVET_55 && window.PH_SCRATCH_TURTLE), 'Sonomètre, DNL 19ch, Livret, Escape Piton, DS 55 min, Flashcards A4 & Tortue Scratch');
+    add('Moteur 8 Schémas SVG Corrigés + Fractions', typeof window.renderGeoCorrectionSvgHtml === 'function' && typeof window.formatInlineFractionsHtml === 'function', 'Pythagore, Thalès, Cosinus, Volumes, %, Équations, Relatifs, Probas');
+    add('Atelier Repérage & Transformations (Quadrillage)', !!(window.PH_REPERAGE_278 && window.PH_REPERAGE_278.openTbi), '4 modes interactifs + diagnostic d’erreur + Cloud');
+    add('Fermeture clavier Échap universelle', !!window.__PH_GLOBAL_ESC_BOUND, 'Active sur toutes les modales v245–v282 (stoppe micro/timers)');
+    add('Motus Maths 4e & Fiche Vocabulaire A4', !!(window.PH_MOTUS_281 && window.PH_MOTUS_281.bank && window.PH_MOTUS_281.bank.length >= 40), '42 mots • Algorithme 2 passes • Accessible daltoniens');
+    add('Accessibilité RGAA (Skip link & aria-live)', !!document.querySelector('.skip-link') && !!document.getElementById('phLiveAnnounce'), 'Lien d’évitement + annonces vocales actives');
+    add('Bataille de Fractions & Salle de Jeux (25)', !!(window.PH_BAT_FRAC && window.PH_BAT_FRAC.generatePair), 'Solo / 2 Joueurs + barres comparatives + fractions négatives');
+    add('Mots Mêlés TBI (Définitions sans spoiler EN)', typeof window.tbiWsToggleDefs === 'function' && typeof window.tbiWsToggleEn === 'function', 'Mode Définitions + Indice EN désactivé par défaut');
+    add('Défi Modèles en Barres (Ch. 19 + DNL)', !!(window.PH_BARRES_290 && window.PH_BARRES_290.generateProblem), '4 types guidés en 2 étapes + SVG + audio EN optionnel');
+    add('Défi Notion de Fonction (Ch. 16 + DNL)', !!(window.PH_FONCTIONS_294 && window.PH_FONCTIONS_294.makeTask), 'Tableau, formule, lecture graphique cliquable & tracé de droite');
+    add('Défi Cercle Circonscrit & Milieux (Ch. 17 + DNL)', !!(window.PH_CERCLE_294 && window.PH_CERCLE_294.makeTask), 'Triangle inscrit, centre/rayon, droite des milieux & cocycliques');
+    add('Parité Coin Jeux TBI (28 activités)', !!document.querySelector('.tbi-game-quick-btn[title*="Notion de Fonction"]') && !!document.querySelector('.tbi-game-quick-btn[title*="Cercle Circonscrit"]'), 'Bataille Frac., Motus, Escape, Repérage, Tortue, Barres, Fonctions & Cercle');
     add('Moteur 6 Compétences Socle LSU', !!(window.PH_SOCLE6 && window.PH_SOCLE6.compute), '6 compétences + 4 niveaux LSU');
     add('Générateur QR SVG hors-ligne', typeof window.generateQrSvg === 'function', typeof window.generateQrSvg === 'function' ? 'Prêt pour codes élèves & contrats PPRE' : 'Manquant');
     add('Son WebAudio unifié (stuGameBeep)', typeof window.stuGameBeep === 'function', 'Source unique dans math_helpers.js');
@@ -94,7 +106,7 @@
       <div class="v195-modal-card" style="background:#ffffff; color:#0f172a; border-radius:18px; max-width:740px; width:100%; max-height:90vh; overflow:auto; padding:18px 20px; box-shadow:0 24px 60px rgba(0,0,0,0.48); display:flex; flex-direction:column; gap:12px;">
         <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1.5px solid #e2e8f0; padding-bottom:9px;">
           <div>
-            <strong style="font-size:1.08rem; color:#1e3a8a;">🩺 Santé &amp; Auto-test de la Plateforme (v248)</strong>
+            <strong style="font-size:1.08rem; color:#1e3a8a;">🩺 Santé &amp; Auto-test de la Plateforme (v294)</strong>
             <div style="font-size:0.78rem; color:#475569; font-weight:700;">${okTotal} / ${checks.length} contrôles au vert • Vérification en temps réel</div>
           </div>
           <button type="button" class="btn btn-secondary" style="padding:4px 10px;" onclick="document.getElementById('phHealthCheckOverlay').style.display='none'">✕ Fermer</button>

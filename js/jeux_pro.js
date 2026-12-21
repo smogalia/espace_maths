@@ -1374,6 +1374,114 @@ function printSeatingPlanPdf() {
   setTimeout(() => win.print(), 300);
 }
 
+
+/* === v263 : Placement Intelligent par Groupes de Besoin (Tutorat Hétérogène / Différenciation Homogène) === */
+let seatingShowNeedDots = false;
+
+function getStudentNeedTierMapForSeating(cls) {
+  // Retourne { studentName: 'soutien' | 'stabilisation' | 'autonomie' }
+  const map = {};
+  const students = (cls && Array.isArray(cls.students)) ? cls.students : [];
+  if (!students.length) return { map, source: 'none' };
+
+  // 1. Priorité aux Groupes de Besoin Cloud si chargés
+  try {
+    if (typeof buildCloudNeedGroups === 'function' && typeof _getFilteredCloudDashRowsForGroups === 'function' && typeof phCloudLastDashData !== 'undefined' && phCloudLastDashData) {
+      const ng = buildCloudNeedGroups(_getFilteredCloudDashRowsForGroups());
+      let matched = 0;
+      (ng || []).forEach(g => {
+        (g.members || []).forEach(m => {
+          if (m && m.name && students.includes(m.name)) {
+            map[m.name] = g.id;
+            matched++;
+          }
+        });
+      });
+      if (matched >= 2) return { map, source: 'cloud' };
+    }
+  } catch (e) {}
+
+  // 2. Repli local : Suivi des Ceintures de calcul (ph_maths4e_belts_tracker_v1)
+  try {
+    const raw = localStorage.getItem('ph_maths4e_belts_tracker_v1');
+    if (raw) {
+      const allT = JSON.parse(raw) || {};
+      const cid = (typeof appState !== 'undefined' && appState.activeClassId) ? appState.activeClassId : '';
+      const clsT = allT[cid] || {};
+      const scored = students.map(s => {
+        const obj = clsT[s] || {};
+        const cnt = Object.keys(obj).filter(k => !k.startsWith('_') && obj[k]).length;
+        return { s, cnt };
+      });
+      const anyData = scored.some(x => x.cnt > 0);
+      if (anyData) {
+        scored.sort((a, b) => a.cnt - b.cnt);
+        const n = scored.length;
+        scored.forEach((x, idx) => {
+          map[x.s] = idx < Math.ceil(n / 3) ? 'soutien' : (idx < Math.ceil((2 * n) / 3) ? 'stabilisation' : 'autonomie');
+        });
+        return { map, source: 'belts' };
+      }
+    }
+  } catch (e) {}
+
+  // 3. Repli ultime : répartition équilibrée en 3 tiers (pour tester ou préparer les îlots)
+  students.forEach((s, idx) => {
+    map[s] = idx % 3 === 0 ? 'soutien' : (idx % 3 === 1 ? 'stabilisation' : 'autonomie');
+  });
+  return { map, source: 'auto' };
+}
+
+function arrangeSeatingByNeedGroups(mode) {
+  // mode = 'hetero' (Tutorat : mélange 🟢 + 🟠 + 🔴 dans chaque îlot) | 'homo' (Différenciation : regroupe par niveau)
+  const cls = getActiveClass();
+  const plan = ensureClassSeatingPlan(cls);
+  plan.layout = 'ilots';
+  const students = [...(cls.students || [])];
+  if (!students.length) return;
+
+  const { map, source } = getStudentNeedTierMapForSeating(cls);
+  const shuf = (arr) => [...arr].sort(() => Math.random() - 0.5);
+  const gAut = shuf(students.filter(s => map[s] === 'autonomie'));
+  const gSta = shuf(students.filter(s => map[s] === 'stabilisation'));
+  const gSou = shuf(students.filter(s => map[s] === 'soutien'));
+  const gOth = shuf(students.filter(s => !map[s]));
+
+  const numIlots = Math.min(6, Math.max(2, Math.ceil(students.length / 5)));
+  const buckets = Array.from({ length: numIlots }, () => []);
+
+  if (mode === 'hetero') {
+    // Round-robin par palier : chaque îlot reçoit au moins un tuteur 🟢, un 🟠 et un 🔴
+    let cur = 0;
+    [...gAut, ...gSta, ...gSou, ...gOth].forEach(s => {
+      buckets[cur % numIlots].push(s);
+      cur++;
+    });
+  } else {
+    // Homogène : remplir îlot par îlot en gardant ensemble 🔴, puis 🟠, puis 🟢
+    const ordered = [...gSou, ...gSta, ...gOth, ...gAut];
+    const perIlot = Math.min(5, Math.ceil(ordered.length / numIlots));
+    ordered.forEach((s, idx) => {
+      const bi = Math.min(numIlots - 1, Math.floor(idx / perIlot));
+      buckets[bi].push(s);
+    });
+  }
+
+  plan.seats = Array(30).fill(null);
+  buckets.forEach((b, gIdx) => {
+    b.slice(0, 5).forEach((s, k) => { plan.seats[gIdx * 5 + k] = s; });
+  });
+  seatingUIState.highlightedSeat = null;
+  seatingUIState.selectedSeat = null;
+  saveAppState();
+  renderSeatingModal();
+  const srcLbl = source === 'cloud' ? 'd’après les Groupes Cloud' : (source === 'belts' ? 'd’après les Ceintures locales' : 'répartition équilibrée');
+  if (typeof window.phUiToast === 'function') {
+    window.phUiToast(mode === 'hetero' ? `🧩 6 îlots Tutorat (hétérogènes) créés (${srcLbl}) !` : `🎯 Îlots par niveau de besoin créés (${srcLbl}) !`);
+  }
+}
+window.arrangeSeatingByNeedGroups = arrangeSeatingByNeedGroups;
+
 function renderSeatingModal() {
   const title = document.getElementById('seatingModalTitle');
   const body = document.getElementById('seatingModalBody');
@@ -1386,6 +1494,15 @@ function renderSeatingModal() {
   if (title) title.textContent = `🪑 Plan de classe interactif — ${cls.name} (${presentN}/${(cls.students || []).length} présents)`;
 
   const winnerStu = seatingUIState.highlightedSeat !== null ? plan.seats[seatingUIState.highlightedSeat] : '';
+  const needInfo = seatingShowNeedDots ? getStudentNeedTierMapForSeating(cls) : { map: {}, source: 'none' };
+  const needDot = (stu) => {
+    if (!seatingShowNeedDots || !stu) return '';
+    const t = needInfo.map[stu];
+    if (t === 'soutien') return '<span title="Soutien (prof uniquement)" style="font-size:0.7rem; margin-right:3px;">🔴</span>';
+    if (t === 'stabilisation') return '<span title="Consolidation (prof uniquement)" style="font-size:0.7rem; margin-right:3px;">🟠</span>';
+    if (t === 'autonomie') return '<span title="Approfondissement (prof uniquement)" style="font-size:0.7rem; margin-right:3px;">🟢</span>';
+    return '';
+  };
 
   const renderSeatTile = (idx) => {
     const stu = plan.seats[idx];
@@ -1403,7 +1520,7 @@ function renderSeatingModal() {
            ondragstart="onSeatDragStart(${idx})" ondragover="onSeatDragOver(event)" ondrop="onSeatDrop(${idx})"
            onclick="onSeatClick(${idx})"
            title="${seatingUIState.mode === 'edit' ? 'Glisser-déposer ou cliquer 2 places pour échanger' : (stu ? 'Cliquer pour marquer Absent / Présent' : 'Place libre')}">
-        <div class="seat-name">${stu ? escapeHtml(stu) : '<span style="opacity:0.4;">Libre</span>'}</div>
+        <div class="seat-name">${stu ? (needDot(stu) + escapeHtml(stu)) : '<span style="opacity:0.4;">Libre</span>'}</div>
         ${stu ? `
           <div class="seat-meta">
             <span>${isAbs ? '🚫 Absent' : (pts > 0 ? `⭐ ${pts}` : '✓')}</span>
@@ -1442,6 +1559,9 @@ function renderSeatingModal() {
       </div>
       <div style="display:flex; gap:6px; flex-wrap:wrap;">
         <button type="button" class="btn btn-flash" style="padding:6px 12px; font-size:0.82rem;" onclick="drawRandomSeat()">🎲 Tirer au sort</button>
+        <button type="button" class="btn btn-secondary" style="padding:6px 9px; font-size:0.76rem; font-weight:800;" onclick="arrangeSeatingByNeedGroups('hetero')" title="Composer 6 îlots hétérogènes (tutorat entre pairs) d’après les Groupes de Besoin">🧩 Tutorat</button>
+        <button type="button" class="btn btn-secondary" style="padding:6px 9px; font-size:0.76rem; font-weight:800;" onclick="arrangeSeatingByNeedGroups('homo')" title="Regrouper par niveau de besoin (Soutien / Consolidation / Approfondissement) pour les Fiches 3 Niveaux">🎯 Par besoin</button>
+        <button type="button" class="btn ${seatingShowNeedDots ? 'btn-primary' : 'btn-secondary'}" style="padding:6px 8px; font-size:0.76rem;" onclick="seatingShowNeedDots=!seatingShowNeedDots; renderSeatingModal();" title="Afficher/Masquer les pastilles de besoin (vue prof uniquement)">${seatingShowNeedDots ? '👁️ Pastilles ON' : '🙈 Pastilles'}</button>
         <button type="button" class="btn btn-success" style="padding:6px 10px; font-size:0.78rem;" onclick="launchRelayFromSeatingPlan()" title="Ouvrir le Relais d'îlots calibré sur ces îlots">🏁 Relais îlots</button>
         <button type="button" class="btn btn-secondary" style="padding:6px 9px; font-size:0.78rem;" onclick="printSeatingPlanPdf()" title="Imprimer le plan de classe en A4 paysage">🖨️ PDF</button>
         <button type="button" class="btn btn-secondary" style="padding:6px 9px; font-size:0.78rem;" onclick="shuffleSeatingPlan()" title="Mélanger les places">🔀</button>
