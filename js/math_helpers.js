@@ -1495,6 +1495,41 @@ window.formatInlineFractionsHtml = formatInlineFractionsHtml;
       const el = document.getElementById(id);
       return !!(el && (el.classList.contains('open') || (el.style.display && el.style.display !== 'none')));
     };
+    if (isVis('phThalesOverlay')) {
+      if (window.PH_THALES_325 && window.PH_THALES_325.closeTbi) window.PH_THALES_325.closeTbi();
+      else document.getElementById('phThalesOverlay').style.display = 'none';
+      return;
+    }
+    if (isVis('phLitteralOverlay')) {
+      if (window.PH_LITTERAL_325 && window.PH_LITTERAL_325.closeTbi) window.PH_LITTERAL_325.closeTbi();
+      else document.getElementById('phLitteralOverlay').style.display = 'none';
+      return;
+    }
+    if (isVis('phRelatifsOverlay')) {
+      if (window.PH_RELATIFS_325 && window.PH_RELATIFS_325.closeTbi) window.PH_RELATIFS_325.closeTbi();
+      else document.getElementById('phRelatifsOverlay').style.display = 'none';
+      return;
+    }
+    if (isVis('phPythagoreOverlay')) {
+      if (window.PH_PYTHAGORE_325 && window.PH_PYTHAGORE_325.closeTbi) window.PH_PYTHAGORE_325.closeTbi();
+      else document.getElementById('phPythagoreOverlay').style.display = 'none';
+      return;
+    }
+    if (isVis('phPropOverlay')) {
+      if (window.PH_PROP_325 && window.PH_PROP_325.closeTbi) window.PH_PROP_325.closeTbi();
+      else document.getElementById('phPropOverlay').style.display = 'none';
+      return;
+    }
+    if (isVis('phCosinusOverlay')) {
+      if (window.PH_COSINUS_320 && window.PH_COSINUS_320.closeTbi) window.PH_COSINUS_320.closeTbi();
+      else document.getElementById('phCosinusOverlay').style.display = 'none';
+      return;
+    }
+    if (isVis('phPuissancesOverlay')) {
+      if (window.PH_PUISSANCES_320 && window.PH_PUISSANCES_320.closeTbi) window.PH_PUISSANCES_320.closeTbi();
+      else document.getElementById('phPuissancesOverlay').style.display = 'none';
+      return;
+    }
     if (isVis('phArithOverlay')) {
       if (window.PH_ARITH_312 && window.PH_ARITH_312.closeTbi) window.PH_ARITH_312.closeTbi();
       else document.getElementById('phArithOverlay').style.display = 'none';

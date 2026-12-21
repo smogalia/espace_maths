@@ -1,5 +1,5 @@
 /* ==========================================================================
- * CHARGEMENT À LA DEMANDE (LAZY LOADER MOBILE) — COLLÈGE PAUL HERMANN (v315)
+ * CHARGEMENT À LA DEMANDE (LAZY LOADER MOBILE) — COLLÈGE PAUL HERMANN (v325)
  * Diffère ~780 Ko de modules lourds sur eleves.html jusqu'au premier clic
  * (Manipulateurs 31 outils, Labo Animations 22, Calculatrice & Ateliers v237)
  * ========================================================================== */
@@ -8,7 +8,7 @@
 
   if (document.getElementById('viewHub') || document.getElementById('hubHomeView')) return;
 
-  const VER = '315';
+  const VER = '325';
   const loaded = {};
   const inflight = {};
 
@@ -491,5 +491,60 @@
       closeTbi: () => { const ov = document.getElementById('phArithOverlay'); if (ov) ov.style.display = 'none'; }
     };
   }
+
+
+  // Proxies Défi Puissances Ch. 6 (js/puissances_defi_v320.js) & Cosinus Ch. 11 (js/cosinus_defi_v320.js)
+  let ps320Ready = false;
+  function ensurePuissances320() {
+    if (ps320Ready && window.PH_PUISSANCES_320 && !window.PH_PUISSANCES_320._isLazyProxy) return Promise.resolve();
+    if (typeof window.phUiToast === 'function') window.phUiToast('⚡ Chargement du Défi Puissances…');
+    return loadScriptOnce('js/puissances_defi_v320.js').then(() => { ps320Ready = true; });
+  }
+  if (!window.PH_PUISSANCES_320) {
+    window.PH_PUISSANCES_320 = {
+      _isLazyProxy: true,
+      render: (id) => ensurePuissances320().then(() => window.PH_PUISSANCES_320 && !window.PH_PUISSANCES_320._isLazyProxy && window.PH_PUISSANCES_320.render(id)),
+      openTbi: (m) => ensurePuissances320().then(() => window.PH_PUISSANCES_320 && !window.PH_PUISSANCES_320._isLazyProxy && window.PH_PUISSANCES_320.openTbi(m)),
+      closeTbi: () => { const ov = document.getElementById('phPuissancesOverlay'); if (ov) ov.style.display = 'none'; }
+    };
+  }
+  let co320Ready = false;
+  function ensureCosinus320() {
+    if (co320Ready && window.PH_COSINUS_320 && !window.PH_COSINUS_320._isLazyProxy) return Promise.resolve();
+    if (typeof window.phUiToast === 'function') window.phUiToast('📐 Chargement du Défi Cosinus…');
+    return loadScriptOnce('js/cosinus_defi_v320.js').then(() => { co320Ready = true; });
+  }
+  if (!window.PH_COSINUS_320) {
+    window.PH_COSINUS_320 = {
+      _isLazyProxy: true,
+      render: (id) => ensureCosinus320().then(() => window.PH_COSINUS_320 && !window.PH_COSINUS_320._isLazyProxy && window.PH_COSINUS_320.render(id)),
+      openTbi: (m) => ensureCosinus320().then(() => window.PH_COSINUS_320 && !window.PH_COSINUS_320._isLazyProxy && window.PH_COSINUS_320.openTbi(m)),
+      closeTbi: () => { const ov = document.getElementById('phCosinusOverlay'); if (ov) ov.style.display = 'none'; }
+    };
+  }
+
+
+  // Proxies des 5 derniers Défis (Ch. 1, 2, 3, 5, 7) — 19/19 Chapitres complets (v325)
+  function _mkDefiProxy325(winKey, scriptPath, toastMsg, ovId) {
+    let ready = false;
+    const ensure = () => {
+      if (ready && window[winKey] && !window[winKey]._isLazyProxy) return Promise.resolve();
+      if (typeof window.phUiToast === 'function') window.phUiToast(toastMsg);
+      return loadScriptOnce(scriptPath).then(() => { ready = true; });
+    };
+    if (!window[winKey]) {
+      window[winKey] = {
+        _isLazyProxy: true,
+        render: (id) => ensure().then(() => window[winKey] && !window[winKey]._isLazyProxy && window[winKey].render(id)),
+        openTbi: (m) => ensure().then(() => window[winKey] && !window[winKey]._isLazyProxy && window[winKey].openTbi(m)),
+        closeTbi: () => { const ov = document.getElementById(ovId); if (ov) ov.style.display = 'none'; }
+      };
+    }
+  }
+  _mkDefiProxy325('PH_PROP_325',      'js/prop_defi_v325.js',      '📊 Chargement du Défi Proportionnalité…', 'phPropOverlay');
+  _mkDefiProxy325('PH_PYTHAGORE_325', 'js/pythagore_defi_v325.js', '📐 Chargement du Défi Pythagore…',        'phPythagoreOverlay');
+  _mkDefiProxy325('PH_RELATIFS_325',  'js/relatifs_defi_v325.js',  '± Chargement du Défi Relatifs…',          'phRelatifsOverlay');
+  _mkDefiProxy325('PH_LITTERAL_325',  'js/litteral_defi_v325.js',  '🔤 Chargement du Défi Calcul Littéral…',  'phLitteralOverlay');
+  _mkDefiProxy325('PH_THALES_325',    'js/thales_defi_v325.js',    '🔺 Chargement du Défi Thalès…',           'phThalesOverlay');
 
 })();

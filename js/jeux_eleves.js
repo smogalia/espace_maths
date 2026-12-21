@@ -2534,12 +2534,19 @@ const STU_GAME_CATS = [
     ]
   },
   {
-    id: 'chapitres', label: '🎯 Défis par Chapitre (12)',
+    id: 'chapitres', label: '🎯 Défis par Chapitre (19)',
     items: [
+      { id: 'prop_ch01', label: '📊 Proportionnalité (Ch. 1)', desc: 'Produit en croix, %, ratios a:b & échelles (+ DNL)', jumpDefis: 'prop_ch01' },
+      { id: 'pythagore_ch02', label: '📐 Pythagore (Ch. 2)', desc: 'Égalité, hypoténuse (+), côté droit (−) & réciproque', jumpDefis: 'pythagore_ch02' },
+      { id: 'relatifs_ch03', label: '± Relatifs (Ch. 3)', desc: 'Additions/soustractions, règle des signes, priorités & prog.', jumpDefis: 'relatifs_ch03' },
       { id: 'bataille_frac', label: '🃏 Fractions (Ch. 4)', desc: 'Compare 2 fractions avec barres visuelles (Solo ou 2 J)', jumpDefis: 'bataille_frac' },
+      { id: 'litteral_ch05', label: '🔤 Littéral & Éq. (Ch. 5)', desc: 'Réduire, développer k(a+b), tester & résoudre (balance)', jumpDefis: 'litteral_ch05' },
+      { id: 'puissances_ch06', label: '⚡ Puissances (Ch. 6)', desc: 'Pièges (−3)², règles 10ⁿ, notation scient. & préfixes SI', jumpDefis: 'puissances_ch06' },
+      { id: 'thales_ch07', label: '🔺 Thalès (Ch. 7)', desc: '3 rapports égaux, emboîtée, papillon & parallélisme', jumpDefis: 'thales_ch07' },
       { id: 'stats_ch08', label: '📊 Statistiques (Ch. 8)', desc: 'Moyenne pondérée, médiane, étendue, 360° & bâtons', jumpDefis: 'stats_ch08' },
       { id: 'probas_ch09', label: '🎲 Probabilités (Ch. 9)', desc: 'Urne, contraire 1−p(A), 2 épreuves & A∩B / A∪B', jumpDefis: 'probas_ch09' },
       { id: 'volumes_ch10', label: '📦 Volumes (Ch. 10)', desc: 'Solides ÷ 3, dm³⇄L, rapport k³ & patrons 3D', jumpDefis: 'volumes_ch10' },
+      { id: 'cosinus_ch11', label: '📐 Cosinus (Ch. 11)', desc: 'Repérer les côtés, formule cos(α), longueur & arccos', jumpDefis: 'cosinus_ch11' },
       { id: 'reperage', label: '📍 Repérage (Ch. 12)', desc: 'Clique sur le repère (points, symétries, translation)', jumpDefis: 'reperage' },
       { id: 'vitesse_ch13', label: '🚗 Vitesse (Ch. 13)', desc: 'Durées décimales, triangle v/d/t, m/s⇄km/h & débit', jumpDefis: 'vitesse_ch13' },
       { id: 'arith_ch14', label: '🔢 Arithmétique (Ch. 14)', desc: 'Nombres premiers, décomposition, PGCD & engrenages PPCM', jumpDefis: 'arith_ch14' },
