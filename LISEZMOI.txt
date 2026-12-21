@@ -1,42 +1,32 @@
-ESPACE VIDÉOPROJECTION MATHS 4e — COLLÈGE PAUL HERMANN (v256 — PACK COMPLET FINAL)
-Cure minceur Portail + Zéro slash Fractions + Schémas SVG Cosinus/Volumes/% + Sonomètre TBI
-===========================================================================================
+ESPACE VIDÉOPROJECTION MATHS 4e — COLLÈGE PAUL HERMANN (v294)
+Ateliers Interactifs Ch. 16 (Fonctions) & Ch. 17 (Cercle Circonscrit & Milieux) + LSU Mis à Jour
+=================================================================================================
 
-1. NOUVEAUTÉS DU CYCLE v253 -> v256 (Aucune migration SQL requise !)
---------------------------------------------------------------------
-1) 🧹 Cure minceur du haut du Portail Élèves (v253 — `js/v208_pedago.js`, `js/eleves_app.js`,
-   `css/eleves.css`) :
-   * Fusion du bouton « ▶ Ma Séance Sur-Mesure (10 min) » dans l'en-tête des 3 Actions rapides
-     (suppression d'un bandeau redondant).
-   * Repli automatique des bandeaux d'accueil (3 Actions, Rituel 5 min, Pack révision) dès que
-     l'élève entre dans un onglet de travail (Automatismes, Défis, Jeux, Objectifs, Parcours),
-     remplacés par une barre compacte 1 ligne « 🧭 Ma Séance (10 min) • Accueil rapide ▾ ».
-     Les bandeaux prioritaires du prof (Sondage Live, Mini-Éval, Mission) restent toujours visibles.
-2) 🍰 Zéro slash `/` sur les fractions (v254 — `js/ceintures_niveaux.js`, `js/questions_jeux.js`,
-   `chapitres/ch04_fractions.js`, `js/eleves_app.js`, `js/math_helpers.js`) :
-   * Toutes les fractions restantes dans les Ceintures (CM2 / 6e / 5e / 4e : questions, réponses,
-     explications et astuces), Probas et Chapitre 4 passent en vraies fractions horizontales `.frac`.
-3) 📐 Extension des Schémas SVG automatiques dans TOUS les corrigés (v255 — `js/math_helpers.js`) :
-   * En plus de Pythagore et Thalès, le moteur trace désormais automatiquement des schémas cotés
-     dans les corrigés pour :
-     - Cosinus (Ch. 11) : triangle rectangle, angle aigu, côté adjacent bleu, hypoténuse rouge, ✓ vert.
-     - Volumes (Ch. 10) : cône, pyramide (rappel ÷ 3), cylindre, pavé droit + conversion 1 dm³ = 1 L.
-     - Pourcentages d'évolution (Ch. 1) : barres 100 % vs 100 ± t % avec coefficient multiplicateur.
-4) 🌙 Finition Mode Sombre Prof + 🎙️ Sonomètre Visuel & Minuteur Multi-Phases TBI (v256 —
-   `js/pack_v256_tbi.js`, `css/app.css`, `index.html`) :
-   * Finition Mode Sombre sur les 25 derniers conteneurs clairs des modales secondaires d'`index.html`
-     (tout en conservant le fond blanc pur des QR codes pour leur scannabilité).
-   * Nouvel outil TBI 100 % local (zéro envoi audio) : Sonomètre visuel 18 barres (micro WebAudio
-     + seuil réglable + compteur d'alertes + curseur manuel sans micro) couplé à un Minuteur
-     Multi-Phases enchaînées (4 préréglages de séance + étapes personnalisables + carillon doux).
-- Cache PWA v256 (`maths4e-paul-hermann-v256`).
-
-2. DÉPLOIEMENT GITHUB DIRECT DEPUIS v252 (15 fichiers en 5 dossiers)
-   (NE PAS uploader cloud_setup/ ni js/cloud_config.js)
---------------------------------------------------------------------
-- chapitres/   : ch04_fractions.js
-- css/         : app.css, eleves.css
-- exerciceurs/ : exerciceur_core.js
-- js/          : pack_v256_tbi.js (nouveau), v208_pedago.js, eleves_app.js,
-                 ceintures_niveaux.js, questions_jeux.js, math_helpers.js, lazy_loader.js
-- Racine /     : index.html, eleves.html, sw.js, LISEZMOI.txt
+1. NOUVEAUTÉS DU CYCLE v291 -> v294 (Aucune migration SQL requise)
+------------------------------------------------------------------
+1) 📈 Défi « Notion de Fonction : Image, Antécédent & Tracé » — Ch. 16 (v291 —
+   `js/fonctions_defi_v294.js`, lazy-loaded sur `eleves.html`, natif sur `index.html`) :
+   * 4 modes interactifs (+ Mix) :
+     - 📋 Tableau de valeurs (image ou antécédent(s) unique/multiple + alerte inversion ligne)
+     - 🧮 Formule f(x) affine ou quadratique x² + c (alerte piège parenthèses (−a)²)
+     - 📉 Lecture graphique interactive SVG (clic direct sur la courbe ou saisie + flèches vertes)
+     - 📏 Tracer une droite f(x) = ax + b (clic de 2 points distincts + tracé corrigé vert)
+   * Option 🇬🇧 DNL (OFF par défaut + audio en-GB), +25 XP, Heatmap, log Cloud `FONCTIONS_CH16`,
+     sync `ph_maths4e_fonctions_stats_v1`, Mode Sombre, clavier Échap, aria-live.
+2) ⭕ Défi « Cercle Circonscrit & Droite des Milieux » — Ch. 17 (v292 —
+   `js/cercle_defi_v294.js`, lazy-loaded sur `eleves.html`, natif sur `index.html`) :
+   * 4 modes interactifs (+ Mix) :
+     - ⭕ Triangle inscrit & Diamètre (quiz visuel 4 cas : rectangle 90°, corde non-diamètre,
+       sommet dedans / dehors, avec angle réel calculé à la correction)
+     - 🎯 Centre & Rayon (milieu de l'hypoténuse, rayon direct et combo Pythagore 3-4-5 / 5-12-13)
+     - 📏 Droite des milieux (calcul IJ = BC/2, BC = 2×IJ & piège de codage manquant sur J)
+     - 📐 Points cocycliques (hypoténuse commune vs 2 triangles rectangles distincts math. exacts)
+   * Option 🇬🇧 DNL (OFF par défaut + audio en-GB), +25 XP, Heatmap, log Cloud `CERCLE_CH17`,
+     sync `ph_maths4e_cercle_stats_v1`, Mode Sombre, clavier Échap, aria-live.
+3) 🎓 Intégration complète Socle LSU & Plateforme (v293–v294) :
+   * Prise en compte des ateliers récents (`ex_barres_ch19`, `ex_fonctions_ch16`, `ex_cercle_ch17`,
+     `ex_reperage_geo`, `ex_scratch_tortue`, `ex_motus_maths`, `ex_escape_fournaise`) dans le
+     calcul des 6 Compétences LSU (`js/socle_competences_v248.js`).
+   * Salle de Jeux Élèves & Parité Coin Jeux TBI portées à 28 activités.
+   * Mission Pronote étendue à 17 cibles (`?open=fonctions`, `?open=cercle`).
+   * Auto-Test Santé étendu à 23 contrôles live + Cache PWA `maths4e-paul-hermann-v294` (29 URLs).

@@ -4,16 +4,18 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Espace Vidéoprojection Maths 4e — Collège Paul Hermann</title>
-  <!-- html2pdf chargé à la demande uniquement si en ligne (Zero-CDN au démarrage — v256) -->
+  <!-- html2pdf chargé à la demande uniquement si en ligne (Zero-CDN au démarrage — v294) -->
     <meta name="theme-color" content="#0f172a">
   <meta name="description" content="Espace Vidéoprojection Mathématiques 4e — Collège Paul Hermann : 19 chapitres, 456 exercices, Questions Flash, Labo d'animations, Duel TBI et 12 exerciseurs hors-ligne.">
   <link rel="manifest" href="manifest.json">
   <link rel="icon" type="image/svg+xml" href="assets/icon.svg">
   <link rel="apple-touch-icon" href="assets/icon-192.png">
-  <link rel="stylesheet" href="css/app.css?v=256">
-  <link rel="stylesheet" href="css/calc_college.css?v=256">
+  <link rel="stylesheet" href="css/app.css?v=294">
+  <link rel="stylesheet" href="css/calc_college.css?v=294">
 </head>
 <body class="ph-teacher-locked">
+  <a class="skip-link" href="#mainStage" onclick="var h=document.getElementById('hubHomeView');var m=document.getElementById('mainStage');var t=(h&&h.offsetParent!==null)?h:m;if(t){t.setAttribute('tabindex','-1');t.focus();}">Aller directement au contenu principal</a>
+  <div id="phLiveAnnounce" class="sr-only" aria-live="polite" aria-atomic="true"></div>
 
 <!-- ====================================================================== -->
 <!-- VUE 1 : PAGE D'ACCUEIL & RÉGLAGES ENSEIGNANT (HUB)                     -->
@@ -25,16 +27,16 @@
       <h1>📐 Maths 4<sup>e</sup> <span class="hub-brand-sep">•</span> <span class="hub-brand-school">Paul Hermann</span></h1>
     </div>
     <div class="hub-row hub-header-actions">
-      <button type="button" class="btn btn-ghost btn-hub-icon" onclick="openCmdPalette()" title="Recherche rapide d'outil, jeu ou chapitre (Ctrl+K)">🔍</button>
+      <button type="button" class="btn btn-ghost btn-hub-icon" onclick="openCmdPalette()" title="Recherche rapide d'outil, jeu ou chapitre (Ctrl+K)" aria-label="Recherche rapide d'outil, jeu ou chapitre (Ctrl+K)">🔍</button>
       <button type="button" class="btn btn-flash" onclick="launchAutomatismesFlash()" title="Lancer des Questions Flash sur les 39 automatismes officiels de 4e">⚡ Automatismes</button>
 
-      <!-- Menu 1 : Rituels, Oral, Labo & Remédiation (Organisé en 4 onglets — v256) -->
+      <!-- Menu 1 : Rituels, Oral, Labo & Remédiation (Organisé en 4 onglets — v294) -->
       <div class="class-dropdown-wrap" id="hubRituelsWrap">
         <button type="button" class="btn btn-anim-lab" onclick="toggleHubMenu('hubRituelsPopover', event)" title="Rituels d’entrée, Oral, Manipulateurs &amp; Remédiation">🎯 Rituels &amp; Labo ▾</button>
         <div class="class-popover mega-popover mega-popover-tabs" id="hubRituelsPopover">
           <div class="mega-search-bar">
             <span>🔍</span>
-            <input type="search" placeholder="Filtrer un rituel, manipulateur ou atelier..." oninput="filterTabbedPopover('hubRituelsPopover', this.value)" onclick="event.stopPropagation()">
+            <input type="search" placeholder="Filtrer un rituel, manipulateur ou atelier..." oninput="filterTabbedPopover('hubRituelsPopover', this.value)" onclick="event.stopPropagation()" aria-label="Filtrer un rituel, manipulateur ou atelier...">
           </div>
           <div class="mega-tab-bar">
             <button type="button" class="mega-tab-btn active" data-ptab="entree" onclick="switchPopoverTab('hubRituelsPopover','entree',event)">⚡ Entrée (7)</button>
@@ -70,6 +72,14 @@
             <button type="button" class="class-popover-item" onclick="closeAllHubMenus(); window.PH_V241 && window.PH_V241.openTbiModal('oral');"><span>🎙️ Expliquer à l’oral (18 sujets • TBI)</span></button>
             <button type="button" class="class-popover-item is-featured" onclick="closeAllHubMenus(); window.PH_V245 && window.PH_V245.openDuo();"><span>⚔️ Duel Local Duo (2 Joueurs • Tablette / TBI)</span></button>
             <button type="button" class="class-popover-item is-featured" onclick="closeAllHubMenus(); window.PH_TBI_256 && window.PH_TBI_256.open();"><span>🎙️ Sonomètre Visuel &amp; Minuteur Multi-Phases</span></button>
+            <button type="button" class="class-popover-item is-featured" onclick="closeAllHubMenus(); window.PH_ESCAPE_267 && window.PH_ESCAPE_267.open('full');"><span>🌋 Grand Escape Game : Piton de la Fournaise (TBI)</span></button>
+            <button type="button" class="class-popover-item" onclick="closeAllHubMenus(); window.PH_SCRATCH_TURTLE && window.PH_SCRATCH_TURTLE.openTbi();"><span>🐢 Simulateur Scratch Tortue (8 Défis Brevet)</span></button>
+            <button type="button" class="class-popover-item" onclick="closeAllHubMenus(); window.PH_REPERAGE_278 && window.PH_REPERAGE_278.openTbi('mix');"><span>📍 Atelier Repérage &amp; Transformations (Quadrillage)</span></button>
+            <button type="button" class="class-popover-item is-featured" onclick="closeAllHubMenus(); window.PH_MOTUS_281 && window.PH_MOTUS_281.openTbi('daily');"><span>🟩 Motus Maths 4e (Mot du jour • TBI)</span></button>
+            <button type="button" class="class-popover-item" onclick="closeAllHubMenus(); window.PH_BAT_FRAC && window.PH_BAT_FRAC.openTbi(2);"><span>🃏 Bataille de Fractions (Solo / 2 Joueurs TBI)</span></button>
+            <button type="button" class="class-popover-item" onclick="closeAllHubMenus(); window.PH_BARRES_290 && window.PH_BARRES_290.openTbi('mix');"><span>🧱 Défi Modèles en Barres — Ch. 19 (+ DNL)</span></button>
+            <button type="button" class="class-popover-item" onclick="closeAllHubMenus(); window.PH_FONCTIONS_294 && window.PH_FONCTIONS_294.openTbi('mix');"><span>📈 Défi Notion de Fonction — Ch. 16 (+ DNL)</span></button>
+            <button type="button" class="class-popover-item" onclick="closeAllHubMenus(); window.PH_CERCLE_294 && window.PH_CERCLE_294.openTbi('mix');"><span>⭕ Défi Cercle Circonscrit &amp; Milieux — Ch. 17 (+ DNL)</span></button>
             <button type="button" class="class-popover-item" onclick="closeAllHubMenus(); window.PH_V245 && window.PH_V245.openPrereqTbi();"><span>🧭 Tests de Positionnement Prérequis (5e → 4e)</span></button>
           </div>
           <div class="mega-tab-pane" data-ptab="remed">
@@ -87,16 +97,16 @@
         </div>
       </div>
 
-      <!-- Accès direct Coin Jeux TBI (19 jeux classés en 3 familles — v256) -->
+      <!-- Accès direct Coin Jeux TBI (19 jeux classés en 3 familles — v294) -->
       <button type="button" class="btn btn-duel" onclick="closeAllHubMenus(); openGamesModal('morpion');" title="Ouvrir le Coin Jeux TBI (19 jeux classés en 3 catégories + Duel, Ruche &amp; Roue)">🎮 Jeux TBI</button>
 
-      <!-- Menu 2 : Documents, Évaluations & Ateliers PDF (Organisé en 3 onglets — v256) -->
+      <!-- Menu 2 : Documents, Évaluations & Ateliers PDF (Organisé en 3 onglets — v294) -->
       <div class="class-dropdown-wrap" id="hubDocsWrap">
         <button type="button" class="btn btn-eval" onclick="toggleHubMenu('hubDocsPopover', event)" title="Évaluations, DM, Révisions, Mémos &amp; Ateliers Autonomie PDF">🖨️ PDF ▾</button>
         <div class="class-popover mega-popover mega-popover-tabs" id="hubDocsPopover">
           <div class="mega-search-bar">
             <span>🔍</span>
-            <input type="search" placeholder="Filtrer une fiche ou un PDF..." oninput="filterTabbedPopover('hubDocsPopover', this.value)" onclick="event.stopPropagation()">
+            <input type="search" placeholder="Filtrer une fiche ou un PDF..." oninput="filterTabbedPopover('hubDocsPopover', this.value)" onclick="event.stopPropagation()" aria-label="Filtrer une fiche ou un PDF...">
           </div>
           <div class="mega-tab-bar">
             <button type="button" class="mega-tab-btn active" data-ptab="evals" onclick="switchPopoverTab('hubDocsPopover','evals',event)">📝 Évals (5)</button>
@@ -109,6 +119,7 @@
             <button type="button" class="class-popover-item" onclick="closeAllHubMenus(); openCmChronoModal();"><span>🧮 Fiche Calcul Mental Chrono (2/A4)</span></button>
             <button type="button" class="class-popover-item" onclick="closeAllHubMenus(); openControleCommunModal();"><span>📄 Contrôle Commun / Mini-Brevet (/20)</span></button>
             <button type="button" class="class-popover-item" onclick="closeAllHubMenus(); openEvalModal('hub');"><span>📝 Éval / Révision multi-chapitres</span></button>
+            <button type="button" class="class-popover-item is-featured" onclick="closeAllHubMenus(); window.PH_BREVET_55 && window.PH_BREVET_55.open({mode:'AB', dys:false, scale:100});"><span>📝 Brevet Blanc / DS 55 min (A/B + Dys + /100)</span></button>
           </div>
           <div class="mega-tab-pane" data-ptab="rep">
             <button type="button" class="class-popover-item is-featured" onclick="closeAllHubMenus(); openLessonExoRepModal();"><span>📘 Fiche Leçon &amp; Exercices REP+ (2p)</span></button>
@@ -132,6 +143,7 @@
             <button type="button" class="class-popover-item" onclick="closeAllHubMenus(); openPixelArtModal();"><span>🎨 Pixel Art Mystère (Motifs A4)</span></button>
             <button type="button" class="class-popover-item" onclick="closeAllHubMenus(); openCrossNumbersModal();"><span>🧩 Nombres Croisés (2/A4 + Corrigé)</span></button>
             <button type="button" class="class-popover-item" onclick="closeAllHubMenus(); openGlossaryModal('wordsearch', false);"><span>🔤 Mots Mêlés Vocabulaire (PDF)</span></button>
+            <button type="button" class="class-popover-item" onclick="closeAllHubMenus(); window.PH_MOTUS_281 && window.PH_MOTUS_281.printSheet();"><span>🟩 Fiche Mots-Mystères / Vocabulaire (PDF A4)</span></button>
             <button type="button" class="class-popover-item" onclick="closeAllHubMenus(); openTarsiaModal();"><span>🔺 Puzzles Tarsia / Triominos (PDF)</span></button>
             <button type="button" class="class-popover-item" onclick="closeAllHubMenus(); openDominoModal();"><span>🧩 Dominos Maths 12/16 pièces (PDF)</span></button>
             <button type="button" class="class-popover-item" onclick="closeAllHubMenus(); openDominosPdfModal();"><span>🃏 Dominos &amp; Cartes Flash à Découper</span></button>
@@ -141,7 +153,7 @@
         </div>
       </div>
 
-      <!-- Menu 3 : Classe, Pilotage de Séance, Fin d'heure & Portail Élèves (2 onglets — v256) -->
+      <!-- Menu 3 : Classe, Pilotage de Séance, Fin d'heure & Portail Élèves (2 onglets — v294) -->
       <div class="class-dropdown-wrap" id="hubClassToolsWrap">
         <button type="button" class="btn btn-ilots" onclick="toggleHubMenu('hubClassToolsPopover', event)" title="Pilotage de séance, Îlots, Fin d'heure, Suivi Classe &amp; Portail Élèves">👥 Classe ▾</button>
         <div class="class-popover mega-popover mega-popover-tabs" id="hubClassToolsPopover">
@@ -168,6 +180,8 @@
             <button type="button" class="class-popover-item" onclick="closeAllHubMenus(); openNeedGroupsModal();"><span>📊 Radar Groupes de Besoin (Pronote)</span></button>
             <button type="button" class="class-popover-item is-featured" onclick="closeAllHubMenus(); window.printCloudDiff3LevelsPdf && window.printCloudDiff3LevelsPdf();"><span>📄 Fiches Différenciées 3 Niveaux (PDF A4)</span></button>
             <button type="button" class="class-popover-item" onclick="closeAllHubMenus(); window.PH_V245 && window.PH_V245.openMementoPdf(true);"><span>📖 Livret Mémento de Poche 4e (PDF A4)</span></button>
+            <button type="button" class="class-popover-item is-featured" onclick="closeAllHubMenus(); window.PH_LIVRET_264 && window.PH_LIVRET_264.open({scope:'unlocked'});"><span>☀️ Cahier de Vacances / Révision (5 séances PDF)</span></button>
+            <button type="button" class="class-popover-item" onclick="closeAllHubMenus(); window.PH_V270 && window.PH_V270.printFlashcardsPdf({scope:'all', layout:'fold'});"><span>🃏 Flashcards Papier A4 à découper (PDF)</span></button>
             <button type="button" class="class-popover-item" onclick="closeAllHubMenus(); openAnnualProgModal();"><span>📅 Progression Annuelle par classe (19 ch.)</span></button>
             <button type="button" class="class-popover-item" onclick="closeAllHubMenus(); openClassBilanModal();"><span>📊 Bilan Classe, DNB &amp; Matrice</span></button>
             <button type="button" class="class-popover-item" onclick="closeAllHubMenus(); openBulletinModal();"><span>✍️ Appréciations Bulletin (Pronote)</span></button>
@@ -183,14 +197,14 @@
         </div>
       </div>
 
-      <button type="button" class="btn btn-ghost btn-hub-icon" id="btnHubCalc" onclick="toggleCalc()" title="Ouvrir la Calculatrice TI / Casio">🧮</button>
-      <button type="button" class="btn btn-ghost btn-hub-icon" id="btnHubDark" onclick="toggleDarkMode()" title="Basculer entre le thème clair et le mode sombre confort TBI">🌙</button>
-      <button type="button" class="btn btn-success" id="btnPwaInstall" style="display:none;" onclick="promptPwaInstall()" title="Installer l'application sur cet ordinateur pour un accès 100 % hors-ligne">📲</button>
-      <button type="button" class="clock-pill-top" id="hubClockBtn" onclick="openScheduleModal()" title="Emploi du temps &amp; rappels de fin de cours">🕒 <span id="hubClockText">--:--</span></button>
+      <button type="button" class="btn btn-ghost btn-hub-icon" id="btnHubCalc" onclick="toggleCalc()" title="Ouvrir la Calculatrice TI / Casio" aria-label="Ouvrir la Calculatrice TI / Casio">🧮</button>
+      <button type="button" class="btn btn-ghost btn-hub-icon" id="btnHubDark" onclick="toggleDarkMode()" title="Basculer entre le thème clair et le mode sombre confort TBI" aria-label="Basculer entre le thème clair et le mode sombre confort TBI">🌙</button>
+      <button type="button" class="btn btn-success" id="btnPwaInstall" style="display:none;" onclick="promptPwaInstall()" title="Installer l'application sur cet ordinateur pour un accès 100 % hors-ligne" aria-label="Installer l'application sur cet ordinateur pour un accès 100 % hors-ligne">📲</button>
+      <button type="button" class="clock-pill-top" id="hubClockBtn" onclick="openScheduleModal()" title="Emploi du temps &amp; rappels de fin de cours" aria-label="Emploi du temps & rappels de fin de cours">🕒 <span id="hubClockText">--:--</span></button>
 
-      <button type="button" class="btn btn-ghost btn-hub-icon" id="btnHubLock" onclick="window.lockTeacherPortal && window.lockTeacherPortal()" title="Verrouiller l’Espace Professeur immédiatement">🔒</button>
+      <button type="button" class="btn btn-ghost btn-hub-icon" id="btnHubLock" onclick="window.lockTeacherPortal && window.lockTeacherPortal()" title="Verrouiller l’Espace Professeur immédiatement" aria-label="Verrouiller l’Espace Professeur immédiatement">🔒</button>
       <div class="class-dropdown-wrap" id="hubMoreWrap">
-        <button type="button" class="btn btn-ghost btn-hub-icon" onclick="toggleHubMenu('hubMorePopover', event)" title="Outils secondaires : Casio/TI, RGPD, Export/Import">⚙️ ▾</button>
+        <button type="button" class="btn btn-ghost btn-hub-icon" onclick="toggleHubMenu('hubMorePopover', event)" title="Outils secondaires : Casio/TI, RGPD, Export/Import" aria-label="Outils secondaires : Casio/TI, RGPD, Export/Import">⚙️ ▾</button>
         <div class="class-popover" id="hubMorePopover" style="left:auto; right:0; width:240px;">
           <div class="class-popover-title">Réglages, Classes &amp; EDT</div>
           <button type="button" class="class-popover-item" onclick="closeAllHubMenus(); openSettingsModal('classes');"><span>👥 Classes &amp; Élèves (CSV / Manuel)</span></button>
@@ -220,7 +234,7 @@
     <div class="hub-container">
       <!-- Bandeau ultra-compact Reprendre ma séance + Leader Coupe des Îlots (v164) -->
       <div class="hub-quick-strip" id="hubQuickStripV164" style="display:none;"></div>
-      <!-- Bandeau épuré « ⭐ Essentiels de séance » (8 outils clés en 1 clic — v256) -->
+      <!-- Bandeau épuré « ⭐ Essentiels de séance » (8 outils clés en 1 clic — v294) -->
       <div class="hub-essentials-bar" id="hubEssentialsBar">
         <div class="hub-essentials-head">
           <span>⭐ Essentiels de séance (accès direct 1 clic)</span>
@@ -256,7 +270,7 @@
       <div class="hub-search-card" id="hubSearchSection">
         <div class="hub-search-row">
           <span style="font-size:1.15rem;">🔎</span>
-          <input type="text" id="hubGlobalSearchInput" class="hub-search-input" placeholder="Rechercher un exercice parmi les 456 (ex : vitesse, échelle, réciproque, Scratch, Pythagore...)" oninput="onHubGlobalSearch(this.value)">
+          <input type="text" id="hubGlobalSearchInput" class="hub-search-input" placeholder="Rechercher un exercice parmi les 456 (ex : vitesse, échelle, réciproque, Scratch, Pythagore...)" oninput="onHubGlobalSearch(this.value)" aria-label="Rechercher un exercice parmi les 456 (ex : vitesse, échelle, réciproque, Scratch, Pythagore...)">
           <button type="button" class="btn btn-secondary" id="hubGlobalSearchClear" style="display:none;" onclick="clearHubGlobalSearch()">✕ Effacer</button>
         </div>
         <div id="hubGlobalSearchResults" style="display:none;"></div>
@@ -300,7 +314,7 @@
 
       <!-- PIED DE PAGE VERSION -->
       <footer style="text-align:center; font-size:0.78rem; color:var(--text-muted); padding:8px 0 4px 0; border-top:1px solid var(--border-color);">
-        Espace Vidéoprojection Maths 4<sup>e</sup> — Collège Paul Hermann • <span style="font-family:monospace; font-weight:800; color:var(--text-secondary);">v256</span>
+        Espace Vidéoprojection Maths 4<sup>e</sup> — Collège Paul Hermann • <span style="font-family:monospace; font-weight:800; color:var(--text-secondary);">v294</span>
       </footer>
     </div>
   </div>
@@ -330,11 +344,11 @@
       </div>
 
       <div class="topbar-row1-right">
-        <button type="button" class="clock-pill-top" id="sessionClockBtn" onclick="openScheduleModal()" title="Heure actuelle &amp; créneau en cours (cliquer pour configurer l'emploi du temps)">🕒 <span id="sessionClockText">--:--</span></button>
+        <button type="button" class="clock-pill-top" id="sessionClockBtn" onclick="openScheduleModal()" title="Heure actuelle &amp; créneau en cours (cliquer pour configurer l'emploi du temps)" aria-label="Heure actuelle & créneau en cours (cliquer pour configurer l'emploi du temps)">🕒 <span id="sessionClockText">--:--</span></button>
         <button class="btn btn-ghost" id="btnFocusMode" onclick="toggleFocusMode()" title="Mode Focus TBI : masque les menus (Z)">🧘 Focus</button>
-        <button class="btn btn-ghost" onclick="openCmdPalette()" title="Recherche rapide d'outil, jeu ou chapitre (Ctrl+K)">🔍</button>
+        <button class="btn btn-ghost" onclick="openCmdPalette()" title="Recherche rapide d'outil, jeu ou chapitre (Ctrl+K)" aria-label="Recherche rapide d'outil, jeu ou chapitre (Ctrl+K)">🔍</button>
         <button class="btn btn-ghost" id="btnSessionDark" onclick="toggleDarkMode()" title="Mode sombre confort TBI">🌙 Sombre</button>
-        <button class="btn btn-ghost" onclick="toggleFullscreen()" title="Plein écran">⛶</button>
+        <button class="btn btn-ghost" onclick="toggleFullscreen()" title="Plein écran" aria-label="Plein écran">⛶</button>
         <div class="class-dropdown-wrap" id="sessionMoreWrap">
           <button type="button" class="btn btn-ghost" onclick="toggleSessionMoreMenu(event)" title="Rythme 55', Climat, Diapo, Instruments, Devoirs, Dys &amp; Zoom">⋯ Plus ▾</button>
           <div class="class-popover" id="sessionMorePopover" style="left:auto; right:0; width:245px;">
@@ -371,7 +385,7 @@
           <div class="timer-popover" id="timerPopover">
             <div style="display:flex; justify-content:space-between; align-items:center;">
               <span style="font-size:0.78rem; font-weight:800; text-transform:uppercase; color:#94a3b8; letter-spacing:0.4px;">⏱️ Minuteur de classe</span>
-              <button type="button" onclick="closeTimerMenu()" style="background:rgba(255,255,255,0.12); border:none; color:#fff; width:24px; height:24px; border-radius:6px; cursor:pointer; font-weight:700;">✕</button>
+              <button type="button" onclick="closeTimerMenu()" style="background:rgba(255,255,255,0.12); border:none; color:#fff; width:24px; height:24px; border-radius:6px; cursor:pointer; font-weight:700;" aria-label="Fermer">✕</button>
             </div>
             <div class="timer-popover-big" id="timerPopoverDisplay">05:00</div>
             <div class="timer-popover-presets">
@@ -381,13 +395,13 @@
               <button type="button" class="timer-preset" style="padding:6px 4px;" onclick="setTimerPreset(10)">10 min</button>
             </div>
             <div class="timer-popover-custom">
-              <input type="number" id="customMinInput" class="timer-input" style="flex:1; width:auto; padding:6px 8px; font-size:0.84rem;" min="1" max="60" placeholder="Durée perso (min)" onchange="applyCustomTimer()">
+              <input type="number" id="customMinInput" class="timer-input" style="flex:1; width:auto; padding:6px 8px; font-size:0.84rem;" min="1" max="60" placeholder="Durée perso (min)" onchange="applyCustomTimer()" aria-label="Durée perso (min)">
               <button type="button" class="timer-preset" style="padding:6px 10px;" onclick="applyCustomTimer()">OK</button>
             </div>
             <div class="timer-popover-actions">
               <button type="button" class="btn btn-success" id="timerToggleBtn" onclick="toggleTimer()">▶ Démarrer</button>
               <button type="button" class="btn btn-secondary" style="background:#334155; color:#fff;" onclick="resetTimer()">↺ Zéro</button>
-              <button type="button" class="timer-preset" style="padding:6px 10px; font-size:0.9rem;" id="timerSoundBtn" onclick="toggleTimerSound()" title="Bip sonore activé/désactivé">🔔</button>
+              <button type="button" class="timer-preset" style="padding:6px 10px; font-size:0.9rem;" id="timerSoundBtn" onclick="toggleTimerSound()" title="Bip sonore activé/désactivé" aria-label="Bip sonore activé/désactivé">🔔</button>
             </div>
           </div>
         </div>
@@ -400,7 +414,7 @@
           <div class="class-popover mega-popover mega-popover-tabs" id="sessionActPopover" style="left:0;">
             <div class="mega-search-bar">
               <span>🔍</span>
-              <input type="search" placeholder="Filtrer une activité de séance..." oninput="filterTabbedPopover('sessionActPopover', this.value)" onclick="event.stopPropagation()">
+              <input type="search" placeholder="Filtrer une activité de séance..." oninput="filterTabbedPopover('sessionActPopover', this.value)" onclick="event.stopPropagation()" aria-label="Filtrer une activité de séance...">
             </div>
             <div class="mega-tab-bar">
               <button type="button" class="mega-tab-btn active" data-ptab="entree" onclick="switchPopoverTab('sessionActPopover','entree',event)">⚡ Entrée</button>
@@ -471,7 +485,7 @@
           <div class="class-popover mega-popover mega-popover-tabs" id="sessionExpPopover" style="left:auto; right:0;">
             <div class="mega-search-bar">
               <span>🔍</span>
-              <input type="search" placeholder="Filtrer un PDF..." oninput="filterTabbedPopover('sessionExpPopover', this.value)" onclick="event.stopPropagation()">
+              <input type="search" placeholder="Filtrer un PDF..." oninput="filterTabbedPopover('sessionExpPopover', this.value)" onclick="event.stopPropagation()" aria-label="Filtrer un PDF...">
             </div>
             <div class="mega-tab-bar">
               <button type="button" class="mega-tab-btn active" data-ptab="evals" onclick="switchPopoverTab('sessionExpPopover','evals',event)">📝 Évals &amp; Fiches (15)</button>
@@ -587,10 +601,10 @@
 <!-- ==================== CALQUE D'ANNOTATION & TABLEAU BLANC TBI ==================== -->
 <canvas id="annotationCanvas"></canvas>
 <div class="draw-toolbar" id="drawToolbar">
-  <button class="color-btn selected" style="background:#DC2626;" onclick="setDrawTool('pen','#DC2626',this)" title="Stylo rouge"></button>
-  <button class="color-btn" style="background:#2563EB;" onclick="setDrawTool('pen','#2563EB',this)" title="Stylo bleu"></button>
-  <button class="color-btn" style="background:#16A34A;" onclick="setDrawTool('pen','#16A34A',this)" title="Stylo vert"></button>
-  <button class="color-btn" style="background:#0F172A;" onclick="setDrawTool('pen','#0F172A',this)" title="Stylo noir"></button>
+  <button class="color-btn selected" style="background:#DC2626;" onclick="setDrawTool('pen','#DC2626',this)" title="Stylo rouge" aria-label="Stylo rouge"></button>
+  <button class="color-btn" style="background:#2563EB;" onclick="setDrawTool('pen','#2563EB',this)" title="Stylo bleu" aria-label="Stylo bleu"></button>
+  <button class="color-btn" style="background:#16A34A;" onclick="setDrawTool('pen','#16A34A',this)" title="Stylo vert" aria-label="Stylo vert"></button>
+  <button class="color-btn" style="background:#0F172A;" onclick="setDrawTool('pen','#0F172A',this)" title="Stylo noir" aria-label="Stylo noir"></button>
   <button class="tool-chip" id="btnHighlighter" onclick="setDrawTool('highlighter','rgba(250, 204, 21, 0.35)',this)">🖍️ Surligneur</button>
   <button class="tool-chip" id="btnStraightLine" onclick="toggleStraightLine()" title="Tracer des segments parfaitement droits">📏 Trait droit</button>
   <button class="tool-chip" id="btnGeoRuler" onclick="toggleGeoTool('ruler')" title="Afficher la règle graduée déplaçable et orientable">📏 Règle</button>
@@ -604,13 +618,13 @@
   <button class="tool-chip" id="bgBtn-seyes" onclick="setBoardBg('seyes')" title="Feuille cahier grands carreaux Seyès + marge">📓 Seyès</button>
   <button class="tool-chip" id="bgBtn-axes" onclick="setBoardBg('axes')" title="Repère orthonormé (O ; I ; J)">📈 Repère</button>
   <span style="width:1px; height:20px; background:rgba(255,255,255,0.25);"></span>
-  <button class="tool-chip" id="btnBoardPrevPage" onclick="switchBoardPage(-1)" title="Page précédente du tableau">◀</button>
+  <button class="tool-chip" id="btnBoardPrevPage" onclick="switchBoardPage(-1)" title="Page précédente du tableau" aria-label="Page précédente du tableau">◀</button>
   <span id="boardPageIndicator" style="font-size:0.78rem; font-weight:800; color:#f8fafc; padding:0 4px; white-space:nowrap;">Page 1/1</span>
-  <button class="tool-chip" id="btnBoardNextPage" onclick="switchBoardPage(1)" title="Page suivante du tableau">▶</button>
+  <button class="tool-chip" id="btnBoardNextPage" onclick="switchBoardPage(1)" title="Page suivante du tableau" aria-label="Page suivante du tableau">▶</button>
   <button class="tool-chip" onclick="addBoardPage()" title="Ajouter une nouvelle page au tableau blanc">+ Page</button>
   <span style="width:1px; height:20px; background:rgba(255,255,255,0.25);"></span>
-  <button class="tool-chip" onclick="undoStroke()" title="Annuler le dernier tracé">↩</button>
-  <button class="tool-chip" onclick="clearCanvas()" title="Effacer la page courante">🗑️</button>
+  <button class="tool-chip" onclick="undoStroke()" title="Annuler le dernier tracé" aria-label="Annuler le dernier tracé">↩</button>
+  <button class="tool-chip" onclick="clearCanvas()" title="Effacer la page courante" aria-label="Effacer la page courante">🗑️</button>
   <button class="tool-chip" onclick="exportBoardPng()" title="Enregistrer cette page du tableau en image PNG pour Pronote">📸 PNG</button>
   <button class="tool-chip" style="background:#dc2626; border-color:#ef4444;" onclick="toggleDrawing(false)">✕ Quitter</button>
 </div>
@@ -620,9 +634,9 @@
   <div id="geoRulerSvgWrap" style="width:100%; height:100%;"></div>
   <div class="geo-tool-controls" style="right:10px; bottom:8px;">
     <span id="geoRulerAngle">0°</span>
-    <button type="button" class="geo-mini-btn" onclick="resetGeoToolAngle('ruler')" title="Remettre à 0°">↺</button>
+    <button type="button" class="geo-mini-btn" onclick="resetGeoToolAngle('ruler')" title="Remettre à 0°" aria-label="Remettre à 0°">↺</button>
     <span class="geo-rot-handle" id="geoRulerRotHandle" title="Glisser pour pivoter la règle">🔄</span>
-    <button type="button" class="geo-mini-btn" onclick="toggleGeoTool('ruler', false)" title="Masquer">✕</button>
+    <button type="button" class="geo-mini-btn" onclick="toggleGeoTool('ruler', false)" title="Masquer" aria-label="Masquer">✕</button>
   </div>
 </div>
 
@@ -631,9 +645,9 @@
   <div id="geoProtractorSvgWrap" style="width:100%; height:100%;"></div>
   <div class="geo-tool-controls" style="left:50%; bottom:10px; transform:translateX(-50%);">
     <span id="geoProtractorAngle">0°</span>
-    <button type="button" class="geo-mini-btn" onclick="resetGeoToolAngle('protractor')" title="Remettre à 0°">↺</button>
+    <button type="button" class="geo-mini-btn" onclick="resetGeoToolAngle('protractor')" title="Remettre à 0°" aria-label="Remettre à 0°">↺</button>
     <span class="geo-rot-handle" id="geoProtractorRotHandle" title="Glisser pour pivoter le rapporteur">🔄</span>
-    <button type="button" class="geo-mini-btn" onclick="toggleGeoTool('protractor', false)" title="Masquer">✕</button>
+    <button type="button" class="geo-mini-btn" onclick="toggleGeoTool('protractor', false)" title="Masquer" aria-label="Masquer">✕</button>
   </div>
 </div>
 
@@ -643,10 +657,10 @@
   <div id="geoSetSquareSvgWrap" style="width:100%; height:100%;"></div>
   <div class="geo-tool-controls" style="left:28px; bottom:10px;">
     <span id="geoSetSquareAngle">0°</span>
-    <button type="button" class="geo-mini-btn" onclick="flipGeoTool('setsquare')" title="Retourner l'équerre (miroir)">⇄</button>
-    <button type="button" class="geo-mini-btn" onclick="resetGeoToolAngle('setsquare')" title="Remettre à 0°">↺</button>
+    <button type="button" class="geo-mini-btn" onclick="flipGeoTool('setsquare')" title="Retourner l'équerre (miroir)" aria-label="Retourner l'équerre (miroir)">⇄</button>
+    <button type="button" class="geo-mini-btn" onclick="resetGeoToolAngle('setsquare')" title="Remettre à 0°" aria-label="Remettre à 0°">↺</button>
     <span class="geo-rot-handle" id="geoSetSquareRotHandle" title="Glisser pour pivoter l'équerre">🔄</span>
-    <button type="button" class="geo-mini-btn" onclick="toggleGeoTool('setsquare', false)" title="Masquer">✕</button>
+    <button type="button" class="geo-mini-btn" onclick="toggleGeoTool('setsquare', false)" title="Masquer" aria-label="Masquer">✕</button>
   </div>
 </div>
 
@@ -655,14 +669,14 @@
 <div class="geo-tool" id="geoCompass" style="left:360px; top:140px; width:320px; height:320px;">
   <div id="geoCompassSvgWrap" style="width:100%; height:100%;"></div>
   <div class="geo-tool-controls" style="left:50%; bottom:6px; transform:translateX(-50%); white-space:nowrap;">
-    <button type="button" class="geo-mini-btn" onclick="adjustCompassRadius(-0.5)" title="Réduire rayon (−0,5 cm)">−</button>
+    <button type="button" class="geo-mini-btn" onclick="adjustCompassRadius(-0.5)" title="Réduire rayon (−0,5 cm)" aria-label="Réduire rayon (−0,5 cm)">−</button>
     <span id="geoCompassRadLbl" style="font-size:0.72rem;">4 cm</span>
-    <button type="button" class="geo-mini-btn" onclick="adjustCompassRadius(0.5)" title="Augmenter rayon (+0,5 cm)">+</button>
+    <button type="button" class="geo-mini-btn" onclick="adjustCompassRadius(0.5)" title="Augmenter rayon (+0,5 cm)" aria-label="Augmenter rayon (+0,5 cm)">+</button>
     <button type="button" class="geo-mini-btn" style="background:#2563eb; color:#fff; width:auto; padding:0 6px;" onclick="traceCompassShape('arc')" title="Tracer un arc de 60° sur le tableau">◠ Arc</button>
     <button type="button" class="geo-mini-btn" style="background:#16a34a; color:#fff; width:auto; padding:0 6px;" onclick="traceCompassShape('circle')" title="Tracer le cercle complet sur le tableau">⭕ Cercle</button>
     <span id="geoCompassAngle" style="display:none;">0°</span>
     <span class="geo-rot-handle" id="geoCompassRotHandle" title="Glisser pour orienter l'arc du compas">🔄</span>
-    <button type="button" class="geo-mini-btn" onclick="toggleGeoTool('compass', false)" title="Masquer">✕</button>
+    <button type="button" class="geo-mini-btn" onclick="toggleGeoTool('compass', false)" title="Masquer" aria-label="Masquer">✕</button>
   </div>
 </div>
 
@@ -673,8 +687,8 @@
   <div class="sb-header" id="sbDragHandle">
     <span id="sbHeaderTitle">🏆 Scores des Îlots</span>
     <div style="display:flex; align-items:center; gap:4px;">
-      <button type="button" class="calc-close" onclick="changeScoreboardTeamCount(-1)" title="Retirer un îlot">−</button>
-      <button type="button" class="calc-close" onclick="changeScoreboardTeamCount(1)" title="Ajouter un îlot">+</button>
+      <button type="button" class="calc-close" onclick="changeScoreboardTeamCount(-1)" title="Retirer un îlot" aria-label="Retirer un îlot">−</button>
+      <button type="button" class="calc-close" onclick="changeScoreboardTeamCount(1)" title="Ajouter un îlot" aria-label="Ajouter un îlot">+</button>
       <button type="button" class="calc-close" onclick="toggleScoreboard(false)" aria-label="Fermer">✕</button>
     </div>
   </div>
@@ -902,7 +916,7 @@
         </div>
         <div class="pdf-choice-grid" id="pdfChoiceGrid">
           <label class="pdf-choice-card selected" onclick="selectPdfType('exercises', this)">
-            <input type="radio" name="pdfDocType" value="exercises" checked>
+            <input type="radio" name="pdfDocType" value="exercises" checked aria-label="Champ de saisie">
             <span class="pdf-choice-title">📄 Fiche d'exercices</span>
             <span class="pdf-choice-desc">Toutes les feuilles complètes du chapitre prêtes à distribuer.</span>
           </label>
@@ -1003,8 +1017,9 @@
             <button type="button" class="btn btn-secondary" id="btnMethodRevealAll" style="display:none;" onclick="toggleAllMethodClozes()">👁️ Tout révéler</button>
             <button class="btn btn-hint" id="btnEditMethod" onclick="toggleEditableSheet('methodSheetContent', 'btnEditMethod', 'methodEditBanner')">✏️ Modifier le texte</button>
             <button class="btn btn-secondary" id="btnCopyMethod" onclick="copyRichSheetForDocs('methodSheetContent', 'btnCopyMethod')">📋 Copier pour Docs/Word</button>
+            <button type="button" class="btn btn-secondary" id="btnTbiMethodDnl" onclick="window.PH_DNL_LEX && window.PH_DNL_LEX.toggleInContainer('tbiMethodDnlHost', activeChapterId, 'btnTbiMethodDnl')" title="Afficher le lexique DNL bilingue FR/EN + audio anglais du chapitre">🇬🇧 Lexique DNL</button>
             <label style="display:inline-flex; align-items:center; gap:6px; font-size:0.84rem; font-weight:700; color:#334155; cursor:pointer; padding:4px 8px; background:#f1f5f9; border-radius:8px; border:1px solid #cbd5e1;">
-              <input type="checkbox" id="methodOptQr" checked>
+              <input type="checkbox" id="methodOptQr" checked aria-label="Champ methodOptQr">
               <span>📱 QR Code sur le PDF</span>
             </label>
           </div>
@@ -1019,6 +1034,7 @@
           <span id="methodClozeCounter" style="background:#ffffff; border:1px solid #818cf8; padding:2px 9px; border-radius:999px; font-size:0.8rem;">0 / 0 révélés</span>
         </div>
         <div class="edit-mode-banner" id="methodEditBanner">✏️ Mode édition actif : clique dans la fiche méthode ci-dessous pour ajuster le texte avant impression ou copie.</div>
+        <div id="tbiMethodDnlHost" style="display:none; margin-bottom:10px;"></div>
         <div class="preview-sheet" id="methodSheetContent" style="border:none; padding:4px;"></div>
       </div>
 
@@ -1045,7 +1061,7 @@
             <option value="p4">Période 4 (Mars → Mai)</option>
             <option value="p5">Période 5 (Mai → Juillet)</option>
           </select>
-          <input type="text" id="carnetTitleInput" class="hub-input" style="flex:1; min-width:220px; padding:5px 10px; font-size:0.85rem;" value="Carnet de Méthodes &amp; Formulaire — Mathématiques 4e" oninput="markCarnetPreviewStale()">
+          <input type="text" id="carnetTitleInput" class="hub-input" style="flex:1; min-width:220px; padding:5px 10px; font-size:0.85rem;" value="Carnet de Méthodes &amp; Formulaire — Mathématiques 4e" oninput="markCarnetPreviewStale()" aria-label="Champ carnetTitleInput">
           <div style="display:flex; gap:6px;">
             <button type="button" class="btn btn-secondary" style="padding:4px 9px; font-size:0.78rem;" onclick="selectAllCarnetChapters(true)">Tout cocher</button>
             <button type="button" class="btn btn-secondary" style="padding:4px 9px; font-size:0.78rem;" onclick="selectAllCarnetChapters(false)">Tout décocher</button>
@@ -1624,7 +1640,7 @@
     <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
       <button class="btn btn-ghost" onclick="toggleScoreboard()" title="Afficher / Masquer le compteur de points par îlots">🏆 Scores</button>
       <button class="btn btn-ghost" onclick="toggleDysMode()" title="Mode Confort / Dys">👁️ Confort / Dys</button>
-      <button class="btn btn-ghost" onclick="toggleFullscreen()" title="Plein écran">⛶</button>
+      <button class="btn btn-ghost" onclick="toggleFullscreen()" title="Plein écran" aria-label="Plein écran">⛶</button>
       <button class="btn btn-pdf" onclick="closeFlashModal()">✕ Fermer</button>
     </div>
   </header>
@@ -1645,7 +1661,7 @@
       <button class="btn btn-ghost" onclick="toggleScoreboard()" title="Afficher / Masquer le compteur de points par îlots">🏆 Scores</button>
       <button class="btn btn-ghost" id="btnErrAnnotate" onclick="toggleDrawing()" title="Entourer l'erreur directement au tableau (D)">✏️ Annoter</button>
       <button class="btn btn-ghost" onclick="toggleDysMode()" title="Mode Confort / Dys">👁️ Confort / Dys</button>
-      <button class="btn btn-ghost" onclick="toggleFullscreen()" title="Plein écran">⛶</button>
+      <button class="btn btn-ghost" onclick="toggleFullscreen()" title="Plein écran" aria-label="Plein écran">⛶</button>
       <button class="btn btn-pdf" onclick="closeErrorRitual()">✕ Fermer</button>
     </div>
   </header>
@@ -1748,7 +1764,7 @@
           Colle ou recopie un code d'<strong>exerciseur</strong> (ex : <code>PH-PUI-12R-86-0312-A4F2</code>) ou un code <strong>Mes Objectifs</strong> (ex : <code>PH-OBJ-02-4M2R6T-2.6-0912-K8P3</code>) pour vérifier son authenticité et voir les notions à retravailler.
         </p>
         <div style="display:flex; gap:8px; flex-wrap:wrap;">
-          <input type="text" id="codeVerifierInput" class="hub-input" style="flex:1; font-family:monospace; font-weight:800; font-size:1rem; text-transform:uppercase;" placeholder="PH-XXX-10R-85-0312-XXXX" oninput="verifyStudentCode()">
+          <input type="text" id="codeVerifierInput" class="hub-input" style="flex:1; font-family:monospace; font-weight:800; font-size:1rem; text-transform:uppercase;" placeholder="PH-XXX-10R-85-0312-XXXX" oninput="verifyStudentCode()" aria-label="PH-XXX-10R-85-0312-XXXX">
           <button type="button" class="btn btn-primary" onclick="verifyStudentCode()">Vérifier</button>
         </div>
         <div id="codeVerifierResult"></div>
@@ -1830,7 +1846,7 @@
             <input type="number" id="codeBatchMinPct" class="hub-input" min="0" max="100" step="5" placeholder="0" style="width:62px; padding:4px 6px; font-size:0.8rem; text-align:center;" oninput="verifyStudentCodeBatch()">
             <span>%</span>
           </label>
-          <button type="button" class="btn btn-secondary" style="padding:3px 9px; font-size:0.76rem;" onclick="resetBatchMissionFilter()" title="Réinitialiser les critères de mission">↺</button>
+          <button type="button" class="btn btn-secondary" style="padding:3px 9px; font-size:0.76rem;" onclick="resetBatchMissionFilter()" title="Réinitialiser les critères de mission" aria-label="Réinitialiser les critères de mission">↺</button>
         </div>
         <div id="codeBatchSaveFeedback" style="font-size:0.84rem;"></div>
         <div id="codeBatchSummary"></div>
@@ -1965,7 +1981,7 @@
     </div>
     <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
       <button class="btn btn-ghost" onclick="toggleScoreboard()" title="Afficher / Masquer le compteur de points par îlots">🏆 Scores</button>
-      <button class="btn btn-ghost" onclick="toggleFullscreen()" title="Plein écran">⛶</button>
+      <button class="btn btn-ghost" onclick="toggleFullscreen()" title="Plein écran" aria-label="Plein écran">⛶</button>
       <button class="btn btn-pdf" onclick="closeDuelModal()">✕ Fermer</button>
     </div>
   </header>
@@ -1992,6 +2008,15 @@
           <button type="button" class="tbi-game-quick-btn" onclick="closeGamesModal(); openRucheModal();" title="La Ruche coopérative de classe">🐝 La Ruche</button>
           <button type="button" class="tbi-game-quick-btn" onclick="closeGamesModal(); openWheelModal('students');" title="Roue de tirage TBI">🎡 Roue</button>
           <button type="button" class="tbi-game-quick-btn" onclick="closeGamesModal(); openCupIslandsModal();" title="Coupe des Îlots">🏆 Coupe</button>
+          <span style="width:1px; height:16px; background:rgba(255,255,255,0.25); margin:0 2px;"></span>
+          <button type="button" class="tbi-game-quick-btn" onclick="closeGamesModal(); window.PH_BAT_FRAC && window.PH_BAT_FRAC.openTbi(2);" title="Bataille de Fractions (Solo / 2 Joueurs)">🃏 Bataille Frac.</button>
+          <button type="button" class="tbi-game-quick-btn" onclick="closeGamesModal(); window.PH_MOTUS_281 && window.PH_MOTUS_281.openTbi('daily');" title="Motus Maths 4e (Mot du jour)">🟩 Motus</button>
+          <button type="button" class="tbi-game-quick-btn" onclick="closeGamesModal(); window.PH_ESCAPE_267 && window.PH_ESCAPE_267.open('full');" title="Escape Game Piton de la Fournaise">🌋 Escape</button>
+          <button type="button" class="tbi-game-quick-btn" onclick="closeGamesModal(); window.PH_REPERAGE_278 && window.PH_REPERAGE_278.openTbi('mix');" title="Repérage &amp; Transformations sur Quadrillage">📍 Repérage</button>
+          <button type="button" class="tbi-game-quick-btn" onclick="closeGamesModal(); window.PH_SCRATCH_TURTLE && window.PH_SCRATCH_TURTLE.openTbi();" title="Simulateur Scratch Tortue">🐢 Tortue</button>
+          <button type="button" class="tbi-game-quick-btn" onclick="closeGamesModal(); window.PH_BARRES_290 && window.PH_BARRES_290.openTbi('mix');" title="Défi Modèles en Barres (Ch. 19)">🧱 Barres</button>
+          <button type="button" class="tbi-game-quick-btn" onclick="closeGamesModal(); window.PH_FONCTIONS_294 && window.PH_FONCTIONS_294.openTbi('mix');" title="Défi Notion de Fonction (Ch. 16)">📈 Fonctions</button>
+          <button type="button" class="tbi-game-quick-btn" onclick="closeGamesModal(); window.PH_CERCLE_294 && window.PH_CERCLE_294.openTbi('mix');" title="Défi Cercle Circonscrit &amp; Milieux (Ch. 17)">⭕ Cercle</button>
         </div>
         <div class="tbi-game-tabs-strip" style="display:inline-flex; flex-wrap:wrap; background:rgba(255,255,255,0.12); padding:3px; border-radius:9px; gap:3px;">
           <button type="button" id="btnGameTabMorpion" onclick="switchGamesTab('morpion')" style="border:none; border-radius:7px; padding:4px 9px; font-size:0.76rem; font-weight:800; cursor:pointer; background:#ffffff; color:#0f172a;">⭕ Morpion</button>
@@ -2017,7 +2042,7 @@
     </div>
     <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
       <button class="btn btn-ghost" onclick="toggleScoreboard()" title="Afficher / Masquer le compteur de points par îlots">🏆 Scores</button>
-      <button class="btn btn-ghost" onclick="toggleFullscreen()" title="Plein écran">⛶</button>
+      <button class="btn btn-ghost" onclick="toggleFullscreen()" title="Plein écran" aria-label="Plein écran">⛶</button>
       <button class="btn btn-pdf" onclick="closeGamesModal()">✕ Fermer</button>
     </div>
   </header>
@@ -2136,6 +2161,19 @@
           <option value="belt">🥋 Ceinture de Calcul 4e (10 Q • 3 min)</option>
           <option value="can">🏃‍♂️ Course aux Nombres (30 Q • 9 min)</option>
           <option value="game">🕹️ Jeu contre l'Ordinateur (IA 3 niveaux)</option>
+          <option value="escape">🌋 Escape Game : Piton de la Fournaise (6 balises)</option>
+          <option value="escape_express">🌱 Escape Game Express (4 balises début d’année)</option>
+          <option value="scratch_tortue">🐢 Simulateur Scratch Tortue (8 défis Brevet)</option>
+          <option value="reperage">📍 Repérage &amp; Transformations sur Quadrillage</option>
+          <option value="prereq">🧭 Tests de Positionnement Prérequis (5e → 4e)</option>
+          <option value="duo">⚔️ Duel Local Duo (2 Joueurs sur un écran)</option>
+          <option value="flashcards_a4">🃏 Flashcards Papier A4 à découper (PDF)</option>
+          <option value="livret">☀️ Cahier de Vacances / Livret de Révision (PDF)</option>
+          <option value="motus">🟩 Motus Maths 4e (Déduction vocabulaire • Mot du jour)</option>
+          <option value="bataille_frac">🃏 Bataille de Fractions &amp; Comparateur Visuel (Ch. 4)</option>
+          <option value="barres">🧱 Défi Modèles en Barres — Ch. 19 (+ 🇬🇧 DNL)</option>
+          <option value="fonctions">📈 Défi Notion de Fonction — Ch. 16 (+ 🇬🇧 DNL)</option>
+          <option value="cercle">⭕ Défi Cercle Circonscrit &amp; Milieux — Ch. 17 (+ 🇬🇧 DNL)</option>
         </select>
       </div>
 
@@ -2363,8 +2401,8 @@
         Sélectionne <strong>1 à 3 chapitres</strong> au programme du prochain DS : le lien ouvre sur le Portail Élèves une <strong>checklist de révision dédiée</strong> (Fiches Méthodes, Cadenas Escape, Boss &amp; Exerciseurs) qui reste épinglée toute la semaine.
       </p>
       <div style="display:grid; grid-template-columns:1fr 190px; gap:10px;">
-        <input type="text" id="revPackTitleInput" class="hub-input" value="DS n°3 — Révisions 4e" maxlength="42" placeholder="Titre du contrôle (ex : DS Pythagore & Relatifs)" oninput="updateRevisionPackPreview()">
-        <input type="text" id="revPackDateInput" class="hub-input" maxlength="22" placeholder="Date (ex : Vendredi 18)" oninput="updateRevisionPackPreview()">
+        <input type="text" id="revPackTitleInput" class="hub-input" value="DS n°3 — Révisions 4e" maxlength="42" placeholder="Titre du contrôle (ex : DS Pythagore & Relatifs)" oninput="updateRevisionPackPreview()" aria-label="Titre du contrôle (ex : DS Pythagore & Relatifs)">
+        <input type="text" id="revPackDateInput" class="hub-input" maxlength="22" placeholder="Date (ex : Vendredi 18)" oninput="updateRevisionPackPreview()" aria-label="Date (ex : Vendredi 18)">
       </div>
       <div class="eval-chapter-chips" id="revPackChaptersGrid" style="max-height:145px;"></div>
       <div style="display:grid; grid-template-columns:205px 1fr; gap:14px; align-items:start;" class="mission-preview-grid">
@@ -2625,7 +2663,7 @@
       <button class="modal-close" onclick="closeCmdPalette()" aria-label="Fermer">✕</button>
     </div>
     <div class="modal-body" style="display:flex; flex-direction:column; gap:6px;">
-      <input type="search" id="cmdkInput" class="cmdk-input" placeholder="Tape un mot-clé (ex : Taboo, Rapporteur, DM, Pythagore, Pronote, Scratch...)" oninput="cmdkOnInput(this.value)">
+      <input type="search" id="cmdkInput" class="cmdk-input" placeholder="Tape un mot-clé (ex : Taboo, Rapporteur, DM, Pythagore, Pronote, Scratch...)" oninput="cmdkOnInput(this.value)" aria-label="Tape un mot-clé (ex : Taboo, Rapporteur, DM, Pythagore, Pronote, Scratch...)">
       <div style="font-size:0.74rem; color:var(--text-muted); font-weight:700;">↑ / ↓ pour naviguer • Entrée pour lancer • ☆ pour épingler dans « ⭐ Favoris TBI »</div>
       <div class="cmdk-list" id="cmdkList"></div>
     </div>
@@ -2773,7 +2811,7 @@
 <div class="climate-pill" id="climatePill" onclick="cycleClimateMode()" title="Cliquer pour changer le niveau sonore attendu (Silence → Chuchotement → Trop fort → Masquer)">
   <span id="climatePillIcon" style="font-size:1.25rem;">🤫</span>
   <span id="climatePillText">SILENCE — Recherche individuelle</span>
-  <button type="button" class="climate-close-x" onclick="event.stopPropagation(); setClimateMode(0);" title="Masquer l'indicateur">✕</button>
+  <button type="button" class="climate-close-x" onclick="event.stopPropagation(); setClimateMode(0);" title="Masquer l'indicateur" aria-label="Masquer l'indicateur">✕</button>
 </div>
 
 <!-- ==================== RAPPEL AUTOMATIQUE FIN DE COURS ==================== -->
@@ -2793,7 +2831,7 @@
   </div>
 </div>
 
-<!-- ==================== MODALE RÉGLAGES SÉANCE, CLASSES & CSV PRONOTE (v256) ==================== -->
+<!-- ==================== MODALE RÉGLAGES SÉANCE, CLASSES & CSV PRONOTE (v294) ==================== -->
 <div class="modal-overlay" id="hubSettingsModal" role="dialog" aria-modal="true" aria-labelledby="hubSettingsModalTitle">
   <div class="modal" style="max-width:860px;">
     <div class="modal-header">
@@ -2819,13 +2857,13 @@
           </div>
 
           <div id="newClassForm" class="hub-row" style="display:none; background:var(--indigo-50); padding:8px; border-radius:8px;">
-            <input type="text" id="newClassNameInput" class="hub-input" placeholder="Ex : 401 ou 4e D" style="flex:1;" onkeydown="if(event.key==='Enter') confirmNewClass()">
+            <input type="text" id="newClassNameInput" class="hub-input" placeholder="Ex : 401 ou 4e D" style="flex:1;" onkeydown="if(event.key==='Enter') confirmNewClass()" aria-label="Ex : 401 ou 4e D">
             <button type="button" class="btn btn-success" onclick="confirmNewClass()">Créer</button>
             <button type="button" class="btn btn-secondary" onclick="closeNewClassForm()">Annuler</button>
           </div>
 
           <div id="renameClassForm" class="hub-row" style="display:none; background:var(--indigo-50); padding:8px; border-radius:8px;">
-            <input type="text" id="renameClassInput" class="hub-input" placeholder="Nouveau nom de classe" style="flex:1;" onkeydown="if(event.key==='Enter') confirmRenameClass()">
+            <input type="text" id="renameClassInput" class="hub-input" placeholder="Nouveau nom de classe" style="flex:1;" onkeydown="if(event.key==='Enter') confirmRenameClass()" aria-label="Nouveau nom de classe">
             <button type="button" class="btn btn-success" onclick="confirmRenameClass()">✓ Valider</button>
             <button type="button" class="btn btn-secondary" onclick="closeRenameClassForm()">Annuler</button>
           </div>
@@ -2892,7 +2930,7 @@
               <span>🔤 Taille de texte par défaut</span>
               <strong id="prefZoomLabel">100 %</strong>
             </div>
-            <input type="range" id="prefZoom" min="85" max="135" step="5" value="100" oninput="updatePref('zoomPercent', Number(this.value))">
+            <input type="range" id="prefZoom" min="85" max="135" step="5" value="100" oninput="updatePref('zoomPercent', Number(this.value))" aria-label="Champ prefZoom">
           </div>
 
           <label class="pref-row" style="cursor:pointer;">
@@ -2905,7 +2943,7 @@
               <span>🔊 Volume sonore en classe</span>
               <strong id="prefVolLabel">90 %</strong>
             </div>
-            <input type="range" id="prefVolume" min="20" max="100" step="10" value="90" oninput="updatePref('soundVolume', Number(this.value))">
+            <input type="range" id="prefVolume" min="20" max="100" step="10" value="90" oninput="updatePref('soundVolume', Number(this.value))" aria-label="Champ prefVolume">
             <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:2px;">
               <button type="button" class="btn btn-secondary" style="flex:1; padding:5px 8px; font-size:0.8rem;" onclick="playBeep(true)">🔔 Tester minuteur</button>
               <button type="button" class="btn btn-secondary" style="flex:1; padding:5px 8px; font-size:0.8rem;" onclick="playPickerWinner(true)">🎲 Tester tirage</button>
@@ -3022,67 +3060,79 @@
 <div id="print-area"></div>
 
 <!-- ==================== SOCLE MATHÉMATIQUE & QR SVG LOCAL ==================== -->
-<script src="js/math_helpers.js?v=256" defer></script>
-<script src="js/qr_svg.js?v=256" defer></script>
+<script src="js/math_helpers.js?v=294" defer></script>
+<script src="js/qr_svg.js?v=294" defer></script>
 
 <!-- ==================== CHAPITRES CHARGÉS ==================== -->
 <!-- Pour ajouter un chapitre : place son fichier .js dans chapitres/ puis ajoute une ligne <script> ici -->
-<script src="chapitres/ch01_produit_en_croix.js?v=256" defer></script>
-<script src="chapitres/ch02_pythagore.js?v=256" defer></script>
-<script src="chapitres/ch03_relatifs.js?v=256" defer></script>
-<script src="chapitres/ch04_fractions.js?v=256" defer></script>
-<script src="chapitres/ch05_calcul_litteral_equations.js?v=256" defer></script>
-<script src="chapitres/ch06_puissances.js?v=256" defer></script>
-<script src="chapitres/ch07_thales.js?v=256" defer></script>
-<script src="chapitres/ch08_statistiques.js?v=256" defer></script>
-<script src="chapitres/ch09_probabilites.js?v=256" defer></script>
-<script src="chapitres/ch10_espace_volumes.js?v=256" defer></script>
-<script src="chapitres/ch11_cosinus.js?v=256" defer></script>
-<script src="chapitres/ch12_transformations.js?v=256" defer></script>
-<script src="chapitres/ch13_grandeurs_composees.js?v=256" defer></script>
-<script src="chapitres/ch14_arithmetique.js?v=256" defer></script>
-<script src="chapitres/ch15_triangles_egaux.js?v=256" defer></script>
-<script src="chapitres/ch16_notion_fonction.js?v=256" defer></script>
-<script src="chapitres/ch17_milieux_cercle_circonscrit.js?v=256" defer></script>
-<script src="chapitres/ch18_pensee_informatique_scratch.js?v=256" defer></script>
-<script src="chapitres/ch19_modeles_en_barres.js?v=256" defer></script>
-<script src="chapitres/progression_spiralee.js?v=256" defer></script>
-<script src="chapitres/automatismes_4e_flash.js?v=256" defer></script>
-<script src="chapitres/trouve_erreur_4e.js?v=256" defer></script>
-<script src="chapitres/objectifs_4e.js?v=256" defer></script>
-<script src="exerciceurs/registre_exerciceurs.js?v=256" defer></script>
+<script src="chapitres/ch01_produit_en_croix.js?v=294" defer></script>
+<script src="chapitres/ch02_pythagore.js?v=294" defer></script>
+<script src="chapitres/ch03_relatifs.js?v=294" defer></script>
+<script src="chapitres/ch04_fractions.js?v=294" defer></script>
+<script src="chapitres/ch05_calcul_litteral_equations.js?v=294" defer></script>
+<script src="chapitres/ch06_puissances.js?v=294" defer></script>
+<script src="chapitres/ch07_thales.js?v=294" defer></script>
+<script src="chapitres/ch08_statistiques.js?v=294" defer></script>
+<script src="chapitres/ch09_probabilites.js?v=294" defer></script>
+<script src="chapitres/ch10_espace_volumes.js?v=294" defer></script>
+<script src="chapitres/ch11_cosinus.js?v=294" defer></script>
+<script src="chapitres/ch12_transformations.js?v=294" defer></script>
+<script src="chapitres/ch13_grandeurs_composees.js?v=294" defer></script>
+<script src="chapitres/ch14_arithmetique.js?v=294" defer></script>
+<script src="chapitres/ch15_triangles_egaux.js?v=294" defer></script>
+<script src="chapitres/ch16_notion_fonction.js?v=294" defer></script>
+<script src="chapitres/ch17_milieux_cercle_circonscrit.js?v=294" defer></script>
+<script src="chapitres/ch18_pensee_informatique_scratch.js?v=294" defer></script>
+<script src="chapitres/ch19_modeles_en_barres.js?v=294" defer></script>
+<script src="chapitres/progression_spiralee.js?v=294" defer></script>
+<script src="chapitres/automatismes_4e_flash.js?v=294" defer></script>
+<script src="chapitres/trouve_erreur_4e.js?v=294" defer></script>
+<script src="chapitres/objectifs_4e.js?v=294" defer></script>
+<script src="exerciceurs/registre_exerciceurs.js?v=294" defer></script>
 
-<!-- ==================== MODULES APPLICATIFS (v256) ==================== -->
-<script src="js/core.js?v=256" defer></script>
-<script src="js/calc_college.js?v=256" defer></script>
-<script src="js/tbi_tools.js?v=256" defer></script>
-<script src="js/exports.js?v=256" defer></script>
-<script src="js/cartes_mentales_fc.js?v=256" defer></script>
-<script src="js/questions_jeux.js?v=256" defer></script>
-<script src="js/ceintures_niveaux.js?v=256" defer></script>
-<script src="js/visual_lab.js?v=256" defer></script>
-<script src="js/rituels_jeux.js?v=256" defer></script>
-<script src="js/bundle_outils.js?v=256" defer></script>
-<script src="js/v145_modules.js?v=256" defer></script>
-<script src="js/bundle_pedago_a.js?v=256" defer></script>
-<script src="js/bundle_pedago_b.js?v=256" defer></script>
-<script src="js/bundle_manip_jeux.js?v=256" defer></script>
-  <script src="js/manip_gods.js?v=256" defer></script>
-  <script src="js/manip_gods_2.js?v=256" defer></script>
-  <script src="js/ateliers_v237.js?v=256" defer></script>
-  <script src="js/pack_v241_ateliers.js?v=256" defer></script>
-  <script src="js/pack_v245_final.js?v=256" defer></script>
-<script src="js/jeux_pro.js?v=256" defer></script>
-<script src="js/ateliers_v133.js?v=256" defer></script>
-<script src="js/bundle_parite_ui.js?v=256" defer></script>
-<script src="js/redaction_guidee.js?v=256" defer></script>
-<script src="js/cloud_config.js?v=256" defer></script>
-<script src="js/cloud_core.js?v=256" defer></script>
-  <script src="js/socle_competences_v248.js?v=256" defer></script>
-  <script src="js/cloud_teacher.js?v=256" defer></script>
-  <script src="js/pack_v248_pro.js?v=256" defer></script>
-  <script src="js/pack_v256_tbi.js?v=256" defer></script>
-<script src="js/access_control.js?v=256" defer></script>
-  <script src="js/init.js?v=256" defer></script>
+<!-- ==================== MODULES APPLICATIFS (v294) ==================== -->
+<script src="js/core.js?v=294" defer></script>
+<script src="js/calc_college.js?v=294" defer></script>
+<script src="js/tbi_tools.js?v=294" defer></script>
+<script src="js/exports.js?v=294" defer></script>
+<script src="js/cartes_mentales_fc.js?v=294" defer></script>
+<script src="js/questions_jeux.js?v=294" defer></script>
+<script src="js/ceintures_niveaux.js?v=294" defer></script>
+<script src="js/visual_lab.js?v=294" defer></script>
+<script src="js/rituels_jeux.js?v=294" defer></script>
+<script src="js/bundle_outils.js?v=294" defer></script>
+<script src="js/v145_modules.js?v=294" defer></script>
+<script src="js/bundle_pedago_a.js?v=294" defer></script>
+<script src="js/bundle_pedago_b.js?v=294" defer></script>
+<script src="js/bundle_manip_jeux.js?v=294" defer></script>
+  <script src="js/manip_gods.js?v=294" defer></script>
+  <script src="js/manip_gods_2.js?v=294" defer></script>
+  <script src="js/ateliers_v237.js?v=294" defer></script>
+  <script src="js/pack_v241_ateliers.js?v=294" defer></script>
+  <script src="js/pack_v245_final.js?v=294" defer></script>
+<script src="js/jeux_pro.js?v=294" defer></script>
+<script src="js/ateliers_v133.js?v=294" defer></script>
+<script src="js/bundle_parite_ui.js?v=294" defer></script>
+<script src="js/redaction_guidee.js?v=294" defer></script>
+<script src="js/cloud_config.js?v=294" defer></script>
+<script src="js/cloud_core.js?v=294" defer></script>
+  <script src="js/socle_competences_v248.js?v=294" defer></script>
+  <script src="js/cloud_teacher.js?v=294" defer></script>
+  <script src="js/pack_v248_pro.js?v=294" defer></script>
+  <script src="js/pack_v256_tbi.js?v=294" defer></script>
+  <script src="js/dnl_lexique_19ch.js?v=294" defer></script>
+  <script src="js/livret_vacances_v264.js?v=294" defer></script>
+  <script src="js/escape_fournaise_v267.js?v=294" defer></script>
+  <script src="js/pack_v270_exam_cards.js?v=294" defer></script>
+  <script src="js/brevet_blanc_55_v274.js?v=294" defer></script>
+  <script src="js/scratch_tortue_v274.js?v=294" defer></script>
+  <script src="js/reperage_interactif_v278.js?v=294" defer></script>
+  <script src="js/motus_maths_v281.js?v=294" defer></script>
+  <script src="js/bataille_fractions_v286.js?v=294" defer></script>
+  <script src="js/barres_interactif_v290.js?v=294" defer></script>
+  <script src="js/fonctions_defi_v294.js?v=294" defer></script>
+  <script src="js/cercle_defi_v294.js?v=294" defer></script>
+<script src="js/access_control.js?v=294" defer></script>
+  <script src="js/init.js?v=294" defer></script>
 </body>
 </html>

@@ -9,10 +9,12 @@
   <link rel="manifest" href="manifest_eleves.json">
   <link rel="icon" type="image/svg+xml" href="assets/icon.svg">
   <link rel="apple-touch-icon" href="assets/icon-192.png">
-  <link rel="stylesheet" href="css/calc_college.css?v=256">
-  <link rel="stylesheet" href="css/eleves.css?v=256">
+  <link rel="stylesheet" href="css/calc_college.css?v=294">
+  <link rel="stylesheet" href="css/eleves.css?v=294">
 </head>
 <body>
+  <a class="skip-link" href="#mainContent">Aller directement au contenu principal</a>
+  <div id="phLiveAnnounce" class="sr-only" aria-live="polite" aria-atomic="true"></div>
   <header class="portal-header">
     <div class="portal-header-inner">
       <div class="portal-brand">
@@ -48,7 +50,16 @@
             <div class="stu-dropdown-title" style="margin-top:4px;">Parcours &amp; Bilan</div>
             <button type="button" class="stu-dropdown-item" onclick="closeStuHeaderMenus(); window.openStudentProgressReport && window.openStudentProgressReport()"><span>📈 Mon Bilan imprimable</span></button>
             <button type="button" class="stu-dropdown-item" onclick="closeStuHeaderMenus(); window.PH_V245 && window.PH_V245.openMementoPdf(false)"><span>📖 Mémento de Poche 4e (PDF)</span></button>
+            <button type="button" class="stu-dropdown-item" onclick="closeStuHeaderMenus(); window.PH_LIVRET_264 && window.PH_LIVRET_264.open({scope:'unlocked'})"><span>☀️ Cahier de Vacances / Révision (PDF)</span></button>
+            <button type="button" class="stu-dropdown-item" onclick="closeStuHeaderMenus(); window.PH_V270 && window.PH_V270.printFlashcardsPdf({scope:'unlocked', layout:'fold'})"><span>🃏 Flashcards Papier A4 (PDF)</span></button>
+            <a class="stu-dropdown-item" style="text-decoration:none;" href="mathematiciens.html"><span>🏛️ Histoire des Maths (57 fiches + Quiz)</span></a>
             <button type="button" class="stu-dropdown-item" onclick="closeStuHeaderMenus(); window.PH_V245 && window.PH_V245.openDuo()"><span>⚔️ Duel Local Duo (2 Joueurs)</span></button>
+            <button type="button" class="stu-dropdown-item" onclick="closeStuHeaderMenus(); window.PH_ESCAPE_267 && window.PH_ESCAPE_267.open('full')"><span>🌋 Escape Game Piton de la Fournaise</span></button>
+            <button type="button" class="stu-dropdown-item" onclick="closeStuHeaderMenus(); window.PH_MOTUS_281 && window.PH_MOTUS_281.openTbi('daily')"><span>🟩 Motus Maths 4e (Mot du jour)</span></button>
+            <button type="button" class="stu-dropdown-item" onclick="closeStuHeaderMenus(); window.PH_BAT_FRAC && window.PH_BAT_FRAC.openTbi(2)"><span>🃏 Bataille de Fractions (Solo / 2 J)</span></button>
+            <button type="button" class="stu-dropdown-item" onclick="closeStuHeaderMenus(); window.PH_BARRES_290 && window.PH_BARRES_290.openTbi('mix')"><span>🧱 Défi Modèles en Barres (Ch. 19)</span></button>
+            <button type="button" class="stu-dropdown-item" onclick="closeStuHeaderMenus(); window.PH_FONCTIONS_294 && window.PH_FONCTIONS_294.openTbi('mix')"><span>📈 Défi Notion de Fonction (Ch. 16)</span></button>
+            <button type="button" class="stu-dropdown-item" onclick="closeStuHeaderMenus(); window.PH_CERCLE_294 && window.PH_CERCLE_294.openTbi('mix')"><span>⭕ Défi Cercle Circonscrit &amp; Milieux (Ch. 17)</span></button>
             <button type="button" class="stu-dropdown-item" onclick="closeStuHeaderMenus(); openPortalTransferModal()"><span>🔄 Transférer mon parcours</span></button>
           </div>
         </div>
@@ -56,7 +67,7 @@
     </div>
   </header>
 
-  <main class="portal-main">
+  <main class="portal-main" id="mainContent" tabindex="-1">
     <!-- PASSEPORT DE PROGRESSION LOCAL (100 % RGPD) -->
     <section class="passport-bar" id="passportBar" aria-label="Passeport de progression"></section>
     <section class="stu-suivi-drawer" id="studentSuiviDrawer" aria-label="Suivi détaillé (Escalier, Coach &amp; Stats)">
@@ -86,9 +97,11 @@
       </div>
       <div class="search-wrap" id="studentSearchWrap">
         <span class="search-icon">🔍</span>
-        <input type="search" id="studentSearch" class="search-input" placeholder="Rechercher un thème (Pythagore, fractions, équations...)" oninput="renderStudentPortal()">
+        <input type="search" id="studentSearch" class="search-input" aria-label="Rechercher un chapitre, un outil ou un atelier" placeholder="🔍 Rechercher partout (Pythagore, PGCD, tableur, cosinus...)" oninput="onStudentGlobalSearchInput()" onkeydown="if(event.key==='Escape'){this.value=''; onStudentGlobalSearchInput();}">
+        <button type="button" class="mob-meth-quick-btn" onclick="switchStudentTab('methodes')" title="Ouvrir les 19 Fiches Méthodes">📖 Méthodes</button>
       </div>
     </div>
+    <section id="stuGlobalSearchPanel" class="stu-gsearch-panel" style="display:none;" aria-label="Recherche globale tout-en-un"></section>
 
     <section class="aventure-panel" id="aventurePanel" style="display:none;"></section>
     <div class="cards-grid" id="portalGrid"></div>
@@ -99,7 +112,7 @@
   </main>
 
   <footer class="portal-footer">
-    Portail Élèves Maths 4<sup>e</sup> — Collège Paul Hermann • <strong style="font-family:monospace;">v256</strong> • Progression enregistrée uniquement sur cet appareil (RGPD)
+    Portail Élèves Maths 4<sup>e</sup> — Collège Paul Hermann • <strong style="font-family:monospace;">v294</strong> • Progression enregistrée uniquement sur cet appareil (RGPD)
     <button type="button" class="parents-footer-btn" onclick="window.openParentsModal && window.openParentsModal()">👨‍👩‍👧‍👦 Espace Parents</button>
     <button type="button" class="parents-footer-btn" onclick="window.openRgpdNoticeModal && window.openRgpdNoticeModal()">🔒 Mentions RGPD</button>
   </footer>
@@ -140,6 +153,7 @@
             <button type="button" class="btn btn-secondary" id="btnStuHideEx" onclick="toggleStudentMethodMode('examples')" title="Cache les exemples corrigés pour t'entraîner au brouillon avant de vérifier">🙈 Cacher les exemples</button>
             <button type="button" class="btn btn-secondary" id="btnStuHideKw" onclick="toggleStudentMethodMode('keywords')" title="Transforme la fiche en auto-test à trous sur les mots-clés">📝 Auto-test mots-clés</button>
             <button type="button" class="btn btn-secondary" id="btnStuMindMap" onclick="toggleStudentMethodMode('mindmap')" title="Afficher la Carte Mentale visuelle SVG de ce chapitre">🧠 Carte mentale</button>
+            <button type="button" class="btn btn-secondary" id="btnStuMethodDnl" onclick="activeMethodChapter && window.PH_DNL_LEX && window.PH_DNL_LEX.toggleInContainer('stuMethodDnlHost', activeMethodChapter.id, 'btnStuMethodDnl')" title="Afficher le lexique bilingue FR/EN + audio anglais du chapitre">🇬🇧 Lexique DNL</button>
             <button type="button" class="btn btn-secondary ph-tts-inline-btn" data-tts-label="🔊 Écouter la fiche" data-tts-stop-label="⏹️ Stop audio" onclick="window.PH_TTS && window.PH_TTS.speakElement('#studentMethodBody', this)" title="Écouter la fiche méthode à voix haute">🔊 Écouter la fiche</button>
             <button type="button" class="btn btn-secondary" onclick="if(activeMethodChapter){ closeStudentMethod(); openVisualLabForChapter(activeMethodChapter.id); }" title="Ouvrir l'animation interactive associée à ce chapitre">🎬 Animation</button>
             <span id="stuMethodClozeStatus" style="display:none; font-size:0.78rem; font-weight:800; color:#4338ca; background:#eef2ff; border:1px solid #c7d2fe; padding:3px 9px; border-radius:999px;"></span>
@@ -151,6 +165,7 @@
         </div>
         <div id="studentMethodExLink"></div>
       </div>
+      <div id="stuMethodDnlHost" style="display:none; padding:10px 18px 0;"></div>
       <div class="modal-body" id="studentMethodBody"></div>
     </div>
   </div>
@@ -237,11 +252,11 @@
   </div>
 
   <!-- ==================== MODALE GLOSSAIRE 4e FR / EN DNL (v136) ==================== -->
-  <div class="modal-overlay" id="glossaryModal" role="dialog" aria-modal="true" aria-labelledby="glossaryModalTitle" onclick="if(event.target===this) closeGlossaryModal()">
+  <div class="modal-overlay" id="glossaryModal" role="dialog" aria-modal="true" aria-labelledby="glossaryModalTitle" onclick="if(event.target===this){ window.closeGlossaryModal ? closeGlossaryModal() : this.classList.remove('open'); }">
     <div class="modal-box" style="max-width:920px;">
       <div class="modal-head">
         <h2 id="glossaryModalTitle">📖 Glossaire Mathématique 4<sup>e</sup> (avec option Bilingue FR / EN)</h2>
-        <button type="button" class="modal-close" onclick="closeGlossaryModal()" aria-label="Fermer">✕</button>
+        <button type="button" class="modal-close" onclick="window.closeGlossaryModal ? closeGlossaryModal() : document.getElementById('glossaryModal').classList.remove('open')" aria-label="Fermer">✕</button>
       </div>
       <div class="modal-body" id="glossaryModalBody" style="padding:16px; display:flex; flex-direction:column; gap:12px;"></div>
     </div>
@@ -249,52 +264,35 @@
 
   <!-- ==================== CHARGEMENT 100 % DEFER & BUNDLES THÉMATIQUES (v209) ==================== -->
   <!-- Phase 1 : Socle, Bundles cœur, Cloud, Pédagogie & Chapitres (ordre garanti avant DOMContentLoaded) -->
-  <script src="js/math_helpers.js?v=256" defer></script>
-  <script src="js/lazy_loader.js?v=256" defer></script>
-  <script src="js/bundle_outils.js?v=256" defer></script>
-  <script src="js/cartes_mentales_fc.js?v=256" defer></script>
-  <script src="js/questions_jeux.js?v=256" defer></script>
-  <script src="js/ceintures_niveaux.js?v=256" defer></script>
-  <script src="js/bundle_parite_ui.js?v=256" defer></script>
-  <script src="js/cloud_config.js?v=256" defer></script>
-  <script src="js/cloud_core.js?v=256" defer></script>
-  <script src="js/socle_competences_v248.js?v=256" defer></script>
-  <script src="js/access_control.js?v=256" defer></script>
-  <script src="js/v208_pedago.js?v=256" defer></script>
-  <script src="js/zap_ux.js?v=256" defer></script>
-  <script src="js/aides_eleves.js?v=256" defer></script>
-  <script src="js/revision_pack_v233.js?v=256" defer></script>
-  <script src="js/playlist_heatmap_v241.js?v=256" defer></script>
-  <script src="js/redaction_guidee.js?v=256" defer></script>
-  <script src="js/qr_svg.js?v=256" defer></script>
-  <script src="chapitres/ch01_produit_en_croix.js?v=256" defer></script>
-  <script src="chapitres/ch02_pythagore.js?v=256" defer></script>
-  <script src="chapitres/ch03_relatifs.js?v=256" defer></script>
-  <script src="chapitres/ch04_fractions.js?v=256" defer></script>
-  <script src="chapitres/ch05_calcul_litteral_equations.js?v=256" defer></script>
-  <script src="chapitres/ch06_puissances.js?v=256" defer></script>
-  <script src="chapitres/ch07_thales.js?v=256" defer></script>
-  <script src="chapitres/ch08_statistiques.js?v=256" defer></script>
-  <script src="chapitres/ch09_probabilites.js?v=256" defer></script>
-  <script src="chapitres/ch10_espace_volumes.js?v=256" defer></script>
-  <script src="chapitres/ch11_cosinus.js?v=256" defer></script>
-  <script src="chapitres/ch12_transformations.js?v=256" defer></script>
-  <script src="chapitres/ch13_grandeurs_composees.js?v=256" defer></script>
-  <script src="chapitres/ch14_arithmetique.js?v=256" defer></script>
-  <script src="chapitres/ch15_triangles_egaux.js?v=256" defer></script>
-  <script src="chapitres/ch16_notion_fonction.js?v=256" defer></script>
-  <script src="chapitres/ch17_milieux_cercle_circonscrit.js?v=256" defer></script>
-  <script src="chapitres/ch18_pensee_informatique_scratch.js?v=256" defer></script>
-  <script src="chapitres/ch19_modeles_en_barres.js?v=256" defer></script>
-  <script src="chapitres/automatismes_4e_flash.js?v=256" defer></script>
-  <script src="chapitres/trouve_erreur_4e.js?v=256" defer></script>
-  <script src="chapitres/objectifs_4e.js?v=256" defer></script>
-  <script src="exerciceurs/registre_exerciceurs.js?v=256" defer></script>
-  <script src="js/eleves_app.js?v=256" defer></script>
+  <script src="js/math_helpers.js?v=294" defer></script>
+  <script src="js/lazy_loader.js?v=294" defer></script>
+  <script src="js/cartes_mentales_fc.js?v=294" defer></script>
+  <script src="js/questions_jeux.js?v=294" defer></script>
+  <script src="js/ceintures_niveaux.js?v=294" defer></script>
+  <script src="js/bundle_parite_ui.js?v=294" defer></script>
+  <script src="js/cloud_config.js?v=294" defer></script>
+  <script src="js/cloud_core.js?v=294" defer></script>
+  <script src="js/socle_competences_v248.js?v=294" defer></script>
+  <script src="js/access_control.js?v=294" defer></script>
+  <script src="js/v208_pedago.js?v=294" defer></script>
+  <script src="js/zap_ux.js?v=294" defer></script>
+  <script src="js/aides_eleves.js?v=294" defer></script>
+  <script src="js/revision_pack_v233.js?v=294" defer></script>
+  <script src="js/playlist_heatmap_v241.js?v=294" defer></script>
+  <script src="js/dnl_lexique_19ch.js?v=294" defer></script>
+  <script src="js/pack_v270_exam_cards.js?v=294" defer></script>
+  <script src="js/redaction_guidee.js?v=294" defer></script>
+  <script src="js/qr_svg.js?v=294" defer></script>
+  <!-- 19 Chapitres allégés en 1 fichier (0 exercice/corrigé de classe prof exposé • -1,15 Mo & -18 requêtes HTTP — v265) -->
+  <script src="js/chapitres_eleves_lite.js?v=294" defer></script>
+  <script src="chapitres/automatismes_4e_flash.js?v=294" defer></script>
+  <script src="chapitres/trouve_erreur_4e.js?v=294" defer></script>
+  <script src="chapitres/objectifs_4e.js?v=294" defer></script>
+  <script src="exerciceurs/registre_exerciceurs.js?v=294" defer></script>
+  <script src="js/eleves_app.js?v=294" defer></script>
 
   <!-- Phase 2 : Extensions élèves & Socle (Manipulateurs 31, Animations 22, Calculatrice & Ateliers v237 chargés à la demande par lazy_loader.js !) -->
-  <script src="js/bundle_eleves_ext.js?v=256" defer></script>
-  <script src="js/bundle_pedago_a.js?v=256" defer></script>
-  <script src="js/bundle_manip_jeux.js?v=256" defer></script>
+  <script src="js/bundle_eleves_ext.js?v=294" defer></script>
+  <script src="js/bundle_pedago_a.js?v=294" defer></script>
 </body>
 </html>
