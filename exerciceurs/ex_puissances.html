@@ -5,12 +5,12 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>Exerciseur 4e - Puissances &amp; Notation scientifique</title>
     <link rel="icon" type="image/svg+xml" href="../assets/icon.svg">
-    <link rel="stylesheet" href="exerciceur_theme.css?v=114">
+    <link rel="stylesheet" href="exerciceur_theme.css?v=294">
     <style>
         .pow-sup { font-size: 0.68em; vertical-align: super; font-weight: 800; color: var(--indigo-700); }
         .sci-chip { display: inline-flex; align-items: center; gap: 4px; padding: 3px 10px; border-radius: 999px; font-size: 0.78rem; font-weight: 800; background: var(--sky-100); color: var(--sky-700); border: 1px solid #7dd3fc; }
     </style>
-    <script src="exerciceur_core.js?v=132" defer></script>
+    <script src="exerciceur_core.js?v=294" defer></script>
 </head>
 <body class="bg-slate-950 text-slate-100 min-h-screen w-full m-0 p-0 overflow-x-hidden">
 
@@ -239,7 +239,7 @@
                         <div id="chrono-expr-box" class="math-font text-2xl font-extrabold py-2"></div>
                         <div class="flex items-center justify-center gap-3">
                             <span id="chrono-ans-label" class="math-font text-base font-bold">=</span>
-                            <button type="button" onclick="openKeypadFor('chrono-ans')" id="btn-chrono-ans" class="math-font min-w-[82px] h-10 px-3 rounded-xl bg-amber-500/20 border-2 border-amber-400 text-amber-300 font-extrabold text-lg">?</button>
+                            <button type="button" onclick="openKeypadFor('chrono-ans')" id="btn-chrono-ans" class="math-font min-w-[82px] h-10 px-3 rounded-xl bg-amber-500/20 border-2 border-amber-400 text-amber-300 font-extrabold text-lg" aria-label="Saisir la réponse">?</button>
                         </div>
                     </div>
                     <div id="chrono-feedback" class="hidden rounded-xl p-2.5 text-xs font-bold text-center"></div>
@@ -365,9 +365,9 @@
                     <span>✓</span><span>Valider</span>
                 </button>
 
-                <button type="button" onclick="keypadPress('-')" class="h-11 rounded-xl bg-indigo-500/20 border border-indigo-500/40 active:scale-95 font-extrabold text-lg">−</button>
+                <button type="button" onclick="keypadPress('-')" class="h-11 rounded-xl bg-indigo-500/20 border border-indigo-500/40 active:scale-95 font-extrabold text-lg" aria-label="Moins">−</button>
                 <button type="button" onclick="keypadPress('0')" class="h-11 rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-95 text-white font-bold text-base">0</button>
-                <button type="button" onclick="keypadPress('.')" class="h-11 rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-95 text-white font-bold text-base">,</button>
+                <button type="button" onclick="keypadPress('.')" class="h-11 rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-95 text-white font-bold text-base" aria-label="Virgule décimale">,</button>
             </div>
         </div>
 

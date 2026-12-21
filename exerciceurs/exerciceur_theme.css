@@ -795,3 +795,95 @@ body.ex-dark-mode :focus-visible {
     transition-duration: 0.01ms !important;
   }
 }
+
+
+/* ==================== HARMONISATION FINALE CLAIR / SOMBRE 12 EXERCISEURS (v257) ==================== */
+.frac .num { border-bottom-color: currentColor; }
+body.ex-dark-mode {
+  --indigo-50: rgba(49, 46, 129, 0.45);
+  --indigo-700: #a5b4fc;
+  --sky-50: rgba(12, 74, 110, 0.42);
+  --sky-100: rgba(7, 89, 133, 0.55);
+  --sky-700: #7dd3fc;
+  --green-50: rgba(6, 78, 59, 0.45);
+  --green-100: rgba(6, 95, 70, 0.55);
+  --green-700: #86efac;
+  --green-800: #bbf7d0;
+  --amber-50: rgba(120, 53, 15, 0.42);
+  --amber-100: rgba(146, 64, 14, 0.52);
+  --amber-800: #fde68a;
+  --rose-50: rgba(127, 29, 29, 0.44);
+  --rose-100: rgba(153, 27, 27, 0.55);
+  --rose-800: #fecaca;
+  --purple-50: rgba(59, 7, 100, 0.45);
+  --purple-100: rgba(88, 28, 135, 0.55);
+  --purple-700: #d8b4fe;
+}
+body.ex-dark-mode .bg-slate-800,
+body.ex-dark-mode .bg-slate-800\/40,
+body.ex-dark-mode .bg-slate-800\/70 {
+  background-color: #1e293b !important;
+  color: #f1f5f9 !important;
+  border-color: #475569 !important;
+}
+body.ex-dark-mode .hover\:bg-slate-800:hover,
+body.ex-dark-mode .hover\:bg-slate-700:hover {
+  background-color: #334155 !important;
+}
+body.ex-dark-mode .bg-gradient-to-br,
+body.ex-dark-mode .bg-gradient-to-r {
+  background-image: linear-gradient(135deg, #111827, #1e293b) !important;
+  color: #f1f5f9 !important;
+}
+body.ex-dark-mode .bg-violet-600\/25,
+body.ex-dark-mode .bg-violet-600\/30 {
+  background-color: rgba(91, 33, 182, 0.45) !important;
+  color: #ede9fe !important;
+}
+body.ex-dark-mode .text-violet-100 { color: #ddd6fe !important; }
+body.ex-dark-mode .frac .num { border-bottom-color: #f1f5f9 !important; }
+body.ex-dark-mode .ph-geo-corr-svg {
+  background: #ffffff !important;
+  color: #0f172a !important;
+  border-color: #6366f1 !important;
+}
+body.ex-dark-mode svg:not(.no-dark-bg) {
+  background-color: #ffffff;
+  border-radius: 10px;
+}
+body.ex-dark-mode header svg,
+body.ex-dark-mode button svg {
+  background-color: transparent !important;
+}
+
+
+/* ==================== ACCESSIBILITÉ RGAA 12 EXERCISEURS (v284) ==================== */
+.sr-only {
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  padding: 0 !important;
+  margin: -1px !important;
+  overflow: hidden !important;
+  clip: rect(0, 0, 0, 0) !important;
+  white-space: nowrap !important;
+  border: 0 !important;
+}
+.skip-link {
+  position: fixed;
+  left: -9999px;
+  top: 8px;
+  z-index: 9999;
+  background: #1e3a8a;
+  color: #ffffff;
+  padding: 10px 16px;
+  border-radius: 10px;
+  font-weight: 900;
+  font-size: 0.9rem;
+  text-decoration: none;
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.35);
+}
+.skip-link:focus {
+  left: 12px;
+  outline: 3px solid #facc15 !important;
+}

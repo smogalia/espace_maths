@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>Exerciseur 4e - Programmes de Calculs & Relatifs</title>
     <link rel="icon" type="image/svg+xml" href="../assets/icon.svg">
-    <link rel="stylesheet" href="exerciceur_theme.css?v=114">
+    <link rel="stylesheet" href="exerciceur_theme.css?v=294">
     <style>
         body {
             font-family: 'Inter', sans-serif;
@@ -69,7 +69,7 @@
             }
         }
     </style>
-    <script src="exerciceur_core.js?v=132" defer></script>
+    <script src="exerciceur_core.js?v=294" defer></script>
 </head>
 <body class="bg-slate-950 text-slate-100 min-h-screen w-full m-0 p-0 overflow-x-hidden">
 
@@ -232,7 +232,7 @@
                         <span id="oneline-expr-confirm" class="math-font text-sm font-bold text-white"></span>
                         <div class="flex items-center gap-2">
                             <span class="text-slate-400 font-bold">=</span>
-                            <button onclick="openKeypadFor('oneline-final')" id="oneline-final-input" class="math-font min-w-[68px] h-9 px-3 rounded-lg bg-slate-800 border-2 border-indigo-500 text-amber-300 font-bold text-sm flex items-center justify-center">
+                            <button onclick="openKeypadFor('oneline-final')" id="oneline-final-input" class="math-font min-w-[68px] h-9 px-3 rounded-lg bg-slate-800 border-2 border-indigo-500 text-amber-300 font-bold text-sm flex items-center justify-center" aria-label="Saisir la réponse">
                                 ?
                             </button>
                         </div>
@@ -360,8 +360,8 @@
 
                     <!-- Opérations -->
                     <div id="compte-ops" class="flex items-center justify-center gap-2.5">
-                        <button type="button" onclick="compteSelectOp('+')" id="cop-+" class="w-14 h-12 rounded-xl bg-slate-800 hover:bg-indigo-600 border-2 border-slate-700 text-white font-extrabold text-xl transition">+</button>
-                        <button type="button" onclick="compteSelectOp('-')" id="cop--" class="w-14 h-12 rounded-xl bg-slate-800 hover:bg-indigo-600 border-2 border-slate-700 text-white font-extrabold text-xl transition">−</button>
+                        <button type="button" onclick="compteSelectOp('+')" id="cop-+" class="w-14 h-12 rounded-xl bg-slate-800 hover:bg-indigo-600 border-2 border-slate-700 text-white font-extrabold text-xl transition" aria-label="Opération addition">+</button>
+                        <button type="button" onclick="compteSelectOp('-')" id="cop--" class="w-14 h-12 rounded-xl bg-slate-800 hover:bg-indigo-600 border-2 border-slate-700 text-white font-extrabold text-xl transition" aria-label="Opération soustraction">−</button>
                         <button type="button" onclick="compteSelectOp('*')" id="cop-*" class="w-14 h-12 rounded-xl bg-slate-800 hover:bg-indigo-600 border-2 border-slate-700 text-white font-extrabold text-xl transition">×</button>
                         <button type="button" onclick="compteSelectOp('/')" id="cop-/" class="w-14 h-12 rounded-xl bg-slate-800 hover:bg-indigo-600 border-2 border-slate-700 text-white font-extrabold text-xl transition">÷</button>
                     </div>
@@ -465,7 +465,7 @@
                             </button>
                             <div class="flex items-center gap-2">
                                 <span class="text-xs font-bold text-slate-300">Résultat final =</span>
-                                <button onclick="openKeypadFor('chrono-ans')" id="chrono-ans-btn" class="math-font min-w-[82px] h-10 px-3 rounded-xl bg-amber-500/20 border-2 border-amber-400 text-amber-300 font-extrabold text-base flex items-center justify-center shadow">
+                                <button onclick="openKeypadFor('chrono-ans')" id="chrono-ans-btn" class="math-font min-w-[82px] h-10 px-3 rounded-xl bg-amber-500/20 border-2 border-amber-400 text-amber-300 font-extrabold text-base flex items-center justify-center shadow" aria-label="Saisir la réponse">
                                     ?
                                 </button>
                             </div>
@@ -624,9 +624,9 @@
                     <span>Valider</span>
                 </button>
 
-                <button onclick="keypadPress('-')" class="h-11 rounded-xl bg-indigo-500/20 border border-indigo-500/40 active:scale-95 text-indigo-300 font-extrabold text-lg">−</button>
+                <button onclick="keypadPress('-')" class="h-11 rounded-xl bg-indigo-500/20 border border-indigo-500/40 active:scale-95 text-indigo-300 font-extrabold text-lg" aria-label="Moins">−</button>
                 <button onclick="keypadPress('0')" class="h-11 rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-95 text-white font-bold text-base">0</button>
-                <button onclick="keypadPress('.')" class="h-11 rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-95 text-white font-bold text-base">,</button>
+                <button onclick="keypadPress('.')" class="h-11 rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-95 text-white font-bold text-base" aria-label="Virgule décimale">,</button>
             </div>
         </div>
 
@@ -637,7 +637,7 @@
                     <h3 class="font-bold text-sm text-indigo-300 flex items-center gap-1.5">
                         <span>📌</span> <span>MÉMO : Opérations sur les relatifs</span>
                     </h3>
-                    <button onclick="toggleMemo()" class="text-slate-400 hover:text-white text-xs bg-slate-800 px-2.5 py-1 rounded-lg">✕</button>
+                    <button onclick="toggleMemo()" class="text-slate-400 hover:text-white text-xs bg-slate-800 px-2.5 py-1 rounded-lg" aria-label="Fermer la fenêtre">✕</button>
                 </div>
 
                 <div class="space-y-3 text-xs leading-relaxed">

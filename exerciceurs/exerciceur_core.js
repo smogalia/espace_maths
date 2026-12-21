@@ -8,6 +8,8 @@
  *      synchronisé en temps réel avec les classes du Hub (absents, sans remise, son)
  * ========================================================================== */
 (function () {
+  if (window.__PH_EX_CORE_LOADED) return;
+  window.__PH_EX_CORE_LOADED = true;
   const STORAGE_PREFIX = 'paul_hermann_exerciceur_v1_';
   const HUB_STORAGE_KEY = 'paul_hermann_maths_4e_hub_v1';
   const FALLBACK_STUDENTS = [
@@ -1388,6 +1390,7 @@
         recordDiagAttempt(isOk);
         if (isErr) injectExDiagnosticOnError(el);
         injectExGeoCorrSvg(el);
+        if (typeof window.phAnnounce === 'function') window.phAnnounce((isOk ? 'Bonne réponse : ' : 'À revoir : ') + (el.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 140));
       });
     });
     fbNodes.forEach(n => obs.observe(n, { attributes: true, attributeFilter: ['class'], childList: true }));
@@ -2028,7 +2031,40 @@
     m.style.display = 'flex';
   }
 
+
+  function injectExA11y() {
+    try {
+      const main = document.getElementById('main-content') || document.querySelector('main');
+      if (main && !main.id) main.id = 'main-content';
+      if (main) main.setAttribute('tabindex', '-1');
+      if (!document.querySelector('.skip-link') && main) {
+        const a = document.createElement('a');
+        a.className = 'skip-link';
+        a.href = '#' + main.id;
+        a.textContent = 'Aller directement aux exercices';
+        document.body.insertBefore(a, document.body.firstChild);
+      }
+      if (!document.getElementById('phLiveAnnounce')) {
+        const live = document.createElement('div');
+        live.id = 'phLiveAnnounce';
+        live.className = 'sr-only';
+        live.setAttribute('aria-live', 'polite');
+        live.setAttribute('aria-atomic', 'true');
+        document.body.appendChild(live);
+      }
+      if (typeof window.phAnnounce !== 'function') {
+        window.phAnnounce = (msg) => {
+          const el = document.getElementById('phLiveAnnounce');
+          if (!el) return;
+          el.textContent = '';
+          setTimeout(() => { el.textContent = String(msg || ''); }, 20);
+        };
+      }
+    } catch (e) {}
+  }
+
     function bootCore() {
+    injectExA11y();
     injectCoreStyles();
     applyDysUI(getHubDysPref());
     applyExDarkModeFromStorage();
@@ -2079,24 +2115,32 @@
     try {
       const isDark = localStorage.getItem('ph_maths4e_dark_mode_v1') === '1';
       document.body.classList.toggle('ex-dark-mode', isDark);
+      document.body.classList.toggle('dark-mode', isDark);
       const header = document.querySelector('header');
       const rightGroup = header && (header.querySelector('.flex.items-center.gap-1\.5') || header.lastElementChild);
       let btn = document.getElementById('ph-core-dark-btn');
+      const setBtnLbl = (el, dk) => {
+        el.innerHTML = dk
+          ? '☀️ <span class="hidden lg:inline">Clair</span>'
+          : '🌙 <span class="hidden lg:inline">Sombre</span>';
+        el.title = dk ? 'Passer en Mode Clair (TBI / salle lumineuse)' : 'Passer en Mode Sombre confort';
+      };
       if (rightGroup && !btn) {
         btn = document.createElement('button');
         btn.type = 'button';
         btn.id = 'ph-core-dark-btn';
-        btn.className = 'bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-100 px-2 py-1.5 rounded-xl text-xs font-bold transition';
-        btn.title = 'Basculer Mode Clair / Mode Sombre';
+        btn.className = 'bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-100 px-2.5 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1 transition';
         btn.onclick = () => {
           const next = !document.body.classList.contains('ex-dark-mode');
           document.body.classList.toggle('ex-dark-mode', next);
+          document.body.classList.toggle('dark-mode', next);
           try { localStorage.setItem('ph_maths4e_dark_mode_v1', next ? '1' : '0'); } catch (e) {}
-          btn.textContent = next ? '☀️' : '🌙';
+          setBtnLbl(btn, next);
+          showMotivationToast(next ? '🌙 Mode Sombre activé' : '☀️ Mode Clair activé (TBI / salle lumineuse)', 'enc');
         };
         rightGroup.appendChild(btn);
       }
-      if (btn) btn.textContent = isDark ? '☀️' : '🌙';
+      if (btn) setBtnLbl(btn, isDark);
     } catch (e) {}
   }
 
@@ -2137,23 +2181,23 @@
         runGate();
       } else {
         const accScr = document.createElement('script');
-        accScr.src = '../js/access_control.js?v=256';
+        accScr.src = '../js/access_control.js?v=294';
         accScr.onload = runGate;
         document.head.appendChild(accScr);
       }
       if (!window.PH_MATH_KEYPAD) {
         const zapScr = document.createElement('script');
-        zapScr.src = '../js/zap_ux.js?v=256';
+        zapScr.src = '../js/zap_ux.js?v=294';
         document.head.appendChild(zapScr);
       }
       if (!window.PH_SCRATCHPAD) {
         const aidScr = document.createElement('script');
-        aidScr.src = '../js/aides_eleves.js?v=256';
+        aidScr.src = '../js/aides_eleves.js?v=294';
         document.head.appendChild(aidScr);
       }
       if (!window.renderPythThalesCorrectionSvgHtml) {
         const mhScr = document.createElement('script');
-        mhScr.src = '../js/math_helpers.js?v=256';
+        mhScr.src = '../js/math_helpers.js?v=294';
         document.head.appendChild(mhScr);
       }
     };
@@ -2164,7 +2208,7 @@
     }
     const loadSyncScript = () => {
       const scr = document.createElement('script');
-      scr.src = '../js/cloud_core.js?v=256';
+      scr.src = '../js/cloud_core.js?v=294';
       scr.onload = onCloudReady;
       document.head.appendChild(scr);
     };
@@ -2172,7 +2216,7 @@
       loadSyncScript();
     } else {
       const cfgScr = document.createElement('script');
-      cfgScr.src = '../js/cloud_config.js?v=256';
+      cfgScr.src = '../js/cloud_config.js?v=294';
       cfgScr.onload = loadSyncScript;
       cfgScr.onerror = loadSyncScript;
       document.head.appendChild(cfgScr);

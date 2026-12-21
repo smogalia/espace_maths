@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>Exerciseur 4e - Fractions : Opérations &amp; Problèmes</title>
     <link rel="icon" type="image/svg+xml" href="../assets/icon.svg">
-    <link rel="stylesheet" href="exerciceur_theme.css?v=114">
+    <link rel="stylesheet" href="exerciceur_theme.css?v=294">
     <style>
         body {
             font-family: 'Inter', sans-serif;
@@ -96,7 +96,7 @@
             }
         }
     </style>
-    <script src="exerciceur_core.js?v=132" defer></script>
+    <script src="exerciceur_core.js?v=294" defer></script>
 </head>
 <body class="bg-slate-950 text-slate-100 min-h-screen w-full m-0 p-0 overflow-x-hidden">
 
@@ -369,8 +369,8 @@
                         <span id="err-expr-clean" class="math-font text-sm font-bold text-white flex items-center gap-1"></span>
                         <span class="text-slate-400 font-bold">=</span>
                         <div class="frac math-font">
-                            <button type="button" onclick="openKeypadFor('err-num')" id="btn-err-num" class="frac-num min-w-[48px] h-8 px-2 rounded-t-lg bg-slate-800 border border-indigo-500 text-amber-300 font-bold text-sm">?</button>
-                            <button type="button" onclick="openKeypadFor('err-den')" id="btn-err-den" class="frac-den min-w-[48px] h-8 px-2 rounded-b-lg bg-slate-800 border border-indigo-500 text-amber-300 font-bold text-sm">?</button>
+                            <button type="button" onclick="openKeypadFor('err-num')" id="btn-err-num" class="frac-num min-w-[48px] h-8 px-2 rounded-t-lg bg-slate-800 border border-indigo-500 text-amber-300 font-bold text-sm" aria-label="Saisir le numérateur">?</button>
+                            <button type="button" onclick="openKeypadFor('err-den')" id="btn-err-den" class="frac-den min-w-[48px] h-8 px-2 rounded-b-lg bg-slate-800 border border-indigo-500 text-amber-300 font-bold text-sm" aria-label="Saisir le dénominateur">?</button>
                         </div>
                     </div>
                 </div>
@@ -647,8 +647,8 @@
                             <div id="chrono-expr-box" class="flex items-center gap-2"></div>
                             <span class="text-slate-400">=</span>
                             <div class="frac">
-                                <button type="button" onclick="openKeypadFor('chrono-num')" id="btn-chrono-num" class="frac-num min-w-[54px] h-9 px-2 rounded-t-lg bg-amber-500/20 border-2 border-amber-400 text-amber-300 font-extrabold text-base">?</button>
-                                <button type="button" onclick="openKeypadFor('chrono-den')" id="btn-chrono-den" class="frac-den min-w-[54px] h-9 px-2 rounded-b-lg bg-slate-800 border-2 border-indigo-500 text-indigo-300 font-extrabold text-base">?</button>
+                                <button type="button" onclick="openKeypadFor('chrono-num')" id="btn-chrono-num" class="frac-num min-w-[54px] h-9 px-2 rounded-t-lg bg-amber-500/20 border-2 border-amber-400 text-amber-300 font-extrabold text-base" aria-label="Saisir le numérateur">?</button>
+                                <button type="button" onclick="openKeypadFor('chrono-den')" id="btn-chrono-den" class="frac-den min-w-[54px] h-9 px-2 rounded-b-lg bg-slate-800 border-2 border-indigo-500 text-indigo-300 font-extrabold text-base" aria-label="Saisir le dénominateur">?</button>
                             </div>
                         </div>
                     </div>
@@ -730,7 +730,7 @@
                     <span>Valider</span>
                 </button>
 
-                <button type="button" onclick="keypadPress('-')" class="h-11 rounded-xl bg-indigo-500/20 border border-indigo-500/40 active:scale-95 text-indigo-300 font-extrabold text-lg">−</button>
+                <button type="button" onclick="keypadPress('-')" class="h-11 rounded-xl bg-indigo-500/20 border border-indigo-500/40 active:scale-95 text-indigo-300 font-extrabold text-lg" aria-label="Moins">−</button>
                 <button type="button" onclick="keypadPress('0')" class="col-span-2 h-11 rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-95 text-white font-bold text-base">0</button>
             </div>
         </div>
@@ -864,15 +864,15 @@
                         </span>
                         <div class="flex flex-col gap-2 text-xs">
                             <label class="flex items-center gap-2 bg-slate-900 border border-slate-700 px-3 py-1.5 rounded-lg font-semibold text-slate-200 cursor-pointer hover:bg-slate-800 transition">
-                                <input type="checkbox" id="toggle-ws-memo" checked onchange="renderPaperWorksheet()" class="w-4 h-4 rounded text-indigo-600 focus:ring-indigo-500 bg-slate-950 border-slate-700">
+                                <input type="checkbox" id="toggle-ws-memo" checked onchange="renderPaperWorksheet()" class="w-4 h-4 rounded text-indigo-600 focus:ring-indigo-500 bg-slate-950 border-slate-700" aria-label="Inclure le mémo de cours sur la fiche">
                                 <span>📌 Encadré Mémo (Cours)</span>
                             </label>
                             <label class="flex items-center gap-2 bg-sky-950/40 border border-sky-500/30 px-3 py-1.5 rounded-lg font-semibold text-sky-200 cursor-pointer hover:bg-sky-900/40 transition">
-                                <input type="checkbox" id="toggle-ws-scaffold" checked onchange="renderPaperWorksheet()" class="w-4 h-4 rounded text-sky-500 focus:ring-sky-500 bg-slate-950 border-sky-500/50">
+                                <input type="checkbox" id="toggle-ws-scaffold" checked onchange="renderPaperWorksheet()" class="w-4 h-4 rounded text-sky-500 focus:ring-sky-500 bg-slate-950 border-sky-500/50" aria-label="Inclure les étapes guidées sur la fiche">
                                 <span>🧩 Gabarits & Barres (Remédiation)</span>
                             </label>
                             <label class="flex items-center gap-2 bg-emerald-950/40 border border-emerald-500/30 px-3 py-1.5 rounded-lg font-semibold text-emerald-200 cursor-pointer hover:bg-emerald-900/40 transition">
-                                <input type="checkbox" id="toggle-corrige-check" onchange="renderPaperWorksheet()" class="w-4 h-4 rounded text-emerald-500 focus:ring-emerald-500 bg-slate-950 border-emerald-500/50">
+                                <input type="checkbox" id="toggle-corrige-check" onchange="renderPaperWorksheet()" class="w-4 h-4 rounded text-emerald-500 focus:ring-emerald-500 bg-slate-950 border-emerald-500/50" aria-label="Inclure le corrigé sur la fiche imprimable">
                                 <span>✅ Inclure le corrigé détaillé</span>
                             </label>
                         </div>
