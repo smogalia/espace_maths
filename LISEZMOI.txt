@@ -1,33 +1,29 @@
-ESPACE VIDÉOPROJECTION MATHS 4e — COLLÈGE PAUL HERMANN (v315 — ÉDITION FINALE RELEASE)
-Maillage Unifié 19/19 Chapitres + Manifests PWA Actualisés + Rapport Santé 34 Contrôles
-=======================================================================================
+ESPACE VIDÉOPROJECTION MATHS 4e — COLLÈGE PAUL HERMANN (v325 — ÉDITION INTÉGRALE 19/19 CHAPITRES)
+100 % du Programme 4e doté de son Défi Interactif Dédié (+ 🇬🇧 DNL), 41 Activités & Santé 41 Contrôles
+======================================================================================================
 
-1. FINITIONS DU CYCLE FINAL v313 -> v315 (Aucune migration SQL requise)
------------------------------------------------------------------------
-1) 🔗 Maillage 100 % unifié des 19 chapitres (`js/eleves_app.js`, `js/bundle_eleves_ext.js`,
-   `js/core.js`, v313) :
-   * Table canonique `PH_CHAPTER_DEFI_MAP` + `openChapterDefiDirect(chId)` injectant un
-     bouton direct « 🎯 Défi » sur chaque escale concernée du Parcours 4e, dans chaque
-     Fiche Méthode Élève et dans les résultats de la Recherche unifiée tout-en-un.
-   * Côté TBI Prof : `launchActiveChapterDefiTbi()` couvre désormais 19 / 19 chapitres
-     (les 12 Défis interactifs dédiés + les 7 Manipulateurs phares pour Ch. 1, 2, 3, 5, 6, 7, 11).
-2) 📱 Manifests PWA & Compteurs actualisés (`manifest.json`, `manifest_eleves.json`,
-   `index.html`, v314) :
-   * Descriptions et raccourcis PWA mis à jour (ajout du raccourci mobile « 🟩 Motus Maths »).
-   * Nettoyage des derniers tooltips obsolètes (« 19 jeux » -> « 34 jeux & défis »).
-3) 🩺 Auto-test Santé enrichi à 34 contrôles live + Export Rapport TXT (`js/pack_v248_pro.js`,
-   v315) + Cache PWA `maths4e-paul-hermann-v315` (29 URLs critiques).
+1. LES 5 DERNIERS CHAPITRES COMPLÉTÉS (Cycle v321 -> v325 — Aucune migration SQL requise)
+-----------------------------------------------------------------------------------------
+1) 📊 Ch. 1 — Défi Proportionnalité (`js/prop_defi_v325.js`) : Produit en croix (tableau +
+   diagonale SVG), Pourcentages & Évolutions (anti-piège +20% puis −20%), Ratios a:b (barres
+   SVG) et Échelles de carte (La Réunion).
+2) 📐 Ch. 2 — Défi Pythagore & Réciproque (`js/pythagore_defi_v325.js`) : Égalité (+ ou −),
+   Calcul d'hypoténuse (+), Calcul de côté droit (− avec alerte piège +) et Réciproque /
+   Contraposée sur triangle rectangle tourné SVG.
+3) ± Ch. 3 — Défi Nombres Relatifs (`js/relatifs_defi_v325.js`) : Additions/soustractions
+   (droite graduée SVG + piège −(−b)), Produits/Quotients, Priorités opératoires et
+   Programmes de calcul (schéma flux SVG).
+4) 🔤 Ch. 5 — Défi Calcul Littéral & Équations (`js/litteral_defi_v325.js`) : Réduire (piège
+   5x+3), Distributivité k(a+b) (modèle d'aires SVG), Tester une égalité et Résoudre une
+   équation (balance SVG).
+5) 🔺 Ch. 7 — Défi Thalès & Réciproque (`js/thales_defi_v325.js`) : 3 rapports égaux en vraies
+   fractions `.frac` (anti-piège AM/MB), Configurations Emboîtée & Papillon SVG et Parallélisme.
 
-2. DÉPLOIEMENT GITHUB DEPUIS v295 (39 fichiers en 4 commits — NE PAS uploader cloud_setup/
-   ni js/cloud_config.js)
-------------------------------------------------------------------------------------------
-- css/         : app.css, eleves.css
-- exerciceurs/ : exerciceur_core.js + les 12 ex_*.html
-- js/          : 8 nouveaux (arithmetique_defi_v312.js, export_moodle_xml_v300.js,
-                 flash_hebdo_6sem_v308.js, probas_defi_v304.js, stats_defi_v308.js,
-                 triangles_egaux_v300.js, vitesse_defi_v300.js, volumes_defi_v304.js)
-                 + 10 modifiés (bundle_eleves_ext.js, cloud_core.js, core.js, eleves_app.js,
-                 jeux_eleves.js, lazy_loader.js, math_helpers.js, pack_v248_pro.js,
-                 rituels_jeux.js, socle_competences_v248.js)
-- Racine /     : eleves.html, index.html, manifest.json, manifest_eleves.json,
-                 sw.js, LISEZMOI.txt
+2. BILAN DE COMPLÉTUDE v325
+---------------------------
+* 19 / 19 Chapitres 4e couverts par leur propre Défi interactif dédié (+ option 🇬🇧 DNL & audio
+  en-GB, +25 XP, Heatmap, Cloud Supabase, Mode Sombre, Échap & RGAA).
+* 100 % des nouveaux ateliers sont lazy-loaded sur `eleves.html` (charge JS initiale < 2 Mo).
+* Salle de Jeux Élèves & Coin Jeux TBI : 41 activités (4 catégories équilibrées).
+* Mission Pronote : 30 cibles directes (`?open=...`).
+* Auto-test Santé : 41 contrôles live + Export Rapport TXT + Cache PWA `maths4e-paul-hermann-v325`.

@@ -1,7 +1,7 @@
 {
   "name": "Portail Élèves Maths 4e — Collège Paul Hermann",
   "short_name": "Maths 4e Élèves",
-  "description": "Portail Élèves Maths 4e : 12 exerciseurs, 31 manipulateurs, 34 jeux & défis interactifs, 45 ceintures, Motus Maths, Escape Game Piton et révisions 100 % hors-ligne.",
+  "description": "Portail Élèves Maths 4e : 12 exerciseurs, 31 manipulateurs, 41 jeux & défis (19/19 chapitres) interactifs, 45 ceintures, Motus Maths, Escape Game Piton et révisions 100 % hors-ligne.",
   "start_url": "./eleves.html",
   "scope": "./",
   "display": "standalone",
