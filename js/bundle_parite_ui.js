@@ -1296,6 +1296,10 @@
   }
 
   function startPrepDsRun() {
+    if ((!window.ERROR_BANK || !window.ERROR_BANK.length) && window.PH_LAZY && window.PH_LAZY.ensureErrorBank) {
+      window.PH_LAZY.ensureErrorBank().then(() => startPrepDsRun());
+      return;
+    }
     const ids = prepDs.selectedChIds.length ? prepDs.selectedChIds : ['pythagore'];
     const themes = ids.map(id => CH_TO_THEME[id] || 'mix');
     const mkQ = (i, diff) => (typeof window.genDuelQuestion === 'function')

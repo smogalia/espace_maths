@@ -77,6 +77,12 @@ const PH_SYNCED_LOCAL_KEYS = [
   'ph_maths4e_relatifs_stats_v1',
   'ph_maths4e_litteral_stats_v1',
   'ph_maths4e_thales_stats_v1',
+  'ph_maths4e_escape_mafate_v1',
+  'ph_maths4e_studio_dnl_v1',
+  'ph_maths4e_exam_retro_v1',
+  'ph_maths4e_passerelle_v1',
+  'ph_maths4e_formules_sprint_v1',
+  'ph_maths4e_geo_const_v1',
   'ph_maths4e_stu_last_act_v1',
   'ph_maths4e_stu_last_tab_v1',
   'ph_maths4e_student_dys',
@@ -767,6 +773,78 @@ function mergeStudentCloudState(remote) {
         try { localStorage.setItem(k, JSON.stringify(merged)); changed = true; } catch (e) {}
       }
     });
+
+    if (rKeys.ph_maths4e_escape_mafate_v1 && typeof rKeys.ph_maths4e_escape_mafate_v1 === 'object') {
+      const re = rKeys.ph_maths4e_escape_mafate_v1;
+      let le = { runs: 0, bestFullSec: 0, bestExpressSec: 0, lastDate: '' };
+      try { le = { ...le, ...(JSON.parse(localStorage.getItem('ph_maths4e_escape_mafate_v1') || '{}') || {}) }; } catch (e) {}
+      const minP = (a, b) => (a > 0 && b > 0) ? Math.min(a, b) : (a > 0 ? a : (b > 0 ? b : 0));
+      try {
+        localStorage.setItem('ph_maths4e_escape_mafate_v1', JSON.stringify({
+          runs: Math.max(Number(le.runs) || 0, Number(re.runs) || 0),
+          bestFullSec: minP(Number(le.bestFullSec) || 0, Number(re.bestFullSec) || 0),
+          bestExpressSec: minP(Number(le.bestExpressSec) || 0, Number(re.bestExpressSec) || 0),
+          lastDate: le.lastDate || re.lastDate || ''
+        })); changed = true;
+      } catch (e) {}
+    }
+    if (rKeys.ph_maths4e_studio_dnl_v1 && typeof rKeys.ph_maths4e_studio_dnl_v1 === 'object') {
+      const rd = rKeys.ph_maths4e_studio_dnl_v1;
+      let ld = { audioOk: 0, audioTot: 0, sprintBest: 0 };
+      try { ld = { ...ld, ...(JSON.parse(localStorage.getItem('ph_maths4e_studio_dnl_v1') || '{}') || {}) }; } catch (e) {}
+      try {
+        localStorage.setItem('ph_maths4e_studio_dnl_v1', JSON.stringify({
+          audioOk: Math.max(Number(ld.audioOk) || 0, Number(rd.audioOk) || 0),
+          audioTot: Math.max(Number(ld.audioTot) || 0, Number(rd.audioTot) || 0),
+          sprintBest: Math.max(Number(ld.sprintBest) || 0, Number(rd.sprintBest) || 0)
+        })); changed = true;
+      } catch (e) {}
+    }
+    if (rKeys.ph_maths4e_exam_retro_v1 && typeof rKeys.ph_maths4e_exam_retro_v1 === 'object') {
+      let lr = {};
+      try { lr = JSON.parse(localStorage.getItem('ph_maths4e_exam_retro_v1') || '{}') || {}; } catch (e) {}
+      const merged = { ...lr };
+      Object.keys(rKeys.ph_maths4e_exam_retro_v1).forEach(ek => {
+        merged[ek] = { ...(rKeys.ph_maths4e_exam_retro_v1[ek] || {}), ...(merged[ek] || {}) };
+      });
+      try { localStorage.setItem('ph_maths4e_exam_retro_v1', JSON.stringify(merged)); changed = true; } catch (e) {}
+    }
+
+    if (rKeys.ph_maths4e_passerelle_v1 && typeof rKeys.ph_maths4e_passerelle_v1 === 'object') {
+      const rp = rKeys.ph_maths4e_passerelle_v1;
+      let lp = { doneIds: [], totalStepsOk: 0 };
+      try { lp = { ...lp, ...(JSON.parse(localStorage.getItem('ph_maths4e_passerelle_v1') || '{}') || {}) }; } catch (e) {}
+      try {
+        localStorage.setItem('ph_maths4e_passerelle_v1', JSON.stringify({
+          doneIds: Array.from(new Set([...(lp.doneIds || []), ...(rp.doneIds || [])])),
+          totalStepsOk: Math.max(Number(lp.totalStepsOk) || 0, Number(rp.totalStepsOk) || 0)
+        })); changed = true;
+      } catch (e) {}
+    }
+
+    if (rKeys.ph_maths4e_formules_sprint_v1 && typeof rKeys.ph_maths4e_formules_sprint_v1 === 'object') {
+      const rf = rKeys.ph_maths4e_formules_sprint_v1;
+      let lf = { best60: 0, revOk: 0 };
+      try { lf = { ...lf, ...(JSON.parse(localStorage.getItem('ph_maths4e_formules_sprint_v1') || '{}') || {}) }; } catch (e) {}
+      try {
+        localStorage.setItem('ph_maths4e_formules_sprint_v1', JSON.stringify({
+          best60: Math.max(Number(lf.best60) || 0, Number(rf.best60) || 0),
+          revOk: Math.max(Number(lf.revOk) || 0, Number(rf.revOk) || 0)
+        })); changed = true;
+      } catch (e) {}
+    }
+
+    if (rKeys.ph_maths4e_geo_const_v1 && typeof rKeys.ph_maths4e_geo_const_v1 === 'object') {
+      const rg = rKeys.ph_maths4e_geo_const_v1;
+      let lg = { ok: 0, total: 0 };
+      try { lg = { ...lg, ...(JSON.parse(localStorage.getItem('ph_maths4e_geo_const_v1') || '{}') || {}) }; } catch (e) {}
+      try {
+        localStorage.setItem('ph_maths4e_geo_const_v1', JSON.stringify({
+          ok: Math.max(Number(lg.ok) || 0, Number(rg.ok) || 0),
+          total: Math.max(Number(lg.total) || 0, Number(rg.total) || 0)
+        })); changed = true;
+      } catch (e) {}
+    }
 
     // 7. Merge Boîtes Leitner (Rituel 5 min)
     if (rKeys.ph_maths4e_leitner_v1 && typeof rKeys.ph_maths4e_leitner_v1 === 'object') {

@@ -400,7 +400,7 @@ window.registerExerciceurs = function (list) {
   if (Array.isArray(list)) EXERCICEURS = list;
 };
 window.registerErrorBank = function (list) {
-  if (Array.isArray(list)) ERROR_BANK = list;
+  if (Array.isArray(list)) { ERROR_BANK = list; window.ERROR_BANK = list; }
 };
 
 
@@ -1495,6 +1495,65 @@ window.formatInlineFractionsHtml = formatInlineFractionsHtml;
       const el = document.getElementById(id);
       return !!(el && (el.classList.contains('open') || (el.style.display && el.style.display !== 'none')));
     };
+    if (isVis('phGeoConstOverlay')) {
+      if (window.PH_GEO_CONST_350 && window.PH_GEO_CONST_350.closeTbi) window.PH_GEO_CONST_350.closeTbi();
+      else document.getElementById('phGeoConstOverlay').style.display = 'none';
+      return;
+    }
+    if (isVis('phSeance55Overlay')) {
+      if (window.PH_SEANCE55_350 && window.PH_SEANCE55_350.minimize) window.PH_SEANCE55_350.minimize();
+      else document.getElementById('phSeance55Overlay').style.display = 'none';
+      return;
+    }
+    if (isVis('phFormulesOverlay')) {
+      if (window.PH_FORMULES_345 && window.PH_FORMULES_345.closeTbi) window.PH_FORMULES_345.closeTbi();
+      else document.getElementById('phFormulesOverlay').style.display = 'none';
+      return;
+    }
+    if (isVis('phSolveurOverlay')) {
+      if (window.PH_SOLVEUR_345 && window.PH_SOLVEUR_345.closeTbi) window.PH_SOLVEUR_345.closeTbi();
+      else document.getElementById('phSolveurOverlay').style.display = 'none';
+      return;
+    }
+    if (isVis('phPasserelleOverlay')) {
+      if (window.PH_PASSERELLE_340 && window.PH_PASSERELLE_340.closeTbi) window.PH_PASSERELLE_340.closeTbi();
+      else document.getElementById('phPasserelleOverlay').style.display = 'none';
+      return;
+    }
+    if (isVis('phParentsExpressOverlay')) {
+      if (window.PH_PARENTS_340 && window.PH_PARENTS_340.close) window.PH_PARENTS_340.close();
+      else document.getElementById('phParentsExpressOverlay').style.display = 'none';
+      return;
+    }
+    if (isVis('phBuzzerOverlay')) {
+      if (window.PH_BUZZER_340 && window.PH_BUZZER_340.close) window.PH_BUZZER_340.close();
+      else document.getElementById('phBuzzerOverlay').style.display = 'none';
+      return;
+    }
+    if (isVis('phTbiShadeRoot')) {
+      if (window.PH_TBI_SHADE && window.PH_TBI_SHADE.close) window.PH_TBI_SHADE.close();
+      else document.getElementById('phTbiShadeRoot').style.display = 'none';
+      return;
+    }
+    if (isVis('phOfflinePackOverlay')) {
+      document.getElementById('phOfflinePackOverlay').style.display = 'none';
+      return;
+    }
+    if (isVis('phStudioDnlOverlay')) {
+      if (window.PH_STUDIO_DNL_330 && window.PH_STUDIO_DNL_330.closeTbi) window.PH_STUDIO_DNL_330.closeTbi();
+      else document.getElementById('phStudioDnlOverlay').style.display = 'none';
+      return;
+    }
+    if (isVis('phEscapeMafateOverlay')) {
+      if (window.PH_ESCAPE_MAFATE_330 && window.PH_ESCAPE_MAFATE_330.close) window.PH_ESCAPE_MAFATE_330.close();
+      else document.getElementById('phEscapeMafateOverlay').style.display = 'none';
+      return;
+    }
+    if (isVis('phGraderOverlay')) {
+      if (window.PH_GRADER_330 && window.PH_GRADER_330.close) window.PH_GRADER_330.close();
+      else document.getElementById('phGraderOverlay').style.display = 'none';
+      return;
+    }
     if (isVis('phThalesOverlay')) {
       if (window.PH_THALES_325 && window.PH_THALES_325.closeTbi) window.PH_THALES_325.closeTbi();
       else document.getElementById('phThalesOverlay').style.display = 'none';

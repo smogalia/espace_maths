@@ -536,7 +536,14 @@ const EX_STORAGE_PREFIX = 'paul_hermann_exerciceur_v1_';
       { kw: 'pythagore hypotenuse reciproque contraposee triangle rectangle ch02', icon: '📐', label: 'Défi Pythagore & Réciproque (Ch. 2 + DNL)', run: "clearStudentGlobalSearch(); defisSubTab='pythagore_ch02'; switchStudentTab('defis'); scrollToStudentWorkspace('#stuPythagoreWrap');" },
       { kw: 'nombres relatifs addition soustraction multiplication division signes priorites programme calcul ch03', icon: '±', label: 'Défi Nombres Relatifs & Priorités (Ch. 3 + DNL)', run: "clearStudentGlobalSearch(); defisSubTab='relatifs_ch03'; switchStudentTab('defis'); scrollToStudentWorkspace('#stuRelatifsWrap');" },
       { kw: 'calcul litteral reduire developper distributivite tester egalite equation balance ch05', icon: '🔤', label: 'Défi Calcul Littéral & Équations (Ch. 5 + DNL)', run: "clearStudentGlobalSearch(); defisSubTab='litteral_ch05'; switchStudentTab('defis'); scrollToStudentWorkspace('#stuLitteralWrap');" },
-      { kw: 'thales rapports emboitee papillon reciproque contraposee paralleles ch07', icon: '🔺', label: 'Défi Thalès & Réciproque (Ch. 7 + DNL)', run: "clearStudentGlobalSearch(); defisSubTab='thales_ch07'; switchStudentTab('defis'); scrollToStudentWorkspace('#stuThalesWrap');" }
+      { kw: 'thales rapports emboitee papillon reciproque contraposee paralleles ch07', icon: '🔺', label: 'Défi Thalès & Réciproque (Ch. 7 + DNL)', run: "clearStudentGlobalSearch(); defisSubTab='thales_ch07'; switchStudentTab('defis'); scrollToStudentWorkspace('#stuThalesWrap');" },
+      { kw: 'escape game mafate lagon cyclone episode 2 thales cosinus volumes probas stats scratch', icon: '🌀', label: 'Escape Game Ép. 2 : Mission Mafate & Lagon', run: "clearStudentGlobalSearch(); window.PH_ESCAPE_MAFATE_330 && window.PH_ESCAPE_MAFATE_330.open('full');" },
+      { kw: 'studio dnl anglais english audio ecoute sprint chrono fiche bilingue a4', icon: '🎧', label: 'Studio DNL Maths–Anglais (Audio, Sprint & Fiche A4)', run: "clearStudentGlobalSearch(); defisSubTab='studio_dnl'; switchStudentTab('defis'); scrollToStudentWorkspace('#stuStudioDnlWrap');" },
+      { kw: 'retroplanning revision controle ds j-5 j-7 planning agenda', icon: '📅', label: 'Rétroplanning Révision DS (J−5 → J−1)', run: "clearStudentGlobalSearch(); window.PH_V270 && window.PH_V270.openExamPlan();" },
+      { kw: 'passerelle 3e brevet dnb multi chapitres transfert problemes complexes volcan gymnase cilaos', icon: '🎓', label: 'Parcours Passerelle 4e → 3e / Brevet (6 scénarios)', run: "clearStudentGlobalSearch(); defisSubTab='passerelle_dnb'; switchStudentTab('defis'); scrollToStudentWorkspace('#stuPasserelleWrap');" },
+      { kw: 'solveur redacteur pas a pas equation pythagore fractions thales pgcd ppcm verifier devoir', icon: '🧮', label: 'Rédacteur & Solveur Pas-à-Pas 4e (5 modes)', run: "clearStudentGlobalSearch(); defisSubTab='solveur_4e'; switchStudentTab('defis'); scrollToStudentWorkspace('#stuSolveurWrap');" },
+      { kw: 'formules theoremes sprint 60s revision formulaire ultime a4 plastifier 4e', icon: '⚡', label: 'Sprint des 24 Formules 4e (+ Formulaire A4)', run: "clearStudentGlobalSearch(); defisSubTab='formules_4e'; switchStudentTab('defis'); scrollToStudentWorkspace('#stuFormulesWrap');" },
+      { kw: 'constructions geometriques regle equerre compas mediatrice triangle cercle circonscrit parallele translation rotation', icon: '📐', label: 'Atelier Constructions Géométriques (Règle & Compas)', run: "clearStudentGlobalSearch(); defisSubTab='geo_const'; switchStudentTab('defis'); scrollToStudentWorkspace('#stuGeoConstWrap');" }
     ];
 
     function clearStudentGlobalSearch() {
@@ -2366,6 +2373,10 @@ const EX_STORAGE_PREFIX = 'paul_hermann_exerciceur_v1_';
 
     function nextStuErrCopy(chId) {
       if (chId !== undefined) stuErrGame.chFilter = chId;
+      if ((typeof ERROR_BANK === 'undefined' || !ERROR_BANK.length) && window.PH_LAZY && window.PH_LAZY.ensureErrorBank) {
+        window.PH_LAZY.ensureErrorBank().then(() => nextStuErrCopy(chId));
+        return;
+      }
       const bank = ((typeof ERROR_BANK !== 'undefined' && Array.isArray(ERROR_BANK)) ? ERROR_BANK : []).filter(e => _accChOk(e.chapterId));
       if (stuErrGame.chFilter !== 'all' && !_accChOk(stuErrGame.chFilter)) stuErrGame.chFilter = 'all';
       const pool = stuErrGame.chFilter === 'all' ? bank : bank.filter(e => e.chapterId === stuErrGame.chFilter);
@@ -4586,6 +4597,21 @@ const EX_STORAGE_PREFIX = 'paul_hermann_exerciceur_v1_';
       } else if (defisSubTab === 'thales_ch07') {
         inner = `<div class="boss-card"><div id="stuThalesWrap" class="d325-wrap"></div></div>`;
         setTimeout(() => { if (window.PH_THALES_325 && window.PH_THALES_325.render) window.PH_THALES_325.render('stuThalesWrap'); }, 15);
+      } else if (defisSubTab === 'studio_dnl') {
+        inner = `<div class="boss-card"><div id="stuStudioDnlWrap" class="d325-wrap"></div></div>`;
+        setTimeout(() => { if (window.PH_STUDIO_DNL_330 && window.PH_STUDIO_DNL_330.render) window.PH_STUDIO_DNL_330.render('stuStudioDnlWrap'); }, 15);
+      } else if (defisSubTab === 'passerelle_dnb') {
+        inner = `<div class="boss-card"><div id="stuPasserelleWrap" class="d325-wrap"></div></div>`;
+        setTimeout(() => { if (window.PH_PASSERELLE_340 && window.PH_PASSERELLE_340.render) window.PH_PASSERELLE_340.render('stuPasserelleWrap'); }, 15);
+      } else if (defisSubTab === 'solveur_4e') {
+        inner = `<div class="boss-card"><div id="stuSolveurWrap" class="d325-wrap"></div></div>`;
+        setTimeout(() => { if (window.PH_SOLVEUR_345 && window.PH_SOLVEUR_345.render) window.PH_SOLVEUR_345.render('stuSolveurWrap'); }, 15);
+      } else if (defisSubTab === 'formules_4e') {
+        inner = `<div class="boss-card"><div id="stuFormulesWrap" class="d325-wrap"></div></div>`;
+        setTimeout(() => { if (window.PH_FORMULES_345 && window.PH_FORMULES_345.render) window.PH_FORMULES_345.render('stuFormulesWrap'); }, 15);
+      } else if (defisSubTab === 'geo_const') {
+        inner = `<div class="boss-card"><div id="stuGeoConstWrap" class="d325-wrap"></div></div>`;
+        setTimeout(() => { if (window.PH_GEO_CONST_350 && window.PH_GEO_CONST_350.render) window.PH_GEO_CONST_350.render('stuGeoConstWrap'); }, 15);
       } else if (defisSubTab === 'tableur') {
         inner = `<div class="boss-card"><div id="stuTableurWrap" style="display:flex; flex-direction:column; gap:11px;"></div></div>`;
         setTimeout(() => { if (window.PH_ATELIERS_237 && window.PH_ATELIERS_237.renderTableur) window.PH_ATELIERS_237.renderTableur('stuTableurWrap'); }, 15);
@@ -4741,7 +4767,7 @@ const EX_STORAGE_PREFIX = 'paul_hermann_exerciceur_v1_';
         daily: 'evals', prereq: 'evals', prepds: 'evals', boss: 'evals', belts: 'evals', can: 'evals', minibrevet: 'evals', dsblanc: 'evals', dictation: 'evals',
         trouve_erreur: 'erreurs', copieerr: 'erreurs', decortiquer: 'erreurs', codages: 'erreurs', taches: 'erreurs', tachecomp: 'erreurs', pieges: 'erreurs', vraifaux: 'erreurs', enigma: 'erreurs',
         prop_ch01: 'chapitres', pythagore_ch02: 'chapitres', relatifs_ch03: 'chapitres', bataille_frac: 'chapitres', litteral_ch05: 'chapitres', puissances_ch06: 'chapitres', thales_ch07: 'chapitres', stats_ch08: 'chapitres', probas_ch09: 'chapitres', volumes_ch10: 'chapitres', cosinus_ch11: 'chapitres', reperage: 'chapitres', vitesse_ch13: 'chapitres', arith_ch14: 'chapitres', triangles_ch15: 'chapitres', fonctions_ch16: 'chapitres', cercle_ch17: 'chapitres', scratch_tortue: 'chapitres', barres_ch19: 'chapitres',
-        redaction: 'ateliers', tableur: 'ateliers', oral_studio: 'ateliers', flashcards: 'ateliers', fc_swipe: 'ateliers', motus: 'ateliers', scratch: 'ateliers', dnl: 'ateliers', balance: 'ateliers', calc: 'ateliers', padlock: 'ateliers', ceb: 'ateliers',
+        redaction: 'ateliers', tableur: 'ateliers', oral_studio: 'ateliers', flashcards: 'ateliers', fc_swipe: 'ateliers', motus: 'ateliers', scratch: 'ateliers', dnl: 'ateliers', studio_dnl: 'ateliers', passerelle_dnb: 'ateliers', solveur_4e: 'ateliers', formules_4e: 'ateliers', geo_const: 'ateliers', balance: 'ateliers', calc: 'ateliers', padlock: 'ateliers', ceb: 'ateliers',
         errors: 'suivi', badges: 'suivi'
       };
       const curDefisCat = defisCatMap[defisSubTab] || 'evals';
@@ -4818,10 +4844,16 @@ const EX_STORAGE_PREFIX = 'paul_hermann_exerciceur_v1_';
           <button type="button" class="defis-subbtn ${defisSubTab === 'tableur' ? 'active' : ''}" onclick="defisSubTab='tableur'; renderDefisPanel();">📊 Mini-Tableur Brevet</button>
           <button type="button" class="defis-subbtn ${defisSubTab === 'calc' ? 'active' : ''}" onclick="defisSubTab='calc'; renderDefisPanel();">🧮 15 Missions Calculatrice</button>
           <button type="button" class="defis-subbtn ${defisSubTab === 'oral_studio' ? 'active' : ''}" onclick="defisSubTab='oral_studio'; renderDefisPanel();">🎙️ Expliquer à l’oral (18)</button>
+          <button type="button" class="defis-subbtn ${defisSubTab === 'formules_4e' ? 'active' : ''}" onclick="defisSubTab='formules_4e'; renderDefisPanel();">⚡ Sprint Formules (24)</button>
+          <button type="button" class="defis-subbtn ${defisSubTab === 'geo_const' ? 'active' : ''}" onclick="defisSubTab='geo_const'; renderDefisPanel();">📐 Constructions (6)</button>
+          <button type="button" class="defis-subbtn ${defisSubTab === 'solveur_4e' ? 'active' : ''}" onclick="defisSubTab='solveur_4e'; renderDefisPanel();">🧮 Solveur Pas-à-Pas</button>
+          <button type="button" class="defis-subbtn ${defisSubTab === 'passerelle_dnb' ? 'active' : ''}" onclick="defisSubTab='passerelle_dnb'; renderDefisPanel();">🎓 Passerelle 4e→3e (6)</button>
+          <button type="button" class="defis-subbtn ${defisSubTab === 'studio_dnl' ? 'active' : ''}" onclick="defisSubTab='studio_dnl'; renderDefisPanel();">🎧 Studio DNL Audio &amp; PDF</button>
           <button type="button" class="defis-subbtn ${defisSubTab === 'dnl' ? 'active' : ''}" onclick="defisSubTab='dnl'; renderDefisPanel();">🇬🇧 Maths in English (DNL)</button>`,
         suivi: `
           <button type="button" class="defis-subbtn ${defisSubTab === 'errors' ? 'active' : ''}" onclick="defisSubTab='errors'; prepareErrCleanItem(); renderDefisPanel();">🧹 Carnet erreurs (${loadErrorNotebook().length})</button>
           <button type="button" class="defis-subbtn" style="border-color:#fb923c;" onclick="window.PH_ESCAPE_267 && window.PH_ESCAPE_267.open('full')">🌋 Escape Game Piton</button>
+          <button type="button" class="defis-subbtn" style="border-color:#38bdf8;" onclick="window.PH_ESCAPE_MAFATE_330 && window.PH_ESCAPE_MAFATE_330.open('full')">🌀 Escape Mafate &amp; Lagon</button>
           <button type="button" class="defis-subbtn" onclick="window.PH_V245 && window.PH_V245.openDuo()">⚔️ Duel Local Duo (2 J)</button>
           <button type="button" class="defis-subbtn" onclick="window.PH_V245 && window.PH_V245.openMementoPdf(false)">📖 Mémento Poche (PDF)</button>
           <button type="button" class="defis-subbtn ${defisSubTab === 'badges' ? 'active' : ''}" onclick="defisSubTab='badges'; renderDefisPanel();">🏔️ Badges &amp; Piton</button>`
@@ -4832,7 +4864,7 @@ const EX_STORAGE_PREFIX = 'paul_hermann_exerciceur_v1_';
         minibrevet: '📄 Mini-Brevet (/20)', dsblanc: '📝 DS Blanc', dictation: '🎙️ Calcul Dicté', trouve_erreur: '🕵️ Trouve l’erreur',
         copieerr: '🔍 Copie Ligne fausse', taches: '🧩 Tâches Complexes', tachecomp: '🧩 Tâches Interactives',
         pieges: '🎯 Pièges 4e', vraifaux: '⚡ Vrai/Faux', enigma: '💡 Énigme', redaction: '✍️ Rédaction guidée', fc_swipe: '⚡ Flashcards Swipe', flashcards: '🃏 Flashcards',
-        scratch_tortue: '🐢 Scratch Tortue', reperage: '📍 Repérage & Transf.', motus: '🟩 Motus Maths', bataille_frac: '🃏 Bataille Fractions', barres_ch19: '🧱 Barres Ch. 19', fonctions_ch16: '📈 Fonctions Ch. 16', cercle_ch17: '⭕ Cercle Ch. 17', vitesse_ch13: '🚗 Vitesse Ch. 13', triangles_ch15: '🧩 Triangles Ch. 15', probas_ch09: '🎲 Probas Ch. 9', volumes_ch10: '📦 Volumes Ch. 10', stats_ch08: '📊 Stats Ch. 8', arith_ch14: '🔢 Arithmétique Ch. 14', puissances_ch06: '⚡ Puissances Ch. 6', cosinus_ch11: '📐 Cosinus Ch. 11', prop_ch01: '📊 Prop. Ch. 1', pythagore_ch02: '📐 Pythagore Ch. 2', relatifs_ch03: '± Relatifs Ch. 3', litteral_ch05: '🔤 Littéral Ch. 5', thales_ch07: '🔺 Thalès Ch. 7', scratch: '🐱 Blocs Scratch', dnl: '🇬🇧 Maths in English', balance: '⚖️ Balance Équations',
+        scratch_tortue: '🐢 Scratch Tortue', reperage: '📍 Repérage & Transf.', motus: '🟩 Motus Maths', bataille_frac: '🃏 Bataille Fractions', barres_ch19: '🧱 Barres Ch. 19', fonctions_ch16: '📈 Fonctions Ch. 16', cercle_ch17: '⭕ Cercle Ch. 17', vitesse_ch13: '🚗 Vitesse Ch. 13', triangles_ch15: '🧩 Triangles Ch. 15', probas_ch09: '🎲 Probas Ch. 9', volumes_ch10: '📦 Volumes Ch. 10', stats_ch08: '📊 Stats Ch. 8', arith_ch14: '🔢 Arithmétique Ch. 14', puissances_ch06: '⚡ Puissances Ch. 6', cosinus_ch11: '📐 Cosinus Ch. 11', prop_ch01: '📊 Prop. Ch. 1', pythagore_ch02: '📐 Pythagore Ch. 2', relatifs_ch03: '± Relatifs Ch. 3', litteral_ch05: '🔤 Littéral Ch. 5', thales_ch07: '🔺 Thalès Ch. 7', scratch: '🐱 Blocs Scratch', dnl: '🇬🇧 Maths in English', studio_dnl: '🎧 Studio DNL Audio', passerelle_dnb: '🎓 Passerelle Brevet', solveur_4e: '🧮 Solveur Pas-à-Pas', formules_4e: '⚡ Sprint Formules', geo_const: '📐 Constructions Géom.', balance: '⚖️ Balance Équations',
         tableur: '📊 Mini-Tableur Brevet', codages: '📐 Lire les codages (20)', oral_studio: '🎙️ Expliquer à l’oral', decortiquer: '🖍️ Décortiquer un problème', calc: '🧮 15 Missions Calculatrice', errors: '🧹 Carnet erreurs', badges: '🏔️ Badges', padlock: '🔐 Cadenas', ceb: '🔢 Compte est Bon'
       };
       if (typeof saveLastStudentActivity === 'function') {
@@ -5080,6 +5112,13 @@ const EX_STORAGE_PREFIX = 'paul_hermann_exerciceur_v1_';
           else if (openParam === 'relatifs' && window.PH_RELATIFS_325) window.PH_RELATIFS_325.openTbi('mix');
           else if (openParam === 'litteral' && window.PH_LITTERAL_325) window.PH_LITTERAL_325.openTbi('mix');
           else if (openParam === 'thales' && window.PH_THALES_325) window.PH_THALES_325.openTbi('mix');
+          else if (openParam === 'escape_mafate' && window.PH_ESCAPE_MAFATE_330) window.PH_ESCAPE_MAFATE_330.open('full');
+          else if (openParam === 'escape_mafate_express' && window.PH_ESCAPE_MAFATE_330) window.PH_ESCAPE_MAFATE_330.open('express');
+          else if (openParam === 'studio_dnl' && window.PH_STUDIO_DNL_330) window.PH_STUDIO_DNL_330.openTbi('audio');
+          else if (openParam === 'passerelle' && window.PH_PASSERELLE_340) window.PH_PASSERELLE_340.openTbi(0);
+          else if (openParam === 'formules' && window.PH_FORMULES_345) window.PH_FORMULES_345.openTbi('sprint');
+          else if (openParam === 'solveur' && window.PH_SOLVEUR_345) window.PH_SOLVEUR_345.openTbi('eq');
+          else if (openParam === 'constructions' && window.PH_GEO_CONST_350) window.PH_GEO_CONST_350.openTbi('demo');
         }, 260);
       }
       const tabParam = params.get('tab');
@@ -5099,7 +5138,7 @@ const EX_STORAGE_PREFIX = 'paul_hermann_exerciceur_v1_';
         if (subParam === 'belts' && beltParam && typeof startStudentBelt === 'function') {
           startStudentBelt(beltParam);
         }
-        if (['scratch_tortue', 'prereq', 'codages', 'oral_studio', 'tableur', 'calc', 'decortiquer', 'dnl', 'fc_swipe', 'reperage', 'motus', 'bataille_frac', 'barres_ch19', 'fonctions_ch16', 'cercle_ch17', 'vitesse_ch13', 'triangles_ch15', 'probas_ch09', 'volumes_ch10', 'stats_ch08', 'arith_ch14', 'puissances_ch06', 'cosinus_ch11', 'prop_ch01', 'pythagore_ch02', 'relatifs_ch03', 'litteral_ch05', 'thales_ch07'].includes(subParam)) {
+        if (['scratch_tortue', 'prereq', 'codages', 'oral_studio', 'tableur', 'calc', 'decortiquer', 'dnl', 'fc_swipe', 'reperage', 'motus', 'bataille_frac', 'barres_ch19', 'fonctions_ch16', 'cercle_ch17', 'vitesse_ch13', 'triangles_ch15', 'probas_ch09', 'volumes_ch10', 'stats_ch08', 'arith_ch14', 'puissances_ch06', 'cosinus_ch11', 'prop_ch01', 'pythagore_ch02', 'relatifs_ch03', 'litteral_ch05', 'thales_ch07', 'studio_dnl', 'passerelle_dnb', 'solveur_4e', 'formules_4e', 'geo_const'].includes(subParam)) {
           scrollToStudentWorkspace('#defisPanel');
         }
       } else if (tabParam === 'automatismes') {

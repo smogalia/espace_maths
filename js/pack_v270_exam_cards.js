@@ -73,6 +73,44 @@
       </div>`;
   }
 
+
+  const RETRO_LS_KEY = 'ph_maths4e_exam_retro_v1';
+  function _getRetroKey(ex) {
+    return `${(ex && ex.title) || 'DS_4E'}|${(ex && ex.date) || 'SANS_DATE'}`;
+  }
+  function _loadRetroMap() {
+    try {
+      const p = JSON.parse(localStorage.getItem(RETRO_LS_KEY) || '{}');
+      return (p && typeof p === 'object') ? p : {};
+    } catch (e) { return {}; }
+  }
+  function _saveRetroMap(m) {
+    try {
+      localStorage.setItem(RETRO_LS_KEY, JSON.stringify(m));
+      if (window.PH_CLOUD && window.PH_CLOUD.schedulePush) window.PH_CLOUD.schedulePush();
+    } catch (e) {}
+  }
+  function _toggleRetroStep(examKey, stepId) {
+    const all = _loadRetroMap();
+    if (!all[examKey] || typeof all[examKey] !== 'object') all[examKey] = {};
+    all[examKey][stepId] = !all[examKey][stepId];
+    _saveRetroMap(all);
+    openExamRevisionPlanModal();
+  }
+  function _printRetroPlanPdf(exTitle, dateFr, chNames, steps) {
+    const css = `@page{size:A4 portrait;margin:12mm;}body{font-family:'Segoe UI',Arial,sans-serif;color:#0f172a;margin:0;font-size:10pt;line-height:1.45;}h1{color:#1e3a8a;font-size:16pt;margin:4px 0;}.step{border:1.6px solid #cbd5e1;border-left:5px solid #4f46e5;border-radius:10px;padding:10px 14px;margin-bottom:10px;display:flex;gap:12px;align-items:flex-start;}.chk{width:18px;height:18px;border:2px solid #334155;border-radius:4px;flex-shrink:0;margin-top:2px;}`;
+    const html = `<!DOCTYPE html><html lang="fr"><head><meta charset="UTF-8"><title>Rétroplanning Révision DS</title><style>${css}</style></head><body>
+      <div style="border-bottom:3px solid #1e3a8a;padding-bottom:8px;margin-bottom:12px;">
+        <div style="font-size:8.5pt;font-weight:900;color:#4f46e5;text-transform:uppercase;">Collège Paul Hermann • Rétroplanning Révision 4<sup>e</sup> (10–15 min / jour)</div>
+        <h1>📅 ${esc(exTitle)} ${dateFr ? `(${esc(dateFr)})` : ''}</h1>
+        <div style="font-size:9pt;color:#475569;"><strong>Au programme :</strong> ${esc(chNames.join(' • ') || 'Chapitres ouverts')}</div>
+      </div>
+      ${steps.map(s => `<div class="step"><div class="chk"></div><div><strong>${esc(s.day)} — ${esc(s.title)} (${esc(s.dur)})</strong><div style="color:#334155;font-size:9pt;margin-top:2px;">${esc(s.desc)}</div></div></div>`).join('')}
+    </body></html>`;
+    const w = window.open('', '_blank', 'width=820,height=760');
+    if (w) { w.document.open(); w.document.write(html); w.document.close(); setTimeout(() => w.print(), 250); }
+  }
+
   function openExamRevisionPlanModal() {
     const ex = (window.PH_ACCESS && window.PH_ACCESS.getNextExam) ? window.PH_ACCESS.getNextExam() : null;
     let ov = document.getElementById('phExamPlanOverlay');
@@ -106,12 +144,45 @@
           <button type="button" class="btn btn-secondary" style="padding:4px 10px;" onclick="document.getElementById('phExamPlanOverlay').style.display='none'">✕</button>
         </div>
 
-        <div style="background:#f0fdf4; border:1.5px solid #86efac; border-radius:12px; padding:10px 13px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
-          <div style="font-size:0.83rem; font-weight:800; color:#14532d;">
-            💡 <strong>Méthode gagnante (3 × 15 min) :</strong> 1) Relis chaque fiche méthode • 2) Fais le Parcours 10 min • 3) Teste-toi sans écran avec les Flashcards papier !
-          </div>
-          <button type="button" class="btn btn-success" style="padding:6px 12px; font-size:0.78rem; font-weight:900; white-space:nowrap;" onclick="document.getElementById('phExamPlanOverlay').style.display='none'; window.PH_V270.printFlashcardsPdf({ scope: 'exam', chapters: ${JSON.stringify(targetIds)}, layout: 'fold' });">🖨️ Imprimer mes Flashcards DS</button>
-        </div>
+        ${(() => {
+          const examKey = _getRetroKey(ex);
+          const doneObj = _loadRetroMap()[examKey] || {};
+          const firstChId = targetIds[0] || 'pythagore';
+          const firstEx = typeof getExForChapterId === 'function' ? getExForChapterId(firstChId) : null;
+          const retroSteps = [
+            { id: 'j5', day: 'J−5', dur: '10 min', title: 'Relire les Fiches Méthodes & Flashcards Swipe', desc: 'Révise les formules clés et pièges des chapitres du DS.', actLbl: '🃏 Swipe', actJs: `document.getElementById('phExamPlanOverlay').style.display='none'; defisSubTab='fc_swipe'; switchStudentTab('defis'); setTimeout(()=>{ window.PH_SWIPE_FC && window.PH_SWIPE_FC.init('${firstChId}'); window.scrollToStudentWorkspace && window.scrollToStudentWorkspace('#stuSwipeFcWrap'); }, 45);` },
+            { id: 'j4', day: 'J−4', dur: '12 min', title: 'Réussir le Défi Interactif de chaque chapitre', desc: 'Valide au moins 5 questions sans erreur par chapitre.', actLbl: '🎯 Défi', actJs: `document.getElementById('phExamPlanOverlay').style.display='none'; window.openChapterDefiDirect && window.openChapterDefiDirect('${firstChId}');` },
+            { id: 'j3', day: 'J−3', dur: '12 min', title: 'S’entraîner sur l’Exerciseur & Parcours 10 min', desc: 'Enchaîne les calculs guidés pour gagner en rapidité.', actLbl: '⚡ 10 min', actJs: `document.getElementById('phExamPlanOverlay').style.display='none'; window.PH_EXPRESS_10 && window.PH_EXPRESS_10.open('${firstChId}');` },
+            { id: 'j2', day: 'J−2', dur: '10 min', title: 'Déjouer les pièges (Trouve l’erreur / Flashcards papier)', desc: 'Repère les erreurs classiques ou révise sans écran.', actLbl: '🖨️ Cartes A4', actJs: `document.getElementById('phExamPlanOverlay').style.display='none'; window.PH_V270.printFlashcardsPdf({ scope: 'exam', chapters: ${JSON.stringify(targetIds)}, layout: 'fold' });` },
+            { id: 'j1', day: 'J−1', dur: '15 min', title: 'Répétition générale en conditions réelles', desc: 'Fais un Mini-Brevet /20 ou un Boss de chapitre sans aide.', actLbl: '📄 Mini-Brevet', actJs: `document.getElementById('phExamPlanOverlay').style.display='none'; defisSubTab='minibrevet'; switchStudentTab('defis'); window.scrollToStudentWorkspace && window.scrollToStudentWorkspace('#defisPanel');` }
+          ];
+          const doneCnt = retroSteps.filter(s => !!doneObj[s.id]).length;
+          const pct = Math.round((doneCnt / retroSteps.length) * 100);
+          window._phLastRetroPrint = { title: (ex && ex.title) || 'Prochain Contrôle 4e', dateFr, chNames: targetChs.map(c => c.tag + ' ' + c.title), steps: retroSteps };
+          return `
+            <div class="ph-retro-box" style="background:#f0fdf4; border:1.5px solid #86efac; border-radius:13px; padding:11px 13px; display:flex; flex-direction:column; gap:8px;">
+              <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">
+                <strong style="font-size:0.88rem; color:#14532d;">📅 Mon Rétroplanning J−5 → J−1 (${doneCnt} / ${retroSteps.length} étapes • ${pct} %)</strong>
+                <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                  <button type="button" class="btn btn-secondary" style="padding:4px 9px; font-size:0.74rem;" onclick="window.PH_V270._printRetro()">🖨️ Planning A4</button>
+                  <button type="button" class="btn btn-success" style="padding:4px 9px; font-size:0.74rem; font-weight:900;" onclick="document.getElementById('phExamPlanOverlay').style.display='none'; window.PH_V270.printFlashcardsPdf({ scope: 'exam', chapters: ${JSON.stringify(targetIds)}, layout: 'fold' });">🃏 Flashcards DS</button>
+                </div>
+              </div>
+              <div style="height:7px; background:#bbf7d0; border-radius:999px; overflow:hidden;"><div style="height:100%; width:${pct}%; background:linear-gradient(90deg,#16a34a,#4f46e5);"></div></div>
+              <div style="display:flex; flex-direction:column; gap:5px;">
+                ${retroSteps.map(s => {
+                  const ck = !!doneObj[s.id];
+                  return `<div class="ph-retro-row" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; background:#ffffff; border:1.2px solid ${ck ? '#22c55e' : '#cbd5e1'}; border-radius:9px; padding:6px 9px;">
+                    <label style="display:flex; align-items:center; gap:7px; cursor:pointer; flex:1; min-width:210px; font-size:0.8rem; font-weight:800; color:${ck ? '#15803d' : '#0f172a'}; text-decoration:${ck ? 'line-through' : 'none'};">
+                      <input type="checkbox" ${ck ? 'checked' : ''} onchange="window.PH_V270._toggleRetro('${esc(examKey).replace(/'/g, "\'")}', '${s.id}')">
+                      <span><strong>${s.day}</strong> (${s.dur}) : ${esc(s.title)}</span>
+                    </label>
+                    <button type="button" class="btn btn-secondary" style="padding:3px 8px; font-size:0.72rem;" onclick="${s.actJs}">${s.actLbl}</button>
+                  </div>`;
+                }).join('')}
+              </div>
+            </div>`;
+        })()}
 
         <div style="display:flex; flex-direction:column; gap:8px;">
           ${targetChs.map((ch, idx) => {
@@ -339,7 +410,9 @@
   window.PH_V270 = {
     getNextExamBannerHtml,
     openExamPlan: openExamRevisionPlanModal,
-    printFlashcardsPdf: printFlashcardsA4Pdf
+    printFlashcardsPdf: printFlashcardsA4Pdf,
+    _toggleRetro: _toggleRetroStep,
+    _printRetro: () => { const d = window._phLastRetroPrint; if (d) _printRetroPlanPdf(d.title, d.dateFr, d.chNames, d.steps); }
   };
 
   if (typeof window.registerCmdTool === 'function') {

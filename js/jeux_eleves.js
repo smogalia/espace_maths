@@ -2507,7 +2507,7 @@ const STU_GAME_CATS = [
     ]
   },
   {
-    id: 'speed', label: '⚡ Rapidité & Quiz (7)',
+    id: 'speed', label: '⚡ Rapidité & Quiz (8)',
     items: [
       { id: 'duel', label: '⚔️ Duel Chrono vs IA', desc: 'Réponds plus vite que l’ordinateur' },
       { id: 'duo_local', label: '⚔️ Duel Duo (2 J)', desc: 'Écran scindé face-à-face 180° ou côte-à-côte', launchFn: 'window.PH_V245 && window.PH_V245.openDuo()' },
@@ -2515,14 +2515,18 @@ const STU_GAME_CATS = [
       { id: 'rally', label: '⚡ Quiz Express', desc: '10 questions enchaînées avec combos' },
       { id: 'relay', label: '🏁 Relais Chrono', desc: '5 étapes progressives contre la montre' },
       { id: 'tournament', label: '🏆 Tournoi Coupe', desc: 'Quart, Demi et Finale contre l’IA' },
-      { id: 'taboo', label: '🗣️ Taboo Maths', desc: 'Fais deviner le vocabulaire en 60 s' }
+      { id: 'taboo', label: '🗣️ Taboo Maths', desc: 'Fais deviner le vocabulaire en 60 s' },
+      { id: 'formules_4e', label: '⚡ Sprint Formules (24)', desc: 'Mémorise les 24 formules clés de 4e en 60 s (+ Formulaire A4)', jumpDefis: 'formules_4e' }
     ]
   },
   {
-    id: 'puzzle', label: '🧩 Puzzles & Aventures (10)',
+    id: 'puzzle', label: '🧩 Puzzles & Aventures (13)',
     items: [
       { id: 'motus', label: '🟩 Motus Maths (42)', desc: 'Devine le mot mathématique du jour en 6 essais', jumpDefis: 'motus' },
       { id: 'escape_piton', label: '🌋 Escape Game Piton', desc: '6 balises volcanologiques (code secret + diplôme)', launchFn: "window.PH_ESCAPE_267 && window.PH_ESCAPE_267.open('full')" },
+      { id: 'escape_mafate', label: '🌀 Escape Mafate & Lagon', desc: 'Épisode 2 : 6 balises Cyclone (Thalès, Cosinus, Volumes, Probas, Stats, Scratch)', launchFn: "window.PH_ESCAPE_MAFATE_330 && window.PH_ESCAPE_MAFATE_330.open('full')" },
+      { id: 'passerelle_dnb', label: '🎓 Passerelle Brevet', desc: '6 grands scénarios croisant 3 chapitres de 4e (+ DNL)', jumpDefis: 'passerelle_dnb' },
+      { id: 'geo_const', label: '📐 Constructions (6)', desc: 'Règle, équerre & compas animés pas-à-pas + Quiz (+ DNL)', jumpDefis: 'geo_const' },
       { id: 'pixelart', label: '🎨 Pixel Art', desc: 'Dévoile un dessin caché calcul par calcul' },
       { id: 'maze', label: '🌀 Labyrinthe', desc: 'Trouve la sortie avec 3 cœurs' },
       { id: 'calcpyr', label: '🧱 Pyramides Calcul', desc: 'Complète les briques jusqu’au sommet' },

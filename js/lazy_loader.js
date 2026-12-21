@@ -1,5 +1,5 @@
 /* ==========================================================================
- * CHARGEMENT À LA DEMANDE (LAZY LOADER MOBILE) — COLLÈGE PAUL HERMANN (v325)
+ * CHARGEMENT À LA DEMANDE (LAZY LOADER MOBILE) — COLLÈGE PAUL HERMANN (v350)
  * Diffère ~780 Ko de modules lourds sur eleves.html jusqu'au premier clic
  * (Manipulateurs 31 outils, Labo Animations 22, Calculatrice & Ateliers v237)
  * ========================================================================== */
@@ -8,7 +8,7 @@
 
   if (document.getElementById('viewHub') || document.getElementById('hubHomeView')) return;
 
-  const VER = '325';
+  const VER = '350';
   const loaded = {};
   const inflight = {};
 
@@ -131,14 +131,15 @@
     if (at237Ready && window.PH_ATELIERS_237 && !window.PH_ATELIERS_237._isLazyProxy) return Promise.resolve();
     return loadScriptOnce('js/ateliers_v237.js').then(() => { at237Ready = true; });
   }
-  window.PH_LAZY = { loadScriptOnce, ensureManipBundle, ensureVisualLab, ensureAteliers237, ensureBundleOutils };
+  window.PH_LAZY = { loadScriptOnce, ensureManipBundle, ensureVisualLab, ensureAteliers237, ensureBundleOutils, ensureErrorBank: null };
   if (!window.PH_ATELIERS_237) {
     window.PH_ATELIERS_237 = {
       _isLazyProxy: true,
       renderTableur: (id) => ensureAteliers237().then(() => window.PH_ATELIERS_237 && !window.PH_ATELIERS_237._isLazyProxy && window.PH_ATELIERS_237.renderTableur(id)),
       renderDecortiquer: (id) => ensureAteliers237().then(() => window.PH_ATELIERS_237 && !window.PH_ATELIERS_237._isLazyProxy && window.PH_ATELIERS_237.renderDecortiquer(id)),
       renderCalcMissions: (id) => ensureAteliers237().then(() => window.PH_ATELIERS_237 && !window.PH_ATELIERS_237._isLazyProxy && window.PH_ATELIERS_237.renderCalcMissions(id)),
-      renderDnlV2: (id) => ensureAteliers237().then(() => window.PH_ATELIERS_237 && !window.PH_ATELIERS_237._isLazyProxy && window.PH_ATELIERS_237.renderDnlV2(id))
+      renderDnlV2: (id) => ensureAteliers237().then(() => window.PH_ATELIERS_237 && !window.PH_ATELIERS_237._isLazyProxy && window.PH_ATELIERS_237.renderDnlV2(id)),
+      openTbiModal: (tab) => ensureAteliers237().then(() => window.PH_ATELIERS_237 && !window.PH_ATELIERS_237._isLazyProxy && window.PH_ATELIERS_237.openTbiModal(tab))
     };
   }
 
@@ -192,7 +193,10 @@
     window.PH_V241 = {
       _isLazyProxy: true,
       renderCodages: (id) => ensureV241Ateliers().then(() => window.PH_V241 && !window.PH_V241._isLazyProxy && window.PH_V241.renderCodages(id)),
-      renderOral: (id) => ensureV241Ateliers().then(() => window.PH_V241 && !window.PH_V241._isLazyProxy && window.PH_V241.renderOral(id))
+      renderOral: (id) => ensureV241Ateliers().then(() => window.PH_V241 && !window.PH_V241._isLazyProxy && window.PH_V241.renderOral(id)),
+      openTbiModal: (tab) => ensureV241Ateliers().then(() => window.PH_V241 && !window.PH_V241._isLazyProxy && window.PH_V241.openTbiModal(tab)),
+      openLivePoll: () => ensureV241Ateliers().then(() => window.PH_V241 && !window.PH_V241._isLazyProxy && window.PH_V241.openLivePoll()),
+      closeLivePoll: () => { const ov = document.getElementById('phLivePollOverlay'); if (ov) ov.style.display = 'none'; }
     };
   }
 
@@ -208,7 +212,9 @@
       _isLazyProxy: true,
       renderPrereq: (id) => ensureV245Final().then(() => window.PH_V245 && !window.PH_V245._isLazyProxy && window.PH_V245.renderPrereq(id)),
       openMementoPdf: (all) => ensureV245Final().then(() => window.PH_V245 && !window.PH_V245._isLazyProxy && window.PH_V245.openMementoPdf(all)),
-      openDuo: (th) => ensureV245Final().then(() => window.PH_V245 && !window.PH_V245._isLazyProxy && window.PH_V245.openDuo(th))
+      openDuo: (th) => ensureV245Final().then(() => window.PH_V245 && !window.PH_V245._isLazyProxy && window.PH_V245.openDuo(th)),
+      openPrereqTbi: (ch) => ensureV245Final().then(() => window.PH_V245 && !window.PH_V245._isLazyProxy && window.PH_V245.openPrereqTbi(ch)),
+      closeDuo: () => { const ov = document.getElementById('phDuoLocalOverlay'); if (ov) ov.style.display = 'none'; }
     };
   }
 
@@ -280,7 +286,8 @@
     window.PH_SCRATCH_TURTLE = {
       _isLazyProxy: true,
       render: (id) => ensureScratchTurtle().then(() => window.PH_SCRATCH_TURTLE && !window.PH_SCRATCH_TURTLE._isLazyProxy && window.PH_SCRATCH_TURTLE.render(id)),
-      openTbi: () => ensureScratchTurtle().then(() => window.PH_SCRATCH_TURTLE && !window.PH_SCRATCH_TURTLE._isLazyProxy && window.PH_SCRATCH_TURTLE.openTbi())
+      openTbi: () => ensureScratchTurtle().then(() => window.PH_SCRATCH_TURTLE && !window.PH_SCRATCH_TURTLE._isLazyProxy && window.PH_SCRATCH_TURTLE.openTbi()),
+      closeTbi: () => { const ov = document.getElementById('phScratchTurtleOverlay'); if (ov) ov.style.display = 'none'; }
     };
   }
   // Proxies légers pour modales de bundle_outils.js
@@ -546,5 +553,182 @@
   _mkDefiProxy325('PH_RELATIFS_325',  'js/relatifs_defi_v325.js',  '± Chargement du Défi Relatifs…',          'phRelatifsOverlay');
   _mkDefiProxy325('PH_LITTERAL_325',  'js/litteral_defi_v325.js',  '🔤 Chargement du Défi Calcul Littéral…',  'phLitteralOverlay');
   _mkDefiProxy325('PH_THALES_325',    'js/thales_defi_v325.js',    '🔺 Chargement du Défi Thalès…',           'phThalesOverlay');
+
+
+  // Proxies Prof & Nouveaux Ateliers v326–v330 (également utilisés sur index.html pour alléger le démarrage TBI !)
+  function _mkOpenProxy330(winKey, scriptPath, toastMsg, ovId) {
+    let ready = false;
+    const ensure = () => {
+      if (ready && window[winKey] && !window[winKey]._isLazyProxy) return Promise.resolve();
+      if (typeof window.phUiToast === 'function' && toastMsg) window.phUiToast(toastMsg);
+      return loadScriptOnce(scriptPath).then(() => { ready = true; });
+    };
+    if (!window[winKey]) {
+      window[winKey] = {
+        _isLazyProxy: true,
+        open: function () { const a = arguments; return ensure().then(() => window[winKey] && !window[winKey]._isLazyProxy && window[winKey].open.apply(window[winKey], a)); },
+        close: () => { const ov = ovId && document.getElementById(ovId); if (ov) ov.style.display = 'none'; }
+      };
+    }
+  }
+  _mkOpenProxy330('PH_BREVET_55',       'js/brevet_blanc_55_v274.js',       '📝 Chargement du Brevet Blanc 55 min…', '');
+  _mkOpenProxy330('PH_MOODLE_XML_300',  'js/export_moodle_xml_v300.js',     '📤 Chargement de l’Export QCM Pronote/Éléa…', 'phMoodleXmlOverlay');
+  _mkOpenProxy330('PH_FLASH_6SEM',      'js/flash_hebdo_6sem_v308.js',      '📅 Chargement du Plan Automatismes 6 Semaines…', '');
+  _mkOpenProxy330('PH_GRADER_330',      'js/correction_copies_qr_v330.js',  '📝 Chargement de l’Assistant Correction & QR…', 'phGraderOverlay');
+  _mkOpenProxy330('PH_ESCAPE_MAFATE_330','js/escape_mafate_v330.js',        '🌀 Chargement Escape Game Mafate & Lagon…', 'phEscapeMafateOverlay');
+  _mkDefiProxy325('PH_STUDIO_DNL_330',  'js/studio_dnl_v330.js',            '🇬🇧 Chargement du Studio DNL Audio…', 'phStudioDnlOverlay');
+
+  // Enregistrement immédiat dans la Palette Ctrl+K pour les modules chargés à la demande sur index.html
+  if (typeof window.registerCmdTool === 'function') {
+    const lazyCmds = [
+      { id: 'tool_livret_vac_v264',    cat: '🖨️ PDF',    icon: '☀️', label: 'Cahier de Vacances / Livret de Révision (5 séances PDF)', kw: 'cahier vacances livret revision 5 seances pdf', run: () => window.PH_LIVRET_264.open({ scope: 'unlocked' }) },
+      { id: 'tool_escape_fournaise',   cat: '🌋 Escape', icon: '🌋', label: 'Escape Game : Mission Piton de la Fournaise (6 balises)', kw: 'escape game piton fournaise volcan reunion', run: () => window.PH_ESCAPE_267.open('full') },
+      { id: 'tool_escape_mafate_v330', cat: '🌀 Escape', icon: '🌀', label: 'Escape Game Épisode 2 : Mission Mafate & Lagon', kw: 'escape game mafate lagon cyclone episode 2 thales cosinus volumes probas stats scratch', run: () => window.PH_ESCAPE_MAFATE_330.open('full') },
+      { id: 'tool_brevet55_v274',      cat: '🖨️ PDF',    icon: '📝', label: 'Brevet Blanc / DS 55 min Complet (A/B + Dys + /100)', kw: 'brevet blanc devoir surveille 55 min sujet a b dys bareme', run: () => window.PH_BREVET_55.open({ mode: 'AB', dys: false, scale: 100 }) },
+      { id: 'tool_moodle_xml_v300',    cat: '📤 Export', icon: '📤', label: 'Export QCM Pronote & Éléa (Moodle XML / GIFT)', kw: 'export qcm pronote elea moodle xml gift', run: () => window.PH_MOODLE_XML_300.open() },
+      { id: 'tool_flash_6sem_v308',    cat: '🖨️ PDF',    icon: '📅', label: 'Plan Spiralé Automatismes 5 min — 6 Semaines (PDF 2/A4)', kw: 'automatismes 5 min plan spirale 6 semaines pdf', run: () => window.PH_FLASH_6SEM.open({ period: 3, noCalc: true }) },
+      { id: 'tool_copy_grader_qr_v330',cat: '📝 Évals',  icon: '📝', label: 'Assistant Correction de Copies & Étiquettes QR (A4)', kw: 'correction copies bareme etiquettes qr remediation lsu csv', run: () => window.PH_GRADER_330.open() },
+      { id: 'tool_studio_dnl_v330',    cat: '🇬🇧 DNL',   icon: '🇬🇧', label: 'Studio DNL Maths–Anglais (Écoute pure, Sprint 60 s & Fiche A4)', kw: 'studio dnl anglais english audio ecoute sprint fiche a4', run: () => window.PH_STUDIO_DNL_330.openTbi('audio') },
+      { id: 'tool_motus_v281',         cat: '🟩 Jeux',   icon: '🟩', label: 'Motus Maths 4e — Déduction de vocabulaire (42 mots)', kw: 'motus sutom wordle vocabulaire definitions', run: () => window.PH_MOTUS_281.openTbi('daily') },
+      { id: 'tool_scratch_turtle_v274',cat: '🐢 Scratch',icon: '🐢', label: 'Simulateur Géométrique Scratch « Tortue / Lutin » (Ch. 18)', kw: 'scratch tortue lutin polygone angle exterieur', run: () => window.PH_SCRATCH_TURTLE.openTbi() },
+      { id: 'tool_reperage_v278',      cat: '📐 Géom',   icon: '📍', label: 'Atelier Interactif Repérage & Transformations (Ch. 12)', kw: 'reperage coordonnees symetrie translation quadrillage', run: () => window.PH_REPERAGE_278.openTbi('mix') },
+      { id: 'tool_bataille_frac_v286', cat: '🃏 Jeux',   icon: '🃏', label: 'Bataille de Fractions & Comparateur Visuel (Ch. 4)', kw: 'bataille fractions comparer denominateur barres', run: () => window.PH_BAT_FRAC.openTbi(2) },
+      { id: 'tool_barres_defi_v290',   cat: '🧱 Barres', icon: '🧱', label: 'Défi Modèles en Barres — Ch. 19', kw: 'modeles en barres singapour partage ch19', run: () => window.PH_BARRES_290.openTbi('mix') },
+      { id: 'tool_fonctions_defi_v294',cat: '📈 Fonct.', icon: '📈', label: 'Défi Notion de Fonction — Ch. 16', kw: 'fonction image antecedent tableau lecture graphique ch16', run: () => window.PH_FONCTIONS_294.openTbi('mix') },
+      { id: 'tool_cercle_defi_v294',   cat: '⭕ Géom',   icon: '⭕', label: 'Défi Cercle Circonscrit & Milieux — Ch. 17', kw: 'cercle circonscrit diametre rayon droite milieux ch17', run: () => window.PH_CERCLE_294.openTbi('mix') },
+      { id: 'tool_vitesse_defi_v300',  cat: '🚗 Grand.', icon: '🚗', label: 'Défi Grandeurs Composées (Vitesse & Durées) — Ch. 13', kw: 'vitesse distance duree ms kmh debit ch13', run: () => window.PH_VITESSE_300.openTbi('mix') },
+      { id: 'tool_triangles_defi_v300',cat: '🧩 Géom',   icon: '🧩', label: 'Défi Triangles Égaux (CCC / CAC / ACA) — Ch. 15', kw: 'triangles egaux ccc cac aca homologues ch15', run: () => window.PH_TRIANGLES_300.openTbi('mix') },
+      { id: 'tool_probas_defi_v304',   cat: '🎲 Probas', icon: '🎲', label: 'Défi Probabilités (Urne, 1−p, 2 épreuves, ∩/∪) — Ch. 9', kw: 'probabilites urne contraire intersection union ch09', run: () => window.PH_PROBAS_304.openTbi('mix') },
+      { id: 'tool_volumes_defi_v304',  cat: '📦 Espace', icon: '📦', label: 'Défi Espace & Volumes (÷3, Litres, k³, Patrons) — Ch. 10', kw: 'volumes pyramide cone cylindre litres k3 patrons ch10', run: () => window.PH_VOLUMES_304.openTbi('mix') },
+      { id: 'tool_stats_defi_v308',    cat: '📊 Stats',  icon: '📊', label: 'Défi Statistiques & Diagrammes 360° — Ch. 8', kw: 'statistiques moyenne ponderee mediane etendue 360 batons ch08', run: () => window.PH_STATS_308.openTbi('mix') },
+      { id: 'tool_arith_defi_v312',    cat: '🔢 Arith.', icon: '🔢', label: 'Défi Arithmétique & Nombres Premiers — Ch. 14', kw: 'arithmetique premiers decomposition pgcd ppcm engrenages ch14', run: () => window.PH_ARITH_312.openTbi('mix') },
+      { id: 'tool_puissances_defi_v320',cat:'⚡ Puiss.', icon: '⚡', label: 'Défi Puissances & Notation Scientifique — Ch. 6', kw: 'puissances exposant notation scientifique prefixes ch06', run: () => window.PH_PUISSANCES_320.openTbi('mix') },
+      { id: 'tool_cosinus_defi_v320',  cat: '📐 Trigo',  icon: '📐', label: 'Défi Cosinus & Trigonométrie — Ch. 11', kw: 'cosinus adjacent hypotenuse arccos angle ch11', run: () => window.PH_COSINUS_320.openTbi('mix') },
+      { id: 'tool_prop_defi_v325',     cat: '📊 Prop.',  icon: '📊', label: 'Défi Proportionnalité, %, Ratios & Échelles — Ch. 1', kw: 'proportionnalite produit en croix pourcentages ratios echelles ch01', run: () => window.PH_PROP_325.openTbi('mix') },
+      { id: 'tool_pythagore_defi_v325',cat: '📐 Géom',   icon: '📐', label: 'Défi Pythagore & Réciproque — Ch. 2', kw: 'pythagore hypotenuse reciproque contraposee ch02', run: () => window.PH_PYTHAGORE_325.openTbi('mix') },
+      { id: 'tool_relatifs_defi_v325', cat: '± Relat.',  icon: '±',  label: 'Défi Nombres Relatifs & Priorités — Ch. 3', kw: 'nombres relatifs signes priorites programme calcul ch03', run: () => window.PH_RELATIFS_325.openTbi('mix') },
+      { id: 'tool_litteral_defi_v325', cat: '🔤 Alg.',   icon: '🔤', label: 'Défi Calcul Littéral & Équations — Ch. 5', kw: 'calcul litteral reduire developper equation balance ch05', run: () => window.PH_LITTERAL_325.openTbi('mix') },
+      { id: 'tool_thales_defi_v325',   cat: '🔺 Géom',   icon: '🔺', label: 'Défi Thalès & Réciproque — Ch. 7', kw: 'thales rapports emboitee papillon reciproque ch07', run: () => window.PH_THALES_325.openTbi('mix') }
+    ];
+    lazyCmds.forEach(item => window.registerCmdTool(item));
+  }
+
+
+  // Lazy-loading chapitres/trouve_erreur_4e.js (96 Ko) & js/redaction_guidee.js (50 Ko) sur eleves.html (v331)
+  let errBankReady = false;
+  function ensureErrorBank() {
+    if (errBankReady || (typeof window.ERROR_BANK !== 'undefined' && Array.isArray(window.ERROR_BANK) && window.ERROR_BANK.length > 0)) {
+      errBankReady = true;
+      return Promise.resolve();
+    }
+    if (typeof window.phUiToast === 'function') window.phUiToast('🕵️ Chargement des 77 copies élèves…');
+    return loadScriptOnce('chapitres/trouve_erreur_4e.js').then(() => { errBankReady = true; });
+  }
+  if (window.PH_LAZY) window.PH_LAZY.ensureErrorBank = ensureErrorBank;
+
+  let redacReady = false;
+  function ensureRedaction() {
+    if (redacReady && window.startRedaction && !window.startRedaction._isLazyProxy) return Promise.resolve();
+    if (typeof window.phUiToast === 'function') window.phUiToast('✍️ Chargement de la Rédaction guidée…');
+    return loadScriptOnce('js/redaction_guidee.js').then(() => { redacReady = true; });
+  }
+  if (typeof window.startRedaction !== 'function') {
+    const pxRed = function () {
+      const a = arguments;
+      ensureRedaction().then(() => {
+        if (typeof window.startRedaction === 'function' && !window.startRedaction._isLazyProxy) window.startRedaction.apply(window, a);
+      });
+    };
+    pxRed._isLazyProxy = true;
+    window.startRedaction = pxRed;
+  }
+
+  // Proxy Rideau, Projecteur Focus (Spotlight) & Écran Noir TBI (js/tbi_rideau_spot_v334.js — v332)
+  _mkOpenProxy330('PH_TBI_SHADE', 'js/tbi_rideau_spot_v334.js', '', 'phTbiShadeRoot');
+  if (typeof window.registerCmdTool === 'function') {
+    window.registerCmdTool({
+      id: 'tool_tbi_rideau_v334',
+      cat: '🎭 TBI',
+      icon: '🎭',
+      label: 'Rideau de Masquage, Projecteur Focus (Spotlight) & Écran Noir TBI',
+      kw: 'rideau cache ecran masquage spotlight projecteur focus ecran noir pause tbi',
+      run: () => window.PH_TBI_SHADE.open('curtain')
+    });
+  }
+
+
+  // Wrapper Manip Gods (177 Ko différés sur index.html au 1er clic sur Manipulateurs Visuels — v335)
+  if (typeof window.openManipLab === 'function' && !window.openManipLab._isLazyProxy && !window._phManipGodsWrapped) {
+    window._phManipGodsWrapped = true;
+    const origOpenManipLab = window.openManipLab;
+    let godsReady = false;
+    window.openManipLab = function (tab) {
+      if (godsReady) return origOpenManipLab(tab);
+      if (typeof window.phUiToast === 'function') window.phUiToast('🧱 Chargement des 31 Manipulateurs…');
+      return loadSequential(['js/manip_gods.js', 'js/manip_gods_2.js']).then(() => {
+        godsReady = true;
+        return origOpenManipLab(tab);
+      });
+    };
+  }
+
+  // Proxy openRedactionGuideeTbiModal (js/redaction_guidee.js — 50 Ko différés sur index.html — v335)
+  if (typeof window.openRedactionGuideeTbiModal !== 'function') {
+    const pxRedTbi = function (chId) {
+      return ensureRedaction().then(() => {
+        if (typeof window.openRedactionGuideeTbiModal === 'function' && !window.openRedactionGuideeTbiModal._isLazyProxy) {
+          window.openRedactionGuideeTbiModal(chId);
+        }
+      });
+    };
+    pxRedTbi._isLazyProxy = true;
+    window.openRedactionGuideeTbiModal = pxRedTbi;
+  }
+
+  // Proxies Sonomètre TBI (v256) + Nouveaux Modules v336–v340 (Buzzer TBI, Entretien Parents, Passerelle Brevet)
+  _mkOpenProxy330('PH_TBI_256',     'js/pack_v256_tbi.js',           '🎙️ Chargement Sonomètre & Minuteur…', 'phTbi256Overlay');
+  _mkOpenProxy330('PH_BUZZER_340',  'js/buzzer_tbi_v340.js',         '🚨 Chargement du Buzzer Multi-Îlots…', 'phBuzzerOverlay');
+  _mkOpenProxy330('PH_PARENTS_340', 'js/entretien_parents_v340.js',  '👨‍👩‍👧‍👦 Chargement Entretien Parents…', 'phParentsExpressOverlay');
+  _mkDefiProxy325('PH_PASSERELLE_340', 'js/passerelle_brevet_v340.js', '🎓 Chargement Passerelle 4e → 3e…', 'phPasserelleOverlay');
+
+  // Enregistrement immédiat dans Ctrl+K pour les modules lazy-loadés v237–v340
+  if (typeof window.registerCmdTool === 'function') {
+    [
+      { id: 'tool_tbi_sonometre_v256',     cat: '🎙️ Classe', icon: '🎙️', label: 'Sonomètre Visuel & Minuteur Multi-Phases (TBI)', kw: 'sonometre bruit micro minuteur phases classe tbi', run: () => window.PH_TBI_256.open() },
+      { id: 'tool_redac_tbi_v335',         cat: '✍️ Méth.',  icon: '✍️', label: 'Rédaction Guidée TBI (14 modèles Pythagore/Thalès/Cosinus)', kw: 'redaction guidee demonstration pythagore thales cosinus', run: () => window.openRedactionGuideeTbiModal() },
+      { id: 'tool_tableur_v237',           cat: '📊 Brevet', icon: '📊', label: 'Mini-Tableur Brevet (=SOMME, =MOYENNE, formules)', kw: 'tableur excel calc formule cellule brevet', run: () => window.PH_ATELIERS_237.openTbiModal('tableur') },
+      { id: 'tool_live_poll_v241',         cat: '📊 Live',   icon: '📊', label: 'Sondage Live Classe Instantané (TBI)', kw: 'sondage live vote classe temps reel', run: () => window.PH_V241.openLivePoll() },
+      { id: 'tool_duo_local_v245',         cat: '⚔️ Jeux',   icon: '⚔️', label: 'Duel Local Duo (2 Joueurs • Écran scindé / TBI)', kw: 'duel local duo 2 joueurs face a face', run: () => window.PH_V245.openDuo() },
+      { id: 'tool_buzzer_tbi_v340',        cat: '🚨 Jeux',   icon: '🚨', label: 'Grand Quiz « Buzzer Multi-Îlots » TBI (2 à 6 équipes, Vol & ×2)', kw: 'buzzer quiz plateau tv multi ilots equipes vol joker podium', run: () => window.PH_BUZZER_340.open() },
+      { id: 'tool_entretien_parents_v340', cat: '👨‍👩‍👧‍👦 Suivi', icon: '👨‍👩‍👧‍👦', label: 'Entretien Parents Express (5 min • Confidentiel + QR + Cartes A4)', kw: 'entretien parents reunion famille bilan individuel cartes progres qr', run: () => window.PH_PARENTS_340.open() },
+      { id: 'tool_passerelle_dnb_v340',    cat: '🎓 Brevet', icon: '🎓', label: 'Parcours « Passerelle 4e → 3e / Brevet » (6 scénarios multi-chapitres)', kw: 'passerelle 3e brevet dnb multi chapitres transfert problemes complexes dnl', run: () => window.PH_PASSERELLE_340.openTbi(0) }
+    ].forEach(it => window.registerCmdTool(it));
+  }
+
+
+  // Proxies Rédacteur/Solveur Pas-à-Pas (js/solveur_pas_a_pas_v345.js) & Sprint 24 Formules (js/formules_sprint_v345.js — v345)
+  _mkDefiProxy325('PH_SOLVEUR_345',  'js/solveur_pas_a_pas_v345.js', '🧮 Chargement du Solveur Pas-à-Pas…', 'phSolveurOverlay');
+  _mkDefiProxy325('PH_FORMULES_345', 'js/formules_sprint_v345.js',   '⚡ Chargement du Sprint des 24 Formules…', 'phFormulesOverlay');
+  if (window.PH_FORMULES_345 && window.PH_FORMULES_345._isLazyProxy) {
+    window.PH_FORMULES_345.print = () => loadScriptOnce('js/formules_sprint_v345.js').then(() => window.PH_FORMULES_345 && !window.PH_FORMULES_345._isLazyProxy && window.PH_FORMULES_345.print());
+  }
+
+  if (typeof window.registerCmdTool === 'function') {
+    window.registerCmdTool({ id: 'tool_solveur_pas_a_pas_v345', cat: '🧮 Labo', icon: '🧮', label: 'Rédacteur & Solveur Pas-à-Pas 4e (Équations, Pythagore, Fractions, Thalès, PGCD)', kw: 'solveur redacteur pas a pas equation pythagore fractions thales pgcd ppcm modele tbi', run: () => window.PH_SOLVEUR_345.openTbi('eq') });
+    window.registerCmdTool({ id: 'tool_formules_sprint_v345', cat: '⚡ Formules', icon: '⚡', label: 'Sprint des 24 Formules & Théorèmes 4e (+ Formulaire Ultime A4)', kw: 'formules theoremes sprint 60s revision formulaire ultime a4 plastifier 4e', run: () => window.PH_FORMULES_345.openTbi('sprint') });
+  }
+
+
+  // Proxies Pilote Séance 55 min (js/seance_55_pilote_v350.js) & Constructions Géométriques (js/geo_constructions_v350.js — v350)
+  _mkOpenProxy330('PH_SEANCE55_350',  'js/seance_55_pilote_v350.js',  '⏱️ Chargement du Pilote de Séance 55 min…', 'phSeance55Overlay');
+  _mkDefiProxy325('PH_GEO_CONST_350', 'js/geo_constructions_v350.js', '📐 Chargement des Constructions Géométriques…', 'phGeoConstOverlay');
+  if (window.PH_GEO_CONST_350 && window.PH_GEO_CONST_350._isLazyProxy) {
+    window.PH_GEO_CONST_350.print = () => loadScriptOnce('js/geo_constructions_v350.js').then(() => window.PH_GEO_CONST_350 && !window.PH_GEO_CONST_350._isLazyProxy && window.PH_GEO_CONST_350.print());
+  }
+
+  if (typeof window.registerCmdTool === 'function') {
+    window.registerCmdTool({ id: 'tool_seance55_pilote_v350', cat: '⏱️ Séance', icon: '⏱️', label: 'Pilote de Séance Clé en Main 55 min (4 Phases + Minuteur + Fiche Prép A4)', kw: 'seance 55 min pilote minuteur 4 phases deroule cahier journal remplacant preparation a4', run: () => window.PH_SEANCE55_350.open() });
+    window.registerCmdTool({ id: 'tool_geo_const_v350', cat: '📐 Géom', icon: '📐', label: 'Atelier Constructions Géométriques Pas-à-Pas (Règle, Équerre & Compas)', kw: 'constructions geometriques regle equerre compas mediatrice triangle cercle circonscrit parallele translation rotation', run: () => window.PH_GEO_CONST_350.openTbi('demo') });
+  }
 
 })();

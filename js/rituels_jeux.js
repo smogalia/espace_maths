@@ -5073,6 +5073,12 @@ function updateMissionPreview() {
 
   const QUICK_MISSIONS = {
     escape:         { url: 'eleves.html?open=escape',          title: '🌋 Escape Game : Piton de la Fournaise (6 balises)',       lines: ['🌋 MISSION ESCAPE GAME 4e — PITON DE LA FOURNAISE (6 balises)', '📌 Résous les 6 énigmes (Relatifs, Fractions, Pythagore, Équations, Puissances, Vitesse) pour trouver le code d’alerte final !', '🏅 Imprime ou montre ton Diplôme « Sauveur du Piton » en fin de partie.'] },
+    escape_mafate:         { url: 'eleves.html?open=escape_mafate',         title: '🌀 Escape Game Ép. 2 : Mafate & Lagon (6 balises)',          lines: ['🌀 MISSION ESCAPE GAME ÉPISODE 2 — MAFATE & LAGON (6 balises)', '📌 Sécurise les 6 balises (Thalès, Cosinus, Volumes, Probabilités, Statistiques, Scratch) face au cyclone !'] },
+    escape_mafate_express: { url: 'eleves.html?open=escape_mafate_express', title: '🌱 Escape Game Mafate Express (4 balises)',                   lines: ['🌱 MISSION ESCAPE GAME MAFATE EXPRESS (4 balises)', '📌 Sécurise Marla, Col des Bœufs, Saint-Gilles et Météo France !'] },
+    constructions:         { url: 'eleves.html?open=constructions',         title: '📐 Atelier Constructions Géométriques (Règle & Compas)',     lines: ['📐 MISSION CONSTRUCTIONS GÉOMÉTRIQUES 4e', '📌 Observe les 6 constructions animées (médiatrice, triangle CCC, cercle circonscrit, parallèle, translation, rotation) puis réussis le Quiz Instruments !'] },
+    formules:              { url: 'eleves.html?open=formules',              title: '⚡ Sprint des 24 Formules & Théorèmes 4e',                    lines: ['⚡ MISSION SPRINT FORMULES 4e (60 s)', '📌 Maîtrise les 24 propriétés et formules indispensables des 19 chapitres (et imprime ton Formulaire Ultime A4) !'] },
+    passerelle:            { url: 'eleves.html?open=passerelle',            title: '🎓 Parcours Passerelle 4e → 3e / Brevet (6 scénarios)',      lines: ['🎓 MISSION PASSERELLE BREVET (Multi-Chapitres)', '📌 Résous au moins 2 scénarios transversaux en 3 étapes en croisant plusieurs chapitres de 4e !'] },
+    studio_dnl:            { url: 'eleves.html?open=studio_dnl',            title: '🎧 Studio DNL Maths–Anglais (Audio & Sprint)',               lines: ['🇬🇧 MISSION STUDIO DNL MATHS IN ENGLISH', '📌 Entraîne-toi en Écoute pure (en-GB) puis bats ton record au Sprint Chrono 60 s !'] },
     escape_express: { url: 'eleves.html?open=escape_express',  title: '🌱 Escape Game Express (4 balises début d’année)',         lines: ['🌱 MISSION ESCAPE GAME EXPRESS 4e (4 balises)', '📌 Sécurise les 4 capteurs (Relatifs, Fractions, Pythagore, Équations).'] },
     scratch_tortue: { url: 'eleves.html?tab=defis&sub=scratch_tortue', title: '🐢 Simulateur Scratch Tortue (8 Défis Brevet)',    lines: ['🐢 MISSION SCRATCH TORTUE 4e (Ch. 18)', '📌 Valide au moins les 3 premiers défis (Carré, Triangle équilatéral piège 120°, Hexagone) !'] },
     reperage:       { url: 'eleves.html?tab=defis&sub=reperage', title: '📍 Repérage & Transformations sur Quadrillage',          lines: ['📍 MISSION REPÉRAGE & TRANSFORMATIONS 4e', '📌 Entraîne-toi directement sur le quadrillage interactif (Points, Symétries, Translation).'] },
@@ -5412,11 +5418,16 @@ function renderTbiDefisHubUI() {
   if (!c) return;
   const groups = [
     {
-      title: '🌋 Aventures, Mots & Duels TBI (3)',
+      title: '🌋 Aventures, Buzzer & Ateliers TBI (8)',
       accent: '#ea580c',
       items: [
         { ico: '🌋', title: 'Escape Game : Piton de la Fournaise', desc: '6 balises (ou 4 Express) • code secret + diplôme PDF', fn: "closeGamesModal(); window.PH_ESCAPE_267 && window.PH_ESCAPE_267.open('full');" },
+        { ico: '🌀', title: 'Escape Game Ép. 2 : Mafate & Lagon', desc: '6 balises Cyclone (Thalès, Cosinus, Volumes, Probas, Stats, Scratch)', fn: "closeGamesModal(); window.PH_ESCAPE_MAFATE_330 && window.PH_ESCAPE_MAFATE_330.open('full');" },
         { ico: '🟩', title: 'Motus Maths 4e (Mot du jour)', desc: '42 mots de vocabulaire • clavier AZERTY • 0 spoiler EN', fn: "closeGamesModal(); window.PH_MOTUS_281 && window.PH_MOTUS_281.openTbi('daily');" },
+        { ico: '🚨', title: 'Grand Quiz Buzzer Multi-Îlots', desc: 'Plateau TV 2 à 6 équipes • touches 1–6 • Vol & Joker ×2', fn: "closeGamesModal(); window.PH_BUZZER_340 && window.PH_BUZZER_340.open();" },
+        { ico: '⚡', title: 'Sprint des 24 Formules 4e', desc: '60 s chrono sur les 19 chapitres + Formulaire A4', fn: "closeGamesModal(); window.PH_FORMULES_345 && window.PH_FORMULES_345.openTbi('sprint');" },
+        { ico: '📐', title: 'Constructions Règle & Compas', desc: '6 animations pas-à-pas + Quiz d’instruments + Fiche A4', fn: "closeGamesModal(); window.PH_GEO_CONST_350 && window.PH_GEO_CONST_350.openTbi('demo');" },
+        { ico: '🎓', title: 'Passerelle 4e → 3e / Brevet', desc: '6 grands problèmes croisant 3 chapitres (+ 🇬🇧 DNL)', fn: "closeGamesModal(); window.PH_PASSERELLE_340 && window.PH_PASSERELLE_340.openTbi(0);" },
         { ico: '⚔️', title: 'Duel Local Duo (2 Joueurs)', desc: 'Écran scindé 180° tablette ou côte-à-côte au TBI', fn: "closeGamesModal(); window.PH_V245 && window.PH_V245.openDuo();" }
       ]
     },

@@ -605,6 +605,10 @@
   }
 
   function openExpress10(chId) {
+    if ((typeof ERROR_BANK === 'undefined' || !ERROR_BANK.length) && window.PH_LAZY && window.PH_LAZY.ensureErrorBank) {
+      window.PH_LAZY.ensureErrorBank().then(() => openExpress10(chId));
+      return;
+    }
     if (!isChUnlocked(chId)) {
       if (window.PH_ACCESS && window.PH_ACCESS.showLockedNotice) window.PH_ACCESS.showLockedNotice('Ce chapitre');
       return;
