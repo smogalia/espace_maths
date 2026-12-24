@@ -83,6 +83,7 @@ const PH_SYNCED_LOCAL_KEYS = [
   'ph_maths4e_passerelle_v1',
   'ph_maths4e_formules_sprint_v1',
   'ph_maths4e_geo_const_v1',
+  'ph_maths4e_prepare_ds_v1',
   'ph_maths4e_stu_last_act_v1',
   'ph_maths4e_stu_last_tab_v1',
   'ph_maths4e_student_dys',
@@ -844,6 +845,27 @@ function mergeStudentCloudState(remote) {
           total: Math.max(Number(lg.total) || 0, Number(rg.total) || 0)
         })); changed = true;
       } catch (e) {}
+    }
+
+    if (rKeys.ph_maths4e_prepare_ds_v1 && typeof rKeys.ph_maths4e_prepare_ds_v1 === 'object') {
+      let lp = {};
+      try { lp = JSON.parse(localStorage.getItem('ph_maths4e_prepare_ds_v1') || '{}') || {}; } catch (e) {}
+      const merged = { ...lp };
+      Object.keys(rKeys.ph_maths4e_prepare_ds_v1).forEach(cid => {
+        const rc = rKeys.ph_maths4e_prepare_ds_v1[cid] || {};
+        const lc = merged[cid] || { parts: {}, dsNote: null };
+        const parts = { ...(lc.parts || {}) };
+        Object.keys(rc.parts || {}).forEach(pid => {
+          const rp = rc.parts[pid] || {};
+          const lp2 = parts[pid] || { done: 0, ok: 0 };
+          parts[pid] = { done: Math.max(Number(lp2.done) || 0, Number(rp.done) || 0), ok: Math.max(Number(lp2.ok) || 0, Number(rp.ok) || 0) };
+        });
+        const bestNote = (lc.dsNote !== null && lc.dsNote !== undefined && rc.dsNote !== null && rc.dsNote !== undefined)
+          ? Math.max(Number(lc.dsNote), Number(rc.dsNote))
+          : (lc.dsNote !== null && lc.dsNote !== undefined ? lc.dsNote : rc.dsNote);
+        merged[cid] = { parts, dsNote: bestNote, dsSub: lc.dsSub || rc.dsSub || 'A' };
+      });
+      try { localStorage.setItem('ph_maths4e_prepare_ds_v1', JSON.stringify(merged)); changed = true; } catch (e) {}
     }
 
     // 7. Merge Boîtes Leitner (Rituel 5 min)

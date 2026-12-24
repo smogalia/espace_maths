@@ -1495,6 +1495,16 @@ window.formatInlineFractionsHtml = formatInlineFractionsHtml;
       const el = document.getElementById(id);
       return !!(el && (el.classList.contains('open') || (el.style.display && el.style.display !== 'none')));
     };
+    if (isVis('phDevoirCommunOverlay')) {
+      if (window.PH_DC50_356 && window.PH_DC50_356.close) window.PH_DC50_356.close();
+      else document.getElementById('phDevoirCommunOverlay').style.display = 'none';
+      return;
+    }
+    if (isVis('phPrepareDsOverlay')) {
+      if (window.PH_PREP_DS_356 && window.PH_PREP_DS_356.close) window.PH_PREP_DS_356.close();
+      else document.getElementById('phPrepareDsOverlay').style.display = 'none';
+      return;
+    }
     if (isVis('phGeoConstOverlay')) {
       if (window.PH_GEO_CONST_350 && window.PH_GEO_CONST_350.closeTbi) window.PH_GEO_CONST_350.closeTbi();
       else document.getElementById('phGeoConstOverlay').style.display = 'none';

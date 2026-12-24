@@ -1,5 +1,5 @@
 /* ==========================================================================
- * CHARGEMENT À LA DEMANDE (LAZY LOADER MOBILE) — COLLÈGE PAUL HERMANN (v351)
+ * CHARGEMENT À LA DEMANDE (LAZY LOADER MOBILE) — COLLÈGE PAUL HERMANN (v375)
  * Diffère ~780 Ko de modules lourds sur eleves.html jusqu'au premier clic
  * (Manipulateurs 31 outils, Labo Animations 22, Calculatrice & Ateliers v237)
  * ========================================================================== */
@@ -7,7 +7,7 @@
   'use strict';
 
   // Actif sur eleves.html ET sur index.html (correctif v351 : suppression de l'ancien garde-fou v237)
-  const VER = '351';
+  const VER = '375';
   const loaded = {};
   const inflight = {};
 
@@ -709,7 +709,7 @@
       { id: 'tool_duo_local_v245',         cat: '⚔️ Jeux',   icon: '⚔️', label: 'Duel Local Duo (2 Joueurs • Écran scindé / TBI)', kw: 'duel local duo 2 joueurs face a face', run: () => window.PH_V245.openDuo() },
       { id: 'tool_buzzer_tbi_v340',        cat: '🚨 Jeux',   icon: '🚨', label: 'Grand Quiz « Buzzer Multi-Îlots » TBI (2 à 6 équipes, Vol & ×2)', kw: 'buzzer quiz plateau tv multi ilots equipes vol joker podium', run: () => window.PH_BUZZER_340.open() },
       { id: 'tool_entretien_parents_v340', cat: '👨‍👩‍👧‍👦 Suivi', icon: '👨‍👩‍👧‍👦', label: 'Entretien Parents Express (5 min • Confidentiel + QR + Cartes A4)', kw: 'entretien parents reunion famille bilan individuel cartes progres qr', run: () => window.PH_PARENTS_340.open() },
-      { id: 'tool_passerelle_dnb_v340',    cat: '🎓 Brevet', icon: '🎓', label: 'Parcours « Passerelle 4e → 3e / Brevet » (6 scénarios multi-chapitres)', kw: 'passerelle 3e brevet dnb multi chapitres transfert problemes complexes dnl', run: () => window.PH_PASSERELLE_340.openTbi(0) }
+      { id: 'tool_passerelle_dnb_v340',    cat: '🎓 Brevet', icon: '🎓', label: 'Parcours « Passerelle 4e → 3e / Brevet » (10 scénarios multi-chapitres)', kw: 'passerelle 3e brevet dnb multi chapitres transfert problemes complexes dnl', run: () => window.PH_PASSERELLE_340.openTbi(0) }
     ].forEach(it => window.registerCmdTool(it));
   }
 
@@ -737,6 +737,30 @@
   if (typeof window.registerCmdTool === 'function') {
     window.registerCmdTool({ id: 'tool_seance55_pilote_v350', cat: '⏱️ Séance', icon: '⏱️', label: 'Pilote de Séance Clé en Main 55 min (4 Phases + Minuteur + Fiche Prép A4)', kw: 'seance 55 min pilote minuteur 4 phases deroule cahier journal remplacant preparation a4', run: () => window.PH_SEANCE55_350.open() });
     window.registerCmdTool({ id: 'tool_geo_const_v350', cat: '📐 Géom', icon: '📐', label: 'Atelier Constructions Géométriques Pas-à-Pas (Règle, Équerre & Compas)', kw: 'constructions geometriques regle equerre compas mediatrice triangle cercle circonscrit parallele translation rotation', run: () => window.PH_GEO_CONST_350.openTbi('demo') });
+  }
+
+
+  // Proxies Je prépare mon D.S. Cahier Seyès (js/prepare_ds_cahier_v356.js) & Devoir Commun /50 (js/devoir_commun_50_v356.js — v356)
+  let prepDs360Ready = false;
+  function ensurePrepDs360() {
+    if (prepDs360Ready && window.PH_PREP_DS_356 && !window.PH_PREP_DS_356._isLazyProxy) return Promise.resolve();
+    if (typeof window.phUiToast === 'function') window.phUiToast('📘 Chargement « Je prépare mon D.S. » (19/19 chapitres)…');
+    return loadSequential(['js/prepare_ds_lot1_v360.js', 'js/prepare_ds_lot2_v364.js', 'js/prepare_ds_lot3_v370.js', 'js/prepare_ds_deep_v375.js', 'js/prepare_ds_cahier_v356.js']).then(() => { prepDs360Ready = true; });
+  }
+  if (!window.PH_PREP_DS_356) {
+    window.PH_PREP_DS_356 = {
+      _isLazyProxy: true,
+      open: function () { const a = arguments; return ensurePrepDs360().then(() => window.PH_PREP_DS_356 && !window.PH_PREP_DS_356._isLazyProxy && window.PH_PREP_DS_356.open.apply(window.PH_PREP_DS_356, a)); },
+      close: () => { const ov = document.getElementById('phPrepareDsOverlay'); if (ov) ov.style.display = 'none'; }
+    };
+  }
+  _mkOpenProxy330('PH_DC50_356',    'js/devoir_commun_50_v356.js',  '📄 Chargement Devoir Commun 4e (/50)…', 'phDevoirCommunOverlay');
+  if (window.PH_DC50_356 && window.PH_DC50_356._isLazyProxy) {
+    window.PH_DC50_356.print = (id, corr) => loadScriptOnce('js/devoir_commun_50_v356.js').then(() => window.PH_DC50_356 && !window.PH_DC50_356._isLazyProxy && window.PH_DC50_356.print(id, corr));
+  }
+  if (typeof window.registerCmdTool === 'function') {
+    window.registerCmdTool({ id: 'tool_prepare_ds_cahier_v356', cat: '📘 D.S.', icon: '📘', label: 'Je prépare mon D.S. (Style Cahier Seyès + Exemple/Aide/Seul + D.S. Blanc A/B)', kw: 'prepare ds blanc sujet a b cahier seyes exemple aide seul mon travail', run: () => window.PH_PREP_DS_356.open(typeof activeChapterId !== 'undefined' ? activeChapterId : 'pythagore', 'sommaire') });
+    window.registerCmdTool({ id: 'tool_devoir_commun_50_v356', cat: '🖨️ PDF', icon: '📄', label: 'Devoir Bilan Commun 4e (1h30 • /50 pts — Sujets & Corrigés PDF)', kw: 'devoir commun bilan 50 points 1h30 sujet corrige pdf 2025 2026 trottinette scratch', run: () => window.PH_DC50_356.open() });
   }
 
 })();

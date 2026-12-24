@@ -454,6 +454,26 @@ const EX_STORAGE_PREFIX = 'paul_hermann_exerciceur_v1_';
     /* ==================== 🔍 RECHERCHE UNIFIÉE « TOUT-EN-UN » PORTAIL ÉLÈVES (v258) ==================== */
 
     /* ==================== TABLE CANONIQUE DÉFIS PAR CHAPITRE (v313) ==================== */
+
+    /* ==================== STYLE CAHIER SEYÈS APAISANT (v356) ==================== */
+    const CAHIER_LS_KEY = 'ph_maths4e_cahier_mode_v1';
+    function applyStudentCahierMode(on) {
+      document.body.classList.toggle('cahier-mode', !!on);
+      const b1 = document.getElementById('btnStudentCahier');
+      if (b1) b1.innerHTML = `<span>📓 Style Cahier (Seyès) : ${on ? 'ON' : 'OFF'}</span>`;
+      const b2 = document.getElementById('btnStuCahierStyle');
+      if (b2) {
+        b2.className = on ? 'btn btn-indigo' : 'btn btn-secondary';
+        b2.textContent = on ? '📓 Style Cahier : ON' : '📓 Style Cahier';
+      }
+    }
+    window.toggleStudentCahierMode = function () {
+      const next = !document.body.classList.contains('cahier-mode');
+      try { localStorage.setItem(CAHIER_LS_KEY, next ? '1' : '0'); } catch (e) {}
+      applyStudentCahierMode(next);
+    };
+    try { if (localStorage.getItem(CAHIER_LS_KEY) === '1') applyStudentCahierMode(true); } catch (e) {}
+
     const PH_CHAPTER_DEFI_MAP = {
       'produit-en-croix':            { sub: 'prop_ch01',      wrap: '#stuPropWrap',          label: '📊 Défi Proportionnalité' },
       'pythagore':                   { sub: 'pythagore_ch02', wrap: '#stuPythagoreWrap',     label: '📐 Défi Pythagore' },
@@ -540,10 +560,12 @@ const EX_STORAGE_PREFIX = 'paul_hermann_exerciceur_v1_';
       { kw: 'escape game mafate lagon cyclone episode 2 thales cosinus volumes probas stats scratch', icon: '🌀', label: 'Escape Game Ép. 2 : Mission Mafate & Lagon', run: "clearStudentGlobalSearch(); window.PH_ESCAPE_MAFATE_330 && window.PH_ESCAPE_MAFATE_330.open('full');" },
       { kw: 'studio dnl anglais english audio ecoute sprint chrono fiche bilingue a4', icon: '🎧', label: 'Studio DNL Maths–Anglais (Audio, Sprint & Fiche A4)', run: "clearStudentGlobalSearch(); defisSubTab='studio_dnl'; switchStudentTab('defis'); scrollToStudentWorkspace('#stuStudioDnlWrap');" },
       { kw: 'retroplanning revision controle ds j-5 j-7 planning agenda', icon: '📅', label: 'Rétroplanning Révision DS (J−5 → J−1)', run: "clearStudentGlobalSearch(); window.PH_V270 && window.PH_V270.openExamPlan();" },
-      { kw: 'passerelle 3e brevet dnb multi chapitres transfert problemes complexes volcan gymnase cilaos', icon: '🎓', label: 'Parcours Passerelle 4e → 3e / Brevet (6 scénarios)', run: "clearStudentGlobalSearch(); defisSubTab='passerelle_dnb'; switchStudentTab('defis'); scrollToStudentWorkspace('#stuPasserelleWrap');" },
+      { kw: 'passerelle 3e brevet dnb multi chapitres transfert problemes complexes volcan gymnase cilaos', icon: '🎓', label: 'Parcours Passerelle 4e → 3e / Brevet (10 scénarios)', run: "clearStudentGlobalSearch(); defisSubTab='passerelle_dnb'; switchStudentTab('defis'); scrollToStudentWorkspace('#stuPasserelleWrap');" },
       { kw: 'solveur redacteur pas a pas equation pythagore fractions thales pgcd ppcm verifier devoir', icon: '🧮', label: 'Rédacteur & Solveur Pas-à-Pas 4e (5 modes)', run: "clearStudentGlobalSearch(); defisSubTab='solveur_4e'; switchStudentTab('defis'); scrollToStudentWorkspace('#stuSolveurWrap');" },
       { kw: 'formules theoremes sprint 60s revision formulaire ultime a4 plastifier 4e', icon: '⚡', label: 'Sprint des 24 Formules 4e (+ Formulaire A4)', run: "clearStudentGlobalSearch(); defisSubTab='formules_4e'; switchStudentTab('defis'); scrollToStudentWorkspace('#stuFormulesWrap');" },
-      { kw: 'constructions geometriques regle equerre compas mediatrice triangle cercle circonscrit parallele translation rotation', icon: '📐', label: 'Atelier Constructions Géométriques (Règle & Compas)', run: "clearStudentGlobalSearch(); defisSubTab='geo_const'; switchStudentTab('defis'); scrollToStudentWorkspace('#stuGeoConstWrap');" }
+      { kw: 'constructions geometriques regle equerre compas mediatrice triangle cercle circonscrit parallele translation rotation', icon: '📐', label: 'Atelier Constructions Géométriques (Règle & Compas)', run: "clearStudentGlobalSearch(); defisSubTab='geo_const'; switchStudentTab('defis'); scrollToStudentWorkspace('#stuGeoConstWrap');" },
+      { kw: 'je prepare mon ds blanc sujet a b cahier seyes exemple aide seul mon travail', icon: '📘', label: 'Je prépare mon D.S. (Cahier Seyès + D.S. Blanc A/B)', run: "clearStudentGlobalSearch(); window.PH_PREP_DS_356 && window.PH_PREP_DS_356.open('', 'sommaire');" },
+      { kw: 'devoir commun bilan 50 points 1h30 sujet corrige pdf 2025 2026 trottinette', icon: '📄', label: 'Préparer le Devoir Commun 4e (1h30 • /50 pts PDF)', run: "clearStudentGlobalSearch(); window.PH_DC50_356 && window.PH_DC50_356.open();" }
     ];
 
     function clearStudentGlobalSearch() {
@@ -613,6 +635,7 @@ const EX_STORAGE_PREFIX = 'paul_hermann_exerciceur_v1_';
                   ${unlocked ? `
                     <div class="stu-gsearch-actions">
                       <button type="button" class="btn btn-secondary" onclick="clearStudentGlobalSearch(); openStudentMethod('${ch.id}')">📖 Fiche</button>
+                      <button type="button" class="btn btn-primary" style="background:#15803d; border-color:#15803d;" onclick="clearStudentGlobalSearch(); window.PH_PREP_DS_356 && window.PH_PREP_DS_356.open('${ch.id}', 'sommaire')">📘 Prép. D.S.</button>
                       <button type="button" class="btn btn-success" onclick="clearStudentGlobalSearch(); window.PH_EXPRESS_10 && window.PH_EXPRESS_10.open('${ch.id}')">⚡ 10 min</button>
                       ${PH_CHAPTER_DEFI_MAP[ch.id] ? `<button type="button" class="btn btn-indigo" onclick="clearStudentGlobalSearch(); window.openChapterDefiDirect('${ch.id}')">${PH_CHAPTER_DEFI_MAP[ch.id].label}</button>` : ''}
                       ${ex ? `<a class="btn btn-primary" style="text-decoration:none;" href="${escapeHtml(buildStudentExUrl(ex.file))}">🎮 Exerciseur</a>` : ''}
@@ -713,7 +736,7 @@ const EX_STORAGE_PREFIX = 'paul_hermann_exerciceur_v1_';
             <article class="card ${unlocked ? '' : 'is-locked'}">
               <div class="card-top">
                 <div class="card-icon">${unlocked ? (ch.icon || '📘') : '🔒'}</div>
-                <span class="card-badge">${unlocked ? `Chapitre ${idx + 1}` : '🔒 Bientôt en classe'}</span>
+                <span class="card-badge">${unlocked ? (`${(window.PH_ACCESS && window.PH_ACCESS.getCurrentChapter && window.PH_ACCESS.getCurrentChapter() === ch.id) ? '📍 En cours • ' : ''}Chapitre ${idx + 1}${(window.PH_ACCESS && window.PH_ACCESS.isNewChapter && window.PH_ACCESS.isNewChapter(ch.id)) ? ' • Nouveau' : ''}`) : '🔒 Bientôt en classe'}</span>
               </div>
               <h2 class="card-title">${escapeHtml(ch.title)}</h2>
               <p class="card-sub">${escapeHtml(ch.subtitle || "Rappels essentiels, méthodes pas-à-pas et pièges à éviter.")}</p>
@@ -4845,9 +4868,11 @@ const EX_STORAGE_PREFIX = 'paul_hermann_exerciceur_v1_';
           <button type="button" class="defis-subbtn ${defisSubTab === 'calc' ? 'active' : ''}" onclick="defisSubTab='calc'; renderDefisPanel();">🧮 15 Missions Calculatrice</button>
           <button type="button" class="defis-subbtn ${defisSubTab === 'oral_studio' ? 'active' : ''}" onclick="defisSubTab='oral_studio'; renderDefisPanel();">🎙️ Expliquer à l’oral (18)</button>
           <button type="button" class="defis-subbtn ${defisSubTab === 'formules_4e' ? 'active' : ''}" onclick="defisSubTab='formules_4e'; renderDefisPanel();">⚡ Sprint Formules (24)</button>
+          <button type="button" class="defis-subbtn" style="border-color:#15803d;" onclick="window.PH_PREP_DS_356 && window.PH_PREP_DS_356.open('', 'sommaire')">📘 Je prépare mon D.S. (A/B)</button>
+          <button type="button" class="defis-subbtn" style="border-color:#6d28d9;" onclick="window.PH_DC50_356 && window.PH_DC50_356.open()">📄 Devoir Commun (/50)</button>
           <button type="button" class="defis-subbtn ${defisSubTab === 'geo_const' ? 'active' : ''}" onclick="defisSubTab='geo_const'; renderDefisPanel();">📐 Constructions (6)</button>
           <button type="button" class="defis-subbtn ${defisSubTab === 'solveur_4e' ? 'active' : ''}" onclick="defisSubTab='solveur_4e'; renderDefisPanel();">🧮 Solveur Pas-à-Pas</button>
-          <button type="button" class="defis-subbtn ${defisSubTab === 'passerelle_dnb' ? 'active' : ''}" onclick="defisSubTab='passerelle_dnb'; renderDefisPanel();">🎓 Passerelle 4e→3e (6)</button>
+          <button type="button" class="defis-subbtn ${defisSubTab === 'passerelle_dnb' ? 'active' : ''}" onclick="defisSubTab='passerelle_dnb'; renderDefisPanel();">🎓 Passerelle 4e→3e (10)</button>
           <button type="button" class="defis-subbtn ${defisSubTab === 'studio_dnl' ? 'active' : ''}" onclick="defisSubTab='studio_dnl'; renderDefisPanel();">🎧 Studio DNL Audio &amp; PDF</button>
           <button type="button" class="defis-subbtn ${defisSubTab === 'dnl' ? 'active' : ''}" onclick="defisSubTab='dnl'; renderDefisPanel();">🇬🇧 Maths in English (DNL)</button>`,
         suivi: `
@@ -5011,6 +5036,7 @@ const EX_STORAGE_PREFIX = 'paul_hermann_exerciceur_v1_';
           <div style="display:flex; flex-direction:column; gap:4px;">
             <div style="display:flex; gap:8px; flex-wrap:wrap;">
               <a class="btn btn-indigo" href="${escapeHtml(buildStudentExUrl(ex.file))}">🎮 S'entraîner sur ce chapitre (${escapeHtml(ex.badge)})</a>
+              <button type="button" class="btn btn-primary" style="background:#15803d; border-color:#15803d;" onclick="closeStudentMethod(); window.PH_PREP_DS_356 && window.PH_PREP_DS_356.open('${escapeHtml(ch.id)}', 'sommaire')">📘 Je prépare mon D.S. (A/B)</button>
               ${PH_CHAPTER_DEFI_MAP[ch.id] ? `<button type="button" class="btn btn-success" onclick="closeStudentMethod(); window.openChapterDefiDirect('${escapeHtml(ch.id)}')">${PH_CHAPTER_DEFI_MAP[ch.id].label}</button>` : ''}
               <button type="button" class="btn btn-primary" style="background:#d97706;" onclick="closeStudentMethod(); launchChapterBoss('${escapeHtml(ch.id)}')">👑 Affronter le Boss du chapitre</button>
             </div>
@@ -5119,6 +5145,8 @@ const EX_STORAGE_PREFIX = 'paul_hermann_exerciceur_v1_';
           else if (openParam === 'formules' && window.PH_FORMULES_345) window.PH_FORMULES_345.openTbi('sprint');
           else if (openParam === 'solveur' && window.PH_SOLVEUR_345) window.PH_SOLVEUR_345.openTbi('eq');
           else if (openParam === 'constructions' && window.PH_GEO_CONST_350) window.PH_GEO_CONST_350.openTbi('demo');
+          else if (openParam === 'prepare_ds' && window.PH_PREP_DS_356) window.PH_PREP_DS_356.open('', 'sommaire');
+          else if (openParam === 'devoir_commun' && window.PH_DC50_356) window.PH_DC50_356.open();
         }, 260);
       }
       const tabParam = params.get('tab');

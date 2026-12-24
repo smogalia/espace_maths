@@ -378,6 +378,31 @@
     const wAct = weeklyM && weeklyM.target ? weeklyTargetMap[weeklyM.target] : null;
     const livePollBannerHtml = (window.PH_LIVE_POLL_STU && window.PH_LIVE_POLL_STU.getBannerHtml) ? window.PH_LIVE_POLL_STU.getBannerHtml() : '';
     const nextExamBannerHtml = (window.PH_V270 && window.PH_V270.getNextExamBannerHtml) ? window.PH_V270.getNextExamBannerHtml() : '';
+    const curChBannerHtml = (() => {
+      const chList = (typeof CHAPTERS !== 'undefined' && Array.isArray(CHAPTERS)) ? CHAPTERS : [];
+      const unlockedList = chList.filter(c => !(window.PH_ACCESS && window.PH_ACCESS.isChapterUnlocked) || window.PH_ACCESS.isChapterUnlocked(c.id));
+      const explicitId = (window.PH_ACCESS && window.PH_ACCESS.getCurrentChapter) ? window.PH_ACCESS.getCurrentChapter() : '';
+      const activeCh = (explicitId && unlockedList.find(c => c.id === explicitId)) || unlockedList[0] || null;
+      if (!activeCh) return '';
+      const dcAcc = (window.PH_ACCESS && window.PH_ACCESS.getDevoirCommunAccess) ? window.PH_ACCESS.getDevoirCommunAccess() : { visible: true };
+      const isNew = (window.PH_ACCESS && window.PH_ACCESS.isNewChapter) ? window.PH_ACCESS.isNewChapter(activeCh.id) : false;
+      return `
+        <div class="ph-cur-ch-card" role="region" aria-label="Chapitre en cours">
+          <div style="flex:1; min-width:210px;">
+            <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+              <span class="ph-cur-ch-kicker">📍 CHAPITRE EN COURS</span>
+              ${isNew ? '<span class="ph-new-badge">Nouveau</span>' : ''}
+            </div>
+            <div style="font-size:1.03rem; font-weight:900; margin-top:2px;">${_esc(activeCh.tag)} — ${_esc(activeCh.title)}</div>
+          </div>
+          <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
+            <button type="button" class="btn btn-primary" style="padding:6px 12px; font-size:0.79rem; font-weight:900;" onclick="window.PH_PREP_DS_356 && window.PH_PREP_DS_356.open('${_esc(activeCh.id)}', 'sommaire')">📘 Je prépare mon D.S.</button>
+            <button type="button" class="btn btn-secondary" style="padding:6px 10px; font-size:0.78rem; font-weight:800;" onclick="window.PH_PREP_DS_356 && window.PH_PREP_DS_356.open('${_esc(activeCh.id)}', 'ds')">📝 D.S. blanc A/B</button>
+            <button type="button" class="btn btn-success" style="padding:6px 10px; font-size:0.78rem; font-weight:800;" onclick="window.openChapterDefiDirect && window.openChapterDefiDirect('${_esc(activeCh.id)}')">🎯 Défi</button>
+            ${dcAcc.visible ? `<button type="button" class="btn btn-secondary" style="padding:6px 10px; font-size:0.78rem; font-weight:800; border-color:#6d28d9; color:#6d28d9;" onclick="window.PH_DC50_356 && window.PH_DC50_356.open()">📄 Devoir Commun</button>` : ''}
+          </div>
+        </div>`;
+    })();
     const hasSmart = !!(window.PH_SMART_PLAYLIST && window.PH_SMART_PLAYLIST.open);
     const workCompactBarHtml = `
       <div class="ph-work-compact-strip">
@@ -409,7 +434,7 @@
       : null;
 
     if (isCollapsed) {
-      host.innerHTML = `${livePollBannerHtml}${flashEvalBannerHtml}${nextExamBannerHtml}${weeklyBannerHtml}${workCompactBarHtml}
+      host.innerHTML = `${livePollBannerHtml}${flashEvalBannerHtml}${nextExamBannerHtml}${curChBannerHtml}${weeklyBannerHtml}${workCompactBarHtml}
         <div class="mission3-min-strip" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; padding:6px 12px; background:var(--surface,#fff); border:1px solid var(--border,#cbd5e1); border-radius:12px; font-size:0.8rem; font-weight:800;">
           <span>🧭 Accueil rapide masqué</span>
           <div style="display:flex; gap:6px; align-items:center;">
@@ -431,7 +456,7 @@
     const c3Sub = nbBugs > 0 ? '2 réussites de suite pour nettoyer un bug (+30 XP Mécanicien).' : `${beltsDone}/10 paliers validés — entraîne-toi ou passe l’officiel.`;
     const c3Action = nbBugs > 0 ? "defisSubTab='errors'; prepareErrCleanItem(); switchStudentTab('defis'); window.scrollToStudentWorkspace && window.scrollToStudentWorkspace('#defisPanel');" : "defisSubTab='belts'; switchStudentTab('defis'); window.scrollToStudentWorkspace && window.scrollToStudentWorkspace('#defisPanel');";
 
-    host.innerHTML = `${livePollBannerHtml}${flashEvalBannerHtml}${nextExamBannerHtml}${weeklyBannerHtml}${workCompactBarHtml}
+    host.innerHTML = `${livePollBannerHtml}${flashEvalBannerHtml}${nextExamBannerHtml}${curChBannerHtml}${weeklyBannerHtml}${workCompactBarHtml}
       <div class="mission3-wrap">
         <div class="mission3-head">
           <span>🧭 <strong>Par quoi commencer ?</strong> (3 actions rapides)</span>

@@ -120,6 +120,58 @@
         { tag: 'Ch. 1 • Échelles', q: 'Sur une carte à l’échelle <strong>1 / 10 000</strong> (1 cm = 100 m), combien de <strong>cm</strong> représentent ces <strong>200 m</strong> ?', qEn: 'On a 1 : 10,000 map (1 cm = 100 m), how many cm represent 200 m?', ans: 2, tol: 0.05, unit: 'cm', hint: '200 ÷ 100 = ?', exp: '200 m ÷ 100 m/cm = <strong>2 cm</strong>.' },
         { tag: 'Ch. 18 • Scratch Tortue', q: 'Le drone survole la zone en traçant un <strong>pentagone régulier (5 côtés)</strong>. De quel <strong>angle extérieur</strong> (en °) tourne-t-il à chaque sommet ?', qEn: 'The drone flies a regular pentagon (5 sides). Find its exterior turning angle in degrees.', ans: 72, tol: 0.1, unit: '°', hint: '360° ÷ 5 = ?', exp: '360° ÷ 5 = <strong>72°</strong>.' }
       ]
+    },
+    {
+      id: 'solaire',
+      title: '☀️ Panneaux Solaires de la Maison',
+      chapters: 'Puissances • Énergie kWh • Pourcentages',
+      introFr: 'Une toiture est équipée de panneaux d’une puissance totale de <strong>3 kW</strong> (= 3 × 10³ W) qui produisent pendant <strong>5 heures</strong> d’ensoleillement.',
+      introEn: 'Rooftop solar panels have a total power of 3 kW (3 × 10³ W) running for 5 hours of sunshine.',
+      svg: `<svg viewBox="0 0 320 100" class="d325-svg"><polygon points="60,72 160,24 260,72" fill="#eff6ff" stroke="#1e3a8a" stroke-width="2"/><rect x="115" y="42" width="90" height="24" rx="4" fill="#1d4ed8" stroke="#93c5fd" stroke-width="1.5"/><circle cx="272" cy="26" r="14" fill="#facc15" stroke="#eab308" stroke-width="2"/><text x="160" y="58" text-anchor="middle" font-size="10.5" font-weight="900" fill="#ffffff">3 kW × 5 h</text><text x="160" y="90" text-anchor="middle" font-size="10.5" font-weight="900" fill="#15803d">Production &amp; Autoconsommation</text></svg>`,
+      steps: [
+        { tag: 'Ch. 6 • Puissances SI', q: '3 kW correspondent à 3 × 10ⁿ watts. Quelle est la valeur de l’exposant <strong>n</strong> pour le préfixe kilo ?', qEn: '3 kW = 3 × 10^n watts. What is the exponent n for kilo?', ans: 3, tol: 0.05, unit: '', hint: 'kilo = 1 000 = 10³.', exp: 'kilo = 10³ → <strong>n = 3</strong>.' },
+        { tag: 'Ch. 13 • Énergie kWh', q: 'Calcule l’énergie produite en 5 heures : <strong>E = P × t = 3 × 5</strong> (en kWh) :', qEn: 'Calculate the energy produced in 5 hours: E = 3 × 5 kWh.', ans: 15, tol: 0.05, unit: 'kWh', hint: '3 kW × 5 h = ?', exp: 'E = 3 × 5 = <strong>15 kWh</strong>.' },
+        { tag: 'Ch. 1 • Pourcentages', q: 'La maison consomme directement <strong>80 %</strong> de ces 15 kWh. Combien de <strong>kWh</strong> sont autoconsommés ?', qEn: 'The house directly uses 80% of these 15 kWh. How many kWh is that?', ans: 12, tol: 0.05, unit: 'kWh', hint: '15 × 0,80 = ?', exp: '15 × 0,80 = <strong>12 kWh</strong> autoconsommés.' }
+      ]
+    },
+    {
+      id: 'marche',
+      title: '🧺 Marché Forain de Saint-Pierre',
+      chapters: 'Arithmétique PGCD • Fractions • Proportionnalité',
+      introFr: 'Un producteur prépare des paniers garnis identiques avec <strong>48 mangues</strong> et <strong>36 ananas</strong>, sans aucun reste.',
+      introEn: 'A farmer prepares identical fruit baskets using 48 mangoes and 36 pineapples with nothing left over.',
+      svg: `<svg viewBox="0 0 320 96" class="d325-svg"><rect x="30" y="22" width="116" height="50" rx="10" fill="#fef3c7" stroke="#d97706" stroke-width="2"/><text x="88" y="44" text-anchor="middle" font-size="11" font-weight="900" fill="#92400e">48 mangues</text><text x="88" y="61" text-anchor="middle" font-size="11" font-weight="900" fill="#92400e">36 ananas</text><text x="166" y="52" text-anchor="middle" font-size="16" font-weight="900" fill="#15803d">→</text><rect x="184" y="22" width="108" height="50" rx="10" fill="#dcfce7" stroke="#16a34a" stroke-width="2"/><text x="238" y="51" text-anchor="middle" font-size="11" font-weight="900" fill="#14532d">PGCD paniers</text></svg>`,
+      steps: [
+        { tag: 'Ch. 14 • PGCD', q: 'Quel est le <strong>nombre maximal</strong> de paniers identiques (PGCD de 48 et 36) ?', qEn: 'Find the maximum number of identical baskets: GCD(48, 36).', ans: 12, tol: 0.05, unit: 'paniers', hint: '48 = 12 × 4 et 36 = 12 × 3.', exp: 'PGCD(48 ; 36) = <strong>12 paniers</strong> (4 mangues et 3 ananas par panier).' },
+        { tag: 'Ch. 4 • Fractions', q: 'À midi, il a vendu les <strong>3/4</strong> des 12 paniers. Combien de paniers a-t-il vendus ?', qEn: 'By noon, he sold 3/4 of the 12 baskets. How many baskets did he sell?', ans: 9, tol: 0.05, unit: 'paniers', hint: '(12 ÷ 4) × 3 = ?', exp: '(3/4) × 12 = <strong>9 paniers</strong> vendus.' },
+        { tag: 'Ch. 1 • Proportionnalité', q: 'Chaque panier est vendu <strong>15 €</strong>. Quelle est sa recette pour ces 9 paniers (en €) ?', qEn: 'Each basket sells for €15. Find the total revenue for 9 baskets.', ans: 135, tol: 0.05, unit: '€', hint: '9 × 15 = ?', exp: '9 × 15 = <strong>135 €</strong>.' }
+      ]
+    },
+    {
+      id: 'cercle_stade',
+      title: '⭕ Terrain Inscrit dans un Cercle',
+      chapters: 'Cercle circonscrit • Pythagore • Cosinus',
+      introFr: 'Un triangle ABC est inscrit dans un cercle de <strong>diamètre [BC] = 10 m</strong>, avec <strong>AB = 6 m</strong>.',
+      introEn: 'Triangle ABC is inscribed in a circle of diameter [BC] = 10 m, with AB = 6 m.',
+      svg: `<svg viewBox="0 0 320 120" class="d325-svg"><circle cx="160" cy="64" r="46" fill="#f0fdf4" stroke="#16a34a" stroke-width="2"/><polygon points="114,64 206,64 142,22" fill="rgba(59,130,246,0.16)" stroke="#1e3a8a" stroke-width="2"/><text x="102" y="68" font-size="11" font-weight="900">B</text><text x="212" y="68" font-size="11" font-weight="900">C</text><text x="138" y="16" font-size="11" font-weight="900">A</text><text x="160" y="79" text-anchor="middle" font-size="10.5" font-weight="900" fill="#1e3a8a">BC = 10 m</text></svg>`,
+      steps: [
+        { tag: 'Ch. 17 • Cercle circonscrit', q: 'Comme [BC] est un diamètre du cercle passant par A, combien mesure l’angle <strong>∠BAC</strong> (en °) ?', qEn: 'Since [BC] is a diameter of the circumcircle, find angle BAC in degrees.', ans: 90, tol: 0.1, unit: '°', hint: 'Un triangle inscrit dans un cercle de diamètre [BC] est rectangle en A !', exp: '∠BAC = <strong>90°</strong> (triangle rectangle en A).' },
+        { tag: 'Ch. 2 • Pythagore', q: 'Calcule la longueur du côté <strong>AC</strong> (en m) avec BC = 10 m et AB = 6 m :', qEn: 'Use Pythagoras to find AC (in m) given BC = 10 m and AB = 6 m.', ans: 8, tol: 0.05, unit: 'm', hint: 'AC² = 10² − 6² = 64 → √64.', exp: 'AC = √(100 − 36) = <strong>8 m</strong>.' },
+        { tag: 'Ch. 11 • Cosinus', q: 'Calcule la valeur décimale exacte de <strong>cos(∠B) = AB ÷ BC</strong> :', qEn: 'Calculate the exact decimal value of cos(B) = AB / BC.', ans: 0.6, tol: 0.02, unit: '', hint: '6 ÷ 10 = ?', exp: 'cos(∠B) = 6 ÷ 10 = <strong>0,6</strong> (soit ∠B ≈ 53°).' }
+      ]
+    },
+    {
+      id: 'robot_scratch',
+      title: '🐢 Robot de Traçage au Gymnase',
+      chapters: 'Scratch Tortue • Triangles égaux • Vitesse',
+      introFr: 'Un robot trace un <strong>hexagone régulier (6 côtés égaux)</strong> de côté <strong>4 m</strong> autour du centre O, formant 6 triangles équilatéraux égaux.',
+      introEn: 'A robot draws a regular hexagon (6 equal sides) of side 4 m around centre O.',
+      svg: `<svg viewBox="0 0 320 110" class="d325-svg"><polygon points="128,22 192,22 224,55 192,88 128,88 96,55" fill="#eff6ff" stroke="#2563eb" stroke-width="2.2"/><text x="160" y="59" text-anchor="middle" font-size="11" font-weight="900" fill="#1e3a8a">6 côtés × 4 m</text></svg>`,
+      steps: [
+        { tag: 'Ch. 18 • Scratch Tortue', q: 'De quel <strong>angle extérieur</strong> (en °) le robot tourne-t-il à chaque sommet de l’hexagone (360° ÷ 6) ?', qEn: 'Find the exterior turning angle for a regular hexagon (360° ÷ 6).', ans: 60, tol: 0.1, unit: '°', hint: '360° ÷ 6 = ?', exp: '360° ÷ 6 = <strong>60°</strong>.' },
+        { tag: 'Ch. 15 • Périmètre', q: 'Quelle est la <strong>distance totale</strong> parcourue par le robot pour 1 tour complet (6 × 4 m, en m) ?', qEn: 'Find the total perimeter walked in one full lap (6 × 4 m).', ans: 24, tol: 0.05, unit: 'm', hint: '6 × 4 = ?', exp: '6 × 4 = <strong>24 m</strong>.' },
+        { tag: 'Ch. 13 • Vitesse', q: 'Le robot effectue ce tour de 24 m en <strong>12 secondes</strong>. Quelle est sa vitesse moyenne (en m/s) ?', qEn: 'The robot completes the 24 m lap in 12 seconds. Find its speed in m/s.', ans: 2, tol: 0.05, unit: 'm/s', hint: 'v = d ÷ t = 24 ÷ 12.', exp: 'v = 24 ÷ 12 = <strong>2 m/s</strong>.' }
+      ]
     }
   ];
 
@@ -196,7 +248,7 @@
     host.innerHTML = `
       <div class="d325-topbar">
         <div>
-          <strong style="font-size:1.04rem;">🎓 Parcours Passerelle 4<sup>e</sup> → 3<sup>e</sup> / Brevet (6 Scénarios Multi-Chapitres)</strong>
+          <strong style="font-size:1.04rem;">🎓 Parcours Passerelle 4<sup>e</sup> → 3<sup>e</sup> / Brevet (10 Scénarios Multi-Chapitres)</strong>
           <div style="font-size:0.78rem; font-weight:700; color:var(--text-muted,#475569);">Croiser 3 chapitres dans un même problème concret type DNB</div>
         </div>
         <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
@@ -280,7 +332,7 @@
       id: 'tool_passerelle_dnb_v340',
       cat: '🎓 Brevet',
       icon: '🎓',
-      label: 'Parcours « Passerelle 4e → 3e / Brevet » (6 scénarios multi-chapitres + DNL)',
+      label: 'Parcours « Passerelle 4e → 3e / Brevet » (10 scénarios multi-chapitres + DNL)',
       kw: 'passerelle 3e brevet dnb multi chapitres transfert problemes complexes dnl',
       run: () => openTbiModal(0)
     });

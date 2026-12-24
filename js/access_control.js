@@ -361,7 +361,10 @@
         weeklyMission: { text: '', target: '' },
         flashEval: null,
         livePoll: null,
-        nextExam: null
+        nextExam: null,
+        currentChapter: '',
+        newChapters: [],
+        devoirCommun: { visible: true, corrige: true }
       };
     }
     const wm = (r.weeklyMission && typeof r.weeklyMission === 'object') ? r.weeklyMission : { text: '', target: '' };
@@ -396,7 +399,12 @@
         title: String(r.nextExam.title || '').trim().slice(0, 120),
         date: String(r.nextExam.date || '').trim().slice(0, 10),
         chapters: Array.isArray(r.nextExam.chapters) ? r.nextExam.chapters : []
-      } : null
+      } : null,
+      currentChapter: String(r.currentChapter || '').trim().slice(0, 60),
+      newChapters: Array.isArray(r.newChapters) ? r.newChapters.slice(0, 19) : [],
+      devoirCommun: (r.devoirCommun && typeof r.devoirCommun === 'object')
+        ? { visible: r.devoirCommun.visible !== false, corrige: r.devoirCommun.corrige !== false }
+        : { visible: true, corrige: true }
     };
   }
 
@@ -1255,6 +1263,35 @@
           </div>
         </div>
 
+
+        ${(() => {
+          const chListCur = (typeof CHAPTERS !== 'undefined' && Array.isArray(CHAPTERS)) ? CHAPTERS : [];
+          const curCh = String(r.currentChapter || '');
+          const newSet = new Set(Array.isArray(r.newChapters) ? r.newChapters : []);
+          const dc = (r.devoirCommun && typeof r.devoirCommun === 'object') ? r.devoirCommun : { visible: true, corrige: true };
+          return `
+            <div style="background:#fefce8; border:1.5px solid #fde047; border-left:5px solid #ca8a04; border-radius:12px; padding:10px 12px; display:flex; flex-direction:column; gap:8px;">
+              <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+                <strong style="font-size:0.84rem; color:#713f12;">📍 Chapitre en cours, Badges « Nouveau » &amp; Devoir Commun 4e</strong>
+                <select class="hub-select" style="padding:4px 9px; font-size:0.8rem; font-weight:800; max-width:280px;" aria-label="Choisir le chapitre en cours" onchange="window.PH_ACCESS._setCurrentChapter(this.value)">
+                  <option value="" ${!curCh ? 'selected' : ''}>— Automatique (dernier chapitre ouvert) —</option>
+                  ${chListCur.map(ch => `<option value="${ch.id}" ${curCh === ch.id ? 'selected' : ''}>📍 ${esc(ch.tag)} — ${esc(ch.title)}</option>`).join('')}
+                </select>
+              </div>
+              <div style="font-size:0.75rem; font-weight:700; color:#78350f;">Badges « Nouveau » visibles côté élève (cliquer pour activer/retirer) :</div>
+              <div style="display:flex; flex-wrap:wrap; gap:4px;">
+                ${chListCur.map(ch => {
+                  const isN = newSet.has(ch.id);
+                  return `<button type="button" onclick="window.PH_ACCESS._toggleNewChapter('${ch.id}')" style="padding:2px 8px; border-radius:999px; border:1.3px solid ${isN ? '#6d28d9' : '#cbd5e1'}; background:${isN ? '#6d28d9' : '#ffffff'}; color:${isN ? '#ffffff' : '#334155'}; font-size:0.71rem; font-weight:800; cursor:pointer; font-family:inherit;">${isN ? '★ ' : ''}${esc(ch.tag)}</button>`;
+                }).join('')}
+              </div>
+              <div style="display:flex; gap:14px; flex-wrap:wrap; padding-top:4px; border-top:1px dashed #eab308; font-size:0.79rem; font-weight:800; color:#334155;">
+                <label style="display:inline-flex; align-items:center; gap:5px; cursor:pointer;"><input type="checkbox" ${dc.visible !== false ? 'checked' : ''} onchange="window.PH_ACCESS._setDevoirCommunField('visible', this.checked)"> 📄 Afficher « Préparer le Devoir Commun (/50) »</label>
+                <label style="display:inline-flex; align-items:center; gap:5px; cursor:pointer;"><input type="checkbox" ${dc.corrige !== false ? 'checked' : ''} onchange="window.PH_ACCESS._setDevoirCommunField('corrige', this.checked)"> ✅ Autoriser l’accès au Corrigé PDF</label>
+              </div>
+            </div>`;
+        })()}
+
         ${(() => {
           const ne = (r.nextExam && typeof r.nextExam === 'object') ? r.nextExam : { active: false, title: '', date: '', chapters: [] };
           const chListNe = (typeof CHAPTERS !== 'undefined' && Array.isArray(CHAPTERS)) ? CHAPTERS : [];
@@ -1421,6 +1458,37 @@
     getLivePoll(clsCode) {
       const r = getRuleForClass(clsCode);
       return (r && r.livePoll && r.livePoll.active) ? r.livePoll : null;
+    },
+    getCurrentChapter(clsCode) {
+      const r = getRuleForClass(clsCode);
+      return (r && r.currentChapter) ? String(r.currentChapter) : '';
+    },
+    isNewChapter(chId, clsCode) {
+      const r = getRuleForClass(clsCode);
+      return !!(r && Array.isArray(r.newChapters) && r.newChapters.includes(chId));
+    },
+    getDevoirCommunAccess(clsCode) {
+      const r = getRuleForClass(clsCode);
+      const dc = (r && r.devoirCommun && typeof r.devoirCommun === 'object') ? r.devoirCommun : { visible: true, corrige: true };
+      return { visible: dc.visible !== false, corrige: dc.corrige !== false };
+    },
+    _setCurrentChapter(chId) {
+      const r = ensureDraftRule(teacherAccessState.selectedClassCode);
+      r.currentChapter = String(chId || '').trim();
+      renderClassAccessModal();
+    },
+    _toggleNewChapter(chId) {
+      const r = ensureDraftRule(teacherAccessState.selectedClassCode);
+      const set = new Set(Array.isArray(r.newChapters) ? r.newChapters : []);
+      if (set.has(chId)) set.delete(chId); else set.add(chId);
+      r.newChapters = Array.from(set);
+      renderClassAccessModal();
+    },
+    _setDevoirCommunField(field, val) {
+      const r = ensureDraftRule(teacherAccessState.selectedClassCode);
+      if (!r.devoirCommun || typeof r.devoirCommun !== 'object') r.devoirCommun = { visible: true, corrige: true };
+      r.devoirCommun[field] = !!val;
+      renderClassAccessModal();
     },
     getNextExam(clsCode) {
       const r = getRuleForClass(clsCode);

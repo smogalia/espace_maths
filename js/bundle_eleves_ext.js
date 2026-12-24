@@ -521,12 +521,15 @@
 
       <div class="adv-quests-grid">
         ${filtered.map(({ ch, meta, prog, unlocked }) => {
-          const isStartHere = unlocked && (ch.id === firstTodoId);
+          const curChId = (window.PH_ACCESS && window.PH_ACCESS.getCurrentChapter) ? window.PH_ACCESS.getCurrentChapter() : '';
+          const isCurCh = unlocked && curChId && (ch.id === curChId);
+          const isNewCh = unlocked && (window.PH_ACCESS && window.PH_ACCESS.isNewChapter) ? window.PH_ACCESS.isNewChapter(ch.id) : false;
+          const isStartHere = unlocked && (isCurCh || (!curChId && ch.id === firstTodoId));
           const starsStr = '★'.repeat(prog.stars) + '☆'.repeat(3 - prog.stars);
           const safeTitle = esc(ch.title).replace(/'/g, "\'");
           return `
             <article class="adv-quest-card ${!unlocked ? 'is-locked' : (prog.stars === 3 ? 'is-mastered' : '')} ${isStartHere ? 'is-start' : ''}">
-              ${isStartHere ? `<div class="adv-start-badge">👉 Prochaine escale</div>` : ''}
+              ${isCurCh ? `<div class="adv-start-badge" style="background:#6d28d9;">📍 Chapitre en cours</div>` : (isStartHere ? `<div class="adv-start-badge">👉 Prochaine escale</div>` : '')}${isNewCh ? `<span class="ph-new-badge" style="position:absolute; top:10px; right:12px;">Nouveau</span>` : ''}
               <div class="adv-q-head">
                 <div class="adv-q-icon">${unlocked ? meta.icon : '🔒'}</div>
                 <div style="flex:1; min-width:0;">
@@ -553,6 +556,7 @@
                   <button type="button" class="adv-btn-play" style="background:linear-gradient(135deg,#059669,#16a34a);" onclick="window.PH_EXPRESS_10 && window.PH_EXPRESS_10.open('${esc(ch.id)}')">⚡ 10 min</button>
                   ${(window.PH_CHAPTER_DEFI_MAP && window.PH_CHAPTER_DEFI_MAP[ch.id]) ? `<button type="button" class="adv-btn-sec" style="border-color:#6366f1;" onclick="window.openChapterDefiDirect && window.openChapterDefiDirect('${esc(ch.id)}')">🎯 Défi</button>` : ''}
                   ${prog.ex ? `<a href="${esc(prog.ex.file)}" class="adv-btn-play">🎮 S’entraîner</a>` : ''}
+                  <button type="button" class="adv-btn-sec" style="border-color:#15803d; color:#15803d;" onclick="window.PH_PREP_DS_356 && window.PH_PREP_DS_356.open('${esc(ch.id)}', 'sommaire')">📘 Prép. D.S.</button>
                   <button type="button" class="adv-btn-sec" onclick="openStudentMethod('${esc(ch.id)}')">📖 Méthode</button>
                   <button type="button" class="adv-btn-sec" onclick="launchQuestBoss('${esc(ch.id)}')">👑 Boss</button>
                   <button type="button" class="adv-btn-sec" onclick="launchQuestDsBlanc('${esc(ch.id)}')">📝 DS</button>
@@ -564,6 +568,14 @@
         }).join('') || `<div style="grid-column:1/-1; text-align:center; padding:26px; font-weight:800; color:#64748b;">Aucune escale ne correspond à ce filtre.</div>`}
       </div>
 
+      ${(!(window.PH_ACCESS && window.PH_ACCESS.getDevoirCommunAccess) || window.PH_ACCESS.getDevoirCommunAccess().visible) ? `
+        <section class="ph-dc-footer-card" aria-label="Préparer le devoir commun">
+          <div>
+            <strong style="font-size:1.02rem; color:#6d28d9;">📄 Préparer le Devoir Commun de 4<sup>e</sup> (1h30 • /50 points)</strong>
+            <div style="font-size:0.82rem; color:var(--text-muted,#475569); margin-top:2px;">Sujets complets (2026–2027, 2025–2026 &amp; 2024–2025) et corrigés détaillés PDF en 8 exercices.</div>
+          </div>
+          <button type="button" class="btn btn-primary" style="background:#6d28d9; border-color:#6d28d9; font-weight:900;" onclick="window.PH_DC50_356 && window.PH_DC50_356.open()">📄 Ouvrir les Devoirs Communs →</button>
+        </section>` : ''}
       <section class="adv-badges-section">
         <div class="adv-badges-hdr">
           <strong>🏆 Mes Trophées de Progression &amp; de Maîtrise · ${summary.badgesUnlocked} / ${summary.totalBadges}</strong>
