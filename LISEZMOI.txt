@@ -1,19 +1,37 @@
-ESPACE VIDÉOPROJECTION MATHS 4e — COLLÈGE PAUL HERMANN (v351 — CORRECTIF LAZY LOADER TBI)
-Correctif ciblé (6 fichiers) : Activation complète des 56/56 contrôles Santé sur index.html
-===========================================================================================
+ESPACE VIDÉOPROJECTION MATHS 4e — COLLÈGE PAUL HERMANN (v375 — CONTENU APPROFONDI PILOTE)
+Sous-Compétences (Niveau 2) + Cours Niveau Manuel + Vrais D.S. Blancs 55 min Multi-Items (/20)
+==============================================================================================
 
-1. CORRECTIF DE LA VERSION v351 (Aucune migration SQL requise)
---------------------------------------------------------------
-* `js/lazy_loader.js` :
-  - Suppression de l'ancien garde-fou hérité de la v237 (`if (viewHub || hubHomeView) return;`)
-    qui empêchait `lazy_loader.js` d'initialiser les 37 proxies à la demande sur `index.html`
-    (cause des 37 `[ERR]` dans l'Auto-test Santé).
-  - Ajout d'un contrôle anti-doublon dans `loadScriptOnce()` vérifiant `document.scripts` afin
-    de ne jamais recharger un script déjà présent en `<script>` sur `index.html` (notamment
-    `bundle_outils.js` lors de l'ouverture du Labo Animations).
-* Cache PWA mis à jour en `maths4e-paul-hermann-v351`.
+1. REFONTE 100 % CONTENU SUR 4 CHAPITRES PILOTES (`v371 -> v375` — Zéro migration SQL)
+--------------------------------------------------------------------------------------
+Nouveau fichier `js/prepare_ds_deep_v375.js` + moteur enrichi `js/prepare_ds_cahier_v356.js`
+(chargés à la demande — 0 Ko ajouté au démarrage TBI / Mobile) :
 
-2. DÉPLOIEMENT RAPIDE DEPUIS v350 (6 fichiers seulement)
---------------------------------------------------------
-- js/     : lazy_loader.js, pack_v248_pro.js
-- Racine/ : eleves.html, index.html, sw.js, LISEZMOI.txt
+1) Sous-compétences de niveau 2 à l'intérieur des parties (`part.subSkills`) :
+   * Ch. 14 Arithmétique (7 parties • 15 sous-compétences) : Lire égalité, Vrai/Faux, Reste,
+     Critères 2/5/10, Critères 3/9, Méthode du U (SVG + saisie de liste), Diviseurs communs &
+     PGCD, PPCM, Boîtes à remplir (q + 1), Partage PGCD, Rendez-vous, Premiers (pièges 1/51/57/
+     87/91), Liste premiers, Facteurs premiers & Fraction irréductible.
+   * Ch. 2 Pythagore (6 parties • 10 sous-compétences) : Carrés parfaits, Encadrer √n, Égalité,
+     Hypoténuse (exact / arrondi 0,1), Côté droit (exact / arrondi 0,1), Réciproque/Contraposée,
+     Rampe/Échelle & 2 Triangles accolés.
+   * Ch. 4 Fractions (6 parties • 12 sous-compétences) : Simplifier, Comparer, Signes (−a)/(−b),
+     Dénominateurs multiples, Entier ± fraction, Dénominateurs quelconques, Produits positifs &
+     relatifs, Opposé vs Inverse (0 sans inverse), Division, Priorités & Problème du reste.
+   * Ch. 5 Calcul littéral & Équations (6 parties • 11 sous-compétences) : Entier négatif,
+     Fraction (3/2), Tester égalité, Sommes, Produits (3x×4x), Facteur k négatif, Développer +
+     réduire, ax+b=c, ax+b=cx+d (entières & fractionnaires exactes) & Mise en équation.
+
+2) Cours complets niveau manuel de référence :
+   * Domaine de validité, Tableau des 4 phrases équivalentes, Contre-exemples explicites,
+     Remarques & cas limites (0, 1, valeurs interdites), Procédures calculatrice détaillées
+     (reste euclidien, √ + S⇔D, fractions, FACT) et Modèles de rédaction Brevet.
+
+3) Vrais D.S. Blancs 50–55 min multi-items (Sujets A & B = 20,0 pts exacts) :
+   * 14 à 19 sous-questions notées par sujet (listes de nombres, Quotient/Reste, cases à cocher
+     avec option exclusive « aucun des quatre », Vrai/Faux, Oui/Non, choix multiples) + Défi non
+     noté à 2 questions + impression A4 multi-items.
+   * Suppression du faux code 6 caractères dans « Mon travail » au profit du statut de
+     synchronisation automatique Supabase Cloud (`PH_CLOUD`).
+
+* Pack Hors-Ligne : 140 ressources • Auto-test Santé : 60 contrôles live • Cache PWA v375.

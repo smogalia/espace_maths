@@ -9,8 +9,8 @@
   <link rel="manifest" href="manifest_eleves.json">
   <link rel="icon" type="image/svg+xml" href="assets/icon.svg">
   <link rel="apple-touch-icon" href="assets/icon-192.png">
-  <link rel="stylesheet" href="css/calc_college.css?v=350">
-  <link rel="stylesheet" href="css/eleves.css?v=350">
+  <link rel="stylesheet" href="css/calc_college.css?v=375">
+  <link rel="stylesheet" href="css/eleves.css?v=375">
 </head>
 <body>
   <a class="skip-link" href="#mainContent">Aller directement au contenu principal</a>
@@ -40,6 +40,7 @@
           <div class="stu-dropdown" id="stuOptsMenu">
             <div class="stu-dropdown-title">Confort &amp; Accessibilité</div>
             <button type="button" class="stu-dropdown-item" id="btnDysToggle" onclick="toggleStudentDys()"><span>👁️ Confort / Dys</span></button>
+            <button type="button" class="stu-dropdown-item" id="btnStudentCahier" onclick="window.toggleStudentCahierMode && window.toggleStudentCahierMode()"><span>📓 Style Cahier (Seyès)</span></button>
             <button type="button" class="stu-dropdown-item" id="btnStudentTtsSlow" onclick="window.toggleStudentTtsSlow && window.toggleStudentTtsSlow()"><span>🔊 Lecture audio : Vitesse normale</span></button>
             <button type="button" class="stu-dropdown-item" id="btnStudentFocusRuler" onclick="closeStuHeaderMenus(); window.toggleStudentFocusRuler && window.toggleStudentFocusRuler()"><span>📏 Règle de lecture (Focus)</span></button>
             <button type="button" class="stu-dropdown-item" id="btnStudentGlossary" onclick="window.toggleStudentGlossary && window.toggleStudentGlossary()"><span>📖 Glossaire bulles : ON</span></button>
@@ -105,7 +106,7 @@
   </main>
 
   <footer class="portal-footer">
-    Portail Élèves Maths 4<sup>e</sup> — Collège Paul Hermann • <strong style="font-family:monospace;">v351</strong> • Progression enregistrée uniquement sur cet appareil (RGPD)
+    Portail Élèves Maths 4<sup>e</sup> — Collège Paul Hermann • <strong style="font-family:monospace;">v375</strong> • Progression enregistrée uniquement sur cet appareil (RGPD)
     <button type="button" class="parents-footer-btn" onclick="window.openParentsModal && window.openParentsModal()">👨‍👩‍👧‍👦 Espace Parents</button>
     <button type="button" class="parents-footer-btn" onclick="window.openRgpdNoticeModal && window.openRgpdNoticeModal()">🔒 Mentions RGPD</button>
   </footer>
@@ -145,6 +146,7 @@
           <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
             <button type="button" class="btn btn-secondary" id="btnStuHideEx" onclick="toggleStudentMethodMode('examples')" title="Cache les exemples corrigés pour t'entraîner au brouillon avant de vérifier">🙈 Cacher les exemples</button>
             <button type="button" class="btn btn-secondary" id="btnStuHideKw" onclick="toggleStudentMethodMode('keywords')" title="Transforme la fiche en auto-test à trous sur les mots-clés">📝 Auto-test mots-clés</button>
+            <button type="button" class="btn btn-secondary" id="btnStuCahierStyle" onclick="window.toggleStudentCahierMode && window.toggleStudentCahierMode()" title="Afficher les fiches dans un style Cahier Seyès apaisant">📓 Style Cahier</button>
             <button type="button" class="btn btn-secondary" id="btnStuMindMap" onclick="toggleStudentMethodMode('mindmap')" title="Afficher la Carte Mentale visuelle SVG de ce chapitre">🧠 Carte mentale</button>
             <button type="button" class="btn btn-secondary" id="btnStuMethodDnl" onclick="activeMethodChapter && window.PH_DNL_LEX && window.PH_DNL_LEX.toggleInContainer('stuMethodDnlHost', activeMethodChapter.id, 'btnStuMethodDnl')" title="Afficher le lexique bilingue FR/EN + audio anglais du chapitre">🇬🇧 Lexique DNL</button>
             <button type="button" class="btn btn-secondary ph-tts-inline-btn" data-tts-label="🔊 Écouter la fiche" data-tts-stop-label="⏹️ Stop audio" onclick="window.PH_TTS && window.PH_TTS.speakElement('#studentMethodBody', this)" title="Écouter la fiche méthode à voix haute">🔊 Écouter la fiche</button>
@@ -257,33 +259,33 @@
 
   <!-- ==================== CHARGEMENT 100 % DEFER & BUNDLES THÉMATIQUES (v209) ==================== -->
   <!-- Phase 1 : Socle, Bundles cœur, Cloud, Pédagogie & Chapitres (ordre garanti avant DOMContentLoaded) -->
-  <script src="js/math_helpers.js?v=350" defer></script>
-  <script src="js/lazy_loader.js?v=351" defer></script>
-  <script src="js/cartes_mentales_fc.js?v=350" defer></script>
-  <script src="js/questions_jeux.js?v=350" defer></script>
-  <script src="js/ceintures_niveaux.js?v=350" defer></script>
-  <script src="js/bundle_parite_ui.js?v=350" defer></script>
-  <script src="js/cloud_config.js?v=350" defer></script>
-  <script src="js/cloud_core.js?v=350" defer></script>
-  <script src="js/socle_competences_v248.js?v=350" defer></script>
-  <script src="js/access_control.js?v=350" defer></script>
-  <script src="js/v208_pedago.js?v=350" defer></script>
-  <script src="js/zap_ux.js?v=350" defer></script>
-  <script src="js/aides_eleves.js?v=350" defer></script>
-  <script src="js/revision_pack_v233.js?v=350" defer></script>
-  <script src="js/playlist_heatmap_v241.js?v=350" defer></script>
-  <script src="js/dnl_lexique_19ch.js?v=350" defer></script>
-  <script src="js/pack_v270_exam_cards.js?v=350" defer></script>
-  <script src="js/qr_svg.js?v=350" defer></script>
+  <script src="js/math_helpers.js?v=375" defer></script>
+  <script src="js/lazy_loader.js?v=375" defer></script>
+  <script src="js/cartes_mentales_fc.js?v=375" defer></script>
+  <script src="js/questions_jeux.js?v=375" defer></script>
+  <script src="js/ceintures_niveaux.js?v=375" defer></script>
+  <script src="js/bundle_parite_ui.js?v=375" defer></script>
+  <script src="js/cloud_config.js?v=375" defer></script>
+  <script src="js/cloud_core.js?v=375" defer></script>
+  <script src="js/socle_competences_v248.js?v=375" defer></script>
+  <script src="js/access_control.js?v=375" defer></script>
+  <script src="js/v208_pedago.js?v=375" defer></script>
+  <script src="js/zap_ux.js?v=375" defer></script>
+  <script src="js/aides_eleves.js?v=375" defer></script>
+  <script src="js/revision_pack_v233.js?v=375" defer></script>
+  <script src="js/playlist_heatmap_v241.js?v=375" defer></script>
+  <script src="js/dnl_lexique_19ch.js?v=375" defer></script>
+  <script src="js/pack_v270_exam_cards.js?v=375" defer></script>
+  <script src="js/qr_svg.js?v=375" defer></script>
   <!-- 19 Chapitres allégés en 1 fichier (0 exercice/corrigé de classe prof exposé • -1,15 Mo & -18 requêtes HTTP — v265) -->
-  <script src="js/chapitres_eleves_lite.js?v=350" defer></script>
-  <script src="chapitres/automatismes_4e_flash.js?v=350" defer></script>
-  <script src="chapitres/objectifs_4e.js?v=350" defer></script>
-  <script src="exerciceurs/registre_exerciceurs.js?v=350" defer></script>
-  <script src="js/eleves_app.js?v=350" defer></script>
+  <script src="js/chapitres_eleves_lite.js?v=375" defer></script>
+  <script src="chapitres/automatismes_4e_flash.js?v=375" defer></script>
+  <script src="chapitres/objectifs_4e.js?v=375" defer></script>
+  <script src="exerciceurs/registre_exerciceurs.js?v=375" defer></script>
+  <script src="js/eleves_app.js?v=375" defer></script>
 
   <!-- Phase 2 : Extensions élèves & Socle (Manipulateurs 31, Animations 22, Calculatrice & Ateliers v237 chargés à la demande par lazy_loader.js !) -->
-  <script src="js/bundle_eleves_ext.js?v=350" defer></script>
-  <script src="js/bundle_pedago_a.js?v=350" defer></script>
+  <script src="js/bundle_eleves_ext.js?v=375" defer></script>
+  <script src="js/bundle_pedago_a.js?v=375" defer></script>
 </body>
 </html>
