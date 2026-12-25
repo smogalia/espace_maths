@@ -1,12 +1,12 @@
 /* ==========================================================================
- * SERVICE WORKER PWA RÉSILIENT — Espace Maths 4e (Collège Paul Hermann) — v395
+ * SERVICE WORKER PWA RÉSILIENT — Espace Maths 4e (Collège Paul Hermann) — v425
  * Optimisation anti-échec 4G mobile (v246 → v248) :
  *   - Précache critique léger (~26 fichiers cœur) installé via Promise.allSettled :
  *     une requête lente ou coupée en 4G ne bloque JAMAIS l'installation PWA !
  *   - Les 12 exerciseurs, les 19 chapitres et les modules paresseux se mettent
  *     automatiquement en cache dès le 1er accès (Network-First + repli offline).
  * ========================================================================== */
-const CACHE_NAME = 'maths4e-paul-hermann-v395';
+const CACHE_NAME = 'maths4e-paul-hermann-v425';
 const CRITICAL_PRECACHE_URLS = [
   './',
   './eleves.html',
