@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>Exerciseur 4e - Calcul littéral & Équations</title>
     <link rel="icon" type="image/svg+xml" href="../assets/icon.svg">
-    <link rel="stylesheet" href="exerciceur_theme.css?v=395">
+    <link rel="stylesheet" href="exerciceur_theme.css?v=425">
     <style>
         .x-sym { font-style: italic; font-weight: 800; color: var(--indigo-700); }
         .arrow-arc { display: inline-flex; align-items: center; gap: 4px; font-size: 0.78rem; font-weight: 800; padding: 2px 8px; border-radius: 999px; background: var(--amber-100); color: var(--amber-800); border: 1px solid #fcd34d; }
@@ -66,7 +66,7 @@
         }
 
     </style>
-    <script src="exerciceur_core.js?v=395" defer></script>
+    <script src="exerciceur_core.js?v=425" defer></script>
 </head>
 <body class="bg-slate-950 text-slate-100 min-h-screen w-full m-0 p-0 overflow-x-hidden">
 
@@ -154,9 +154,12 @@
                         <button type="button" onclick="setRedLevel(2)" id="red-lvl-2" class="px-3 py-1.5 rounded-lg text-xs font-bold text-slate-400 hover:bg-slate-800">⭐⭐ Relatifs</button>
                         <button type="button" onclick="setRedLevel(3)" id="red-lvl-3" class="px-3 py-1.5 rounded-lg text-xs font-bold text-slate-400 hover:bg-slate-800">⭐⭐⭐ Avec x²</button>
                     </div>
-                    <button type="button" onclick="generateReduire()" class="bg-indigo-600 hover:bg-indigo-500 active:scale-95 text-white text-xs font-bold px-3.5 py-2 rounded-xl flex items-center gap-1.5 shadow">
-                        <span>🎲</span> <span>Autre expression</span>
-                    </button>
+                    <div class="flex items-center gap-1.5 flex-wrap">
+                        <button type="button" id="red-mode-toggle" onclick="toggleRedFreeMode()" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-700 text-amber-300 border border-amber-500/40" title="Basculer entre Cases guidées et Saisie algébrique libre">✍️ Mode Saisie libre</button>
+                        <button type="button" onclick="generateReduire()" class="bg-indigo-600 hover:bg-indigo-500 active:scale-95 text-white text-xs font-bold px-3.5 py-2 rounded-xl flex items-center gap-1.5 shadow">
+                            <span>🎲</span> <span>Autre expression</span>
+                        </button>
+                    </div>
                 </div>
 
                 <div class="bg-gradient-to-br from-sky-950/70 to-indigo-950/70 border border-sky-500/30 rounded-2xl p-4 space-y-2 shadow-md">
@@ -177,9 +180,12 @@
                         <button type="button" onclick="setDevLevel(3)" id="dev-lvl-3" class="px-3 py-1.5 rounded-lg text-xs font-bold text-slate-400 hover:bg-slate-800">⭐⭐⭐ Facteur ax</button>
                         <button type="button" onclick="setDevLevel(4)" id="dev-lvl-4" class="px-3 py-1.5 rounded-lg text-xs font-bold text-slate-400 hover:bg-slate-800">⭐⭐⭐⭐ Développer &amp; réduire</button>
                     </div>
-                    <button type="button" onclick="generateDevelopper()" class="bg-indigo-600 hover:bg-indigo-500 active:scale-95 text-white text-xs font-bold px-3.5 py-2 rounded-xl flex items-center gap-1.5 shadow">
-                        <span>🎲</span> <span>Nouveau</span>
-                    </button>
+                    <div class="flex items-center gap-1.5 flex-wrap">
+                        <button type="button" id="dev-mode-toggle" onclick="toggleDevFreeMode()" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-700 text-amber-300 border border-amber-500/40" title="Basculer entre Cases guidées (flèches) et Saisie algébrique libre">✍️ Mode Saisie libre</button>
+                        <button type="button" onclick="generateDevelopper()" class="bg-indigo-600 hover:bg-indigo-500 active:scale-95 text-white text-xs font-bold px-3.5 py-2 rounded-xl flex items-center gap-1.5 shadow">
+                            <span>🎲</span> <span>Nouveau</span>
+                        </button>
+                    </div>
                 </div>
 
                 <div class="bg-gradient-to-br from-emerald-950/60 to-slate-900 border border-emerald-500/40 rounded-2xl p-4 space-y-1.5 shadow-md">
@@ -657,6 +663,82 @@
         /* ==================== TAB 1 : RÉDUIRE ==================== */
         let redLevel = 1;
         let redState = null;
+        let redFreeMode = false;
+
+        function toggleRedFreeMode() {
+            redFreeMode = !redFreeMode;
+            const btn = document.getElementById('red-mode-toggle');
+            if (btn) {
+                btn.textContent = redFreeMode ? '🧩 Retour Cases guidées' : '✍️ Mode Saisie libre';
+                btn.className = redFreeMode
+                    ? 'px-3 py-1.5 rounded-xl text-xs font-bold bg-amber-500/20 text-amber-200 border border-amber-400'
+                    : 'px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-700 text-amber-300 border border-amber-500/40';
+            }
+            closeKeypad();
+            hideFeedback('reduire-feedback');
+            renderReduire();
+        }
+
+        function buildRedSeyesCorr(st) {
+            if (!window.ExerciceurCore || !window.ExerciceurCore.renderSeyesCorr) return '';
+            const lbl = st.lvl < 3 ? 'A' : 'B';
+            const fin = st.lvl < 3 ? fmtLin(st.ansX, st.ansC) : fmtQuad(st.ansQ, st.ansX, 0);
+            const lines = [`${lbl} = ${st.expr}`];
+            if (redFreeMode) {
+                const lbl = st.lvl < 3 ? 'A' : 'B';
+                const ph = st.lvl < 3 ? 'Ex : 5x + 4 ou -2x - 3' : 'Ex : 3x² + 2x (ou 3x^2 + 2x)';
+                box.innerHTML = `
+                    <div class="text-center space-y-2">
+                        <div class="text-xs font-bold uppercase text-amber-300">✍️ Saisie algébrique libre — Réduis l'expression :</div>
+                        <div class="math-font text-xl sm:text-2xl font-extrabold bg-slate-950 border border-slate-800 rounded-xl p-4 text-white">${lbl} = ${st.expr}</div>
+                    </div>
+                    <div class="flex items-center justify-center flex-wrap gap-2 bg-slate-950 border border-amber-500/40 rounded-xl p-4">
+                        <span class="math-font font-extrabold text-lg text-white">${lbl} =</span>
+                        <input type="text" id="red-free-input" ${st.freeSolved ? 'disabled' : ''} placeholder="${ph}" autocomplete="off" spellcheck="false"
+                            class="w-60 sm:w-72 px-3 py-2 rounded-lg bg-slate-900 border-2 border-amber-500/60 text-white font-bold math-font text-base focus:outline-none focus:border-amber-400"
+                            onkeydown="if(event.key==='Enter'){ event.preventDefault(); checkRedFreeExpr(); }">
+                        ${!st.freeSolved ? `<button type="button" onclick="checkRedFreeExpr()" class="bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold px-4 py-2.5 rounded-xl shadow">✓ Valider</button>` : ''}
+                    </div>
+                    <div class="text-center text-xs text-slate-400">Astuce : tu peux taper <b>x²</b> ou <b>x^2</b>, et écrire les termes dans l’ordre que tu veux (ex : <b>12 - 8x</b> = <b>-8x + 12</b>).</div>
+                `;
+                return;
+            }
+            if (st.lvl < 3) {
+                lines.push(`${lbl} = (${fmtTerm(st.raw.a, 'x', true)}${fmtTerm(st.raw.c, 'x', false)}) + (${fmtTerm(st.raw.b, '', true)}${fmtTerm(st.raw.d, '', false)})`);
+            } else {
+                lines.push(`${lbl} = (${fmtTerm(st.raw.q1, 'x²', true)}${fmtTerm(st.raw.q2, 'x²', false)}) + (${fmtTerm(st.raw.a, 'x', true)}${fmtTerm(st.raw.b, 'x', false)})`);
+            }
+            lines.push(`${lbl} = ${fin}`);
+            return window.ExerciceurCore.renderSeyesCorr(lines);
+        }
+
+        function checkRedFreeExpr() {
+            const st = redState;
+            const inp = document.getElementById('red-free-input');
+            if (!st || !inp || !window.ExerciceurCore || !window.ExerciceurCore.checkPolyExpr) return;
+            const raw = inp.value.trim();
+            if (!raw) return;
+            const rawSafe = raw.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+            const target = st.lvl < 3 ? { a: 0, b: st.ansX, c: st.ansC } : { a: st.ansQ, b: st.ansX, c: 0 };
+            const res = window.ExerciceurCore.checkPolyExpr(raw, target);
+            const fin = st.lvl < 3 ? fmtLin(st.ansX, st.ansC) : fmtQuad(st.ansQ, st.ansX, 0);
+            if (res.ok) {
+                st.freeSolved = true;
+                addXP(15);
+                renderReduire();
+                showFeedback('reduire-feedback', `🎉 <b>Parfait (Saisie libre +15 XP) !</b> ${st.lvl < 3 ? 'A' : 'B'} = <b>${fin}</b>.${buildRedSeyesCorr(st)}`, 'success');
+            } else if (res.reason === 'parens') {
+                showFeedback('reduire-feedback', '⚠️ Supprime toutes les parenthèses avant de valider !', 'error');
+            } else if (res.reason === 'unreduced') {
+                showFeedback('reduire-feedback', '⚠️ Ton expression est équivalente, mais pas encore <b>réduite</b> ! Regroupe les termes de même famille.', 'error');
+            } else {
+                showFeedback('reduire-feedback', buildErrorHtml(
+                    `❌ <b>${rawSafe}</b> n’est pas équivalent à l’expression réduite attendue.`,
+                    `Regroupe uniquement les termes de <b>même famille</b> (x², x et nombres seuls) en gardant le signe devant chaque terme.`,
+                    st.lvl < 3 ? `Calcule d’abord les x (${st.raw.a} ${fmtTerm(st.raw.c, '', false)}), puis les nombres (${st.raw.b} ${fmtTerm(st.raw.d, '', false)}).` : `Calcule d’abord les x² (${st.raw.q1} ${fmtTerm(st.raw.q2, '', false)}), puis les x (${st.raw.a} ${fmtTerm(st.raw.b, '', false)}).`
+                ), 'error');
+            }
+        }
 
         function setRedLevel(lvl) {
             redLevel = lvl;
@@ -745,6 +827,62 @@
         /* ==================== TAB 2 : DÉVELOPPER (FLÈCHES SVG COULEURS + GAUCHE -> DROITE) ==================== */
         let devLevel = 1;
         let devState = null;
+        let devFreeMode = false;
+
+        function toggleDevFreeMode() {
+            devFreeMode = !devFreeMode;
+            const btn = document.getElementById('dev-mode-toggle');
+            if (btn) {
+                btn.textContent = devFreeMode ? '🧩 Retour Cases guidées' : '✍️ Mode Saisie libre';
+                btn.className = devFreeMode
+                    ? 'px-3 py-1.5 rounded-xl text-xs font-bold bg-amber-500/20 text-amber-200 border border-amber-400'
+                    : 'px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-700 text-amber-300 border border-amber-500/40';
+            }
+            closeKeypad();
+            hideFeedback('dev-feedback');
+            renderDevelopper();
+        }
+
+        function buildDevSeyesCorr(st) {
+            if (!window.ExerciceurCore || !window.ExerciceurCore.renderSeyesCorr) return '';
+            const plainExpr = st.exprHtml.replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim();
+            const step1Str = st.step1Slots.map((sl, i) => {
+                if (sl.kind === 'static') return sl.html.replace(/<[^>]+>/g, '').trim();
+                return fmtTerm(sl.expected, sl.varSym || '', i === 0).trim();
+            }).filter(Boolean).join(' ');
+            const finalStr = fmtQuad(st.hasQ ? st.ansQ : 0, st.hasX ? st.ansX : 0, st.hasC ? st.ansC : 0);
+            const lines = [`D = ${plainExpr}`, `D = ${step1Str}`];
+            if (st.needsStep2) lines.push(`D = ${finalStr}`);
+            return window.ExerciceurCore.renderSeyesCorr(lines);
+        }
+
+        function checkDevFreeExpr() {
+            const st = devState;
+            const inp = document.getElementById('dev-free-input');
+            if (!st || !inp || !window.ExerciceurCore || !window.ExerciceurCore.checkPolyExpr) return;
+            const raw = inp.value.trim();
+            if (!raw) return;
+            const rawSafe = raw.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+            const target = { a: st.hasQ ? st.ansQ : 0, b: st.hasX ? st.ansX : 0, c: st.hasC ? st.ansC : 0 };
+            const res = window.ExerciceurCore.checkPolyExpr(raw, target);
+            const finalStr = fmtQuad(target.a, target.b, target.c);
+            if (res.ok) {
+                st.freeSolved = true;
+                addXP(20);
+                renderDevelopper();
+                showFeedback('dev-feedback', `🏆 <b>Parfait (Saisie libre +20 XP) !</b> D = <b>${finalStr}</b>.${buildDevSeyesCorr(st)}`, 'success');
+            } else if (res.reason === 'parens') {
+                showFeedback('dev-feedback', '⚠️ Tu dois développer pour <b>supprimer toutes les parenthèses</b> !', 'error');
+            } else if (res.reason === 'unreduced') {
+                showFeedback('dev-feedback', '⚠️ Ton développement est juste, mais il reste à <b>réduire</b> en regroupant les termes de même famille !', 'error');
+            } else {
+                showFeedback('dev-feedback', buildErrorHtml(
+                    `❌ <b>${rawSafe}</b> n’est pas le développement réduit exact.`,
+                    `Simple distributivité : <b>k(a + b) = ka + kb</b>. Surveille bien les signes (− × − = +) et regroupe les familles à la fin.`,
+                    `Tu peux repasser en mode « 🧩 Cases guidées » pour suivre chaque flèche étape par étape.`
+                ), 'error');
+            }
+        }
 
         const ARROW_PALETTE = [
             { color: '#0284c7', bg: '#e0f2fe', text: '#0369a1', badge: '①', tokCls: 'dist-tok-c1' }, // Bleu
@@ -1136,7 +1274,7 @@
                 `;
             }
 
-            document.getElementById('dev-stage').innerHTML = `
+            const headerHtml = `
                 <div class="text-center space-y-2.5">
                     <div class="bg-slate-950 border border-slate-800 rounded-xl px-3 pb-3 overflow-x-auto">
                         <div id="dev-expr-wrap" class="dist-expr-wrap math-font text-xl sm:text-2xl font-extrabold">
@@ -1145,8 +1283,20 @@
                         </div>
                     </div>
                     <div class="flex items-center justify-center gap-2 flex-wrap">${legendsHtml}</div>
-                </div>
+                </div>`;
 
+            const bodyHtml = devFreeMode ? `
+                <div class="p-4 rounded-2xl border border-amber-500/40 bg-slate-950 space-y-3">
+                    <div class="text-xs font-extrabold text-amber-300 uppercase">✍️ Saisie algébrique libre — Écris directement D développée et réduite :</div>
+                    <div class="flex items-center justify-center flex-wrap gap-2">
+                        <span class="math-font font-extrabold text-lg text-white">D =</span>
+                        <input type="text" id="dev-free-input" ${st.freeSolved ? 'disabled' : ''} placeholder="Ex : -8x + 12 ou 3x² - 5x" autocomplete="off" spellcheck="false"
+                            class="w-64 sm:w-80 px-3 py-2 rounded-lg bg-slate-900 border-2 border-amber-500/60 text-white font-bold math-font text-base focus:outline-none focus:border-amber-400"
+                            onkeydown="if(event.key==='Enter'){ event.preventDefault(); checkDevFreeExpr(); }">
+                        ${!st.freeSolved ? `<button type="button" onclick="checkDevFreeExpr()" class="bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold px-4 py-2.5 rounded-xl shadow">✓ Valider</button>` : ''}
+                    </div>
+                    <div class="text-center text-xs text-slate-400">Tu peux taper <b>x²</b> ou <b>x^2</b>, et ordonner les termes librement.</div>
+                </div>` : `
                 <div class="p-4 rounded-2xl border ${st.step1Done ? 'bg-emerald-950/25 border-emerald-500/40' : 'bg-slate-900 border-indigo-500/50 shadow-md'} space-y-2.5">
                     <div class="flex items-center justify-between text-xs font-bold">
                         <span>Étape 1 : Développer de gauche à droite (en suivant les flèches)</span>
@@ -1158,8 +1308,9 @@
                     </div>
                 </div>
 
-                ${step2Html}
-            `;
+                ${step2Html}`;
+
+            document.getElementById('dev-stage').innerHTML = headerHtml + bodyHtml;
 
             requestAnimationFrame(drawDistArrows);
         }
@@ -2109,7 +2260,7 @@
                     if (doneQ && doneX && doneC) {
                         closeKeypad();
                         const finalStr = fmtQuad(st.hasQ ? st.ansQ : 0, st.hasX ? st.ansX : 0, st.hasC ? st.ansC : 0);
-                        showFeedback('dev-feedback', `🏆 <b>Parfait !</b> Expression développée, réduite et ordonnée : <b>D = ${finalStr}</b> !`, 'success');
+                        showFeedback('dev-feedback', `🏆 <b>Parfait !</b> D = <b>${finalStr}</b> !${buildDevSeyesCorr(st)}`, 'success');
                         return true;
                     }
                     if (!doneQ) openKeypadFor('dev2-q');

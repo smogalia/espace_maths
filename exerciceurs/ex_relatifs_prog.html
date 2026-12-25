@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>Exerciseur 4e - Programmes de Calculs & Relatifs</title>
     <link rel="icon" type="image/svg+xml" href="../assets/icon.svg">
-    <link rel="stylesheet" href="exerciceur_theme.css?v=395">
+    <link rel="stylesheet" href="exerciceur_theme.css?v=425">
     <style>
         body {
             font-family: 'Inter', sans-serif;
@@ -69,7 +69,7 @@
             }
         }
     </style>
-    <script src="exerciceur_core.js?v=395" defer></script>
+    <script src="exerciceur_core.js?v=425" defer></script>
 </head>
 <body class="bg-slate-950 text-slate-100 min-h-screen w-full m-0 p-0 overflow-x-hidden">
 
@@ -1328,7 +1328,15 @@
                     renderStepCards();
 
                     if (idx === currentStepProg.steps.length - 1) {
-                        showFeedback('step-feedback', `🎉 <b>Bravo !</b> En choisissant <b>${formatPlain(currentStepProg.start)}</b> au départ, le programme donne <b>${formatPlain(step.expected)}</b> !`, 'success');
+                        const corrLines = [`Nombre de départ : ${formatPlain(currentStepProg.start)}`].concat(
+                            currentStepProg.steps.map((sp, k) => {
+                                const sym = sp.op.type === 'add' ? '+' : (sp.op.type === 'sub' ? '−' : '×');
+                                const rOp = sp.op.val < 0 ? `(${formatPlain(sp.op.val)})` : formatPlain(sp.op.val);
+                                return `Étape ${k + 1} : ${formatPlain(sp.prev)} ${sym} ${rOp} = ${formatPlain(sp.expected)}`;
+                            })
+                        );
+                        const seyesHtml = (window.ExerciceurCore && window.ExerciceurCore.renderSeyesCorr) ? window.ExerciceurCore.renderSeyesCorr(corrLines) : '';
+                        showFeedback('step-feedback', `🎉 <b>Bravo !</b> En choisissant <b>${formatPlain(currentStepProg.start)}</b> au départ, le programme donne <b>${formatPlain(step.expected)}</b> !${seyesHtml}`, 'success');
                     } else {
                         showFeedback('step-feedback', `✅ Étape ${idx + 1} correcte (<b>${formatPlain(step.expected)}</b>) ! Passe à l'étape suivante.`, 'success');
                     }

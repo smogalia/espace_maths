@@ -2181,23 +2181,23 @@
         runGate();
       } else {
         const accScr = document.createElement('script');
-        accScr.src = '../js/access_control.js?v=395';
+        accScr.src = '../js/access_control.js?v=425';
         accScr.onload = runGate;
         document.head.appendChild(accScr);
       }
       if (!window.PH_MATH_KEYPAD) {
         const zapScr = document.createElement('script');
-        zapScr.src = '../js/zap_ux.js?v=395';
+        zapScr.src = '../js/zap_ux.js?v=425';
         document.head.appendChild(zapScr);
       }
       if (!window.PH_SCRATCHPAD) {
         const aidScr = document.createElement('script');
-        aidScr.src = '../js/aides_eleves.js?v=395';
+        aidScr.src = '../js/aides_eleves.js?v=425';
         document.head.appendChild(aidScr);
       }
       if (!window.renderPythThalesCorrectionSvgHtml) {
         const mhScr = document.createElement('script');
-        mhScr.src = '../js/math_helpers.js?v=395';
+        mhScr.src = '../js/math_helpers.js?v=425';
         document.head.appendChild(mhScr);
       }
     };
@@ -2208,7 +2208,7 @@
     }
     const loadSyncScript = () => {
       const scr = document.createElement('script');
-      scr.src = '../js/cloud_core.js?v=395';
+      scr.src = '../js/cloud_core.js?v=425';
       scr.onload = onCloudReady;
       document.head.appendChild(scr);
     };
@@ -2216,7 +2216,7 @@
       loadSyncScript();
     } else {
       const cfgScr = document.createElement('script');
-      cfgScr.src = '../js/cloud_config.js?v=395';
+      cfgScr.src = '../js/cloud_config.js?v=425';
       cfgScr.onload = loadSyncScript;
       cfgScr.onerror = loadSyncScript;
       document.head.appendChild(cfgScr);
@@ -2284,8 +2284,102 @@ function toMathMLNodes(input) {
   const mathFrac = (n, d, extraClass = '') => `<math class="math-native math-frac ${extraClass}" display="inline"><mfrac>${toMathMLNodes(n)}${toMathMLNodes(d)}</mfrac></math>`;
   const mathPow = (b, e) => `<math class="math-native math-pow" display="inline">${toMathMLNodes(`${b}<sup>${e}</sup>`)}</math>`;
 
+  function parsePolyExprCore(raw) {
+    if (raw == null) return null;
+    let s = String(raw).trim().toLowerCase();
+    if (!s) return null;
+    s = s.replace(/^[a-z]\s*=\s*/, '');
+    s = s.replace(/−|–/g, '-').replace(/×/g, '*').replace(/²/g, '^2').replace(/,/g, '.').replace(/\s+/g, '');
+    if (s.includes('(') || s.includes(')')) return { hasParens: true };
+    const terms = s.match(/[+-]?[^+-]+/g);
+    if (!terms || terms.join('') !== s) return null;
+    let a = 0, b = 0, c = 0;
+    const cnt = { x2: 0, x: 0, c: 0 };
+    for (const t of terms) {
+      const m2 = t.match(/^([+-]?\d*(?:\.\d+)?)\*?x\^2$/);
+      if (m2) {
+        const cs = m2[1];
+        a += (cs === '' || cs === '+') ? 1 : (cs === '-' ? -1 : parseFloat(cs));
+        cnt.x2++; continue;
+      }
+      const m1 = t.match(/^([+-]?\d*(?:\.\d+)?)\*?x$/);
+      if (m1) {
+        const cs = m1[1];
+        b += (cs === '' || cs === '+') ? 1 : (cs === '-' ? -1 : parseFloat(cs));
+        cnt.x++; continue;
+      }
+      const m0 = t.match(/^([+-]?\d+(?:\.\d+)?)$/);
+      if (m0) { c += parseFloat(m0[1]); cnt.c++; continue; }
+      return null;
+    }
+    return {
+      a: Math.round(a * 1000) / 1000,
+      b: Math.round(b * 1000) / 1000,
+      c: Math.round(c * 1000) / 1000,
+      reduced: cnt.x2 <= 1 && cnt.x <= 1 && cnt.c <= 1,
+      hasParens: false
+    };
+  }
+
+  function checkPolyExpr(userRaw, expected) {
+    const pu = parsePolyExprCore(userRaw);
+    if (!pu) return { ok: false, reason: 'format' };
+    if (pu.hasParens) return { ok: false, reason: 'parens' };
+    let pe = null;
+    if (expected && typeof expected === 'object' && ('a' in expected || 'b' in expected || 'c' in expected)) {
+      pe = { a: Number(expected.a) || 0, b: Number(expected.b) || 0, c: Number(expected.c) || 0 };
+    } else {
+      pe = parsePolyExprCore(expected);
+    }
+    if (!pe || pe.hasParens) return { ok: false, reason: 'wrong' };
+    const same = Math.abs(pu.a - pe.a) < 1e-4 && Math.abs(pu.b - pe.b) < 1e-4 && Math.abs(pu.c - pe.c) < 1e-4;
+    if (same && pu.reduced) return { ok: true, parsed: pu };
+    if (same && !pu.reduced) return { ok: false, reason: 'unreduced', parsed: pu };
+    return { ok: false, reason: 'wrong', parsed: pu };
+  }
+
+  function normSimpSumCore(raw) {
+    if (raw == null) return null;
+    let s = String(raw).trim();
+    if (!s) return null;
+    s = s.replace(/^[a-zA-Z]\s*=\s*/, '').replace(/−|–/g, '-').replace(/,/g, '.').replace(/\s+/g, '');
+    if (s.includes('(') || s.includes(')')) return '__PARENS__';
+    if (s.startsWith('+')) s = s.slice(1);
+    const terms = s.match(/[+-]?\d+(?:\.\d+)?/g);
+    if (!terms || terms.join('') !== s) return null;
+    return terms.map((t, i) => {
+      const neg = t.startsWith('-');
+      const f = parseFloat(t.replace(/^[+-]/, ''));
+      const ns = Number.isInteger(f) ? String(f) : String(Math.round(f * 1000) / 1000);
+      return (i === 0 ? (neg ? '-' : '') : (neg ? '-' : '+')) + ns;
+    }).join('');
+  }
+
+  function checkSimpSum(userRaw, expected) {
+    const u = normSimpSumCore(userRaw);
+    if (u === '__PARENS__') return { ok: false, reason: 'parens' };
+    if (!u) return { ok: false, reason: 'format' };
+    const list = Array.isArray(expected) ? expected : [expected];
+    for (const e of list) {
+      if (u === normSimpSumCore(e)) return { ok: true };
+    }
+    return { ok: false, reason: 'wrong' };
+  }
+
+  function renderSeyesCorr(lines, title) {
+    if (!Array.isArray(lines) || !lines.length) return '';
+    const hdr = title || 'Correction rédigée (modèle copie double)';
+    return `<div style="margin-top:9px; padding:9px 12px; border-radius:10px; border:1.5px solid #22c55e; border-left:5px solid #16a34a; background:repeating-linear-gradient(to bottom, rgba(255,255,255,0.96) 0px, rgba(255,255,255,0.96) 23px, rgba(148,163,184,0.28) 24px); color:#0f172a; text-align:left;">
+      <div style="font-size:0.72rem; font-weight:900; text-transform:uppercase; color:#15803d; letter-spacing:0.04em; margin-bottom:4px;">✍️ ${hdr}</div>
+      ${lines.map(l => `<div style="font-family:'Segoe UI',Arial,sans-serif; font-weight:800; font-size:0.88rem; line-height:24px;">${l}</div>`).join('')}
+    </div>`;
+  }
+
   window.ExerciceurCore = {
     math: { toNodes: toMathMLNodes, sqrt: mathSqrt, frac: mathFrac, pow: mathPow },
+    checkPolyExpr,
+    checkSimpSum,
+    renderSeyesCorr,
     loadStats,
     saveStats,
     toggleDysMode,
