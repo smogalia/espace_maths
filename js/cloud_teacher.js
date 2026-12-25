@@ -3,6 +3,164 @@
  * Chargé UNIQUEMENT sur index.html (nécessite js/cloud_core.js chargé avant)
  * ========================================================================== */
 let phCloudShowSoclePanel = false;
+let phCloudShowPrepDsPanel = false;
+
+function formatCloudActivityBadge(actType) {
+  const map = {
+    PREPARE_DS:        '📘 Prép. D.S.',
+    PREPARE_DS_REPAIR: '🛠️ Réparation piège',
+    DS_BLANC_HYBRIDE:  '📝 D.S. Blanc A/B',
+    TACHE_COMPLEXE:    '🧠 Tâche complexe',
+    DEVOIR_COMMUN_50:  '📄 Devoir Commun /50',
+    REDACTION:         '✍️ Rédaction guidée',
+    CEINTURE:          '🥋 Ceinture',
+    MINI_BREVET:       '🎓 Mini-Brevet',
+    EXPRESS_10MIN:     '⏱️ Express 10 min'
+  };
+  const k = String(actType || '').trim();
+  return map[k] || k || 'Activité';
+}
+
+function formatCloudChapterLabel(chId) {
+  if (typeof CHAPTERS !== 'undefined' && Array.isArray(CHAPTERS)) {
+    const found = CHAPTERS.find(c => c.id === chId);
+    if (found) return `${found.tag} — ${found.title}`;
+  }
+  return String(chId || '');
+}
+
+function extractCloudPrepDsStats(keys, stuLogs) {
+  const k = (keys && typeof keys === 'object') ? keys : {};
+  const pds = (k.ph_maths4e_prepare_ds_v1 && typeof k.ph_maths4e_prepare_ds_v1 === 'object') ? k.ph_maths4e_prepare_ds_v1 : {};
+  const dc50 = (k.ph_maths4e_dc50_v1 && typeof k.ph_maths4e_dc50_v1 === 'object') ? k.ph_maths4e_dc50_v1 : {};
+  let soloDone = 0, soloOk = 0, tcDoneCount = 0;
+  const dsNotes = [];
+  const chList = [];
+  Object.keys(pds).forEach(cid => {
+    const c = pds[cid] || {};
+    let cDone = 0, cOk = 0;
+    Object.values(c.parts || {}).forEach(p => {
+      cDone += Number(p && p.done) || 0;
+      cOk += Number(p && p.ok) || 0;
+    });
+    soloDone += cDone;
+    soloOk += cOk;
+    const tc1 = !!c.tcDone, tc2 = !!c.tc2Done;
+    if (tc1) tcDoneCount++;
+    if (tc2) tcDoneCount++;
+    const hasDs = c.dsNote !== null && c.dsNote !== undefined && !isNaN(Number(c.dsNote));
+    if (hasDs) dsNotes.push({ chId: cid, note: Number(c.dsNote), sub: c.dsSub || 'A' });
+    if (cDone > 0 || hasDs || tc1 || tc2) {
+      chList.push({ chId: cid, done: cDone, ok: cOk, dsNote: hasDs ? Number(c.dsNote) : null, dsSub: c.dsSub || 'A', tc1, tc2, tcHints: c.tcHints, tc2Hints: c.tc2Hints });
+    }
+  });
+  const dsAvg20 = dsNotes.length
+    ? Math.round((dsNotes.reduce((a, b) => a + b.note, 0) / dsNotes.length) * 10) / 10
+    : null;
+  const dcEntries = Object.keys(dc50).map(id => ({ id, score: Number(dc50[id]) || 0 })).filter(e => e.score > 0);
+  const dcBest50 = dcEntries.length ? Math.max(...dcEntries.map(e => e.score)) : null;
+  const repairsCount = Array.isArray(stuLogs)
+    ? stuLogs.filter(l => String(l.activity_type || '') === 'PREPARE_DS_REPAIR').length
+    : 0;
+  return { soloDone, soloOk, dsNotes, dsAvg20, tcDoneCount, dcEntries, dcBest50, repairsCount, chList };
+}
+
+function renderCloudPrepareDsPanelHtml(classRows, profiles, filteredLogs) {
+  const byCode = {};
+  (profiles || []).forEach(p => { byCode[String(p.student_code || '').toUpperCase()] = p; });
+  const logsByCode = {};
+  (filteredLogs || []).forEach(l => {
+    const c = String(l.student_code || '').toUpperCase();
+    if (!logsByCode[c]) logsByCode[c] = [];
+    logsByCode[c].push(l);
+  });
+
+  const rowsData = (classRows || []).map(r => {
+    const prof = byCode[r.code] || {};
+    const keys = (prof.state_json && prof.state_json.keys) || {};
+    const st = extractCloudPrepDsStats(keys, logsByCode[r.code] || []);
+    return { row: r, st };
+  });
+
+  const activeStu = rowsData.filter(x => x.st.soloDone > 0 || x.st.dsNotes.length > 0 || x.st.tcDoneCount > 0 || x.st.dcEntries.length > 0);
+  const allDsNotes = rowsData.flatMap(x => x.st.dsNotes.map(d => d.note));
+  const classDsAvg = allDsNotes.length ? (Math.round((allDsNotes.reduce((a, b) => a + b, 0) / allDsNotes.length) * 10) / 10) : null;
+  const totalTc = rowsData.reduce((a, x) => a + x.st.tcDoneCount, 0);
+  const totalDc = rowsData.reduce((a, x) => a + x.st.dcEntries.length, 0);
+  const totalRepairs = rowsData.reduce((a, x) => a + x.st.repairsCount, 0);
+
+  const chMap = {};
+  rowsData.forEach(x => {
+    x.st.chList.forEach(c => {
+      if (!chMap[c.chId]) chMap[c.chId] = { chId: c.chId, students: 0, dsSum: 0, dsCnt: 0, tcCnt: 0 };
+      chMap[c.chId].students++;
+      if (c.dsNote !== null) { chMap[c.chId].dsSum += c.dsNote; chMap[c.chId].dsCnt++; }
+      chMap[c.chId].tcCnt += (c.tc1 ? 1 : 0) + (c.tc2 ? 1 : 0);
+    });
+  });
+  const topCh = Object.values(chMap).sort((a, b) => b.students - a.students).slice(0, 6);
+
+  return `
+    <div style="background:#f5f3ff; border:1.6px solid #c4b5fd; border-left:5px solid #6d28d9; border-radius:12px; padding:11px 13px; display:flex; flex-direction:column; gap:9px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">
+        <strong style="font-size:0.86rem; color:#4c1d95;">📘 Suivi « Je prépare mon D.S. », Tâches Complexes &amp; Devoirs Communs (/50)</strong>
+        <span style="font-size:0.74rem; font-weight:800; color:#5b21b6;">${activeStu.length} / ${rowsData.length} élève(s) actif(s)</span>
+      </div>
+      <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(135px, 1fr)); gap:7px;">
+        <div style="background:#ffffff; border:1px solid #ddd6fe; border-radius:9px; padding:7px 9px; text-align:center;">
+          <div style="font-size:0.7rem; font-weight:800; color:#5b21b6;">MOYENNE D.S. BLANCS</div>
+          <div style="font-size:1.05rem; font-weight:900; color:#1e1b4b;">${classDsAvg !== null ? `${String(classDsAvg).replace('.', ',')} / 20` : '—'}</div>
+          <div style="font-size:0.68rem; color:#64748b;">${allDsNotes.length} copie(s) vérifiée(s)</div>
+        </div>
+        <div style="background:#ffffff; border:1px solid #ddd6fe; border-radius:9px; padding:7px 9px; text-align:center;">
+          <div style="font-size:0.7rem; font-weight:800; color:#15803d;">TÂCHES COMPLEXES</div>
+          <div style="font-size:1.05rem; font-weight:900; color:#14532d;">🧠 ${totalTc}</div>
+          <div style="font-size:0.68rem; color:#64748b;">validée(s) (Niv. 1 &amp; 2)</div>
+        </div>
+        <div style="background:#ffffff; border:1px solid #ddd6fe; border-radius:9px; padding:7px 9px; text-align:center;">
+          <div style="font-size:0.7rem; font-weight:800; color:#1d4ed8;">DEVOIRS COMMUNS</div>
+          <div style="font-size:1.05rem; font-weight:900; color:#1e3a8a;">📄 ${totalDc}</div>
+          <div style="font-size:0.68rem; color:#64748b;">vérification(s) /50</div>
+        </div>
+        <div style="background:#ffffff; border:1px solid #ddd6fe; border-radius:9px; padding:7px 9px; text-align:center;">
+          <div style="font-size:0.7rem; font-weight:800; color:#b45309;">PIÈGES RÉPARÉS</div>
+          <div style="font-size:1.05rem; font-weight:900; color:#78350f;">🛠️ ${totalRepairs}</div>
+          <div style="font-size:0.68rem; color:#64748b;">remédiation(s) réussie(s)</div>
+        </div>
+      </div>
+      ${topCh.length ? `
+        <div style="display:flex; flex-wrap:wrap; gap:5px; align-items:center;">
+          <span style="font-size:0.73rem; font-weight:900; color:#4c1d95;">Chapitres travaillés :</span>
+          ${topCh.map(c => `<span style="background:#ffffff; border:1px solid #c4b5fd; border-radius:999px; padding:2px 9px; font-size:0.72rem; font-weight:800; color:#3b0764;">${_cloudEsc(formatCloudChapterLabel(c.chId))} (${c.students} él.${c.dsCnt ? ` • moy ${String(Math.round((c.dsSum / c.dsCnt) * 10) / 10).replace('.', ',')}/20` : ''}${c.tcCnt ? ` • 🧠 ${c.tcCnt}` : ''})</span>`).join('')}
+        </div>` : ''}
+      ${activeStu.length ? `
+        <div style="max-height:200px; overflow:auto; border:1px solid #ddd6fe; border-radius:9px; background:#ffffff;">
+          <table style="width:100%; border-collapse:collapse; font-size:0.77rem;">
+            <thead>
+              <tr style="background:#ede9fe; color:#3b0764;">
+                <th style="text-align:left; padding:5px 8px;">Élève</th>
+                <th style="text-align:center; padding:5px 6px;">Exos Seul (justes)</th>
+                <th style="text-align:center; padding:5px 6px;">D.S. Blancs (/20)</th>
+                <th style="text-align:center; padding:5px 6px;">Tâches (/38)</th>
+                <th style="text-align:center; padding:5px 6px;">Devoir Commun</th>
+                <th style="text-align:center; padding:5px 6px;">🛠️ Réparations</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${activeStu.sort((a, b) => (b.st.dsNotes.length + b.st.tcDoneCount) - (a.st.dsNotes.length + a.st.tcDoneCount) || b.st.soloDone - a.st.soloDone).map(({ row, st }) => `
+                <tr style="border-bottom:1px solid #f1f5f9;">
+                  <td style="padding:5px 8px; font-weight:800;"><a href="#" onclick="event.preventDefault(); openCloudStudentDetail('${_cloudEsc(row.code).replace(/'/g, "\\'")}');" style="color:#4c1d95; text-decoration:none;">${_cloudEsc(row.name)}</a></td>
+                  <td style="text-align:center; font-weight:700;">${st.soloDone ? `${st.soloOk} / ${st.soloDone}` : '—'}</td>
+                  <td style="text-align:center; font-weight:900; color:${st.dsAvg20 !== null && st.dsAvg20 >= 12 ? '#15803d' : '#b45309'};">${st.dsAvg20 !== null ? `${String(st.dsAvg20).replace('.', ',')} (${st.dsNotes.length})` : '—'}</td>
+                  <td style="text-align:center; font-weight:800; color:#6d28d9;">${st.tcDoneCount ? `🧠 ${st.tcDoneCount}/38` : '—'}</td>
+                  <td style="text-align:center; font-weight:800; color:#1d4ed8;">${st.dcBest50 !== null ? `${String(st.dcBest50).replace('.', ',')}/50` : '—'}</td>
+                  <td style="text-align:center; font-weight:700; color:#b45309;">${st.repairsCount || '—'}</td>
+                </tr>`).join('')}
+            </tbody>
+          </table>
+        </div>` : `<div style="font-size:0.78rem; color:#5b21b6; font-weight:700;">Aucune session « Je prépare mon D.S. », Tâche complexe ou Devoir Commun synchronisée pour cette classe pour le moment.</div>`}
+    </div>`;
+}
 
 /* ==================== GESTION LOCALE DES CODES ANONYMES (PROF — ZERO PII CLOUD) ==================== */
 function loadCloudRosterCodes() {
@@ -393,7 +551,7 @@ function exportCloudDashboardCsv() {
     Object.keys(clsObj || {}).forEach(nm => { codeToName[String(clsObj[nm]).toUpperCase()] = nm; });
   });
   const escCsv = (v) => `"${String(v == null ? '' : v).replace(/"/g, '""')}"`;
-  const header = ['Classe', 'Eleve', 'Code', 'Ceintures (/10)', 'Exerciseurs (/12)', 'Boss (/19)', 'Objectifs acquis', 'XP', 'Flamme (j)', 'Bugs en attente', 'Derniere synchro'];
+  const header = ['Classe', 'Eleve', 'Code', 'Ceintures (/10)', 'Exerciseurs (/12)', 'Boss (/19)', 'Objectifs acquis', 'XP', 'Flamme (j)', 'Bugs en attente', 'Exos Prep DS', 'DS Blancs (moy /20)', 'Taches Complexes (/38)', 'Devoir Commun (/50)', 'Reparations pieges', 'Derniere synchro'];
   const lines = [header.map(escCsv).join(';')];
 
   phCloudLastDashData.profiles.forEach(p => {
@@ -414,8 +572,13 @@ function exportCloudDashboardCsv() {
     });
     const streak = (keys.ph_maths4e_daily_streak_v1 && keys.ph_maths4e_daily_streak_v1.streak) || 0;
     const bugs = Array.isArray(keys.ph_maths4e_error_notebook_v1) ? keys.ph_maths4e_error_notebook_v1.length : 0;
+    const allDashLogs = Array.isArray(phCloudLastDashData.logs) ? phCloudLastDashData.logs : [];
+    const stuLogsCsv = allDashLogs.filter(l => String(l.student_code || '').toUpperCase() === code);
+    const pdsSt = extractCloudPrepDsStats(keys, stuLogsCsv);
+    const dsAvgCsv = pdsSt.dsAvg20 !== null ? String(pdsSt.dsAvg20).replace('.', ',') : '';
+    const dcBestCsv = pdsSt.dcBest50 !== null ? String(pdsSt.dcBest50).replace('.', ',') : '';
     const upd = p.updated_at ? new Date(p.updated_at).toLocaleString('fr-FR') : '';
-    lines.push([clsCode, codeToName[code] || code, code, beltsN, exPracticed, bossN, objAcq, xp, streak, bugs, upd].map(escCsv).join(';'));
+    lines.push([clsCode, codeToName[code] || code, code, beltsN, exPracticed, bossN, objAcq, xp, streak, bugs, pdsSt.soloDone, dsAvgCsv, pdsSt.tcDoneCount, dcBestCsv, pdsSt.repairsCount, upd].map(escCsv).join(';'));
   });
 
   const blob = new Blob(['\uFEFF' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8' });
@@ -814,6 +977,7 @@ function renderCloudSyncModalBody() {
             <button type="button" class="btn ${phCloudShowBulletinsPanel ? 'btn-indigo' : 'btn-secondary'}" style="font-size:0.78rem; ${phCloudShowBulletinsPanel ? 'background:#0f766e; color:#fff;' : ''}" onclick="phCloudShowBulletinsPanel=!phCloudShowBulletinsPanel; renderCloudSyncModalBody();" title="Pré-remplir les appréciations de bulletins Pronote à partir des données Cloud">✍️ Bulletins</button>
             <button type="button" class="btn ${phCloudShowFlashEvalsPanel ? 'btn-indigo' : 'btn-secondary'}" style="font-size:0.78rem; ${phCloudShowFlashEvalsPanel ? 'background:#4f46e5; color:#fff;' : ''}" onclick="phCloudShowFlashEvalsPanel=!phCloudShowFlashEvalsPanel; renderCloudSyncModalBody();" title="Relevé de notes (/10 ou /20) des Devoirs Flash / Mini-évals par classe">🎯 Notes Éval</button>
             <button type="button" class="btn ${phCloudShowSoclePanel ? 'btn-indigo' : 'btn-secondary'}" style="font-size:0.78rem; ${phCloudShowSoclePanel ? 'background:#0891b2; color:#fff;' : ''}" onclick="phCloudShowSoclePanel=!phCloudShowSoclePanel; renderCloudSyncModalBody();" title="Bilan automatique des 6 Compétences du Socle Cycle 4 (échelle LSU + Export CSV)">🎓 6 Compétences</button>
+            <button type="button" class="btn ${phCloudShowPrepDsPanel ? 'btn-indigo' : 'btn-secondary'}" style="font-size:0.78rem; ${phCloudShowPrepDsPanel ? 'background:#6d28d9; color:#fff;' : ''}" onclick="phCloudShowPrepDsPanel=!phCloudShowPrepDsPanel; renderCloudSyncModalBody();" title="Suivi par classe de Je prépare mon D.S., Tâches complexes (38), D.S. Blancs (/20) et Devoirs Communs (/50)">📘 Prép. D.S.</button>
             <button type="button" class="btn btn-primary" style="font-size:0.78rem; background:#0f766e; border-color:#0f766e; font-weight:900;" onclick="printCloudClassCouncilSynthesisPdf()" title="Générer une synthèse anonyme 1 page A4 prête pour le Conseil de Classe ou la Réunion Parents">📊 Synthèse Conseil (PDF)</button>
             <button type="button" class="btn btn-secondary" style="font-size:0.78rem;" onclick="exportCloudDashboardCsv()" title="Exporter le tableau au format CSV (Excel / LibreOffice / Pronote)">📥 CSV</button>
             <button type="button" class="btn btn-secondary" style="font-size:0.78rem; color:#b91c1c;" onclick="triggerCloudEndOfYearPurge()">🗑️ Purge</button>
@@ -991,6 +1155,7 @@ function renderCloudSyncModalBody() {
 
         ${phCloudShowFlashEvalsPanel ? renderCloudFlashEvalGradebookHtml(allRosters, profiles) : ''}
         ${phCloudShowSoclePanel && classRows.length ? renderCloudSocle6LsuPanelHtml(classRows, profiles) : ''}
+        ${phCloudShowPrepDsPanel && classRows.length ? renderCloudPrepareDsPanelHtml(classRows, profiles, filteredLogs) : ''}
 
         ${classRows.length ? `
           <div style="display:flex; gap:5px; flex-wrap:wrap; align-items:center;">
@@ -1053,7 +1218,7 @@ function renderCloudSyncModalBody() {
                 const nm = codeToName[String(l.student_code || '').toUpperCase()] || l.student_code;
                 const dt = l.created_at ? new Date(l.created_at).toLocaleString('fr-FR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) : '';
                 return `<div style="display:flex; justify-content:space-between; gap:8px; background:#f8fafc; border:1px solid #e2e8f0; border-radius:7px; padding:4px 9px; font-size:0.75rem;">
-                  <span><strong>${_cloudEsc(nm)}</strong> • ${_cloudEsc(l.activity_type)} ${_cloudEsc(l.activity_id || '')} → <strong>${l.score}/${l.total} (${l.pct}%)</strong></span>
+                  <span><strong>${_cloudEsc(nm)}</strong> • ${_cloudEsc(formatCloudActivityBadge(l.activity_type))} ${_cloudEsc(l.activity_id || '')} → <strong>${l.score}/${l.total} (${l.pct}%)</strong></span>
                   <span style="color:#64748b;">${_cloudEsc(dt)}</span>
                 </div>`;
               }).join('')}
@@ -1185,7 +1350,22 @@ function openCloudStudentDetailModal(stuCode) {
           </div>
         </div>` : ''}
 
-      ${window.PH_SOCLE6 && window.PH_SOCLE6.renderWidgetHtml ? `
+      ${(() => {
+        const pdsDet = extractCloudPrepDsStats(keys, logs.filter(l => String(l.student_code || '').toUpperCase() === code));
+        if (!pdsDet.chList.length && !pdsDet.dcEntries.length) return '';
+        return `<div style="background:#f5f3ff; border:1.4px solid #c4b5fd; border-left:5px solid #6d28d9; border-radius:11px; padding:9px 12px; display:flex; flex-direction:column; gap:7px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">
+            <strong style="font-size:0.83rem; color:#4c1d95;">📘 Je prépare mon D.S., Tâches Complexes &amp; Devoirs Communs</strong>
+            <span style="font-size:0.75rem; font-weight:800; color:#5b21b6;">${pdsDet.soloOk}/${pdsDet.soloDone} exos seul • 🧠 ${pdsDet.tcDoneCount}/38 tâches${pdsDet.dsAvg20 !== null ? ` • 📝 moy. D.S. ${String(pdsDet.dsAvg20).replace('.', ',')}/20` : ''}${pdsDet.repairsCount ? ` • 🛠️ ${pdsDet.repairsCount} rép.` : ''}</span>
+          </div>
+          ${pdsDet.chList.length ? `<div style="display:flex; flex-wrap:wrap; gap:5px;">
+            ${pdsDet.chList.map(c => `<span style="background:#ffffff; border:1px solid #ddd6fe; border-radius:8px; padding:3px 8px; font-size:0.73rem; font-weight:800; color:#1e1b4b;">${_cloudEsc(formatCloudChapterLabel(c.chId))} : ${c.done ? `${c.ok}/${c.done}` : '0'}${c.dsNote !== null ? ` • D.S.(${_cloudEsc(c.dsSub)}) ${String(c.dsNote).replace('.', ',')}/20` : ''}${c.tc1 ? ' • ⭐N1' : ''}${c.tc2 ? ' • ⭐⭐N2' : ''}</span>`).join('')}
+          </div>` : ''}
+          ${pdsDet.dcEntries.length ? `<div style="font-size:0.76rem; font-weight:800; color:#1d4ed8;">📄 Devoirs Communs (/50) : ${pdsDet.dcEntries.map(d => `${_cloudEsc(d.id.replace('dc_', '').replace('_', '–'))} → <strong>${String(d.score).replace('.', ',')}/50</strong>`).join(' • ')}</div>` : ''}
+        </div>`;
+      })()}
+
+            ${window.PH_SOCLE6 && window.PH_SOCLE6.renderWidgetHtml ? `
         <div style="background:#f8fafc; border:1.4px solid #cbd5e1; border-radius:11px; padding:9px 12px; display:flex; flex-direction:column; gap:6px;">
           <strong style="font-size:0.82rem; color:#1e3a8a;">🎓 6 Compétences du Socle (Échelle LSU : MI / MF / MS / TBM)</strong>
           ${window.PH_SOCLE6.renderWidgetHtml(st, { compact: true })}
@@ -1291,7 +1471,7 @@ function openCloudStudentDetailModal(stuCode) {
             ${stuLogs.map(l => {
               const dt = l.created_at ? new Date(l.created_at).toLocaleString('fr-FR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) : '';
               return `<div style="display:flex; justify-content:space-between; background:#f8fafc; border:1px solid #e2e8f0; border-radius:7px; padding:4px 9px; font-size:0.74rem;">
-                <span><strong>${_cloudEsc(l.activity_type)}</strong> ${_cloudEsc(l.activity_id || '')} → <strong>${l.score}/${l.total} (${l.pct}%)</strong></span>
+                <span><strong>${_cloudEsc(formatCloudActivityBadge(l.activity_type))}</strong> ${_cloudEsc(l.activity_id || '')} → <strong>${l.score}/${l.total} (${l.pct}%)</strong></span>
                 <span style="color:#64748b;">${_cloudEsc(dt)}</span>
               </div>`;
             }).join('')}
@@ -1607,7 +1787,7 @@ function printCloudStudentReportPdf(stuCode) {
         <tbody>
           ${stuLogs.map(l => {
             const dt = l.created_at ? new Date(l.created_at).toLocaleString('fr-FR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) : '—';
-            return `<tr><td>${_cloudEsc(dt)}</td><td><strong>${_cloudEsc(l.activity_type)}</strong></td><td>${_cloudEsc(l.activity_id || '')}</td><td><strong>${l.score}/${l.total} (${l.pct} %)</strong></td></tr>`;
+            return `<tr><td>${_cloudEsc(dt)}</td><td><strong>${_cloudEsc(formatCloudActivityBadge(l.activity_type))}</strong></td><td>${_cloudEsc(l.activity_id || '')}</td><td><strong>${l.score}/${l.total} (${l.pct} %)</strong></td></tr>`;
           }).join('')}
         </tbody>
       </table>` : ''}

@@ -86,7 +86,11 @@
     cosinus_angle: 'cosinus',
     volume_pyr: 'espace-volumes',
     mediane_etendue: 'statistiques',
-    proba_simple: 'probabilites'
+    proba_simple: 'probabilites',
+    thales_recip: 'thales',
+    triangles_egaux: 'triangles-egaux',
+    cercle_circonscrit: 'milieux-cercle-circonscrit',
+    droite_milieux: 'milieux-cercle-circonscrit'
   };
 
   const DEFAULT_MODULES = {
@@ -364,7 +368,8 @@
         nextExam: null,
         currentChapter: '',
         newChapters: [],
-        devoirCommun: { visible: true, corrige: true }
+        devoirCommun: { visible: true, corrige: true },
+        focusRep: { enabled: true, locked: false }
       };
     }
     const wm = (r.weeklyMission && typeof r.weeklyMission === 'object') ? r.weeklyMission : { text: '', target: '' };
@@ -404,7 +409,10 @@
       newChapters: Array.isArray(r.newChapters) ? r.newChapters.slice(0, 19) : [],
       devoirCommun: (r.devoirCommun && typeof r.devoirCommun === 'object')
         ? { visible: r.devoirCommun.visible !== false, corrige: r.devoirCommun.corrige !== false }
-        : { visible: true, corrige: true }
+        : { visible: true, corrige: true },
+      focusRep: (r.focusRep && typeof r.focusRep === 'object')
+        ? { enabled: r.focusRep.enabled !== false, locked: !!r.focusRep.locked }
+        : { enabled: true, locked: false }
     };
   }
 
@@ -1289,6 +1297,10 @@
                 <label style="display:inline-flex; align-items:center; gap:5px; cursor:pointer;"><input type="checkbox" ${dc.visible !== false ? 'checked' : ''} onchange="window.PH_ACCESS._setDevoirCommunField('visible', this.checked)"> 📄 Afficher « Préparer le Devoir Commun (/50) »</label>
                 <label style="display:inline-flex; align-items:center; gap:5px; cursor:pointer;"><input type="checkbox" ${dc.corrige !== false ? 'checked' : ''} onchange="window.PH_ACCESS._setDevoirCommunField('corrige', this.checked)"> ✅ Autoriser l’accès au Corrigé PDF</label>
               </div>
+              <div style="display:flex; gap:14px; flex-wrap:wrap; padding-top:4px; border-top:1px dashed #eab308; font-size:0.79rem; font-weight:800; color:#4c1d95;">
+                <label style="display:inline-flex; align-items:center; gap:5px; cursor:pointer;"><input type="checkbox" ${(r.focusRep && r.focusRep.enabled === false) ? '' : 'checked'} onchange="window.PH_ACCESS._setFocusRepField('enabled', this.checked)"> 🎯 Accueil Focus REP+ par défaut (3 cartes simples)</label>
+                <label style="display:inline-flex; align-items:center; gap:5px; cursor:pointer;"><input type="checkbox" ${(r.focusRep && r.focusRep.locked) ? 'checked' : ''} onchange="window.PH_ACCESS._setFocusRepField('locked', this.checked)"> 🔒 Verrouiller en Focus (masquer les 54 sous-onglets)</label>
+              </div>
             </div>`;
         })()}
 
@@ -1488,6 +1500,18 @@
       const r = ensureDraftRule(teacherAccessState.selectedClassCode);
       if (!r.devoirCommun || typeof r.devoirCommun !== 'object') r.devoirCommun = { visible: true, corrige: true };
       r.devoirCommun[field] = !!val;
+      renderClassAccessModal();
+    },
+    getFocusRepConfig(clsCode) {
+      const r = getRuleForClass(clsCode);
+      const fr = (r && r.focusRep && typeof r.focusRep === 'object') ? r.focusRep : { enabled: true, locked: false };
+      return { enabled: fr.enabled !== false, locked: !!fr.locked };
+    },
+    _setFocusRepField(field, val) {
+      const r = ensureDraftRule(teacherAccessState.selectedClassCode);
+      if (!r.focusRep || typeof r.focusRep !== 'object') r.focusRep = { enabled: true, locked: false };
+      r.focusRep[field] = !!val;
+      if (field === 'locked' && val) r.focusRep.enabled = true;
       renderClassAccessModal();
     },
     getNextExam(clsCode) {

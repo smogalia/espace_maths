@@ -361,12 +361,64 @@
   }
 
   /* ==================== 4. BANDEAU D'ACCUEIL GUIDÉ « 3 ACTIONS » ==================== */
+  const LS_STU_FOCUS_KEY = 'ph_maths4e_stu_focus_v1';
+  const LS_STU_WELCOME_KEY = 'ph_maths4e_stu_welcome_done_v1';
+
+  function getStudentFocusState() {
+    const cfg = (window.PH_ACCESS && typeof window.PH_ACCESS.getFocusRepConfig === 'function')
+      ? window.PH_ACCESS.getFocusRepConfig()
+      : { enabled: true, locked: false };
+    if (cfg.locked) return { isFocus: true, locked: true };
+    const saved = localStorage.getItem(LS_STU_FOCUS_KEY);
+    if (saved === '0') return { isFocus: false, locked: false };
+    if (saved === '1') return { isFocus: true, locked: false };
+    return { isFocus: !!cfg.enabled, locked: false };
+  }
+
+  function applyStudentFocusRepMode() {
+    if (!document.body || !document.getElementById('studentMissionCards')) return;
+    const fs = getStudentFocusState();
+    document.body.classList.toggle('ph-stu-focus-mode', fs.isFocus);
+    document.body.classList.toggle('ph-stu-focus-locked', fs.locked);
+  }
+
+  function toggleStudentFocusRepMode(forceState) {
+    const cfg = (window.PH_ACCESS && typeof window.PH_ACCESS.getFocusRepConfig === 'function')
+      ? window.PH_ACCESS.getFocusRepConfig()
+      : { enabled: true, locked: false };
+    if (cfg.locked) return;
+    const cur = getStudentFocusState().isFocus;
+    const next = typeof forceState === 'boolean' ? forceState : !cur;
+    try { localStorage.setItem(LS_STU_FOCUS_KEY, next ? '1' : '0'); } catch (e) {}
+    applyStudentFocusRepMode();
+    renderStudentMissionCards();
+  }
+
+  function dismissStudentWelcomeGuide() {
+    try { localStorage.setItem(LS_STU_WELCOME_KEY, '1'); } catch (e) {}
+    renderStudentMissionCards();
+  }
+
+  window.applyStudentFocusRepMode = applyStudentFocusRepMode;
+  window.toggleStudentFocusRepMode = toggleStudentFocusRepMode;
+  window.dismissStudentWelcomeGuide = dismissStudentWelcomeGuide;
+
   function renderStudentMissionCards() {
     const host = document.getElementById('studentMissionCards');
     if (!host) return;
+    applyStudentFocusRepMode();
+    const focusSt = getStudentFocusState();
+
+    const chList = (typeof CHAPTERS !== 'undefined' && Array.isArray(CHAPTERS)) ? CHAPTERS : [];
+    const unlockedList = chList.filter(c => !(window.PH_ACCESS && window.PH_ACCESS.isChapterUnlocked) || window.PH_ACCESS.isChapterUnlocked(c.id));
+    const explicitId = (window.PH_ACCESS && window.PH_ACCESS.getCurrentChapter) ? window.PH_ACCESS.getCurrentChapter() : '';
+    const activeCh = (explicitId && unlockedList.find(c => c.id === explicitId)) || unlockedList[0] || chList[0] || { id: 'nombres-relatifs', tag: 'Ch. 3', title: 'Nombres relatifs' };
+    const dcAcc = (window.PH_ACCESS && window.PH_ACCESS.getDevoirCommunAccess) ? window.PH_ACCESS.getDevoirCommunAccess() : { visible: true, corrige: true };
+    const isNew = (window.PH_ACCESS && window.PH_ACCESS.isNewChapter) ? window.PH_ACCESS.isNewChapter(activeCh.id) : false;
+
     const weeklyM = (window.PH_ACCESS && window.PH_ACCESS.getWeeklyMission) ? window.PH_ACCESS.getWeeklyMission() : null;
     const weeklyTargetMap = {
-      belts_tables: { lbl: '✖️ Ouvrir Tables (2–10)', fn: "if(typeof selectStudentBeltLevel==='function') selectStudentBeltLevel('tables'); defisSubTab='belts'; switchStudentTab('defis');" },
+      belts_tables: { lbl: '✖️ Ouvrir Tables (2–10)', fn: "if(typeof selectStudentBeltLevel==='function') selectStudentBeltLevel('tables_all'); defisSubTab='belts'; switchStudentTab('defis');" },
       belts_4e:     { lbl: '🥋 Ouvrir Ceintures',     fn: "defisSubTab='belts'; switchStudentTab('defis');" },
       daily:        { lbl: '📅 Lancer Défi du jour',  fn: "openStudentDailyChallenge();" },
       automatismes: { lbl: '⚡ Ouvrir Automatismes',  fn: "switchStudentTab('automatismes');" },
@@ -377,43 +429,9 @@
     };
     const wAct = weeklyM && weeklyM.target ? weeklyTargetMap[weeklyM.target] : null;
     const livePollBannerHtml = (window.PH_LIVE_POLL_STU && window.PH_LIVE_POLL_STU.getBannerHtml) ? window.PH_LIVE_POLL_STU.getBannerHtml() : '';
-    const nextExamBannerHtml = (window.PH_V270 && window.PH_V270.getNextExamBannerHtml) ? window.PH_V270.getNextExamBannerHtml() : '';
-    const curChBannerHtml = (() => {
-      const chList = (typeof CHAPTERS !== 'undefined' && Array.isArray(CHAPTERS)) ? CHAPTERS : [];
-      const unlockedList = chList.filter(c => !(window.PH_ACCESS && window.PH_ACCESS.isChapterUnlocked) || window.PH_ACCESS.isChapterUnlocked(c.id));
-      const explicitId = (window.PH_ACCESS && window.PH_ACCESS.getCurrentChapter) ? window.PH_ACCESS.getCurrentChapter() : '';
-      const activeCh = (explicitId && unlockedList.find(c => c.id === explicitId)) || unlockedList[0] || null;
-      if (!activeCh) return '';
-      const dcAcc = (window.PH_ACCESS && window.PH_ACCESS.getDevoirCommunAccess) ? window.PH_ACCESS.getDevoirCommunAccess() : { visible: true };
-      const isNew = (window.PH_ACCESS && window.PH_ACCESS.isNewChapter) ? window.PH_ACCESS.isNewChapter(activeCh.id) : false;
-      return `
-        <div class="ph-cur-ch-card" role="region" aria-label="Chapitre en cours">
-          <div style="flex:1; min-width:210px;">
-            <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
-              <span class="ph-cur-ch-kicker">📍 CHAPITRE EN COURS</span>
-              ${isNew ? '<span class="ph-new-badge">Nouveau</span>' : ''}
-            </div>
-            <div style="font-size:1.03rem; font-weight:900; margin-top:2px;">${_esc(activeCh.tag)} — ${_esc(activeCh.title)}</div>
-          </div>
-          <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
-            <button type="button" class="btn btn-primary" style="padding:6px 12px; font-size:0.79rem; font-weight:900;" onclick="window.PH_PREP_DS_356 && window.PH_PREP_DS_356.open('${_esc(activeCh.id)}', 'sommaire')">📘 Je prépare mon D.S.</button>
-            <button type="button" class="btn btn-secondary" style="padding:6px 10px; font-size:0.78rem; font-weight:800;" onclick="window.PH_PREP_DS_356 && window.PH_PREP_DS_356.open('${_esc(activeCh.id)}', 'ds')">📝 D.S. blanc A/B</button>
-            <button type="button" class="btn btn-success" style="padding:6px 10px; font-size:0.78rem; font-weight:800;" onclick="window.openChapterDefiDirect && window.openChapterDefiDirect('${_esc(activeCh.id)}')">🎯 Défi</button>
-            ${dcAcc.visible ? `<button type="button" class="btn btn-secondary" style="padding:6px 10px; font-size:0.78rem; font-weight:800; border-color:#6d28d9; color:#6d28d9;" onclick="window.PH_DC50_356 && window.PH_DC50_356.open()">📄 Devoir Commun</button>` : ''}
-          </div>
-        </div>`;
-    })();
-    const hasSmart = !!(window.PH_SMART_PLAYLIST && window.PH_SMART_PLAYLIST.open);
-    const workCompactBarHtml = `
-      <div class="ph-work-compact-strip">
-        <span style="font-size:0.78rem; font-weight:800; color:var(--text-muted,#475569);">🧭 Raccourcis rapides :</span>
-        <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
-          ${hasSmart ? `<button type="button" class="btn btn-primary" style="padding:4px 11px; font-size:0.76rem; font-weight:900;" onclick="window.PH_SMART_PLAYLIST.open()">▶ Ma Séance (10 min)</button>` : ''}
-          <button type="button" class="btn btn-secondary" style="padding:4px 10px; font-size:0.75rem;" onclick="document.body.classList.toggle('stu-home-expanded')">🏠 Accueil / Rituel ▾</button>
-        </div>
-      </div>`;
-    const smartPlaylistBtnHtml = '';
     const flashEvalBannerHtml = (window.PH_FLASH_EVAL && window.PH_FLASH_EVAL.getBannerHtml) ? window.PH_FLASH_EVAL.getBannerHtml() : '';
+    const nextExamBannerHtml = (window.PH_V270 && window.PH_V270.getNextExamBannerHtml) ? window.PH_V270.getNextExamBannerHtml() : '';
+
     const weeklyBannerHtml = weeklyM ? `
       <div class="ph-weekly-mission-banner" role="region" aria-label="Mission de la semaine">
         <div class="ph-wm-left">
@@ -423,64 +441,75 @@
         ${wAct ? `<button type="button" class="btn btn-primary ph-wm-btn" onclick="${wAct.fn}">${wAct.lbl} →</button>` : ''}
       </div>` : '';
 
-    const isCollapsed = localStorage.getItem('ph_maths4e_mission_cards_min_v1') === '1';
+    const hasCloudSession = !!(window.PH_CLOUD && typeof window.PH_CLOUD.getSession === 'function' && window.PH_CLOUD.getSession());
+    const showWelcome = localStorage.getItem(LS_STU_WELCOME_KEY) !== '1';
+    const welcomeCardHtml = showWelcome ? `
+      <div id="studentFirstVisitBanner" class="stu-first-visit-card" role="region" aria-label="Guide première visite">
+        <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px;">
+          <strong style="font-size:0.93rem; color:#1e3a8a;">👋 Première visite ? Voici comment réviser en 3 étapes :</strong>
+          <button type="button" class="btn btn-secondary" style="padding:2px 9px; font-size:0.74rem;" onclick="window.dismissStudentWelcomeGuide()" aria-label="Fermer ce guide">J’ai compris ✓</button>
+        </div>
+        <div class="stu-fv-steps">
+          <span><strong>①</strong> ${hasCloudSession ? 'Ton code élève est connecté ✅' : 'Clique sur <b>☁️ Code élève</b> tout en haut si ton prof t’en a donné un.'}</span>
+          <span><strong>②</strong> Ouvre <b>📘 Préparer mon D.S.</b> sur ton chapitre en cours (<b>${_esc(activeCh.tag)}</b>).</span>
+          <span><strong>③</strong> Commence par <b>Je regarde un exemple</b>, puis <b>Avec de l’aide</b>, puis <b>Seul</b> !</span>
+        </div>
+      </div>` : '';
+
     const dailySt = typeof loadDailyStreak === 'function' ? loadDailyStreak() : { streak: 0 };
     const ltSum = typeof getLeitnerSummary === 'function' ? getLeitnerSummary() : { doneToday: false, dueCount: 0 };
     const nbBugs = typeof loadErrorNotebook === 'function' ? loadErrorNotebook().length : 0;
-    const lastAct = typeof loadLastStudentActivity === 'function' ? loadLastStudentActivity() : null;
     const beltsDone = typeof loadStudentBelts === 'function' ? Object.keys(loadStudentBelts()).length : 0;
-    const nextBelt = (typeof STU_BELTS !== 'undefined' && Array.isArray(STU_BELTS))
-      ? (STU_BELTS.find(b => !(typeof loadStudentBelts === 'function' && loadStudentBelts()[b.id])) || STU_BELTS[STU_BELTS.length - 1])
-      : null;
+    const chEsc = String(activeCh.id || '').replace(/'/g, "\\'");
 
-    if (isCollapsed) {
-      host.innerHTML = `${livePollBannerHtml}${flashEvalBannerHtml}${nextExamBannerHtml}${curChBannerHtml}${weeklyBannerHtml}${workCompactBarHtml}
-        <div class="mission3-min-strip" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; padding:6px 12px; background:var(--surface,#fff); border:1px solid var(--border,#cbd5e1); border-radius:12px; font-size:0.8rem; font-weight:800;">
-          <span>🧭 Accueil rapide masqué</span>
-          <div style="display:flex; gap:6px; align-items:center;">
-            ${hasSmart ? `<button type="button" class="btn btn-primary" style="padding:3px 10px; font-size:0.74rem; font-weight:900;" onclick="window.PH_SMART_PLAYLIST.open()">▶ Ma Séance (10 min)</button>` : ''}
-            <button type="button" class="btn btn-secondary" style="padding:3px 10px; font-size:0.74rem;" onclick="localStorage.setItem('ph_maths4e_mission_cards_min_v1','0'); window.renderStudentMissionCards();">Afficher ▾</button>
+    host.innerHTML = `
+      ${livePollBannerHtml}${flashEvalBannerHtml}${nextExamBannerHtml}${weeklyBannerHtml}${welcomeCardHtml}
+      <div class="stu-focus-shell">
+        <div class="stu-focus-head">
+          <div style="display:flex; align-items:center; gap:7px; flex-wrap:wrap;">
+            <span class="ph-cur-ch-kicker">📍 CHAPITRE ACTIF</span>
+            <strong style="font-size:0.98rem;">${_esc(activeCh.tag)} — ${_esc(activeCh.title)}</strong>
+            ${isNew ? '<span class="ph-new-badge">Nouveau</span>' : ''}
           </div>
-        </div>`;
-      return;
-    }
-
-    const dailyOk = !(window.PH_ACCESS && window.PH_ACCESS.isModuleUnlocked) || window.PH_ACCESS.isModuleUnlocked('defi_jour');
-    const beltsOk = !(window.PH_ACCESS && window.PH_ACCESS.isModuleUnlocked) || window.PH_ACCESS.isModuleUnlocked('ceintures');
-    const c1Done = !!ltSum.doneToday;
-    const c2Title = lastAct ? `Reprendre : ${lastAct.label.slice(0, 26)}` : 'Parcours 4e';
-    const c2Sub = lastAct ? 'Reprends exactement là où tu t’es arrêté.' : 'Choisis ton chapitre actuel et progresse étape par étape.';
-    const c2Action = lastAct ? 'resumeLastStudentActivity()' : "switchStudentTab('aventure')";
-
-    const c3Title = nbBugs > 0 ? (nbBugs === 1 ? 'Réparer mon bug' : `Réparer mes ${nbBugs} bugs`) : (nextBelt ? `Passer : ${nextBelt.isDan ? nextBelt.name : 'Ceinture ' + nextBelt.name}` : 'Ceintures de calcul');
-    const c3Sub = nbBugs > 0 ? '2 réussites de suite pour nettoyer un bug (+30 XP Mécanicien).' : `${beltsDone}/10 paliers validés — entraîne-toi ou passe l’officiel.`;
-    const c3Action = nbBugs > 0 ? "defisSubTab='errors'; prepareErrCleanItem(); switchStudentTab('defis'); window.scrollToStudentWorkspace && window.scrollToStudentWorkspace('#defisPanel');" : "defisSubTab='belts'; switchStudentTab('defis'); window.scrollToStudentWorkspace && window.scrollToStudentWorkspace('#defisPanel');";
-
-    host.innerHTML = `${livePollBannerHtml}${flashEvalBannerHtml}${nextExamBannerHtml}${curChBannerHtml}${weeklyBannerHtml}${workCompactBarHtml}
-      <div class="mission3-wrap">
-        <div class="mission3-head">
-          <span>🧭 <strong>Par quoi commencer ?</strong> (3 actions rapides)</span>
-          <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
-            ${hasSmart ? `<button type="button" class="btn btn-primary" style="padding:3px 11px; font-size:0.75rem; font-weight:900;" onclick="window.PH_SMART_PLAYLIST.open()">▶ Ma Séance Sur-Mesure (10 min)</button>` : ''}
-            <button type="button" class="btn btn-secondary" style="padding:2px 9px; font-size:0.72rem;" onclick="localStorage.setItem('ph_maths4e_mission_cards_min_v1','1'); window.renderStudentMissionCards();">Masquer ▴</button>
+          <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
+            ${dcAcc.visible ? `<button type="button" class="btn btn-secondary" style="padding:4px 10px; font-size:0.75rem; font-weight:800;" onclick="window.PH_DC50_356 && window.PH_DC50_356.open()">📄 Devoir Commun (/50)</button>` : ''}
+            ${!focusSt.locked ? `<button type="button" class="btn btn-secondary" style="padding:4px 10px; font-size:0.75rem; font-weight:800;" onclick="window.toggleStudentFocusRepMode()" title="Basculer entre l’Accueil Focus simple (3 cartes) et la vue complète (tous les onglets & jeux)">${focusSt.isFocus ? '🧰 + Tous les ateliers & jeux' : '🎯 Revenir au Mode Focus'}</button>` : '<span class="passport-pill" style="font-size:0.72rem; background:#ede9fe; color:#4c1d95;">🎯 Mode Focus Classe</span>'}
           </div>
         </div>
-        <div class="mission3-grid">
-          <button type="button" class="mission3-card ${!dailyOk ? 'ph-locked-card' : (c1Done ? 'is-ok' : 'is-pri')}" onclick="${dailyOk ? 'openStudentDailyChallenge()' : "window.PH_ACCESS && window.PH_ACCESS.showLockedNotice('Défi du jour')"}">
-            <span class="mission3-step">1 • Échauffement</span>
-            <strong>${!dailyOk ? '🔒 Défi du jour (bientôt)' : (c1Done ? '✅ Défi du jour validé' : '📅 Défi du jour (3 Q.)')}</strong>
-            <span>${!dailyOk ? 'Débloqué prochainement en classe.' : `🔥 Flamme : ${dailySt.streak || 0} j • ${ltSum.dueCount > 0 ? `${ltSum.dueCount} rappel(s) Leitner` : '3 min chrono'}`}</span>
-          </button>
-          <button type="button" class="mission3-card" onclick="${c2Action}">
-            <span class="mission3-step">2 • Mon chapitre</span>
-            <strong>▶️ ${_esc(c2Title)}</strong>
-            <span>${_esc(c2Sub)}</span>
-          </button>
-          <button type="button" class="mission3-card ${(!beltsOk && nbBugs === 0) ? 'ph-locked-card' : (nbBugs > 0 ? 'is-warn' : '')}" onclick="${(!beltsOk && nbBugs === 0) ? "window.PH_ACCESS && window.PH_ACCESS.showLockedNotice('Ceintures de calcul')" : c3Action}">
-            <span class="mission3-step">3 • Progresser</span>
-            <strong>${(!beltsOk && nbBugs === 0) ? '🔒 Ceintures (bientôt)' : `${nbBugs > 0 ? '🛠️' : '🥋'} ${_esc(c3Title)}`}</strong>
-            <span>${(!beltsOk && nbBugs === 0) ? 'Débloqué prochainement en classe.' : _esc(c3Sub)}</span>
-          </button>
+
+        <div class="stu-focus-3cards">
+          <div class="stu-focus-card is-primary">
+            <div class="stu-fc-step">1 • MON CONTRÔLE</div>
+            <div class="stu-fc-title">📘 Préparer mon D.S.</div>
+            <div class="stu-fc-desc">Cours Seyès, exemples pas-à-pas, 2 essais guidés, Tâches complexes &amp; D.S. blanc (/20).</div>
+            <div class="stu-fc-actions">
+              <button type="button" class="btn btn-primary" style="font-weight:900;" onclick="window.PH_PREP_DS_356 && window.PH_PREP_DS_356.open('${chEsc}', 'sommaire')">Ouvrir ${_esc(activeCh.tag)} →</button>
+              <button type="button" class="btn btn-secondary" style="font-size:0.76rem; font-weight:800;" onclick="window.PH_PREP_DS_356 && window.PH_PREP_DS_356.open('${chEsc}', 'tache')">🧠 Tâche complexe</button>
+              <button type="button" class="btn btn-secondary" style="font-size:0.76rem; font-weight:800;" onclick="window.PH_PREP_DS_356 && window.PH_PREP_DS_356.open('${chEsc}', 'ds')">📝 D.S. blanc</button>
+            </div>
+          </div>
+
+          <div class="stu-focus-card is-amber">
+            <div class="stu-fc-step">2 • 5 MIN PAR JOUR</div>
+            <div class="stu-fc-title">⚡ Mes Automatismes</div>
+            <div class="stu-fc-desc">${ltSum.doneToday ? '✅ Défi du jour validé' : '📅 Défi du jour (3 Q.)'} • 🔥 ${dailySt.streak || 0} j • 🥋 ${beltsDone}/10 ceintures</div>
+            <div class="stu-fc-actions">
+              <button type="button" class="btn btn-primary" style="background:#d97706; border-color:#d97706; font-weight:900;" onclick="openStudentDailyChallenge()">⚡ Lancer 5 min →</button>
+              <button type="button" class="btn btn-secondary" style="font-size:0.76rem; font-weight:800;" onclick="defisSubTab='belts'; switchStudentTab('defis'); window.scrollToStudentWorkspace && window.scrollToStudentWorkspace('#defisPanel');">🥋 Ceintures</button>
+              <button type="button" class="btn btn-secondary" style="font-size:0.76rem; font-weight:800;" onclick="switchStudentTab('automatismes'); window.scrollToStudentWorkspace && window.scrollToStudentWorkspace('#autoPanel');">⏱️ Flash</button>
+            </div>
+          </div>
+
+          <div class="stu-focus-card is-emerald">
+            <div class="stu-fc-step">3 • M’ENTRAÎNER</div>
+            <div class="stu-fc-title">🎮 Exerciseurs &amp; Méthode</div>
+            <div class="stu-fc-desc">12 Exerciseurs autonomes, 18 Rédactions guidées, 153 Trouve l’erreur${nbBugs > 0 ? ` • 🛠️ ${nbBugs} bug(s)` : ''}.</div>
+            <div class="stu-fc-actions">
+              <button type="button" class="btn btn-success" style="font-weight:900;" onclick="switchStudentTab('exerciceurs'); window.scrollToStudentWorkspace && window.scrollToStudentWorkspace('#portalGrid');">🎮 Exerciseurs</button>
+              <button type="button" class="btn btn-secondary" style="font-size:0.76rem; font-weight:800;" onclick="defisSubTab='redaction'; switchStudentTab('defis'); window.scrollToStudentWorkspace && window.scrollToStudentWorkspace('#defisPanel');">✍️ Rédaction (18)</button>
+              <button type="button" class="btn btn-secondary" style="font-size:0.76rem; font-weight:800;" onclick="defisSubTab='trouve_erreur'; if(typeof nextStuErrCopy==='function' && (typeof stuErrGame==='undefined' || !stuErrGame.cur)) nextStuErrCopy(); switchStudentTab('defis'); window.scrollToStudentWorkspace && window.scrollToStudentWorkspace('#defisPanel');">🕵️ Erreurs (153)</button>
+            </div>
+          </div>
         </div>
       </div>`;
   }

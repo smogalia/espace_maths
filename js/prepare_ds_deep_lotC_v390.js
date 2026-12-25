@@ -1,5 +1,5 @@
 /* ==========================================================================
- * 🏆 CONTENU APPROFONDI LOT C (v390) — 5 DERNIERS CHAPITRES AU STANDARD ★★ MANUEL
+ * 🏅 CONTENU EXCELLENCE ★★★ (v400) — LOT C (CH. 15, 16, 17, 18, 19)
  * Boucle l'intégralité du programme : 19 / 19 CHAPITRES AU STANDARD ★★ !
  *   1. Ch. 15 — Triangles égaux (5 parties • 7 sous-compétences • D.S. A/B 12 items)
  *   2. Ch. 16 — Notion de fonction (5 parties • 10 sous-compétences • D.S. A/B 14 items)
@@ -13,6 +13,7 @@
   const DATA = (window.PH_PREP_DS_DATA = window.PH_PREP_DS_DATA || {});
 
   const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
+  const randInt = (min, max) => Math.floor(Math.random() * (max - min + 1)) + min;
   const fmtFr = (n, dec = 2) => { const p = Math.pow(10, dec); return String(Math.round(n * p) / p).replace('.', ','); };
   const fmtS = (n) => (n < 0 ? `−${fmtFr(Math.abs(n))}` : fmtFr(n));
   const fr = (n, d) => `<span class="frac"><span class="num">${n}</span><span class="den">${d}</span></span>`;
@@ -120,6 +121,7 @@
    *    5 parties • 7 sous-compétences • 4 sections cours • D.S. A/B (12 items / 20 pts)
    * ======================================================================== */
   DATA['triangles-egaux'] = {
+    isExcellence: true,
     isDeep: true,
     retenir: 'Deux triangles sont égaux (superposables) s’ils vérifient l’un des 3 cas : CCC (3 côtés), CAC (2 côtés et l’angle COMPRIS entre eux) ou ACA (1 côté et les 2 angles adjacents). Leurs sommets, côtés et angles homologues sont égaux.',
     piege: '1) AAA (3 angles égaux sans aucune longueur) NE PROUVE PAS l’égalité (les triangles sont seulement semblables !). 2) Dans CAC, l’angle DOIT être compris ENTRE les deux côtés connus (CCA ne suffit pas). 3) Ne jamais oublier de citer un côté commun ou des angles opposés par le sommet !',
@@ -178,9 +180,13 @@
               return {
                 enonce: `Deux triangles ABC et DEF vérifient : <strong>${it.desc}</strong>`,
                 svg: svgTriPair('ABC', 'DEF', 'côté 1', 'côté 2', 'côté 3', '', ''),
-                steps: [{ q: 'Peut-on conclure que ABC et DEF sont égaux ?', aide: 'Vérifie s’il y a au moins 1 longueur et si l’angle est bien compris entre les 2 côtés.', kind: 'choice', choices, ans: it.ans, exp: it.exp }],
+                steps: [
+                  { q: '1) L’énoncé donne-t-il au moins UNE égalité de longueur de côté ?', aide: 'Sans aucune longueur de côté (cas AAA), on ne peut jamais prouver l’égalité de deux triangles !', kind: 'select', choices: ['Oui (au moins 1 longueur donnée)', 'Non (uniquement des angles)'], ans: it.ans.startsWith('Oui') ? 'Oui (au moins 1 longueur donnée)' : 'Non (uniquement des angles)', exp: it.ans.startsWith('Oui') ? 'Oui, au moins un côté de même longueur est connu.' : 'Non : uniquement des angles (AAA ne suffit pas !).' },
+                  { q: '2) Conclus avec le cas exact (ou repère le piège AAA) :', aide: '3 côtés → CCC • 2 côtés + angle compris → CAC • 1 côté + 2 angles adjacents → ACA • 3 angles seuls → Piège AAA.', kind: 'select', choices, ans: it.ans, exp: it.exp }
+                ],
                 finalQ: 'Conclusion exacte :',
-                finalKind: 'choice', finalChoices: choices, finalAns: it.ans,
+                finalKind: 'select', finalChoices: choices, finalAns: it.ans,
+                corrLines: [`Données : ${it.desc}`, it.exp],
                 finalExp: it.exp
               };
             }
@@ -195,9 +201,13 @@
               ]);
               return {
                 enonce: `<strong>${it.q}</strong>`,
-                steps: [{ q: 'Oui ou Non ?', aide: 'Vérifie les conditions exactes des 3 cas CCC, CAC et ACA.', kind: 'choice', choices: ['Oui', 'Non'], ans: it.ans, exp: it.why }],
+                steps: [
+                  { q: '1) Parmi les combinaisons suivantes, laquelle est la SEULE liste des 3 cas suffisants d’égalité ?', aide: 'AAA et CCA ne garantissent pas l’égalité.', kind: 'select', choices: ['CCC, CAC (angle compris) et ACA', 'AAA, CCA et CCC'], ans: 'CCC, CAC (angle compris) et ACA', exp: 'Seuls CCC, CAC (angle compris entre les 2 côtés) et ACA prouvent l’égalité.' },
+                  { q: '2) Conclus pour la situation proposée : Oui ou Non ?', aide: 'Vérifie si l’un des 3 cas exacts s’applique.', kind: 'select', choices: ['Oui', 'Non'], ans: it.ans, exp: it.why }
+                ],
                 finalQ: 'Oui ou Non ?',
-                finalKind: 'choice', finalChoices: ['Oui', 'Non'], finalAns: it.ans,
+                finalKind: 'select', finalChoices: ['Oui', 'Non'], finalAns: it.ans,
+                corrLines: [`Réponse : ${it.ans}.`, it.why],
                 finalExp: it.why
               };
             }
@@ -212,16 +222,17 @@
           {
             id: 's1', label: '1. Côtés & angles homologues',
             gen: () => {
-              const l1 = pick([5, 6, 7, 8.5]), l2 = pick([4, 9, 10]), ang = pick([38, 45, 52, 64, 72]);
+              const l1 = randInt(8, 22) / 2, l2 = randInt(4, 14), ang = randInt(28, 84);
               return {
                 enonce: `<strong>ABC</strong> et <strong>DEF</strong> sont égaux avec <strong>A ↔ D</strong>, <strong>B ↔ E</strong> et <strong>C ↔ F</strong>. On donne <strong>AB = ${fmtFr(l1)} cm</strong>, <strong>BC = ${l2} cm</strong> et <strong>∠BAC = ${ang}°</strong>.`,
                 svg: svgTriPair('ABC', 'DEF', `${fmtFr(l1)} cm`, '', `${l2} cm`, `${ang}°`, '?°'),
                 steps: [
-                  { q: 'Quel côté de DEF est homologue à [BC] ?', aide: 'B ↔ E et C ↔ F.', kind: 'choice', choices: ['[EF]', '[DE]', '[DF]'], ans: '[EF]', exp: `Côté homologue : <strong>[EF]</strong> (= ${l2} cm).` },
+                  { q: 'Quel côté de DEF est homologue à [BC] ?', aide: 'B ↔ E et C ↔ F.', kind: 'select', choices: ['[EF]', '[DE]', '[DF]'], ans: '[EF]', exp: `Côté homologue : <strong>[EF]</strong> (= ${l2} cm).` },
                   { q: 'Quelle est la mesure de l’angle <strong>∠EDF</strong> (en °) ?', aide: '∠EDF correspond à ∠BAC (A ↔ D).', kind: 'num', ans: String(ang), unit: '°', exp: `∠EDF = <strong>${ang}°</strong>.` }
                 ],
                 finalQ: 'Mesure de ∠EDF (en °) :',
                 finalKind: 'num', finalAns: String(ang), finalUnit: '°',
+                corrLines: ['Les triangles ABC et DEF sont égaux (A ↔ D, B ↔ E, C ↔ F).', `Les angles homologues ont la même mesure : ∠EDF = ∠BAC = ${ang}° (et EF = BC = ${l2} cm).`],
                 finalExp: `A↔D, B↔E, C↔F → ∠EDF = ∠BAC = <strong>${ang}°</strong>.`
               };
             }
@@ -229,13 +240,17 @@
           {
             id: 's2', label: '2. Périmètre & Aire',
             gen: () => {
-              const a = pick([4, 5, 6]), b = pick([6, 7, 8]), c = pick([7, 8, 9]);
+              const a = randInt(4, 10), b = randInt(5, 11), c = randInt(Math.max(a, b), a + b - 2);
               const per = a + b + c;
               return {
                 enonce: `<strong>ABC</strong> et <strong>MNP</strong> sont égaux. On sait que <strong>AB = ${a} cm</strong>, <strong>BC = ${b} cm</strong> et <strong>AC = ${c} cm</strong>. Quel est le <strong>périmètre</strong> de MNP ?`,
-                steps: [{ q: `Calcule le périmètre (${a} + ${b} + ${c}, en cm) :`, aide: 'Deux triangles égaux ont le même périmètre.', kind: 'num', ans: String(per), unit: 'cm', exp: `Périmètre(MNP) = ${a} + ${b} + ${c} = <strong>${per} cm</strong>.` }],
+                steps: [
+                  { q: '1) Comment se comparent les périmètres de deux triangles égaux ABC et MNP ?', aide: 'Leurs trois côtés sont deux à deux de même longueur.', kind: 'select', choices: ['Ils ont exactement le même périmètre', 'MNP a un périmètre deux fois plus grand'], ans: 'Ils ont exactement le même périmètre', exp: 'Deux triangles égaux ont toujours exactement le même périmètre et la même aire.' },
+                  { q: `2) Calcule le périmètre (${a} + ${b} + ${c}, en cm) :`, aide: `Additionne ${a} + ${b} + ${c}.`, kind: 'num', ans: String(per), unit: 'cm', exp: `Périmètre(MNP) = ${a} + ${b} + ${c} = <strong>${per} cm</strong>.` }
+                ],
                 finalQ: 'Périmètre de MNP (en cm) :',
                 finalKind: 'num', finalAns: String(per), finalUnit: 'cm',
+                corrLines: ['ABC et MNP sont égaux, donc ils ont le même périmètre.', `Périmètre(MNP) = ${a} + ${b} + ${c} = ${per} cm.`],
                 finalExp: `Périmètre = <strong>${per} cm</strong>.`
               };
             }
@@ -256,9 +271,13 @@
               ]);
               return {
                 enonce: it.q,
-                steps: [{ q: 'Choisis l’argument géométrique caché :', aide: 'Observe la figure : qu’ont-ils en commun ?', kind: 'choice', choices: it.choices, ans: it.ans, exp: it.exp }],
+                steps: [
+                  { q: '1) Combien d’égalités faut-il toujours réunir pour prouver que deux triangles sont égaux ?', aide: 'CCC, CAC ou ACA demandent toujours le même nombre de données.', kind: 'select', choices: ['3 égalités bien choisies', '2 égalités suffisent toujours'], ans: '3 égalités bien choisies', exp: 'Il faut toujours 3 égalités (c’est pourquoi repérer un côté commun ou des angles opposés par le sommet est essentiel !).' },
+                  { q: '2) Identifie la 3ᵉ égalité cachée sur cette figure :', aide: 'Observe ce que les deux triangles partagent en commun.', kind: 'select', choices: it.choices, ans: it.ans, exp: it.exp }
+                ],
                 finalQ: 'Justification :',
-                finalKind: 'choice', finalChoices: it.choices, finalAns: it.ans,
+                finalKind: 'select', finalChoices: it.choices, finalAns: it.ans,
+                corrLines: [it.exp],
                 finalExp: it.exp
               };
             }
@@ -273,7 +292,7 @@
           {
             id: 's1', label: '1. Somme 180° + Homologue',
             gen: () => {
-              const a = pick([35, 42, 48, 52, 58]), b = pick([45, 55, 62, 68, 75]);
+              const a = randInt(25, 72), b = randInt(30, 80);
               const c = 180 - a - b;
               return {
                 enonce: `<strong>ABC</strong> et <strong>MNP</strong> sont égaux (A↔M, B↔N, C↔P). Dans ABC, <strong>∠A = ${a}°</strong> et <strong>∠B = ${b}°</strong>. Calcule <strong>∠P</strong>.`,
@@ -283,6 +302,7 @@
                 ],
                 finalQ: 'Mesure de ∠P (en °) :',
                 finalKind: 'num', finalAns: String(c), finalUnit: '°',
+                corrLines: ['Dans le triangle ABC, la somme des 3 angles vaut 180° :', `∠C = 180° − (${a}° + ${b}°) = 180° − ${a + b}° = ${c}°.`, `Or ABC et MNP sont égaux (C ↔ P), donc ∠P = ∠C = ${c}°.`],
                 finalExp: `180° − (${a}° + ${b}°) = <strong>${c}°</strong>.`
               };
             }
@@ -303,9 +323,13 @@
               ]);
               return {
                 enonce: sc.q,
-                steps: [{ q: `Calcule la réponse (en ${sc.u}) :`, aide: 'Utilise la symétrie / l’égalité des deux demi-figures.', kind: 'num', ans: String(sc.ans), unit: sc.u, exp: sc.exp }],
+                steps: [
+                  { q: '1) Quelle propriété des deux triangles égaux utilises-tu ici ?', aide: 'Deux triangles égaux ont mêmes angles et même aire.', kind: 'select', choices: ['Conservation des angles (90° − α) / aires identiques', 'On multiplie par 3'], ans: 'Conservation des angles (90° − α) / aires identiques', exp: 'Les deux triangles étant égaux, leurs mesures d’angles et leurs aires sont identiques.' },
+                  { q: `2) Effectue le calcul (en ${sc.u}) :`, aide: 'Calcule avec soin en utilisant les données de l’énoncé.', kind: 'num', ans: String(sc.ans), unit: sc.u, exp: sc.exp }
+                ],
                 finalQ: `Réponse (en ${sc.u}) :`,
                 finalKind: 'num', finalAns: String(sc.ans), finalUnit: sc.u,
+                corrLines: [sc.exp],
                 finalExp: sc.exp
               };
             }
@@ -428,6 +452,7 @@
    *    5 parties • 10 sous-compétences • 4 sections cours • D.S. A/B (14 items / 20 pts)
    * ======================================================================== */
   DATA['notion-fonction'] = {
+    isExcellence: true,
     isDeep: true,
     retenir: 'Une fonction f associe à chaque nombre x (antécédent) un UNIQUE nombre f(x) (son image). Image → remplacer x (haut→bas en tableau, horizontal→vertical sur graphique). Antécédent → résoudre f(x) = y (bas→haut, vertical→horizontal).',
     piege: '1) Ne JAMAIS confondre « calculer l’image de 4 » (f(4)) et « chercher un antécédent de 4 » (résoudre f(x) = 4) ! 2) Un nombre x n’a qu’UNE seule image, mais un nombre y peut avoir 0, 1 ou PLUSIEURS antécédents (ex : pour x², 9 a deux antécédents : 3 et −3).',
@@ -478,16 +503,20 @@
           {
             id: 's1', label: '1. Traduire f(a) = b',
             gen: () => {
-              const a = pick([-4, -2, 3, 5, 7]), b = pick([-5, 1, 6, 8, 12].filter(v => v !== a));
+              const a = randInt(-8, 9) || 3; let b = randInt(-9, 14); while (b === a) b = randInt(-9, 14);
               const good = `L’image de ${fmtS(a)} est ${fmtS(b)} (et ${fmtS(a)} est un antécédent de ${fmtS(b)})`;
               const w1 = `L’image de ${fmtS(b)} est ${fmtS(a)}`;
               const w2 = `${fmtS(b)} est un antécédent de ${fmtS(a)}`;
               const choices = [good, w1, w2].sort(() => Math.random() - 0.5);
               return {
                 enonce: `On sait que <strong>f(${fmtS(a)}) = ${fmtS(b)}</strong>.`,
-                steps: [{ q: 'Quelle phrase traduit exactement cette écriture ?', aide: 'Ce qui est dans la parenthèse est l’antécédent ; le résultat après = est l’image.', kind: 'choice', choices, ans: good, exp: `<strong>${good}</strong>.` }],
+                steps: [
+                  { q: `1) Dans f(${fmtS(a)}) = ${fmtS(b)}, quel nombre est l’IMAGE (la sortie) ?`, aide: 'L’image est toujours le résultat situé après le signe =.', kind: 'num', ans: String(b), displayAns: fmtS(b), exp: `L’image est <strong>${fmtS(b)}</strong> (et ${fmtS(a)} est un antécédent).` },
+                  { q: '2) Choisis donc la phrase exacte :', aide: 'Vérifie que l’image et l’antécédent ne sont pas inversés !', kind: 'select', choices, ans: good, exp: `<strong>${good}</strong>.` }
+                ],
                 finalQ: `Traduction de f(${fmtS(a)}) = ${fmtS(b)} :`,
-                finalKind: 'choice', finalChoices: choices, finalAns: good,
+                finalKind: 'select', finalChoices: choices, finalAns: good,
+                corrLines: [`f(${fmtS(a)}) = ${fmtS(b)} signifie :`, `• L’image de ${fmtS(a)} par f est ${fmtS(b)}.`, `• ${fmtS(a)} est un antécédent de ${fmtS(b)} par f.`],
                 finalExp: `<strong>${good}</strong>.`
               };
             }
@@ -502,9 +531,13 @@
               ]);
               return {
                 enonce: `<strong>${it.q}</strong>`,
-                steps: [{ q: 'Oui ou Non ?', aide: 'Image unique • Antécédents : 0, 1 ou plusieurs.', kind: 'choice', choices: ['Oui', 'Non'], ans: it.ans, exp: it.why }],
+                steps: [
+                  { q: '1) Rappel de cours : combien d’images au maximum possède un nombre x par une fonction ?', aide: 'Une machine à fonction renvoie une sortie UNIQUE pour chaque entrée x.', kind: 'select', choices: ['Au plus UNE seule image', 'Plusieurs images possibles'], ans: 'Au plus UNE seule image', exp: 'Chaque x a une image UNIQUE (mais un y peut avoir 0, 1 ou plusieurs antécédents).' },
+                  { q: '2) Conclus pour l’affirmation proposée : Oui ou Non ?', aide: 'Applique ce principe de cours.', kind: 'select', choices: ['Oui', 'Non'], ans: it.ans, exp: it.why }
+                ],
                 finalQ: 'Oui ou Non ?',
-                finalKind: 'choice', finalChoices: ['Oui', 'Non'], finalAns: it.ans,
+                finalKind: 'select', finalChoices: ['Oui', 'Non'], finalAns: it.ans,
+                corrLines: [`Réponse : ${it.ans}.`, it.why],
                 finalExp: it.why
               };
             }
@@ -519,7 +552,7 @@
           {
             id: 's1', label: '1. Fonction affine ax + b',
             gen: () => {
-              const a = pick([2, 3, 4, -3]), b = pick([-5, -3, 3, 7]), x = pick([-3, -2, 4, 5]);
+              const a = (Math.random() < 0.35 ? -1 : 1) * randInt(2, 6), b = (Math.random() < 0.5 ? -1 : 1) * randInt(2, 9), x = randInt(-5, 7) || 3;
               const ax = a * x, ans = ax + b;
               const expr = `${fmtS(a)}x ${b >= 0 ? '+ ' + b : '− ' + Math.abs(b)}`;
               return {
@@ -530,6 +563,7 @@
                 ],
                 finalQ: `f(${fmtS(x)}) =`,
                 finalKind: 'num', finalAns: String(ans),
+                corrLines: [`f(x) = ${expr}`, `f(${fmtS(x)}) = ${fmtS(a)} × (${fmtS(x)}) ${b >= 0 ? '+ ' + b : '− ' + Math.abs(b)}`, `f(${fmtS(x)}) = ${fmtS(ax)} ${b >= 0 ? '+ ' + b : '− ' + Math.abs(b)} = ${fmtS(ans)}.`],
                 finalExp: `f(${fmtS(x)}) = <strong>${fmtS(ans)}</strong>.`
               };
             }
@@ -537,12 +571,10 @@
           {
             id: 's2', label: '2. Fonction avec x² (négatifs)',
             gen: () => {
-              const sc = pick([
-                { expr: 'x² + 2', x: -3, sq: 9, ans: 11, trap: -7 },
-                { expr: 'x² − 4', x: -3, sq: 9, ans: 5, trap: -13 },
-                { expr: '2x² − 1', x: -2, sq: 4, ans: 7, trap: -9 },
-                { expr: 'x² + 5', x: -4, sq: 16, ans: 21, trap: -11 }
-              ]);
+              const ca = pick([1, 2]), cb = (Math.random() < 0.45 ? -1 : 1) * randInt(1, 7), cx = -randInt(2, 5);
+              const sq = cx * cx, ans = ca * sq + cb, trap = -ca * sq + cb;
+              const expr = `${ca === 1 ? '' : ca}x² ${cb >= 0 ? '+ ' + cb : '− ' + Math.abs(cb)}`;
+              const sc = { expr, x: cx, sq, ans, trap };
               return {
                 enonce: `Soit <strong>g(x) = ${sc.expr}</strong>. Calcule l’image de <strong>${fmtS(sc.x)}</strong>.`,
                 steps: [
@@ -552,6 +584,7 @@
                 finalQ: `g(${fmtS(sc.x)}) =`,
                 finalKind: 'num', finalAns: String(sc.ans),
                 finalTraps: [{ match: String(sc.trap), msg: `⚠️ Parenthèses oubliées ! (${fmtS(sc.x)})² = +${sc.sq} (et non −${sc.sq}) !` }],
+                corrLines: [`g(x) = ${sc.expr}`, `On remplace x par (${fmtS(sc.x)}) avec des parenthèses : (${fmtS(sc.x)})² = +${sc.sq}.`, `g(${fmtS(sc.x)}) = ${sc.ans}.`],
                 finalExp: `(${fmtS(sc.x)})² = ${sc.sq} → g(${fmtS(sc.x)}) = <strong>${sc.ans}</strong>.`
               };
             }
@@ -566,14 +599,18 @@
           {
             id: 's1', label: '1. Lire une image',
             gen: () => {
-              const xs = [-2, 0, 2, 4], ys = pick([[5, 1, 3, 9], [7, 2, 6, 10], [4, -1, 5, 8]]);
+              const xs = [-2, 0, 2, 4], ys = Array.from({ length: 4 }, () => randInt(-4, 12));
               const i = pick([0, 1, 2, 3]);
               const tbl = `<div class="pds-course-tbl"><table><tr><th>x</th>${xs.map(v => `<td><strong>${fmtS(v)}</strong></td>`).join('')}</tr><tr><th>f(x)</th>${ys.map(v => `<td>${fmtS(v)}</td>`).join('')}</tr></table></div>`;
               return {
                 enonce: `Tableau de f :${tbl}Quelle est l’<strong>image de ${fmtS(xs[i])}</strong> ?`,
-                steps: [{ q: `Lis sous x = ${fmtS(xs[i])} dans la ligne f(x) :`, aide: 'Image → de haut en bas.', kind: 'num', ans: String(ys[i]), exp: `f(${fmtS(xs[i])}) = <strong>${fmtS(ys[i])}</strong>.` }],
+                steps: [
+                  { q: '1) Dans quel sens lit-on un tableau de valeurs pour trouver une IMAGE ?', aide: 'Les x (antécédents) sont en haut ; les f(x) (images) sont en bas.', kind: 'select', choices: ['De haut en bas (x → f(x))', 'De bas en haut (f(x) → x)'], ans: 'De haut en bas (x → f(x))', exp: 'Pour une image, on repère x en haut puis on lit f(x) en bas.' },
+                  { q: `2) Lis l’image f(${fmtS(xs[i])}) dans la ligne du bas :`, aide: `Regarde la case sous x = ${fmtS(xs[i])}.`, kind: 'num', ans: String(ys[i]), displayAns: fmtS(ys[i]), exp: `f(${fmtS(xs[i])}) = <strong>${fmtS(ys[i])}</strong>.` }
+                ],
                 finalQ: `f(${fmtS(xs[i])}) =`,
                 finalKind: 'num', finalAns: String(ys[i]),
+                corrLines: [`Dans la colonne x = ${fmtS(xs[i])}, la ligne f(x) indique ${fmtS(ys[i])}.`, `Donc f(${fmtS(xs[i])}) = ${fmtS(ys[i])}.`],
                 finalExp: `<strong>${fmtS(ys[i])}</strong>.`
               };
             }
@@ -589,9 +626,13 @@
               const tbl = `<div class="pds-course-tbl"><table><tr><th>x</th>${sc.xs.map(v => `<td><strong>${fmtS(v)}</strong></td>`).join('')}</tr><tr><th>f(x)</th>${sc.ys.map(v => `<td>${fmtS(v)}</td>`).join('')}</tr></table></div>`;
               return {
                 enonce: `Tableau de f :${tbl}Quels sont <strong>tous les antécédents de ${sc.target}</strong> dans ce tableau (séparés par ; ) ?`,
-                steps: [{ q: `Repère toutes les colonnes où f(x) = ${sc.target} et lis les valeurs de x en haut :`, aide: 'Il y a DEUX antécédents dans ce tableau ! Sépare-les par ;', kind: 'list', ans: sc.ants, placeholder: 'Ex : -3 ; 3', exp: `Antécédents de ${sc.target} : <strong>${sc.ants.join(' ; ')}</strong>.` }],
+                steps: [
+                  { q: '1) Dans quel sens lit-on un tableau pour trouver des ANTÉCÉDENTS ?', aide: 'On cherche la valeur donnée dans la ligne f(x) (en bas) puis on remonte.', kind: 'select', choices: ['De bas en haut (f(x) → x)', 'De haut en bas (x → f(x))'], ans: 'De bas en haut (f(x) → x)', exp: 'On cherche en bas (ligne f(x)) et on remonte vers x (en haut).' },
+                  { q: `2) Écris TOUS les antécédents de ${sc.target} présents dans le tableau (séparés par ; ) :`, aide: 'Repère les deux colonnes où la ligne du bas vaut ' + sc.target + '.', kind: 'list', ans: sc.ants, displayAns: sc.ants.join(' ; '), placeholder: 'Ex : -3 ; 3', exp: `Antécédents de ${sc.target} : <strong>${sc.ants.join(' ; ')}</strong>.` }
+                ],
                 finalQ: `Antécédents de ${sc.target} (séparés par ; ) :`,
                 finalKind: 'list', finalAns: sc.ants, finalPlaceholder: 'Ex : -3 ; 3',
+                corrLines: [`On cherche ${sc.target} dans la ligne f(x) (en bas) et on remonte à x :`, `Les antécédents de ${sc.target} sont ${sc.ants.join(' et ')}.`],
                 finalExp: `<strong>${sc.ants.join(' ; ')}</strong>.`
               };
             }
@@ -612,10 +653,12 @@
                 enonce: `Sur la courbe ci-dessous, lis l’<strong>image de ${pt[0]}</strong> : f(${pt[0]}).`,
                 svg: svgFuncCurve(pts),
                 steps: [
-                  { q: `Pars de ${pt[0]} sur l’axe HORIZONTAL, monte à la courbe, puis lis l’ordonnée sur l’axe vertical :`, aide: 'Axe horizontal = x, axe vertical = f(x).', kind: 'num', ans: String(pt[1]), exp: `Point (${pt[0]} ; ${pt[1]}) → f(${pt[0]}) = <strong>${pt[1]}</strong>.` }
+                  { q: `1) Pour lire l’image f(${pt[0]}), sur quel axe places-tu d’abord ${pt[0]} ?`, aide: 'Astuce mémo : A comme Antécédent → Abscisse (horizontal).', kind: 'select', choices: ['Axe horizontal (abscisses)', 'Axe vertical (ordonnées)'], ans: 'Axe horizontal (abscisses)', exp: `On part de x = ${pt[0]} sur l’axe horizontal.` },
+                  { q: `2) Rejoins la courbe et lis l’ordonnée f(${pt[0]}) sur l’axe vertical :`, aide: `Lis la hauteur du point d’abscisse ${pt[0]}.`, kind: 'num', ans: String(pt[1]), exp: `Point (${pt[0]} ; ${pt[1]}) → f(${pt[0]}) = <strong>${pt[1]}</strong>.` }
                 ],
                 finalQ: `f(${pt[0]}) =`,
                 finalKind: 'num', finalAns: String(pt[1]),
+                corrLines: [`Le point de la courbe d’abscisse ${pt[0]} a pour ordonnée ${pt[1]}.`, `Donc f(${pt[0]}) = ${pt[1]}.`],
                 finalExp: `<strong>f(${pt[0]}) = ${pt[1]}</strong>.`
               };
             }
@@ -629,11 +672,12 @@
                 enonce: `Sur la courbe ci-dessous, lis l’<strong>antécédent de ${pt[1]}</strong> par f.`,
                 svg: svgFuncCurve(pts),
                 steps: [
-                  { q: 'Sur quel axe démarres-tu pour chercher un antécédent ?', aide: 'On connaît la hauteur f(x) = ' + pt[1] + ' sur l’axe vertical.', kind: 'choice', choices: ['Axe vertical (ordonnées)', 'Axe horizontal (abscisses)'], ans: 'Axe vertical (ordonnées)', exp: `On part de ${pt[1]} sur l’axe vertical.` },
+                  { q: 'Sur quel axe démarres-tu pour chercher un antécédent ?', aide: 'On connaît la hauteur f(x) = ' + pt[1] + ' sur l’axe vertical.', kind: 'select', choices: ['Axe vertical (ordonnées)', 'Axe horizontal (abscisses)'], ans: 'Axe vertical (ordonnées)', exp: `On part de ${pt[1]} sur l’axe vertical.` },
                   { q: `Rejoins la courbe puis descends lire l’abscisse x :`, aide: `Quel point rouge est à la hauteur ${pt[1]} ?`, kind: 'num', ans: String(pt[0]), exp: `Antécédent de ${pt[1]} = <strong>${pt[0]}</strong>.` }
                 ],
                 finalQ: `Antécédent de ${pt[1]} :`,
                 finalKind: 'num', finalAns: String(pt[0]),
+                corrLines: [`On part de ${pt[1]} sur l’axe vertical (ordonnées) jusqu’à la courbe.`, `On lit l’abscisse correspondante sur l’axe horizontal : x = ${pt[0]}.`],
                 finalExp: `Point (${pt[0]} ; ${pt[1]}) → antécédent = <strong>${pt[0]}</strong>.`
               };
             }
@@ -648,7 +692,7 @@
           {
             id: 's1', label: '1. Résoudre f(x) = y',
             gen: () => {
-              const a = pick([2, 3, 4]), b = pick([-5, -3, 3, 5]), x = pick([-2, -1, 4, 5, 7]);
+              const a = randInt(2, 6), b = (Math.random() < 0.5 ? -1 : 1) * randInt(2, 9), x = randInt(-4, 8) || 3;
               const y = a * x + b;
               const expr = `${a}x ${b >= 0 ? '+ ' + b : '− ' + Math.abs(b)}`;
               return {
@@ -660,6 +704,7 @@
                 finalQ: `Antécédent de ${fmtS(y)} :`,
                 finalKind: 'num', finalAns: String(x),
                 finalTraps: [{ match: String(a * y + b), msg: `⚠️ Tu as calculé l’IMAGE f(${fmtS(y)}) au lieu de résoudre f(x) = ${fmtS(y)} !` }],
+                corrLines: [`Chercher l’antécédent de ${fmtS(y)}, c’est résoudre f(x) = ${fmtS(y)} :`, `${expr} = ${fmtS(y)}`, `${a}x = ${fmtS(y - b)}`, `x = ${fr(fmtS(y - b), a)} = ${fmtS(x)}.`],
                 finalExp: `${expr} = ${fmtS(y)} → <strong>x = ${fmtS(x)}</strong>.`
               };
             }
@@ -673,9 +718,13 @@
               ]);
               return {
                 enonce: sc.q,
-                steps: [{ q: 'Résous l’équation associée :', aide: 'Cherche x tel que f(x) = prix total.', kind: 'num', ans: String(sc.ans), exp: sc.exp }],
+                steps: [
+                  { q: '1) Cherche-t-on une IMAGE (calcul direct) ou un ANTÉCÉDENT (résoudre f(x) = prix) ?', aide: 'On connaît le prix total (la sortie) et on cherche le nombre de séances/places x (l’entrée).', kind: 'select', choices: ['Un antécédent (résoudre f(x) = prix)', 'Une image (calcul direct)'], ans: 'Un antécédent (résoudre f(x) = prix)', exp: 'On connaît la sortie et on cherche l’entrée x : on résout une équation.' },
+                  { q: '2) Résous l’équation pour trouver x :', aide: 'Isole x en divisant à la fin.', kind: 'num', ans: String(sc.ans), exp: sc.exp }
+                ],
                 finalQ: 'Nombre cherché :',
                 finalKind: 'num', finalAns: String(sc.ans),
+                corrLines: [sc.exp],
                 finalExp: sc.exp
               };
             }
@@ -796,6 +845,7 @@
    *    5 parties • 8 sous-compétences • 4 sections cours • D.S. A/B (12 items / 20 pts)
    * ======================================================================== */
   DATA['milieux-cercle-circonscrit'] = {
+    isExcellence: true,
     isDeep: true,
     retenir: 'Droite des milieux : I milieu de [AB], J milieu de [AC] ⇒ (IJ)//(BC) et IJ = BC ÷ 2. Triangle ABC rectangle en A ⇒ centre du cercle circonscrit = milieu O de l’hypoténuse [BC], et OA = OB = OC = BC ÷ 2. Réciproque : A sur le cercle de diamètre [BC] ⇒ ABC rectangle en A.',
     piege: '1) Le RAYON vaut la MOITIÉ de l’hypoténuse (ne pas confondre rayon et diamètre !). 2) Pour la droite des milieux, il faut vérifier que les DEUX points sont des milieux. 3) La réciproque exige un DIAMÈTRE (passant par le centre O), pas une simple corde !',
@@ -843,13 +893,17 @@
           {
             id: 's1', label: '1. Calculer IJ (÷ 2)',
             gen: () => {
-              const bc = pick([7, 9, 11, 13, 15, 17]), ij = bc / 2;
+              const bc = randInt(5, 25), ij = bc / 2;
               return {
                 enonce: `Dans ABC, I est le milieu de [AB] et J le milieu de [AC]. On donne <strong>BC = ${bc} cm</strong>. Calcule <strong>IJ</strong>.`,
                 svg: svgCercleRect(`BC = ${bc} cm`, 'IJ = ?', true),
-                steps: [{ q: `IJ = ${bc} ÷ 2 (en cm) :`, aide: 'Moitié de BC.', kind: 'num', ans: String(ij), unit: 'cm', exp: `IJ = <strong>${fmtFr(ij)} cm</strong>.` }],
+                steps: [
+                  { q: '1) I est le milieu de [AB] et J le milieu de [AC]. Que vaut IJ par rapport à BC ?', aide: 'Théorème de la droite des milieux.', kind: 'select', choices: ['IJ = BC ÷ 2', 'IJ = BC × 2', 'IJ = BC ÷ 3'], ans: 'IJ = BC ÷ 2', exp: 'Le segment joignant les milieux de deux côtés mesure la moitié du 3ᵉ côté.' },
+                  { q: `2) Calcule IJ = ${bc} ÷ 2 (en cm) :`, aide: `Moitié de ${bc}.`, kind: 'num', ans: String(ij), displayAns: fmtFr(ij), unit: 'cm', exp: `IJ = <strong>${fmtFr(ij)} cm</strong>.` }
+                ],
                 finalQ: 'Longueur IJ (en cm) :',
                 finalKind: 'num', finalAns: String(ij), finalUnit: 'cm',
+                corrLines: ['Dans le triangle ABC, I est le milieu de [AB] et J est le milieu de [AC].', 'D’après le théorème de la droite des milieux :', `IJ = ${fr('BC', 2)} = ${fr(bc, 2)} = ${fmtFr(ij)} cm.`],
                 finalExp: `Droite des milieux → IJ = ${bc} ÷ 2 = <strong>${fmtFr(ij)} cm</strong>.`
               };
             }
@@ -857,13 +911,17 @@
           {
             id: 's2', label: '2. Retrouver BC (× 2)',
             gen: () => {
-              const ij = pick([3.5, 4.8, 5.5, 6.5, 7.5]), bc = Math.round(ij * 2 * 10) / 10;
+              const ij = randInt(24, 98) / 10, bc = Math.round(ij * 2 * 10) / 10;
               return {
                 enonce: `Dans ABC, I milieu de [AB], J milieu de [AC] et <strong>IJ = ${fmtFr(ij)} cm</strong>. Calcule <strong>BC</strong>.`,
                 svg: svgCercleRect('BC = ?', `IJ = ${fmtFr(ij)} cm`, true),
-                steps: [{ q: `BC = 2 × ${fmtFr(ij)} (en cm) :`, aide: 'Double de IJ.', kind: 'num', ans: String(bc), unit: 'cm', exp: `BC = <strong>${fmtFr(bc)} cm</strong>.` }],
+                steps: [
+                  { q: '1) Pour retrouver la grande base BC à partir du segment des milieux IJ, quelle relation utilise-t-on ?', aide: 'BC est deux fois plus long que IJ.', kind: 'select', choices: ['BC = 2 × IJ', 'BC = IJ ÷ 2'], ans: 'BC = 2 × IJ', exp: 'BC = 2 × IJ.' },
+                  { q: `2) Calcule BC = 2 × ${fmtFr(ij)} (en cm) :`, aide: `Double de ${fmtFr(ij)}.`, kind: 'num', ans: String(bc), displayAns: fmtFr(bc), unit: 'cm', exp: `BC = <strong>${fmtFr(bc)} cm</strong>.` }
+                ],
                 finalQ: 'Longueur BC (en cm) :',
                 finalKind: 'num', finalAns: String(bc), finalUnit: 'cm',
+                corrLines: ['Dans ABC, I milieu de [AB] et J milieu de [AC].', 'D’après le théorème de la droite des milieux :', `BC = 2 × IJ = 2 × ${fmtFr(ij)} = ${fmtFr(bc)} cm.`],
                 finalExp: `BC = 2 × ${fmtFr(ij)} = <strong>${fmtFr(bc)} cm</strong>.`
               };
             }
@@ -878,17 +936,18 @@
           {
             id: 's1', label: '1. Rayon direct (Hyp ÷ 2)',
             gen: () => {
-              const hyp = pick([9, 11, 13, 15, 17]), rad = hyp / 2;
+              const hyp = randInt(7, 27), rad = hyp / 2;
               return {
                 enonce: `ABC est rectangle en A avec <strong>BC = ${hyp} cm</strong>. Quel est le <strong>rayon R</strong> de son cercle circonscrit ?`,
                 svg: svgCercleRect(`BC = ${hyp} cm`, 'R = ?', false),
                 steps: [
-                  { q: 'Où est le centre O du cercle circonscrit ?', aide: 'Milieu de l’hypoténuse.', kind: 'choice', choices: ['Milieu de [BC]', 'Sommet A', 'Milieu de [AB]'], ans: 'Milieu de [BC]', exp: 'Milieu de [BC].' },
+                  { q: 'Où est le centre O du cercle circonscrit ?', aide: 'Milieu de l’hypoténuse.', kind: 'select', choices: ['Milieu de [BC]', 'Sommet A', 'Milieu de [AB]'], ans: 'Milieu de [BC]', exp: 'Milieu de [BC].' },
                   { q: `Rayon R = ${hyp} ÷ 2 (en cm) :`, aide: '[BC] est un diamètre !', kind: 'num', ans: String(rad), unit: 'cm', exp: `R = <strong>${fmtFr(rad)} cm</strong>.` }
                 ],
                 finalQ: 'Rayon R (en cm) :',
                 finalKind: 'num', finalAns: String(rad), finalUnit: 'cm',
                 finalTraps: [{ match: String(hyp), msg: `⚠️ ${hyp} cm est le DIAMÈTRE ! Le rayon vaut ${hyp} ÷ 2 = ${fmtFr(rad)} cm.` }],
+                corrLines: ['ABC est rectangle en A, donc le centre de son cercle circonscrit est le milieu de son hypoténuse [BC].', `Son rayon vaut R = ${fr('BC', 2)} = ${fr(hyp, 2)} = ${fmtFr(rad)} cm.`],
                 finalExp: `R = ${hyp} ÷ 2 = <strong>${fmtFr(rad)} cm</strong>.`
               };
             }
@@ -896,7 +955,7 @@
           {
             id: 's2', label: '2. Avec Pythagore d’abord',
             gen: () => {
-              const sc = pick([{ a: 6, b: 8, h: 10, r: 5 }, { a: 5, b: 12, h: 13, r: 6.5 }, { a: 9, b: 12, h: 15, r: 7.5 }]);
+              const btC = pick([[3, 4, 5], [5, 12, 13], [8, 15, 17]]), ktC = btC[0] === 3 ? randInt(2, 5) : 1; const sc = { a: btC[0] * ktC, b: btC[1] * ktC, h: btC[2] * ktC, r: (btC[2] * ktC) / 2 };
               return {
                 enonce: `ABC est rectangle en A avec <strong>AB = ${sc.a} cm</strong> et <strong>AC = ${sc.b} cm</strong>. Quel est le <strong>rayon R</strong> de son cercle circonscrit ?`,
                 steps: [
@@ -905,6 +964,7 @@
                 ],
                 finalQ: 'Rayon R (en cm) :',
                 finalKind: 'num', finalAns: String(sc.r), finalUnit: 'cm',
+                corrLines: ['1) Dans ABC rectangle en A, d’après le théorème de Pythagore :', `BC² = ${sc.a}² + ${sc.b}² = ${sc.h * sc.h}, donc BC = ${sc.h} cm.`, `2) Rayon du cercle circonscrit : R = ${fr('BC', 2)} = ${fr(sc.h, 2)} = ${fmtFr(sc.r)} cm.`],
                 finalExp: `Pythagore : BC = ${sc.h} cm → R = ${sc.h} ÷ 2 = <strong>${fmtFr(sc.r)} cm</strong>.`
               };
             }
@@ -919,13 +979,17 @@
           {
             id: 's1', label: '1. Calculer OA ou BC',
             gen: () => {
-              const oa = pick([3.5, 4.5, 6.5, 8.5]), bc = oa * 2;
+              const oa = randInt(5, 22) / 2, bc = oa * 2;
               return {
                 enonce: `ABC est rectangle en A, O est le milieu de [BC] et <strong>OA = ${fmtFr(oa)} cm</strong>. Calcule l’hypoténuse <strong>BC</strong>.`,
                 svg: svgCercleRect('BC = ?', `OA = ${fmtFr(oa)} cm`, false),
-                steps: [{ q: `Comme OA = OB = OC, calcule BC = 2 × ${fmtFr(oa)} (en cm) :`, aide: 'BC est le diamètre, OA est un rayon.', kind: 'num', ans: String(bc), unit: 'cm', exp: `BC = <strong>${fmtFr(bc)} cm</strong>.` }],
+                steps: [
+                  { q: '1) Dans ABC rectangle en A, O est le milieu de [BC]. Que représente OA pour le cercle circonscrit ?', aide: 'A, B et C sont tous à la même distance du centre O.', kind: 'select', choices: ['Un rayon (OA = OB = OC = BC ÷ 2)', 'Le diamètre entier'], ans: 'Un rayon (OA = OB = OC = BC ÷ 2)', exp: 'OA est un rayon du cercle circonscrit, donc BC = 2 × OA.' },
+                  { q: `2) Calcule BC = 2 × ${fmtFr(oa)} (en cm) :`, aide: `Double de ${fmtFr(oa)}.`, kind: 'num', ans: String(bc), displayAns: fmtFr(bc), unit: 'cm', exp: `BC = <strong>${fmtFr(bc)} cm</strong>.` }
+                ],
                 finalQ: 'Longueur BC (en cm) :',
                 finalKind: 'num', finalAns: String(bc), finalUnit: 'cm',
+                corrLines: ['ABC est rectangle en A et O est le milieu de l’hypoténuse [BC].', 'Donc OA = OB = OC = BC ÷ 2.', `BC = 2 × OA = 2 × ${fmtFr(oa)} = ${fmtFr(bc)} cm.`],
                 finalExp: `BC = 2 × ${fmtFr(oa)} = <strong>${fmtFr(bc)} cm</strong>.`
               };
             }
@@ -946,9 +1010,13 @@
               ]);
               return {
                 enonce: it.q,
-                steps: [{ q: 'Mesure de ∠BAC (en °) :', aide: 'Réciproque du cercle circonscrit.', kind: 'num', ans: it.ans, unit: it.u, exp: it.exp }],
+                steps: [
+                  { q: '1) Quelle est la nature du triangle ABC dans cette configuration ?', aide: 'Un triangle inscrit dans un cercle dont un côté est un diamètre (ou tel que OA = OB = OC) est toujours rectangle.', kind: 'select', choices: ['Rectangle en A', 'Équilatéral', 'Quelconque'], ans: 'Rectangle en A', exp: 'ABC est rectangle en A (réciproque du cercle circonscrit).' },
+                  { q: '2) Quelle est donc la mesure exacte de ∠BAC (en °) ?', aide: 'Angle droit.', kind: 'num', ans: it.ans, unit: it.u, exp: it.exp }
+                ],
                 finalQ: '∠BAC (en °) :',
                 finalKind: 'num', finalAns: it.ans, finalUnit: it.u,
+                corrLines: ['D’après la réciproque du cercle circonscrit, le triangle ABC est rectangle en A.', 'Donc ∠BAC = 90°.'],
                 finalExp: it.exp
               };
             }
@@ -956,16 +1024,17 @@
           {
             id: 's2', label: '2. Cercle + Pythagore',
             gen: () => {
-              const sc = pick([{ bc: 10, ab: 6, ac: 8 }, { bc: 13, ab: 5, ac: 12 }, { bc: 15, ab: 9, ac: 12 }, { bc: 17, ab: 8, ac: 15 }]);
+              const btP = pick([[3, 4, 5], [5, 12, 13], [8, 15, 17]]), ktP = btP[0] === 3 ? randInt(2, 5) : 1; const sc = { bc: btP[2] * ktP, ab: btP[0] * ktP, ac: btP[1] * ktP };
               return {
                 enonce: `A appartient au cercle de <strong>diamètre [BC] = ${sc.bc} cm</strong> avec <strong>AB = ${sc.ab} cm</strong>. Calcule <strong>AC</strong>.`,
                 svg: svgCercleRect(`Diamètre BC = ${sc.bc} cm`, `AB = ${sc.ab} cm`, false),
                 steps: [
-                  { q: 'En quel sommet ABC est-il rectangle ?', aide: 'Opposé au diamètre [BC].', kind: 'choice', choices: ['Rectangle en A', 'Rectangle en B', 'Rectangle en C'], ans: 'Rectangle en A', exp: 'Rectangle en A (réciproque).' },
+                  { q: 'En quel sommet ABC est-il rectangle ?', aide: 'Opposé au diamètre [BC].', kind: 'select', choices: ['Rectangle en A', 'Rectangle en B', 'Rectangle en C'], ans: 'Rectangle en A', exp: 'Rectangle en A (réciproque).' },
                   { q: `Calcule AC = √(${sc.bc}² − ${sc.ab}²) (en cm) :`, aide: `AC² = ${sc.bc * sc.bc - sc.ab * sc.ab}.`, kind: 'num', ans: String(sc.ac), unit: 'cm', exp: `AC = <strong>${sc.ac} cm</strong>.` }
                 ],
                 finalQ: 'Longueur AC (en cm) :',
                 finalKind: 'num', finalAns: String(sc.ac), finalUnit: 'cm',
+                corrLines: ['1) A appartient au cercle de diamètre [BC], donc le triangle ABC est rectangle en A.', '2) D’après le théorème de Pythagore :', `AC² = BC² − AB² = ${sc.bc}² − ${sc.ab}² = ${sc.ac * sc.ac}`, `AC = √${sc.ac * sc.ac} = ${sc.ac} cm.`],
                 finalExp: `ABC rectangle en A → AC = √(${sc.bc}² − ${sc.ab}²) = <strong>${sc.ac} cm</strong>.`
               };
             }
@@ -980,12 +1049,16 @@
           {
             id: 's1', label: '1. Périmètre IJK',
             gen: () => {
-              const per = pick([18, 22, 26, 30, 34]), half = per / 2;
+              const per = randInt(8, 25) * 2, half = per / 2;
               return {
                 enonce: `ABC a un périmètre de <strong>${per} cm</strong>. On joint les milieux I, J et K de ses 3 côtés. Quel est le <strong>périmètre du triangle IJK</strong> (en cm) ?`,
-                steps: [{ q: `Chaque côté de IJK vaut la moitié du côté opposé de ABC. Calcule ${per} ÷ 2 (en cm) :`, aide: `Divise ${per} par 2.`, kind: 'num', ans: String(half), unit: 'cm', exp: `Périmètre(IJK) = <strong>${half} cm</strong>.` }],
+                steps: [
+                  { q: '1) Chaque côté du triangle des milieux IJK vaut quelle fraction du côté opposé de ABC ?', aide: 'On applique trois fois le théorème de la droite des milieux.', kind: 'select', choices: ['La moitié (÷ 2)', 'Le tiers (÷ 3)', 'Le double (× 2)'], ans: 'La moitié (÷ 2)', exp: 'Chaque côté est divisé par 2, donc le périmètre total est divisé par 2.' },
+                  { q: `2) Calcule Périmètre(IJK) = ${per} ÷ 2 (en cm) :`, aide: `Divise ${per} par 2.`, kind: 'num', ans: String(half), unit: 'cm', exp: `Périmètre(IJK) = <strong>${half} cm</strong>.` }
+                ],
                 finalQ: 'Périmètre de IJK (en cm) :',
                 finalKind: 'num', finalAns: String(half), finalUnit: 'cm',
+                corrLines: ['Par le théorème de la droite des milieux appliqué aux 3 côtés :', `Périmètre(IJK) = ${fr('Périmètre(ABC)', 2)} = ${fr(per, 2)} = ${half} cm.`],
                 finalExp: `${per} ÷ 2 = <strong>${half} cm</strong>.`
               };
             }
@@ -1107,6 +1180,7 @@
    *    5 parties • 9 sous-compétences • 4 sections cours • D.S. A/B (12 items / 20 pts)
    * ======================================================================== */
   DATA['pensee-informatique-scratch'] = {
+    isExcellence: true,
     isDeep: true,
     retenir: 'Variable : « mettre x à a » ÉCRASE l’ancienne valeur ; « ajouter k à x » augmente x de k. Boucle « répéter n fois » répète uniquement les blocs À L’INTÉRIEUR. Polygone régulier à n côtés : angle EXTÉRIEUR = 360° ÷ n.',
     piege: '1) Ne JAMAIS confondre « mettre A à 12 » (remplace) et « ajouter 12 à A » (additionne) ! 2) Pour un triangle équilatéral (angles intérieurs 60°), le lutin tourne de 120° (= 360° ÷ 3), JAMAIS de 60° ! 3) Bien distinguer ce qui est DEDANS vs EN DEHORS d’une boucle répéter.',
@@ -1154,7 +1228,7 @@
           {
             id: 's1', label: '1. Suivre un script',
             gen: () => {
-              const x = pick([2, 3, 4, 5, 6]), mul = pick([2, 3, 4, 5]), add = pick([-7, -5, -4, 3, 6]);
+              const x = randInt(2, 9), mul = randInt(2, 6), add = (Math.random() < 0.5 ? -1 : 1) * randInt(2, 9);
               const s1 = x * mul, ans = s1 + add;
               return {
                 enonce: `On exécute ce script avec <strong>x = ${x}</strong>. Quelle valeur finale contient <strong>Résultat</strong> ?`,
@@ -1170,6 +1244,7 @@
                 ],
                 finalQ: 'Valeur finale de Résultat :',
                 finalKind: 'num', finalAns: String(ans),
+                corrLines: [`x = ${x}`, `Résultat = ${x} × ${mul} = ${s1}`, `Résultat = ${s1} + (${fmtS(add)}) = ${ans}.`],
                 finalExp: `${x} × ${mul} + (${fmtS(add)}) = <strong>${ans}</strong>.`
               };
             }
@@ -1177,10 +1252,8 @@
           {
             id: 's2', label: '2. Retrouver l’entrée x',
             gen: () => {
-              const sc = pick([
-                { mul: 3, add: -5, target: 10, x: 5 }, { mul: 4, add: -7, target: 21, x: 7 },
-                { mul: 5, add: -8, target: 27, x: 7 }, { mul: 3, add: 4, target: 19, x: 5 }
-              ]);
+              const sm = randInt(2, 6), sx = randInt(2, 9), sa = (Math.random() < 0.55 ? -1 : 1) * randInt(2, 9);
+              const sc = { mul: sm, add: sa, target: sm * sx + sa, x: sx };
               const back1 = sc.target - sc.add;
               return {
                 enonce: `Ce script calcule <strong>Résultat = x × ${sc.mul} + (${fmtS(sc.add)})</strong>. Quel nombre <strong>x</strong> faut-il saisir au départ pour obtenir <strong>${sc.target}</strong> ?`,
@@ -1195,6 +1268,7 @@
                 ],
                 finalQ: 'Nombre x à saisir au départ :',
                 finalKind: 'num', finalAns: String(sc.x),
+                corrLines: [`On traduit le script par l’équation : ${sc.mul}x ${sc.add >= 0 ? '+ ' + sc.add : '− ' + Math.abs(sc.add)} = ${sc.target}`, `${sc.mul}x = ${back1}`, `x = ${fr(back1, sc.mul)} = ${sc.x}.`],
                 finalExp: `${sc.mul}x = ${back1} → <strong>x = ${sc.x}</strong>.`
               };
             }
@@ -1209,7 +1283,7 @@
           {
             id: 's1', label: '1. Boucle additive',
             gen: () => {
-              const st0 = pick([4, 6, 10]), rep = pick([4, 5, 6]), step = pick([3, 4, -2]);
+              const st0 = randInt(2, 15), rep = randInt(3, 8), step = (Math.random() < 0.35 ? -1 : 1) * randInt(2, 6);
               const delta = rep * step, ans = st0 + delta;
               return {
                 enonce: 'Quelle est la valeur finale de <strong>S</strong> après cette boucle ?',
@@ -1224,6 +1298,7 @@
                 ],
                 finalQ: 'Valeur finale de S :',
                 finalKind: 'num', finalAns: String(ans),
+                corrLines: [`Valeur de départ : S = ${st0}.`, `La boucle ajoute ${fmtS(step)} exactement ${rep} fois : ${rep} × (${fmtS(step)}) = ${fmtS(delta)}.`, `Valeur finale : S = ${st0} + (${fmtS(delta)}) = ${ans}.`],
                 finalExp: `${st0} + ${rep} × (${fmtS(step)}) = <strong>${ans}</strong>.`
               };
             }
@@ -1238,9 +1313,13 @@
               ]);
               return {
                 enonce: sc.q,
-                steps: [{ q: 'Suis chaque tour de boucle pour calculer le résultat :', aide: 'Écris la valeur à chaque tour (Tour 1, Tour 2, Tour 3…).', kind: 'num', ans: String(sc.ans), unit: sc.u, exp: `${sc.steps} → <strong>${sc.ans} ${sc.u}</strong>.` }],
+                steps: [
+                  { q: '1) Dans cette boucle, la variable change-t-elle à CHAQUE tour de boucle ?', aide: 'Le bloc de mise à jour est situé À L’INTÉRIEUR de la pince « répéter ».', kind: 'select', choices: ['Oui, à chaque tour de boucle', 'Non, une seule fois à la fin'], ans: 'Oui, à chaque tour de boucle', exp: 'Oui : il faut noter l’évolution tour par tour (Tour 1, Tour 2, Tour 3…).' },
+                  { q: '2) Trace chaque tour sur ton brouillon et saisis le résultat final :', aide: 'Écris les valeurs successives (ex : 20, 30, 40, 50 ou 2, 4, 8, 16, 32).', kind: 'num', ans: String(sc.ans), unit: sc.u, exp: `${sc.steps} → <strong>${sc.ans} ${sc.u}</strong>.` }
+                ],
                 finalQ: `Résultat${sc.u ? ' (en ' + sc.u + ')' : ''} :`,
                 finalKind: 'num', finalAns: String(sc.ans), finalUnit: sc.u,
+                corrLines: ['Trace tour par tour :', `${sc.steps}${sc.u ? ' ' + sc.u : ''}.`],
                 finalExp: `${sc.steps} → <strong>${sc.ans} ${sc.u}</strong>.`
               };
             }
@@ -1275,6 +1354,7 @@
                 finalQ: 'Angle de rotation manquant (en °) :',
                 finalKind: 'num', finalAns: String(sc.ang), finalUnit: '°',
                 finalTraps: [{ match: sc.trap, msg: `⚠️ ${sc.trap}° est l’angle INTÉRIEUR ! Le lutin tourne de 360° ÷ ${sc.n} = ${sc.ang}° !` }],
+                corrLines: [`Pour un polygone régulier à ${sc.n} côtés :`, `Angle extérieur = 360° ÷ ${sc.n} = ${sc.ang}°.`, `Périmètre tracé = ${sc.n} × ${sc.l} = ${sc.n * sc.l} pas.`],
                 finalExp: `360° ÷ ${sc.n} = <strong>${sc.ang}°</strong> (périmètre ${sc.n * sc.l} pas).`
               };
             }
@@ -1289,7 +1369,7 @@
           {
             id: 's1', label: '1. Condition simple',
             gen: () => {
-              const x = pick([6, 8, 12, 14]);
+              const x = randInt(3, 18);
               const ok = x > 8, ans = ok ? (x + 10) : (x * 3);
               return {
                 enonce: `On exécute ce bloc conditionnel avec <strong>x = ${x}</strong>. Quelle valeur obtient <strong>R</strong> ?`,
@@ -1300,11 +1380,12 @@
                   { c: 'var', txt: 'mettre [R] à (x × 3)', indent: true }
                 ]),
                 steps: [
-                  { q: `La condition « ${x} > 8 » est-elle VRAIE ou FAUSSE ?`, aide: `Compare ${x} et 8 (attention : 8 > 8 est FAUX !).`, kind: 'choice', choices: ['VRAIE (alors)', 'FAUSSE (sinon)'], ans: ok ? 'VRAIE (alors)' : 'FAUSSE (sinon)', exp: ok ? 'VRAIE → x + 10.' : 'FAUSSE → x × 3.' },
+                  { q: `La condition « ${x} > 8 » est-elle VRAIE ou FAUSSE ?`, aide: `Compare ${x} et 8 (attention : 8 > 8 est FAUX !).`, kind: 'select', choices: ['VRAIE (alors)', 'FAUSSE (sinon)'], ans: ok ? 'VRAIE (alors)' : 'FAUSSE (sinon)', exp: ok ? 'VRAIE → x + 10.' : 'FAUSSE → x × 3.' },
                   { q: 'Valeur finale de R :', aide: ok ? `${x} + 10` : `${x} × 3`, kind: 'num', ans: String(ans), exp: `R = <strong>${ans}</strong>.` }
                 ],
                 finalQ: 'Valeur finale de R :',
                 finalKind: 'num', finalAns: String(ans),
+                corrLines: [`Test pour x = ${x} : la condition (${x} > 8) est ${ok ? 'VRAIE' : 'FAUSSE'}.`, ok ? `On exécute la branche « alors » : R = ${x} + 10 = ${ans}.` : `On exécute la branche « sinon » : R = ${x} × 3 = ${ans}.`],
                 finalExp: ok ? `${x} > 8 → ${x} + 10 = <strong>${ans}</strong>.` : `${x} ≤ 8 → ${x} × 3 = <strong>${ans}</strong>.`
               };
             }
@@ -1319,9 +1400,13 @@
               ]);
               return {
                 enonce: sc.q,
-                steps: [{ q: 'Oui ou Non ?', aide: 'ET = les deux vraies • OU = au moins une vraie.', kind: 'choice', choices: ['Oui', 'Non'], ans: sc.ans, exp: sc.why }],
+                steps: [
+                  { q: '1) Rappel logique : pour que (A ET B) soit vraie, que faut-il ?', aide: 'Distingue bien ET (les deux ensemble) et OU (au moins une des deux).', kind: 'select', choices: ['Les DEUX conditions doivent être vraies', 'Une seule suffit'], ans: 'Les DEUX conditions doivent être vraies', exp: 'ET exige les deux vraies ; OU exige au moins une vraie.' },
+                  { q: '2) Conclus pour la condition donnée : Oui ou Non ?', aide: 'Teste chaque partie avec la valeur de x.', kind: 'select', choices: ['Oui', 'Non'], ans: sc.ans, exp: sc.why }
+                ],
                 finalQ: 'Condition vraie ?',
-                finalKind: 'choice', finalChoices: ['Oui', 'Non'], finalAns: sc.ans,
+                finalKind: 'select', finalChoices: ['Oui', 'Non'], finalAns: sc.ans,
+                corrLines: [sc.why],
                 finalExp: sc.why
               };
             }
@@ -1349,9 +1434,13 @@
                   { c: 'var', txt: sc.b1 },
                   { c: 'var', txt: sc.b2 }
                 ]),
-                steps: [{ q: 'Choisis l’expression algébrique équivalente :', aide: 'Attention à l’ordre : si l’addition est faite AVANT la multiplication, il faut des parenthèses !', kind: 'choice', choices, ans: sc.good, exp: `Expression : <strong>${sc.good}</strong>.` }],
+                steps: [
+                  { q: '1) Faut-il mettre des parenthèses dans l’expression finale ?', aide: 'Si on fait une addition AVANT une multiplication, il faut des parenthèses !', kind: 'select', choices: ['Oui (addition avant multiplication)', 'Non (multiplication avant addition)'], ans: sc.good.includes('(') ? 'Oui (addition avant multiplication)' : 'Non (multiplication avant addition)', exp: sc.good.includes('(') ? 'L’addition est faite en premier, donc il faut des parenthèses !' : 'La multiplication est faite en premier : pas besoin de parenthèses.' },
+                  { q: '2) Choisis l’expression algébrique exacte :', aide: 'Suis les deux blocs dans l’ordre.', kind: 'select', choices, ans: sc.good, exp: `Expression : <strong>${sc.good}</strong>.` }
+                ],
                 finalQ: 'Expression littérale :',
-                finalKind: 'choice', finalChoices: choices, finalAns: sc.good,
+                finalKind: 'select', finalChoices: choices, finalAns: sc.good,
+                corrLines: [`Bloc 1 : ${sc.b1}`, `Bloc 2 : ${sc.b2}`, `Expression finale : ${sc.good}.`],
                 finalExp: `<strong>${sc.good}</strong>.`
               };
             }
@@ -1472,6 +1561,7 @@
    *    5 parties • 9 sous-compétences • 4 sections cours • D.S. A/B (12 items / 20 pts)
    * ======================================================================== */
   DATA['modeles-en-barres'] = {
+    isExcellence: true,
     isDeep: true,
     retenir: 'La modélisation en barres (Singapour) transforme un problème en schéma visuel de parts ÉGALES : 1) Retirer l’écart/constante au total ; 2) Compter TOUTES les parts égales ; 3) Diviser pour trouver 1 part ; 4) Répondre à la question exacte (petite ou grande part !).',
     piege: '1) « A a 3 fois plus que B et ensemble ils ont 64 € » → 3 + 1 = 4 parts égales (JAMAIS 3 !). 2) « A a 4 fois plus que B et 27 DE PLUS que B » → l’écart vaut 4 − 1 = 3 parts égales ! 3) Toujours vérifier son résultat en recomptant l’énoncé.',
@@ -1523,7 +1613,7 @@
           {
             id: 's1', label: '1. Trouver la petite part',
             gen: () => {
-              const sm = pick([14, 19, 21, 25]), diff = pick([6, 8, 10, 12]), tot = 2 * sm + diff;
+              const sm = randInt(10, 38), diff = randInt(2, 12) * 2, tot = 2 * sm + diff;
               return {
                 enonce: `Léo et Maya ont <strong>${tot} €</strong> ensemble. Maya a <strong>${diff} € de plus</strong> que Léo. Combien a <strong>Léo</strong> ?`,
                 svg: svgBarModel([
@@ -1536,6 +1626,7 @@
                 ],
                 finalQ: 'Somme de Léo (en €) :',
                 finalKind: 'num', finalAns: String(sm), finalUnit: '€',
+                corrLines: [`On retire l’écart au total : ${tot} − ${diff} = ${tot - diff} € (2 parts égales).`, `Part de Léo = ${tot - diff} ÷ 2 = ${sm} € (et Maya a ${sm + diff} €).`],
                 finalExp: `(${tot} − ${diff}) ÷ 2 = <strong>${sm} €</strong>.`
               };
             }
@@ -1543,7 +1634,7 @@
           {
             id: 's2', label: '2. Trouver la grande part',
             gen: () => {
-              const sm = pick([7, 15, 19, 22]), diff = pick([8, 12, 20, 40]), big = sm + diff, tot = sm + big;
+              const sm = randInt(8, 32), diff = randInt(3, 20) * 2, big = sm + diff, tot = sm + big;
               return {
                 enonce: `Une raquette et une balle coûtent <strong>${tot} €</strong>. La raquette coûte <strong>${diff} € de plus</strong> que la balle. Quel est le prix de la <strong>RAQUETTE</strong> ?`,
                 svg: svgBarModel([
@@ -1557,6 +1648,7 @@
                 finalQ: 'Prix de la raquette (en €) :',
                 finalKind: 'num', finalAns: String(big), finalUnit: '€',
                 finalTraps: [{ match: String(sm), msg: `⚠️ ${sm} € est le prix de la BALLE ! On demande la RAQUETTE (${sm} + ${diff} = ${big} €).` }],
+                corrLines: [`2 parts égales = ${tot} − ${diff} = ${tot - diff} €.`, `Prix de la balle = ${tot - diff} ÷ 2 = ${sm} €.`, `Prix de la raquette = ${sm} + ${diff} = ${big} € (vérif. : ${sm} + ${big} = ${tot} €).`],
                 finalExp: `Balle = ${sm} € → Raquette = ${sm} + ${diff} = <strong>${big} €</strong>.`
               };
             }
@@ -1571,7 +1663,7 @@
           {
             id: 's1', label: '1. Total connu (k + 1 parts)',
             gen: () => {
-              const k = pick([2, 3, 4]), one = pick([11, 12, 16, 20]), parts = k + 1, tot = one * parts;
+              const k = randInt(2, 5), one = randInt(6, 28), parts = k + 1, tot = one * parts;
               return {
                 enonce: `Un pull coûte <strong>${k} fois plus cher</strong> qu’un tee-shirt. Ensemble, ils coûtent <strong>${tot} €</strong>. Quel est le prix du <strong>tee-shirt</strong> ?`,
                 svg: svgBarModel([
@@ -1585,6 +1677,7 @@
                 finalQ: 'Prix du tee-shirt (en €) :',
                 finalKind: 'num', finalAns: String(one), finalUnit: '€',
                 finalTraps: [{ match: String(Math.round((tot / k) * 10) / 10), msg: `⚠️ Il y a ${k} + 1 = ${parts} parts égales au total !` }],
+                corrLines: [`Nombre total de parts égales : 1 + ${k} = ${parts} parts.`, `Prix du tee-shirt (1 part) = ${tot} ÷ ${parts} = ${one} € (et Pull = ${k * one} €).`],
                 finalExp: `${tot} ÷ ${parts} = <strong>${one} €</strong>.`
               };
             }
@@ -1593,7 +1686,7 @@
             id: 's2', label: '2. Écart connu (k − 1 parts)',
             retenir: 'Si A a k fois plus que B et E de plus que B, alors E = (k − 1) parts égales !',
             gen: () => {
-              const k = pick([3, 4, 5]), one = pick([9, 15, 25, 40]), diffParts = k - 1, diffVal = one * diffParts;
+              const k = randInt(3, 6), one = randInt(6, 35), diffParts = k - 1, diffVal = one * diffParts;
               return {
                 enonce: `Maya a <strong>${k} fois plus</strong> de billes que Léo, et elle a <strong>${diffVal} billes DE PLUS</strong> que Léo. Combien Léo a-t-il de billes ?`,
                 svg: svgBarModel([
@@ -1607,6 +1700,7 @@
                 finalQ: 'Nombre de billes de Léo :',
                 finalKind: 'num', finalAns: String(one), finalUnit: 'billes',
                 finalTraps: [{ match: String(Math.round((diffVal / k) * 10) / 10), msg: `⚠️ L’écart « de plus » représente ${k} − 1 = ${diffParts} parts (pas ${k}) !` }],
+                corrLines: [`L’écart « de plus » correspond à ${k} − 1 = ${diffParts} parts égales.`, `1 part (Léo) = ${diffVal} ÷ ${diffParts} = ${one} billes (et Maya = ${k * one} billes).`],
                 finalExp: `${diffVal} ÷ ${diffParts} = <strong>${one} billes</strong>.`
               };
             }
@@ -1621,7 +1715,7 @@
           {
             id: 's1', label: '1. Retrouver le total',
             gen: () => {
-              const den = pick([4, 5, 6]), num = pick([2, 3].filter(v => v < den)), one = pick([7, 12, 15, 20]);
+              const den = randInt(4, 7), num = randInt(2, den - 1), one = randInt(5, 24);
               const known = num * one, tot = den * one;
               return {
                 enonce: `Les <strong>${fr(num, den)}</strong> d’une citerne représentent <strong>${known} L</strong>. Quelle est sa capacité <strong>TOTALE</strong> (en L) ?`,
@@ -1634,6 +1728,7 @@
                 ],
                 finalQ: 'Capacité totale (en L) :',
                 finalKind: 'num', finalAns: String(tot), finalUnit: 'L',
+                corrLines: [`${num} cases représentent ${known} L, donc 1 case = ${known} ÷ ${num} = ${one} L.`, `Capacité totale (${den} cases) = ${den} × ${one} = ${tot} L.`],
                 finalExp: `(${known} ÷ ${num}) × ${den} = <strong>${tot} L</strong>.`
               };
             }
@@ -1641,7 +1736,7 @@
           {
             id: 's2', label: '2. Trouver le reste',
             gen: () => {
-              const den = 5, num = pick([2, 3]), one = pick([7, 10, 15]), known = num * one, rem = (den - num) * one;
+              const den = 5, num = pick([2, 3]), one = randInt(4, 22), known = num * one, rem = (den - num) * one;
               return {
                 enonce: `Un randonneur a déjà parcouru les <strong>${fr(num, den)}</strong> d’un sentier, soit <strong>${known} km</strong>. Combien de <strong>km lui reste-t-il</strong> à marcher ?`,
                 svg: svgBarModel([
@@ -1653,6 +1748,7 @@
                 ],
                 finalQ: 'Distance restante (en km) :',
                 finalKind: 'num', finalAns: String(rem), finalUnit: 'km',
+                corrLines: [`${num} cases représentent ${known} km, donc 1 case = ${known} ÷ ${num} = ${one} km.`, `Il reste ${den - num} cases : ${den - num} × ${one} = ${rem} km.`],
                 finalExp: `1 case = ${one} km → ${den - num} cases restantes = <strong>${rem} km</strong>.`
               };
             }
@@ -1667,7 +1763,7 @@
           {
             id: 's1', label: '1. Résoudre ax + b = c',
             gen: () => {
-              const n = pick([3, 4, 5]), u = pick([4, 6, 8, 9]), ex = pick([6, 7, 9]), tot = n * u + ex;
+              const n = randInt(3, 6), u = randInt(4, 15), ex = randInt(3, 14), tot = n * u + ex;
               return {
                 enonce: `<strong>${n} articles identiques</strong> et 1 accessoire à <strong>${ex} €</strong> coûtent <strong>${tot} €</strong>. Prix d’1 article ?`,
                 svg: svgBarModel([
@@ -1679,6 +1775,7 @@
                 ],
                 finalQ: 'Prix d’un article (en €) :',
                 finalKind: 'num', finalAns: String(u), finalUnit: '€',
+                corrLines: [`Équation associée au schéma : ${n}x + ${ex} = ${tot}`, `${n}x = ${tot} − ${ex} = ${tot - ex}`, `x = ${tot - ex} ÷ ${n} = ${u} €.`],
                 finalExp: `${n}x + ${ex} = ${tot} → <strong>x = ${u} €</strong>.`
               };
             }
@@ -1693,10 +1790,9 @@
           {
             id: 's1', label: '1. Remonter par la fin',
             gen: () => {
-              const sc = pick([
-                { q: 'Léo dépense <strong>1/3</strong> de son argent, puis encore <strong>8 €</strong>. Il lui reste <strong>12 €</strong>. Combien avait-il AU DÉPART (en €) ?', remFracN: 2, remFracD: 3, sum2: 20, one: 10, ans: 30 },
-                { q: 'Maya dépense <strong>1/4</strong> de son argent, puis encore <strong>6 €</strong>. Il lui reste <strong>18 €</strong>. Combien avait-elle AU DÉPART (en €) ?', remFracN: 3, remFracD: 4, sum2: 24, one: 8, ans: 32 }
-              ]);
+              const fD = pick([3, 4, 5]), remN = fD - 1, oneU = randInt(6, 18), sum2 = remN * oneU;
+              const fixE = randInt(4, Math.min(14, sum2 - 4)), leftE = sum2 - fixE;
+              const sc = { q: `Léo dépense <strong>1/${fD}</strong> de son argent de poche, puis encore <strong>${fixE} €</strong>. Il lui reste <strong>${leftE} €</strong>. Combien avait-il AU DÉPART (en €) ?`, remFracN: remN, remFracD: fD, sum2, one: oneU, ans: fD * oneU };
               return {
                 enonce: sc.q,
                 steps: [
@@ -1705,6 +1801,7 @@
                 ],
                 finalQ: 'Somme de départ (en €) :',
                 finalKind: 'num', finalAns: String(sc.ans), finalUnit: '€',
+                corrLines: [`Les ${sc.remFracN}/${sc.remFracD} restants représentent ${sc.sum2} €.`, `Donc 1/${sc.remFracD} = ${sc.sum2} ÷ ${sc.remFracN} = ${sc.one} €.`, `Somme de départ (${sc.remFracD} parts) = ${sc.remFracD} × ${sc.one} = ${sc.ans} €.`],
                 finalExp: `${sc.remFracN}/${sc.remFracD} = ${sc.sum2} € → 1/${sc.remFracD} = ${sc.one} € → Départ = <strong>${sc.ans} €</strong>.`
               };
             }

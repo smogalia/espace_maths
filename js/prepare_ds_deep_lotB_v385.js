@@ -1,5 +1,5 @@
 /* ==========================================================================
- * 🏆 CONTENU APPROFONDI LOT B (v385) — 5 CHAPITRES AU STANDARD ★★ MANUEL
+ * 🏅 CONTENU EXCELLENCE ★★★ (v400) — LOT B (CH. 8, 9, 10, 12, 13)
  *   1. Ch. 8  — Statistiques (5 parties • 10 sous-compétences • D.S. A/B 14 items)
  *   2. Ch. 9  — Probabilités (5 parties • 10 sous-compétences • D.S. A/B 14 items)
  *   3. Ch. 10 — Espace & Volumes (5 parties • 10 sous-compétences • D.S. A/B 14 items)
@@ -13,6 +13,7 @@
   const DATA = (window.PH_PREP_DS_DATA = window.PH_PREP_DS_DATA || {});
 
   const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
+  const randInt = (min, max) => Math.floor(Math.random() * (max - min + 1)) + min;
   const gcd = (a, b) => { a = Math.abs(Math.round(a)); b = Math.abs(Math.round(b)); while (b) { const t = b; b = a % b; a = t; } return a || 1; };
   const fmtFr = (n, dec = 2) => { const p = Math.pow(10, dec); return String(Math.round(n * p) / p).replace('.', ','); };
   const fmtS = (n) => (n < 0 ? `−${fmtFr(Math.abs(n))}` : fmtFr(n));
@@ -110,6 +111,7 @@
    *    5 parties • 10 sous-compétences • 4 sections cours • D.S. A/B (14 items / 20 pts)
    * ======================================================================== */
   DATA['statistiques'] = {
+    isExcellence: true,
     isDeep: true,
     retenir: 'Moyenne pondérée = somme(valeur × effectif) ÷ effectif total N. Médiane = valeur centrale de la série RANGÉE dans l’ordre croissant (partage en deux moitiés égales). Étendue = Max − Min. Diagramme circulaire : angle = (eff ÷ N) × 360°.',
     piege: '1) Ne JAMAIS chercher la médiane sans avoir RANGÉ les valeurs dans l’ordre croissant ! 2) Pour la moyenne pondérée, diviser par l’EFFECTIF TOTAL (pas par le nombre de colonnes !). 3) La moyenne est très sensible aux valeurs extrêmes, pas la médiane.',
@@ -167,12 +169,10 @@
           {
             id: 's1', label: '1. Moyenne pondérée (SVG)',
             gen: () => {
-              const sc = pick([
-                { pairs: [{ val: 8, eff: 2 }, { val: 12, eff: 3 }, { val: 14, eff: 5 }], tot: 10, sum: 122, avg: 12.2 },
-                { pairs: [{ val: 10, eff: 2 }, { val: 14, eff: 3 }, { val: 16, eff: 5 }], tot: 10, sum: 142, avg: 14.2 },
-                { pairs: [{ val: 9, eff: 2 }, { val: 12, eff: 4 }, { val: 15, eff: 4 }], tot: 10, sum: 126, avg: 12.6 },
-                { pairs: [{ val: 6, eff: 1 }, { val: 10, eff: 3 }, { val: 16, eff: 4 }], tot: 8, sum: 100, avg: 12.5 }
-              ]);
+              const v1 = randInt(6, 10), v2 = v1 + randInt(2, 4), v3 = v2 + randInt(2, 4);
+              const e1 = randInt(1, 3), e2 = randInt(2, 4), e3 = 10 - e1 - e2;
+              const sumW = v1 * e1 + v2 * e2 + v3 * e3;
+              const sc = { pairs: [{ val: v1, eff: e1 }, { val: v2, eff: e2 }, { val: v3, eff: e3 }], tot: 10, sum: sumW, avg: Math.round((sumW / 10) * 100) / 100 };
               const naive = Math.round((sc.pairs.reduce((s, p) => s + p.val, 0) / sc.pairs.length) * 10) / 10;
               return {
                 enonce: 'Calcule la <strong>moyenne pondérée</strong> de cette série :',
@@ -185,6 +185,7 @@
                 finalQ: 'Moyenne pondérée :',
                 finalKind: 'num', finalAns: String(sc.avg), finalTol: 0.05,
                 finalTraps: [{ match: String(naive), msg: `⚠️ Tu as oublié les effectifs ! Il faut diviser la somme pondérée (${sc.sum}) par l’effectif total (${sc.tot}).` }],
+                corrLines: [`Effectif total : N = ${sc.pairs.map(p => p.eff).join(' + ')} = ${sc.tot}.`, `Somme pondérée = ${sc.pairs.map(p => `${p.val}×${p.eff}`).join(' + ')} = ${sc.sum}.`, `Moyenne = ${sc.sum} ÷ ${sc.tot} = ${fmtFr(sc.avg)}.`],
                 finalExp: `${sc.sum} ÷ ${sc.tot} = <strong>${fmtFr(sc.avg)}</strong>.`
               };
             }
@@ -193,12 +194,8 @@
             id: 's2', label: '2. Retrouver une note manquante',
             retenir: 'Total visé = (Nombre de notes) × (Moyenne visée). Note manquante = Total visé − Total actuel.',
             gen: () => {
-              const sc = pick([
-                { n: 4, curAvg: 13, target: 14, ans: 18 },
-                { n: 3, curAvg: 12, target: 13, ans: 16 },
-                { n: 4, curAvg: 11, target: 12, ans: 16 },
-                { n: 3, curAvg: 14, target: 15, ans: 18 }
-              ]);
+              const nM = pick([3, 4]), curA = randInt(10, 14), tgtA = curA + 1;
+              const sc = { n: nM, curAvg: curA, target: tgtA, ans: (nM + 1) * tgtA - nM * curA };
               const curTot = sc.n * sc.curAvg, tgtTot = (sc.n + 1) * sc.target;
               return {
                 enonce: `Un élève a <strong>${sc.curAvg} de moyenne</strong> sur ses <strong>${sc.n} premiers devoirs</strong>. Quelle note doit-il obtenir au <strong>${sc.n + 1}ᵉ devoir</strong> pour avoir exactement <strong>${sc.target} de moyenne</strong> ?`,
@@ -209,6 +206,7 @@
                 ],
                 finalQ: `Note nécessaire au ${sc.n + 1}ᵉ devoir :`,
                 finalKind: 'num', finalAns: String(sc.ans),
+                corrLines: [`Somme actuelle sur ${sc.n} devoirs : ${sc.n} × ${sc.curAvg} = ${curTot}.`, `Somme visée sur ${sc.n + 1} devoirs : ${sc.n + 1} × ${sc.target} = ${tgtTot}.`, `Note nécessaire = ${tgtTot} − ${curTot} = ${sc.ans}.`],
                 finalExp: `${tgtTot} − ${curTot} = <strong>${sc.ans}</strong>.`
               };
             }
@@ -223,11 +221,10 @@
           {
             id: 's1', label: '1. Effectif impair',
             gen: () => {
-              const sc = pick([
-                { raw: [14, 7, 19, 11, 13], s: [7, 11, 13, 14, 19], med: 13 },
-                { raw: [18, 9, 15, 6, 12], s: [6, 9, 12, 15, 18], med: 12 },
-                { raw: [8, 12, 11, 15, 12, 14, 19], s: [8, 11, 12, 12, 14, 15, 19], med: 12 }
-              ]);
+              const nImp = pick([5, 7]);
+              const rawImp = Array.from({ length: nImp }, () => randInt(5, 20));
+              const sImp = rawImp.slice().sort((a, b) => a - b);
+              const sc = { raw: rawImp, s: sImp, med: sImp[(nImp - 1) / 2] };
               return {
                 enonce: `Série en désordre (N = ${sc.raw.length}, impair) : <strong>${sc.raw.join(' ; ')}</strong>. Détermine la <strong>médiane</strong>.`,
                 steps: [
@@ -236,6 +233,7 @@
                 ],
                 finalQ: 'Médiane :',
                 finalKind: 'num', finalAns: String(sc.med),
+                corrLines: [`On range les ${sc.raw.length} valeurs dans l’ordre croissant :`, sc.s.join(' ≤ '), `N = ${sc.raw.length} (impair) : la médiane est la ${(sc.raw.length + 1) / 2}ᵉ valeur, soit ${sc.med}.`],
                 finalExp: `Série rangée : ${sc.s.join(' ≤ ')} → Médiane = <strong>${sc.med}</strong>.`
               };
             }
@@ -243,11 +241,9 @@
           {
             id: 's2', label: '2. Effectif pair',
             gen: () => {
-              const sc = pick([
-                { raw: [28, 24, 31, 25, 29, 30], s: [24, 25, 28, 29, 30, 31], v1: 28, v2: 29, med: 28.5 },
-                { raw: [18, 12, 15, 21, 14, 19], s: [12, 14, 15, 18, 19, 21], v1: 15, v2: 18, med: 16.5 },
-                { raw: [16, 8, 12, 18, 10, 14], s: [8, 10, 12, 14, 16, 18], v1: 12, v2: 14, med: 13 }
-              ]);
+              const rawP = Array.from({ length: 6 }, () => randInt(7, 28));
+              const sP = rawP.slice().sort((a, b) => a - b);
+              const sc = { raw: rawP, s: sP, v1: sP[2], v2: sP[3], med: (sP[2] + sP[3]) / 2 };
               return {
                 enonce: `Série de <strong>6 valeurs</strong> (N pair) : <strong>${sc.raw.join(' ; ')}</strong>. Détermine la <strong>médiane</strong>.`,
                 steps: [
@@ -256,6 +252,7 @@
                 ],
                 finalQ: 'Médiane :',
                 finalKind: 'num', finalAns: String(sc.med),
+                corrLines: ['On range les 6 valeurs dans l’ordre croissant :', sc.s.join(' ≤ '), `N = 6 (pair) : moyenne des 3ᵉ et 4ᵉ valeurs (${sc.v1} et ${sc.v2}) :`, `Médiane = (${sc.v1} + ${sc.v2}) ÷ 2 = ${fmtFr(sc.med)}.`],
                 finalExp: `(${sc.v1} + ${sc.v2}) ÷ 2 = <strong>${fmtFr(sc.med)}</strong>.`
               };
             }
@@ -270,11 +267,11 @@
           {
             id: 's1', label: '1. Tableau d’effectifs',
             gen: () => {
-              const sc = pick([
-                { pairs: [{ val: 10, eff: 2 }, { val: 14, eff: 3 }, { val: 16, eff: 5 }], N: 10, r1: 5, r2: 6, v1: 14, v2: 16, med: 15 },
-                { pairs: [{ val: 8, eff: 2 }, { val: 12, eff: 3 }, { val: 14, eff: 5 }], N: 10, r1: 5, r2: 6, v1: 12, v2: 14, med: 13 },
-                { pairs: [{ val: 9, eff: 3 }, { val: 12, eff: 4 }, { val: 15, eff: 2 }], N: 9, r1: 5, r2: 5, v1: 12, v2: 12, med: 12 }
-              ]);
+              const tv1 = randInt(7, 10), tv2 = tv1 + randInt(2, 4), tv3 = tv2 + randInt(2, 4);
+              const isOddT = Math.random() < 0.45;
+              const sc = isOddT
+                ? { pairs: [{ val: tv1, eff: 3 }, { val: tv2, eff: 4 }, { val: tv3, eff: 2 }], N: 9, r1: 5, r2: 5, v1: tv2, v2: tv2, med: tv2 }
+                : { pairs: [{ val: tv1, eff: 2 }, { val: tv2, eff: 3 }, { val: tv3, eff: 5 }], N: 10, r1: 5, r2: 6, v1: tv2, v2: tv3, med: (tv2 + tv3) / 2 };
               return {
                 enonce: `Détermine la <strong>médiane</strong> de cette série donnée par effectifs (déjà triée par notes croissantes) :`,
                 svg: svgStatBars(sc.pairs, 'Notes (en bas) • Effectifs (en haut)'),
@@ -284,6 +281,7 @@
                 ],
                 finalQ: 'Médiane de la série :',
                 finalKind: 'num', finalAns: String(sc.med),
+                corrLines: [`Effectif total : N = ${sc.N}.`, sc.N % 2 === 0 ? `N est pair : moyenne des valeurs de rangs ${sc.r1} (${sc.v1}) et ${sc.r2} (${sc.v2}) :` : `N est impair : la médiane est la valeur de rang ${sc.r1} :`, `Médiane = ${sc.med}.`],
                 finalExp: `N = ${sc.N} → Médiane = <strong>${sc.med}</strong>.`
               };
             }
@@ -298,7 +296,7 @@
           {
             id: 's1', label: '1. Étendue Max − Min',
             gen: () => {
-              const vals = pick([[8, 14, 19, 6, 12], [11, 17, 9, 14, 18], [22, 18, 31, 25, 19]]);
+              const vals = Array.from({ length: 6 }, () => randInt(5, 34));
               const mn = Math.min(...vals), mx = Math.max(...vals), et = mx - mn;
               return {
                 enonce: `Calcule l’<strong>étendue</strong> de la série : <strong>${vals.join(' ; ')}</strong>.`,
@@ -309,6 +307,7 @@
                 ],
                 finalQ: 'Étendue :',
                 finalKind: 'num', finalAns: String(et),
+                corrLines: [`Valeur maximale : Max = ${mx}  •  Valeur minimale : Min = ${mn}.`, `Étendue = Max − Min = ${mx} − ${mn} = ${et}.`],
                 finalExp: `${mx} − ${mn} = <strong>${et}</strong>.`
               };
             }
@@ -323,10 +322,8 @@
           {
             id: 's1', label: '1. Fréquence & Angle 360°',
             gen: () => {
-              const sc = pick([
-                { eff: 12, tot: 40, pct: 30, ang: 108 }, { eff: 15, tot: 60, pct: 25, ang: 90 },
-                { eff: 9, tot: 60, pct: 15, ang: 54 }, { eff: 18, tot: 45, pct: 40, ang: 144 }
-              ]);
+              const totA = pick([20, 40, 60, 80, 120]), pctA = pick([15, 20, 25, 30, 35, 40, 45, 50, 60, 75].filter(v => (totA * v) % 100 === 0 && (360 * v) % 100 === 0));
+              const sc = { eff: (totA * pctA) / 100, tot: totA, pct: pctA, ang: (360 * pctA) / 100 };
               return {
                 enonce: `Sur <strong>${sc.tot} élèves</strong>, <strong>${sc.eff}</strong> choisissent l’option sport. Calcule l’<strong>angle</strong> sur un diagramme circulaire (360°).`,
                 steps: [
@@ -336,6 +333,7 @@
                 finalQ: 'Angle du secteur (en °) :',
                 finalKind: 'num', finalAns: String(sc.ang), finalUnit: '°',
                 finalTraps: [{ match: String(sc.pct), msg: `⚠️ ${sc.pct} est la fréquence en %, pas l’angle ! Multiplie par 360°.` }],
+                corrLines: [`Fréquence = ${fr(sc.eff, sc.tot)} = ${fmtFr(sc.pct / 100)} = ${sc.pct} %.`, `Angle du secteur = ${fmtFr(sc.pct / 100)} × 360° = ${sc.ang}°.`],
                 finalExp: `(${sc.eff} ÷ ${sc.tot}) × 360° = <strong>${sc.ang}°</strong>.`
               };
             }
@@ -462,6 +460,7 @@
    *    5 parties • 10 sous-compétences • 4 sections cours • D.S. A/B (14 items / 20 pts)
    * ======================================================================== */
   DATA['probabilites'] = {
+    isExcellence: true,
     isDeep: true,
     retenir: 'Une probabilité est toujours comprise entre 0 (impossible) et 1 (certain). Équiprobabilité : p(A) = issues favorables ÷ issues totales. Événement contraire : p(non A) = 1 − p(A). Deux épreuves : n₁ × n₂ issues.',
     piege: '1) Une probabilité ne dépasse JAMAIS 1 et n’est JAMAIS négative ! 2) Avec 2 dés à 6 faces, il y a 6 × 6 = 36 issues (pas 12 !). 3) Ne pas confondre « A ET B » (les deux conditions ensemble) et « A OU B ».',
@@ -515,7 +514,7 @@
           {
             id: 's1', label: '1. Probabilité dans une urne',
             gen: () => {
-              const r = pick([2, 3, 4, 5]), b = pick([3, 4, 5, 6]), v = pick([1, 2, 3]);
+              const r = randInt(2, 6), b = randInt(2, 6), v = randInt(1, 5);
               const tot = r + b + v;
               const ask = pick([{ lbl: 'rouge', n: r }, { lbl: 'bleue', n: b }, { lbl: 'verte', n: v }]);
               const simp = frPlain(ask.n, tot), dec = String(Math.round((ask.n / tot) * 1000) / 1000);
@@ -528,6 +527,7 @@
                 ],
                 finalQ: `p(${ask.lbl}) (a/b) :`,
                 finalKind: 'num', finalAns: [simp, dec],
+                corrLines: [`Nombre total de boules : ${r} + ${b} + ${v} = ${tot}.`, `Équiprobabilité : p(${ask.lbl}) = ${fr(ask.n, tot)} = ${frSimp(ask.n, tot)}.`],
                 finalExp: `${ask.n}/${tot} = <strong>${frSimp(ask.n, tot)}</strong>.`
               };
             }
@@ -535,11 +535,9 @@
           {
             id: 's2', label: '2. Retrouver un effectif',
             gen: () => {
-              const sc = pick([
-                { tot: 20, p1: 0.35, p2: 0.40, p3: 0.25, ans: 5 },
-                { tot: 40, p1: 0.25, p2: 0.45, p3: 0.30, ans: 12 },
-                { tot: 50, p1: 0.20, p2: 0.50, p3: 0.30, ans: 15 }
-              ]);
+              const totB = pick([20, 40, 50, 60, 80, 100]);
+              const pc1 = randInt(2, 4) * 10, pc2 = randInt(2, 4) * 10, pc3 = 100 - pc1 - pc2;
+              const sc = { tot: totB, p1: pc1 / 100, p2: pc2 / 100, p3: pc3 / 100, ans: Math.round((totB * pc3) / 100) };
               return {
                 enonce: `Un sac contient <strong>${sc.tot} bonbons</strong> : fraise (p = ${fmtFr(sc.p1)}), citron (p = ${fmtFr(sc.p2)}) et menthe (le reste). Combien y a-t-il de bonbons à la <strong>menthe</strong> ?`,
                 steps: [
@@ -548,6 +546,7 @@
                 ],
                 finalQ: 'Nombre de bonbons à la menthe :',
                 finalKind: 'num', finalAns: String(sc.ans), finalUnit: 'bonbons',
+                corrLines: [`La somme des probabilités vaut 1 :`, `p(menthe) = 1 − (${fmtFr(sc.p1)} + ${fmtFr(sc.p2)}) = ${fmtFr(sc.p3)}.`, `Effectif = ${fmtFr(sc.p3)} × ${sc.tot} = ${sc.ans} bonbons.`],
                 finalExp: `p(menthe) = ${fmtFr(sc.p3)} → ${fmtFr(sc.p3)} × ${sc.tot} = <strong>${sc.ans} bonbons</strong>.`
               };
             }
@@ -562,14 +561,16 @@
           {
             id: 's1', label: '1. En décimal ou %',
             gen: () => {
-              const p = pick([0.15, 0.28, 0.35, 0.62, 0.74, 0.85]), ans = Math.round((1 - p) * 100) / 100;
+              const p = randInt(12, 88) / 100, ans = Math.round((1 - p) * 100) / 100;
               return {
                 enonce: `La probabilité d’un événement A est <strong>p(A) = ${fmtFr(p)}</strong>. Calcule <strong>p(non A)</strong>.`,
                 steps: [
-                  { q: `Calcule 1 − ${fmtFr(p)} :`, aide: `Complément à 1 de ${fmtFr(p)}.`, kind: 'num', ans: String(ans), exp: `p(non A) = <strong>${fmtFr(ans)}</strong>.` }
+                  { q: '1) Quelle formule relie un événement A et son contraire (non A) ?', aide: 'La somme des probabilités d’un événement et de son contraire vaut toujours 1.', kind: 'select', choices: ['p(non A) = 1 − p(A)', 'p(non A) = 1 + p(A)', 'p(non A) = 1 ÷ p(A)'], ans: 'p(non A) = 1 − p(A)', exp: 'p(non A) = 1 − p(A).' },
+                  { q: `2) Calcule 1 − ${fmtFr(p)} :`, aide: `Complément à 1 de ${fmtFr(p)}.`, kind: 'num', ans: String(ans), displayAns: fmtFr(ans), exp: `p(non A) = <strong>${fmtFr(ans)}</strong>.` }
                 ],
                 finalQ: 'p(non A) :',
                 finalKind: 'num', finalAns: String(ans),
+                corrLines: ['Propriété de l’événement contraire :', `p(non A) = 1 − p(A) = 1 − ${fmtFr(p)} = ${fmtFr(ans)}.`],
                 finalExp: `1 − ${fmtFr(p)} = <strong>${fmtFr(ans)}</strong>.`
               };
             }
@@ -577,15 +578,17 @@
           {
             id: 's2', label: '2. En fraction',
             gen: () => {
-              const sc = pick([{ n: 3, d: 8 }, { n: 2, d: 7 }, { n: 5, d: 12 }, { n: 4, d: 9 }]);
+              const fd = randInt(5, 15), fn = randInt(1, fd - 1); const sc = { n: fn, d: fd };
               const rn = sc.d - sc.n, ans = frPlain(rn, sc.d);
               return {
                 enonce: `On sait que <strong>p(A) = ${fr(sc.n, sc.d)}</strong>. Donne <strong>p(non A)</strong> sous forme de fraction irréductible <strong>a/b</strong>.`,
                 steps: [
-                  { q: `Calcule 1 − ${sc.n}/${sc.d} = (${sc.d} − ${sc.n}) / ${sc.d} (forme a/b) :`, aide: `1 = ${sc.d}/${sc.d}.`, kind: 'num', ans, exp: `p(non A) = <strong>${frSimp(rn, sc.d)}</strong>.` }
+                  { q: `1) Pour soustraire ${sc.n}/${sc.d} à 1, comment écris-tu 1 sous forme de fraction sur ${sc.d} ? (numérateur)`, aide: `1 = ${sc.d}/${sc.d}.`, kind: 'num', ans: String(sc.d), exp: `1 = ${fr(sc.d, sc.d)}.` },
+                  { q: `2) Calcule ${fr(sc.d, sc.d)} − ${fr(sc.n, sc.d)} (forme irréductible a/b) :`, aide: `(${sc.d} − ${sc.n}) / ${sc.d}.`, kind: 'num', ans, displayAns: ans, exp: `p(non A) = <strong>${frSimp(rn, sc.d)}</strong>.` }
                 ],
                 finalQ: 'p(non A) (a/b) :',
                 finalKind: 'num', finalAns: ans,
+                corrLines: [`p(non A) = 1 − ${fr(sc.n, sc.d)} = ${fr(sc.d, sc.d)} − ${fr(sc.n, sc.d)} = ${frSimp(rn, sc.d)}.`],
                 finalExp: `${fr(sc.d, sc.d)} − ${fr(sc.n, sc.d)} = <strong>${frSimp(rn, sc.d)}</strong>.`
               };
             }
@@ -615,6 +618,7 @@
                 ],
                 finalQ: 'Probabilité (a/b) :',
                 finalKind: 'num', finalAns: [simp, dec],
+                corrLines: [`Issues favorables : {${sc.favs.join(' ; ')}} (${sc.favs.length} issues sur ${sc.maxN}).`, `Probabilité = ${fr(sc.favs.length, sc.maxN)} = ${frSimp(sc.favs.length, sc.maxN)}.`],
                 finalExp: `{${sc.favs.join(' ; ')}} → ${sc.favs.length}/${sc.maxN} = <strong>${frSimp(sc.favs.length, sc.maxN)}</strong>.`
               };
             }
@@ -645,6 +649,7 @@
                 ],
                 finalQ: 'Probabilité (a/b) :',
                 finalKind: 'num', finalAns: [simp, dec],
+                corrLines: [`Nombre total de couples équiprobables : ${sc.tot}.`, `Couples favorables : ${sc.expFav} (${sc.fav} cas).`, `Probabilité = ${fr(sc.fav, sc.tot)} = ${frSimp(sc.fav, sc.tot)}.`],
                 finalExp: `${sc.fav}/${sc.tot} = <strong>${frSimp(sc.fav, sc.tot)}</strong>.`
               };
             }
@@ -666,9 +671,13 @@
               ]);
               return {
                 enonce: `<strong>${it.q}</strong>`,
-                steps: [{ q: 'Oui ou Non ?', aide: 'Réfléchis aux propriétés fondamentales du hasard.', kind: 'choice', choices: ['Oui', 'Non'], ans: it.ans, exp: it.why }],
+                steps: [
+                  { q: '1) Quelle règle fondamentale du cours s’applique ici ?', aide: 'Rappel : le hasard n’a pas de mémoire, 0 ≤ p ≤ 1, et la fréquence se stabilise pour un très grand nombre d’essais.', kind: 'select', choices: ['0 ≤ p ≤ 1 • Pas de mémoire • Loi des grands nombres', 'Les tirages passés influencent le tirage suivant'], ans: '0 ≤ p ≤ 1 • Pas de mémoire • Loi des grands nombres', exp: 'Une probabilité est toujours entre 0 et 1, les tirages indépendants n’ont pas de mémoire, et la fréquence se stabilise autour de p quand N est très grand.' },
+                  { q: '2) Conclus : Oui ou Non ?', aide: 'Applique ce principe à la situation.', kind: 'select', choices: ['Oui', 'Non'], ans: it.ans, exp: it.why }
+                ],
                 finalQ: 'Oui ou Non ?',
-                finalKind: 'choice', finalChoices: ['Oui', 'Non'], finalAns: it.ans,
+                finalKind: 'select', finalChoices: ['Oui', 'Non'], finalAns: it.ans,
+                corrLines: [`Réponse : ${it.ans}.`, it.why],
                 finalExp: it.why
               };
             }
@@ -792,6 +801,7 @@
    *    5 parties • 10 sous-compétences • 4 sections cours • D.S. A/B (14 items / 20 pts)
    * ======================================================================== */
   DATA['espace-volumes'] = {
+    isExcellence: true,
     isDeep: true,
     retenir: 'Solides pointus (Pyramide & Cône) : V = (Aire de la base × h) ÷ 3. Conversions : 1 dm³ = 1 L • 1 m³ = 1 000 L • 1 000 cm³ = 1 L. Agrandissement/Réduction de rapport k : longueurs ×k, aires ×k², VOLUMES ×k³.',
     piege: '1) Ne JAMAIS oublier de DIVISER PAR 3 ! 2) Attention au DIAMÈTRE dans un cône (R = D ÷ 2 avant de calculer R²) ! 3) Tableau de volumes = 3 chiffres par colonne ! 4) Doubler les côtés multiplie le volume par 2³ = 8 (pas 2 !).',
@@ -848,7 +858,7 @@
           {
             id: 's1', label: '1. Calcul direct',
             gen: () => {
-              const l = pick([4, 5, 6, 7]), w = pick([4, 5, 6]), h = pick([6, 9, 12, 15]);
+              const l = randInt(3, 10), w = randInt(3, 9), h = randInt(2, 7) * 3;
               const aire = l * w, vol = (aire * h) / 3;
               return {
                 enonce: `Pyramide à base rectangulaire <strong>${l} cm × ${w} cm</strong> et de hauteur <strong>h = ${h} cm</strong>. Calcule son volume.`,
@@ -860,6 +870,7 @@
                 finalQ: 'Volume (en cm³) :',
                 finalKind: 'num', finalAns: String(vol), finalUnit: 'cm³',
                 finalTraps: [{ match: String(aire * h), msg: '⚠️ Tu as oublié de DIVISER PAR 3 !' }],
+                corrLines: [`Aire de la base rectangulaire = ${l} × ${w} = ${aire} cm².`, `Volume de la pyramide : V = ${fr('Aire base × h', 3)} = ${fr(`${aire} × ${h}`, 3)} = ${vol} cm³.`],
                 finalExp: `(${aire} × ${h}) ÷ 3 = <strong>${vol} cm³</strong>.`
               };
             }
@@ -867,7 +878,7 @@
           {
             id: 's2', label: '2. Retrouver la hauteur h',
             gen: () => {
-              const c = pick([4, 5, 6]), h = pick([6, 8, 9, 12]);
+              const c = randInt(3, 9), h = randInt(2, 6) * 3;
               const aire = c * c, vol = (aire * h) / 3;
               return {
                 enonce: `Une pyramide à base carrée de côté <strong>${c} cm</strong> a un volume de <strong>${vol} cm³</strong>. Quelle est sa <strong>hauteur h</strong> (en cm) ?`,
@@ -879,6 +890,7 @@
                 ],
                 finalQ: 'Hauteur h (en cm) :',
                 finalKind: 'num', finalAns: String(h), finalUnit: 'cm',
+                corrLines: [`Aire de la base carrée = ${c}² = ${aire} cm².`, `On a ${fr(`${aire} × h`, 3)} = ${vol}, donc ${aire} × h = 3 × ${vol} = ${3 * vol}.`, `h = ${3 * vol} ÷ ${aire} = ${h} cm.`],
                 finalExp: `(3 × ${vol}) ÷ ${aire} = <strong>${h} cm</strong>.`
               };
             }
@@ -893,7 +905,7 @@
           {
             id: 's1', label: '1. Piège Diamètre → kπ',
             gen: () => {
-              const r = pick([3, 6, 9, 12]), d = r * 2, h = pick([5, 6, 8, 10]);
+              const r = randInt(1, 5) * 3, d = r * 2, h = randInt(4, 14);
               const kPi = (r * r * h) / 3;
               return {
                 enonce: `Cône de <strong>DIAMÈTRE ${d} cm</strong> et de hauteur <strong>${h} cm</strong>. Son volume exact vaut <strong>k × π cm³</strong>. Trouve <em>k</em>.`,
@@ -905,6 +917,7 @@
                 finalQ: 'Valeur de k (V = kπ cm³) :',
                 finalKind: 'num', finalAns: String(kPi),
                 finalTraps: [{ match: String((d * d * h) / 3), msg: `⚠️ Tu as utilisé le DIAMÈTRE (${d}) au lieu du RAYON (${r}) !` }],
+                corrLines: [`Rayon du disque de base : R = ${d} ÷ 2 = ${r} cm.`, `Volume du cône : V = ${fr('π × R² × h', 3)} = ${fr(`π × ${r}² × ${h}`, 3)} = ${kPi}π cm³.`],
                 finalExp: `R = ${r} cm → (${r}² × ${h}) ÷ 3 = <strong>${kPi}</strong> (soit ${kPi}π cm³).`
               };
             }
@@ -927,9 +940,13 @@
               ]);
               return {
                 enonce: sc.q,
-                steps: [{ q: `Effectue la conversion (en ${sc.u}) :`, aide: `Règle : ${sc.rule} (1 dm³ = 1 L).`, kind: 'num', ans: sc.ans, unit: sc.u, exp: `<strong>${sc.ans.replace('.', ',')} ${sc.u}</strong>.` }],
+                steps: [
+                  { q: '1) Pour cette conversion entre unités de volume / capacité, quelle opération applique-t-on ?', aide: '1 m³ = 1 000 L • 1 dm³ = 1 L • 1 L = 1 000 cm³.', kind: 'select', choices: ['× 1 000', '÷ 1 000'], ans: sc.rule, exp: `On applique <strong>${sc.rule}</strong>.` },
+                  { q: `2) Donne le résultat exact (en ${sc.u}) :`, aide: `Effectue le calcul avec ${sc.rule}.`, kind: 'num', ans: sc.ans, displayAns: sc.ans.replace('.', ','), unit: sc.u, exp: `<strong>${sc.ans.replace('.', ',')} ${sc.u}</strong>.` }
+                ],
                 finalQ: `Résultat (en ${sc.u}) :`,
                 finalKind: 'num', finalAns: sc.ans, finalUnit: sc.u,
+                corrLines: ['Repères : 1 m³ = 1 000 L  •  1 dm³ = 1 L  •  1 L = 1 000 cm³.', `Opération (${sc.rule}) : résultat = ${sc.ans.replace('.', ',')} ${sc.u}.`],
                 finalExp: `${sc.rule} → <strong>${sc.ans.replace('.', ',')} ${sc.u}</strong>.`
               };
             }
@@ -944,7 +961,7 @@
           {
             id: 's1', label: '1. Agrandissement (k > 1)',
             gen: () => {
-              const k = pick([2, 3, 4]), v0 = pick([10, 15, 20, 25]);
+              const k = randInt(2, 5), v0 = randInt(2, 9) * 5;
               const k3 = k * k * k, v1 = v0 * k3;
               return {
                 enonce: `Un solide a un volume de <strong>${v0} cm³</strong>. On l’agrandit dans le rapport <strong>k = ${k}</strong>. Quel est le nouveau volume ?`,
@@ -955,6 +972,7 @@
                 finalQ: 'Nouveau volume (en cm³) :',
                 finalKind: 'num', finalAns: String(v1), finalUnit: 'cm³',
                 finalTraps: [{ match: String(v0 * k), msg: `⚠️ Multiplie par k³ (${k3}), pas par k (${k}) !` }],
+                corrLines: [`Dans un agrandissement de rapport k = ${k}, les volumes sont multipliés par k³ = ${k}³ = ${k3}.`, `V′ = ${v0} × ${k3} = ${v1} cm³.`],
                 finalExp: `${v0} × ${k}³ = <strong>${v1} cm³</strong>.`
               };
             }
@@ -962,7 +980,7 @@
           {
             id: 's2', label: '2. Réduction (k = 0,5)',
             gen: () => {
-              const v0 = pick([40, 80, 120, 160, 240]), v1 = v0 / 8;
+              const v0 = randInt(3, 35) * 8, v1 = v0 / 8;
               return {
                 enonce: `On réduit toutes les dimensions d’une pyramide de <strong>${v0} cm³</strong> par <strong>k = 0,5</strong> (on divise les longueurs par 2). Quel est le volume de la petite pyramide ?`,
                 steps: [
@@ -972,6 +990,7 @@
                 finalQ: 'Volume réduit (en cm³) :',
                 finalKind: 'num', finalAns: String(v1), finalUnit: 'cm³',
                 finalTraps: [{ match: String(v0 / 2), msg: '⚠️ Diviser les longueurs par 2 divise le VOLUME par 2³ = 8 (pas par 2) !' }],
+                corrLines: ['Dans une réduction de rapport k = 0,5, les volumes sont multipliés par 0,5³ = 0,125 (= 1/8).', `V′ = ${v0} × 0,125 = ${v0} ÷ 8 = ${v1} cm³.`],
                 finalExp: `${v0} × 0,5³ = ${v0} ÷ 8 = <strong>${v1} cm³</strong>.`
               };
             }
@@ -994,9 +1013,13 @@
               ]);
               return {
                 enonce: it.q,
-                steps: [{ q: 'Nombre entier :', aide: 'Base à n côtés → n+1 faces, n+1 sommets, 2n arêtes.', kind: 'num', ans: it.ans, exp: it.exp }],
+                steps: [
+                  { q: '1) Pour une pyramide dont la base est un polygone à n côtés, quelle formule donne le nombre d’arêtes et de faces ?', aide: 'Il y a 1 sommet principal au-dessus de la base.', kind: 'select', choices: ['n+1 faces, n+1 sommets, 2n arêtes', 'n faces, n sommets, n arêtes'], ans: 'n+1 faces, n+1 sommets, 2n arêtes', exp: 'Une pyramide à base de n côtés possède n+1 faces, n+1 sommets et 2n arêtes.' },
+                  { q: '2) Applique cette formule pour trouver le nombre demandé :', aide: 'Remplace n par le nombre de côtés de la base.', kind: 'num', ans: it.ans, exp: it.exp }
+                ],
                 finalQ: 'Réponse :',
                 finalKind: 'num', finalAns: it.ans,
+                corrLines: ['Pyramide à base de n côtés : n+1 faces, n+1 sommets, 2n arêtes.', it.exp],
                 finalExp: it.exp
               };
             }
@@ -1117,6 +1140,7 @@
    *    5 parties • 10 sous-compétences • 4 sections cours • D.S. A/B (13 items / 20 pts)
    * ======================================================================== */
   DATA['transformations'] = {
+    isExcellence: true,
     isDeep: true,
     retenir: 'Translation : glissement rectiligne sans tourner → M(x ; y) ↦ M′(x + Δx ; y + Δy). Rotation : définie par un centre O, un angle et un sens (horaire ↻ ou anti-horaire ↺), avec OM′ = OM. Les isométries conservent longueurs, angles, parallélisme et aires.',
     piege: '1) Ne pas confondre sens HORAIRE (↻, aiguilles d’une montre) et ANTI-HORAIRE (↺, sens inverse) ! 2) Une symétrie centrale est une rotation de 180° (elle ne retourne pas la figure, contrairement à la symétrie axiale). 3) Pour revenir de M′ à M, on fait le déplacement OPPOSÉ (−Δx ; −Δy).',
@@ -1166,8 +1190,8 @@
           {
             id: 's1', label: '1. Trouver l’image M′',
             gen: () => {
-              const x = pick([-3, -2, -1, 0, 1]), y = pick([-2, -1, 0, 1, 2]);
-              const dx = pick([2, 3, 4, -2].filter(v => Math.abs(x + v) <= 5));
+              const x = randInt(-3, 2), y = randInt(-2, 2);
+              const dx = pick([-3, -2, 2, 3, 4].filter(v => Math.abs(x + v) <= 5));
               const dy = pick([-3, -2, 2, 3].filter(v => Math.abs(y + v) <= 5));
               const nx = x + dx, ny = y + dy;
               return {
@@ -1179,6 +1203,7 @@
                 ],
                 finalQ: 'Nouvelle abscisse x′ de M′ :',
                 finalKind: 'num', finalAns: String(nx),
+                corrLines: [`Translation (${dx > 0 ? '+' + dx : dx} ; ${dy > 0 ? '+' + dy : dy}) appliquée à M(${x} ; ${y}) :`, `x′ = ${x} + (${dx}) = ${nx}`, `y′ = ${y} + (${dy}) = ${ny}`, `Donc M′(${nx} ; ${ny}).`],
                 finalExp: `<strong>M′(${nx} ; ${ny})</strong>.`
               };
             }
@@ -1186,16 +1211,18 @@
           {
             id: 's2', label: '2. Retrouver le départ M',
             gen: () => {
-              const nx = pick([1, 2, 3, 4]), ny = pick([-1, 0, 1, 2]);
-              const dx = pick([3, 4, 5]), dy = pick([-2, -1, 2]);
+              const nx = randInt(-2, 5), ny = randInt(-3, 4);
+              const dx = randInt(2, 7), dy = randInt(-4, 4) || 2;
               const x = nx - dx, y = ny - dy;
               return {
                 enonce: `Par la translation <strong>(+${dx} ; ${dy > 0 ? '+' + dy : dy})</strong>, le point M a pour image <strong>M′(${nx} ; ${ny})</strong>. Retrouve l’abscisse <strong>x</strong> du point de départ M.`,
                 steps: [
-                  { q: `Pour remonter de M′ vers M, on fait le déplacement OPPOSÉ. Calcule x = ${nx} − ${dx} :`, aide: `Inverse de +${dx} → on soustrait ${dx}.`, kind: 'num', ans: String(x), exp: `x = <strong>${x}</strong> (et y = ${ny} − (${dy}) = ${y} → M(${x} ; ${y})).` }
+                  { q: `1) Pour revenir de l’image M′ vers le point de départ M, quel déplacement horizontal applique-t-on (inverse de +${dx}) ?`, aide: 'Le déplacement inverse change le signe.', kind: 'select', choices: [`−${dx} (vers la gauche)`, `+${dx} (vers la droite)`], ans: `−${dx} (vers la gauche)`, exp: `Pour revenir en arrière, on fait −${dx}.` },
+                  { q: `2) Calcule donc l’abscisse x = ${nx} − ${dx} :`, aide: `Effectue ${nx} − ${dx}.`, kind: 'num', ans: String(x), displayAns: fmtS(x), exp: `x = <strong>${fmtS(x)}</strong> (et M(${x} ; ${y})).` }
                 ],
                 finalQ: 'Abscisse x du point de départ M :',
                 finalKind: 'num', finalAns: String(x),
+                corrLines: [`Déplacement inverse : (−${dx} ; ${-dy > 0 ? '+' + (-dy) : -dy}).`, `x = ${nx} − ${dx} = ${x}  et  y = ${ny} − (${dy}) = ${y}`, `Le point de départ est M(${x} ; ${y}).`],
                 finalExp: `M(${nx} − ${dx} ; ${ny} − (${dy})) = <strong>M(${x} ; ${y})</strong>.`
               };
             }
@@ -1224,6 +1251,7 @@
                 ],
                 finalQ: 'Angle total (en °) :',
                 finalKind: 'num', finalAns: String(sc.ang), finalUnit: '°',
+                corrLines: [`Un tour complet mesure 360°.`, `Angle d’1 cran : 360° ÷ ${sc.n} = ${sc.step}°.`, `Pour ${sc.crans} crans : ${sc.crans} × ${sc.step}° = ${sc.ang}°.`],
                 finalExp: `(360° ÷ ${sc.n}) × ${sc.crans} = <strong>${sc.ang}°</strong>.`
               };
             }
@@ -1238,9 +1266,13 @@
               ]);
               return {
                 enonce: sc.q,
-                steps: [{ q: 'Calcule la coordonnée demandée :', aide: 'Visualise le point sur les axes (x horizontal, y vertical) et fais-le pivoter autour de O(0;0).', kind: 'num', ans: String(sc.ans), exp: sc.exp }],
+                steps: [
+                  { q: '1) La coordonnée cherchée sera-t-elle positive ou négative ?', aide: 'Anti-horaire ↺ depuis +x monte vers +y ; horaire ↻ descend vers −y ; 180° inverse les deux signes.', kind: 'select', choices: ['positive (+)', 'négative (−)'], ans: sc.ans > 0 ? 'positive (+)' : 'négative (−)', exp: sc.ans > 0 ? 'Elle est positive (+).' : 'Elle est négative (−).' },
+                  { q: '2) Donne sa valeur exacte :', aide: 'La distance à O est conservée (OM′ = OM) !', kind: 'num', ans: String(sc.ans), displayAns: fmtS(sc.ans), exp: sc.exp }
+                ],
                 finalQ: 'Coordonnée demandée :',
                 finalKind: 'num', finalAns: String(sc.ans),
+                corrLines: [sc.exp],
                 finalExp: sc.exp
               };
             }
@@ -1264,9 +1296,13 @@
               const choices = ['Translation', 'Rotation', 'Symétrie centrale (180°)', 'Symétrie axiale'];
               return {
                 enonce: `Quelle transformation décrit cette situation ?<br><em>« ${it.desc} »</em>`,
-                steps: [{ q: 'Choisis la transformation :', aide: 'Glisse, pivote, demi-tour ou pliage ?', kind: 'choice', choices, ans: it.ans, exp: it.exp }],
+                steps: [
+                  { q: '1) La figure est-elle retournée comme dans un miroir ?', aide: 'Seule la symétrie axiale retourne la figure.', kind: 'select', choices: ['Oui (retournée / pliage)', 'Non (pas retournée)'], ans: it.ans === 'Symétrie axiale' ? 'Oui (retournée / pliage)' : 'Non (pas retournée)', exp: it.ans === 'Symétrie axiale' ? 'Retournement / pliage → symétrie axiale.' : 'Pas de retournement : translation, rotation ou symétrie centrale.' },
+                  { q: '2) Identifie précisément la transformation :', aide: 'Glissement rectiligne → Translation • Pivot → Rotation • 180° → Symétrie centrale • Pliage → Axiale.', kind: 'select', choices, ans: it.ans, exp: it.exp }
+                ],
                 finalQ: 'Transformation :',
-                finalKind: 'choice', finalChoices: choices, finalAns: it.ans,
+                finalKind: 'select', finalChoices: choices, finalAns: it.ans,
+                corrLines: [it.exp],
                 finalExp: it.exp
               };
             }
@@ -1281,7 +1317,7 @@
           {
             id: 's1', label: '1. Déduire par conservation',
             gen: () => {
-              const per = pick([18, 22, 26, 30]), aire = pick([16, 25, 32, 40]);
+              const per = randInt(14, 48), aire = randInt(12, 65);
               const tr = pick(['une translation', 'une rotation de 60°', 'une symétrie centrale']);
               return {
                 enonce: `Un polygone F′ est l’image d’un polygone F par <strong>${tr}</strong>. F a un périmètre de <strong>${per} cm</strong> et une aire de <strong>${aire} cm²</strong>.`,
@@ -1291,6 +1327,7 @@
                 ],
                 finalQ: 'Aire de l’image F′ (en cm²) :',
                 finalKind: 'num', finalAns: String(aire), finalUnit: 'cm²',
+                corrLines: [`F′ est l’image de F par ${tr}.`, 'Or cette transformation conserve les longueurs et les aires.', `Donc Périmètre(F′) = ${per} cm et Aire(F′) = ${aire} cm².`],
                 finalExp: `Conservation des aires → <strong>${aire} cm²</strong>.`
               };
             }
@@ -1305,15 +1342,16 @@
           {
             id: 's1', label: '1. Propriétés géométriques',
             gen: () => {
-              const ab = pick([5, 6, 7.5, 8, 9]);
+              const ab = randInt(7, 24) / 2;
               return {
                 enonce: `M′ est l’image de M par la translation qui transforme A en B, avec <strong>AB = ${fmtFr(ab)} cm</strong>.`,
                 steps: [
-                  { q: 'Que peut-on dire des droites (MM′) et (AB) ?', aide: 'Une translation glisse toujours parallèlement à (AB).', kind: 'choice', choices: ['Elles sont parallèles', 'Elles sont perpendiculaires', 'Elles se coupent en O'], ans: 'Elles sont parallèles', exp: '(MM′) // (AB).' },
+                  { q: 'Que peut-on dire des droites (MM′) et (AB) ?', aide: 'Une translation glisse toujours parallèlement à (AB).', kind: 'select', choices: ['Elles sont parallèles', 'Elles sont perpendiculaires', 'Elles se coupent en O'], ans: 'Elles sont parallèles', exp: '(MM′) // (AB).' },
                   { q: `Quelle est la longueur MM′ (en cm) ?`, aide: 'M glisse de la même longueur que AB.', kind: 'num', ans: String(ab), unit: 'cm', exp: `MM′ = AB = <strong>${fmtFr(ab)} cm</strong>.` }
                 ],
                 finalQ: 'Longueur MM′ (en cm) :',
                 finalKind: 'num', finalAns: String(ab), finalUnit: 'cm',
+                corrLines: ['M′ est l’image de M par la translation qui transforme A en B.', `Donc (MM′) // (AB) et MM′ = AB = ${fmtFr(ab)} cm.`],
                 finalExp: `(MM′) // (AB) et MM′ = AB = <strong>${fmtFr(ab)} cm</strong>.`
               };
             }
@@ -1438,6 +1476,7 @@
    *    5 parties • 10 sous-compétences • 4 sections cours • D.S. A/B (14 items / 20 pts)
    * ======================================================================== */
   DATA['grandeurs-composees'] = {
+    isExcellence: true,
     isDeep: true,
     retenir: 'v = d ÷ t • d = v × t • t = d ÷ v. Durées (BASE 60 !) : min → h (÷ 60) et h décimale → min (× 60). Vitesses : m/s → km/h (× 3,6) et km/h → m/s (÷ 3,6). Débit D = V ÷ t • Énergie E = P × t (kWh).',
     piege: '1) PIÈGE N° 1 AU BREVET : 2 h 15 min = 2,25 h (JAMAIS 2,15 h !) et 1,4 h = 1 h 24 min (JAMAIS 1 h 40 min !). 2) Vitesse moyenne d’un aller-retour = Distance TOTALE ÷ Temps TOTAL (JAMAIS la moyenne des 2 vitesses !).',
@@ -1488,10 +1527,8 @@
           {
             id: 's1', label: '1. h min → h décimales',
             gen: () => {
-              const sc = pick([
-                { h: 2, m: 15, dec: 2.25, trap: '2.15' }, { h: 1, m: 45, dec: 1.75, trap: '1.45' },
-                { h: 2, m: 30, dec: 2.5, trap: '2.3' }, { h: 1, m: 12, dec: 1.2, trap: '1.12' }, { h: 2, m: 24, dec: 2.4, trap: '2.24' }
-              ]);
+              const hh = randInt(1, 4), mm = pick([12, 15, 18, 24, 30, 36, 42, 45, 48]);
+              const sc = { h: hh, m: mm, dec: Math.round((hh + mm / 60) * 100) / 100, trap: `${hh}.${mm}` };
               const fm = Math.round((sc.m / 60) * 100) / 100;
               return {
                 enonce: `Convertis <strong>${sc.h} h ${sc.m} min</strong> en <strong>heures décimales</strong> :`,
@@ -1502,6 +1539,7 @@
                 finalQ: `Durée en heures décimales (h) :`,
                 finalKind: 'num', finalAns: String(sc.dec), finalUnit: 'h',
                 finalTraps: [{ match: sc.trap, msg: `⚠️ Base 60 ! ${sc.m} ÷ 60 = ${fmtFr(fm)}, donc ${fmtFr(sc.dec)} h !` }],
+                corrLines: [`1 heure = 60 minutes, donc ${sc.m} min = ${fr(sc.m, 60)} h = ${fmtFr(fm)} h.`, `${sc.h} h ${sc.m} min = ${sc.h} + ${fmtFr(fm)} = ${fmtFr(sc.dec)} h.`],
                 finalExp: `${sc.h} + ${sc.m}/60 = <strong>${fmtFr(sc.dec)} h</strong>.`
               };
             }
@@ -1509,18 +1547,18 @@
           {
             id: 's2', label: '2. h décimales → minutes',
             gen: () => {
-              const sc = pick([
-                { dec: 1.4, h: 1, rem: 0.4, m: 24, trap: '40' }, { dec: 2.2, h: 2, rem: 0.2, m: 12, trap: '20' },
-                { dec: 1.75, h: 1, rem: 0.75, m: 45, trap: '75' }, { dec: 2.3, h: 2, rem: 0.3, m: 18, trap: '30' }
-              ]);
+              const hh2 = randInt(1, 4), rem2 = pick([0.1, 0.2, 0.25, 0.3, 0.4, 0.6, 0.7, 0.75, 0.8]);
+              const sc = { dec: Math.round((hh2 + rem2) * 100) / 100, h: hh2, rem: rem2, m: Math.round(rem2 * 60), trap: String(Math.round(rem2 * 100)) };
               return {
                 enonce: `Convertis <strong>${fmtFr(sc.dec)} h</strong> en « ${sc.h} h <strong>?</strong> min ». Combien de minutes y a-t-il après ${sc.h} h ?`,
                 steps: [
-                  { q: `Multiplie la partie décimale (${fmtFr(sc.rem)}) par 60 :`, aide: `1 h = 60 min → ${fmtFr(sc.rem)} × 60.`, kind: 'num', ans: String(sc.m), unit: 'min', exp: `${fmtFr(sc.rem)} × 60 = <strong>${sc.m} min</strong> (${sc.h} h ${sc.m} min).` }
+                  { q: `1) Pour convertir la partie décimale (${fmtFr(sc.rem)} h) en minutes, par quel nombre multiplie-t-on ?`, aide: '1 heure contient 60 minutes (pas 100 !).', kind: 'select', choices: ['× 60', '× 100', '÷ 60'], ans: '× 60', exp: 'On multiplie toujours par 60 (base 60).' },
+                  { q: `2) Calcule ${fmtFr(sc.rem)} × 60 (en min) :`, aide: `Effectue ${fmtFr(sc.rem)} × 60.`, kind: 'num', ans: String(sc.m), unit: 'min', exp: `${fmtFr(sc.rem)} × 60 = <strong>${sc.m} min</strong>.` }
                 ],
                 finalQ: `Nombre de minutes après ${sc.h} h :`,
                 finalKind: 'num', finalAns: String(sc.m), finalUnit: 'min',
                 finalTraps: [{ match: sc.trap, msg: `⚠️ Piège décimal ! Multiplie ${fmtFr(sc.rem)} par 60 (pas par 100) → ${sc.m} min !` }],
+                corrLines: [`${fmtFr(sc.dec)} h = ${sc.h} h + ${fmtFr(sc.rem)} h`, `${fmtFr(sc.rem)} × 60 = ${sc.m} min`, `Donc ${fmtFr(sc.dec)} h = ${sc.h} h ${sc.m} min.`],
                 finalExp: `${fmtFr(sc.dec)} h = <strong>${sc.h} h ${sc.m} min</strong>.`
               };
             }
@@ -1535,10 +1573,8 @@
           {
             id: 's1', label: '1. Vitesse v = d ÷ t',
             gen: () => {
-              const sc = pick([
-                { d: 180, h: 2, m: 15, t: 2.25, v: 80 }, { d: 210, h: 2, m: 30, t: 2.5, v: 84 },
-                { d: 42, h: 1, m: 45, t: 1.75, v: 24 }, { d: 108, h: 1, m: 12, t: 1.2, v: 90 }
-              ]);
+              const hv = randInt(1, 3), mv = pick([15, 30, 45]), tv = hv + mv / 60, vv = randInt(5, 25) * 4;
+              const sc = { d: Math.round(vv * tv), h: hv, m: mv, t: tv, v: vv };
               return {
                 enonce: `Un véhicule parcourt <strong>${sc.d} km</strong> en <strong>${sc.h} h ${sc.m} min</strong>. Calcule sa vitesse moyenne (en km/h).`,
                 steps: [
@@ -1547,6 +1583,7 @@
                 ],
                 finalQ: 'Vitesse moyenne (en km/h) :',
                 finalKind: 'num', finalAns: String(sc.v), finalUnit: 'km/h',
+                corrLines: [`Durée : ${sc.h} h ${sc.m} min = ${sc.h} + ${fr(sc.m, 60)} = ${fmtFr(sc.t)} h.`, `v = ${fr('d', 't')} = ${fr(sc.d, fmtFr(sc.t))} = ${sc.v} km/h.`],
                 finalExp: `${sc.d} ÷ ${fmtFr(sc.t)} = <strong>${sc.v} km/h</strong>.`
               };
             }
@@ -1561,9 +1598,13 @@
               ]);
               return {
                 enonce: sc.q,
-                steps: [{ q: `Calcule la réponse (en ${sc.u}) :`, aide: sc.ask === 'd' ? 'd = v × t.' : 't = d ÷ v (en heures), puis × 60 pour convertir en minutes.', kind: 'num', ans: String(sc.ans), unit: sc.u, exp: sc.exp }],
+                steps: [
+                  { q: '1) Quelle formule du triangle Vitesse / Distance / Temps utilises-tu ?', aide: 'Distance = v × t ; Durée = d ÷ v.', kind: 'select', choices: ['d = v × t', 't = d ÷ v', 'v = d ÷ t'], ans: sc.ask === 'd' ? 'd = v × t' : 't = d ÷ v', exp: sc.ask === 'd' ? 'On utilise d = v × t.' : 'On utilise t = d ÷ v (puis × 60 pour convertir en minutes).' },
+                  { q: `2) Effectue le calcul (en ${sc.u}) :`, aide: sc.ask === 'd' ? 'Convertis d’abord la durée en heures puis multiplie par v.' : 'Calcule d ÷ v en heures, puis multiplie par 60.', kind: 'num', ans: String(sc.ans), unit: sc.u, exp: sc.exp }
+                ],
                 finalQ: `Réponse (en ${sc.u}) :`,
                 finalKind: 'num', finalAns: String(sc.ans), finalUnit: sc.u,
+                corrLines: [sc.ask === 'd' ? 'Formule : d = v × t.' : 'Formule : t = d ÷ v (puis conversion en minutes par × 60).', sc.exp],
                 finalExp: sc.exp
               };
             }
@@ -1578,12 +1619,16 @@
           {
             id: 's1', label: '1. m/s → km/h (× 3,6)',
             gen: () => {
-              const ms = pick([5, 6, 8, 10, 15, 25]), kmh = Math.round(ms * 3.6 * 10) / 10;
+              const ms = randInt(3, 30), kmh = Math.round(ms * 3.6 * 10) / 10;
               return {
                 enonce: `Convertis <strong>${ms} m/s</strong> en <strong>km/h</strong> :`,
-                steps: [{ q: `Calcule ${ms} × 3,6 (en km/h) :`, aide: 'm/s → km/h : on multiplie par 3,6.', kind: 'num', ans: String(kmh), unit: 'km/h', exp: `<strong>${fmtFr(kmh)} km/h</strong>.` }],
+                steps: [
+                  { q: '1) Pour passer de m/s en km/h, faut-il multiplier ou diviser par 3,6 ?', aide: 'Repère : 10 m/s = 36 km/h (le nombre en km/h est plus GRAND).', kind: 'select', choices: ['Multiplier par 3,6', 'Diviser par 3,6'], ans: 'Multiplier par 3,6', exp: 'm/s → km/h : on multiplie par 3,6.' },
+                  { q: `2) Calcule ${ms} × 3,6 (en km/h) :`, aide: `Multiplie ${ms} par 3,6.`, kind: 'num', ans: String(kmh), displayAns: fmtFr(kmh), unit: 'km/h', exp: `<strong>${fmtFr(kmh)} km/h</strong>.` }
+                ],
                 finalQ: 'Vitesse en km/h :',
                 finalKind: 'num', finalAns: String(kmh), finalUnit: 'km/h',
+                corrLines: ['1 m/s = 3,6 km/h.', `${ms} m/s = ${ms} × 3,6 = ${fmtFr(kmh)} km/h.`],
                 finalExp: `${ms} × 3,6 = <strong>${fmtFr(kmh)} km/h</strong>.`
               };
             }
@@ -1591,12 +1636,16 @@
           {
             id: 's2', label: '2. km/h → m/s (÷ 3,6)',
             gen: () => {
-              const kmh = pick([18, 36, 54, 72, 90, 108]), ms = kmh / 3.6;
+              const ms = randInt(4, 32), kmh = Math.round(ms * 3.6 * 10) / 10;
               return {
                 enonce: `Convertis <strong>${kmh} km/h</strong> en <strong>m/s</strong> :`,
-                steps: [{ q: `Calcule ${kmh} ÷ 3,6 (en m/s) :`, aide: 'km/h → m/s : on divise par 3,6.', kind: 'num', ans: String(ms), unit: 'm/s', exp: `<strong>${ms} m/s</strong>.` }],
+                steps: [
+                  { q: '1) Pour passer de km/h en m/s, faut-il multiplier ou diviser par 3,6 ?', aide: 'Repère : 36 km/h = 10 m/s (le nombre en m/s est plus PETIT).', kind: 'select', choices: ['Diviser par 3,6', 'Multiplier par 3,6'], ans: 'Diviser par 3,6', exp: 'km/h → m/s : on divise par 3,6.' },
+                  { q: `2) Calcule ${kmh} ÷ 3,6 (en m/s) :`, aide: `Divise ${kmh} par 3,6.`, kind: 'num', ans: String(ms), unit: 'm/s', exp: `<strong>${ms} m/s</strong>.` }
+                ],
                 finalQ: 'Vitesse en m/s :',
                 finalKind: 'num', finalAns: String(ms), finalUnit: 'm/s',
+                corrLines: ['1 m/s = 3,6 km/h.', `${kmh} km/h = ${kmh} ÷ 3,6 = ${ms} m/s.`],
                 finalExp: `${kmh} ÷ 3,6 = <strong>${ms} m/s</strong>.`
               };
             }
@@ -1611,12 +1660,16 @@
           {
             id: 's1', label: '1. Débit (L/min)',
             gen: () => {
-              const d = pick([10, 12, 15, 20]), t = pick([6, 8, 12, 15]), vol = d * t;
+              const d = randInt(6, 25), t = randInt(5, 20), vol = d * t;
               return {
                 enonce: `Un tuyau remplit <strong>${vol} L</strong> avec un débit de <strong>${d} L/min</strong>. Combien de <strong>minutes</strong> faut-il ?`,
-                steps: [{ q: `t = ${vol} ÷ ${d} (en min) :`, aide: 'Durée = Volume ÷ Débit.', kind: 'num', ans: String(t), unit: 'min', exp: `<strong>${t} min</strong>.` }],
+                steps: [
+                  { q: '1) Quelle formule donne la durée t à partir du Volume V et du Débit D ?', aide: 'Comme t = d ÷ v pour la vitesse, ici t = V ÷ D.', kind: 'select', choices: ['t = V ÷ D', 't = V × D', 't = D ÷ V'], ans: 't = V ÷ D', exp: 'Durée = Volume ÷ Débit.' },
+                  { q: `2) Calcule t = ${vol} ÷ ${d} (en min) :`, aide: `Divise ${vol} par ${d}.`, kind: 'num', ans: String(t), unit: 'min', exp: `<strong>${t} min</strong>.` }
+                ],
                 finalQ: 'Durée (en min) :',
                 finalKind: 'num', finalAns: String(t), finalUnit: 'min',
+                corrLines: [`t = ${fr('V', 'D')} = ${fr(vol, d)} = ${t} min.`],
                 finalExp: `${vol} ÷ ${d} = <strong>${t} min</strong>.`
               };
             }
@@ -1624,12 +1677,16 @@
           {
             id: 's2', label: '2. Énergie électrique (kWh)',
             gen: () => {
-              const p = pick([1.5, 2, 2.5, 3]), t = pick([1.5, 2, 2.5, 4]), e = Math.round(p * t * 100) / 100;
+              const p = randInt(2, 8) / 2, t = randInt(2, 10) / 2, e = Math.round(p * t * 100) / 100;
               return {
                 enonce: `Un appareil de puissance <strong>${fmtFr(p)} kW</strong> fonctionne pendant <strong>${fmtFr(t)} h</strong>. Quelle énergie (en <strong>kWh</strong>) consomme-t-il ?`,
-                steps: [{ q: `E = ${fmtFr(p)} × ${fmtFr(t)} (en kWh) :`, aide: 'E = P × t.', kind: 'num', ans: String(e), unit: 'kWh', exp: `<strong>${fmtFr(e)} kWh</strong>.` }],
+                steps: [
+                  { q: '1) Quelle formule donne l’énergie électrique E en kWh ?', aide: 'kW × h = kWh !', kind: 'select', choices: ['E = P × t', 'E = P ÷ t', 'E = P + t'], ans: 'E = P × t', exp: 'E = Puissance (kW) × Durée (h).' },
+                  { q: `2) Calcule E = ${fmtFr(p)} × ${fmtFr(t)} (en kWh) :`, aide: `Multiplie ${fmtFr(p)} par ${fmtFr(t)}.`, kind: 'num', ans: String(e), displayAns: fmtFr(e), unit: 'kWh', exp: `<strong>${fmtFr(e)} kWh</strong>.` }
+                ],
                 finalQ: 'Énergie (en kWh) :',
                 finalKind: 'num', finalAns: String(e), finalUnit: 'kWh',
+                corrLines: [`E = P × t = ${fmtFr(p)} × ${fmtFr(t)} = ${fmtFr(e)} kWh.`],
                 finalExp: `${fmtFr(p)} × ${fmtFr(t)} = <strong>${fmtFr(e)} kWh</strong>.`
               };
             }
@@ -1657,6 +1714,7 @@
                 finalQ: 'Vitesse moyenne globale (en km/h) :',
                 finalKind: 'num', finalAns: String(sc.ans), finalUnit: 'km/h',
                 finalTraps: [{ match: sc.trap, msg: `⚠️ Piège classique ! On ne fait PAS la moyenne des deux vitesses (${sc.trap}) : on divise la distance totale (${sc.dt} km) par le temps total !` }],
+                corrLines: ['Pour une vitesse moyenne globale, on divise toujours la distance TOTALE par le temps TOTAL :', `v = ${fr(sc.dt, sc.dt === 240 ? '3' : '4/3')} = ${sc.ans} km/h.`],
                 finalExp: `Distance totale (${sc.dt} km) ÷ Temps total = <strong>${sc.ans} km/h</strong>.`
               };
             }

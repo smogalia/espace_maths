@@ -397,6 +397,99 @@
           ]
         };
       }
+    },
+    {
+      id: 'thales_recip',
+      icon: '📏',
+      short: 'Réciproque / Contraposée de Thalès',
+      title: 'Prouver si deux droites sont parallèles (Thalès)',
+      gen() {
+        const isPar = Math.random() < 0.55;
+        const u = rInt(2, 5), v = u + rInt(2, 4), m1 = rInt(1, 2), m2 = rInt(2, 3);
+        const am = u * m1, ab = isPar ? v * m1 : (v * m1 + 1), an = u * m2, ac = v * m2;
+        const p1 = am * ac, p2 = ab * an;
+        return {
+          enonce: `Les points <strong>A, M, B</strong> d’une part et <strong>A, N, C</strong> d’autre part sont alignés <strong>dans le même ordre</strong> avec <strong>AM = ${am} cm</strong>, <strong>AB = ${ab} cm</strong>, <strong>AN = ${an} cm</strong> et <strong>AC = ${ac} cm</strong>. Les droites <strong>(MN)</strong> et <strong>(BC)</strong> sont-elles parallèles ?`,
+          isPar,
+          steps: [
+            { tag: '1. D’une part (1er produit en croix)', full: `D’une part : AM × AC = ${am} × ${ac} = ${p1}.`, tpl: `D’une part : AM × AC = ${am} × ${ac} = {0}.`, blanks: [{ ans: String(p1), ph: 'AM×AC', w: 66 }] },
+            { tag: '2. D’autre part (2e produit en croix)', full: `D’autre part : AB × AN = ${ab} × ${an} = ${p2}.`, tpl: `D’autre part : AB × AN = ${ab} × ${an} = {0}.`, blanks: [{ ans: String(p2), ph: 'AB×AN', w: 66 }] },
+            { tag: '3. Comparaison & Alignement', full: isPar ? `On constate que AM/AB = AN/AC et les points A, M, B et A, N, C sont alignés dans le même ordre.` : `On constate que ${p1} ≠ ${p2}, donc les quotients AM/AB et AN/AC ne sont pas égaux.`, tpl: isPar ? `Les produits en croix sont {0} et les points sont alignés dans le même ordre.` : `Les produits en croix sont {0}, donc AM/AB ≠ AN/AC.`, blanks: [{ ans: isPar ? 'egaux' : 'differents', alts: isPar ? ['égaux', 'identiques'] : ['différents', 'inegaux', 'inégaux'], ph: isPar ? 'égaux' : 'différents', w: 96 }] },
+            { tag: '4. Théorème & Conclusion', full: isPar ? `D’après la réciproque du théorème de Thalès, les droites (MN) et (BC) sont parallèles.` : `D’après la contraposée du théorème de Thalès, les droites (MN) et (BC) ne sont pas parallèles.`, tpl: `D’après la {0} du théorème de Thalès, les droites (MN) et (BC) {1} parallèles.`, blanks: [{ ans: isPar ? 'reciproque' : 'contraposee', alts: isPar ? ['réciproque'] : ['contraposée', 'consequence', 'conséquence'], ph: 'réciproque/contraposée', w: 120 }, { ans: isPar ? 'sont' : 'ne sont pas', alts: isPar ? ['sont'] : ['nesontpas'], ph: 'sont / ne sont pas', w: 95 }] }
+          ]
+        };
+      }
+    },
+    {
+      id: 'triangles_egaux',
+      icon: '🔺',
+      short: 'Triangles égaux (CCC / CAC)',
+      title: 'Démontrer que deux triangles sont égaux',
+      gen() {
+        const useCac = Math.random() < 0.5;
+        const l1 = rInt(4, 10), l2 = rInt(5, 11);
+        if (useCac) {
+          return {
+            enonce: `Deux segments <strong>[AB]</strong> et <strong>[CD]</strong> se coupent en leur milieu <strong>O</strong> (OA = OB = ${l1} cm et OC = OD = ${l2} cm). Démontre que les triangles <strong>OAC</strong> et <strong>OBD</strong> sont égaux (donc AC = BD).`,
+            cas: 'CAC',
+            steps: [
+              { tag: '1. Côtés égaux', full: `Dans OAC et OBD, on sait que OA = OB = ${l1} cm et OC = OD = ${l2} cm.`, tpl: `Dans OAC et OBD, on a OA = {0} et OC = {1}.`, blanks: [{ ans: 'OB', ph: 'OB', w: 58 }, { ans: 'OD', ph: 'OD', w: 58 }] },
+              { tag: '2. Angle compris', full: `Les angles ∠AOC et ∠BOD sont opposés par le sommet, donc ∠AOC = ∠BOD.`, tpl: `Les angles ∠AOC et ∠BOD sont {0} par le sommet, donc ils ont la même mesure.`, blanks: [{ ans: 'opposes', alts: ['opposés'], ph: 'opposés', w: 90 }] },
+              { tag: '3. Propriété (Cas CAC)', full: `Or deux triangles ayant un angle égal compris entre deux côtés deux à deux de même longueur (cas CAC) sont égaux.`, tpl: `Or deux triangles ayant 2 côtés égaux et l’angle compris égal (cas {0}) sont égaux.`, blanks: [{ ans: 'CAC', ph: 'CCC/CAC/ACA', w: 72 }] },
+              { tag: '4. Conclusion', full: `Donc les triangles OAC et OBD sont égaux, et leurs côtés homologues vérifient AC = BD.`, tpl: `Donc OAC et OBD sont égaux, et leurs côtés homologues vérifient AC = {0}.`, blanks: [{ ans: 'BD', alts: ['DB'], ph: 'BD', w: 58 }] }
+            ]
+          };
+        }
+        return {
+          enonce: `Dans un parallélogramme <strong>ABCD</strong> (AB = CD = ${l1} cm et BC = AD = ${l2} cm), on trace la diagonale <strong>[AC]</strong>. Démontre que les triangles <strong>ABC</strong> et <strong>CDA</strong> sont égaux.`,
+          cas: 'CCC',
+          steps: [
+            { tag: '1. Côtés opposés', full: `ABCD est un parallélogramme, donc AB = CD = ${l1} cm et BC = AD = ${l2} cm.`, tpl: `Dans le parallélogramme ABCD, on a AB = {0} et BC = {1}.`, blanks: [{ ans: 'CD', alts: ['DC'], ph: 'CD', w: 58 }, { ans: 'AD', alts: ['DA'], ph: 'AD', w: 58 }] },
+            { tag: '2. 3ᵉ égalité cachée', full: `De plus, le segment [AC] est un côté commun aux deux triangles ABC et CDA.`, tpl: `De plus, le segment [{0}] est un côté {1} aux deux triangles.`, blanks: [{ ans: 'AC', alts: ['CA'], ph: 'AC', w: 52 }, { ans: 'commun', ph: 'commun', w: 85 }] },
+            { tag: '3. Propriété (Cas CCC)', full: `Or deux triangles ayant leurs 3 côtés deux à deux de même longueur (cas CCC) sont égaux.`, tpl: `Or deux triangles ayant leurs 3 côtés deux à deux égaux (cas {0}) sont égaux.`, blanks: [{ ans: 'CCC', ph: 'CCC/CAC/ACA', w: 72 }] },
+            { tag: '4. Conclusion', full: `Donc les triangles ABC et CDA sont égaux (leurs angles homologues ∠B et ∠D sont égaux).`, tpl: `Donc ABC et CDA sont {0} (et ∠B = ∠D).`, blanks: [{ ans: 'egaux', alts: ['égaux', 'superposables'], ph: 'égaux', w: 82 }] }
+          ]
+        };
+      }
+    },
+    {
+      id: 'cercle_circonscrit',
+      icon: '⭕',
+      short: 'Cercle circonscrit → 90° + Pythagore',
+      title: 'Réciproque du cercle circonscrit & Calcul d’un côté',
+      gen() {
+        const bt = pick([[3, 4, 5], [5, 12, 13], [8, 15, 17]]);
+        const k = bt[0] === 3 ? rInt(2, 5) : 1;
+        const ab = bt[0] * k, ac = bt[1] * k, bc = bt[2] * k;
+        const diff = bc * bc - ab * ab;
+        return {
+          enonce: `Un point <strong>A</strong> appartient au cercle de <strong>diamètre [BC] = ${bc} cm</strong>, avec <strong>AB = ${ab} cm</strong>. Démontre que ABC est rectangle en A puis calcule <strong>AC</strong>.`,
+          steps: [
+            { tag: '1. Hypothèse (Cercle)', full: `Le triangle ABC est inscrit dans un cercle ayant pour diamètre le côté [BC].`, tpl: `Le triangle ABC est inscrit dans un cercle de {0} [BC].`, blanks: [{ ans: 'diametre', alts: ['diamètre'], ph: 'diamètre', w: 92 }] },
+            { tag: '2. Réciproque (Angle droit)', full: `Or tout triangle inscrit dans un cercle dont un côté est un diamètre est rectangle : donc ABC est rectangle en A.`, tpl: `Or un triangle inscrit dans un cercle de diamètre [BC] est {0} en {1}.`, blanks: [{ ans: 'rectangle', ph: 'rectangle', w: 96 }, { ans: 'A', ph: 'A', w: 46 }] },
+            { tag: '3. Pythagore', full: `D’après le théorème de Pythagore : AC² = BC² − AB² = ${bc}² − ${ab}² = ${diff}.`, tpl: `D’après Pythagore : AC² = BC² − AB² = ${bc}² − ${ab}² = {0}.`, blanks: [{ ans: String(diff), ph: 'AC²', w: 72 }] },
+            { tag: '4. Conclusion', full: `Comme AC > 0, AC = √${diff} = ${ac} cm.`, tpl: `Donc AC = √${diff} = {0} cm.`, blanks: [{ ans: String(ac), ph: 'AC', w: 64 }] }
+          ]
+        };
+      }
+    },
+    {
+      id: 'droite_milieux',
+      icon: '📐',
+      short: 'Droite des milieux (// et ÷ 2)',
+      title: 'Théorème de la droite des milieux',
+      gen() {
+        const bc = rInt(7, 25), ij = bc / 2;
+        return {
+          enonce: `Dans un triangle <strong>ABC</strong>, le point <strong>I</strong> est le milieu de <strong>[AB]</strong>, le point <strong>J</strong> est le milieu de <strong>[AC]</strong> et <strong>BC = ${bc} cm</strong>. Démontre que <strong>(IJ) // (BC)</strong> et calcule <strong>IJ</strong>.`,
+          steps: [
+            { tag: '1. Hypothèses (Les 2 milieux)', full: `Dans le triangle ABC, I est le milieu de [AB] et J est le milieu de [AC].`, tpl: `Dans le triangle ABC, I est le {0} de [AB] et J est le {1} de [AC].`, blanks: [{ ans: 'milieu', ph: 'milieu', w: 78 }, { ans: 'milieu', ph: 'milieu', w: 78 }] },
+            { tag: '2. Théorème', full: `D’après le théorème de la droite des milieux :`, tpl: `D’après le théorème de la droite des {0} :`, blanks: [{ ans: 'milieux', ph: 'milieux', w: 84 }] },
+            { tag: '3. Parallélisme', full: `La droite (IJ) est parallèle à la droite (BC).`, tpl: `Les droites (IJ) et (BC) sont {0}.`, blanks: [{ ans: 'paralleles', alts: ['parallèles'], ph: 'parallèles', w: 96 }] },
+            { tag: '4. Longueur IJ', full: `Et IJ = BC ÷ 2 = ${bc} ÷ 2 = ${fFr(ij)} cm.`, tpl: `Et IJ = BC ÷ {0} = ${bc} ÷ 2 = {1} cm.`, blanks: [{ ans: '2', ph: '2', w: 44 }, { ans: fFr(ij), alts: [String(ij)], ph: 'IJ', w: 66 }] }
+          ]
+        };
+      }
     }
   ];
 
@@ -414,8 +507,129 @@
     blankAllOk: false,
     solvedCount: 0,
     figClicked: null,
-    figOk: false
+    figOk: false,
+    triagePicked: [],
+    triageThm: '',
+    triageChecked: false,
+    triageOk: false
   };
+
+
+  const GEO_TRIAGE_MODELS = new Set([
+    'pyth_hyp', 'pyth_cote', 'pyth_recip', 'thales', 'thales_recip',
+    'cosinus', 'cosinus_angle', 'triangles_egaux', 'cercle_circonscrit', 'droite_milieux'
+  ]);
+
+  function buildGeometryTriage(modelId, cur) {
+    if (!GEO_TRIAGE_MODELS.has(modelId) || !cur) return null;
+    const thmList = [
+      'Théorème de Pythagore (direct)',
+      'Réciproque du théorème de Pythagore',
+      'Contraposée du théorème de Pythagore',
+      'Théorème de Thalès (direct)',
+      'Réciproque du théorème de Thalès',
+      'Contraposée du théorème de Thalès',
+      'Formule du cosinus (CAH)',
+      'Cas d’égalité des triangles (CCC / CAC)',
+      'Réciproque du cercle circonscrit + Pythagore',
+      'Théorème de la droite des milieux'
+    ];
+    let items = [], ans = '', explain = '';
+    if (modelId === 'pyth_hyp') {
+      items = [
+        { text: 'Le triangle ABC est rectangle en A', useful: true },
+        { text: 'On connaît les deux côtés de l’angle droit AB et AC', useful: true },
+        { text: 'On cherche la longueur de l’hypoténuse [BC]', useful: true },
+        { text: 'L’angle ∠B mesure environ 53° (donnée superflue)', useful: false, why: 'Avec 2 longueurs connues, Pythagore n’a pas besoin d’angle !' },
+        { text: 'La figure est tracée à l’échelle 1/2 sur le cahier', useful: false, why: 'L’échelle du dessin est hors-sujet pour le calcul théorique.' }
+      ];
+      ans = 'Théorème de Pythagore (direct)';
+      explain = 'Triangle rectangle connu + 2 côtés connus → Théorème de Pythagore direct (addition des carrés).';
+    } else if (modelId === 'pyth_cote') {
+      items = [
+        { text: 'Le triangle est rectangle (angle droit connu)', useful: true },
+        { text: 'On connaît l’hypoténuse et un côté de l’angle droit', useful: true },
+        { text: 'On cherche le 2ᵉ côté de l’angle droit', useful: true },
+        { text: 'Le périmètre d’un carré voisin mesure 24 cm', useful: false, why: 'Information totalement hors-sujet (intrus) !' },
+        { text: 'La hauteur issue de l’angle droit est tracée en pointillés', useful: false, why: 'Inutile pour appliquer Pythagore sur les 3 côtés.' }
+      ];
+      ans = 'Théorème de Pythagore (direct)';
+      explain = 'Triangle rectangle connu + hypoténuse connue → Théorème de Pythagore direct (soustraction des carrés).';
+    } else if (modelId === 'pyth_recip') {
+      const isR = /réciproque/i.test(cur.steps.map(s => s.full).join(' '));
+      items = [
+        { text: 'On connaît les 3 longueurs des côtés du triangle', useful: true },
+        { text: 'On ne sait PAS encore si le triangle est rectangle', useful: true },
+        { text: 'On repère le plus grand côté pour calculer son carré séparément', useful: true },
+        { text: 'Le triangle est colorié en bleu sur la feuille', useful: false, why: 'La couleur est un intrus sans intérêt mathématique.' },
+        { text: 'Le milieu d’un côté est nommé I', useful: false, why: 'Inutile pour tester l’égalité de Pythagore.' }
+      ];
+      ans = isR ? 'Réciproque du théorème de Pythagore' : 'Contraposée du théorème de Pythagore';
+      explain = isR ? 'Les 3 côtés vérifient l’égalité (D’une part = D’autre part) → Réciproque de Pythagore.' : 'L’égalité n’est pas vérifiée (D’une part ≠ D’autre part) → Contraposée de Pythagore.';
+    } else if (modelId === 'thales') {
+      items = [
+        { text: 'Les points A, M, B et A, N, C sont alignés', useful: true },
+        { text: 'Les droites (MN) et (BC) sont parallèles', useful: true },
+        { text: 'On connaît 3 longueurs et on cherche la 4ᵉ', useful: true },
+        { text: 'Le triangle ABC est isocèle de sommet A (donnée superflue)', useful: false, why: 'Thalès ne demande pas que le triangle soit isocèle.' },
+        { text: 'L’angle ∠A mesure 42°', useful: false, why: 'Aucun angle n’intervient dans le théorème de Thalès.' }
+      ];
+      ans = 'Théorème de Thalès (direct)';
+      explain = 'Alignements + parallélisme connus → Théorème de Thalès direct.';
+    } else if (modelId === 'thales_recip') {
+      const isP = !!cur.isPar;
+      items = [
+        { text: 'Les points A, M, B et A, N, C sont alignés dans le même ordre', useful: true },
+        { text: 'On connaît les 4 longueurs AM, AB, AN et AC', useful: true },
+        { text: 'On veut savoir si (MN) et (BC) sont parallèles', useful: true },
+        { text: 'On connaît la longueur du segment [MN] seul', useful: false, why: 'Pour la réciproque, on compare AM/AB et AN/AC (sans MN).' },
+        { text: 'La figure a une aire de 18 cm²', useful: false, why: 'L’aire ne sert pas à tester le parallélisme par Thalès.' }
+      ];
+      ans = isP ? 'Réciproque du théorème de Thalès' : 'Contraposée du théorème de Thalès';
+      explain = isP ? 'Quotients égaux + même ordre des points → Réciproque de Thalès.' : 'Quotients différents → Contraposée de Thalès.';
+    } else if (modelId === 'cosinus' || modelId === 'cosinus_angle') {
+      items = [
+        { text: 'Le triangle est rectangle (angle droit identifié)', useful: true },
+        { text: 'On identifie l’hypoténuse et le côté adjacent à l’angle aigu', useful: true },
+        { text: modelId === 'cosinus' ? 'On connaît un angle aigu et une longueur' : 'On connaît le côté adjacent et l’hypoténuse', useful: true },
+        { text: 'On connaît la couleur du rapporteur utilisé', useful: false, why: 'Information intruse !' },
+        { text: 'Le côté opposé à l’angle droit s’appelle [DE] dans un autre triangle', useful: false, why: 'Donnée parasite d’une autre figure.' }
+      ];
+      ans = 'Formule du cosinus (CAH)';
+      explain = 'Triangle rectangle + lien entre angle aigu, côté adjacent et hypoténuse → Formule du cosinus (CAH).';
+    } else if (modelId === 'triangles_egaux') {
+      items = [
+        { text: cur.cas === 'CAC' ? 'OA = OB et OC = OD (milieu O commun)' : 'AB = CD et BC = AD (côtés opposés du parallélogramme)', useful: true },
+        { text: cur.cas === 'CAC' ? '∠AOC et ∠BOD sont opposés par le sommet (égaux)' : '[AC] est un côté commun aux deux triangles', useful: true },
+        { text: 'On réunit 3 égalités formant le cas ' + cur.cas, useful: true },
+        { text: 'Les deux triangles ont les mêmes 3 angles sans aucune longueur (AAA)', useful: false, why: 'Piège AAA : les angles seuls ne prouvent PAS l’égalité !' },
+        { text: 'Le dessin est orienté vers la droite de la feuille', useful: false, why: 'L’orientation sur la feuille est un intrus.' }
+      ];
+      ans = 'Cas d’égalité des triangles (CCC / CAC)';
+      explain = `On réunit 3 égalités vérifiant le cas ${cur.cas} → les deux triangles sont égaux.`;
+    } else if (modelId === 'cercle_circonscrit') {
+      items = [
+        { text: 'Le point A appartient au cercle de diamètre [BC]', useful: true },
+        { text: 'On connaît le diamètre BC et le côté AB', useful: true },
+        { text: 'On prouve d’abord que ABC est rectangle en A avant de calculer AC', useful: true },
+        { text: 'Le périmètre du cercle vaut π × BC', useful: false, why: 'Inutile pour prouver l’angle droit ni pour calculer AC.' },
+        { text: 'Une corde quelconque [EF] mesure 3 cm', useful: false, why: 'Seul le DIAMÈTRE [BC] prouve l’angle droit !' }
+      ];
+      ans = 'Réciproque du cercle circonscrit + Pythagore';
+      explain = 'A sur le cercle de diamètre [BC] → ABC rectangle en A, puis théorème de Pythagore pour calculer AC.';
+    } else {
+      items = [
+        { text: 'I est le milieu du côté [AB]', useful: true },
+        { text: 'J est le milieu du côté [AC]', useful: true },
+        { text: 'On connaît la longueur du 3ᵉ côté BC', useful: true },
+        { text: 'Le triangle ABC a un angle ∠A de 54°', useful: false, why: 'Aucun angle n’est nécessaire pour la droite des milieux.' },
+        { text: 'On connaît la longueur du côté AB = 9 cm', useful: false, why: 'IJ dépend uniquement de BC (IJ = BC ÷ 2), pas de AB.' }
+      ];
+      ans = 'Théorème de la droite des milieux';
+      explain = 'Deux milieux dans un triangle → Théorème de la droite des milieux : (IJ) // (BC) et IJ = BC ÷ 2.';
+    }
+    return { items: shuffleArr(items), thmList, ans, explain };
+  }
 
   function startRedaction(modelId, isStudent, targetId, mode) {
     if (modelId) state.modelId = modelId;
@@ -448,6 +662,12 @@
     state.blankAllOk = false;
     state.figClicked = null;
     state.figOk = false;
+    state.cur.triage = buildGeometryTriage(m.id, state.cur);
+    if (state.mode === 'triage' && !state.cur.triage) state.mode = 'blanks';
+    state.triagePicked = [];
+    state.triageThm = '';
+    state.triageChecked = false;
+    state.triageOk = false;
     renderRedactionUI();
   }
 
@@ -507,9 +727,51 @@
 
   function revealRedacSolution() {
     if (!state.cur) return;
-    if (state.mode === 'order') {
+    if (state.mode === 'triage' && state.cur.triage) {
+      const tr = state.cur.triage;
+      const picked = new Set(state.triagePicked || []);
+      const thmOk = state.triageThm === tr.ans;
+      bodyHtml = `
+        <div style="font-size:0.85rem; font-weight:800; color:#475569;">🔍 <strong>Tri des données (Utiles vs Intrus) :</strong> coche UNIQUEMENT les 3 informations utiles à la démonstration (ignore les 2 intrus), puis sélectionne le bon théorème.</div>
+        <div style="display:flex; flex-direction:column; gap:7px;">
+          ${tr.items.map((it, i) => {
+            const isP = picked.has(i);
+            const right = (it.useful && isP) || (!it.useful && !isP);
+            const stCls = state.triageChecked
+              ? (right ? 'border-color:#16a34a; background:#f0fdf4;' : 'border-color:#dc2626; background:#fef2f2;')
+              : (isP ? 'border-color:#4f46e5; background:#eef2ff;' : 'border-color:#cbd5e1; background:#ffffff;');
+            return `<label style="display:flex; flex-direction:column; gap:3px; padding:9px 12px; border:2px solid; border-radius:11px; cursor:pointer; text-align:left; ${stCls}">
+              <span style="display:flex; align-items:center; gap:9px; font-size:0.9rem; font-weight:700; color:#0f172a;">
+                <input type="checkbox" ${isP ? 'checked' : ''} onchange="window.toggleRedacTriageItem(${i}, this.checked)">
+                <span>${esc(it.text)}</span>
+              </span>
+              ${state.triageChecked && !right ? `<span style="font-size:0.79rem; font-weight:800; color:#b91c1c; margin-left:24px;">${it.useful ? '❌ Donnée utile oubliée !' : `❌ Intrus coché : ${esc(it.why || 'donnée inutile ici.')}`}</span>` : ''}
+            </label>`;
+          }).join('')}
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center; padding:9px 12px; border:1.6px solid ${state.triageChecked ? (thmOk ? '#16a34a' : '#dc2626') : '#cbd5e1'}; border-radius:11px; background:#ffffff;">
+          <strong style="font-size:0.86rem; color:#1e1b4b;">🎯 Théorème à appliquer :</strong>
+          <select class="auto-select hub-select" style="flex:1; min-width:220px; padding:5px 9px; font-size:0.84rem;" onchange="window.setRedacTriageThm(this.value)">
+            <option value="">Choisir le théorème exact…</option>
+            ${tr.thmList.map(t => `<option value="${esc(t)}" ${state.triageThm === t ? 'selected' : ''}>${esc(t)}</option>`).join('')}
+          </select>
+        </div>
+        ${state.triageChecked ? `
+          <div style="padding:10px 13px; border-radius:10px; font-weight:800; font-size:0.88rem; ${state.triageOk ? 'background:#dcfce7; color:#14532d; border:1.5px solid #22c55e;' : 'background:#fef2f2; color:#991b1b; border:1.5px solid #fca5a5;'}">
+            ${state.triageOk ? `🏆 Parfait ! Tu as éliminé tous les intrus et choisi le bon théorème (+30 XP) : ${esc(tr.explain)}` : `🔎 Corrige les éléments en rouge${!thmOk ? ' et vérifie le théorème choisi' : ''} puis valide à nouveau.`}
+          </div>` : ''}
+        <div style="display:flex; gap:8px; flex-wrap:wrap; justify-content:center;">
+          <button type="button" class="btn btn-primary" onclick="window.checkRedacTriage()">✓ Vérifier mon tri</button>
+          <button type="button" class="btn btn-secondary" onclick="window.revealRedacSolution()">👁️ Corrigé</button>
+          <button type="button" class="btn btn-success" onclick="window.startRedaction('${m.id}', ${state.isStudent}, '${state.targetId}', 'blanks')">✍️ Rédiger la démonstration →</button>
+        </div>`;
+    } else if (state.mode === 'order') {
       state.orderIdx = state.cur.steps.map((_, i) => i);
       state.orderChecked = true;
+    } else if (state.mode === 'triage' && state.cur.triage) {
+      state.triagePicked = state.cur.triage.items.map((it, i) => it.useful ? i : -1).filter(i => i >= 0);
+      state.triageThm = state.cur.triage.ans;
+      state.triageChecked = true;
     } else {
       state.cur.steps.forEach((st, sIdx) => {
         st.blanks.forEach((bl, bIdx) => {
@@ -517,6 +779,38 @@
         });
       });
       state.blankResults = state.cur.steps.map(st => st.blanks.map(() => true));
+    }
+    renderRedactionUI();
+  }
+
+
+  function toggleRedacTriageItem(idx, checked) {
+    const set = new Set(state.triagePicked || []);
+    if (checked) set.add(idx); else set.delete(idx);
+    state.triagePicked = Array.from(set);
+    state.triageChecked = false;
+  }
+
+  function setRedacTriageThm(val) {
+    state.triageThm = val;
+    state.triageChecked = false;
+  }
+
+  function checkRedacTriage() {
+    if (!state.cur || !state.cur.triage) return;
+    const tr = state.cur.triage;
+    const picked = new Set(state.triagePicked || []);
+    let itemsOk = true;
+    tr.items.forEach((it, i) => {
+      if ((it.useful && !picked.has(i)) || (!it.useful && picked.has(i))) itemsOk = false;
+    });
+    const thmOk = state.triageThm === tr.ans;
+    state.triageChecked = true;
+    if (itemsOk && thmOk && !state.triageOk) {
+      state.triageOk = true;
+      recordRedacSuccess('tri_donnees');
+    } else if (!itemsOk || !thmOk) {
+      state.triageOk = false;
     }
     renderRedactionUI();
   }
@@ -681,8 +975,9 @@
           </select>
         </div>
         <div style="display:flex; gap:5px; flex-wrap:wrap; align-items:center;">
-          <button type="button" class="btn ${state.mode === 'order' ? 'btn-primary' : 'btn-secondary'}" style="padding:5px 10px; font-size:0.78rem;" onclick="window.startRedaction('${m.id}', ${state.isStudent}, '${state.targetId}', 'order')">🧩 1. Ordre des étapes</button>
-          <button type="button" class="btn ${state.mode === 'blanks' ? 'btn-primary' : 'btn-secondary'}" style="padding:5px 10px; font-size:0.78rem;" onclick="window.startRedaction('${m.id}', ${state.isStudent}, '${state.targetId}', 'blanks')">✍️ 2. Rédaction à trous</button>
+          ${state.cur.triage ? `<button type="button" class="btn ${state.mode === 'triage' ? 'btn-primary' : 'btn-secondary'}" style="padding:5px 10px; font-size:0.78rem;" onclick="window.startRedaction('${m.id}', ${state.isStudent}, '${state.targetId}', 'triage')">🔍 1. Trier (Utiles / Intrus)</button>` : ''}
+          <button type="button" class="btn ${state.mode === 'order' ? 'btn-primary' : 'btn-secondary'}" style="padding:5px 10px; font-size:0.78rem;" onclick="window.startRedaction('${m.id}', ${state.isStudent}, '${state.targetId}', 'order')">🧩 Ordre des étapes</button>
+          <button type="button" class="btn ${state.mode === 'blanks' ? 'btn-primary' : 'btn-secondary'}" style="padding:5px 10px; font-size:0.78rem;" onclick="window.startRedaction('${m.id}', ${state.isStudent}, '${state.targetId}', 'blanks')">✍️ Rédaction à trous</button>
           ${state.solvedCount > 0 ? `<span class="passport-pill" style="background:#dcfce7; color:#166534;">✅ ${state.solvedCount} réussie${state.solvedCount > 1 ? 's' : ''}</span>` : ''}
         </div>
       </div>
@@ -709,7 +1004,7 @@
     ov.innerHTML = `
       <div class="v195-modal-card" style="background:#ffffff; color:#0f172a; border-radius:18px; max-width:900px; width:100%; max-height:92vh; overflow:auto; padding:16px 20px; box-shadow:0 24px 60px rgba(0,0,0,0.5); display:flex; flex-direction:column; gap:12px;">
         <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1.5px solid #e2e8f0; padding-bottom:8px;">
-          <strong style="font-size:1.08rem;">✍️ Atelier TBI — Rédaction Guidée pas à pas (10 modèles 4<sup>e</sup>)</strong>
+          <strong style="font-size:1.08rem;">✍️ Atelier TBI — Rédaction Guidée pas à pas (18 modèles 4<sup>e</sup> + Tri Utiles/Intrus)</strong>
           <button type="button" class="btn btn-secondary" style="padding:4px 10px;" onclick="document.getElementById('redacTbiOverlay').style.display='none'">✕</button>
         </div>
         <div id="tbiRedacWrap" style="display:flex; flex-direction:column; gap:11px;"></div>
@@ -723,6 +1018,9 @@
   window.moveRedacStep = moveRedacStep;
   window.checkRedacOrder = checkRedacOrder;
   window.checkRedacBlanks = checkRedacBlanks;
+  window.toggleRedacTriageItem = toggleRedacTriageItem;
+  window.setRedacTriageThm = setRedacTriageThm;
+  window.checkRedacTriage = checkRedacTriage;
   window.revealRedacSolution = revealRedacSolution;
   window.openRedactionGuideeTbiModal = openRedactionGuideeTbiModal;
 
@@ -732,7 +1030,7 @@
       id: 'tool_redac_guidee',
       cat: '✍️ Méthode',
       icon: '✍️',
-      label: 'Rédaction Guidée pas à pas (10 modèles : Pythagore, Thalès, Cosinus, Fractions, Sciences…)',
+      label: 'Rédaction Guidée pas à pas (18 modèles : Pythagore, Thalès, Triangles égaux, Cercle, Tri Utiles/Intrus…)',
       kw: 'redaction guidee pythagore reciproque thales cosinus fractions ecriture scientifique vitesse equation etapes brevet',
       run: () => {
         if (document.getElementById('defisPanel') && typeof window.switchStudentTab === 'function') {

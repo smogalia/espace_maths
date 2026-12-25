@@ -530,7 +530,7 @@ const EX_STORAGE_PREFIX = 'paul_hermann_exerciceur_v1_';
       { kw: 'dnl english anglais vocabulaire audio bilingue', icon: '🇬🇧', label: 'Maths in English (Parcours DNL)', run: "clearStudentGlobalSearch(); defisSubTab='dnl'; switchStudentTab('defis'); scrollToStudentWorkspace('#stuDnlWrap');" },
       { kw: 'ceintures calcul mental tables cm1 cm2 6e 5e 4e dan', icon: '🥋', label: 'Ceintures de Calcul Multi-Niveaux', run: "clearStudentGlobalSearch(); defisSubTab='belts'; switchStudentTab('defis'); scrollToStudentWorkspace('#defisPanel');" },
       { kw: 'flashcards swipe anki cartes formules memoire', icon: '🃏', label: 'Flashcards Swipe & 3D', run: "clearStudentGlobalSearch(); defisSubTab='fc_swipe'; switchStudentTab('defis'); scrollToStudentWorkspace('#stuSwipeFcWrap');" },
-      { kw: 'redaction guidee demonstration pythagore thales cosinus', icon: '✍️', label: 'Rédaction guidée (14 modèles)', run: "clearStudentGlobalSearch(); defisSubTab='redaction'; switchStudentTab('defis'); scrollToStudentWorkspace('#defisPanel');" },
+      { kw: 'redaction guidee demonstration pythagore thales cosinus', icon: '✍️', label: 'Rédaction guidée (18 modèles + Tri Utiles/Intrus)', run: "clearStudentGlobalSearch(); defisSubTab='redaction'; switchStudentTab('defis'); scrollToStudentWorkspace('#defisPanel');" },
       { kw: 'duel duo 2 joueurs binome tablette', icon: '⚔️', label: 'Duel Local Duo (2 Joueurs)', run: "clearStudentGlobalSearch(); window.PH_V245 && window.PH_V245.openDuo();" },
       { kw: 'memento poche formulaire pdf imprimer cahier', icon: '📖', label: 'Mémento de Poche 4e (PDF A4)', run: "clearStudentGlobalSearch(); window.PH_V245 && window.PH_V245.openMementoPdf(false);" },
       { kw: 'cahier vacances livret revision 5 seances pdf imprimer brevet', icon: '☀️', label: 'Cahier de Vacances / Livret Révision (PDF)', run: "clearStudentGlobalSearch(); window.PH_LIVRET_264 && window.PH_LIVRET_264.open({scope:'unlocked'});" },
@@ -2371,7 +2371,7 @@ const EX_STORAGE_PREFIX = 'paul_hermann_exerciceur_v1_';
         </div>`;
     }
 
-    /* ---------- 🕵️ TROUVE L'ERREUR INTERACTIF (77 COPIES CLIQUABLES — v209) ---------- */
+    /* ---------- 🕵️ TROUVE L'ERREUR INTERACTIF (153 COPIES CLIQUABLES — v209) ---------- */
     const stuErrGame = {
       chFilter: 'all', cur: null, revealed: false,
       solved: 0, tries: 0, code: '',
@@ -4800,23 +4800,26 @@ const EX_STORAGE_PREFIX = 'paul_hermann_exerciceur_v1_';
 
       const mergedBanner = isTachesMerged ? `
         <div class="stu-merge-switch">
-          <strong style="font-size:0.84rem; color:#312e81;">🧩 Tâches Complexes (2 modes complémentaires) :</strong>
+          <strong style="font-size:0.84rem; color:#312e81;">🧩 Tâches Complexes :</strong>
           <div style="display:flex; gap:6px; flex-wrap:wrap;">
-            <button type="button" class="btn ${defisSubTab === 'tachecomp' ? 'btn-primary' : 'btn-secondary'}" style="padding:5px 11px; font-size:0.8rem;" onclick="defisSubTab='tachecomp'; renderDefisPanel();">⚡ Parcours interactifs (6 • XP &amp; Code)</button>
+            <button type="button" class="btn btn-primary" style="background:#6d28d9; border-color:#6d28d9; padding:5px 11px; font-size:0.8rem; font-weight:900;" onclick="window.PH_PREP_DS_356 && window.PH_PREP_DS_356.open((window.PH_ACCESS && window.PH_ACCESS.getCurrentChapter && window.PH_ACCESS.getCurrentChapter()) || 'nombres-relatifs', 'tache')">🧠 38 Tâches Complexes (Niv. 1 &amp; Brevet • 3 coups de pouce)</button>
+            <button type="button" class="btn ${defisSubTab === 'tachecomp' ? 'btn-primary' : 'btn-secondary'}" style="padding:5px 11px; font-size:0.8rem;" onclick="defisSubTab='tachecomp'; renderDefisPanel();">⚡ Parcours interactifs (6)</button>
             <button type="button" class="btn ${defisSubTab === 'taches' ? 'btn-primary' : 'btn-secondary'}" style="padding:5px 11px; font-size:0.8rem;" onclick="defisSubTab='taches'; renderDefisPanel();">📚 Banque complète (24 • Coups de pouce)</button>
           </div>
         </div>` : (isCopiesMerged ? `
         <div class="stu-merge-switch">
-          <strong style="font-size:0.84rem; color:#312e81;">🕵️ Analyser une Copie d’Élève (113 situations) :</strong>
+          <strong style="font-size:0.84rem; color:#312e81;">🕵️ Analyser une Copie d’Élève (189 situations) :</strong>
           <div style="display:flex; gap:6px; flex-wrap:wrap;">
-            <button type="button" class="btn ${defisSubTab === 'trouve_erreur' ? 'btn-primary' : 'btn-secondary'}" style="padding:5px 11px; font-size:0.8rem;" onclick="defisSubTab='trouve_erreur'; if(!stuErrGame.cur) nextStuErrCopy(); else renderDefisPanel();">🕵️ Trouve l’erreur (77 modèles)</button>
+            <button type="button" class="btn ${defisSubTab === 'trouve_erreur' ? 'btn-primary' : 'btn-secondary'}" style="padding:5px 11px; font-size:0.8rem;" onclick="defisSubTab='trouve_erreur'; if(!stuErrGame.cur) nextStuErrCopy(); else renderDefisPanel();">🕵️ Trouve l’erreur (153 modèles)</button>
             <button type="button" class="btn ${defisSubTab === 'copieerr' ? 'btn-primary' : 'btn-secondary'}" style="padding:5px 11px; font-size:0.8rem;" onclick="defisSubTab='copieerr'; renderDefisPanel();">🔍 Ligne fausse (36 copies • par thème)</button>
           </div>
         </div>` : (isExamsMerged ? `
         <div class="stu-merge-switch">
-          <strong style="font-size:0.84rem; color:#312e81;">📄 Examens Blancs (/20 — 2 formats) :</strong>
+          <strong style="font-size:0.84rem; color:#312e81;">📄 Examens Blancs (/20 &amp; /50) :</strong>
           <div style="display:flex; gap:6px; flex-wrap:wrap;">
-            <button type="button" class="btn ${defisSubTab === 'minibrevet' ? 'btn-primary' : 'btn-secondary'}" style="padding:5px 11px; font-size:0.8rem;" onclick="defisSubTab='minibrevet'; renderDefisPanel();">📄 Mini-Brevet 2 parties (/6 + /14)</button>
+            <button type="button" class="btn btn-primary" style="background:#15803d; border-color:#15803d; padding:5px 11px; font-size:0.8rem; font-weight:900;" onclick="window.PH_PREP_DS_356 && window.PH_PREP_DS_356.open((window.PH_ACCESS && window.PH_ACCESS.getCurrentChapter && window.PH_ACCESS.getCurrentChapter()) || 'nombres-relatifs', 'ds')">📘 38 D.S. Blancs A/B + Adapté Dys (/20)</button>
+            <button type="button" class="btn btn-secondary" style="border-color:#6d28d9; color:#5b21b6; padding:5px 11px; font-size:0.8rem; font-weight:800;" onclick="window.PH_DC50_356 && window.PH_DC50_356.open()">📄 Devoirs Communs 4e (/50)</button>
+            <button type="button" class="btn ${defisSubTab === 'minibrevet' ? 'btn-primary' : 'btn-secondary'}" style="padding:5px 11px; font-size:0.8rem;" onclick="defisSubTab='minibrevet'; renderDefisPanel();">📄 Mini-Brevet (/20)</button>
             <button type="button" class="btn ${defisSubTab === 'dsblanc' ? 'btn-primary' : 'btn-secondary'}" style="padding:5px 11px; font-size:0.8rem;" onclick="defisSubTab='dsblanc'; renderDefisPanel();">📝 DS Blanc par chapitre (/20)</button>
           </div>
         </div>` : ''));
@@ -4832,10 +4835,10 @@ const EX_STORAGE_PREFIX = 'paul_hermann_exerciceur_v1_';
           <button type="button" class="defis-subbtn ${isExamsMerged ? 'active' : ''}" onclick="defisSubTab='minibrevet'; renderDefisPanel();">📄 Examens Blancs (/20)</button>
           <button type="button" class="defis-subbtn ${defisSubTab === 'dictation' ? 'active' : ''}" onclick="defisSubTab='dictation'; renderDefisPanel();">🎙️ Calcul Dicté (Audio)</button>`,
         erreurs: `
-          <button type="button" class="defis-subbtn ${isCopiesMerged ? 'active' : ''}" onclick="defisSubTab='trouve_erreur'; if(!stuErrGame.cur) nextStuErrCopy(); else renderDefisPanel();">🕵️ Analyser une Copie (113)</button>
+          <button type="button" class="defis-subbtn ${isCopiesMerged ? 'active' : ''}" onclick="defisSubTab='trouve_erreur'; if(!stuErrGame.cur) nextStuErrCopy(); else renderDefisPanel();">🕵️ Analyser une Copie (189)</button>
           <button type="button" class="defis-subbtn ${defisSubTab === 'codages' ? 'active' : ''}" onclick="defisSubTab='codages'; renderDefisPanel();">📐 Lire les codages (20)</button>
           <button type="button" class="defis-subbtn ${defisSubTab === 'decortiquer' ? 'active' : ''}" onclick="defisSubTab='decortiquer'; renderDefisPanel();">🖍️ Décortiquer un problème (12)</button>
-          <button type="button" class="defis-subbtn ${isTachesMerged ? 'active' : ''}" onclick="defisSubTab='tachecomp'; renderDefisPanel();">🧩 Tâches Complexes (30)</button>
+          <button type="button" class="defis-subbtn ${isTachesMerged ? 'active' : ''}" onclick="defisSubTab='tachecomp'; renderDefisPanel();">🧩 Tâches Complexes (38 + 30)</button>
           <button type="button" class="defis-subbtn ${defisSubTab === 'pieges' ? 'active' : ''}" onclick="defisSubTab='pieges'; renderDefisPanel();">🎯 Pièges 4e (12)</button>
           <button type="button" class="defis-subbtn ${defisSubTab === 'vraifaux' ? 'active' : ''}" onclick="defisSubTab='vraifaux'; renderDefisPanel();">⚡ Vrai / Faux (30)</button>
           <button type="button" class="defis-subbtn ${defisSubTab === 'enigma' ? 'active' : ''}" onclick="defisSubTab='enigma'; renderDefisPanel();">💡 Énigme semaine</button>`,

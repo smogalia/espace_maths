@@ -35,7 +35,10 @@
 
   const extraCmdItems = [];
   window.registerCmdTool = function (item) {
-    if (item && item.id && !extraCmdItems.some(x => x.id === item.id)) extraCmdItems.push(item);
+    if (!item || !item.id) return;
+    const idx = extraCmdItems.findIndex(x => x.id === item.id);
+    if (idx >= 0) extraCmdItems[idx] = item;
+    else extraCmdItems.push(item);
   };
 
   function isStudentPortalPage() {
@@ -51,7 +54,7 @@
         { id: 'stu_tab_exos', cat: '🎮 Exos',      icon: '🎮', label: 'Exerciseurs Interactifs 4e (12 thèmes)', kw: 'exerciceurs entrainement interactif', run: () => window.switchStudentTab && window.switchStudentTab('exos') },
         { id: 'stu_tab_auto', cat: '⚡ Flash',     icon: '⚡', label: 'Automatismes Flash & Prépa DNB', kw: 'automatismes flash brevet dnb calcul mental', run: () => window.switchStudentTab && window.switchStudentTab('autos') },
         { id: 'stu_tab_jeux', cat: '🕹️ Jeux',      icon: '🕹️', label: 'Salle de Jeux Maths (Solo / Duo)', kw: 'jeux morpion puissance 4 cadenas memory', run: () => window.switchStudentTab && window.switchStudentTab('jeux') },
-        { id: 'stu_manip',    cat: '🧱 Manip',     icon: '🧱', label: 'Manipulateurs Visuels (26 outils interactifs)', kw: 'manipulateurs tuiles balance pythagore thales cosinus moyenne', run: () => window.openManipLab && window.openManipLab('home') },
+        { id: 'stu_manip',    cat: '🧱 Manip',     icon: '🧱', label: 'Manipulateurs Visuels (31 outils interactifs)', kw: 'manipulateurs tuiles balance pythagore thales cosinus moyenne', run: () => window.openManipLab && window.openManipLab('home') },
         { id: 'stu_vlab',     cat: '🎬 Labo',      icon: '🎬', label: 'Labo Animations Visuelles (22 modules)', kw: 'animations labo visuel fractions relatifs equations', run: () => window.openVisualLab && window.openVisualLab() },
         { id: 'stu_hist',     cat: '📜 Histoire',  icon: '📜', label: 'Galerie « Les maths ont une histoire »', kw: 'histoire mathematiciens thales pythagore euler lovelace', run: () => window.open('mathematiciens.html', '_blank', 'noopener') },
         { id: 'tool_calc',    cat: '🧮 Outil',     icon: '🧮', label: 'Calculatrice Collège (PGCD, PPCM, Fractions)', kw: 'calculatrice casio ti pgcd ppcm', run: () => window.toggleCalc && window.toggleCalc() },

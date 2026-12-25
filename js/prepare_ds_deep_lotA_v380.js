@@ -1,5 +1,5 @@
 /* ==========================================================================
- * 🏆 CONTENU APPROFONDI LOT A (v380) — 5 CHAPITRES AU STANDARD ★★ MANUEL
+ * 🏅 CONTENU EXCELLENCE ★★★ (v400) — LOT A (CH. 1, 6, 7, 11)
  *   1. Ch. 1  — La proportionnalité (6 parties • 12 sous-compétences • D.S. A/B 16 items)
  *   2. Ch. 3  — Les nombres relatifs (5 parties • 11 sous-compétences • D.S. A/B 17 items)
  *   3. Ch. 6  — Les puissances (5 parties • 11 sous-compétences • D.S. A/B 17 items)
@@ -13,6 +13,7 @@
   const DATA = (window.PH_PREP_DS_DATA = window.PH_PREP_DS_DATA || {});
 
   const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
+  const randInt = (min, max) => Math.floor(Math.random() * (max - min + 1)) + min;
   const fmtFr = (n, dec = 2) => { const p = Math.pow(10, dec); return String(Math.round(n * p) / p).replace('.', ','); };
   const fmtS = (n) => (n < 0 ? `−${fmtFr(Math.abs(n))}` : fmtFr(n));
   const parS = (n) => (n < 0 ? `(−${fmtFr(Math.abs(n))})` : fmtFr(n));
@@ -107,6 +108,7 @@
    *    6 parties • 12 sous-compétences • 4 sections cours • D.S. A/B (16 items / 20 pts)
    * ======================================================================== */
   DATA['produit-en-croix'] = {
+    isExcellence: true,
     isDeep: true,
     retenir: 'Dans un tableau de proportionnalité, les produits en croix sont égaux ; sur un graphique, les points sont alignés avec l’origine (0 ; 0). Augmenter de t % → ×(1 + t/100) ; baisser de t % → ×(1 − t/100).',
     piege: '1) Ne JAMAIS ajouter un même nombre en haut et en bas ! 2) Une droite qui ne passe PAS par (0 ; 0) n’est PAS proportionnelle ! 3) Pour retrouver le prix AVANT une baisse de −20 %, on DIVISE par 0,80 (on ne multiplie pas par 1,20 !).',
@@ -168,8 +170,8 @@
             id: 's1', label: '1. Tester un tableau',
             gen: () => {
               const ok = Math.random() < 0.55;
-              const a = pick([3, 4, 5, 6]), b = a + pick([2, 3]);
-              const k = pick([1.5, 2.5, 3, 3.5]);
+              const a = randInt(3, 9), b = a + randInt(2, 5);
+              const k = randInt(3, 9) / 2;
               const c = Math.round(a * k * 10) / 10;
               const d = ok ? Math.round(b * k * 10) / 10 : Math.round((b * k + pick([1, -1, 2])) * 10) / 10;
               const p1 = Math.round(a * d * 10) / 10, p2 = Math.round(b * c * 10) / 10;
@@ -179,10 +181,11 @@
                 steps: [
                   { q: `1er produit en croix : <strong>${a} × ${fmtFr(d)}</strong> = ?`, aide: `Multiplie ${a} par ${fmtFr(d)}.`, kind: 'num', ans: String(p1), exp: `${a} × ${fmtFr(d)} = <strong>${fmtFr(p1)}</strong>.` },
                   { q: `2e produit en croix : <strong>${b} × ${fmtFr(c)}</strong> = ?`, aide: `Multiplie ${b} par ${fmtFr(c)}.`, kind: 'num', ans: String(p2), exp: `${b} × ${fmtFr(c)} = <strong>${fmtFr(p2)}</strong>.` },
-                  { q: 'Conclus : y a-t-il proportionnalité ?', aide: `Compare ${fmtFr(p1)} et ${fmtFr(p2)}.`, kind: 'choice', choices: ['Oui', 'Non'], ans: ok ? 'Oui' : 'Non', exp: ok ? 'Égaux → <strong>Oui</strong>.' : 'Différents → <strong>Non</strong>.' }
+                  { q: 'Conclus : y a-t-il proportionnalité ?', aide: `Compare ${fmtFr(p1)} et ${fmtFr(p2)}.`, kind: 'select', choices: ['Oui', 'Non'], ans: ok ? 'Oui' : 'Non', exp: ok ? 'Égaux → <strong>Oui</strong>.' : 'Différents → <strong>Non</strong>.' }
                 ],
                 finalQ: 'Proportionnalité (Oui / Non) ?',
-                finalKind: 'choice', finalChoices: ['Oui', 'Non'], finalAns: ok ? 'Oui' : 'Non',
+                finalKind: 'select', finalChoices: ['Oui', 'Non'], finalAns: ok ? 'Oui' : 'Non',
+                corrLines: [`1er produit en croix : ${a} × ${fmtFr(d)} = ${fmtFr(p1)}.`, `2e produit en croix : ${b} × ${fmtFr(c)} = ${fmtFr(p2)}.`, ok ? `Les produits en croix sont égaux (${fmtFr(p1)} = ${fmtFr(p2)}), donc il y a proportionnalité.` : `Les produits en croix sont différents (${fmtFr(p1)} ≠ ${fmtFr(p2)}), donc il n’y a pas proportionnalité.`],
                 finalExp: `${fmtFr(p1)} ${ok ? '=' : '≠'} ${fmtFr(p2)} → <strong>${ok ? 'Oui' : 'Non'}</strong>.`
               };
             }
@@ -199,10 +202,12 @@
                 enonce: 'Ce graphique représente-t-il une situation de <strong>proportionnalité</strong> ?',
                 svg: svgPropGraph(kind),
                 steps: [
-                  { q: 'Les points sont-ils à la fois ALIGNÉS et alignés avec l’origine (0 ; 0) ?', aide: 'Il faut les DEUX conditions en même temps : droite + passe par (0 ; 0).', kind: 'choice', choices: ['Oui (droite passant par 0)', 'Non (ne passe pas par 0 ou courbe)'], ans: ok ? 'Oui (droite passant par 0)' : 'Non (ne passe pas par 0 ou courbe)', exp: why }
+                  { q: '1) Les points tracés sont-ils alignés sur une droite ?', aide: 'Observe si la courbe forme une ligne parfaitement droite ou si elle est courbée.', kind: 'select', choices: ['Oui (ligne droite)', 'Non (courbe)'], ans: kind !== 'curve' ? 'Oui (ligne droite)' : 'Non (courbe)', exp: kind !== 'curve' ? 'Les points sont bien alignés sur une droite.' : 'La représentation est courbée : les points ne sont pas alignés.' },
+                  { q: '2) La représentation passe-t-elle aussi par l’origine O(0 ; 0) ? Conclus :', aide: 'Il faut les DEUX conditions (droite ET origine O) pour avoir proportionnalité.', kind: 'select', choices: ['Oui (droite passant par 0)', 'Non (ne passe pas par 0 ou courbe)'], ans: ok ? 'Oui (droite passant par 0)' : 'Non (ne passe pas par 0 ou courbe)', exp: why }
                 ],
                 finalQ: 'Situation de proportionnalité ?',
-                finalKind: 'choice', finalChoices: ['Oui', 'Non'], finalAns: ok ? 'Oui' : 'Non',
+                finalKind: 'select', finalChoices: ['Oui', 'Non'], finalAns: ok ? 'Oui' : 'Non',
+                corrLines: ['Critère graphique : points alignés avec l’origine O(0 ; 0).', why],
                 finalExp: why
               };
             }
@@ -217,7 +222,7 @@
           {
             id: 's1', label: '1. Valeurs entières',
             gen: () => {
-              const a = pick([4, 5, 6, 8]), b = pick([3, 7, 9, 10, 12].filter(v => v !== a)), k = pick([2, 3, 4, 5]);
+              const a = randInt(3, 9); let b = randInt(3, 14); while (b === a) b = randInt(3, 14); const k = randInt(2, 8);
               const c = a * k, ans = b * k, diag = c * b;
               return {
                 enonce: 'Tableau de proportionnalité : calcule <strong>x</strong>.',
@@ -229,6 +234,7 @@
                 finalQ: 'Valeur de x (en €) :',
                 finalKind: 'num', finalAns: String(ans), finalUnit: '€',
                 finalTraps: [{ match: String(c + (b - a)), msg: '⚠️ Piège additif ! Utilise le produit en croix.' }],
+                corrLines: ['D’après l’égalité des produits en croix :', `${a} × x = ${c} × ${b} = ${diag}`, `x = ${diag} ÷ ${a} = ${ans} €.`],
                 finalExp: `(${c} × ${b}) ÷ ${a} = <strong>${ans} €</strong>.`
               };
             }
@@ -236,10 +242,9 @@
           {
             id: 's2', label: '2. Valeurs décimales',
             gen: () => {
-              const sc = pick([
-                { a: 4, b: 7, c: 4.8, ans: 8.4 }, { a: 3, b: 5, c: 12.6, ans: 21 },
-                { a: 5, b: 8, c: 14, ans: 22.4 }, { a: 4, b: 7, c: 9.6, ans: 16.8 }
-              ]);
+              const pa = pick([3, 4, 5, 6, 8]); let pb = randInt(3, 11); while (pb === pa) pb = randInt(3, 11);
+              const pk = randInt(12, 48) / 10;
+              const sc = { a: pa, b: pb, c: Math.round(pa * pk * 100) / 100, ans: Math.round(pb * pk * 100) / 100 };
               const diag = Math.round(sc.c * sc.b * 100) / 100;
               return {
                 enonce: 'Tableau de proportionnalité : calcule <strong>x</strong> (en €).',
@@ -250,6 +255,7 @@
                 ],
                 finalQ: 'Valeur de x (en €) :',
                 finalKind: 'num', finalAns: String(sc.ans), finalUnit: '€',
+                corrLines: ['D’après l’égalité des produits en croix :', `${sc.a} × x = ${fmtFr(sc.c)} × ${sc.b} = ${fmtFr(diag)}`, `x = ${fmtFr(diag)} ÷ ${sc.a} = ${fmtFr(sc.ans)} €.`],
                 finalExp: `(${fmtFr(sc.c)} × ${sc.b}) ÷ ${sc.a} = <strong>${fmtFr(sc.ans)} €</strong>.`
               };
             }
@@ -264,7 +270,7 @@
           {
             id: 's1', label: '1. Appliquer p %',
             gen: () => {
-              const p = pick([15, 20, 25, 35, 45, 60]), tot = pick([80, 120, 180, 200, 240]);
+              const p = randInt(2, 17) * 5, tot = randInt(3, 16) * 20;
               const ans = Math.round((p * tot) / 100);
               return {
                 enonce: `Dans un collège de <strong>${tot} élèves</strong>, <strong>${p} %</strong> font de la natation. Combien d’élèves cela représente-t-il ?`,
@@ -274,6 +280,7 @@
                 ],
                 finalQ: 'Nombre d’élèves :',
                 finalKind: 'num', finalAns: String(ans), finalUnit: 'élèves',
+                corrLines: [`${p} % = ${fr(p, 100)} = ${fmtFr(p / 100)}`, `Effectif = ${fmtFr(p / 100)} × ${tot} = ${ans} élèves.`],
                 finalExp: `${fmtFr(p / 100)} × ${tot} = <strong>${ans} élèves</strong>.`
               };
             }
@@ -281,10 +288,8 @@
           {
             id: 's2', label: '2. Calculer un %',
             gen: () => {
-              const sc = pick([
-                { p: 18, t: 45, pct: 40 }, { p: 21, t: 60, pct: 35 }, { p: 15, t: 60, pct: 25 },
-                { p: 27, t: 45, pct: 60 }, { p: 12, t: 40, pct: 30 }, { p: 9, t: 36, pct: 25 }
-              ]);
+              const tTot = pick([20, 25, 40, 50, 60, 80, 120]), pctV = pick([15, 20, 25, 30, 35, 40, 45, 55, 60, 65, 75].filter(v => (tTot * v) % 100 === 0));
+              const sc = { p: (tTot * pctV) / 100, t: tTot, pct: pctV };
               return {
                 enonce: `Sur <strong>${sc.t} élèves</strong>, <strong>${sc.p}</strong> viennent en bus. Quel <strong>pourcentage</strong> cela représente-t-il ?`,
                 steps: [
@@ -293,6 +298,7 @@
                 ],
                 finalQ: 'Pourcentage (%) :',
                 finalKind: 'num', finalAns: String(sc.pct), finalUnit: '%',
+                corrLines: [`Proportion = ${fr(sc.p, sc.t)} = ${fmtFr(sc.pct / 100)}`, `Pourcentage = ${fmtFr(sc.pct / 100)} × 100 = ${sc.pct} %.`],
                 finalExp: `(${sc.p} ÷ ${sc.t}) × 100 = <strong>${sc.pct} %</strong>.`
               };
             }
@@ -308,7 +314,7 @@
             id: 's1', label: '1. Nouveau prix (× coeff)',
             gen: () => {
               const up = Math.random() < 0.45;
-              const p0 = pick([60, 80, 90, 120, 150, 200]), t = pick([10, 15, 20, 25]);
+              const p0 = randInt(4, 24) * 10, t = randInt(1, 7) * 5;
               const coef = up ? (1 + t / 100) : (1 - t / 100);
               const ans = Math.round(p0 * coef * 100) / 100;
               return {
@@ -319,6 +325,7 @@
                 ],
                 finalQ: 'Nouveau prix (en €) :',
                 finalKind: 'num', finalAns: String(ans), finalUnit: '€',
+                corrLines: [`Coefficient multiplicateur : 1 ${up ? '+' : '−'} ${fmtFr(t / 100)} = ${fmtFr(coef)}`, `Nouveau prix = ${p0} × ${fmtFr(coef)} = ${fmtFr(ans)} €.`],
                 finalExp: `${p0} × ${fmtFr(coef)} = <strong>${fmtFr(ans)} €</strong>.`
               };
             }
@@ -327,11 +334,9 @@
             id: 's2', label: '2. Retrouver le prix initial (÷)',
             retenir: 'Pour remonter avant une variation, on DIVISE par le coefficient multiplicateur !',
             gen: () => {
-              const sc = pick([
-                { up: false, t: 20, coef: 0.8, p1: 64, p0: 80 }, { up: false, t: 25, coef: 0.75, p1: 90, p0: 120 },
-                { up: false, t: 15, coef: 0.85, p1: 102, p0: 120 }, { up: true, t: 15, coef: 1.15, p1: 92, p0: 80 },
-                { up: true, t: 20, coef: 1.2, p1: 72, p0: 60 }
-              ]);
+              const isUp0 = Math.random() < 0.45, t0 = pick([10, 15, 20, 25, 30]), coef0 = Math.round((isUp0 ? 1 + t0 / 100 : 1 - t0 / 100) * 100) / 100;
+              const p0v = randInt(2, 12) * 20;
+              const sc = { up: isUp0, t: t0, coef: coef0, p0: p0v, p1: Math.round(p0v * coef0 * 100) / 100 };
               return {
                 enonce: `Après ${sc.up ? `une <strong>hausse de +${sc.t} %</strong>` : `une <strong>remise de −${sc.t} %</strong>`}, un objet coûte <strong>${sc.p1} €</strong>. Quel était son <strong>prix initial AVANT</strong> cette variation ?`,
                 steps: [
@@ -341,6 +346,7 @@
                 finalQ: 'Prix initial (en €) :',
                 finalKind: 'num', finalAns: String(sc.p0), finalUnit: '€',
                 finalTraps: [{ match: String(Math.round(sc.p1 * (sc.up ? (1 - sc.t / 100) : (1 + sc.t / 100)) * 10) / 10), msg: `⚠️ On ne fait pas l’opération inverse avec ±${sc.t} % ! Il faut DIVISER par ${fmtFr(sc.coef)} : ${sc.p1} ÷ ${fmtFr(sc.coef)} = ${sc.p0} €.` }],
+                corrLines: [`Coefficient multiplicateur : ${fmtFr(sc.coef)}`, `P₀ × ${fmtFr(sc.coef)} = ${sc.p1}`, `P₀ = ${sc.p1} ÷ ${fmtFr(sc.coef)} = ${sc.p0} €.`],
                 finalExp: `P₀ = ${sc.p1} ÷ ${fmtFr(sc.coef)} = <strong>${sc.p0} €</strong>.`
               };
             }
@@ -355,7 +361,7 @@
           {
             id: 's1', label: '1. Partager un total',
             gen: () => {
-              const a = pick([2, 3, 4]), b = pick([3, 5, 7].filter(v => v !== a)), one = pick([6, 8, 10, 12]);
+              const a = randInt(2, 5); let b = randInt(2, 7); while (b === a) b = randInt(2, 7); const one = randInt(4, 18);
               const tot = (a + b) * one, ansA = a * one;
               return {
                 enonce: `On partage <strong>${tot} €</strong> entre Léo et Maya dans le ratio <strong>${a} : ${b}</strong>. Combien reçoit <strong>Léo</strong> ?`,
@@ -366,6 +372,7 @@
                 ],
                 finalQ: 'Somme de Léo (en €) :',
                 finalKind: 'num', finalAns: String(ansA), finalUnit: '€',
+                corrLines: [`Nombre total de parts : ${a} + ${b} = ${a + b} parts`, `Valeur d’une part : ${tot} ÷ ${a + b} = ${one} €`, `Part de Léo (${a} parts) : ${a} × ${one} = ${ansA} €.`],
                 finalExp: `(${tot} ÷ ${a + b}) × ${a} = <strong>${ansA} €</strong>.`
               };
             }
@@ -373,7 +380,7 @@
           {
             id: 's2', label: '2. Retrouver le total',
             gen: () => {
-              const a = pick([2, 3]), b = pick([4, 5]), one = pick([8, 10, 15]);
+              const a = randInt(2, 4), b = randInt(3, 6), one = randInt(5, 18);
               const valA = a * one, tot = (a + b) * one;
               return {
                 enonce: `Un mélange suit le ratio <strong>${a} : ${b}</strong> (sirop : eau). On verse <strong>${valA} cL de sirop</strong>. Quel est le <strong>volume TOTAL</strong> du mélange (en cL) ?`,
@@ -383,6 +390,7 @@
                 ],
                 finalQ: 'Volume total (en cL) :',
                 finalKind: 'num', finalAns: String(tot), finalUnit: 'cL',
+                corrLines: [`Valeur d’une part : ${valA} ÷ ${a} = ${one} cL`, `Nombre total de parts : ${a} + ${b} = ${a + b} parts`, `Volume total : ${a + b} × ${one} = ${tot} cL.`],
                 finalExp: `1 part = ${one} cL → Total (${a + b} parts) = <strong>${tot} cL</strong>.`
               };
             }
@@ -397,10 +405,8 @@
           {
             id: 's1', label: '1. Carte → Réalité (km)',
             gen: () => {
-              const sc = pick([
-                { e: 50000, kpc: 0.5, cm: 14, km: 7 }, { e: 100000, kpc: 1, cm: 11.5, km: 11.5 },
-                { e: 25000, kpc: 0.25, cm: 12, km: 3 }, { e: 200000, kpc: 2, cm: 7.5, km: 15 }
-              ]);
+              const eSc = pick([25000, 50000, 100000, 200000, 250000]), kpc = eSc / 100000, cmV = randInt(4, 24) / 2;
+              const sc = { e: eSc, kpc, cm: cmV, km: Math.round(cmV * kpc * 100) / 100 };
               return {
                 enonce: `Sur une carte à l’échelle <strong>1 / ${sc.e.toLocaleString('fr-FR')}</strong>, deux villes sont distantes de <strong>${fmtFr(sc.cm)} cm</strong>. Quelle est la distance réelle en <strong>km</strong> ?`,
                 steps: [
@@ -409,6 +415,7 @@
                 ],
                 finalQ: 'Distance réelle (en km) :',
                 finalKind: 'num', finalAns: String(sc.km), finalUnit: 'km',
+                corrLines: [`1 cm sur la carte représente ${sc.e.toLocaleString('fr-FR')} cm = ${fmtFr(sc.kpc)} km.`, `Distance réelle = ${fmtFr(sc.cm)} × ${fmtFr(sc.kpc)} = ${fmtFr(sc.km)} km.`],
                 finalExp: `${fmtFr(sc.cm)} × ${fmtFr(sc.kpc)} km = <strong>${fmtFr(sc.km)} km</strong>.`
               };
             }
@@ -416,10 +423,8 @@
           {
             id: 's2', label: '2. Réalité → Carte (cm)',
             gen: () => {
-              const sc = pick([
-                { e: 50000, kpc: 0.5, km: 14, cm: 28 }, { e: 200000, kpc: 2, km: 18, cm: 9 },
-                { e: 25000, kpc: 0.25, km: 4, cm: 16 }, { e: 100000, kpc: 1, km: 8.5, cm: 8.5 }
-              ]);
+              const eSc2 = pick([25000, 50000, 100000, 200000]), kpc2 = eSc2 / 100000, cmV2 = randInt(5, 28);
+              const sc = { e: eSc2, kpc: kpc2, cm: cmV2, km: Math.round(cmV2 * kpc2 * 100) / 100 };
               return {
                 enonce: `Deux villages sont séparés de <strong>${fmtFr(sc.km)} km</strong>. Quelle distance en <strong>cm</strong> les sépare sur une carte à l’échelle <strong>1 / ${sc.e.toLocaleString('fr-FR')}</strong> ?`,
                 steps: [
@@ -428,6 +433,7 @@
                 ],
                 finalQ: 'Distance sur la carte (en cm) :',
                 finalKind: 'num', finalAns: String(sc.cm), finalUnit: 'cm',
+                corrLines: [`1 cm sur la carte représente ${fmtFr(sc.kpc)} km en réalité.`, `Distance sur la carte = ${fmtFr(sc.km)} ÷ ${fmtFr(sc.kpc)} = ${fmtFr(sc.cm)} cm.`],
                 finalExp: `${fmtFr(sc.km)} ÷ ${fmtFr(sc.kpc)} = <strong>${fmtFr(sc.cm)} cm</strong>.`
               };
             }
@@ -564,387 +570,11 @@
   };
 
   /* ========================================================================
-   * 2. CHAPITRE 3 : LES NOMBRES RELATIFS (APPROFONDI ★★)
-   *    5 parties • 11 sous-compétences • 4 sections cours • D.S. A/B (17 items / 20 pts)
-   * ======================================================================== */
-  DATA['nombres-relatifs'] = {
-    isDeep: true,
-    retenir: 'Addition : mêmes signes → on additionne ; signes contraires → on soustrait (signe du plus grand). Soustraction : a − (−b) = a + b. Produit/Quotient : mêmes signes → +, signes contraires → −. Priorités : parenthèses, puis ×/÷, puis +/−.',
-    piege: 'La règle « moins par moins = plus » ne vaut JAMAIS pour une addition : (−4) + (−5) = −9 ! Et sur calculatrice, distingue la touche signe (−) de la touche soustraction −.',
-    coursSections: [
-      {
-        title: '1. Addition, soustraction & suites algébriques',
-        boxTitle: 'Règles de calcul',
-        boxHtml: '• <strong>Mêmes signes :</strong> on garde le signe commun et on <strong>additionne</strong> les distances à zéro.<br>• <strong>Signes contraires :</strong> on garde le signe du nombre le plus éloigné de 0 et on <strong>soustrait</strong> les distances à zéro.<br>• <strong>Soustraction :</strong> soustraire un nombre revient à <strong>ajouter son opposé</strong> : <strong>a − (−b) = a + b</strong>.',
-        seyesTitle: 'Exemples',
-        seyesLines: [
-          '(−7) + (−9) = −16   •   (−8) − (−13) = −8 + 13 = +5.',
-          'Suite algébrique : −5 + 12 − 9 + 4 = (12 + 4) + (−5 − 9) = 16 − 14 = +2.'
-        ],
-        counterEx: '(−7) + (−9) = −16 et JAMAIS +16 ! On ajoute deux pertes de 7 € et 9 €.',
-        remarques: ['La somme de deux nombres opposés vaut toujours 0 : (−6) + (+6) = 0.']
-      },
-      {
-        title: '2. Multiplication de deux ou plusieurs relatifs',
-        boxTitle: 'Règle des signes (Produit)',
-        boxHtml: '• <strong>2 facteurs :</strong> mêmes signes → <strong>+</strong> • signes contraires → <strong>−</strong>.<br>• <strong>Plusieurs facteurs non nuls :</strong> on compte le nombre de facteurs négatifs : nombre <strong>pair → positif (+)</strong> ; nombre <strong>impair → négatif (−)</strong>.',
-        tableHtml: `<table><tr><th>Facteurs</th><th>(+) × (+)</th><th>(−) × (−)</th><th>(+) × (−)</th><th>3 négatifs (impair)</th><th>4 négatifs (pair)</th></tr><tr><td><strong>Signe</strong></td><td><strong>+</strong></td><td><strong>+</strong></td><td><strong>−</strong></td><td><strong>−</strong></td><td><strong>+</strong></td></tr></table>`,
-        seyesTitle: 'Exemples',
-        seyesLines: [
-          '(−2) × (−5) × (−3) : 3 facteurs négatifs (impair) → −30.',
-          '(−1) × (−2) × (−3) × (−4) : 4 facteurs négatifs (pair) → +24.'
-        ],
-        remarques: ['Si UN seul facteur vaut 0, tout le produit vaut 0 !', 'Multiplier par (−1) donne l’opposé du nombre : (−1) × x = −x.']
-      },
-      {
-        title: '3. Division & Quotients de relatifs',
-        domain: 'On ne peut JAMAIS diviser par 0.',
-        boxTitle: 'Règle des signes (Quotient)',
-        boxHtml: `Même règle des signes que pour la multiplication. De plus, pour b ≠ 0 :<br><strong>${fr('−a', 'b')} = ${fr('a', '−b')} = −${fr('a', 'b')}</strong> &nbsp;et&nbsp; <strong>${fr('−a', '−b')} = ${fr('a', 'b')}</strong>.`,
-        seyesTitle: 'Exemples',
-        seyesLines: ['(−56) ÷ 7 = −8   •   (−72) ÷ (−8) = +9.']
-      },
-      {
-        title: '4. Priorités opératoires & Programmes de calcul',
-        boxTitle: 'Ordre impératif',
-        boxHtml: '1) Les <strong>parenthèses</strong> (de l’intérieur vers l’extérieur).<br>2) Les <strong>multiplications et divisions</strong> (× et ÷).<br>3) Les <strong>additions et soustractions</strong> (+ et −) de gauche à droite.',
-        seyesTitle: 'Exemple rédigé',
-        seyesLines: [
-          'A = 10 − (−2) × (−6)   →   on calcule d’abord (−2) × (−6) = +12.',
-          'A = 10 − 12 = −2.'
-        ],
-        counterEx: 'Dans −7 + 3 × (−4), calculer −7 + 3 = −4 puis (−4) × (−4) = 16 est FAUX ! La réponse exacte est −7 + (−12) = −19.',
-        calcMethod: 'Pour saisir un nombre négatif dans un calcul sur calculatrice, utilise la touche <strong>(−)</strong> (changement de signe) et mets des parenthèses si besoin.'
-      }
-    ],
-    parts: [
-      {
-        id: 'p1', courseIdx: 0, title: '1. Sommes & Différences',
-        desc: 'Additions, soustractions a − (−b) et suites algébriques.',
-        retenir: 'Transformer −(−b) en +b ; regrouper positifs d’un côté et négatifs de l’autre.',
-        subSkills: [
-          {
-            id: 's1', label: '1. Soustractions a − (−b)',
-            gen: () => {
-              const a = pick([-11, -8, -6, -4, 3, 5]), b = pick([-13, -9, -6, -4, -2]);
-              const ans = a - b;
-              return {
-                enonce: `Calcule : <strong>${parS(a)} − ${parS(b)}</strong>`,
-                steps: [
-                  { q: `Soustraire ${parS(b)} revient à ajouter son opposé. Quel est l’opposé de ${fmtS(b)} ?`, aide: `Change le signe de ${fmtS(b)}.`, kind: 'num', ans: String(-b), exp: `Opposé = <strong>+${Math.abs(b)}</strong>.` },
-                  { q: `Calcule <strong>${fmtS(a)} + ${Math.abs(b)}</strong> :`, aide: `Pars de ${fmtS(a)} et avance de ${Math.abs(b)}.`, kind: 'num', ans: String(ans), exp: `<strong>${fmtS(ans)}</strong>.` }
-                ],
-                finalQ: `Résultat de ${parS(a)} − ${parS(b)} :`,
-                finalKind: 'num', finalAns: String(ans),
-                finalTraps: [{ match: String(a + b), msg: `⚠️ Double moins ! Soustraire (−${Math.abs(b)}) = AJOUTER +${Math.abs(b)} !` }],
-                finalExp: `${fmtS(a)} + ${Math.abs(b)} = <strong>${fmtS(ans)}</strong>.`
-              };
-            }
-          },
-          {
-            id: 's2', label: '2. Suites algébriques',
-            gen: () => {
-              const sc = pick([
-                { txt: '−5 + 12 − 9 + 4', pos: 16, neg: -14, ans: 2 },
-                { txt: '−8 + 5 − 3 + 10', pos: 15, neg: -11, ans: 4 },
-                { txt: '6 − 14 + 3 − 7',  pos: 9,  neg: -21, ans: -12 },
-                { txt: '−4 − 9 + 11 − 2', pos: 11, neg: -15, ans: -4 }
-              ]);
-              return {
-                enonce: `Calcule la somme algébrique en regroupant positifs et négatifs : <strong>${sc.txt}</strong>`,
-                steps: [
-                  { q: 'Quelle est la somme de tous les termes POSITIFS ?', aide: 'Additionne uniquement les nombres précédés de + (ou sans signe au début).', kind: 'num', ans: String(sc.pos), exp: `Somme des positifs = <strong>+${sc.pos}</strong>.` },
-                  { q: 'Quelle est la somme de tous les termes NÉGATIFS ?', aide: 'Additionne les termes précédés de − en gardant le signe −.', kind: 'num', ans: String(sc.neg), exp: `Somme des négatifs = <strong>${fmtS(sc.neg)}</strong>.` },
-                  { q: `Conclus : <strong>${sc.pos} + (${fmtS(sc.neg)})</strong> = ?`, aide: 'Différence des deux distances à zéro, signe du plus grand.', kind: 'num', ans: String(sc.ans), exp: `Résultat = <strong>${fmtS(sc.ans)}</strong>.` }
-                ],
-                finalQ: `Résultat de ${sc.txt} :`,
-                finalKind: 'num', finalAns: String(sc.ans),
-                finalExp: `(+${sc.pos}) + (${fmtS(sc.neg)}) = <strong>${fmtS(sc.ans)}</strong>.`
-              };
-            }
-          }
-        ]
-      },
-      {
-        id: 'p2', courseIdx: 1, title: '2. Produits & Règle des signes',
-        desc: 'Produits de 2 facteurs et signe d’un produit de plusieurs facteurs.',
-        retenir: 'Nombre PAIR de facteurs négatifs → + • Nombre IMPAIR → −.',
-        subSkills: [
-          {
-            id: 's1', label: '1. Deux facteurs',
-            gen: () => {
-              const a = pick([-8, -7, -6, -5, 4, 6]), b = pick([-7, -6, -4, -3, 5]);
-              const ans = a * b;
-              return {
-                enonce: `Calcule : <strong>${parS(a)} × ${parS(b)}</strong>`,
-                steps: [
-                  { q: 'Signe du résultat ?', aide: ans > 0 ? 'Mêmes signes → +.' : 'Signes contraires → −.', kind: 'choice', choices: ['Positif (+)', 'Négatif (−)'], ans: ans > 0 ? 'Positif (+)' : 'Négatif (−)', exp: ans > 0 ? 'Positif (+).' : 'Négatif (−).' },
-                  { q: `Valeur finale de ${parS(a)} × ${parS(b)} :`, aide: `${Math.abs(a)} × ${Math.abs(b)} avec le bon signe.`, kind: 'num', ans: String(ans), exp: `<strong>${fmtS(ans)}</strong>.` }
-                ],
-                finalQ: `Résultat :`,
-                finalKind: 'num', finalAns: String(ans),
-                finalTraps: [{ match: String(-ans), msg: '⚠️ Erreur de signe !' }],
-                finalExp: `${parS(a)} × ${parS(b)} = <strong>${fmtS(ans)}</strong>.`
-              };
-            }
-          },
-          {
-            id: 's2', label: '2. Produit de 3 ou 4 facteurs',
-            gen: () => {
-              const sc = pick([
-                { txt: '(−2) × (−5) × (−3)', negs: 3, ans: -30 },
-                { txt: '(−1) × (−2) × (−3) × (−4)', negs: 4, ans: 24 },
-                { txt: '(−3) × 4 × (−2) × (−5)', negs: 3, ans: -120 },
-                { txt: '(−2) × (−4) × 5 × (−1) × (−1)', negs: 4, ans: 40 }
-              ]);
-              const isPos = sc.negs % 2 === 0;
-              return {
-                enonce: `Calcule le produit : <strong>${sc.txt}</strong>`,
-                steps: [
-                  { q: 'Combien y a-t-il de facteurs NÉGATIFS dans ce produit ?', aide: 'Compte uniquement les nombres avec un signe −.', kind: 'num', ans: String(sc.negs), exp: `${sc.negs} facteurs négatifs (${isPos ? 'pair → +' : 'impair → −'}).` },
-                  { q: 'Calcule la valeur finale du produit :', aide: `Multiplie les valeurs absolues puis mets le signe ${isPos ? '+' : '−'}.`, kind: 'num', ans: String(sc.ans), exp: `<strong>${fmtS(sc.ans)}</strong>.` }
-                ],
-                finalQ: `Valeur de ${sc.txt} :`,
-                finalKind: 'num', finalAns: String(sc.ans),
-                finalExp: `${sc.negs} facteurs négatifs → <strong>${fmtS(sc.ans)}</strong>.`
-              };
-            }
-          }
-        ]
-      },
-      {
-        id: 'p3', courseIdx: 2, title: '3. Quotients de relatifs',
-        desc: 'Divisions exactes et simplifications de signes.',
-        retenir: 'Même règle des signes que pour × : (−)÷(−) = + ; (−)÷(+) = −.',
-        subSkills: [
-          {
-            id: 's1', label: '1. Divisions exactes',
-            gen: () => {
-              const b = pick([-9, -8, -7, -6, 6, 7]), q = pick([-9, -8, -6, -4, 5, 7, 8]);
-              const a = b * q;
-              return {
-                enonce: `Calcule : <strong>${parS(a)} ÷ ${parS(b)}</strong>`,
-                steps: [
-                  { q: 'Quel est le signe du quotient ?', aide: q > 0 ? 'Mêmes signes → +.' : 'Signes contraires → −.', kind: 'choice', choices: ['Positif (+)', 'Négatif (−)'], ans: q > 0 ? 'Positif (+)' : 'Négatif (−)', exp: q > 0 ? 'Positif (+).' : 'Négatif (−).' },
-                  { q: `Calcule ${parS(a)} ÷ ${parS(b)} :`, aide: `${Math.abs(a)} ÷ ${Math.abs(b)} avec le bon signe.`, kind: 'num', ans: String(q), exp: `<strong>${fmtS(q)}</strong>.` }
-                ],
-                finalQ: `Quotient :`,
-                finalKind: 'num', finalAns: String(q),
-                finalExp: `${parS(a)} ÷ ${parS(b)} = <strong>${fmtS(q)}</strong>.`
-              };
-            }
-          }
-        ]
-      },
-      {
-        id: 'p4', courseIdx: 3, title: '4. Priorités opératoires',
-        desc: 'Enchaînements sans parenthèses (×/÷ avant +/−) et avec parenthèses.',
-        retenir: 'Parenthèses d’abord, puis × et ÷, et ENFIN + et −.',
-        subSkills: [
-          {
-            id: 's1', label: '1. Sans parenthèses',
-            gen: () => {
-              const a = pick([-9, -7, -5, 8, 10, 12]), b = pick([-4, -3, 3, 4]), c = pick([-6, -5, -4, -3]);
-              const prod = b * c, ans = a + prod;
-              return {
-                enonce: `Calcule : <strong>${fmtS(a)} + ${parS(b)} × ${parS(c)}</strong>`,
-                steps: [
-                  { q: `Calcule d’abord la multiplication prioritaire <strong>${parS(b)} × ${parS(c)}</strong> :`, aide: 'La multiplication passe toujours avant l’addition.', kind: 'num', ans: String(prod), exp: `Produit = <strong>${fmtS(prod)}</strong>.` },
-                  { q: `Termine : <strong>${fmtS(a)} + ${parS(prod)}</strong> :`, aide: `Additionne ${fmtS(a)} et ${fmtS(prod)}.`, kind: 'num', ans: String(ans), exp: `<strong>${fmtS(ans)}</strong>.` }
-                ],
-                finalQ: 'Résultat :',
-                finalKind: 'num', finalAns: String(ans),
-                finalTraps: [{ match: String((a + b) * c), msg: '⚠️ Tu as additionné AVANT de multiplier !' }],
-                finalExp: `${fmtS(a)} + ${parS(prod)} = <strong>${fmtS(ans)}</strong>.`
-              };
-            }
-          },
-          {
-            id: 's2', label: '2. Avec parenthèses',
-            gen: () => {
-              const a = pick([-7, -5, -4, 2]), b = pick([6, 8, 9, -2]), c = pick([-4, -3, -5]);
-              const par = a + b, ans = par * c;
-              return {
-                enonce: `Calcule : <strong>(${fmtS(a)} ${b >= 0 ? '+ ' + b : '− ' + Math.abs(b)}) × ${parS(c)}</strong>`,
-                steps: [
-                  { q: `Calcule d’abord l’intérieur de la parenthèse : <strong>${fmtS(a)} ${b >= 0 ? '+ ' + b : '− ' + Math.abs(b)}</strong>`, aide: 'Les parenthèses sont prioritaires !', kind: 'num', ans: String(par), exp: `Parenthèse = <strong>${fmtS(par)}</strong>.` },
-                  { q: `Multiplie par ${parS(c)} : <strong>${parS(par)} × ${parS(c)}</strong>`, aide: 'Applique la règle des signes.', kind: 'num', ans: String(ans), exp: `<strong>${fmtS(ans)}</strong>.` }
-                ],
-                finalQ: 'Résultat :',
-                finalKind: 'num', finalAns: String(ans),
-                finalExp: `${parS(par)} × ${parS(c)} = <strong>${fmtS(ans)}</strong>.`
-              };
-            }
-          }
-        ]
-      },
-      {
-        id: 'p5', courseIdx: 3, title: '5. Programmes de calcul',
-        desc: 'Appliquer un programme à un négatif et remonter le programme.',
-        retenir: 'Noter chaque résultat intermédiaire ; pour remonter, faire les opérations inverses à l’envers.',
-        subSkills: [
-          {
-            id: 's1', label: '1. Appliquer à un négatif',
-            gen: () => {
-              const x = pick([-6, -5, -4, -3]), m = pick([-3, -2, 3, 4]), add = pick([-7, -5, 4, 6]);
-              const s1 = x * m, ans = s1 + add;
-              return {
-                enonce: `Programme : ① Choisir <strong>${fmtS(x)}</strong> → ② Multiplier par <strong>${fmtS(m)}</strong> → ③ Ajouter <strong>${fmtS(add)}</strong>.`,
-                steps: [
-                  { q: `Étape 1 : ${parS(x)} × ${parS(m)} = ?`, aide: 'Règle des signes.', kind: 'num', ans: String(s1), exp: `<strong>${fmtS(s1)}</strong>.` },
-                  { q: `Étape 2 : ${fmtS(s1)} + ${parS(add)} = ?`, aide: `Ajoute ${fmtS(add)}.`, kind: 'num', ans: String(ans), exp: `<strong>${fmtS(ans)}</strong>.` }
-                ],
-                finalQ: 'Résultat final :',
-                finalKind: 'num', finalAns: String(ans),
-                finalExp: `${fmtS(s1)} + ${parS(add)} = <strong>${fmtS(ans)}</strong>.`
-              };
-            }
-          },
-          {
-            id: 's2', label: '2. Remonter un programme',
-            gen: () => {
-              const x = pick([-5, -4, -3, -2]), m = pick([-3, 2, 3, 4]), add = pick([-5, 4, 6]);
-              const res = x * m + add, back1 = res - add;
-              return {
-                enonce: `Programme : ① Choisir un nombre → ② Multiplier par <strong>${fmtS(m)}</strong> → ③ Ajouter <strong>${fmtS(add)}</strong>. On obtient <strong>${fmtS(res)}</strong>. Quel nombre avait-on choisi ?`,
-                steps: [
-                  { q: `On remonte à l’envers : inverse de « ajouter ${fmtS(add)} » → calcule ${fmtS(res)} − ${parS(add)} :`, aide: `Enlève ${fmtS(add)} à ${fmtS(res)}.`, kind: 'num', ans: String(back1), exp: `Avant l’étape 3 : <strong>${fmtS(back1)}</strong>.` },
-                  { q: `Inverse de « multiplier par ${fmtS(m)} » → calcule ${parS(back1)} ÷ ${parS(m)} :`, aide: `Divise ${fmtS(back1)} par ${fmtS(m)}.`, kind: 'num', ans: String(x), exp: `Nombre de départ = <strong>${fmtS(x)}</strong>.` }
-                ],
-                finalQ: 'Nombre choisi au départ :',
-                finalKind: 'num', finalAns: String(x),
-                finalExp: `(${fmtS(res)} − ${parS(add)}) ÷ ${parS(m)} = <strong>${fmtS(x)}</strong>.`
-              };
-            }
-          }
-        ]
-      }
-    ],
-    ds: {
-      A: {
-        dur: '50 min', calc: 'Calculatrice interdite',
-        exos: [
-          {
-            title: 'Exercice 1 • Sommes, différences & suites (4 pts)', kind: 'multi',
-            intro: 'Calcule chaque expression sans calculatrice.',
-            items: [
-              { lbl: 'a)', q: '(−8) − (−13) =', pts: 1, kind: 'num', ans: '5', corr: '−8 + 13 = 5.' },
-              { lbl: 'b)', q: '(−7) + (−9) =', pts: 1, kind: 'num', ans: '-16', corr: '−16.' },
-              { lbl: 'c)', q: '4 − 11 =', pts: 1, kind: 'num', ans: '-7', corr: '−7.' },
-              { lbl: 'd)', q: '−5 + 12 − 9 + 4 =', pts: 1, kind: 'num', ans: '2', corr: '16 − 14 = 2.' }
-            ]
-          },
-          {
-            title: 'Exercice 2 • Produits & Quotients (4 pts)', kind: 'multi',
-            intro: 'Applique la règle des signes.',
-            items: [
-              { lbl: 'a)', q: '(−6) × (−7) =', pts: 1, kind: 'num', ans: '42', corr: '+42.' },
-              { lbl: 'b)', q: '(−2) × (−5) × (−3) =', pts: 1, kind: 'num', ans: '-30', corr: '3 négatifs → −30.' },
-              { lbl: 'c)', q: '(−56) ÷ 7 =', pts: 1, kind: 'num', ans: '-8', corr: '−8.' },
-              { lbl: 'd)', q: '(−72) ÷ (−8) =', pts: 1, kind: 'num', ans: '9', corr: '+9.' }
-            ]
-          },
-          {
-            title: 'Exercice 3 • Vrai ou Faux — Signes & Cas limites (3 pts)', kind: 'multi',
-            intro: 'Réponds par Vrai ou Faux et justifie sur ta copie.',
-            items: [
-              { lbl: 'a)', q: 'Le produit de 7 facteurs négatifs non nuls est positif.', pts: 1, kind: 'vf', ans: 'faux', corr: 'Faux : 7 est impair → négatif.' },
-              { lbl: 'b)', q: 'La somme de deux nombres négatifs est toujours négative.', pts: 1, kind: 'vf', ans: 'vrai', corr: 'Vrai.' },
-              { lbl: 'c)', q: 'Pour tout nombre a, (−1) × a est égal à l’opposé de a.', pts: 1, kind: 'vf', ans: 'vrai', corr: 'Vrai : (−1) × a = −a.' }
-            ]
-          },
-          {
-            title: 'Exercice 4 • Priorités opératoires (5 pts)', kind: 'multi',
-            intro: 'Détaille les étapes sur ta feuille.',
-            items: [
-              { lbl: 'a)', q: '−7 + 3 × (−4) =', pts: 1.5, kind: 'num', ans: '-19', corr: '−7 − 12 = −19.' },
-              { lbl: 'b)', q: '(−4 + 9) × (−3) =', pts: 1.5, kind: 'num', ans: '-15', corr: '5 × (−3) = −15.' },
-              { lbl: 'c)', q: '10 − (−2) × (−6) =', pts: 2, kind: 'num', ans: '-2', corr: '10 − 12 = −2.' }
-            ]
-          },
-          {
-            title: 'Exercice 5 • Programmes de calcul (4 pts)', kind: 'multi',
-            intro: 'Rédige chaque étape sur ta copie.',
-            items: [
-              { lbl: 'a)', q: 'Choisir −4, multiplier par −3, puis soustraire 5. Résultat ?', pts: 2, kind: 'num', ans: '7', corr: '12 − 5 = 7.' },
-              { lbl: 'b)', q: 'Choisir −5, ajouter 2, puis multiplier par −6. Résultat ?', pts: 2, kind: 'num', ans: '18', corr: '(−3) × (−6) = 18.' }
-            ]
-          }
-        ],
-        defi: {
-          intro: 'Deux défis de relatifs :',
-          items: [
-            { lbl: '1.', q: 'Quel est le résultat du produit de 2027 facteurs tous égaux à (−1) ?', ans: '-1', unit: '', corr: '2027 est impair → −1.' },
-            { lbl: '2.', q: 'Deux entiers ont pour produit −24 et pour somme +5. Quel est le PLUS GRAND des deux ?', ans: '8', unit: '', corr: '8 et −3 (8×(−3)=−24 et 8−3=5).' }
-          ]
-        }
-      },
-      B: {
-        dur: '50 min', calc: 'Calculatrice interdite',
-        exos: [
-          {
-            title: 'Exercice 1 • Sommes, différences & suites (4 pts)', kind: 'multi',
-            intro: 'Calcule sans calculatrice.',
-            items: [
-              { lbl: 'a)', q: '(−11) − (−4) =', pts: 1, kind: 'num', ans: '-7', corr: '−11 + 4 = −7.' },
-              { lbl: 'b)', q: '(−6) + (−12) =', pts: 1, kind: 'num', ans: '-18', corr: '−18.' },
-              { lbl: 'c)', q: '3 − 14 =', pts: 1, kind: 'num', ans: '-11', corr: '−11.' },
-              { lbl: 'd)', q: '−8 + 5 − 3 + 10 =', pts: 1, kind: 'num', ans: '4', corr: '15 − 11 = 4.' }
-            ]
-          },
-          {
-            title: 'Exercice 2 • Produits & Quotients (4 pts)', kind: 'multi',
-            intro: 'Applique la règle des signes.',
-            items: [
-              { lbl: 'a)', q: '(−8) × 5 =', pts: 1, kind: 'num', ans: '-40', corr: '−40.' },
-              { lbl: 'b)', q: '(−1) × (−2) × (−3) × (−4) =', pts: 1, kind: 'num', ans: '24', corr: '4 négatifs (pair) → +24.' },
-              { lbl: 'c)', q: '(−63) ÷ (−9) =', pts: 1, kind: 'num', ans: '7', corr: '+7.' },
-              { lbl: 'd)', q: '48 ÷ (−6) =', pts: 1, kind: 'num', ans: '-8', corr: '−8.' }
-            ]
-          },
-          {
-            title: 'Exercice 3 • Vrai ou Faux (3 pts)', kind: 'multi',
-            intro: 'Justifie sur ta feuille.',
-            items: [
-              { lbl: 'a)', q: 'Le produit de 10 facteurs négatifs non nuls est positif.', pts: 1, kind: 'vf', ans: 'vrai', corr: 'Vrai : 10 est pair.' },
-              { lbl: 'b)', q: 'Le quotient de deux nombres négatifs est négatif.', pts: 1, kind: 'vf', ans: 'faux', corr: 'Faux : (−)÷(−) = +.' },
-              { lbl: 'c)', q: 'Soustraire un nombre négatif revient à ajouter un nombre positif.', pts: 1, kind: 'vf', ans: 'vrai', corr: 'Vrai : a − (−b) = a + b.' }
-            ]
-          },
-          {
-            title: 'Exercice 4 • Priorités opératoires (5 pts)', kind: 'multi',
-            intro: 'Détaille les étapes sur ta copie.',
-            items: [
-              { lbl: 'a)', q: '−9 + 4 × (−3) =', pts: 1.5, kind: 'num', ans: '-21', corr: '−9 − 12 = −21.' },
-              { lbl: 'b)', q: '(−7 + 2) × (−4) =', pts: 1.5, kind: 'num', ans: '20', corr: '(−5) × (−4) = 20.' },
-              { lbl: 'c)', q: '12 − (−3) × (−5) =', pts: 2, kind: 'num', ans: '-3', corr: '12 − 15 = −3.' }
-            ]
-          },
-          {
-            title: 'Exercice 5 • Programmes de calcul (4 pts)', kind: 'multi',
-            intro: 'Calcule étape par étape.',
-            items: [
-              { lbl: 'a)', q: 'Choisir −3, multiplier par 4, puis ajouter 5. Résultat ?', pts: 2, kind: 'num', ans: '-7', corr: '−12 + 5 = −7.' },
-              { lbl: 'b)', q: 'Choisir −6, soustraire 2, puis multiplier par −3. Résultat ?', pts: 2, kind: 'num', ans: '24', corr: '(−8) × (−3) = 24.' }
-            ]
-          }
-        ],
-        defi: {
-          intro: 'Deux défis :',
-          items: [
-            { lbl: '1.', q: 'Quel est le résultat de la SOMME de 100 termes tous égaux à (−1) ?', ans: '-100', unit: '', corr: '100 × (−1) = −100 (c’est une somme, pas un produit !).' },
-            { lbl: '2.', q: 'Deux entiers ont pour produit +18 et pour somme −9. Quel est le PLUS PETIT des deux ?', ans: '-6', unit: '', corr: '−6 et −3 (car (−6)×(−3)=18 et −6+(−3)=−9).' }
-          ]
-        }
-      }
-    }
-  };
-
-  /* ========================================================================
    * 3. CHAPITRE 6 : LES PUISSANCES (APPROFONDI ★★)
    *    5 parties • 11 sous-compétences • 4 sections cours • D.S. A/B (17 items / 20 pts)
    * ======================================================================== */
   DATA['puissances'] = {
+    isExcellence: true,
     isDeep: true,
     retenir: 'aⁿ = a×…×a (n facteurs), a⁰ = 1 (a ≠ 0), a⁻ⁿ = 1/aⁿ. Règles sur 10ⁿ : × → a+b • ÷ → a−b • (10ᵃ)ᵇ → a×b. Notation scientifique : a × 10ⁿ avec 1 ≤ a < 10.',
     piege: '1) (−3)² = +9 MAIS −3² = −9 ! 2) 10⁻³ = 0,001 est POSITIF ! 3) 2⁴ = 16 (jamais 2×4 = 8 !). 4) Dans 10⁵ ÷ 10⁻², 5 − (−2) = +7 !',
@@ -1007,22 +637,22 @@
           {
             id: 's1', label: '1. Pièges (−a)ⁿ vs −aⁿ',
             gen: () => {
-              const it = pick([
-                { expr: '(−4)²', ans: 16, trap: -16, msg: '⚠️ (−4)×(−4) = +16 !' },
-                { expr: '−5²',   ans: -25, trap: 25, msg: '⚠️ Sans parenthèses : −(5×5) = −25 !' },
-                { expr: '(−3)²', ans: 9, trap: -9, msg: '⚠️ (−3)×(−3) = +9 !' },
-                { expr: '−3²',   ans: -9, trap: 9, msg: '⚠️ −(3×3) = −9 !' },
-                { expr: '(−2)³', ans: -8, trap: -6, msg: '⚠️ (−2)×(−2)×(−2) = −8 (pas −2×3) !' }
-              ]);
+              const pMode = pick(['par2', 'nopar2', 'par3']), bP = pMode === 'par3' ? randInt(2, 4) : randInt(2, 9);
+              const it = pMode === 'par2'
+                ? { expr: `(−${bP})²`, ans: bP * bP, trap: -(bP * bP), msg: `⚠️ Parenthèses présentes : (−${bP})×(−${bP}) = +${bP * bP} !` }
+                : (pMode === 'nopar2'
+                  ? { expr: `−${bP}²`, ans: -(bP * bP), trap: bP * bP, msg: `⚠️ Sans parenthèses : −(${bP}×${bP}) = −${bP * bP} !` }
+                  : { expr: `(−${bP})³`, ans: -(bP * bP * bP), trap: -(bP * 3), msg: `⚠️ (−${bP})³ = (−${bP})×(−${bP})×(−${bP}) = −${bP * bP * bP} !` });
               return {
                 enonce: `Calcule la valeur exacte de <strong>${it.expr}</strong> :`,
                 steps: [
-                  { q: 'Le résultat est-il positif ou négatif ?', aide: 'Observe la présence ou non de parenthèses et la parité de l’exposant.', kind: 'choice', choices: ['Positif (+)', 'Négatif (−)'], ans: it.ans > 0 ? 'Positif (+)' : 'Négatif (−)', exp: it.ans > 0 ? 'Positif (+).' : 'Négatif (−).' },
+                  { q: 'Le résultat est-il positif ou négatif ?', aide: 'Observe la présence ou non de parenthèses et la parité de l’exposant.', kind: 'select', choices: ['Positif (+)', 'Négatif (−)'], ans: it.ans > 0 ? 'Positif (+)' : 'Négatif (−)', exp: it.ans > 0 ? 'Positif (+).' : 'Négatif (−).' },
                   { q: `Valeur exacte de ${it.expr} :`, aide: 'Multiplie la base par elle-même n fois.', kind: 'num', ans: String(it.ans), exp: `${it.expr} = <strong>${fmtS(it.ans)}</strong>.` }
                 ],
                 finalQ: `Valeur exacte de ${it.expr} :`,
                 finalKind: 'num', finalAns: String(it.ans),
                 finalTraps: [{ match: String(it.trap), msg: it.msg }],
+                corrLines: [`Calcul de ${it.expr} :`, `${it.expr} = ${fmtS(it.ans)}.`],
                 finalExp: `${it.expr} = <strong>${fmtS(it.ans)}</strong>.`
               };
             }
@@ -1040,10 +670,12 @@
               return {
                 enonce: `Donne l’écriture décimale (ou fractionnaire) de <strong>${it.expr}</strong> :`,
                 steps: [
-                  { q: `Calcule ${it.expr} :`, aide: it.hint, kind: 'num', ans: it.ans, exp: `${it.expr} = <strong>${Array.isArray(it.ans) ? it.ans[0].replace('.', ',') : it.ans.replace('.', ',')}</strong>.` }
+                  { q: `1) Le résultat de ${it.expr} est-il positif ou négatif ?`, aide: 'La base est positive : une puissance négative (ou nulle) d’un nombre positif reste TOUJOURS positive !', kind: 'select', choices: ['Positif (+)', 'Négatif (−)'], ans: 'Positif (+)', exp: 'Base positive → résultat toujours positif (jamais négatif !).' },
+                  { q: `2) Donne la valeur décimale (ou fractionnaire) de ${it.expr} :`, aide: it.hint, kind: 'num', ans: it.ans, displayAns: Array.isArray(it.ans) ? it.ans[0].replace('.', ',') : it.ans.replace('.', ','), exp: `${it.expr} = <strong>${Array.isArray(it.ans) ? it.ans[0].replace('.', ',') : it.ans.replace('.', ',')}</strong>.` }
                 ],
                 finalQ: `Valeur de ${it.expr} :`,
                 finalKind: 'num', finalAns: it.ans,
+                corrLines: [`${it.expr} = ${it.hint}`],
                 finalExp: `${it.hint}`
               };
             }
@@ -1059,17 +691,19 @@
             id: 's1', label: '1. Produits & Quotients',
             gen: () => {
               const isDiv = Math.random() < 0.55;
-              const a = pick([-3, 2, 4, 5, 7]), b = pick([-5, -3, -2, 2, 4]);
+              const a = randInt(-7, 9), b = randInt(-7, 8) || -2;
               const ans = isDiv ? (a - b) : (a + b);
               return {
                 enonce: isDiv
                   ? `Écris ${fr(`10<sup>${fmtS(a)}</sup>`, `10<sup>${fmtS(b)}</sup>`)} sous la forme <strong>10ⁿ</strong> (donne l’exposant n) :`
                   : `Écris <strong>10<sup>${fmtS(a)}</sup> × 10<sup>${fmtS(b)}</sup></strong> sous la forme <strong>10ⁿ</strong> (donne n) :`,
                 steps: [
-                  { q: isDiv ? `Quotient → calcule ${fmtS(a)} − (${fmtS(b)}) :` : `Produit → calcule ${fmtS(a)} + (${fmtS(b)}) :`, aide: isDiv && b < 0 ? `Double moins : ${fmtS(a)} + ${Math.abs(b)} !` : 'Applique la règle des signes.', kind: 'num', ans: String(ans), exp: `n = <strong>${fmtS(ans)}</strong> (10<sup>${fmtS(ans)}</sup>).` }
+                  { q: `1) Pour ce ${isDiv ? 'quotient' : 'produit'} de puissances de 10, quelle opération effectue-t-on sur les exposants ?`, aide: '10ᵃ × 10ᵇ = 10ᵃ⁺ᵇ et 10ᵃ ÷ 10ᵇ = 10ᵃ⁻ᵇ.', kind: 'select', choices: ['Additionner les exposants (a + b)', 'Soustraire les exposants (a − b)', 'Multiplier les exposants (a × b)'], ans: isDiv ? 'Soustraire les exposants (a − b)' : 'Additionner les exposants (a + b)', exp: isDiv ? 'Pour un quotient, on soustrait les exposants.' : 'Pour un produit, on additionne les exposants.' },
+                  { q: isDiv ? `2) Calcule l’exposant n = ${fmtS(a)} − (${fmtS(b)}) :` : `2) Calcule l’exposant n = ${fmtS(a)} + (${fmtS(b)}) :`, aide: isDiv && b < 0 ? `Double moins : ${fmtS(a)} + ${Math.abs(b)} !` : 'Applique la règle des signes.', kind: 'num', ans: String(ans), displayAns: fmtS(ans), exp: `n = <strong>${fmtS(ans)}</strong> (10<sup>${fmtS(ans)}</sup>).` }
                 ],
                 finalQ: 'Exposant n :',
                 finalKind: 'num', finalAns: String(ans),
+                corrLines: [isDiv ? `${fr(`10<sup>${fmtS(a)}</sup>`, `10<sup>${fmtS(b)}</sup>`)} = 10<sup>${fmtS(a)} − (${fmtS(b)})</sup> = 10<sup>${fmtS(ans)}</sup>` : `10<sup>${fmtS(a)}</sup> × 10<sup>${fmtS(b)}</sup> = 10<sup>${fmtS(a)} + (${fmtS(b)})</sup> = 10<sup>${fmtS(ans)}</sup>`],
                 finalExp: `<strong>10<sup>${fmtS(ans)}</sup></strong> (n = ${fmtS(ans)}).`
               };
             }
@@ -1077,7 +711,7 @@
           {
             id: 's2', label: '2. Enchaînements (10ᵃ)ᵇ × 10ᶜ',
             gen: () => {
-              const a = pick([-3, -2, 2, 3]), b = pick([2, 3, 4]), c = pick([-4, -2, 5, 7]);
+              const a = randInt(-4, 4) || -2, b = randInt(2, 5), c = randInt(-8, 9) || 3;
               const ab = a * b, ans = ab + c;
               return {
                 enonce: `Simplifie <strong>(10<sup>${fmtS(a)}</sup>)<sup>${b}</sup> × 10<sup>${fmtS(c)}</sup> = 10ⁿ</strong>. Donne l’exposant <em>n</em>.`,
@@ -1087,6 +721,7 @@
                 ],
                 finalQ: 'Exposant final n :',
                 finalKind: 'num', finalAns: String(ans),
+                corrLines: [`(10<sup>${fmtS(a)}</sup>)<sup>${b}</sup> × 10<sup>${fmtS(c)}</sup> = 10<sup>${fmtS(a)} × ${b}</sup> × 10<sup>${fmtS(c)}</sup>`, `= 10<sup>${fmtS(ab)}</sup> × 10<sup>${fmtS(c)}</sup>`, `= 10<sup>${fmtS(ab)} + (${fmtS(c)})</sup> = 10<sup>${fmtS(ans)}</sup>.`],
                 finalExp: `10<sup>${fmtS(ab)}</sup> × 10<sup>${fmtS(c)}</sup> = <strong>10<sup>${fmtS(ans)}</sup></strong>.`
               };
             }
@@ -1101,10 +736,11 @@
           {
             id: 's1', label: '1. Grands & petits nombres',
             gen: () => {
-              const it = pick([
-                { raw: '6 400 000', a: '6.4', n: 6 }, { raw: '150 000 000', a: '1.5', n: 8 },
-                { raw: '0,00085', a: '8.5', n: -4 }, { raw: '0,0042', a: '4.2', n: -3 }, { raw: '0,000031', a: '3.1', n: -5 }
-              ]);
+              const d1 = randInt(1, 9), d2 = randInt(1, 9), bigSci = Math.random() < 0.55;
+              const aStr = `${d1}.${d2}`;
+              const it = bigSci
+                ? (() => { const n = randInt(4, 8); const num = Math.round((d1 + d2 / 10) * Math.pow(10, n)); return { raw: num.toLocaleString('fr-FR'), a: aStr, n }; })()
+                : (() => { const k = randInt(3, 5); return { raw: '0,' + '0'.repeat(k - 1) + `${d1}${d2}`, a: aStr, n: -k }; })();
               const good = `${it.a.replace('.', ',')} × 10^${it.n}`;
               const choices = [good, `${it.a.replace('.', ',')} × 10^${-it.n}`, `${it.a.replace('.', ',')} × 10^${it.n + (it.n > 0 ? 1 : -1)}`].sort(() => Math.random() - 0.5);
               return {
@@ -1114,7 +750,8 @@
                   { q: 'Valeur de l’exposant n ?', aide: it.n > 0 ? 'Grand nombre → exposant +.' : 'Petit nombre (< 1) → exposant −.', kind: 'num', ans: String(it.n), exp: `<strong>${it.a.replace('.', ',')} × 10<sup>${fmtS(it.n)}</sup></strong>.` }
                 ],
                 finalQ: `Notation scientifique de ${it.raw} :`,
-                finalKind: 'choice', finalChoices: choices, finalAns: good,
+                finalKind: 'select', finalChoices: choices, finalAns: good,
+                corrLines: [`On place la virgule après le 1er chiffre non nul : a = ${it.a.replace('.', ',')} (1 ≤ a < 10).`, `Décalage de ${Math.abs(it.n)} rangs → exposant n = ${fmtS(it.n)}.`, `${it.raw} = ${it.a.replace('.', ',')} × 10<sup>${fmtS(it.n)}</sup>.`],
                 finalExp: `<strong>${it.a.replace('.', ',')} × 10<sup>${fmtS(it.n)}</sup></strong>.`
               };
             }
@@ -1122,12 +759,10 @@
           {
             id: 's2', label: '2. Corriger 28 × 10³',
             gen: () => {
-              const sc = pick([
-                { raw: '28 × 10³', a: '2.8', shift: 1, base: 3, n: 4 },
-                { raw: '450 × 10²', a: '4.5', shift: 2, base: 2, n: 4 },
-                { raw: '0,35 × 10⁵', a: '3.5', shift: -1, base: 5, n: 4 },
-                { raw: '62 × 10⁻⁵', a: '6.2', shift: 1, base: -5, n: -4 }
-              ]);
+              const c1 = randInt(1, 9), c2 = randInt(1, 9), shift = pick([-1, 1, 2]), base = randInt(-6, 7) || 3;
+              const rawPref = shift === 1 ? `${c1}${c2}` : (shift === 2 ? `${c1}${c2}0` : `0,${c1}${c2}`);
+              const expSup = String(base).replace('-', '−');
+              const sc = { raw: `${rawPref} × 10<sup>${expSup}</sup>`, a: `${c1}.${c2}`, shift, base, n: base + shift };
               return {
                 enonce: `Le nombre <strong>${sc.raw}</strong> n’est PAS en notation scientifique. Écris-le sous forme <strong>${sc.a.replace('.', ',')} × 10ⁿ</strong> et donne <em>n</em>.`,
                 steps: [
@@ -1136,6 +771,7 @@
                 ],
                 finalQ: 'Exposant final n :',
                 finalKind: 'num', finalAns: String(sc.n),
+                corrLines: [`${sc.raw} = ${sc.a.replace('.', ',')} × 10<sup>${fmtS(sc.shift)}</sup> × 10<sup>${fmtS(sc.base)}</sup>`, `= ${sc.a.replace('.', ',')} × 10<sup>${fmtS(sc.shift)} + (${fmtS(sc.base)})</sup>`, `= ${sc.a.replace('.', ',')} × 10<sup>${fmtS(sc.n)}</sup>.`],
                 finalExp: `${sc.raw} = <strong>${sc.a.replace('.', ',')} × 10<sup>${fmtS(sc.n)}</sup></strong>.`
               };
             }
@@ -1156,9 +792,13 @@
               ]);
               return {
                 enonce: `À quelle puissance de 10 correspond le préfixe <strong>${p.sym}</strong> (= 10ⁿ) ?`,
-                steps: [{ q: 'Donne l’exposant n :', aide: 'Les préfixes vont de 3 en 3.', kind: 'num', ans: String(p.n), exp: `${p.sym} = <strong>10<sup>${fmtS(p.n)}</sup></strong>.` }],
+                steps: [
+                  { q: `1) Le préfixe ${p.sym} désigne-t-il un multiple (exposant positif) ou un sous-multiple (exposant négatif) ?`, aide: 'k, M, G, T sont des multiples (+) ; m, µ, n sont des sous-multiples (−).', kind: 'select', choices: ['Multiple (exposant positif)', 'Sous-multiple (exposant négatif)'], ans: p.n > 0 ? 'Multiple (exposant positif)' : 'Sous-multiple (exposant négatif)', exp: p.n > 0 ? 'Multiple → exposant positif.' : 'Sous-multiple → exposant négatif.' },
+                  { q: '2) Donne l’exposant exact n (multiple de 3) :', aide: 'Les préfixes vont de 3 en 3 (±3, ±6, ±9, +12).', kind: 'num', ans: String(p.n), displayAns: fmtS(p.n), exp: `${p.sym} = <strong>10<sup>${fmtS(p.n)}</sup></strong>.` }
+                ],
                 finalQ: 'Exposant n :',
                 finalKind: 'num', finalAns: String(p.n),
+                corrLines: [`Préfixe ${p.sym} : 10<sup>${fmtS(p.n)}</sup>.`],
                 finalExp: `${p.sym} = <strong>10<sup>${fmtS(p.n)}</sup></strong>.`
               };
             }
@@ -1186,6 +826,7 @@
                 ],
                 finalQ: 'Nombre de fichiers :',
                 finalKind: 'num', finalAns: String(sc.ans),
+                corrLines: ['1 Go = 10⁹ octets = 1 000 Mo  •  1 To = 10¹² octets = 1 000 000 Mo.', sc.exp],
                 finalExp: sc.exp
               };
             }
@@ -1318,6 +959,7 @@
    *    5 parties • 10 sous-compétences • 4 sections cours • D.S. A/B (15 items / 20 pts)
    * ======================================================================== */
   DATA['thales'] = {
+    isExcellence: true,
     isDeep: true,
     retenir: 'Si A, M, B et A, N, C sont alignés et (MN) // (BC), alors AM/AB = AN/AC = MN/BC (emboîtée et papillon). Réciproque : comparer SÉPARÉMENT AM/AB et AN/AC (produits en croix exacts) + vérifier le MÊME ORDRE des points.',
     piege: '1) Toujours partir du SOMMET COMMUN A : AM/AB (JAMAIS AM/MB !). 2) Si on donne AM et MB en configuration emboîtée, calculer d’abord AB = AM + MB ! 3) Pour la réciproque, ne JAMAIS comparer des valeurs arrondies à la calculatrice.',
@@ -1368,19 +1010,20 @@
           {
             id: 's1', label: '1. Config. emboîtée',
             gen: () => {
-              const good = `${fr('AM', 'AB')} = ${fr('AN', 'AC')} = ${fr('MN', 'BC')}`;
-              const w1 = `${fr('AM', 'MB')} = ${fr('AN', 'NC')} = ${fr('MN', 'BC')}`;
-              const w2 = `${fr('AM', 'AC')} = ${fr('AN', 'AB')} = ${fr('MN', 'BC')}`;
+              const good = 'AM/AB = AN/AC = MN/BC';
+              const w1 = 'AM/MB = AN/NC = MN/BC';
+              const w2 = 'AM/AC = AN/AB = MN/BC';
               const choices = [good, w1, w2].sort(() => Math.random() - 0.5);
               return {
                 enonce: 'Configuration emboîtée avec <strong>(MN) // (BC)</strong>.',
                 svg: svgThalesCfg('emboite', 'A', '(MN)', '(BC)', '', ''),
                 steps: [
-                  { q: 'Quel est le sommet commun aux triangles AMN et ABC ?', aide: 'Point d’intersection des deux côtés sécants.', kind: 'choice', choices: ['A', 'M', 'B'], ans: 'A', exp: 'Sommet commun : <strong>A</strong>.' },
-                  { q: 'Choisis l’égalité des 3 rapports de Thalès :', aide: 'AM/AB (jamais AM/MB !).', kind: 'choice', choices, ans: good, exp: `<strong>${good}</strong>.` }
+                  { q: 'Quel est le sommet commun aux triangles AMN et ABC ?', aide: 'Point d’intersection des deux côtés sécants.', kind: 'select', choices: ['A', 'M', 'B'], ans: 'A', exp: 'Sommet commun : <strong>A</strong>.' },
+                  { q: 'Choisis l’égalité des 3 rapports de Thalès :', aide: 'AM/AB (jamais AM/MB !).', kind: 'select', choices, ans: good, exp: `<strong>${good}</strong>.` }
                 ],
                 finalQ: 'Égalité de Thalès :',
-                finalKind: 'choice', finalChoices: choices, finalAns: good,
+                finalKind: 'select', finalChoices: choices, finalAns: good,
+                corrLines: ['Les points A, M, B et A, N, C sont alignés et (MN) // (BC).', 'D’après le théorème de Thalès :', `${fr('AM', 'AB')} = ${fr('AN', 'AC')} = ${fr('MN', 'BC')}.`],
                 finalExp: `<strong>${good}</strong>.`
               };
             }
@@ -1388,19 +1031,20 @@
           {
             id: 's2', label: '2. Config. papillon',
             gen: () => {
-              const good = `${fr('AM', 'AB')} = ${fr('AN', 'AC')} = ${fr('MN', 'BC')}`;
-              const w1 = `${fr('AM', 'AC')} = ${fr('AN', 'AB')} = ${fr('MN', 'BC')}`;
-              const w2 = `${fr('AM', 'MN')} = ${fr('AN', 'BC')} = ${fr('AB', 'AC')}`;
+              const good = 'AM/AB = AN/AC = MN/BC';
+              const w1 = 'AM/AC = AN/AB = MN/BC';
+              const w2 = 'AM/MN = AN/BC = AB/AC';
               const choices = [good, w1, w2].sort(() => Math.random() - 0.5);
               return {
                 enonce: 'Configuration papillon de centre <strong>A</strong> avec <strong>(MN) // (BC)</strong>, M ∈ (AB) et N ∈ (AC).',
                 svg: svgThalesCfg('papillon', 'A', '(MN)', '(BC)', '', ''),
                 steps: [
-                  { q: 'Sur la droite passant par M et A, quel est le point correspondant dans le grand triangle ?', aide: 'Suis la droite (MA) en traversant le centre A.', kind: 'choice', choices: ['B', 'C', 'N'], ans: 'B', exp: 'M, A et B sont alignés → 1er rapport AM/AB.' },
-                  { q: 'Choisis l’égalité de Thalès exacte :', aide: 'Chaque rapport suit une droite passant par A.', kind: 'choice', choices, ans: good, exp: `<strong>${good}</strong>.` }
+                  { q: 'Sur la droite passant par M et A, quel est le point correspondant dans le grand triangle ?', aide: 'Suis la droite (MA) en traversant le centre A.', kind: 'select', choices: ['B', 'C', 'N'], ans: 'B', exp: 'M, A et B sont alignés → 1er rapport AM/AB.' },
+                  { q: 'Choisis l’égalité de Thalès exacte :', aide: 'Chaque rapport suit une droite passant par A.', kind: 'select', choices, ans: good, exp: `<strong>${good}</strong>.` }
                 ],
                 finalQ: 'Égalité de Thalès en papillon :',
-                finalKind: 'choice', finalChoices: choices, finalAns: good,
+                finalKind: 'select', finalChoices: choices, finalAns: good,
+                corrLines: ['Les droites (MB) et (NC) sont sécantes en A et (MN) // (BC).', 'D’après le théorème de Thalès (configuration papillon) :', `${fr('AM', 'AB')} = ${fr('AN', 'AC')} = ${fr('MN', 'BC')}.`],
                 finalExp: `<strong>${good}</strong>.`
               };
             }
@@ -1415,10 +1059,8 @@
           {
             id: 's1', label: '1. Calcul direct',
             gen: () => {
-              const sc = pick([
-                { am: 4, ab: 10, mn: 3, bc: 7.5 }, { am: 5, ab: 8, mn: 4, bc: 6.4 },
-                { am: 3, ab: 7.5, mn: 4, bc: 10 }, { am: 6, ab: 15, mn: 4, bc: 10 }
-              ]);
+              const am = randInt(2, 6), kTh = pick([1.5, 2, 2.5, 3, 3.5]), mn = randInt(2, 6);
+              const sc = { am, ab: Math.round(am * kTh * 10) / 10, mn, bc: Math.round(mn * kTh * 10) / 10 };
               const prod = Math.round(sc.ab * sc.mn * 100) / 100;
               return {
                 enonce: `(MN) // (BC) avec <strong>AM = ${sc.am} cm</strong>, <strong>AB = ${fmtFr(sc.ab)} cm</strong> et <strong>MN = ${sc.mn} cm</strong>. Calcule <strong>BC</strong>.`,
@@ -1429,6 +1071,7 @@
                 ],
                 finalQ: 'Longueur BC (en cm) :',
                 finalKind: 'num', finalAns: String(sc.bc), finalUnit: 'cm',
+                corrLines: ['Les points A, M, B et A, N, C sont alignés et (MN) // (BC).', 'D’après le théorème de Thalès :', `${fr('AM', 'AB')} = ${fr('AN', 'AC')} = ${fr('MN', 'BC')}  soit  ${fr(sc.am, fmtFr(sc.ab))} = ${fr(sc.mn, 'BC')}`, `BC = (${fmtFr(sc.ab)} × ${sc.mn}) ÷ ${sc.am} = ${fmtFr(sc.bc)} cm.`],
                 finalExp: `BC = (${fmtFr(sc.ab)} × ${sc.mn}) ÷ ${sc.am} = <strong>${fmtFr(sc.bc)} cm</strong>.`
               };
             }
@@ -1436,11 +1079,11 @@
           {
             id: 's2', label: '2. Piège AB = AM + MB',
             gen: () => {
-              const sc = pick([
-                { am: 3, mb: 6, mn: 4, bc: 12 }, { am: 4, mb: 6, mn: 3, bc: 7.5 },
-                { am: 4, mb: 8, mn: 5, bc: 15 }, { am: 5, mb: 3, mn: 4, bc: 6.4 }
-              ]);
-              const ab = sc.am + sc.mb;
+              const am2 = randInt(2, 6), kTh2 = pick([2, 2.5, 3, 3.5]);
+              const ab2 = Math.round(am2 * kTh2 * 10) / 10, mb2 = Math.round((ab2 - am2) * 10) / 10;
+              const mn2 = randInt(2, 6);
+              const sc = { am: am2, mb: mb2, mn: mn2, bc: Math.round(mn2 * kTh2 * 10) / 10 };
+              const ab = Math.round((sc.am + sc.mb) * 10) / 10;
               return {
                 enonce: `M ∈ [AB], N ∈ [AC] et <strong>(MN) // (BC)</strong>. On donne <strong>AM = ${sc.am} cm</strong>, <strong>MB = ${sc.mb} cm</strong> et <strong>MN = ${sc.mn} cm</strong>. Calcule <strong>BC</strong>.`,
                 svg: svgThalesCfg('emboite', 'A', `MN = ${sc.mn}`, 'BC = ?', `AM = ${sc.am}`, `MB = ${sc.mb}`),
@@ -1451,7 +1094,8 @@
                 finalQ: 'Longueur BC (en cm) :',
                 finalKind: 'num', finalAns: String(sc.bc), finalUnit: 'cm',
                 finalTraps: [{ match: String(Math.round((sc.mb * sc.mn / sc.am) * 100) / 100), msg: `⚠️ Piège ! Tu as utilisé MB = ${sc.mb} au lieu de AB = AM + MB = ${ab} cm !` }],
-                finalExp: `AB = ${ab} cm → BC = (${ab} × ${sc.mn}) ÷ ${sc.am} = <strong>${fmtFr(sc.bc)} cm</strong>.`
+                corrLines: [`M ∈ [AB], donc AB = AM + MB = ${sc.am} + ${fmtFr(sc.mb)} = ${fmtFr(ab)} cm.`, 'Les points A, M, B et A, N, C sont alignés et (MN) // (BC).', `D’après le théorème de Thalès : ${fr(sc.am, ab)} = ${fr(sc.mn, 'BC')}`, `BC = (${ab} × ${sc.mn}) ÷ ${sc.am} = ${fmtFr(sc.bc)} cm.`],
+                finalExp: `AB = ${fmtFr(ab)} cm → BC = (${fmtFr(ab)} × ${sc.mn}) ÷ ${sc.am} = <strong>${fmtFr(sc.bc)} cm</strong>.`
               };
             }
           }
@@ -1465,10 +1109,8 @@
           {
             id: 's1', label: '1. Grand côté (AC ou BC)',
             gen: () => {
-              const sc = pick([
-                { am: 4, ab: 6, an: 5, ac: 7.5 }, { am: 5, ab: 10, an: 3.5, ac: 7 },
-                { am: 3, ab: 7.5, an: 4, ac: 10 }, { am: 6, ab: 9, an: 4, ac: 6 }
-              ]);
+              const am3 = randInt(2, 6), kP = pick([1.5, 2, 2.5, 3]), an3 = randInt(3, 8);
+              const sc = { am: am3, ab: Math.round(am3 * kP * 10) / 10, an: an3, ac: Math.round(an3 * kP * 10) / 10 };
               const prod = Math.round(sc.ab * sc.an * 100) / 100;
               return {
                 enonce: `Papillon de centre A avec <strong>(MN) // (BC)</strong> : <strong>AM = ${sc.am} cm</strong>, <strong>AB = ${fmtFr(sc.ab)} cm</strong> et <strong>AN = ${fmtFr(sc.an)} cm</strong>. Calcule <strong>AC</strong>.`,
@@ -1479,6 +1121,7 @@
                 ],
                 finalQ: 'Longueur AC (en cm) :',
                 finalKind: 'num', finalAns: String(sc.ac), finalUnit: 'cm',
+                corrLines: ['Les droites (MB) et (NC) sont sécantes en A et (MN) // (BC).', `D’après le théorème de Thalès : ${fr(sc.am, fmtFr(sc.ab))} = ${fr(fmtFr(sc.an), 'AC')}`, `AC = (${fmtFr(sc.ab)} × ${fmtFr(sc.an)}) ÷ ${sc.am} = ${fmtFr(sc.ac)} cm.`],
                 finalExp: `AC = (${fmtFr(sc.ab)} × ${fmtFr(sc.an)}) ÷ ${sc.am} = <strong>${fmtFr(sc.ac)} cm</strong>.`
               };
             }
@@ -1486,10 +1129,8 @@
           {
             id: 's2', label: '2. Petit côté (MN)',
             gen: () => {
-              const sc = pick([
-                { am: 4, ab: 10, bc: 15, mn: 6 }, { am: 3, ab: 12, bc: 10, mn: 2.5 },
-                { am: 6, ab: 10, bc: 7.5, mn: 4.5 }, { am: 5, ab: 8, bc: 12, mn: 7.5 }
-              ]);
+              const am4 = randInt(2, 6), kP2 = pick([1.5, 2, 2.5, 3]), mn4 = randInt(2, 7);
+              const sc = { am: am4, ab: Math.round(am4 * kP2 * 10) / 10, bc: Math.round(mn4 * kP2 * 10) / 10, mn: mn4 };
               const prod = Math.round(sc.am * sc.bc * 100) / 100;
               return {
                 enonce: `Papillon de centre A avec <strong>(MN) // (BC)</strong> : <strong>AM = ${sc.am} cm</strong>, <strong>AB = ${sc.ab} cm</strong> et <strong>BC = ${fmtFr(sc.bc)} cm</strong>. Calcule <strong>MN</strong>.`,
@@ -1500,6 +1141,7 @@
                 ],
                 finalQ: 'Longueur MN (en cm) :',
                 finalKind: 'num', finalAns: String(sc.mn), finalUnit: 'cm',
+                corrLines: ['Les droites (MB) et (NC) sont sécantes en A et (MN) // (BC).', `D’après le théorème de Thalès : ${fr(sc.am, sc.ab)} = ${fr('MN', fmtFr(sc.bc))}`, `MN = (${sc.am} × ${fmtFr(sc.bc)}) ÷ ${sc.ab} = ${fmtFr(sc.mn)} cm.`],
                 finalExp: `MN = (${sc.am} × ${fmtFr(sc.bc)}) ÷ ${sc.ab} = <strong>${fmtFr(sc.mn)} cm</strong>.`
               };
             }
@@ -1514,10 +1156,11 @@
           {
             id: 's1', label: '1. Parallèles ou non ?',
             gen: () => {
-              const sc = pick([
-                { am: 4, ab: 6, an: 6, ac: 9, ok: true }, { am: 3, ab: 5, an: 6, ac: 10, ok: true },
-                { am: 4, ab: 7, an: 5, ac: 9, ok: false }, { am: 5, ab: 9, an: 6, ac: 11, ok: false }
-              ]);
+              const okTh = Math.random() < 0.55;
+              const uT = randInt(2, 5), vT = uT + randInt(2, 4), m1 = randInt(1, 2), m2 = randInt(2, 3);
+              const sc = okTh
+                ? { am: uT * m1, ab: vT * m1, an: uT * m2, ac: vT * m2, ok: true }
+                : { am: uT * m1, ab: vT * m1 + 1, an: uT * m2, ac: vT * m2, ok: false };
               const p1 = sc.am * sc.ac, p2 = sc.ab * sc.an;
               return {
                 enonce: `A, M, B et A, N, C sont alignés <strong>dans le même ordre</strong> avec <strong>AM = ${sc.am}</strong>, <strong>AB = ${sc.ab}</strong>, <strong>AN = ${sc.an}</strong> et <strong>AC = ${sc.ac}</strong>. Les droites (MN) et (BC) sont-elles parallèles ?`,
@@ -1525,10 +1168,11 @@
                 steps: [
                   { q: `1er produit en croix AM × AC (${sc.am} × ${sc.ac}) :`, aide: `${sc.am} × ${sc.ac}.`, kind: 'num', ans: String(p1), exp: `<strong>${p1}</strong>.` },
                   { q: `2e produit en croix AB × AN (${sc.ab} × ${sc.an}) :`, aide: `${sc.ab} × ${sc.an}.`, kind: 'num', ans: String(p2), exp: `<strong>${p2}</strong>.` },
-                  { q: 'Conclus (avec le bon théorème) :', aide: 'Égaux + même ordre → Réciproque • Différents → Contraposée.', kind: 'choice', choices: ['Oui (Réciproque)', 'Non (Contraposée)'], ans: sc.ok ? 'Oui (Réciproque)' : 'Non (Contraposée)', exp: sc.ok ? `${p1} = ${p2} → <strong>Oui, (MN) // (BC)</strong>.` : `${p1} ≠ ${p2} → <strong>Non</strong>.` }
+                  { q: 'Conclus (avec le bon théorème) :', aide: 'Égaux + même ordre → Réciproque • Différents → Contraposée.', kind: 'select', choices: ['Oui (Réciproque)', 'Non (Contraposée)'], ans: sc.ok ? 'Oui (Réciproque)' : 'Non (Contraposée)', exp: sc.ok ? `${p1} = ${p2} → <strong>Oui, (MN) // (BC)</strong>.` : `${p1} ≠ ${p2} → <strong>Non</strong>.` }
                 ],
                 finalQ: '(MN) // (BC) ?',
-                finalKind: 'choice', finalChoices: ['Oui', 'Non'], finalAns: sc.ok ? 'Oui' : 'Non',
+                finalKind: 'select', finalChoices: ['Oui', 'Non'], finalAns: sc.ok ? 'Oui' : 'Non',
+                corrLines: ['On compare les deux quotients par produits en croix :', `D’une part : AM × AC = ${sc.am} × ${sc.ac} = ${p1}.`, `D’autre part : AB × AN = ${sc.ab} × ${sc.an} = ${p2}.`, sc.ok ? 'Les quotients sont égaux et les points A, M, B et A, N, C sont alignés dans le même ordre : d’après la réciproque de Thalès, (MN) // (BC).' : 'Les quotients sont différents : d’après la contraposée de Thalès, (MN) et (BC) ne sont pas parallèles.'],
                 finalExp: `${p1} ${sc.ok ? '=' : '≠'} ${p2} → <strong>${sc.ok ? 'Oui (réciproque)' : 'Non (contraposée)'}</strong>.`
               };
             }
@@ -1543,11 +1187,8 @@
           {
             id: 's1', label: '1. Hauteur par l’ombre',
             gen: () => {
-              const sc = pick([
-                { hb: 1.5, ob: 2, oa: 12, ha: 9, obj: 'cocotier' },
-                { hb: 1.6, ob: 2, oa: 15, ha: 12, obj: 'immeuble' },
-                { hb: 1.2, ob: 1.5, oa: 10, ha: 8, obj: 'phare' }
-              ]);
+              const hb = pick([1.2, 1.5, 1.6, 1.8]), ob = pick([1.5, 2, 2.5]), kOm = randInt(4, 10);
+              const sc = { hb, ob, oa: Math.round(ob * kOm * 10) / 10, ha: Math.round(hb * kOm * 10) / 10, obj: pick(['cocotier', 'immeuble', 'phare', 'mât', 'clocher']) };
               return {
                 enonce: `Un bâton vertical de <strong>${fmtFr(sc.hb)} m</strong> projette une ombre de <strong>${fmtFr(sc.ob)} m</strong>. Au même instant, un ${sc.obj} projette une ombre de <strong>${sc.oa} m</strong>. Quelle est sa hauteur (en m) ?`,
                 steps: [
@@ -1556,6 +1197,7 @@
                 ],
                 finalQ: `Hauteur du ${sc.obj} (en m) :`,
                 finalKind: 'num', finalAns: String(sc.ha), finalUnit: 'm',
+                corrLines: ['Les deux verticales et les rayons du soleil sont parallèles (configuration de Thalès) :', `${fr(fmtFr(sc.hb), 'h')} = ${fr(fmtFr(sc.ob), sc.oa)}`, `h = (${fmtFr(sc.hb)} × ${sc.oa}) ÷ ${fmtFr(sc.ob)} = ${sc.ha} m.`],
                 finalExp: `(${fmtFr(sc.hb)} × ${sc.oa}) ÷ ${fmtFr(sc.ob)} = <strong>${sc.ha} m</strong>.`
               };
             }
@@ -1678,6 +1320,7 @@
    *    5 parties • 10 sous-compétences • 4 sections cours • D.S. A/B (15 items / 20 pts)
    * ======================================================================== */
   DATA['cosinus'] = {
+    isExcellence: true,
     isDeep: true,
     retenir: 'Dans un triangle rectangle, pour un angle aigu α : cos(α) = Adjacent ÷ Hypoténuse (CAH), toujours avec 0 < cos(α) < 1. Adjacent = Hyp × cos(α) • Hypoténuse = Adj ÷ cos(α) • Angle α = arccos(Adj ÷ Hyp) en mode DEGRÉS.',
     piege: '1) Toujours vérifier le mode DEGRÉS (D) sur la calculatrice ! 2) Un cosinus ne peut JAMAIS dépasser 1 ! 3) Pour un angle, utiliser arccos (2nde/SHIFT + cos), jamais cos !',
@@ -1736,11 +1379,12 @@
                 enonce: `Triangle <strong>${tri.r}${tri.a}${tri.o}</strong> rectangle en <strong>${tri.r}</strong>. On étudie l’angle <strong>∠${tri.a}</strong>.`,
                 svg: svgCosRight(tri.r, tri.a, tri.o, adj, hyp, `∠${tri.a}`),
                 steps: [
-                  { q: `Côté adjacent à ∠${tri.a} :`, aide: `Relie l’angle droit ${tri.r} au sommet ${tri.a}.`, kind: 'choice', choices: [`[${adj}]`, `[${hyp}]`, `[${opp}]`], ans: `[${adj}]`, exp: `<strong>[${adj}]</strong>.` },
-                  { q: `Formule de cos(∠${tri.a}) :`, aide: 'Adjacent ÷ Hypoténuse.', kind: 'choice', choices, ans: good, exp: `<strong>${fr(adj, hyp)}</strong>.` }
+                  { q: `Côté adjacent à ∠${tri.a} :`, aide: `Relie l’angle droit ${tri.r} au sommet ${tri.a}.`, kind: 'select', choices: [`[${adj}]`, `[${hyp}]`, `[${opp}]`], ans: `[${adj}]`, exp: `<strong>[${adj}]</strong>.` },
+                  { q: `Formule de cos(∠${tri.a}) :`, aide: 'Adjacent ÷ Hypoténuse.', kind: 'select', choices, ans: good, exp: `<strong>${fr(adj, hyp)}</strong>.` }
                 ],
                 finalQ: `cos(∠${tri.a}) =`,
-                finalKind: 'choice', finalChoices: choices, finalAns: good,
+                finalKind: 'select', finalChoices: choices, finalAns: good,
+                corrLines: [`Dans le triangle ${tri.r}${tri.a}${tri.o} rectangle en ${tri.r} :`, `Côté adjacent à ∠${tri.a} : [${adj}] • Hypoténuse : [${hyp}].`, `cos(∠${tri.a}) = ${fr(adj, hyp)}.`],
                 finalExp: `<strong>${fr(adj, hyp)}</strong>.`
               };
             }
@@ -1755,9 +1399,13 @@
               ]);
               return {
                 enonce: `<strong>${it.q}</strong>`,
-                steps: [{ q: 'Réponds par Oui ou Non :', aide: 'Rappel : 0 < cos(α) < 1.', kind: 'choice', choices: ['Oui', 'Non'], ans: it.ans, exp: it.why }],
+                steps: [
+                  { q: '1) Dans quel intervalle se situe TOUJOURS le cosinus d’un angle aigu ?', aide: 'Le côté adjacent est positif et toujours plus petit que l’hypoténuse.', kind: 'select', choices: ['Strictement entre 0 et 1', 'Entre 1 et 90', 'Peut être supérieur à 1'], ans: 'Strictement entre 0 et 1', exp: 'On a toujours 0 < cos(α) < 1.' },
+                  { q: '2) Conclus : cette valeur est-elle possible ?', aide: 'Vérifie si la valeur donnée est comprise entre 0 et 1.', kind: 'select', choices: ['Oui', 'Non'], ans: it.ans, exp: it.why }
+                ],
                 finalQ: 'Possible ?',
-                finalKind: 'choice', finalChoices: ['Oui', 'Non'], finalAns: it.ans,
+                finalKind: 'select', finalChoices: ['Oui', 'Non'], finalAns: it.ans,
+                corrLines: ['Propriété : pour tout angle aigu α, 0 < cos(α) < 1.', it.why],
                 finalExp: it.why
               };
             }
@@ -1772,15 +1420,17 @@
           {
             id: 's1', label: '1. Exact (60°)',
             gen: () => {
-              const hyp = pick([10, 14, 16, 18, 22]), adj = hyp / 2;
+              const hyp = randInt(4, 15) * 2, adj = hyp / 2;
               return {
                 enonce: `ABC rectangle en A : <strong>BC = ${hyp} cm</strong> et <strong>∠B = 60°</strong> (cos 60° = 0,5). Calcule <strong>AB</strong>.`,
                 svg: svgCosRight('A', 'B', 'C', 'AB = ?', `${hyp} cm`, '60°'),
                 steps: [
-                  { q: `Calcule AB = ${hyp} × cos(60°) = ${hyp} × 0,5 (en cm) :`, aide: 'Multiplier par 0,5 = diviser par 2.', kind: 'num', ans: String(adj), unit: 'cm', exp: `AB = <strong>${adj} cm</strong>.` }
+                  { q: '1) Dans ABC rectangle en A, on connaît l’hypoténuse BC et on cherche le côté adjacent AB. Quelle opération fait-on ?', aide: 'cos(∠B) = AB / BC ⇒ AB = BC × cos(∠B).', kind: 'select', choices: ['Multiplier : BC × cos(60°)', 'Diviser : BC ÷ cos(60°)'], ans: 'Multiplier : BC × cos(60°)', exp: 'Pour trouver le côté adjacent, on multiplie l’hypoténuse par cos(60°).' },
+                  { q: `2) Calcule AB = ${hyp} × 0,5 (en cm) :`, aide: 'Multiplier par 0,5 revient à prendre la moitié.', kind: 'num', ans: String(adj), unit: 'cm', exp: `AB = <strong>${adj} cm</strong>.` }
                 ],
                 finalQ: 'Longueur AB (en cm) :',
                 finalKind: 'num', finalAns: String(adj), finalUnit: 'cm',
+                corrLines: ['Dans le triangle ABC rectangle en A :', `cos(∠B) = ${fr('AB', 'BC')}  soit  cos(60°) = ${fr('AB', hyp)}`, `AB = ${hyp} × cos(60°) = ${hyp} × 0,5 = ${adj} cm.`],
                 finalExp: `AB = ${hyp} × 0,5 = <strong>${adj} cm</strong>.`
               };
             }
@@ -1788,18 +1438,18 @@
           {
             id: 's2', label: '2. Arrondi au 0,1 cm',
             gen: () => {
-              const sc = pick([
-                { ang: 40, hyp: 10, adj: 7.7, c: '0,766' }, { ang: 35, hyp: 12, adj: 9.8, c: '0,819' },
-                { ang: 30, hyp: 10, adj: 8.7, c: '0,866' }, { ang: 50, hyp: 14, adj: 9.0, c: '0,643' }
-              ]);
+              const angC = randInt(22, 68), hypC = randInt(6, 18), cosV = Math.cos(angC * Math.PI / 180);
+              const sc = { ang: angC, hyp: hypC, adj: Math.round(hypC * cosV * 10) / 10, c: fmtFr(cosV, 3) };
               return {
                 enonce: `ABC rectangle en A : <strong>BC = ${sc.hyp} cm</strong> et <strong>∠B = ${sc.ang}°</strong>. Calcule <strong>AB arrondi au dixième</strong>.`,
                 svg: svgCosRight('A', 'B', 'C', 'AB ≈ ?', `${sc.hyp} cm`, `${sc.ang}°`),
                 steps: [
-                  { q: `Calcule AB = ${sc.hyp} × cos(${sc.ang}°) (cos ≈ ${sc.c}, en cm) :`, aide: 'Vérifie que ta calculatrice est en mode DEG.', kind: 'num', ans: String(sc.adj), tol: 0.12, unit: 'cm', exp: `AB ≈ <strong>${fmtFr(sc.adj, 1)} cm</strong>.` }
+                  { q: `1) Pour calculer le côté adjacent AB, faut-il multiplier ou diviser ${sc.hyp} par cos(${sc.ang}°) ?`, aide: 'cos(∠B) = AB / BC ⇒ AB = BC × cos(∠B).', kind: 'select', choices: [`Multiplier : ${sc.hyp} × cos(${sc.ang}°)`, `Diviser : ${sc.hyp} ÷ cos(${sc.ang}°)`], ans: `Multiplier : ${sc.hyp} × cos(${sc.ang}°)`, exp: `AB = ${sc.hyp} × cos(${sc.ang}°).` },
+                  { q: `2) Calcule AB = ${sc.hyp} × cos(${sc.ang}°) arrondi au dixième (cos ≈ ${sc.c}, en cm) :`, aide: 'Vérifie que ta calculatrice est en mode DEGRÉS (D).', kind: 'num', ans: String(sc.adj), displayAns: fmtFr(sc.adj, 1), tol: 0.12, unit: 'cm', exp: `AB ≈ <strong>${fmtFr(sc.adj, 1)} cm</strong>.` }
                 ],
                 finalQ: 'AB au dixième (en cm) :',
                 finalKind: 'num', finalAns: String(sc.adj), finalTol: 0.12, finalUnit: 'cm',
+                corrLines: ['Dans le triangle ABC rectangle en A :', `cos(∠B) = ${fr('AB', 'BC')}  soit  cos(${sc.ang}°) = ${fr('AB', sc.hyp)}`, `AB = ${sc.hyp} × cos(${sc.ang}°) ≈ ${fmtFr(sc.adj, 1)} cm.`],
                 finalExp: `AB = ${sc.hyp} × cos(${sc.ang}°) ≈ <strong>${fmtFr(sc.adj, 1)} cm</strong>.`
               };
             }
@@ -1814,15 +1464,17 @@
           {
             id: 's1', label: '1. Exact (60°)',
             gen: () => {
-              const adj = pick([4.5, 6, 7, 8, 9]), hyp = adj * 2;
+              const adj = randInt(7, 24) / 2, hyp = adj * 2;
               return {
                 enonce: `ABC rectangle en A : <strong>AB = ${fmtFr(adj)} cm</strong> et <strong>∠B = 60°</strong>. Calcule l’hypoténuse <strong>BC</strong>.`,
                 svg: svgCosRight('A', 'B', 'C', `${fmtFr(adj)} cm`, 'BC = ?', '60°'),
                 steps: [
-                  { q: `Calcule BC = ${fmtFr(adj)} ÷ cos(60°) = ${fmtFr(adj)} ÷ 0,5 (en cm) :`, aide: 'Diviser par 0,5 revient à multiplier par 2 !', kind: 'num', ans: String(hyp), unit: 'cm', exp: `BC = <strong>${hyp} cm</strong>.` }
+                  { q: '1) On connaît le côté adjacent AB et on cherche l’hypoténuse BC (au dénominateur). Quelle opération fait-on ?', aide: 'cos(∠B) = AB / BC ⇒ BC = AB ÷ cos(∠B).', kind: 'select', choices: ['Diviser : AB ÷ cos(60°)', 'Multiplier : AB × cos(60°)'], ans: 'Diviser : AB ÷ cos(60°)', exp: 'L’hypoténuse étant au dénominateur, on divise par cos(60°).' },
+                  { q: `2) Calcule BC = ${fmtFr(adj)} ÷ 0,5 (en cm) :`, aide: 'Diviser par 0,5 revient à doubler !', kind: 'num', ans: String(hyp), unit: 'cm', exp: `BC = <strong>${hyp} cm</strong>.` }
                 ],
                 finalQ: 'Hypoténuse BC (en cm) :',
                 finalKind: 'num', finalAns: String(hyp), finalUnit: 'cm',
+                corrLines: ['Dans le triangle ABC rectangle en A :', `cos(∠B) = ${fr('AB', 'BC')}  soit  cos(60°) = ${fr(fmtFr(adj), 'BC')}`, `BC = ${fmtFr(adj)} ÷ cos(60°) = ${fmtFr(adj)} ÷ 0,5 = ${hyp} cm.`],
                 finalExp: `BC = ${fmtFr(adj)} ÷ 0,5 = <strong>${hyp} cm</strong>.`
               };
             }
@@ -1830,18 +1482,18 @@
           {
             id: 's2', label: '2. Arrondi au 0,1 cm',
             gen: () => {
-              const sc = pick([
-                { ang: 40, adj: 8, hyp: 10.4, c: '0,766' }, { ang: 50, adj: 7, hyp: 10.9, c: '0,643' },
-                { ang: 30, adj: 6, hyp: 6.9, c: '0,866' }
-              ]);
+              const angH = randInt(24, 66), adjH = randInt(5, 14), cosH = Math.cos(angH * Math.PI / 180);
+              const sc = { ang: angH, adj: adjH, hyp: Math.round((adjH / cosH) * 10) / 10, c: fmtFr(cosH, 3) };
               return {
                 enonce: `ABC rectangle en A : <strong>AB = ${sc.adj} cm</strong> et <strong>∠B = ${sc.ang}°</strong>. Calcule <strong>BC arrondi au dixième</strong>.`,
                 svg: svgCosRight('A', 'B', 'C', `${sc.adj} cm`, 'BC ≈ ?', `${sc.ang}°`),
                 steps: [
-                  { q: `Calcule BC = ${sc.adj} ÷ cos(${sc.ang}°) (cos ≈ ${sc.c}, en cm) :`, aide: 'DIVISE par cos, et vérifie que BC > ' + sc.adj + ' cm.', kind: 'num', ans: String(sc.hyp), tol: 0.15, unit: 'cm', exp: `BC ≈ <strong>${fmtFr(sc.hyp, 1)} cm</strong>.` }
+                  { q: `1) On cherche l’hypoténuse BC : faut-il multiplier ou diviser ${sc.adj} par cos(${sc.ang}°) ?`, aide: 'L’hypoténuse est plus grande que AB → on DIVISE par cos (qui est < 1).', kind: 'select', choices: [`Diviser : ${sc.adj} ÷ cos(${sc.ang}°)`, `Multiplier : ${sc.adj} × cos(${sc.ang}°)`], ans: `Diviser : ${sc.adj} ÷ cos(${sc.ang}°)`, exp: `BC = ${sc.adj} ÷ cos(${sc.ang}°).` },
+                  { q: `2) Calcule BC = ${sc.adj} ÷ cos(${sc.ang}°) arrondi au dixième (cos ≈ ${sc.c}, en cm) :`, aide: 'Vérifie que BC > ' + sc.adj + ' cm (mode DEG).', kind: 'num', ans: String(sc.hyp), displayAns: fmtFr(sc.hyp, 1), tol: 0.15, unit: 'cm', exp: `BC ≈ <strong>${fmtFr(sc.hyp, 1)} cm</strong>.` }
                 ],
                 finalQ: 'BC au dixième (en cm) :',
                 finalKind: 'num', finalAns: String(sc.hyp), finalTol: 0.15, finalUnit: 'cm',
+                corrLines: ['Dans le triangle ABC rectangle en A :', `cos(∠B) = ${fr('AB', 'BC')}  soit  cos(${sc.ang}°) = ${fr(sc.adj, 'BC')}`, `BC = ${sc.adj} ÷ cos(${sc.ang}°) ≈ ${fmtFr(sc.hyp, 1)} cm.`],
                 finalExp: `BC = ${sc.adj} ÷ cos(${sc.ang}°) ≈ <strong>${fmtFr(sc.hyp, 1)} cm</strong>.`
               };
             }
@@ -1856,10 +1508,9 @@
           {
             id: 's1', label: '1. Angle au degré près',
             gen: () => {
-              const sc = pick([
-                { adj: 5, hyp: 10, r: 0.5, ang: 60 }, { adj: 6, hyp: 10, r: 0.6, ang: 53 },
-                { adj: 7, hyp: 10, r: 0.7, ang: 46 }, { adj: 8, hyp: 10, r: 0.8, ang: 37 }
-              ]);
+              const hypA = pick([10, 12, 15, 20]), adjA = randInt(Math.ceil(hypA * 0.35), Math.floor(hypA * 0.85));
+              const rA = Math.round((adjA / hypA) * 1000) / 1000;
+              const sc = { adj: adjA, hyp: hypA, r: rA, ang: Math.round(Math.acos(adjA / hypA) * 180 / Math.PI) };
               return {
                 enonce: `ABC rectangle en A : <strong>AB = ${sc.adj} cm</strong> et <strong>BC = ${sc.hyp} cm</strong>. Calcule <strong>∠B</strong> (au degré près).`,
                 svg: svgCosRight('A', 'B', 'C', `${sc.adj} cm`, `${sc.hyp} cm`, '∠B = ?°'),
@@ -1869,6 +1520,7 @@
                 ],
                 finalQ: 'Angle ∠B (en °) :',
                 finalKind: 'num', finalAns: String(sc.ang), finalTol: 1, finalUnit: '°',
+                corrLines: ['Dans le triangle ABC rectangle en A :', `cos(∠B) = ${fr('AB', 'BC')} = ${fr(sc.adj, sc.hyp)} = ${fmtFr(sc.r)}`, `∠B = arccos(${fmtFr(sc.r)}) ≈ ${sc.ang}° (au degré près).`],
                 finalExp: `arccos(${fmtFr(sc.r)}) ≈ <strong>${sc.ang}°</strong>.`
               };
             }
@@ -1890,9 +1542,13 @@
               ]);
               return {
                 enonce: sc.q,
-                steps: [{ q: `Calcule la réponse (en ${sc.u}) :`, aide: sc.u === '°' ? '∠B + ∠C = 90°.' : 'Adjacent = Hypoténuse × cos(60°).', kind: 'num', ans: String(sc.ans), unit: sc.u, exp: sc.exp }],
+                steps: [
+                  { q: '1) Quel outil utilises-tu ici ?', aide: 'Deux angles aigus d’un triangle rectangle somment à 90° ; sinon utilise cos(60°) = 0,5.', kind: 'select', choices: ['Angles complémentaires (90° − α)', 'Cosinus (Adj = Hyp × cos 60°)'], ans: sc.u === '°' ? 'Angles complémentaires (90° − α)' : 'Cosinus (Adj = Hyp × cos 60°)', exp: sc.u === '°' ? 'Les deux angles aigus sont complémentaires (somme = 90°).' : 'On applique cos(60°) = Adjacent ÷ Hypoténuse.' },
+                  { q: `2) Effectue le calcul (en ${sc.u}) :`, aide: sc.u === '°' ? '90° − 37°.' : 'Hypoténuse × 0,5.', kind: 'num', ans: String(sc.ans), unit: sc.u, exp: sc.exp }
+                ],
                 finalQ: `Réponse (en ${sc.u}) :`,
                 finalKind: 'num', finalAns: String(sc.ans), finalUnit: sc.u,
+                corrLines: [sc.u === '°' ? 'Dans un triangle rectangle, les deux angles aigus sont complémentaires :' : 'Dans le triangle rectangle modélisé, on applique le cosinus :', sc.exp],
                 finalExp: sc.exp
               };
             }

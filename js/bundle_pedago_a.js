@@ -4495,7 +4495,12 @@
       { id: 'ex_vrai_faux_4e', title: '⚡ Vrai ou Faux Éclair' },
       { id: 'ex_tache_complexe_4e', title: '🧩 Tâches Complexes Guidées' },
       { id: 'ex_balance_eq_4e', title: '⚖️ Balance d’Équations' },
-      { id: 'ex_copie_eleve_4e', title: '🔍 Copie d’Élève (Erreurs)' }
+      { id: 'ex_copie_eleve_4e', title: '🔍 Copie d’Élève (Erreurs)' },
+      { id: 'ex_prepare_ds', title: '📘 Je prépare mon D.S. (Mode Seul)' },
+      { id: 'ex_prepare_ds_repair', title: '🛠️ Micro-questions de réparation' },
+      { id: 'ex_ds_blanc_hybride', title: '📝 D.S. Blancs Hybrides (A/B)' },
+      { id: 'ex_tache_complexe', title: '🧠 Tâches Complexes (38 défis)' },
+      { id: 'ex_devoir_commun_50', title: '📄 Devoirs Communs 4e (/50)' }
     ];
     const bonusRows = bonusModules.map(b => {
       const s = readStats(b.id);
@@ -4518,7 +4523,32 @@
     const rank = (typeof window.getRankFromXp === 'function') ? window.getRankFromXp(totalXp) : 'Apprenti 4e';
     const doneEx = rows.filter(r => r.xp > 0 || r.best > 0).length;
     const adv = (typeof window.getAdventureSummary === 'function') ? window.getAdventureSummary() : { totalStars: 0, maxStars: 57, badgesUnlocked: 0, totalBadges: 12 };
-    return { totalXp, rank, doneEx, totalEx: rows.length, rows, bonusRows, fcMastered, errPending, adv };
+    const prepDs = { soloDone: 0, soloOk: 0, dsCount: 0, dsAvg20: null, tcCount: 0, dcBest50: null, dcCount: 0, chRows: [] };
+    try {
+      const pMap = JSON.parse(localStorage.getItem('ph_maths4e_prepare_ds_v1') || '{}') || {};
+      const dsVals = [];
+      Object.keys(pMap).forEach(cid => {
+        const c = pMap[cid] || {};
+        let cD = 0, cO = 0;
+        Object.values(c.parts || {}).forEach(p => { cD += Number(p && p.done) || 0; cO += Number(p && p.ok) || 0; });
+        prepDs.soloDone += cD; prepDs.soloOk += cO;
+        const tcN = (c.tcDone ? 1 : 0) + (c.tc2Done ? 1 : 0);
+        prepDs.tcCount += tcN;
+        const hasN = c.dsNote !== null && c.dsNote !== undefined && !isNaN(Number(c.dsNote));
+        if (hasN) { prepDs.dsCount++; dsVals.push(Number(c.dsNote)); }
+        if (cD > 0 || hasN || tcN > 0) {
+          const chObj = (typeof CHAPTERS !== 'undefined' && Array.isArray(CHAPTERS)) ? CHAPTERS.find(x => x.id === cid) : null;
+          const chLabel = chObj ? `${chObj.tag} — ${chObj.title}` : cid;
+          prepDs.chRows.push({ cid, label: chLabel, done: cD, ok: cO, dsNote: hasN ? Number(c.dsNote) : null, dsSub: c.dsSub || 'A', tcN });
+        }
+      });
+      if (dsVals.length) prepDs.dsAvg20 = Math.round((dsVals.reduce((a, b) => a + b, 0) / dsVals.length) * 10) / 10;
+      const dcMap = JSON.parse(localStorage.getItem('ph_maths4e_dc50_v1') || '{}') || {};
+      const dcVals = Object.values(dcMap).map(Number).filter(v => !isNaN(v) && v > 0);
+      prepDs.dcCount = dcVals.length;
+      if (dcVals.length) prepDs.dcBest50 = Math.max(...dcVals);
+    } catch (e) {}
+    return { totalXp, rank, doneEx, totalEx: rows.length, rows, bonusRows, fcMastered, errPending, adv, prepDs };
   }
 
   function openStudentProgressReport() {
@@ -4572,6 +4602,17 @@
           </div>
         </div>
 
+        ${(d.prepDs && (d.prepDs.chRows.length || d.prepDs.dcCount)) ? `
+          <div style="background:#f5f3ff; border:1.5px solid #c4b5fd; border-left:5px solid #6d28d9; border-radius:12px; padding:10px 12px; font-size:0.83rem;">
+            <strong style="color:#4c1d95;">📘 Mon suivi « Je prépare mon D.S. », Tâches Complexes &amp; Devoirs Communs</strong>
+            <div style="display:flex; gap:10px; flex-wrap:wrap; margin:5px 0; font-weight:800; color:#1e1b4b;">
+              <span>✅ Exos seul : ${d.prepDs.soloOk}/${d.prepDs.soloDone}</span>
+              <span>📝 D.S. blancs : ${d.prepDs.dsAvg20 !== null ? `moy. ${String(d.prepDs.dsAvg20).replace('.', ',')}/20 (${d.prepDs.dsCount})` : '—'}</span>
+              <span>🧠 Tâches complexes : ${d.prepDs.tcCount}/38</span>
+              <span>📄 Devoir Commun : ${d.prepDs.dcBest50 !== null ? `meilleur ${String(d.prepDs.dcBest50).replace('.', ',')}/50` : '—'}</span>
+            </div>
+            ${d.prepDs.chRows.length ? `<div style="display:flex; flex-wrap:wrap; gap:5px;">${d.prepDs.chRows.map(c => `<span style="background:#ffffff; border:1px solid #ddd6fe; border-radius:7px; padding:2px 8px; font-size:0.75rem; font-weight:800;">${esc(c.label || c.cid)} : ${c.ok}/${c.done}${c.dsNote !== null ? ` • D.S. ${String(c.dsNote).replace('.', ',')}/20` : ''}${c.tcN ? ` • 🧠 ${c.tcN}/2` : ''}</span>`).join('')}</div>` : ''}
+          </div>` : ''}
         ${window.PH_SOCLE6 && window.PH_SOCLE6.renderWidgetHtml ? `<div style="border:1.5px solid #cbd5e1; border-radius:12px; padding:10px 12px;"><strong style="font-size:0.84rem; color:#1e3a8a; display:block; margin-bottom:6px;">🎓 Mes 6 Compétences du Socle (Échelle LSU)</strong>${window.PH_SOCLE6.renderWidgetHtml(null, { compact: true })}</div>` : ''}
         ${window.PH_HEATMAP && window.PH_HEATMAP.renderHtml ? window.PH_HEATMAP.renderHtml(null, { weeks: 12, compact: false }) : ''}
 
@@ -4630,6 +4671,14 @@
         <thead><tr><th>👑 Défis &amp; Ateliers d’autonomie</th><th style="width:90px; text-align:center;">XP</th><th style="width:120px; text-align:center;">Meilleur score</th></tr></thead>
         <tbody>${d.bonusRows.map(r => `<tr><td>${esc(r.title)}</td><td style="text-align:center;">${r.xp}</td><td style="text-align:center; font-weight:800;">${r.best ? r.best + ' %' : 'À démarrer'}</td></tr>`).join('')}</tbody>
       </table>
+      ${(d.prepDs && (d.prepDs.chRows.length || d.prepDs.dcCount)) ? `
+        <table>
+          <thead><tr><th>📘 Je prépare mon D.S. — Chapitre</th><th style="width:110px; text-align:center;">Exos seul</th><th style="width:120px; text-align:center;">D.S. Blanc /20</th><th style="width:110px; text-align:center;">Tâches (/2)</th></tr></thead>
+          <tbody>
+            ${d.prepDs.chRows.map(c => `<tr><td>${esc(c.label || c.cid)}</td><td style="text-align:center;">${c.ok}/${c.done}</td><td style="text-align:center;">${c.dsNote !== null ? `${String(c.dsNote).replace('.', ',')}/20 (${esc(c.dsSub)})` : '—'}</td><td style="text-align:center;">${c.tcN}/2</td></tr>`).join('')}
+            ${d.prepDs.dcBest50 !== null ? `<tr><td><strong>📄 Devoir Bilan Commun 4e</strong></td><td colspan="3" style="text-align:center;"><strong>Meilleur score : ${String(d.prepDs.dcBest50).replace('.', ',')} / 50 (${d.prepDs.dcCount} épreuve${d.prepDs.dcCount > 1 ? 's' : ''})</strong></td></tr>` : ''}
+          </tbody>
+        </table>` : ''}
       <div class="sign">
         <div class="sign-box"><strong>Signature des parents :</strong></div>
         <div class="sign-box"><strong>Mot / Visa du professeur :</strong></div>

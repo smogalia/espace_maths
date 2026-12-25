@@ -158,17 +158,116 @@
     }
   ];
 
-  function printEditionPdf(edId, isCorrige) {
+  const LS_DC_KEY = 'ph_maths4e_dc50_v1';
+
+  const ED_ANSWERS = {
+    dc_2025_2026: {
+      qcm: ['B', 'A', 'B', 'B', 'B'],
+      ex2: { v1: '52', v2: '0', dev: '-8x + 12' },
+      ex3: { b: ['7/6'], c: ['3/2', '1.5'] },
+      ex4: { ac: '5', aire: '3.36', perp: 'oui' },
+      ex5: { moy: '13', med: '12' },
+      ex6: { r1: '1', x2: '5' },
+      ex8: { prop: 'oui', vMs: '6', vKmh: '21.6', reg: 'oui' }
+    },
+    dc_2024_2025: {
+      qcm: ['B', 'A', 'B', 'B', 'A'],
+      ex2: { v1: '39', v2: '0', dev: '-6x + 15' },
+      ex3: { b: ['11/9'], c: ['6/5', '1.2'] },
+      ex4: { ac: '3.9', aire: '2.7', perp: 'oui' },
+      ex5: { moy: '13', med: '13' },
+      ex6: { r1: '5', x2: '7' },
+      ex8: { prop: 'oui', vMs: '5', vKmh: '18', reg: 'oui' }
+    },
+    dc_2026_2027: {
+      qcm: ['B', 'A', 'B', 'B', 'A'],
+      ex2: { v1: '55', v2: '0', dev: '-15x + 10' },
+      ex3: { b: ['11/9'], c: ['3/2', '1.5'] },
+      ex4: { ac: '3.4', aire: '2.4', perp: 'oui' },
+      ex5: { moy: '14', med: '15' },
+      ex6: { r1: '12', x2: '7' },
+      ex8: { prop: 'oui', vMs: '8', vKmh: '28.8', reg: 'non' }
+    }
+  };
+
+  function normV(s) {
+    return String(s == null ? '' : s).trim().toLowerCase()
+      .replace(/\s+/g, '').replace(/,/g, '.').replace(/−|–/g, '-').replace(/^\+/, '')
+      .replace(/(?:cm³|cm²|m²|km\/h|m\/s|cm|m|€|%|°)$/i, '');
+  }
+  function parseFrac(s) {
+    const c = normV(s);
+    const m = c.match(/^(-?\d+(?:\.\d+)?)\/(-?\d+(?:\.\d+)?)$/);
+    if (m) { const d = parseFloat(m[2]); return d ? parseFloat(m[1]) / d : NaN; }
+    return /^-?\d+(?:\.\d+)?$/.test(c) ? parseFloat(c) : NaN;
+  }
+  function matchNum(u, exp, tol) {
+    const un = normV(u);
+    if (!un) return false;
+    const list = Array.isArray(exp) ? exp : [exp];
+    for (const e of list) {
+      const en = normV(e);
+      if (un === en) return true;
+      const a = parseFrac(un), b = parseFrac(en);
+      if (!isNaN(a) && !isNaN(b) && Math.abs(a - b) <= (tol || 0.06)) return true;
+    }
+    return false;
+  }
+  function matchLinExpr(u, exp) {
+    const parse = (raw) => {
+      let s = String(raw || '').trim().toLowerCase().replace(/^[a-z]\s*=\s*/, '').replace(/−|–/g, '-').replace(/×/g, '*').replace(/,/g, '.').replace(/\s+/g, '');
+      if (!s || s.includes('(') || s.includes(')')) return null;
+      const terms = s.match(/[+-]?[^+-]+/g);
+      if (!terms || terms.join('') !== s) return null;
+      let bx = 0, c = 0;
+      for (const t of terms) {
+        const m1 = t.match(/^([+-]?\d*(?:\.\d+)?)\*?x$/);
+        if (m1) { const cs = m1[1]; bx += (cs === '' || cs === '+') ? 1 : (cs === '-' ? -1 : parseFloat(cs)); continue; }
+        const m0 = t.match(/^([+-]?\d+(?:\.\d+)?)$/);
+        if (m0) { c += parseFloat(m0[1]); continue; }
+        return null;
+      }
+      return { bx: Math.round(bx * 100) / 100, c: Math.round(c * 100) / 100 };
+    };
+    const pu = parse(u), pe = parse(exp);
+    return !!(pu && pe && Math.abs(pu.bx - pe.bx) < 1e-4 && Math.abs(pu.c - pe.c) < 1e-4);
+  }
+
+  function loadDcScores() {
+    try { return JSON.parse(localStorage.getItem(LS_DC_KEY) || '{}') || {}; } catch (e) { return {}; }
+  }
+  function saveDcScore(edId, pts50) {
+    try {
+      const all = loadDcScores();
+      all[edId] = Math.max(Number(all[edId]) || 0, pts50);
+      localStorage.setItem(LS_DC_KEY, JSON.stringify(all));
+      if (window.PH_CLOUD && window.PH_CLOUD.schedulePush) window.PH_CLOUD.schedulePush();
+    } catch (e) {}
+  }
+
+  const dcState = {
+    view: 'list', // 'list' | 'verify'
+    edId: 'dc_2025_2026',
+    vals: {},
+    checked: false,
+    score50: 0,
+    resMap: {}
+  };
+
+  function printEditionPdf(edId, isCorrige, isAdapted) {
     const ed = EDITIONS.find(e => e.id === edId) || EDITIONS[0];
+    const isAd = !!isAdapted && !isCorrige;
     const logoUrl = new URL('assets/logo_cph.png', window.location.href).href;
     const css = `
       @page { size: A4 portrait; margin: 10mm; }
       * { box-sizing: border-box; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
-      body { font-family: 'Segoe UI', Arial, sans-serif; color: #0f172a; margin: 0; font-size: 9.2pt; line-height: 1.4; }
+      body { font-family: 'Segoe UI', Arial, sans-serif; color: #0f172a; margin: 0; font-size: ${isAd ? '10.2pt' : '9.2pt'}; line-height: ${isAd ? '1.56' : '1.4'}; }
       .page { page-break-after: always; }
       .page:last-child { page-break-after: auto; }
-      .hdr { display: flex; justify-content: space-between; align-items: center; border-bottom: 3px solid ${isCorrige ? '#15803d' : '#1e3a8a'}; padding-bottom: 6px; margin-bottom: 9px; }
-      .box { border: 1.3px solid #cbd5e1; border-left: 4.5px solid ${isCorrige ? '#16a34a' : '#1e3a8a'}; border-radius: 8px; padding: 8px 11px; margin-bottom: 8px; }
+      .hdr { display: flex; justify-content: space-between; align-items: center; border-bottom: 3px solid ${isCorrige ? '#15803d' : (isAd ? '#0284c7' : '#1e3a8a')}; padding-bottom: 6px; margin-bottom: 9px; }
+      .box { border: 1.3px solid #cbd5e1; border-left: 4.5px solid ${isCorrige ? '#16a34a' : (isAd ? '#0284c7' : '#1e3a8a')}; border-radius: 8px; padding: 8px 11px; margin-bottom: 8px; page-break-inside: avoid; }
+      .ad-box { border: 1.5px solid #38bdf8; border-left: 5px solid #0284c7; background: #f0f9ff; border-radius: 8px; padding: 7px 10px; margin-bottom: 9px; font-size: 8.8pt; }
+      .ad-hint { margin-top: 5px; padding: 4px 8px; background: #fffbeb; border-left: 3.5px solid #d97706; border-radius: 0 6px 6px 0; font-size: 8.6pt; color: #78350f; }
       table { width: 100%; border-collapse: collapse; margin: 6px 0; font-size: 8.6pt; }
       th, td { border: 1px solid #94a3b8; padding: 4.5px 6px; text-align: center; }
       th { background: #eef2ff; color: #1e1b4b; font-weight: 900; }
@@ -179,21 +278,23 @@
       @media print { .no-print { display: none !important; } }
     `;
 
-    const html = `<!DOCTYPE html><html lang="fr"><head><meta charset="UTF-8"><title>${isCorrige ? 'Corrigé' : 'Sujet'} Devoir Commun 4e (${ed.year})</title><style>${css}</style></head><body>
+    const html = `<!DOCTYPE html><html lang="fr"><head><meta charset="UTF-8"><title>${isCorrige ? 'Corrigé' : (isAd ? 'Sujet Adapté' : 'Sujet')} Devoir Commun 4e (${ed.year})</title><style>${css}</style></head><body>
       <div class="no-print" style="background:#0f172a;color:#fff;padding:8px 14px;display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
-        <strong>${isCorrige ? '✅ Corrigé Détaillé' : '📄 Sujet'} — Devoir Commun 4e ${ed.year} (1h30 • /50 pts)</strong>
+        <strong>${isCorrige ? '✅ Corrigé Détaillé' : (isAd ? '🤝 Sujet Adapté (Dys / Coups de pouce)' : '📄 Sujet')} — Devoir Commun 4e ${ed.year} (1h30 • /50 pts)</strong>
         <button type="button" onclick="window.print()" style="padding:6px 14px;border-radius:8px;border:none;background:#16a34a;color:#fff;font-weight:900;cursor:pointer;">🖨️ Imprimer / PDF</button>
       </div>
 
       <div class="page">
         <div class="hdr">
           <div>
-            <div style="font-size:8pt;font-weight:900;color:${isCorrige ? '#15803d' : '#1e3a8a'};text-transform:uppercase;">Collège Paul Hermann • Devoir Bilan Commun — Niveau 4<sup>e</sup> (${ed.year})</div>
+            <div style="font-size:8pt;font-weight:900;color:${isCorrige ? '#15803d' : (isAd ? '#0284c7' : '#1e3a8a')};text-transform:uppercase;">Collège Paul Hermann • Devoir Bilan Commun — Niveau 4<sup>e</sup> (${ed.year})${isAd ? ' • VERSION ADAPTÉE' : ''}</div>
             <h1 style="margin:2px 0;font-size:14pt;">${isCorrige ? '✅ CORRIGÉ OFFICIEL' : 'ÉPREUVE DE MATHÉMATIQUES'} — Durée : 1h30 • Total : 50 points</h1>
             <div style="font-size:8.2pt;color:#475569;font-weight:700;">Calculatrice autorisée • Toutes les réponses doivent être justifiées • Clarté de rédaction prise en compte</div>
           </div>
           <img src="${logoUrl}" alt="CPH" style="height:13mm;border-radius:4px;">
         </div>
+
+        ${isAd ? `<div class="ad-box"><strong>🧰 Boîte à outils 4<sup>e</sup> :</strong> • Pythagore : Hyp² = c₁² + c₂² (puis √) • Cône : V = (π × R² × h) ÷ 3 (avec R = Diamètre ÷ 2) • Aire triangle = (base × h) ÷ 2 • Vitesse : v = d ÷ t et m/s → km/h (× 3,6).</div>` : ''}
 
         <div class="box">
           <strong>Exercice 1 : QCM justifié (10 points)</strong>
@@ -204,6 +305,7 @@
               ${ed.qcm.map(r => `<tr><td><strong>${r.n}</strong></td><td style="text-align:left;">${r.q}</td><td>${r.a}</td><td>${r.b}</td><td>${r.c}</td></tr>`).join('')}
             </tbody>
           </table>
+          ${isAd ? `<div class="ad-hint"><strong>💡 Coup de pouce :</strong> Q1 : la multiplication est prioritaire ! Q2 : tous les facteurs doivent être PREMIERS. Q5 : attention, on donne le DIAMÈTRE (divise par 2 pour avoir le rayon R !).</div>` : ''}
           ${isCorrige ? ed.qcm.map(r => `<div class="corr-line"><strong>Q${r.n} → ${r.ok}</strong> : ${r.just}</div>`).join('') : ''}
         </div>
 
@@ -211,12 +313,14 @@
           <strong>Exercice 2 : Calcul littéral (6 points)</strong>
           <div>On considère l’expression suivante : <strong>${ed.ex2.expr}</strong>.</div>
           <div>1. Calculer la valeur de A pour x = ${ed.ex2.x1} <em>(2 pts)</em> &nbsp;•&nbsp; 2. Pour x = ${ed.ex2.x2} <em>(2 pts)</em> &nbsp;•&nbsp; 3. Développer et réduire A <em>(2 pts)</em>.</div>
+          ${isAd ? `<div class="ad-hint"><strong>💡 Coup de pouce :</strong> Pense aux parenthèses pour le nombre négatif. Pour développer : k(a − b) = ka − kb (attention au double moins (−)×(−) = +).</div>` : ''}
           ${isCorrige ? `<div class="corr-line">1) ${ed.ex2.c1}<br>2) ${ed.ex2.c2}<br>3) ${ed.ex2.c3}</div>` : ''}
         </div>
 
         <div class="box">
           <strong>Exercice 3 : Calcul fractionnaire (4 points)</strong>
           <div>Calculer et donner le résultat sous forme de fraction irréductible (étapes exigées) : &nbsp; 1. <strong>${ed.ex3.bQ}</strong> <em>(2 pts)</em> &nbsp;•&nbsp; 2. <strong>${ed.ex3.cQ}</strong> <em>(2 pts)</em>.</div>
+          ${isAd ? `<div class="ad-hint"><strong>💡 Coup de pouce :</strong> Pour additionner B, mets d’abord au MÊME dénominateur. Pour multiplier C, multiplie num×num et dén×dén puis simplifie !</div>` : ''}
           ${isCorrige ? `<div class="corr-line">1) ${ed.ex3.bC} &nbsp;•&nbsp; 2) ${ed.ex3.cC}</div>` : ''}
         </div>
       </div>
@@ -227,12 +331,14 @@
           <div>On modélise une rampe d’accès par le triangle ABC rectangle en B (AB = ${ed.ex4.ab} au sol, BC = ${ed.ex4.bc} contre le mur).</div>
           ${buildRampSvg(ed.ex4.ab, ed.ex4.bc)}
           <div>1. Calculer la longueur AC de la rampe <em>(2 pts)</em>. &nbsp;2. Calculer l’aire du triangle ABC en m² <em>(2 pts)</em>.<br>3. Une autre rampe a pour mesures ${ed.ex4.q3}. Le mur est-il parfaitement perpendiculaire au sol ? Justifier <em>(3 pts)</em>.</div>
+          ${isAd ? `<div class="ad-hint"><strong>💡 Coup de pouce :</strong> 1) Pythagore (hypoténuse → addition + puis √). 2) Aire = (AB × BC) ÷ 2. 3) Calcule SÉPARÉMENT AC² d’une part et AB² + BC² d’autre part !</div>` : ''}
           ${isCorrige ? `<div class="corr-line">1) ${ed.ex4.c1}<br>2) ${ed.ex4.c2}<br>3) ${ed.ex4.c3}</div>` : ''}
         </div>
 
         <div class="box">
           <strong>Exercice 5 : Statistiques (4 points)</strong>
           <div>Notes d’un élève : <strong>${ed.ex5.notes}</strong>.<br>1. Calculer la note moyenne <em>(2 pts)</em>. &nbsp;2. Déterminer la note médiane et interpréter le résultat <em>(2 pts)</em>.</div>
+          ${isAd ? `<div class="ad-hint"><strong>💡 Coup de pouce :</strong> 1) Moyenne = somme des 7 notes ÷ 7. 2) RANGE d’abord les 7 notes dans l’ordre croissant puis prends la 4ᵉ valeur !</div>` : ''}
           ${isCorrige ? `<div class="corr-line">1) ${ed.ex5.c1}<br>2) ${ed.ex5.c2}</div>` : ''}
         </div>
 
@@ -240,12 +346,14 @@
           <strong>Exercice 6 : Algorithmique Scratch (4 points)</strong>
           ${buildScratchSvg(ed.ex6.mul, ed.ex6.add)}
           <div>1. Quel résultat obtient-on si l’on choisit <strong>${ed.ex6.n1}</strong> au départ ? <em>(2 pts)</em> &nbsp;•&nbsp; 2. Quel nombre choisir pour obtenir <strong>${ed.ex6.target}</strong> ? <em>(2 pts)</em></div>
+          ${isAd ? `<div class="ad-hint"><strong>💡 Coup de pouce :</strong> 2) Remonte le programme à l’envers : ajoute ${Math.abs(ed.ex6.add)}, puis divise par ${ed.ex6.mul} !</div>` : ''}
           ${isCorrige ? `<div class="corr-line">1) ${ed.ex6.c1} &nbsp;•&nbsp; 2) ${ed.ex6.c2}</div>` : ''}
         </div>
 
         <div class="box">
           <strong>Exercice 7 : Patron d’un tétraèdre régulier (6 points)</strong>
           <div>Un tétraèdre régulier est une pyramide à base triangulaire dont toutes les faces sont des triangles équilatéraux. Construire un patron d’arête <strong>${ed.ex7.side}</strong> en laissant apparents les traits de construction au compas.</div>
+          ${isAd ? `<div class="ad-hint"><strong>💡 Coup de pouce :</strong> Trace un grand triangle équilatéral de côté double (2 × ${ed.ex7.side}) au compas, puis relie les milieux des 3 côtés : cela forme 4 triangles équilatéraux identiques !</div>` : ''}
           ${isCorrige ? `<div class="corr-line">Patron composé de 4 triangles équilatéraux de côté ${ed.ex7.side} :${buildTetraPatronSvg()}</div>` : ''}
         </div>
       </div>
@@ -262,6 +370,7 @@
           <div><strong>2. Proportionnalité (2 pts) :</strong> La distance est-elle proportionnelle au temps ? Justifier à l’aide du graphique.<br>
           <strong>3. Vitesse en m/s (2 pts) :</strong> Montrer par le calcul que la vitesse moyenne est de <strong>${ed.ex8.vMs} m/s</strong>.<br>
           <strong>4. Réglementation (3 pts) :</strong> La vitesse est limitée à <strong>${ed.ex8.limit} km/h</strong>. Convertir en km/h et conclure.</div>
+          ${isAd ? `<div class="ad-hint"><strong>💡 Coup de pouce :</strong> 2) Regarde si les points sont alignés AVEC l’origine (0 ; 0). 3) v = d ÷ t. 4) Pour passer de m/s en km/h, multiplie par 3,6 puis compare à ${ed.ex8.limit} km/h !</div>` : ''}
           ${isCorrige ? `<div class="corr-line">2) Les points sont alignés avec l’origine (0 ; 0) du repère → <strong>oui, il y a proportionnalité</strong>.<br>3) v = d ÷ t = ${ed.ex8.pts[4][1]} ÷ ${ed.ex8.pts[4][0]} = <strong>${ed.ex8.vMs} m/s</strong>.<br>4) ${ed.ex8.vMs} × 3,6 = <strong>${ed.ex8.vKmh} km/h</strong> ${ed.ex8.okReg ? `&lt; ${ed.ex8.limit} km/h → <strong>oui, la réglementation est respectée</strong> ✓.` : `&gt; ${ed.ex8.limit} km/h → <strong>non, la réglementation n’est PAS respectée</strong> (excès de vitesse) !`}</div>` : ''}
         </div>
       </div>
@@ -271,7 +380,228 @@
     if (w) { w.document.open(); w.document.write(html); w.document.close(); w.focus(); }
   }
 
+  function verifyDcInteractive() {
+    const ed = EDITIONS.find(e => e.id === dcState.edId) || EDITIONS[0];
+    const key = ED_ANSWERS[ed.id];
+    if (!key) return;
+    const v = dcState.vals, r = {};
+    let pts = 0;
+
+    // Ex 1: 5 QCM x 2 pts = 10 pts
+    key.qcm.forEach((ans, i) => {
+      const ok = String(v[`qcm_${i}`] || '').toUpperCase() === ans;
+      r[`qcm_${i}`] = ok;
+      if (ok) pts += 2;
+    });
+    // Ex 2: 2 + 2 + 2 = 6 pts
+    r.ex2_1 = matchNum(v.ex2_1, key.ex2.v1, 0.05); if (r.ex2_1) pts += 2;
+    r.ex2_2 = matchNum(v.ex2_2, key.ex2.v2, 0.05); if (r.ex2_2) pts += 2;
+    r.ex2_3 = matchLinExpr(v.ex2_3, key.ex2.dev);  if (r.ex2_3) pts += 2;
+    // Ex 3: 2 + 2 = 4 pts
+    r.ex3_1 = matchNum(v.ex3_1, key.ex3.b, 0.02); if (r.ex3_1) pts += 2;
+    r.ex3_2 = matchNum(v.ex3_2, key.ex3.c, 0.02); if (r.ex3_2) pts += 2;
+    // Ex 4: 2 + 2 + 3 = 7 pts
+    r.ex4_1 = matchNum(v.ex4_1, key.ex4.ac, 0.08);   if (r.ex4_1) pts += 2;
+    r.ex4_2 = matchNum(v.ex4_2, key.ex4.aire, 0.08); if (r.ex4_2) pts += 2;
+    r.ex4_3 = String(v.ex4_3 || '').toLowerCase() === key.ex4.perp; if (r.ex4_3) pts += 3;
+    // Ex 5: 2 + 2 = 4 pts
+    r.ex5_1 = matchNum(v.ex5_1, key.ex5.moy, 0.1); if (r.ex5_1) pts += 2;
+    r.ex5_2 = matchNum(v.ex5_2, key.ex5.med, 0.1); if (r.ex5_2) pts += 2;
+    // Ex 6: 2 + 2 = 4 pts
+    r.ex6_1 = matchNum(v.ex6_1, key.ex6.r1, 0.05); if (r.ex6_1) pts += 2;
+    r.ex6_2 = matchNum(v.ex6_2, key.ex6.x2, 0.05); if (r.ex6_2) pts += 2;
+    // Ex 7 (auto-évaluation papier : 0, 3 ou 6 pts)
+    const p7 = Math.max(0, Math.min(6, Number(v.ex7_self) || 0));
+    r.ex7_pts = p7; pts += p7;
+    // Ex 8 (graphique auto-éval 0/2 + prop 2 + vMs 2 + vKmh 1.5 + reg 1.5 = 9 pts)
+    const p8g = Math.max(0, Math.min(2, Number(v.ex8_g) || 0));
+    r.ex8_g = p8g; pts += p8g;
+    r.ex8_2 = String(v.ex8_2 || '').toLowerCase() === key.ex8.prop; if (r.ex8_2) pts += 2;
+    r.ex8_3 = matchNum(v.ex8_3, key.ex8.vMs, 0.05); if (r.ex8_3) pts += 2;
+    r.ex8_4a = matchNum(v.ex8_4a, key.ex8.vKmh, 0.1); if (r.ex8_4a) pts += 1.5;
+    r.ex8_4b = String(v.ex8_4b || '').toLowerCase() === key.ex8.reg; if (r.ex8_4b) pts += 1.5;
+
+    dcState.checked = true;
+    dcState.score50 = Math.round(pts * 10) / 10;
+    dcState.resMap = r;
+    saveDcScore(ed.id, dcState.score50);
+
+    try {
+      const pct = Math.round((dcState.score50 / 50) * 100);
+      if (window.PH_HEATMAP && window.PH_HEATMAP.record) window.PH_HEATMAP.record(3);
+      if (typeof window.saveLocalExStats === 'function') window.saveLocalExStats('ex_devoir_commun_50', Math.round(dcState.score50), pct);
+      if (window.PH_CLOUD && window.PH_CLOUD.logActivity) window.PH_CLOUD.logActivity('DEVOIR_COMMUN_50', ed.year, Math.round(dcState.score50), 50, pct);
+      if (typeof window.renderPassportBar === 'function') window.renderPassportBar();
+    } catch (e) {}
+    renderDcModal();
+  }
+
   function closeModal() { const ov = document.getElementById('phDevoirCommunOverlay'); if (ov) ov.style.display = 'none'; }
+
+  function renderDcModal() {
+    const ov = document.getElementById('phDevoirCommunOverlay');
+    if (!ov) return;
+    const isTeacher = !!(document.getElementById('viewHub') || document.getElementById('hubHomeView'));
+    const dcAccess = (window.PH_ACCESS && window.PH_ACCESS.getDevoirCommunAccess) ? window.PH_ACCESS.getDevoirCommunAccess() : { visible: true, corrige: true };
+    const allowCorr = isTeacher || dcAccess.corrige;
+    const savedScores = loadDcScores();
+
+    if (dcState.view === 'verify') {
+      const ed = EDITIONS.find(e => e.id === dcState.edId) || EDITIONS[0];
+      const v = dcState.vals, r = dcState.resMap;
+      const note20 = Math.round((dcState.score50 / 50) * 20 * 2) / 2;
+      const badge = (ok, pt) => dcState.checked
+        ? `<span style="margin-left:6px; font-size:0.78rem; font-weight:900; color:${ok ? '#15803d' : '#b91c1c'};">${ok ? `✅ +${String(pt).replace('.', ',')} pts` : '❌ 0 pt'}</span>`
+        : '';
+
+      ov.innerHTML = `<div class="v195-modal-card pds-modal-card" style="max-width:820px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; border-bottom:2px solid #6d28d9; padding-bottom:8px;">
+          <div>
+            <strong style="font-size:1.06rem; color:#6d28d9;">📝 Vérification interactive — Devoir Commun ${ed.year} (/50 pts)</strong>
+            <div style="font-size:0.78rem; font-weight:700; color:var(--text-muted,#475569);">Rédige d’abord l’épreuve sur copie double (1h30), puis saisis uniquement tes résultats finaux ci-dessous.</div>
+          </div>
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <button type="button" class="btn btn-secondary" style="padding:4px 10px; font-size:0.78rem;" onclick="window.PH_DC50_356._back()">← Liste des sujets</button>
+            <button type="button" class="btn btn-secondary" style="padding:4px 10px;" onclick="window.PH_DC50_356.close()">✕ Fermer</button>
+          </div>
+        </div>
+
+        <div style="display:flex; flex-direction:column; gap:10px;">
+          <div class="pds-ds-exo">
+            <strong style="color:#6d28d9;">Exercice 1 • QCM justifié (10 pts)</strong>
+            <div style="display:flex; flex-direction:column; gap:6px; margin-top:6px;">
+              ${ed.qcm.map((q, i) => `<div class="pds-ds-sub ${dcState.checked ? (r[`qcm_${i}`] ? 'is-ok' : 'is-ko') : ''}">
+                <div style="font-size:0.84rem; font-weight:700;">Q${q.n}. ${q.q} ${badge(r[`qcm_${i}`], 2)}</div>
+                <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:4px;">
+                  ${[['A', q.a], ['B', q.b], ['C', q.c]].map(([L, txt]) => `<label class="pds-chk-pill"><input type="radio" name="dc_qcm_${i}" ${v[`qcm_${i}`] === L ? 'checked' : ''} onchange="window.PH_DC50_356._val('qcm_${i}', '${L}')"> ${L} : ${txt}</label>`).join('')}
+                </div>
+                ${dcState.checked && allowCorr ? `<div style="margin-top:4px; font-size:0.78rem; color:#14532d; font-weight:700;">Corrigé : ${q.ok} — ${q.just}</div>` : ''}
+              </div>`).join('')}
+            </div>
+          </div>
+
+          <div class="pds-ds-exo">
+            <strong style="color:#6d28d9;">Exercice 2 • Calcul littéral : ${ed.ex2.expr} (6 pts)</strong>
+            <div style="display:flex; flex-direction:column; gap:6px; margin-top:6px;">
+              <div class="pds-ds-sub ${dcState.checked ? (r.ex2_1 ? 'is-ok' : 'is-ko') : ''}">1) Pour x = ${ed.ex2.x1} : <input type="text" class="auto-draft-input" style="width:110px;" value="${esc(v.ex2_1 || '')}" oninput="window.PH_DC50_356._val('ex2_1', this.value)"> ${badge(r.ex2_1, 2)}</div>
+              <div class="pds-ds-sub ${dcState.checked ? (r.ex2_2 ? 'is-ok' : 'is-ko') : ''}">2) Pour x = ${ed.ex2.x2} : <input type="text" class="auto-draft-input" style="width:110px;" value="${esc(v.ex2_2 || '')}" oninput="window.PH_DC50_356._val('ex2_2', this.value)"> ${badge(r.ex2_2, 2)}</div>
+              <div class="pds-ds-sub ${dcState.checked ? (r.ex2_3 ? 'is-ok' : 'is-ko') : ''}">3) Forme développée et réduite (saisie libre) : <input type="text" class="auto-draft-input" style="width:170px;" placeholder="Ex : -8x + 12" value="${esc(v.ex2_3 || '')}" oninput="window.PH_DC50_356._val('ex2_3', this.value)"> ${badge(r.ex2_3, 2)}</div>
+              ${dcState.checked && allowCorr ? `<div style="font-size:0.79rem; color:#14532d; font-weight:700;">Corrigé : 1) ${ed.ex2.c1} • 2) ${ed.ex2.c2} • 3) ${ed.ex2.c3}</div>` : ''}
+            </div>
+          </div>
+
+          <div class="pds-ds-exo">
+            <strong style="color:#6d28d9;">Exercice 3 • Fractions irréductibles (4 pts)</strong>
+            <div style="display:flex; flex-direction:column; gap:6px; margin-top:6px;">
+              <div class="pds-ds-sub ${dcState.checked ? (r.ex3_1 ? 'is-ok' : 'is-ko') : ''}">1) ${ed.ex3.bQ} = <input type="text" class="auto-draft-input" style="width:110px;" placeholder="a/b" value="${esc(v.ex3_1 || '')}" oninput="window.PH_DC50_356._val('ex3_1', this.value)"> ${badge(r.ex3_1, 2)}</div>
+              <div class="pds-ds-sub ${dcState.checked ? (r.ex3_2 ? 'is-ok' : 'is-ko') : ''}">2) ${ed.ex3.cQ} = <input type="text" class="auto-draft-input" style="width:110px;" placeholder="a/b" value="${esc(v.ex3_2 || '')}" oninput="window.PH_DC50_356._val('ex3_2', this.value)"> ${badge(r.ex3_2, 2)}</div>
+              ${dcState.checked && allowCorr ? `<div style="font-size:0.79rem; color:#14532d; font-weight:700;">Corrigé : 1) ${ed.ex3.bC} • 2) ${ed.ex3.cC}</div>` : ''}
+            </div>
+          </div>
+
+          <div class="pds-ds-exo">
+            <strong style="color:#6d28d9;">Exercice 4 • Rampe d’accès Pythagore (7 pts)</strong>
+            <div style="display:flex; flex-direction:column; gap:6px; margin-top:6px;">
+              <div class="pds-ds-sub ${dcState.checked ? (r.ex4_1 ? 'is-ok' : 'is-ko') : ''}">1) Longueur AC (m) : <input type="text" class="auto-draft-input" style="width:100px;" value="${esc(v.ex4_1 || '')}" oninput="window.PH_DC50_356._val('ex4_1', this.value)"> ${badge(r.ex4_1, 2)}</div>
+              <div class="pds-ds-sub ${dcState.checked ? (r.ex4_2 ? 'is-ok' : 'is-ko') : ''}">2) Aire ABC (m²) : <input type="text" class="auto-draft-input" style="width:100px;" value="${esc(v.ex4_2 || '')}" oninput="window.PH_DC50_356._val('ex4_2', this.value)"> ${badge(r.ex4_2, 2)}</div>
+              <div class="pds-ds-sub ${dcState.checked ? (r.ex4_3 ? 'is-ok' : 'is-ko') : ''}">3) Autre rampe (${ed.ex4.q3}) — mur perpendiculaire ?
+                <label class="pds-chk-pill"><input type="radio" name="dc_ex4_3" ${v.ex4_3 === 'oui' ? 'checked' : ''} onchange="window.PH_DC50_356._val('ex4_3', 'oui')"> oui</label>
+                <label class="pds-chk-pill"><input type="radio" name="dc_ex4_3" ${v.ex4_3 === 'non' ? 'checked' : ''} onchange="window.PH_DC50_356._val('ex4_3', 'non')"> non</label>
+                ${badge(r.ex4_3, 3)}
+              </div>
+              ${dcState.checked && allowCorr ? `<div style="font-size:0.79rem; color:#14532d; font-weight:700;">1) ${ed.ex4.c1} • 2) ${ed.ex4.c2} • 3) ${ed.ex4.c3}</div>` : ''}
+            </div>
+          </div>
+
+          <div class="pds-ds-exo">
+            <strong style="color:#6d28d9;">Exercice 5 • Statistiques (${ed.ex5.notes}) (4 pts)</strong>
+            <div style="display:flex; gap:12px; flex-wrap:wrap; margin-top:6px;">
+              <div class="pds-ds-sub ${dcState.checked ? (r.ex5_1 ? 'is-ok' : 'is-ko') : ''}">1) Moyenne : <input type="text" class="auto-draft-input" style="width:90px;" value="${esc(v.ex5_1 || '')}" oninput="window.PH_DC50_356._val('ex5_1', this.value)"> ${badge(r.ex5_1, 2)}</div>
+              <div class="pds-ds-sub ${dcState.checked ? (r.ex5_2 ? 'is-ok' : 'is-ko') : ''}">2) Médiane : <input type="text" class="auto-draft-input" style="width:90px;" value="${esc(v.ex5_2 || '')}" oninput="window.PH_DC50_356._val('ex5_2', this.value)"> ${badge(r.ex5_2, 2)}</div>
+            </div>
+          </div>
+
+          <div class="pds-ds-exo">
+            <strong style="color:#6d28d9;">Exercice 6 • Scratch (× ${ed.ex6.mul} puis ${ed.ex6.add}) (4 pts)</strong>
+            <div style="display:flex; gap:12px; flex-wrap:wrap; margin-top:6px;">
+              <div class="pds-ds-sub ${dcState.checked ? (r.ex6_1 ? 'is-ok' : 'is-ko') : ''}">1) Pour ${ed.ex6.n1} au départ : <input type="text" class="auto-draft-input" style="width:90px;" value="${esc(v.ex6_1 || '')}" oninput="window.PH_DC50_356._val('ex6_1', this.value)"> ${badge(r.ex6_1, 2)}</div>
+              <div class="pds-ds-sub ${dcState.checked ? (r.ex6_2 ? 'is-ok' : 'is-ko') : ''}">2) Pour obtenir ${ed.ex6.target} : <input type="text" class="auto-draft-input" style="width:90px;" value="${esc(v.ex6_2 || '')}" oninput="window.PH_DC50_356._val('ex6_2', this.value)"> ${badge(r.ex6_2, 2)}</div>
+            </div>
+          </div>
+
+          <div class="pds-ds-exo">
+            <strong style="color:#6d28d9;">Exercice 7 • Patron du tétraèdre régulier sur copie (Auto-évaluation / 6 pts)</strong>
+            <div style="margin-top:5px;">
+              <select class="hub-select" style="max-width:440px;" onchange="window.PH_DC50_356._val('ex7_self', this.value)">
+                <option value="0" ${!v.ex7_self || v.ex7_self === '0' ? 'selected' : ''}>0 pt — Non tracé sur ma copie</option>
+                <option value="3" ${v.ex7_self === '3' ? 'selected' : ''}>3 pts — Tracé mais sans arcs de compas ou mesures imprécises</option>
+                <option value="6" ${v.ex7_self === '6' ? 'selected' : ''}>6 pts — 4 triangles équilatéraux (${ed.ex7.side}) tracés au compas avec traits apparents</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="pds-ds-exo">
+            <strong style="color:#6d28d9;">Exercice 8 • ${esc(ed.ex8.title)} (9 pts)</strong>
+            <div style="display:flex; flex-direction:column; gap:6px; margin-top:6px;">
+              <div class="pds-ds-sub">1) Graphique sur feuille :
+                <select class="hub-select" style="max-width:340px;" onchange="window.PH_DC50_356._val('ex8_g', this.value)">
+                  <option value="0" ${!v.ex8_g || v.ex8_g === '0' ? 'selected' : ''}>0 pt — Non tracé</option>
+                  <option value="2" ${v.ex8_g === '2' ? 'selected' : ''}>2 pts — 5 points placés et reliés proprement</option>
+                </select>
+              </div>
+              <div class="pds-ds-sub ${dcState.checked ? (r.ex8_2 ? 'is-ok' : 'is-ko') : ''}">2) Proportionnel ?
+                <label class="pds-chk-pill"><input type="radio" name="dc_ex8_2" ${v.ex8_2 === 'oui' ? 'checked' : ''} onchange="window.PH_DC50_356._val('ex8_2', 'oui')"> oui</label>
+                <label class="pds-chk-pill"><input type="radio" name="dc_ex8_2" ${v.ex8_2 === 'non' ? 'checked' : ''} onchange="window.PH_DC50_356._val('ex8_2', 'non')"> non</label>
+                ${badge(r.ex8_2, 2)}
+              </div>
+              <div class="pds-ds-sub ${dcState.checked ? (r.ex8_3 ? 'is-ok' : 'is-ko') : ''}">3) Vitesse en m/s : <input type="text" class="auto-draft-input" style="width:90px;" value="${esc(v.ex8_3 || '')}" oninput="window.PH_DC50_356._val('ex8_3', this.value)"> <strong>m/s</strong> ${badge(r.ex8_3, 2)}</div>
+              <div class="pds-ds-sub ${dcState.checked ? (r.ex8_4a && r.ex8_4b ? 'is-ok' : 'is-ko') : ''}">4) Conversion en km/h : <input type="text" class="auto-draft-input" style="width:90px;" value="${esc(v.ex8_4a || '')}" oninput="window.PH_DC50_356._val('ex8_4a', this.value)"> <strong>km/h</strong> ${badge(r.ex8_4a, 1.5)} &nbsp;•&nbsp; Réglementation (&le; ${ed.ex8.limit} km/h) respectée ?
+                <label class="pds-chk-pill"><input type="radio" name="dc_ex8_4b" ${v.ex8_4b === 'oui' ? 'checked' : ''} onchange="window.PH_DC50_356._val('ex8_4b', 'oui')"> oui</label>
+                <label class="pds-chk-pill"><input type="radio" name="dc_ex8_4b" ${v.ex8_4b === 'non' ? 'checked' : ''} onchange="window.PH_DC50_356._val('ex8_4b', 'non')"> non</label>
+                ${badge(r.ex8_4b, 1.5)}
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-top:8px;">
+          <button type="button" class="btn btn-success" style="padding:9px 20px; font-weight:900;" onclick="window.PH_DC50_356.verify()">✅ Calculer ma note provisoire (/50 et /20)</button>
+          ${dcState.checked ? `<span class="passport-pill" style="background:#6d28d9; color:#ffffff; font-size:0.98rem; font-weight:900;">Score : ${String(dcState.score50).replace('.', ',')} / 50  (soit ${String(note20).replace('.', ',')} / 20)</span>` : ''}
+        </div>
+      </div>`;
+      return;
+    }
+
+    ov.innerHTML = `<div class="v195-modal-card pds-modal-card" style="max-width:780px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:2px solid #6d28d9; padding-bottom:8px;">
+        <div>
+          <strong style="font-size:1.1rem; color:#6d28d9;">📄 Préparer le Devoir Commun 4<sup>e</sup> (1h30 • /50 points)</strong>
+          <div style="font-size:0.78rem; font-weight:700; color:var(--text-muted,#475569);">3 sujets complets en 8 exercices • Impression A4 Standard ou Adaptée Dys • Vérification interactive /50</div>
+        </div>
+        <button type="button" class="btn btn-secondary" style="padding:4px 10px;" aria-label="Fermer Devoir Commun" onclick="window.PH_DC50_356.close()">✕ Fermer</button>
+      </div>
+      <div style="display:flex; flex-direction:column; gap:10px;">
+        ${EDITIONS.map(ed => {
+          const best = savedScores[ed.id];
+          return `<div class="pds-sum-card" style="border-left-color:#6d28d9;">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">
+              <strong style="font-size:1rem; color:#1e1b4b;">Devoir Bilan Commun de 4<sup>e</sup> • ${ed.year}</strong>
+              ${best !== undefined ? `<span class="passport-pill" style="background:#dcfce7; color:#14532d; font-size:0.76rem;">Meilleur score : ${String(best).replace('.', ',')} / 50</span>` : ''}
+            </div>
+            <div style="font-size:0.82rem; color:var(--text-muted,#475569); margin:3px 0 9px;">${esc(ed.subtitle)}</div>
+            <div style="display:flex; gap:7px; flex-wrap:wrap; align-items:center;">
+              <button type="button" class="btn btn-primary" style="font-weight:800;" onclick="window.PH_DC50_356.print('${ed.id}', false, false)">📄 Sujet (PDF A4)</button>
+              <button type="button" class="btn btn-secondary" style="border-color:#0284c7; color:#0369a1; font-weight:800;" onclick="window.PH_DC50_356.print('${ed.id}', false, true)">🤝 Sujet Adapté (Dys)</button>
+              <button type="button" class="btn btn-primary" style="background:#6d28d9; border-color:#6d28d9; font-weight:800;" onclick="window.PH_DC50_356.openVerify('${ed.id}')">📝 Vérifier mes résultats (/50)</button>
+              ${allowCorr
+                ? `<button type="button" class="btn btn-success" style="font-weight:800;" onclick="window.PH_DC50_356.print('${ed.id}', true, false)">✅ Corrigé (PDF A4)</button>`
+                : `<span class="passport-pill" style="background:#fef3c7; color:#92400e;">🔒 Corrigé bientôt ouvert</span>`}
+            </div>
+          </div>`;
+        }).join('')}
+      </div>
+    </div>`;
+  }
 
   function openModal() {
     const isTeacher = !!(document.getElementById('viewHub') || document.getElementById('hubHomeView'));
@@ -291,36 +621,19 @@
       ov.addEventListener('click', (e) => { if (e.target === ov) closeModal(); });
       document.body.appendChild(ov);
     }
-    const allowCorr = isTeacher || dcAccess.corrige;
-    ov.innerHTML = `<div class="v195-modal-card pds-modal-card" style="max-width:740px;">
-      <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:2px solid #6d28d9; padding-bottom:8px;">
-        <div>
-          <strong style="font-size:1.1rem; color:#6d28d9;">📄 Préparer le Devoir Commun 4<sup>e</sup> (1h30 • /50 points)</strong>
-          <div style="font-size:0.78rem; font-weight:700; color:var(--text-muted,#475569);">Sujets complets en 8 exercices (QCM, Littéral, Fractions, Pythagore, Stats, Scratch, Patron, Graphique &amp; Vitesse)</div>
-        </div>
-        <button type="button" class="btn btn-secondary" style="padding:4px 10px;" aria-label="Fermer Devoir Commun" onclick="window.PH_DC50_356.close()">✕ Fermer</button>
-      </div>
-      <div style="display:flex; flex-direction:column; gap:10px;">
-        ${EDITIONS.map(ed => `
-          <div class="pds-sum-card" style="border-left-color:#6d28d9;">
-            <strong style="font-size:1rem; color:#1e1b4b;">Devoir Bilan Commun de 4<sup>e</sup> • ${ed.year}</strong>
-            <div style="font-size:0.82rem; color:var(--text-muted,#475569); margin:3px 0 9px;">${esc(ed.subtitle)}</div>
-            <div style="display:flex; gap:8px; flex-wrap:wrap;">
-              <button type="button" class="btn btn-primary" style="font-weight:800;" onclick="window.PH_DC50_356.print('${ed.id}', false)">📄 Sujet (PDF A4)</button>
-              ${allowCorr
-                ? `<button type="button" class="btn btn-success" style="font-weight:800;" onclick="window.PH_DC50_356.print('${ed.id}', true)">✅ Corrigé détaillé (PDF A4)</button>`
-                : `<span class="passport-pill" style="background:#fef3c7; color:#92400e;">🔒 Corrigé bientôt ouvert par ton professeur</span>`}
-            </div>
-          </div>`).join('')}
-      </div>
-    </div>`;
+    dcState.view = 'list';
     ov.style.display = 'flex';
+    renderDcModal();
   }
 
   window.PH_DC50_356 = {
     open: openModal,
     close: closeModal,
-    print: printEditionPdf
+    print: printEditionPdf,
+    openVerify: (edId) => { dcState.view = 'verify'; dcState.edId = edId; dcState.vals = {}; dcState.checked = false; dcState.resMap = {}; renderDcModal(); },
+    verify: verifyDcInteractive,
+    _back: () => { dcState.view = 'list'; renderDcModal(); },
+    _val: (k, val) => { dcState.vals[k] = val; }
   };
 
   if (typeof window.registerCmdTool === 'function') {
@@ -328,8 +641,8 @@
       id: 'tool_devoir_commun_50_v356',
       cat: '🖨️ PDF',
       icon: '📄',
-      label: 'Devoir Bilan Commun 4e (1h30 • /50 pts — Sujets & Corrigés PDF)',
-      kw: 'devoir commun bilan 50 points 1h30 sujet corrige pdf 2025 2026 trottinette scratch',
+      label: 'Devoir Bilan Commun 4e (1h30 • /50 pts — Sujets, Adapté Dys, Corrigés & Vérif. /50)',
+      kw: 'devoir commun bilan 50 points 1h30 sujet corrige pdf adapte dys verifier 2025 2026 trottinette scratch',
       run: openModal
     });
   }

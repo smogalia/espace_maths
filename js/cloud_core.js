@@ -84,6 +84,7 @@ const PH_SYNCED_LOCAL_KEYS = [
   'ph_maths4e_formules_sprint_v1',
   'ph_maths4e_geo_const_v1',
   'ph_maths4e_prepare_ds_v1',
+  'ph_maths4e_dc50_v1',
   'ph_maths4e_stu_last_act_v1',
   'ph_maths4e_stu_last_tab_v1',
   'ph_maths4e_student_dys',
@@ -537,6 +538,8 @@ function refreshStudentPortalUiAfterCloudChange() {
   try { if (typeof renderPassportBar === 'function') renderPassportBar(); } catch (e) {}
   try { if (typeof renderRitualHeroBar === 'function') renderRitualHeroBar(); } catch (e) {}
   try { if (typeof renderRevisionPackBanner === 'function') renderRevisionPackBanner(); } catch (e) {}
+  try { if (typeof window.applyStudentFocusRepMode === 'function') window.applyStudentFocusRepMode(); } catch (e) {}
+  try { if (typeof window.renderStudentMissionCards === 'function') window.renderStudentMissionCards(); } catch (e) {}
   try {
     if (typeof currentTab !== 'undefined') {
       if (currentTab === 'defis' && typeof renderDefisPanel === 'function') renderDefisPanel();
@@ -863,9 +866,27 @@ function mergeStudentCloudState(remote) {
         const bestNote = (lc.dsNote !== null && lc.dsNote !== undefined && rc.dsNote !== null && rc.dsNote !== undefined)
           ? Math.max(Number(lc.dsNote), Number(rc.dsNote))
           : (lc.dsNote !== null && lc.dsNote !== undefined ? lc.dsNote : rc.dsNote);
-        merged[cid] = { parts, dsNote: bestNote, dsSub: lc.dsSub || rc.dsSub || 'A' };
+        const tcDone = !!(lc.tcDone || rc.tcDone);
+        const tcHints = (lc.tcHints !== undefined && lc.tcHints !== null && rc.tcHints !== undefined && rc.tcHints !== null)
+          ? Math.min(Number(lc.tcHints), Number(rc.tcHints))
+          : (lc.tcHints !== undefined && lc.tcHints !== null ? lc.tcHints : rc.tcHints);
+        const tc2Done = !!(lc.tc2Done || rc.tc2Done);
+        const tc2Hints = (lc.tc2Hints !== undefined && lc.tc2Hints !== null && rc.tc2Hints !== undefined && rc.tc2Hints !== null)
+          ? Math.min(Number(lc.tc2Hints), Number(rc.tc2Hints))
+          : (lc.tc2Hints !== undefined && lc.tc2Hints !== null ? lc.tc2Hints : rc.tc2Hints);
+        merged[cid] = { parts, dsNote: bestNote, dsSub: lc.dsSub || rc.dsSub || 'A', tcDone, tcHints, tc2Done, tc2Hints };
       });
       try { localStorage.setItem('ph_maths4e_prepare_ds_v1', JSON.stringify(merged)); changed = true; } catch (e) {}
+    }
+
+    if (rKeys.ph_maths4e_dc50_v1 && typeof rKeys.ph_maths4e_dc50_v1 === 'object') {
+      let ld = {};
+      try { ld = JSON.parse(localStorage.getItem('ph_maths4e_dc50_v1') || '{}') || {}; } catch (e) {}
+      const mergedDc = { ...ld };
+      Object.keys(rKeys.ph_maths4e_dc50_v1).forEach(k => {
+        mergedDc[k] = Math.max(Number(mergedDc[k]) || 0, Number(rKeys.ph_maths4e_dc50_v1[k]) || 0);
+      });
+      try { localStorage.setItem('ph_maths4e_dc50_v1', JSON.stringify(mergedDc)); changed = true; } catch (e) {}
     }
 
     // 7. Merge Boîtes Leitner (Rituel 5 min)

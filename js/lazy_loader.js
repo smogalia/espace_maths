@@ -1,5 +1,5 @@
 /* ==========================================================================
- * CHARGEMENT À LA DEMANDE (LAZY LOADER MOBILE) — COLLÈGE PAUL HERMANN (v395)
+ * CHARGEMENT À LA DEMANDE (LAZY LOADER MOBILE) — COLLÈGE PAUL HERMANN (v425)
  * Diffère ~780 Ko de modules lourds sur eleves.html jusqu'au premier clic
  * (Manipulateurs 31 outils, Labo Animations 22, Calculatrice & Ateliers v237)
  * ========================================================================== */
@@ -7,7 +7,7 @@
   'use strict';
 
   // Actif sur eleves.html ET sur index.html (correctif v351 : suppression de l'ancien garde-fou v237)
-  const VER = '395';
+  const VER = '425';
   const loaded = {};
   const inflight = {};
 
@@ -629,7 +629,7 @@
       errBankReady = true;
       return Promise.resolve();
     }
-    if (typeof window.phUiToast === 'function') window.phUiToast('🕵️ Chargement des 77 copies élèves…');
+    if (typeof window.phUiToast === 'function') window.phUiToast('🕵️ Chargement des 153 copies élèves…');
     return loadScriptOnce('chapitres/trouve_erreur_4e.js').then(() => { errBankReady = true; });
   }
   if (window.PH_LAZY) window.PH_LAZY.ensureErrorBank = ensureErrorBank;
@@ -703,7 +703,7 @@
   if (typeof window.registerCmdTool === 'function') {
     [
       { id: 'tool_tbi_sonometre_v256',     cat: '🎙️ Classe', icon: '🎙️', label: 'Sonomètre Visuel & Minuteur Multi-Phases (TBI)', kw: 'sonometre bruit micro minuteur phases classe tbi', run: () => window.PH_TBI_256.open() },
-      { id: 'tool_redac_tbi_v335',         cat: '✍️ Méth.',  icon: '✍️', label: 'Rédaction Guidée TBI (14 modèles Pythagore/Thalès/Cosinus)', kw: 'redaction guidee demonstration pythagore thales cosinus', run: () => window.openRedactionGuideeTbiModal() },
+      { id: 'tool_redac_tbi_v335',         cat: '✍️ Méth.',  icon: '✍️', label: 'Rédaction Guidée TBI (18 modèles + Tri Utiles/Intrus)', kw: 'redaction guidee demonstration pythagore thales cosinus', run: () => window.openRedactionGuideeTbiModal() },
       { id: 'tool_tableur_v237',           cat: '📊 Brevet', icon: '📊', label: 'Mini-Tableur Brevet (=SOMME, =MOYENNE, formules)', kw: 'tableur excel calc formule cellule brevet', run: () => window.PH_ATELIERS_237.openTbiModal('tableur') },
       { id: 'tool_live_poll_v241',         cat: '📊 Live',   icon: '📊', label: 'Sondage Live Classe Instantané (TBI)', kw: 'sondage live vote classe temps reel', run: () => window.PH_V241.openLivePoll() },
       { id: 'tool_duo_local_v245',         cat: '⚔️ Jeux',   icon: '⚔️', label: 'Duel Local Duo (2 Joueurs • Écran scindé / TBI)', kw: 'duel local duo 2 joueurs face a face', run: () => window.PH_V245.openDuo() },
@@ -744,8 +744,8 @@
   let prepDs360Ready = false;
   function ensurePrepDs360() {
     if (prepDs360Ready && window.PH_PREP_DS_356 && !window.PH_PREP_DS_356._isLazyProxy) return Promise.resolve();
-    if (typeof window.phUiToast === 'function') window.phUiToast('📘 Chargement « Je prépare mon D.S. » (19/19 chapitres ★★)…');
-    return loadSequential(['js/prepare_ds_deep_v375.js', 'js/prepare_ds_deep_lotA_v380.js', 'js/prepare_ds_deep_lotB_v385.js', 'js/prepare_ds_deep_lotC_v390.js', 'js/prepare_ds_excellence_v395.js', 'js/prepare_ds_cahier_v356.js']).then(() => { prepDs360Ready = true; });
+    if (typeof window.phUiToast === 'function') window.phUiToast('📘 Chargement « Je prépare mon D.S. » (19/19 chapitres ★★★)…');
+    return loadSequential(['js/prepare_ds_deep_v375.js', 'js/prepare_ds_deep_lotA_v380.js', 'js/prepare_ds_deep_lotB_v385.js', 'js/prepare_ds_deep_lotC_v390.js', 'js/prepare_ds_excellence_v395.js', 'js/prepare_ds_taches_v405.js', 'js/prepare_ds_remediation_v415.js', 'js/prepare_ds_cahier_v356.js']).then(() => { prepDs360Ready = true; });
   }
   if (!window.PH_PREP_DS_356) {
     window.PH_PREP_DS_356 = {
@@ -756,11 +756,12 @@
   }
   _mkOpenProxy330('PH_DC50_356',    'js/devoir_commun_50_v356.js',  '📄 Chargement Devoir Commun 4e (/50)…', 'phDevoirCommunOverlay');
   if (window.PH_DC50_356 && window.PH_DC50_356._isLazyProxy) {
-    window.PH_DC50_356.print = (id, corr) => loadScriptOnce('js/devoir_commun_50_v356.js').then(() => window.PH_DC50_356 && !window.PH_DC50_356._isLazyProxy && window.PH_DC50_356.print(id, corr));
+    window.PH_DC50_356.print = (id, corr, adap) => loadScriptOnce('js/devoir_commun_50_v356.js').then(() => window.PH_DC50_356 && !window.PH_DC50_356._isLazyProxy && window.PH_DC50_356.print(id, corr, adap));
+    window.PH_DC50_356.openVerify = (id) => loadScriptOnce('js/devoir_commun_50_v356.js').then(() => window.PH_DC50_356 && !window.PH_DC50_356._isLazyProxy && window.PH_DC50_356.openVerify(id));
   }
   if (typeof window.registerCmdTool === 'function') {
-    window.registerCmdTool({ id: 'tool_prepare_ds_cahier_v356', cat: '📘 D.S.', icon: '📘', label: 'Je prépare mon D.S. (Style Cahier Seyès + Exemple/Aide/Seul + D.S. Blanc A/B)', kw: 'prepare ds blanc sujet a b cahier seyes exemple aide seul mon travail', run: () => window.PH_PREP_DS_356.open(typeof activeChapterId !== 'undefined' ? activeChapterId : 'pythagore', 'sommaire') });
-    window.registerCmdTool({ id: 'tool_devoir_commun_50_v356', cat: '🖨️ PDF', icon: '📄', label: 'Devoir Bilan Commun 4e (1h30 • /50 pts — Sujets & Corrigés PDF)', kw: 'devoir commun bilan 50 points 1h30 sujet corrige pdf 2025 2026 trottinette scratch', run: () => window.PH_DC50_356.open() });
+    window.registerCmdTool({ id: 'tool_prepare_ds_cahier_v356', cat: '📘 D.S.', icon: '📘', label: 'Je prépare mon D.S. (19/19 ★★★ • 2 essais • Saisie libre • 38 Tâches • 38 D.S. Adaptés)', kw: 'prepare ds blanc sujet a b cahier seyes exemple aide seul mon travail', run: () => window.PH_PREP_DS_356.open(typeof activeChapterId !== 'undefined' ? activeChapterId : 'pythagore', 'sommaire') });
+    window.registerCmdTool({ id: 'tool_devoir_commun_50_v356', cat: '🖨️ PDF', icon: '📄', label: 'Devoir Bilan Commun 4e (1h30 • /50 pts — Sujets, Adapté Dys, Corrigés & Vérif. /50)', kw: 'devoir commun bilan 50 points 1h30 sujet corrige pdf 2025 2026 trottinette scratch', run: () => window.PH_DC50_356.open() });
   }
 
 })();

@@ -910,7 +910,7 @@
             id: 's2', label: '2. Substituer une fraction',
             gen: () => {
               const den = pick([2, 3, 4, 5]), num = pick([1, 2, 3, 5].filter(v => v % den !== 0));
-              const k = pick([-4, -3, 2, 4, 5]), b = -num + pick([0, 2, -2]);
+              const k = pick([-4, -3, 2, 4, 5]); let b = -num + pick([0, 2, -2]); if (b === 0) b = -num;
               const prod = num, inside = prod + b, ans = k * inside;
               const expr = `${fmtS(k)}(${den}x ${b >= 0 ? '+ ' + b : '− ' + Math.abs(b)})`;
               return {
@@ -940,7 +940,7 @@
               const c = a - randInt(1, 2), lhs = a * x + b;
               const d = ok ? (lhs - c * x) : (lhs - c * x + pick([2, -3, 4]));
               const rhs = c * x + d;
-              const fE = (co, cs) => `${co}x ${cs >= 0 ? '+ ' + cs : '− ' + Math.abs(cs)}`;
+              const fE = (co, cs) => `${co === 1 ? 'x' : co + 'x'}${cs === 0 ? '' : (cs > 0 ? ' + ' + cs : ' − ' + Math.abs(cs))}`;
               return {
                 enonce: `Teste si <strong>x = ${x}</strong> est solution de l’égalité : <strong>${fE(a, b)} = ${fE(c, d)}</strong>.`,
                 steps: [
@@ -969,9 +969,9 @@
           {
             id: 's1', label: '1. Sommes (x et nombres)',
             gen: () => {
-              const a = randInt(2, 9), c = (Math.random() < 0.5 ? -1 : 1) * randInt(2, 7);
+              const a = randInt(2, 9); let c = (Math.random() < 0.5 ? -1 : 1) * randInt(2, 7); if (a + c === 0) c = -c;
               const b = (Math.random() < 0.5 ? -1 : 1) * randInt(2, 8);
-              const d = (Math.random() < 0.5 ? -1 : 1) * randInt(2, 8);
+              let d = (Math.random() < 0.5 ? -1 : 1) * randInt(2, 8); if (b + d === 0) d = -d;
               const sx = a + c, sn = b + d;
               const expr = `${a}x ${b >= 0 ? '+ ' + b : '− ' + Math.abs(b)} ${c >= 0 ? '+ ' + c + 'x' : '− ' + Math.abs(c) + 'x'} ${d >= 0 ? '+ ' + d : '− ' + Math.abs(d)}`;
               const ansPoly = fmtLinPoly(0, sx, sn);
@@ -997,8 +997,8 @@
           {
             id: 's2', label: '2. Sommes avec x²',
             gen: () => {
-              const a1 = randInt(2, 5), a2 = (Math.random() < 0.45 ? -1 : 1) * randInt(1, 3);
-              const b1 = (Math.random() < 0.5 ? -1 : 1) * randInt(2, 6), b2 = (Math.random() < 0.5 ? -1 : 1) * randInt(2, 6);
+              const a1 = randInt(2, 5); let a2 = (Math.random() < 0.45 ? -1 : 1) * randInt(1, 3); if (a1 + a2 === 0) a2 = -a2;
+              const b1 = (Math.random() < 0.5 ? -1 : 1) * randInt(2, 6); let b2 = (Math.random() < 0.5 ? -1 : 1) * randInt(2, 6); if (b1 + b2 === 0) b2 = -b2;
               const sa = a1 + a2, sb = b1 + b2;
               const tA2 = a2 === 1 ? '+ x²' : (a2 === -1 ? '− x²' : (a2 > 0 ? `+ ${a2}x²` : `− ${Math.abs(a2)}x²`));
               const expr = `${a1}x² ${b1 >= 0 ? '+ ' + b1 + 'x' : '− ' + Math.abs(b1) + 'x'} ${tA2} ${b2 >= 0 ? '+ ' + b2 + 'x' : '− ' + Math.abs(b2) + 'x'}`;
@@ -1083,7 +1083,7 @@
           {
             id: 's2', label: '2. Signe − devant parenthèses',
             gen: () => {
-              const p = randInt(4, 9), a = randInt(2, 6), b = (Math.random() < 0.6 ? -1 : 1) * randInt(2, 8);
+              const p = randInt(4, 9); let a = randInt(2, 6); if (p === a) a = a === 6 ? 5 : a + 1; const b = (Math.random() < 0.6 ? -1 : 1) * randInt(2, 8);
               const sx = p - a, sn = -b;
               const expr = `${p}x − (${a}x ${b >= 0 ? '+ ' + b : '− ' + Math.abs(b)})`;
               const ansPoly = fmtLinPoly(0, sx, sn);
@@ -1109,7 +1109,7 @@
             id: 's3', label: '3. Développer puis réduire',
             gen: () => {
               const k = randInt(2, 4), a = randInt(2, 4), b = (Math.random() < 0.5 ? -1 : 1) * randInt(2, 6);
-              const extraX = (Math.random() < 0.5 ? -1 : 1) * randInt(2, 5);
+              let extraX = (Math.random() < 0.5 ? -1 : 1) * randInt(2, 5); if (k * a + extraX === 0) extraX = -extraX;
               const ka = k * a, kb = k * b, sx = ka + extraX;
               const expr = `${k}(${a}x ${b >= 0 ? '+ ' + b : '− ' + Math.abs(b)}) ${extraX >= 0 ? '+ ' + extraX + 'x' : '− ' + Math.abs(extraX) + 'x'}`;
               const devLine = `${ka}x ${kb >= 0 ? '+ ' + kb : '− ' + Math.abs(kb)} ${extraX >= 0 ? '+ ' + extraX + 'x' : '− ' + Math.abs(extraX) + 'x'}`;
@@ -1167,7 +1167,7 @@
               const x = (Math.random() < 0.4 ? -1 : 1) * randInt(2, 7);
               const b = (Math.random() < 0.5 ? -1 : 1) * randInt(2, 8);
               const d = a * x + b - c * x, rhs = d - b;
-              const eq = `${a}x ${b >= 0 ? '+ ' + b : '− ' + Math.abs(b)} = ${c}x ${d >= 0 ? '+ ' + d : '− ' + Math.abs(d)}`;
+              const eq = `${a}x ${b >= 0 ? '+ ' + b : '− ' + Math.abs(b)} = ${c}x${d === 0 ? '' : (d > 0 ? ' + ' + d : ' − ' + Math.abs(d))}`;
               return {
                 enonce: `Résous l’équation : <strong>${eq}</strong>.`,
                 steps: [
@@ -1208,9 +1208,11 @@
             gen: () => {
               const k = pick([2, 3]), a = pick([2, 3]), c = k * a - pick([2, 3]);
               const x = randInt(2, 7), b = -randInt(2, 5);
-              const kb = k * b, d = (k * a - c) * x - kb;
-              const diff = k * a - c, rhs = d - kb;
-              const eq = `${k}(${a}x ${b >= 0 ? '+ ' + b : '− ' + Math.abs(b)}) = ${c}x ${d >= 0 ? '+ ' + d : '− ' + Math.abs(d)}`;
+              const kb = k * b, diff = k * a - c;
+              const d = diff * x + kb, rhs = d - kb;
+              const cTerm = c === 1 ? 'x' : `${c}x`;
+              const rhsExpr = d === 0 ? cTerm : `${cTerm} ${d > 0 ? '+ ' + d : '− ' + Math.abs(d)}`;
+              const eq = `${k}(${a}x ${b >= 0 ? '+ ' + b : '− ' + Math.abs(b)}) = ${rhsExpr}`;
               const devL = fmtLinPoly(0, k * a, kb);
               return {
                 enonce: `Résous l’équation avec parenthèses : <strong>${eq}</strong>.`,
@@ -1221,8 +1223,8 @@
                 ],
                 finalQ: 'Solution x :',
                 finalKind: 'num', finalAns: String(x),
-                corrLines: [eq, `${devL} = ${c}x ${d >= 0 ? '+ ' + d : '− ' + Math.abs(d)}`, `${diff}x = ${fmtS(rhs)}`, `x = ${x}`],
-                finalExp: `${devL} = ${c}x ${d >= 0 ? '+ ' + d : '− ' + Math.abs(d)} ⇒ <strong>x = ${x}</strong>.`
+                corrLines: [eq, `${devL} = ${rhsExpr}`, `${diff}x = ${fmtS(rhs)}`, `x = ${x}`],
+                finalExp: `${devL} = ${rhsExpr} ⇒ <strong>x = ${x}</strong>.`
               };
             }
           }
@@ -1640,8 +1642,9 @@
             id: 's1', label: '1. Inverse (saisie libre)',
             gen: () => {
               const s = Math.random() < 0.5 ? -1 : 1;
-              const a = randInt(2, 9), b = randInt(2, 9);
-              const g = gcd(a, b), na = a / g, nb = b / g === 1 ? b + 1 : b / g;
+              const copPr = pick([[2, 3], [2, 5], [2, 7], [2, 9], [3, 4], [3, 5], [3, 7], [3, 8], [4, 5], [4, 7], [4, 9], [5, 6], [5, 7], [5, 8], [5, 9], [6, 7], [7, 8], [7, 9], [8, 9]]);
+              const flip = Math.random() < 0.5;
+              const na = flip ? copPr[1] : copPr[0], nb = flip ? copPr[0] : copPr[1];
               const ans = (s < 0 ? '-' : '') + `${nb}/${na}`;
               return {
                 enonce: `Quel est l’<strong>inverse</strong> de <strong>${s < 0 ? '−' : ''}${fr(na, nb)}</strong> (écris sous forme <strong>a/b</strong>) ?`,
