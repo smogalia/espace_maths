@@ -1,37 +1,32 @@
-ESPACE VIDÉOPROJECTION MATHS 4e — COLLÈGE PAUL HERMANN (v375 — CONTENU APPROFONDI PILOTE)
-Sous-Compétences (Niveau 2) + Cours Niveau Manuel + Vrais D.S. Blancs 55 min Multi-Items (/20)
-==============================================================================================
+ESPACE VIDÉOPROJECTION MATHS 4e — COLLÈGE PAUL HERMANN (v390 — 19/19 CHAPITRES AU STANDARD ★★)
+100 % du Programme 4e au Niveau Manuel : Sous-Compétences + Cours Complets + 38 D.S. Multi-Items
+================================================================================================
 
-1. REFONTE 100 % CONTENU SUR 4 CHAPITRES PILOTES (`v371 -> v375` — Zéro migration SQL)
---------------------------------------------------------------------------------------
-Nouveau fichier `js/prepare_ds_deep_v375.js` + moteur enrichi `js/prepare_ds_cahier_v356.js`
-(chargés à la demande — 0 Ko ajouté au démarrage TBI / Mobile) :
+1. BOUCLAGE DU STANDARD ★★ — LOT C : LES 5 DERNIERS CHAPITRES (`v386 -> v390` — Zéro SQL)
+-----------------------------------------------------------------------------------------
+Nouveau fichier `js/prepare_ds_deep_lotC_v390.js` (chargé à la demande — 0 Ko au démarrage) :
+* Ch. 15 — Triangles égaux (5 parties • 7 sous-compétences • 4 sections cours + D.S. A/B 11 items) :
+  Cas CCC / CAC / ACA & pièges AAA/CCA, Éléments homologues (côtés, angles, périmètre), Côté
+  commun & Opposés par le sommet, Angles manquants (180°), Parallélogramme / Losange / Isocèle
+  + Modèle de rédaction Brevet.
+* Ch. 16 — Notion de fonction (5 parties • 10 sous-compétences • 4 sections cours + D.S. A/B 10 items) :
+  Vocabulaire f(a)=b & Unicité, Calcul d'images (affines + x² négatifs + mode Tableau Casio),
+  Tableau de valeurs (plusieurs antécédents), Lecture graphique SVG (image & antécédent),
+  Antécédent par équation f(x)=y & Fonctions de tarifs.
+* Ch. 17 — Milieux & Cercle circonscrit (5 parties • 8 sous-compétences • 4 sections cours + D.S. A/B 11 items) :
+  Droite des milieux (÷2 / ×2), Centre & Rayon (direct + avec Pythagore), Médiane OA=OB=OC,
+  Réciproque Diamètre→90° & Points cocycliques + Cercle & Pythagore, Triangle des milieux IJK.
+* Ch. 18 — Pensée informatique — Scratch (5 parties • 9 sous-compétences • 4 sections cours + D.S. A/B 10 items) :
+  Variables (mettre vs ajouter + retrouver l'entrée), Boucles additives / multiplicatives /
+  spirales, Tortue Polygones 360°÷n (piège triangle 120°), Conditions si/sinon simples &
+  composées (ET/OU), Pont Scratch ↔ Calcul littéral.
+* Ch. 19 — Modèles en barres (5 parties • 9 sous-compétences • 4 sections cours + D.S. A/B 10 items) :
+  Comparaison (petite & grande part), Multiplicatif (total k+1 parts & écart k−1 parts),
+  Fractions de barre (total & reste), Pont Barres ↔ Équations ax+b=c, Problèmes en 2 étapes.
 
-1) Sous-compétences de niveau 2 à l'intérieur des parties (`part.subSkills`) :
-   * Ch. 14 Arithmétique (7 parties • 15 sous-compétences) : Lire égalité, Vrai/Faux, Reste,
-     Critères 2/5/10, Critères 3/9, Méthode du U (SVG + saisie de liste), Diviseurs communs &
-     PGCD, PPCM, Boîtes à remplir (q + 1), Partage PGCD, Rendez-vous, Premiers (pièges 1/51/57/
-     87/91), Liste premiers, Facteurs premiers & Fraction irréductible.
-   * Ch. 2 Pythagore (6 parties • 10 sous-compétences) : Carrés parfaits, Encadrer √n, Égalité,
-     Hypoténuse (exact / arrondi 0,1), Côté droit (exact / arrondi 0,1), Réciproque/Contraposée,
-     Rampe/Échelle & 2 Triangles accolés.
-   * Ch. 4 Fractions (6 parties • 12 sous-compétences) : Simplifier, Comparer, Signes (−a)/(−b),
-     Dénominateurs multiples, Entier ± fraction, Dénominateurs quelconques, Produits positifs &
-     relatifs, Opposé vs Inverse (0 sans inverse), Division, Priorités & Problème du reste.
-   * Ch. 5 Calcul littéral & Équations (6 parties • 11 sous-compétences) : Entier négatif,
-     Fraction (3/2), Tester égalité, Sommes, Produits (3x×4x), Facteur k négatif, Développer +
-     réduire, ax+b=c, ax+b=cx+d (entières & fractionnaires exactes) & Mise en équation.
-
-2) Cours complets niveau manuel de référence :
-   * Domaine de validité, Tableau des 4 phrases équivalentes, Contre-exemples explicites,
-     Remarques & cas limites (0, 1, valeurs interdites), Procédures calculatrice détaillées
-     (reste euclidien, √ + S⇔D, fractions, FACT) et Modèles de rédaction Brevet.
-
-3) Vrais D.S. Blancs 50–55 min multi-items (Sujets A & B = 20,0 pts exacts) :
-   * 14 à 19 sous-questions notées par sujet (listes de nombres, Quotient/Reste, cases à cocher
-     avec option exclusive « aucun des quatre », Vrai/Faux, Oui/Non, choix multiples) + Défi non
-     noté à 2 questions + impression A4 multi-items.
-   * Suppression du faux code 6 caractères dans « Mon travail » au profit du statut de
-     synchronisation automatique Supabase Cloud (`PH_CLOUD`).
-
-* Pack Hors-Ligne : 140 ressources • Auto-test Santé : 60 contrôles live • Cache PWA v375.
+2. ALLÈGEMENT AUTOMATIQUE DU LAZY-LOADER
+----------------------------------------
+* Tous les 19/19 chapitres étant désormais couverts par les 4 packs Approfondis ★★ (`deep_v375`,
+  `deep_lotA_v380`, `deep_lotB_v385`, `deep_lotC_v390`), `js/lazy_loader.js` et le Pack Hors-Ligne
+  ne chargent plus les 3 anciens fichiers `prepare_ds_lot1/2/3` (−325 Ko économisés au 1er clic !).
+* Pack Hors-Ligne : 140 ressources • Auto-test Santé : 60 contrôles live • Cache PWA v390.
