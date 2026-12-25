@@ -1,32 +1,33 @@
-ESPACE VIDÉOPROJECTION MATHS 4e — COLLÈGE PAUL HERMANN (v390 — 19/19 CHAPITRES AU STANDARD ★★)
-100 % du Programme 4e au Niveau Manuel : Sous-Compétences + Cours Complets + 38 D.S. Multi-Items
-================================================================================================
+ESPACE VIDÉOPROJECTION MATHS 4e — COLLÈGE PAUL HERMANN (v395 — EXCELLENCE CALCULATOIRE ★★★)
+Moteur Didactique v2 (2 Essais + Menus Déroulants + Saisie Libre + Correction Rédigée Seyès)
+============================================================================================
 
-1. BOUCLAGE DU STANDARD ★★ — LOT C : LES 5 DERNIERS CHAPITRES (`v386 -> v390` — Zéro SQL)
------------------------------------------------------------------------------------------
-Nouveau fichier `js/prepare_ds_deep_lotC_v390.js` (chargé à la demande — 0 Ko au démarrage) :
-* Ch. 15 — Triangles égaux (5 parties • 7 sous-compétences • 4 sections cours + D.S. A/B 11 items) :
-  Cas CCC / CAC / ACA & pièges AAA/CCA, Éléments homologues (côtés, angles, périmètre), Côté
-  commun & Opposés par le sommet, Angles manquants (180°), Parallélogramme / Losange / Isocèle
-  + Modèle de rédaction Brevet.
-* Ch. 16 — Notion de fonction (5 parties • 10 sous-compétences • 4 sections cours + D.S. A/B 10 items) :
-  Vocabulaire f(a)=b & Unicité, Calcul d'images (affines + x² négatifs + mode Tableau Casio),
-  Tableau de valeurs (plusieurs antécédents), Lecture graphique SVG (image & antécédent),
-  Antécédent par équation f(x)=y & Fonctions de tarifs.
-* Ch. 17 — Milieux & Cercle circonscrit (5 parties • 8 sous-compétences • 4 sections cours + D.S. A/B 11 items) :
-  Droite des milieux (÷2 / ×2), Centre & Rayon (direct + avec Pythagore), Médiane OA=OB=OC,
-  Réciproque Diamètre→90° & Points cocycliques + Cercle & Pythagore, Triangle des milieux IJK.
-* Ch. 18 — Pensée informatique — Scratch (5 parties • 9 sous-compétences • 4 sections cours + D.S. A/B 10 items) :
-  Variables (mettre vs ajouter + retrouver l'entrée), Boucles additives / multiplicatives /
-  spirales, Tortue Polygones 360°÷n (piège triangle 120°), Conditions si/sinon simples &
-  composées (ET/OU), Pont Scratch ↔ Calcul littéral.
-* Ch. 19 — Modèles en barres (5 parties • 9 sous-compétences • 4 sections cours + D.S. A/B 10 items) :
-  Comparaison (petite & grande part), Multiplicatif (total k+1 parts & écart k−1 parts),
-  Fractions de barre (total & reste), Pont Barres ↔ Équations ax+b=c, Problèmes en 2 étapes.
+1. NOUVEAUTÉS DE FOND DU CYCLE v391 -> v395 (Zéro nouveau menu, zéro migration SQL)
+-----------------------------------------------------------------------------------
+A) Moteur Didactique v2 (`js/prepare_ds_cahier_v356.js`) :
+   * Mode « Je regarde un exemple » : dévoilement strict 1 étape par clic (« Étape suivante »)
+     puis affichage final du bloc « Correction rédigée » vertical (style copie double sur Seyès).
+   * Mode « Je m'entraîne avec de l'aide » :
+     - Prise en charge des menus déroulants (`<select>` + Valider), saisies d'écriture simplifiée
+       sans parenthèses (`4 − 11 − 6 + 10`) et saisies algébriques libres (`−8x + 12`, `12 − 8x`,
+       `3x² + 2x` avec détection des expressions non réduites ou parenthèses restantes).
+     - Guidage à 2 essais : 1re erreur → « Ce n'est pas encore juste. Relis l'aide, puis fais un
+       deuxième essai. » • 2e erreur → correction explicite de l'étape pour débloquer la suite •
+       Réussite → « C'est juste. … » + « Correction rédigée » complète à la fin.
+   * Mode « Je m'entraîne seul » : consigne cahier (« Écris les étapes du calcul sur ton cahier,
+     puis saisis seulement ta réponse. ») + « Correction rédigée » complète après validation.
 
-2. ALLÈGEMENT AUTOMATIQUE DU LAZY-LOADER
-----------------------------------------
-* Tous les 19/19 chapitres étant désormais couverts par les 4 packs Approfondis ★★ (`deep_v375`,
-  `deep_lotA_v380`, `deep_lotB_v385`, `deep_lotC_v390`), `js/lazy_loader.js` et le Pack Hors-Ligne
-  ne chargent plus les 3 anciens fichiers `prepare_ds_lot1/2/3` (−325 Ko économisés au 1er clic !).
-* Pack Hors-Ligne : 140 ressources • Auto-test Santé : 60 contrôles live • Cache PWA v390.
+B) Trio Calculatoire au Standard Excellence ★★★ (`js/prepare_ds_excellence_v395.js`, lazy-loaded) :
+   * Ch. 3 — Nombres relatifs (7 sections cours • 5 parties • 13 sous-compétences paramétriques) :
+     Additionner (entiers & décimaux en 4 micro-étapes), Soustraire & Simplifier l'écriture sans
+     parenthèses (saisie libre), Sommes algébriques (entiers & décimaux sur 6 lignes), Multiplier
+     & Diviser (décimaux, signe de 4–5 facteurs, nombre manquant a×…=c), Priorités (parenthèses,
+     crochets [9−(2+4)]×(−3) & carrés (−a)²) + D.S. Blancs A/B (17 items / 20 pts exacts).
+   * Ch. 5 — Calcul littéral & Équations (5 sections cours • 6 parties • 14 sous-compétences) :
+     Vraie SAISIE ALGÉBRIQUE LIBRE pour Réduire (sommes x, x², produits ax×bx), Développer
+     k(ax+b), Signe − devant parenthèses, Développer + réduire & D.S. Blancs A/B (14 items /20).
+   * Ch. 4 — Fractions (4 sections cours • 6 parties • 13 sous-compétences paramétriques) :
+     Générateurs paramétriques infinis (positives & relatives), comparaisons, entier ± fraction,
+     inverse libre, priorités & problèmes du reste + D.S. Blancs A/B (15 items /20).
+
+* Pack Hors-Ligne : 141 ressources • Auto-test Santé : 60 contrôles live • Cache PWA v395.
