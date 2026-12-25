@@ -6457,3 +6457,182 @@ body.dark-mode .pds-ds-sub.is-ko { background: rgba(127, 29, 29, 0.4) !important
 body.dark-mode .pds-ex-justif { background: #1e293b !important; color: #e2e8f0 !important; }
 body.dark-mode .pds-paper-note { background: #1e1b4b !important; border-left-color: #818cf8 !important; color: #e0e7ff !important; }
 body.dark-mode .pds-corr-redigee { border-color: #22c55e !important; }
+
+
+/* ==================== TÂCHES COMPLEXES & D.S. ADAPTÉ COUP DE POUCE (v405) ==================== */
+.pds-tache-q {
+  background: #f5f3ff;
+  border: 1.8px solid #7c3aed;
+  border-left: 5px solid #6d28d9;
+  border-radius: 11px;
+  padding: 9px 13px;
+  font-size: 0.94rem;
+  font-weight: 900;
+  color: #3b0764;
+  margin-top: 8px;
+}
+.pds-hint-unlocked {
+  background: #fffbeb;
+  border: 1.4px solid #fcd34d;
+  border-left: 4px solid #d97706;
+  border-radius: 9px;
+  padding: 8px 11px;
+  font-size: 0.85rem;
+  color: #78350f;
+}
+.pds-adapted-toolbox {
+  background: #f0f9ff;
+  border: 1.6px solid #38bdf8;
+  border-left: 5px solid #0284c7;
+  border-radius: 12px;
+  padding: 9px 13px;
+  margin-bottom: 10px;
+  color: #0c4a6e;
+}
+.pds-adapted-hint {
+  margin-top: 5px;
+  padding: 6px 10px;
+  background: #fffbeb;
+  border-left: 3.5px solid #d97706;
+  border-radius: 0 8px 8px 0;
+  font-size: 0.81rem;
+  font-weight: 700;
+  color: #78350f;
+}
+
+body.dark-mode .pds-tache-q { background: #2e1065 !important; border-color: #a78bfa !important; color: #f3e8ff !important; }
+body.dark-mode .pds-hint-unlocked,
+body.dark-mode .pds-adapted-hint { background: rgba(120, 53, 15, 0.45) !important; border-color: #fbbf24 !important; color: #fef3c7 !important; }
+body.dark-mode .pds-adapted-toolbox { background: rgba(12, 74, 110, 0.45) !important; border-color: #38bdf8 !important; color: #e0f2fe !important; }
+
+
+/* ==================== REMÉDIATION CIBLÉE « MICRO-QUESTION DE RÉPARATION » (v415) ==================== */
+.pds-remed-box {
+  margin-top: 10px;
+  background: #fffbeb;
+  border: 1.8px solid #f59e0b;
+  border-left: 5px solid #d97706;
+  border-radius: 12px;
+  padding: 10px 13px;
+  color: #451a03;
+}
+body.dark-mode .pds-remed-box {
+  background: rgba(120, 53, 15, 0.45) !important;
+  border-color: #fbbf24 !important;
+  color: #fef3c7 !important;
+}
+
+
+/* ==================== TOUCHES TACTILES MATHÉMATIQUES MOBILE (v425) ==================== */
+.pds-math-kb {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-top: 7px;
+}
+.pds-math-kb-lbl {
+  font-size: 0.72rem;
+  font-weight: 800;
+  color: var(--text-muted, #64748b);
+  margin-right: 2px;
+}
+.pds-math-key {
+  min-width: 34px;
+  height: 32px;
+  padding: 0 9px;
+  border-radius: 8px;
+  border: 1.4px solid #cbd5e1;
+  background: #f8fafc;
+  color: #0f172a;
+  font-family: 'Segoe UI', Arial, sans-serif;
+  font-size: 0.9rem;
+  font-weight: 900;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: background 0.12s, transform 0.08s;
+}
+.pds-math-key:hover { background: #e0e7ff; border-color: #6366f1; color: #1e1b4b; }
+.pds-math-key:active { transform: scale(0.94); }
+body.dark-mode .pds-math-key { background: #1e293b !important; border-color: #475569 !important; color: #f8fafc !important; }
+body.dark-mode .pds-math-key:hover { background: #312e81 !important; border-color: #818cf8 !important; }
+
+/* ==================== ACCUEIL FOCUS REP+ ÉLÈVE (v425) ==================== */
+.stu-first-visit-card {
+  background: linear-gradient(135deg, #eff6ff, #f5f3ff);
+  border: 1.6px solid #93c5fd;
+  border-left: 5px solid #2563eb;
+  border-radius: 13px;
+  padding: 10px 14px;
+  margin-bottom: 10px;
+  color: #0f172a;
+}
+.stu-fv-steps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  margin-top: 6px;
+  font-size: 0.83rem;
+  line-height: 1.4;
+}
+.stu-focus-shell {
+  background: var(--card-bg, #ffffff);
+  border: 1.6px solid #cbd5e1;
+  border-radius: 16px;
+  padding: 12px 14px;
+  box-shadow: 0 6px 20px rgba(15, 23, 42, 0.06);
+  margin-bottom: 10px;
+}
+.stu-focus-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding-bottom: 9px;
+  margin-bottom: 10px;
+  border-bottom: 1.4px solid #e2e8f0;
+}
+.stu-focus-3cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(235px, 1fr));
+  gap: 10px;
+}
+.stu-focus-card {
+  border-radius: 14px;
+  border: 1.6px solid #cbd5e1;
+  border-top: 4.5px solid #2563eb;
+  background: #f8fafc;
+  padding: 12px 13px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.stu-focus-card.is-primary { border-top-color: #15803d; background: #f0fdf4; border-color: #86efac; }
+.stu-focus-card.is-amber   { border-top-color: #d97706; background: #fffbeb; border-color: #fcd34d; }
+.stu-focus-card.is-emerald { border-top-color: #2563eb; background: #eff6ff; border-color: #93c5fd; }
+.stu-fc-step { font-size: 0.7rem; font-weight: 900; letter-spacing: 0.05em; text-transform: uppercase; color: #475569; }
+.stu-fc-title { font-size: 1.04rem; font-weight: 900; color: #0f172a; }
+.stu-fc-desc { font-size: 0.82rem; color: #334155; line-height: 1.38; flex: 1; }
+.stu-fc-actions { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; margin-top: 4px; }
+
+/* Mode Focus REP+ : supprime le mur des 6 bandeaux redondants pour apaiser l'écran */
+body.ph-stu-focus-mode #revisionPackBanner,
+body.ph-stu-focus-mode #ritualHeroBar,
+body.ph-stu-focus-mode #studentSearchWrap,
+body.ph-stu-focus-mode .stu-work-tab-hide-focus {
+  display: none !important;
+}
+body.ph-stu-focus-locked .toolbar .tabs,
+body.ph-stu-focus-locked #phMobileBottomNav .mob-nav-btn[data-tab="jeux"],
+body.ph-stu-focus-locked #phMobileBottomNav .mob-nav-btn[data-tab="defis"],
+body.ph-stu-focus-locked #phMobileBottomNav .mob-nav-btn[data-tab="objectifs"] {
+  display: none !important;
+}
+
+body.dark-mode .stu-first-visit-card { background: #1e293b !important; border-color: #3b82f6 !important; color: #f1f5f9 !important; }
+body.dark-mode .stu-focus-shell { background: #0f172a !important; border-color: #334155 !important; }
+body.dark-mode .stu-focus-head { border-bottom-color: #334155 !important; }
+body.dark-mode .stu-focus-card { background: #1e293b !important; border-color: #334155 !important; }
+body.dark-mode .stu-fc-title { color: #f8fafc !important; }
+body.dark-mode .stu-fc-desc, body.dark-mode .stu-fc-step { color: #cbd5e1 !important; }

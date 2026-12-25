@@ -11057,3 +11057,139 @@ body.dark-mode .pds-ds-sub.is-ko { background: rgba(127, 29, 29, 0.4) !important
 body.dark-mode .pds-ex-justif { background: #1e293b !important; color: #e2e8f0 !important; }
 body.dark-mode .pds-paper-note { background: #1e1b4b !important; border-left-color: #818cf8 !important; color: #e0e7ff !important; }
 body.dark-mode .pds-corr-redigee { border-color: #22c55e !important; }
+
+
+/* ==================== TÂCHES COMPLEXES & D.S. ADAPTÉ COUP DE POUCE (v405) ==================== */
+.pds-tache-q {
+  background: #f5f3ff;
+  border: 1.8px solid #7c3aed;
+  border-left: 5px solid #6d28d9;
+  border-radius: 11px;
+  padding: 9px 13px;
+  font-size: 0.94rem;
+  font-weight: 900;
+  color: #3b0764;
+  margin-top: 8px;
+}
+.pds-hint-unlocked {
+  background: #fffbeb;
+  border: 1.4px solid #fcd34d;
+  border-left: 4px solid #d97706;
+  border-radius: 9px;
+  padding: 8px 11px;
+  font-size: 0.85rem;
+  color: #78350f;
+}
+.pds-adapted-toolbox {
+  background: #f0f9ff;
+  border: 1.6px solid #38bdf8;
+  border-left: 5px solid #0284c7;
+  border-radius: 12px;
+  padding: 9px 13px;
+  margin-bottom: 10px;
+  color: #0c4a6e;
+}
+.pds-adapted-hint {
+  margin-top: 5px;
+  padding: 6px 10px;
+  background: #fffbeb;
+  border-left: 3.5px solid #d97706;
+  border-radius: 0 8px 8px 0;
+  font-size: 0.81rem;
+  font-weight: 700;
+  color: #78350f;
+}
+
+body.dark-mode .pds-tache-q { background: #2e1065 !important; border-color: #a78bfa !important; color: #f3e8ff !important; }
+body.dark-mode .pds-hint-unlocked,
+body.dark-mode .pds-adapted-hint { background: rgba(120, 53, 15, 0.45) !important; border-color: #fbbf24 !important; color: #fef3c7 !important; }
+body.dark-mode .pds-adapted-toolbox { background: rgba(12, 74, 110, 0.45) !important; border-color: #38bdf8 !important; color: #e0f2fe !important; }
+
+
+/* ==================== REMÉDIATION CIBLÉE « MICRO-QUESTION DE RÉPARATION » (v415) ==================== */
+.pds-remed-box {
+  margin-top: 10px;
+  background: #fffbeb;
+  border: 1.8px solid #f59e0b;
+  border-left: 5px solid #d97706;
+  border-radius: 12px;
+  padding: 10px 13px;
+  color: #451a03;
+}
+body.dark-mode .pds-remed-box {
+  background: rgba(120, 53, 15, 0.45) !important;
+  border-color: #fbbf24 !important;
+  color: #fef3c7 !important;
+}
+
+
+/* ==================== TOUCHES TACTILES MATHÉMATIQUES MOBILE (v425) ==================== */
+.pds-math-kb {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-top: 7px;
+}
+.pds-math-kb-lbl {
+  font-size: 0.72rem;
+  font-weight: 800;
+  color: var(--text-muted, #64748b);
+  margin-right: 2px;
+}
+.pds-math-key {
+  min-width: 34px;
+  height: 32px;
+  padding: 0 9px;
+  border-radius: 8px;
+  border: 1.4px solid #cbd5e1;
+  background: #f8fafc;
+  color: #0f172a;
+  font-family: 'Segoe UI', Arial, sans-serif;
+  font-size: 0.9rem;
+  font-weight: 900;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: background 0.12s, transform 0.08s;
+}
+.pds-math-key:hover { background: #e0e7ff; border-color: #6366f1; color: #1e1b4b; }
+.pds-math-key:active { transform: scale(0.94); }
+body.dark-mode .pds-math-key { background: #1e293b !important; border-color: #475569 !important; color: #f8fafc !important; }
+body.dark-mode .pds-math-key:hover { background: #312e81 !important; border-color: #818cf8 !important; }
+
+/* ==================== COCKPIT EXPRESS TBI PROF & MODE ÉPURÉ (v425) ==================== */
+.hub-cockpit-4 {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(225px, 1fr));
+  gap: 9px;
+  margin-top: 8px;
+}
+.hub-cockpit-card {
+  border-radius: 12px;
+  border: 1.5px solid #cbd5e1;
+  border-left: 5px solid #1e3a8a;
+  background: #ffffff;
+  padding: 9px 11px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.hub-cockpit-card.is-ds    { border-left-color: #15803d; background: #f0fdf4; border-color: #86efac; }
+.hub-cockpit-card.is-rit   { border-left-color: #d97706; background: #fffbeb; border-color: #fcd34d; }
+.hub-cockpit-card.is-meth  { border-left-color: #4f46e5; background: #eef2ff; border-color: #c7d2fe; }
+.hub-cockpit-card.is-cloud { border-left-color: #0284c7; background: #f0f9ff; border-color: #7dd3fc; }
+.hub-cc-title { font-size: 0.92rem; font-weight: 900; color: #0f172a; }
+.hub-cc-sub   { font-size: 0.74rem; font-weight: 700; color: #475569; flex: 1; }
+.hub-cc-btns  { display: flex; gap: 5px; flex-wrap: wrap; margin-top: 4px; }
+
+/* Mode Cockpit Épuré TBI : masque les menus secondaires surchargés tout en gardant Ctrl+K, ⚙️ et les 19 chapitres */
+body.ph-hub-clean-mode #hubRituelsWrap,
+body.ph-hub-clean-mode #hubDocsWrap,
+body.ph-hub-clean-mode .hub-header-actions .btn-duel,
+body.ph-hub-clean-mode #hubFavBar {
+  display: none !important;
+}
+
+body.dark-mode .hub-cockpit-card { background: #1e293b !important; border-color: #334155 !important; }
+body.dark-mode .hub-cc-title { color: #f8fafc !important; }
+body.dark-mode .hub-cc-sub { color: #cbd5e1 !important; }
