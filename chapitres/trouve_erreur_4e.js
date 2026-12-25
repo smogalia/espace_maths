@@ -248,7 +248,7 @@
     {
       id: 'err_lit_1',
       chapterId: 'calcul-litteral-equations',
-      chapterLabel: 'Calcul littéral',
+      chapterLabel: 'Calcul littéral & Équations',
       title: 'Addition de termes de familles différentes',
       generate() {
         const name = pickName();
@@ -269,7 +269,7 @@
     {
       id: 'err_lit_2',
       chapterId: 'calcul-litteral-equations',
-      chapterLabel: 'Calcul littéral',
+      chapterLabel: 'Calcul littéral & Équations',
       title: 'Oubli de distribuer au second terme',
       generate() {
         const name = pickName();
@@ -290,7 +290,7 @@
     {
       id: 'err_lit_3',
       chapterId: 'calcul-litteral-equations',
-      chapterLabel: 'Équations',
+      chapterLabel: 'Calcul littéral & Équations',
       title: 'Soustraction au lieu de division pour isoler x',
       generate() {
         const name = pickName();
@@ -524,7 +524,7 @@
     {
       id: 'err_vit_1',
       chapterId: 'grandeurs-composees',
-      chapterLabel: 'Vitesse & Durées',
+      chapterLabel: 'Grandeurs composées',
       title: 'Minutes écrites en dixièmes d’heure (1 h 30 ≠ 1,3 h)',
       generate() {
         const name = pickName();
@@ -602,7 +602,7 @@
     {
       id: 'err_fonc_1',
       chapterId: 'notion-fonction',
-      chapterLabel: 'Fonctions',
+      chapterLabel: 'Notion de fonction',
       title: 'Confondre image et antécédent',
       generate() {
         const name = pickName();
@@ -627,7 +627,7 @@
     {
       id: 'err_mil_1',
       chapterId: 'milieux-cercle-circonscrit',
-      chapterLabel: 'Milieux & Cercle',
+      chapterLabel: 'Milieux & Cercle circonscrit',
       title: 'Oublier que le rayon est la moitié de l’hypoténuse',
       generate() {
         const name = pickName();
@@ -651,7 +651,7 @@
     {
       id: 'err_scr_1',
       chapterId: 'pensee-informatique-scratch',
-      chapterLabel: 'Scratch',
+      chapterLabel: 'Scratch & Algorithmique',
       title: 'Confondre angle intérieur et angle de rotation Scratch',
       generate() {
         const name = pickName();
@@ -797,7 +797,7 @@
     {
       id: 'err_thales_2',
       chapterId: 'thales',
-      chapterLabel: 'Théorème de Thalès',
+      chapterLabel: 'Thalès',
       title: 'Rapports inversés (Grand/Petit vs Petit/Grand)',
       generate() {
         const name = pickName();
@@ -907,7 +907,7 @@
     {
       id: 'err_vit_2',
       chapterId: 'grandeurs-composees',
-      chapterLabel: 'Vitesses & Grandeurs',
+      chapterLabel: 'Grandeurs composées',
       title: 'Piège des heures décimales (1 h 30 ≠ 1,30 h)',
       generate() {
         const name = pickName();
@@ -1074,7 +1074,7 @@
     {
       id: 'err_lit_5',
       chapterId: 'calcul-litteral-equations',
-      chapterLabel: 'Calcul littéral',
+      chapterLabel: 'Calcul littéral & Équations',
       title: 'Factorisation : oubli du « + 1 »',
       generate() {
         const name = pickName();
@@ -1715,7 +1715,7 @@
     {
       id: 'err_scr_3',
       chapterId: 'pensee-informatique-scratch',
-      chapterLabel: 'Scratch & Algo',
+      chapterLabel: 'Scratch & Algorithmique',
       title: 'Angle intérieur utilisé au lieu de l’angle de rotation (triangle équilatéral)',
       generate() {
         const name = pickName();
@@ -1736,7 +1736,7 @@
     {
       id: 'err_scr_4',
       chapterId: 'pensee-informatique-scratch',
-      chapterLabel: 'Scratch & Algo',
+      chapterLabel: 'Scratch & Algorithmique',
       title: 'Confusion entre « Mettre x à 5 » et « Ajouter 5 à x »',
       generate() {
         const name = pickName();
@@ -1798,7 +1798,1213 @@
           reflexe: `Dessine toujours les barres : « 3 fois plus » + « 1 part » = 4 parts au total !`
         };
       }
+    },
+    // =========================================================================
+    // ENRICHISSEMENT v420 : +76 COPIES-PIÈGES BREVET (4 PAR CHAPITRE — 19/19)
+    // Total : 153 copies-pièges (8 par chapitre, 9 en Calcul littéral)
+    // =========================================================================
+
+    // --- CH01 : PROPORTIONNALITÉ (+4) ---
+    {
+      id: 'err_prop_v420_1', chapterId: 'produit-en-croix', chapterLabel: 'Proportionnalité',
+      title: 'Prix initial avant remise calculé par +20 %',
+      generate() {
+        const name = pickName();
+        const p0 = pick([80, 100, 120, 150]), p1 = Math.round(p0 * 0.8);
+        const wrong = fmtFr(p1 * 1.2);
+        return {
+          studentName: name,
+          enonce: `Après une remise de <strong>20 %</strong>, un casque coûte <strong>${p1} €</strong>. Quel était son prix AVANT les soldes ?`,
+          copieHtml: `<div>Pour retrouver le prix initial, j’ajoute 20 % au prix soldé :</div><div class="err-line">Prix initial = ${p1} × 1,20 = <strong>${wrong} €</strong>.</div>`,
+          erreurHtml: `${name} a calculé 20 % de ${p1} € (le prix soldé) au lieu de 20 % du prix initial ! Une baisse de −20 % correspond à × 0,80 : pour remonter, il faut <strong>diviser par 0,80</strong>.`,
+          correctionHtml: `<div>Prix initial × 0,80 = ${p1} €</div><div class="err-ok-line">Prix initial = ${p1} ÷ 0,80 = <strong>${p0} €</strong> (vérif. : ${p0} × 0,80 = ${p1} € ✓).</div>`,
+          reflexe: `Pour retrouver un prix initial avant une variation, on DIVISE toujours par le coefficient multiplicateur !`
+        };
+      }
+    },
+    {
+      id: 'err_prop_v420_2', chapterId: 'produit-en-croix', chapterLabel: 'Proportionnalité',
+      title: 'Droite ne passant pas par l’origine (0 ; 0)',
+      generate() {
+        const name = pickName();
+        return {
+          studentName: name,
+          enonce: `Un forfait coûte <strong>10 € d’abonnement + 2 € par heure</strong>. Les points du graphique sont alignés sur une droite passant par (0 ; 10). Le prix est-il proportionnel au nombre d’heures ?`,
+          copieHtml: `<div>Les points sont tous alignés sur une droite, donc :</div><div class="err-line"><strong>Oui</strong>, c’est une situation de proportionnalité.</div>`,
+          erreurHtml: `${name} a oublié la 2ᵉ condition indispensable : une droite représente une proportionnalité <strong>uniquement si elle passe par l’origine O(0 ; 0)</strong> !`,
+          correctionHtml: `<div>Pour 0 heure, on paie déjà 10 € ≠ 0 € (la droite ne passe pas par l’origine).</div><div class="err-ok-line"><strong>Non</strong>, ce n’est pas une situation de proportionnalité.</div>`,
+          reflexe: `Proportionnalité sur un graphique = points alignés <strong>ET</strong> passage par l’origine (0 ; 0) !`
+        };
+      }
+    },
+    {
+      id: 'err_prop_v420_3', chapterId: 'produit-en-croix', chapterLabel: 'Proportionnalité',
+      title: 'Ratio a : b — Oubli d’additionner a + b',
+      generate() {
+        const name = pickName();
+        const one = randInt(5, 14), tot = one * 5, ansA = one * 2;
+        const wrong = fmtFr(tot / 2);
+        return {
+          studentName: name,
+          enonce: `On partage <strong>${tot} €</strong> entre Léo et Maya selon le ratio <strong>2 : 3</strong>. Quelle est la part de Léo ?`,
+          copieHtml: `<div>Léo a 2 parts, donc je divise ${tot} par 2 :</div><div class="err-line">Part de Léo = ${tot} ÷ 2 = <strong>${wrong} €</strong>.</div>`,
+          erreurHtml: `${name} a divisé par 2 au lieu de diviser par le <strong>nombre total de parts (2 + 3 = 5)</strong> !`,
+          correctionHtml: `<div>Total des parts = 2 + 3 = 5 parts → 1 part = ${tot} ÷ 5 = ${one} €.</div><div class="err-ok-line">Part de Léo (2 parts) = 2 × ${one} = <strong>${ansA} €</strong> (Maya : ${one * 3} €).</div>`,
+          reflexe: `Ratio a : b → on divise d’abord le total par (a + b) pour trouver 1 part, puis on multiplie par a !`
+        };
+      }
+    },
+    {
+      id: 'err_prop_v420_4', chapterId: 'produit-en-croix', chapterLabel: 'Proportionnalité',
+      title: 'Échelle : confusion 1 km = 1 000 cm au lieu de 100 000 cm',
+      generate() {
+        const name = pickName();
+        const cm = randInt(4, 14);
+        return {
+          studentName: name,
+          enonce: `Sur une carte au <strong>1 / 100 000</strong>, deux villes sont distantes de <strong>${cm} cm</strong>. Quelle est la distance réelle en km ?`,
+          copieHtml: `<div>${cm} × 100 000 = ${fmtSp(cm * 100000)} cm. Comme 1 km = 1 000 cm :</div><div class="err-line">Distance = ${fmtSp(cm * 100000)} ÷ 1 000 = <strong>${cm * 100} km</strong>.</div>`,
+          erreurHtml: `${name} a confondu 1 km = 1 000 <strong>m</strong> avec les centimètres ! 1 km = 1 000 m = <strong>100 000 cm</strong>.`,
+          correctionHtml: `<div>1 cm sur la carte = 100 000 cm = 1 km.</div><div class="err-ok-line">Distance réelle = ${cm} × 1 km = <strong>${cm} km</strong>.</div>`,
+          reflexe: `Retiens ce repère : <strong>1 km = 100 000 cm</strong> (5 zéros) !`
+        };
+      }
+    },
+
+    // --- CH02 : PYTHAGORE (+4) ---
+    {
+      id: 'err_pyth_v420_1', chapterId: 'pythagore', chapterLabel: 'Pythagore',
+      title: 'Réciproque : écrire l’égalité dès la 1re ligne',
+      generate() {
+        const name = pickName();
+        return {
+          studentName: name,
+          enonce: `Un triangle ABC a pour côtés AB = 6 cm, AC = 9 cm et BC = 11 cm. Est-il rectangle ?`,
+          copieHtml: `<div>Je teste l’égalité de Pythagore :</div><div class="err-line">11² = 6² + 9² ⇒ 121 = 36 + 81 ⇒ <strong>121 = 117 (faux)</strong>.</div>`,
+          erreurHtml: `${name} a écrit le signe <strong>« = »</strong> avant même de savoir si les deux côtés étaient égaux, ce qui conduit à l’écriture absurde « 121 = 117 » !`,
+          correctionHtml: `<div>D’une part : BC² = 11² = 121. &nbsp; D’autre part : AB² + AC² = 6² + 9² = 117.</div><div class="err-ok-line">Comme BC² ≠ AB² + AC², d’après la <strong>contraposée</strong>, ABC n’est pas rectangle.</div>`,
+          reflexe: `Réciproque / Contraposée : TOUJOURS calculer SÉPARÉMENT (« D’une part » / « D’autre part ») !`
+        };
+      }
+    },
+    {
+      id: 'err_pyth_v420_2', chapterId: 'pythagore', chapterLabel: 'Pythagore',
+      title: 'Piège √(a² + b²) = a + b',
+      generate() {
+        const name = pickName();
+        const k = randInt(1, 3), a = 3 * k, b = 4 * k, c = 5 * k;
+        return {
+          studentName: name,
+          enonce: `ABC est rectangle en A avec AB = ${a} cm et AC = ${b} cm. Calculer BC.`,
+          copieHtml: `<div>BC = ${sqrt(`${a}² + ${b}²`)} donc je supprime la racine avec les carrés :</div><div class="err-line">BC = ${a} + ${b} = <strong>${a + b} cm</strong>.</div>`,
+          erreurHtml: `${name} a cru que ${sqrt('a² + b²')} = a + b, ce qui est <strong>FAUX</strong> ! La racine carrée ne se distribue JAMAIS sur une addition.`,
+          correctionHtml: `<div>On calcule d’abord l’intérieur de la racine : BC² = ${a * a} + ${b * b} = ${c * c}.</div><div class="err-ok-line">BC = ${sqrt(String(c * c))} = <strong>${c} cm</strong> (et non ${a + b} cm !).</div>`,
+          reflexe: `Toujours calculer la somme des carrés AVANT de prendre la racine carrée √ !`
+        };
+      }
+    },
+    {
+      id: 'err_pyth_v420_3', chapterId: 'pythagore', chapterLabel: 'Pythagore',
+      title: 'Mauvaise lettre choisie pour l’hypoténuse',
+      generate() {
+        const name = pickName();
+        return {
+          studentName: name,
+          enonce: `Le triangle <strong>EFG est rectangle en F</strong> avec EF = 6 cm et FG = 8 cm. Écrire l’égalité de Pythagore et calculer EG.`,
+          copieHtml: `<div>Comme dans l’alphabet E, F, G, je place FG seul à gauche :</div><div class="err-line">FG² = EF² + EG² ⇒ 8² = 6² + EG² ⇒ EG = <strong>${fmtFr(Math.sqrt(28))} cm</strong>.</div>`,
+          erreurHtml: `${name} n’a pas regardé le sommet de l’angle droit ! Le triangle est rectangle en <strong>F</strong>, donc l’hypoténuse est en face de F : c’est <strong>[EG]</strong>.`,
+          correctionHtml: `<div>Angle droit en F ⇒ hypoténuse [EG] ⇒ EG² = EF² + FG² = 36 + 64 = 100.</div><div class="err-ok-line">EG = ${sqrt('100')} = <strong>10 cm</strong>.</div>`,
+          reflexe: `L’hypoténuse est toujours le côté qui NE contient PAS la lettre de l’angle droit !`
+        };
+      }
+    },
+    {
+      id: 'err_pyth_v420_4', chapterId: 'pythagore', chapterLabel: 'Pythagore',
+      title: 'Réciproque appliquée sur un petit côté au lieu du plus grand',
+      generate() {
+        const name = pickName();
+        return {
+          studentName: name,
+          enonce: `Un triangle a pour côtés 5 cm, 13 cm et 12 cm. Est-il rectangle ?`,
+          copieHtml: `<div>D’une part : 12² = 144. D’autre part : 5² + 13² = 25 + 169 = 194.</div><div class="err-line">144 ≠ 194, donc le triangle <strong>n’est pas rectangle</strong>.</div>`,
+          erreurHtml: `${name} a isolé le dernier côté cité (12 cm) au lieu du <strong>PLUS GRAND côté (13 cm)</strong> !`,
+          correctionHtml: `<div>Plus grand côté : 13 cm. D’une part 13² = 169 ; d’autre part 5² + 12² = 25 + 144 = 169.</div><div class="err-ok-line">169 = 169 : d’après la réciproque, le triangle <strong>est rectangle</strong> !</div>`,
+          reflexe: `Toujours repérer d’abord le PLUS GRAND côté parmi les 3 longueurs (même s’il est écrit au milieu) !`
+        };
+      }
+    },
+
+    // --- CH03 : NOMBRES RELATIFS (+4) ---
+    {
+      id: 'err_rel_v420_1', chapterId: 'nombres-relatifs', chapterLabel: 'Nombres relatifs',
+      title: 'Soustraire un négatif : oubli du double moins',
+      generate() {
+        const name = pickName();
+        const a = -randInt(4, 12), b = -randInt(3, 10);
+        return {
+          studentName: name,
+          enonce: `Calculer <strong>(${a}) − (${b})</strong>.`,
+          copieHtml: `<div>Les deux nombres sont négatifs, donc j’additionne :</div><div class="err-line">(${a}) − (${b}) = <strong>${a + b}</strong>.</div>`,
+          erreurHtml: `${name} a oublié que soustraire (${b}) revient à <strong>ajouter son opposé (+${Math.abs(b)})</strong> !`,
+          correctionHtml: `<div>(${a}) − (${b}) = ${a} + ${Math.abs(b)}</div><div class="err-ok-line">= <strong>${a - b}</strong>.</div>`,
+          reflexe: `Transforme toujours −(−b) en +b avant de calculer !`
+        };
+      }
+    },
+    {
+      id: 'err_rel_v420_2', chapterId: 'nombres-relatifs', chapterLabel: 'Nombres relatifs',
+      title: 'Écriture simplifiée : −7 − 5 confondu avec (−7) × (−5)',
+      generate() {
+        const name = pickName();
+        const a = randInt(4, 11), b = randInt(3, 9);
+        return {
+          studentName: name,
+          enonce: `Calculer <strong>−${a} − ${b}</strong>.`,
+          copieHtml: `<div>Moins par moins donne plus, donc :</div><div class="err-line">−${a} − ${b} = <strong>+${a + b}</strong>.</div>`,
+          erreurHtml: `${name} a appliqué la règle de la multiplication à une <strong>somme algébrique</strong> ! −${a} − ${b} signifie (−${a}) + (−${b}).`,
+          correctionHtml: `<div>On additionne deux nombres négatifs : −(${a} + ${b})</div><div class="err-ok-line">= <strong>−${a + b}</strong>.</div>`,
+          reflexe: `Dans −a − b, il n’y a AUCUN signe × : c’est la somme de deux pertes !`
+        };
+      }
+    },
+    {
+      id: 'err_rel_v420_3', chapterId: 'nombres-relatifs', chapterLabel: 'Nombres relatifs',
+      title: 'Priorités avec crochets : calcul de gauche à droite',
+      generate() {
+        const name = pickName();
+        return {
+          studentName: name,
+          enonce: `Calculer <strong>[9 − (2 + 4)] × (−3)</strong>.`,
+          copieHtml: `<div>Je calcule 9 − 2 = 7, puis 7 + 4 = 11 :</div><div class="err-line">[9 − (2 + 4)] × (−3) = 11 × (−3) = <strong>−33</strong>.</div>`,
+          erreurHtml: `${name} a ignoré les parenthèses intérieures (2 + 4) ! Il faut toujours commencer par les <strong>parenthèses les plus intérieures</strong>.`,
+          correctionHtml: `<div>[9 − (2 + 4)] × (−3) = [9 − 6] × (−3) = 3 × (−3)</div><div class="err-ok-line">= <strong>−9</strong>.</div>`,
+          reflexe: `Dans des crochets, commence TOUJOURS par la parenthèse la plus à l’intérieur !`
+        };
+      }
+    },
+    {
+      id: 'err_rel_v420_4', chapterId: 'nombres-relatifs', chapterLabel: 'Nombres relatifs',
+      title: 'Nombre manquant : signe oublié dans 4 × … = −20',
+      generate() {
+        const name = pickName();
+        const a = randInt(3, 8), x = randInt(3, 9), prod = -a * x;
+        return {
+          studentName: name,
+          enonce: `Trouver le nombre manquant dans <strong>${a} × … = ${prod}</strong>.`,
+          copieHtml: `<div>${Math.abs(prod)} ÷ ${a} = ${x}, donc :</div><div class="err-line">Le nombre manquant est <strong>${x}</strong>.</div>`,
+          erreurHtml: `${name} a oublié de vérifier le <strong>signe</strong> ! ${a} × ${x} donne +${Math.abs(prod)}, pas ${prod}.`,
+          correctionHtml: `<div>Produit négatif et 1er facteur positif → le 2ᵉ facteur doit être négatif.</div><div class="err-ok-line">Le nombre manquant est <strong>−${x}</strong> (car ${a} × (−${x}) = ${prod} ✓).</div>`,
+          reflexe: `Nombre manquant : détermine TOUJOURS le signe en premier, puis divise les distances à zéro !`
+        };
+      }
+    },
+
+    // --- CH04 : FRACTIONS (+4) ---
+    {
+      id: 'err_frac_v420_1', chapterId: 'fractions', chapterLabel: 'Fractions',
+      title: 'Simplification interdite par addition',
+      generate() {
+        const name = pickName();
+        return {
+          studentName: name,
+          enonce: `Simplifier la fraction ${frac('3 + 4', '5 + 4')}.`,
+          copieHtml: `<div>Je barre le « + 4 » en haut et en bas :</div><div class="err-line">${frac('3 + 4', '5 + 4')} = <strong>${frac('3', '5')}</strong>.</div>`,
+          erreurHtml: `${name} a simplifié par une <strong>addition</strong> ! On ne peut barrer un facteur commun que dans une <strong>MULTIPLICATION</strong>.`,
+          correctionHtml: `<div>On calcule d’abord le numérateur et le dénominateur :</div><div class="err-ok-line">${frac('3 + 4', '5 + 4')} = <strong>${frac('7', '9')}</strong> (irréductible, et 7/9 ≠ 3/5 !).</div>`,
+          reflexe: `On simplifie UNIQUEMENT des facteurs (×), JAMAIS des termes (+ ou −) !`
+        };
+      }
+    },
+    {
+      id: 'err_frac_v420_2', chapterId: 'fractions', chapterLabel: 'Fractions',
+      title: 'Entier moins fraction : soustraction directe au numérateur',
+      generate() {
+        const name = pickName();
+        const k = randInt(2, 4), d = pick([3, 4, 5]), n = randInt(1, d - 1);
+        return {
+          studentName: name,
+          enonce: `Calculer <strong>${k} − ${frac(String(n), String(d))}</strong>.`,
+          copieHtml: `<div>Je fais ${k} − ${n} au numérateur et je garde ${d} :</div><div class="err-line">${k} − ${frac(String(n), String(d))} = <strong>${frac(String(k - n), String(d))}</strong>.</div>`,
+          erreurHtml: `${name} a oublié de transformer l’entier ${k} en fraction sur ${d} (<strong>${k} = ${k * d}/${d}</strong>) !`,
+          correctionHtml: `<div>${k} = ${frac(String(k * d), String(d))}</div><div class="err-ok-line">${frac(String(k * d), String(d))} − ${frac(String(n), String(d))} = <strong>${frac(String(k * d - n), String(d))}</strong>.</div>`,
+          reflexe: `Écris toujours l’entier k sous forme de fraction (k × d)/d avant d’additionner ou soustraire !`
+        };
+      }
+    },
+    {
+      id: 'err_frac_v420_3', chapterId: 'fractions', chapterLabel: 'Fractions',
+      title: 'Confusion entre Opposé et Inverse',
+      generate() {
+        const name = pickName();
+        return {
+          studentName: name,
+          enonce: `Donner l’<strong>inverse</strong> de <strong>−${frac('3', '5')}</strong>.`,
+          copieHtml: `<div>Je change le signe moins en plus :</div><div class="err-line">L’inverse de −${frac('3', '5')} est <strong>+${frac('3', '5')}</strong>.</div>`,
+          erreurHtml: `${name} a donné l’<strong>OPPOSÉ</strong> au lieu de l’<strong>INVERSE</strong> ! L’inverse garde le même signe et échange numérateur et dénominateur.`,
+          correctionHtml: `<div>Deux nombres sont inverses si leur produit vaut +1 :</div><div class="err-ok-line">L’inverse de −${frac('3', '5')} est <strong>−${frac('5', '3')}</strong> (car (−3/5) × (−5/3) = +1 ✓).</div>`,
+          reflexe: `Opposé = change le signe (somme = 0) • Inverse = retourne la fraction en GARDANT le signe (produit = 1) !`
+        };
+      }
+    },
+    {
+      id: 'err_frac_v420_4', chapterId: 'fractions', chapterLabel: 'Fractions',
+      title: 'Fraction du reste : soustraire les deux fractions directement',
+      generate() {
+        const name = pickName();
+        return {
+          studentName: name,
+          enonce: `On boit ${frac('1', '2')} d’une bouteille, puis ${frac('1', '3')} <strong>DU RESTE</strong>. Quelle fraction de la bouteille a-t-on bue l’après-midi ?`,
+          copieHtml: `<div>Je prends directement la fraction de l’énoncé :</div><div class="err-line">On a bu <strong>${frac('1', '3')}</strong> de la bouteille l’après-midi !</div>`,
+          erreurHtml: `${name} a pris 1/3 de la bouteille ENTIÈRE au lieu de <strong>1/3 DU RESTE (1/2)</strong> ! « Fraction DE » se traduit toujours par une <strong>multiplication</strong>.`,
+          correctionHtml: `<div>Il restait 1 − 1/2 = 1/2. L’après-midi on boit 1/3 de 1/2 :</div><div class="err-ok-line">${frac('1', '3')} × ${frac('1', '2')} = <strong>${frac('1', '6')}</strong> de la bouteille.</div>`,
+          reflexe: `« Une fraction DU reste » = (fraction) <strong>×</strong> (reste) !`
+        };
+      }
+    },
+
+    // --- CH05 : CALCUL LITTÉRAL & ÉQUATIONS (+4) ---
+    {
+      id: 'err_lit_v420_1', chapterId: 'calcul-litteral-equations', chapterLabel: 'Calcul littéral & Équations',
+      title: 'Confusion entre x + x (= 2x) et x × x (= x²)',
+      generate() {
+        const name = pickName();
+        const a = randInt(2, 5), b = randInt(2, 5);
+        return {
+          studentName: name,
+          enonce: `Réduire le produit <strong>${a}${xVar()} × ${b}${xVar()}</strong>.`,
+          copieHtml: `<div>Je multiplie ${a} × ${b} = ${a * b} et je garde ${xVar()} :</div><div class="err-line">${a}${xVar()} × ${b}${xVar()} = <strong>${a * b}${xVar()}</strong>.</div>`,
+          erreurHtml: `${name} a oublié de multiplier ${xVar()} par ${xVar()} ! Or <strong>${xVar()} × ${xVar()} = ${xVar()}²</strong>.`,
+          correctionHtml: `<div>(${a} × ${b}) × (${xVar()} × ${xVar()})</div><div class="err-ok-line">= <strong>${a * b}${xVar()}²</strong>.</div>`,
+          reflexe: `Addition : ${xVar()} + ${xVar()} = 2${xVar()} • Multiplication : ${xVar()} × ${xVar()} = ${xVar()}² !`
+        };
+      }
+    },
+    {
+      id: 'err_lit_v420_2', chapterId: 'calcul-litteral-equations', chapterLabel: 'Calcul littéral & Équations',
+      title: 'Double moins oublié en développant −k(ax − b)',
+      generate() {
+        const name = pickName();
+        const k = randInt(2, 5), a = randInt(2, 4), b = randInt(2, 6);
+        return {
+          studentName: name,
+          enonce: `Développer et réduire <strong>A = −${k}(${a}${xVar()} − ${b})</strong>.`,
+          copieHtml: `<div>Je distribue −${k} et je garde le signe − du milieu :</div><div class="err-line">A = −${k * a}${xVar()} − ${k * b}.</div>`,
+          erreurHtml: `${name} n’a pas appliqué la règle des signes sur le 2ᵉ produit : <strong>(−${k}) × (−${b}) = +${k * b}</strong> !`,
+          correctionHtml: `<div>A = (−${k}) × ${a}${xVar()} + (−${k}) × (−${b})</div><div class="err-ok-line">A = <strong>−${k * a}${xVar()} + ${k * b}</strong>.</div>`,
+          reflexe: `Avec un facteur négatif devant une parenthèse, TOUS les signes à l’intérieur changent !`
+        };
+      }
+    },
+    {
+      id: 'err_lit_v420_3', chapterId: 'calcul-litteral-equations', chapterLabel: 'Calcul littéral & Équations',
+      title: 'Signe « − » devant une parenthèse : 2e terme oublié',
+      generate() {
+        const name = pickName();
+        const p = randInt(5, 9), a = randInt(2, 4), b = randInt(3, 8);
+        return {
+          studentName: name,
+          enonce: `Supprimer les parenthèses et réduire <strong>B = ${p}${xVar()} − (${a}${xVar()} − ${b})</strong>.`,
+          copieHtml: `<div>J’enlève les parenthèses :</div><div class="err-line">B = ${p}${xVar()} − ${a}${xVar()} − ${b} = <strong>${p - a}${xVar()} − ${b}</strong>.</div>`,
+          erreurHtml: `${name} a changé le signe de ${a}${xVar()} mais a oublié de changer le signe de <strong>−${b}</strong> (qui devient <strong>+${b}</strong>) !`,
+          correctionHtml: `<div>B = ${p}${xVar()} − ${a}${xVar()} + ${b}</div><div class="err-ok-line">B = <strong>${p - a}${xVar()} + ${b}</strong>.</div>`,
+          reflexe: `Un signe « − » devant une parenthèse inverse TOUS les signes à l’intérieur !`
+        };
+      }
+    },
+    {
+      id: 'err_lit_v420_4', chapterId: 'calcul-litteral-equations', chapterLabel: 'Calcul littéral & Équations',
+      title: 'Substitution : coller les chiffres au lieu de multiplier',
+      generate() {
+        const name = pickName();
+        const x = randInt(4, 8);
+        return {
+          studentName: name,
+          enonce: `Calculer <strong>3${xVar()} + 2</strong> pour <strong>${xVar()} = ${x}</strong>.`,
+          copieHtml: `<div>Je remplace ${xVar()} par ${x} :</div><div class="err-line">3${x} + 2 = <strong>${30 + x + 2}</strong>.</div>`,
+          erreurHtml: `${name} a collé le 3 et le ${x} pour faire ${30 + x} ! Entre un nombre et une lettre, il y a un signe <strong>× caché</strong>.`,
+          correctionHtml: `<div>3${xVar()} + 2 = 3 × ${x} + 2 = ${3 * x} + 2</div><div class="err-ok-line">= <strong>${3 * x + 2}</strong>.</div>`,
+          reflexe: `Avant de remplacer la lettre par un nombre, réécris toujours le signe × !`
+        };
+      }
+    },
+
+    // --- CH06 : PUISSANCES (+4) ---
+    {
+      id: 'err_pow_v420_1', chapterId: 'puissances', chapterLabel: 'Puissances',
+      title: 'Puissance négative 10⁻³ confondue avec un nombre négatif',
+      generate() {
+        const name = pickName();
+        const n = pick([2, 3, 4]);
+        return {
+          studentName: name,
+          enonce: `Donner l’écriture décimale de <strong>10<sup>−${n}</sup></strong>.`,
+          copieHtml: `<div>Comme l’exposant est négatif (−${n}), le résultat est négatif :</div><div class="err-line">10<sup>−${n}</sup> = <strong>−${fmtSp(Math.pow(10, n))}</strong>.</div>`,
+          erreurHtml: `${name} a confondu un exposant négatif avec un signe moins devant le nombre ! 10<sup>−${n}</sup> = 1 ÷ 10<sup>${n}</sup> est un petit nombre <strong>POSITIF</strong>.`,
+          correctionHtml: `<div>10<sup>−${n}</sup> = ${frac('1', fmtSp(Math.pow(10, n)))}</div><div class="err-ok-line">= <strong>0,${'0'.repeat(n - 1)}1</strong>.</div>`,
+          reflexe: `Une puissance négative d’un nombre positif est TOUJOURS positive (comprise entre 0 et 1) !`
+        };
+      }
+    },
+    {
+      id: 'err_pow_v420_2', chapterId: 'puissances', chapterLabel: 'Puissances',
+      title: 'Addition de puissances : 10² + 10³ ≠ 10⁵',
+      generate() {
+        const name = pickName();
+        return {
+          studentName: name,
+          enonce: `Calculer <strong>10² + 10³</strong>.`,
+          copieHtml: `<div>J’additionne les exposants 2 + 3 = 5 :</div><div class="err-line">10² + 10³ = 10⁵ = <strong>100 000</strong>.</div>`,
+          erreurHtml: `${name} a utilisé la règle du <strong>PRODUIT</strong> (10² × 10³ = 10⁵) sur une <strong>ADDITION</strong> !`,
+          correctionHtml: `<div>On calcule chaque puissance séparément puis on additionne :</div><div class="err-ok-line">10² + 10³ = 100 + 1 000 = <strong>1 100</strong>.</div>`,
+          reflexe: `Les règles d’exposants ne fonctionnent QUE pour × et ÷, JAMAIS pour + ou − !`
+        };
+      }
+    },
+    {
+      id: 'err_pow_v420_3', chapterId: 'puissances', chapterLabel: 'Puissances',
+      title: 'Exposant zéro : 7⁰ = 0 au lieu de 1',
+      generate() {
+        const name = pickName();
+        const a = randInt(3, 15);
+        return {
+          studentName: name,
+          enonce: `Calculer <strong>${a}⁰</strong>.`,
+          copieHtml: `<div>Comme il y a 0 en exposant, je fais ${a} × 0 :</div><div class="err-line">${a}⁰ = <strong>0</strong>.</div>`,
+          erreurHtml: `${name} a confondu ${a}⁰ avec ${a} × 0 ! Par convention (pour garder les règles de puissances cohérentes), tout nombre non nul à la puissance 0 vaut <strong>1</strong>.`,
+          correctionHtml: `<div>${a}⁰ = ${a}² ÷ ${a}² = 1</div><div class="err-ok-line">${a}⁰ = <strong>1</strong>.</div>`,
+          reflexe: `Pour tout nombre non nul a : <strong>a⁰ = 1</strong> et <strong>a¹ = a</strong> !`
+        };
+      }
+    },
+    {
+      id: 'err_pow_v420_4', chapterId: 'puissances', chapterLabel: 'Puissances',
+      title: 'Quotient 10ᵃ ÷ 10⁻ᵇ : oubli du double moins',
+      generate() {
+        const name = pickName();
+        const a = randInt(3, 7), b = randInt(2, 5);
+        return {
+          studentName: name,
+          enonce: `Écrire ${frac(`10<sup>${a}</sup>`, `10<sup>−${b}</sup>`)} sous la forme 10ⁿ.`,
+          copieHtml: `<div>Je fais ${a} − ${b} = ${a - b} :</div><div class="err-line">${frac(`10<sup>${a}</sup>`, `10<sup>−${b}</sup>`)} = <strong>10<sup>${a - b}</sup></strong>.</div>`,
+          erreurHtml: `${name} a oublié le signe moins de l’exposant du bas ! Soustraire (−${b}) revient à <strong>ajouter +${b}</strong>.`,
+          correctionHtml: `<div>10<sup>${a} − (−${b})</sup> = 10<sup>${a} + ${b}</sup></div><div class="err-ok-line">= <strong>10<sup>${a + b}</sup></strong>.</div>`,
+          reflexe: `Dans un quotient de puissances, mets toujours des parenthèses autour d’un exposant négatif : a − (−b) = a + b !`
+        };
+      }
+    },
+
+    // --- CH07 : THALÈS (+4) ---
+    {
+      id: 'err_thal_v420_1', chapterId: 'thales', chapterLabel: 'Thalès',
+      title: 'Réciproque de Thalès : comparer des valeurs arrondies',
+      generate() {
+        const name = pickName();
+        return {
+          studentName: name,
+          enonce: `A, M, B et A, N, C sont alignés dans le même ordre avec AM = 4, AB = 7, AN = 5 et AC = 9. Les droites (MN) et (BC) sont-elles parallèles ?`,
+          copieHtml: `<div>4 ÷ 7 ≈ 0,6 et 5 ÷ 9 ≈ 0,6 :</div><div class="err-line">Les quotients sont égaux, donc <strong>(MN) // (BC)</strong>.</div>`,
+          erreurHtml: `${name} a comparé des <strong>valeurs arrondies</strong> au dixième ! Deux fractions différentes peuvent avoir le même arrondi.`,
+          correctionHtml: `<div>Produits en croix exacts : 4 × 9 = 36 et 7 × 5 = 35.</div><div class="err-ok-line">36 ≠ 35 donc 4/7 ≠ 5/9 : d’après la contraposée, les droites ne sont <strong>pas parallèles</strong>.</div>`,
+          reflexe: `Ne compare JAMAIS des valeurs arrondies à la calculatrice : utilise les produits en croix exacts !`
+        };
+      }
+    },
+    {
+      id: 'err_thal_v420_2', chapterId: 'thales', chapterLabel: 'Thalès',
+      title: 'Réciproque de Thalès : oubli de l’ordre des points',
+      generate() {
+        const name = pickName();
+        return {
+          studentName: name,
+          enonce: `On sait que AM/AB = AN/AC = 0,5 (M sur [AB], mais N est de l’autre côté de A sur la droite (AC)). Peut-on conclure (MN) // (BC) ?`,
+          copieHtml: `<div>Les deux quotients valent 0,5 donc ils sont égaux :</div><div class="err-line">D’après la réciproque de Thalès, <strong>(MN) // (BC)</strong>.</div>`,
+          erreurHtml: `${name} a oublié la condition sur l’<strong>ordre des points</strong> ! Ici M est du côté de B mais N est du côté opposé à C.`,
+          correctionHtml: `<div>Les points A, M, B et A, N, C ne sont PAS alignés dans le même ordre.</div><div class="err-ok-line">La réciproque ne s’applique pas : <strong>(MN) et (BC) ne sont pas parallèles</strong>.</div>`,
+          reflexe: `Réciproque de Thalès = quotients égaux <strong>ET</strong> points alignés dans le MÊME ORDRE !`
+        };
+      }
+    },
+    {
+      id: 'err_thal_v420_3', chapterId: 'thales', chapterLabel: 'Thalès',
+      title: 'Configuration papillon : mélanger les deux sécantes',
+      generate() {
+        const name = pickName();
+        return {
+          studentName: name,
+          enonce: `Papillon de centre A avec (MN) // (BC), M ∈ (AB) et N ∈ (AC). Écrire les rapports de Thalès.`,
+          copieHtml: `<div>Je relie les côtés du haut avec ceux du bas :</div><div class="err-line">${frac('AM', 'AC')} = ${frac('AN', 'AB')} = ${frac('MN', 'BC')}.</div>`,
+          erreurHtml: `${name} a croisé les deux droites ! M est aligné avec A et <strong>B</strong> (pas C), et N est aligné avec A et <strong>C</strong> (pas B).`,
+          correctionHtml: `<div>On suit chaque droite sécante passant par A :</div><div class="err-ok-line">${frac('AM', 'AB')} = ${frac('AN', 'AC')} = ${frac('MN', 'BC')}.</div>`,
+          reflexe: `En papillon, suis chaque droite passant par le centre A pour former chaque fraction !`
+        };
+      }
+    },
+    {
+      id: 'err_thal_v420_4', chapterId: 'thales', chapterLabel: 'Thalès',
+      title: 'Utiliser Thalès sans vérifier le parallélisme',
+      generate() {
+        const name = pickName();
+        return {
+          studentName: name,
+          enonce: `Dans un triangle ABC, M ∈ [AB], N ∈ [AC], AM = 3, AB = 6 et MN = 4 (aucune information sur (MN) et (BC)). Calculer BC.`,
+          copieHtml: `<div>D’après le théorème de Thalès, 3/6 = 4/BC :</div><div class="err-line">BC = (6 × 4) ÷ 3 = <strong>8 cm</strong>.</div>`,
+          erreurHtml: `${name} a appliqué Thalès alors qu’on ne sait PAS si <strong>(MN) // (BC)</strong> ! Sans parallélisme, le théorème de Thalès est inapplicable.`,
+          correctionHtml: `<div>Il manque l’hypothèse fondamentale (MN) // (BC).</div><div class="err-ok-line"><strong>Impossible de calculer BC</strong> sans savoir que (MN) et (BC) sont parallèles !</div>`,
+          reflexe: `Vérifie TOUJOURS le parallélisme (codage, énoncé ou deux perpendiculaires à une même droite) avant Thalès !`
+        };
+      }
+    },
+
+    // --- CH08 : STATISTIQUES (+4) ---
+    {
+      id: 'err_stat_v420_1', chapterId: 'statistiques', chapterLabel: 'Statistiques',
+      title: 'Diagramme circulaire : multiplier la fréquence par 100° au lieu de 360°',
+      generate() {
+        const name = pickName();
+        return {
+          studentName: name,
+          enonce: `Sur 40 élèves, 12 pratiquent le surf (soit 30 %). Quel est l’angle du secteur « Surf » sur un diagramme circulaire ?`,
+          copieHtml: `<div>La fréquence vaut 30 %, donc l’angle mesure :</div><div class="err-line">Angle = <strong>30°</strong>.</div>`,
+          erreurHtml: `${name} a confondu les pourcentages (sur 100) et les degrés d’un cercle complet (<strong>360°</strong>) !`,
+          correctionHtml: `<div>Angle = (12 ÷ 40) × 360° = 0,30 × 360°</div><div class="err-ok-line">= <strong>108°</strong>.</div>`,
+          reflexe: `Pour un diagramme circulaire : Angle = Fréquence × 360° !`
+        };
+      }
+    },
+    {
+      id: 'err_stat_v420_2', chapterId: 'statistiques', chapterLabel: 'Statistiques',
+      title: 'Médiane d’un effectif pair : prendre une seule valeur centrale',
+      generate() {
+        const name = pickName();
+        return {
+          studentName: name,
+          enonce: `Déterminer la médiane des 6 notes rangées : 8 ; 10 ; 12 ; 16 ; 18 ; 19.`,
+          copieHtml: `<div>6 ÷ 2 = 3, donc je prends la 3ᵉ valeur :</div><div class="err-line">Médiane = <strong>12</strong>.</div>`,
+          erreurHtml: `${name} a pris uniquement la 3ᵉ valeur alors que l’effectif N = 6 est <strong>PAIR</strong> ! Il faut faire la moyenne des 3ᵉ et 4ᵉ valeurs.`,
+          correctionHtml: `<div>3 valeurs à gauche (8 ; 10 ; 12) et 3 valeurs à droite (16 ; 18 ; 19) :</div><div class="err-ok-line">Médiane = (12 + 16) ÷ 2 = <strong>14</strong>.</div>`,
+          reflexe: `Effectif N pair → médiane = demi-somme des deux valeurs centrales !`
+        };
+      }
+    },
+    {
+      id: 'err_stat_v420_3', chapterId: 'statistiques', chapterLabel: 'Statistiques',
+      title: 'Confondre Moyenne et Médiane (sensibilité aux extrêmes)',
+      generate() {
+        const name = pickName();
+        return {
+          studentName: name,
+          enonce: `Série de 5 notes : 8 ; 10 ; 12 ; 14 ; 16 (médiane = 12). Si on remplace le 16 par 20, la médiane augmente-t-elle ?`,
+          copieHtml: `<div>Comme la plus grande note passe de 16 à 20, la série augmente, donc :</div><div class="err-line"><strong>Oui</strong>, la médiane augmente aussi.</div>`,
+          erreurHtml: `${name} confond la <strong>moyenne</strong> (qui augmente bien de 12 à 12,8) et la <strong>médiane</strong> (qui ne dépend que de la valeur centrale) !`,
+          correctionHtml: `<div>Nouvelle série rangée : 8 ; 10 ; <strong>12</strong> ; 14 ; 20.</div><div class="err-ok-line"><strong>Non</strong> : la 3ᵉ valeur reste exactement <strong>12</strong> !</div>`,
+          reflexe: `La moyenne est sensible aux valeurs extrêmes, la médiane ne l’est pas !`
+        };
+      }
+    },
+    {
+      id: 'err_stat_v420_4', chapterId: 'statistiques', chapterLabel: 'Statistiques',
+      title: 'Retrouver une note manquante : faire la moyenne des moyennes',
+      generate() {
+        const name = pickName();
+        return {
+          studentName: name,
+          enonce: `Maya a 13 de moyenne sur 4 devoirs. Quelle note lui faut-il au 5ᵉ devoir pour passer à 14 de moyenne ?`,
+          copieHtml: `<div>Pour passer de 13 à 14, il faut 1 point de plus, donc :</div><div class="err-line">Note nécessaire = <strong>15 / 20</strong>.</div>`,
+          erreurHtml: `${name} a oublié que le 5ᵉ devoir doit rattraper 1 point sur chacun des 4 devoirs précédents (+4) en plus de 14 !`,
+          correctionHtml: `<div>Total actuel = 4 × 13 = 52 • Total visé sur 5 devoirs = 5 × 14 = 70.</div><div class="err-ok-line">Note nécessaire = 70 − 52 = <strong>18 / 20</strong>.</div>`,
+          reflexe: `Passe toujours par la SOMME totale des notes (N × moyenne) !`
+        };
+      }
+    },
+
+    // --- CH09 : PROBABILITÉS (+4) ---
+    {
+      id: 'err_prob_v420_1', chapterId: 'probabilites', chapterLabel: 'Probabilités',
+      title: 'Deux dés à 6 faces : 12 issues au lieu de 36',
+      generate() {
+        const name = pickName();
+        return {
+          studentName: name,
+          enonce: `On lance deux dés équilibrés à 6 faces. Quelle est la probabilité d’obtenir un double 6 (6 ; 6) ?`,
+          copieHtml: `<div>Il y a 6 faces + 6 faces = 12 issues possibles, donc :</div><div class="err-line">p(double 6) = <strong>${frac('1', '12')}</strong>.</div>`,
+          erreurHtml: `${name} a ADDITIONNÉ 6 + 6 au lieu de <strong>MULTIPLIER 6 × 6 = 36</strong> couples équiprobables !`,
+          correctionHtml: `<div>Tableau à double entrée : 6 × 6 = 36 couples possibles, un seul vaut (6 ; 6).</div><div class="err-ok-line">p(double 6) = <strong>${frac('1', '36')}</strong>.</div>`,
+          reflexe: `Deux épreuves successives → on MULTIPLIE les nombres d’issues (n₁ × n₂) !`
+        };
+      }
+    },
+    {
+      id: 'err_prob_v420_2', chapterId: 'probabilites', chapterLabel: 'Probabilités',
+      title: 'Croire que le hasard a une mémoire',
+      generate() {
+        const name = pickName();
+        return {
+          studentName: name,
+          enonce: `Une pièce équilibrée vient de tomber 5 fois de suite sur Pile. Au 6ᵉ lancer, quelle est la probabilité d’obtenir Face ?`,
+          copieHtml: `<div>Comme Pile est trop sorti, Face va forcément rattraper son retard :</div><div class="err-line">p(Face) est <strong>supérieure à 1/2</strong>.</div>`,
+          erreurHtml: `${name} est tombé dans l’illusion du joueur ! Une pièce équilibrée n’a <strong>aucune mémoire</strong> des lancers précédents.`,
+          correctionHtml: `<div>Chaque lancer est totalement indépendant des précédents :</div><div class="err-ok-line">p(Face) reste exactement égale à <strong>${frac('1', '2')}</strong> (= 0,5).</div>`,
+          reflexe: `Le hasard n’a JAMAIS de mémoire : un lancer équilibré repart toujours à zéro !`
+        };
+      }
+    },
+    {
+      id: 'err_prob_v420_3', chapterId: 'probabilites', chapterLabel: 'Probabilités',
+      title: 'Confondre « A ET B » avec « A OU B »',
+      generate() {
+        const name = pickName();
+        return {
+          studentName: name,
+          enonce: `On lance un dé à 6 faces. Quelle est la probabilité d’obtenir un nombre <strong>pair ET supérieur à 3</strong> ?`,
+          copieHtml: `<div>Pairs : {2;4;6} et > 3 : {4;5;6}, donc je prends tout {2;4;5;6} :</div><div class="err-line">p = ${frac('4', '6')} = <strong>${frac('2', '3')}</strong>.</div>`,
+          erreurHtml: `${name} a calculé « pair <strong>OU</strong> > 3 » ! Avec « <strong>ET</strong> », le nombre doit vérifier les DEUX conditions en même temps (2 n’est pas > 3, et 5 n’est pas pair).`,
+          correctionHtml: `<div>Issues à la fois paires ET > 3 : uniquement {4 ; 6} (2 issues).</div><div class="err-ok-line">p = ${frac('2', '6')} = <strong>${frac('1', '3')}</strong>.</div>`,
+          reflexe: `ET = les 2 conditions ensemble (intersection) • OU = au moins l’une des 2 (réunion) !`
+        };
+      }
+    },
+    {
+      id: 'err_prob_v420_4', chapterId: 'probabilites', chapterLabel: 'Probabilités',
+      title: 'Croire que les sommes de 2 dés sont équiprobables',
+      generate() {
+        const name = pickName();
+        return {
+          studentName: name,
+          enonce: `Avec 2 dés à 6 faces, la somme 7 et la somme 12 ont-elles la même probabilité ?`,
+          copieHtml: `<div>Les sommes vont de 2 à 12 (11 sommes possibles), donc chacune a 1 chance sur 11 :</div><div class="err-line"><strong>Oui</strong>, elles ont la même probabilité.</div>`,
+          erreurHtml: `${name} a oublié qu’il y a <strong>6 façons</strong> d’obtenir 7 ((1;6) à (6;1)) contre <strong>1 seule façon</strong> d’obtenir 12 (6;6) !`,
+          correctionHtml: `<div>p(somme = 7) = 6/36 = 1/6  •  p(somme = 12) = 1/36.</div><div class="err-ok-line"><strong>Non</strong> : la somme 7 est 6 fois plus probable que la somme 12 !</div>`,
+          reflexe: `Avec 2 dés, ce sont les 36 COUPLES qui sont équiprobables, pas les 11 sommes !`
+        };
+      }
+    },
+
+    // --- CH10 : ESPACE & VOLUMES (+4) ---
+    {
+      id: 'err_vol_v420_1', chapterId: 'espace-volumes', chapterLabel: 'Espace & Volumes',
+      title: 'Agrandissement de rapport k : multiplier le volume par k au lieu de k³',
+      generate() {
+        const name = pickName();
+        const k = pick([2, 3]), v0 = pick([10, 15, 20]);
+        return {
+          studentName: name,
+          enonce: `Une pyramide a un volume de <strong>${v0} cm³</strong>. On multiplie toutes ses longueurs par <strong>k = ${k}</strong>. Quel est le nouveau volume ?`,
+          copieHtml: `<div>Je multiplie le volume par ${k} :</div><div class="err-line">V′ = ${v0} × ${k} = <strong>${v0 * k} cm³</strong>.</div>`,
+          erreurHtml: `${name} a multiplié par k au lieu de <strong>k³</strong> ! Un volume a 3 dimensions (longueur × largeur × hauteur).`,
+          correctionHtml: `<div>Rapport des volumes : k³ = ${k}³ = ${k * k * k}.</div><div class="err-ok-line">V′ = ${v0} × ${k * k * k} = <strong>${v0 * k * k * k} cm³</strong>.</div>`,
+          reflexe: `Longueurs × k • Aires × k² • VOLUMES × k³ !`
+        };
+      }
+    },
+    {
+      id: 'err_vol_v420_2', chapterId: 'espace-volumes', chapterLabel: 'Espace & Volumes',
+      title: 'Réduction à mi-hauteur (k = 0,5) : moitié du volume au lieu d’un huitième',
+      generate() {
+        const name = pickName();
+        return {
+          studentName: name,
+          enonce: `Un verre conique de <strong>80 cL</strong> est rempli exactement à mi-hauteur (réduction k = 0,5). Quel volume contient-il ?`,
+          copieHtml: `<div>Il est rempli à la moitié de sa hauteur, donc il contient la moitié :</div><div class="err-line">V = 80 ÷ 2 = <strong>40 cL</strong>.</div>`,
+          erreurHtml: `${name} a divisé par 2 au lieu de diviser par <strong>2³ = 8</strong> ! Le cône est plus étroit vers la pointe.`,
+          correctionHtml: `<div>V′ = 80 × 0,5³ = 80 × 0,125 = 80 ÷ 8</div><div class="err-ok-line">= <strong>10 cL</strong> seulement !</div>`,
+          reflexe: `Réduire les dimensions par 2 divise le VOLUME par 2³ = 8 !`
+        };
+      }
+    },
+    {
+      id: 'err_vol_v420_3', chapterId: 'espace-volumes', chapterLabel: 'Espace & Volumes',
+      title: 'Tableau de volumes : 1 dm³ = 10 cm³ au lieu de 1 000 cm³',
+      generate() {
+        const name = pickName();
+        return {
+          studentName: name,
+          enonce: `Convertir <strong>2,5 L</strong> (= 2,5 dm³) en <strong>cm³</strong>.`,
+          copieHtml: `<div>Pour passer des dm aux cm on multiplie par 10, donc :</div><div class="err-line">2,5 dm³ = 2,5 × 10 = <strong>25 cm³</strong>.</div>`,
+          erreurHtml: `${name} a utilisé le tableau des longueurs (1 colonne = × 10) au lieu du <strong>tableau des volumes (3 chiffres par colonne = × 1 000)</strong> !`,
+          correctionHtml: `<div>1 L = 1 dm³ = 1 000 cm³.</div><div class="err-ok-line">2,5 L = 2,5 × 1 000 = <strong>2 500 cm³</strong>.</div>`,
+          reflexe: `Volumes = 3 chiffres par colonne (× 1 000 ou ÷ 1 000 à chaque changement d’unité) !`
+        };
+      }
+    },
+    {
+      id: 'err_vol_v420_4', chapterId: 'espace-volumes', chapterLabel: 'Espace & Volumes',
+      title: 'Cône : oublier le carré sur le rayon R²',
+      generate() {
+        const name = pickName();
+        return {
+          studentName: name,
+          enonce: `Calculer le volume exact d’un cône de rayon <strong>R = 6 cm</strong> et de hauteur <strong>h = 10 cm</strong>.`,
+          copieHtml: `<div>V = (π × 6 × 10) ÷ 3 :</div><div class="err-line">V = <strong>20π cm³</strong>.</div>`,
+          erreurHtml: `${name} a oublié le <strong>carré sur le rayon R²</strong> ! L’aire d’un disque est π × R² (= 36π), pas π × R.`,
+          correctionHtml: `<div>V = (π × 6² × 10) ÷ 3 = (360π) ÷ 3</div><div class="err-ok-line">= <strong>120π cm³</strong>.</div>`,
+          reflexe: `Aire du disque = π × R² → Volume du cône = (π × R² × h) ÷ 3 !`
+        };
+      }
+    },
+
+    // --- CH11 : COSINUS (+4) ---
+    {
+      id: 'err_cos_v420_1', chapterId: 'cosinus', chapterLabel: 'Cosinus',
+      title: 'Calcul d’angle : utiliser la touche cos au lieu de arccos',
+      generate() {
+        const name = pickName();
+        return {
+          studentName: name,
+          enonce: `Dans ABC rectangle en A, AB = 6 cm et BC = 10 cm (soit cos(∠B) = 0,6). Calculer l’angle ∠B.`,
+          copieHtml: `<div>Je tape cos(0,6) sur ma calculatrice :</div><div class="err-line">∠B ≈ <strong>1°</strong> (0,9999).</div>`,
+          erreurHtml: `${name} a appuyé sur <strong>cos</strong> au lieu de <strong>arccos (SHIFT + cos)</strong> ! La touche cos attend un angle, pas un quotient.`,
+          correctionHtml: `<div>cos(∠B) = 6 ÷ 10 = 0,6 ⇒ ∠B = arccos(0,6)</div><div class="err-ok-line">∠B ≈ <strong>53°</strong> (au degré près).</div>`,
+          reflexe: `Chercher une longueur → touche cos • Chercher un angle → touche arccos (SHIFT + cos) !`
+        };
+      }
+    },
+    {
+      id: 'err_cos_v420_2', chapterId: 'cosinus', chapterLabel: 'Cosinus',
+      title: 'Calculatrice restée en mode RADIANS (R) au lieu de DEGRÉS (D)',
+      generate() {
+        const name = pickName();
+        return {
+          studentName: name,
+          enonce: `ABC rectangle en A avec BC = 10 cm et ∠B = 60°. Calculer AB.`,
+          copieHtml: `<div>Je tape 10 × cos(60) sur ma calculatrice (réglée en mode RAD) :</div><div class="err-line">AB = <strong>−9,52 cm</strong> !</div>`,
+          erreurHtml: `${name} a laissé sa calculatrice en <strong>mode RADIANS (R)</strong> ! Une longueur ne peut jamais être négative.`,
+          correctionHtml: `<div>On passe en mode DEGRÉS (D) : cos(60°) = 0,5.</div><div class="err-ok-line">AB = 10 × 0,5 = <strong>5 cm</strong>.</div>`,
+          reflexe: `Avant tout calcul de cosinus, vérifie le petit <strong>D (DEG)</strong> en haut de l’écran !`
+        };
+      }
+    },
+    {
+      id: 'err_cos_v420_3', chapterId: 'cosinus', chapterLabel: 'Cosinus',
+      title: 'Cosinus appliqué dans un triangle NON rectangle',
+      generate() {
+        const name = pickName();
+        return {
+          studentName: name,
+          enonce: `Un triangle quelconque ABC a pour côtés AB = 5 cm, BC = 10 cm et ∠B = 60° (sans angle droit). Un élève écrit cos(60°) = 5/10.`,
+          copieHtml: `<div>cos(∠B) = AB / BC = 5 / 10 = 0,5, donc :</div><div class="err-line">J’ai utilisé le cosinus dans ABC.</div>`,
+          erreurHtml: `${name} a appliqué la formule du cosinus dans un triangle <strong>quelconque</strong> : la formule CAH n’est valable QUE dans un <strong>triangle RECTANGLE</strong> !`,
+          correctionHtml: `<div>Il faut d’abord vérifier (ou prouver) que le triangle est rectangle.</div><div class="err-ok-line">On ne peut utiliser <strong>cos = Adjacent ÷ Hypoténuse</strong> que dans un triangle rectangle !</div>`,
+          reflexe: `1re phrase de toute rédaction de cosinus : « Dans le triangle … rectangle en … » !`
+        };
+      }
+    },
+    {
+      id: 'err_cos_v420_4', chapterId: 'cosinus', chapterLabel: 'Cosinus',
+      title: 'S’arrêter à cos(∠B) sans calculer l’angle',
+      generate() {
+        const name = pickName();
+        return {
+          studentName: name,
+          enonce: `Dans ABC rectangle en A, AB = 5 cm et BC = 10 cm. Calculer la mesure de l’angle ∠B.`,
+          copieHtml: `<div>cos(∠B) = AB ÷ BC = 5 ÷ 10 = 0,5, donc :</div><div class="err-line">L’angle ∠B mesure <strong>0,5°</strong>.</div>`,
+          erreurHtml: `${name} a confondu la valeur du <strong>cosinus (0,5)</strong> avec la mesure de l’<strong>angle en degrés</strong> !`,
+          correctionHtml: `<div>cos(∠B) = 0,5 ⇒ ∠B = arccos(0,5)</div><div class="err-ok-line">∠B = <strong>60°</strong>.</div>`,
+          reflexe: `0,5 est le cosinus de l’angle : pense toujours à l’étape finale <strong>arccos(0,5) = 60°</strong> !`
+        };
+      }
+    },
+
+    // --- CH12 : TRANSFORMATIONS (+4) ---
+    {
+      id: 'err_trans_v420_1', chapterId: 'transformations', chapterLabel: 'Transformations',
+      title: 'Translation inverse : ajouter Δx au lieu de soustraire',
+      generate() {
+        const name = pickName();
+        return {
+          studentName: name,
+          enonce: `Par la translation (+5 ; −2), un point M a pour image M′(4 ; 1). Retrouver l’abscisse de M.`,
+          copieHtml: `<div>J’applique (+5) à 4 :</div><div class="err-line">x = 4 + 5 = <strong>9</strong>.</div>`,
+          erreurHtml: `${name} a appliqué la translation une 2ᵉ fois au lieu de faire le <strong>déplacement opposé (−5)</strong> pour revenir en arrière !`,
+          correctionHtml: `<div>M′(4 ; 1) vient de M en faisant +5, donc on recule de 5 :</div><div class="err-ok-line">x = 4 − 5 = <strong>−1</strong> (et y = 1 + 2 = 3 → M(−1 ; 3) ✓).</div>`,
+          reflexe: `Image M → M′ : +Δx • Antécédent M′ → M : −Δx (déplacement inverse) !`
+        };
+      }
+    },
+    {
+      id: 'err_trans_v420_2', chapterId: 'transformations', chapterLabel: 'Transformations',
+      title: 'Angle d’une rosace divisé par 180° au lieu de 360°',
+      generate() {
+        const name = pickName();
+        return {
+          studentName: name,
+          enonce: `Une rosace régulière possède 6 pétales identiques autour d’un centre O. Quel est l’angle minimal de rotation d’un pétale au suivant ?`,
+          copieHtml: `<div>180° ÷ 6 = 30°, donc :</div><div class="err-line">L’angle de rotation vaut <strong>30°</strong>.</div>`,
+          erreurHtml: `${name} a divisé 180° (un demi-tour) au lieu d’un <strong>tour complet (360°)</strong> !`,
+          correctionHtml: `<div>Un tour complet autour du centre O vaut 360° :</div><div class="err-ok-line">360° ÷ 6 = <strong>60°</strong>.</div>`,
+          reflexe: `Dans un polygone régulier ou une rosace à n branches : angle élémentaire = 360° ÷ n !`
+        };
+      }
+    },
+    {
+      id: 'err_trans_v420_3', chapterId: 'transformations', chapterLabel: 'Transformations',
+      title: 'Symétrie centrale confondue avec rotation de 90°',
+      generate() {
+        const name = pickName();
+        return {
+          studentName: name,
+          enonce: `Une symétrie centrale de centre O équivaut à une rotation de centre O et de quel angle ?`,
+          copieHtml: `<div>C’est un quart de tour, donc :</div><div class="err-line">Une rotation de <strong>90°</strong>.</div>`,
+          erreurHtml: `${name} a confondu le quart de tour (90°) avec le <strong>demi-tour (180°)</strong> ! Dans une symétrie centrale, O est le milieu de [MM′], donc ∠MOM′ = 180°.`,
+          correctionHtml: `<div>Symétrie centrale = demi-tour exact autour de O :</div><div class="err-ok-line">Angle = <strong>180°</strong> (horaire ou anti-horaire, c’est identique).</div>`,
+          reflexe: `Symétrie centrale = Rotation de <strong>180°</strong> (demi-tour) !`
+        };
+      }
+    },
+    {
+      id: 'err_trans_v420_4', chapterId: 'transformations', chapterLabel: 'Transformations',
+      title: 'Oublier la conservation des aires après une rotation',
+      generate() {
+        const name = pickName();
+        return {
+          studentName: name,
+          enonce: `Un triangle d’aire 18 cm² subit une rotation de 90°. Quelle est l’aire de son image ?`,
+          copieHtml: `<div>Comme la figure a tourné de 90°, sa base et sa hauteur ont changé :</div><div class="err-line">On ne peut pas connaître son aire sans mesurer.</div>`,
+          erreurHtml: `${name} a oublié que toute rotation est une <strong>isométrie</strong> : elle déplace la figure sans jamais la déformer !`,
+          correctionHtml: `<div>Or la rotation conserve les longueurs et les aires :</div><div class="err-ok-line">L’aire de l’image vaut exactement <strong>18 cm²</strong>.</div>`,
+          reflexe: `Symétries, translations et rotations conservent TOUTES longueurs, angles, parallélisme et aires !`
+        };
+      }
+    },
+
+    // --- CH13 : GRANDEURS COMPOSÉES (+4) ---
+    {
+      id: 'err_vit_v420_1', chapterId: 'grandeurs-composees', chapterLabel: 'Grandeurs composées',
+      title: 'Conversion inverse : 1,4 h ≠ 1 h 40 min',
+      generate() {
+        const name = pickName();
+        return {
+          studentName: name,
+          enonce: `Convertir <strong>1,4 h</strong> en heures et minutes.`,
+          copieHtml: `<div>Après la virgule il y a un 4, donc 40 minutes :</div><div class="err-line">1,4 h = <strong>1 h 40 min</strong>.</div>`,
+          erreurHtml: `${name} a multiplié 0,4 par 100 au lieu de <strong>60</strong> ! 1 heure = 60 minutes.`,
+          correctionHtml: `<div>0,4 h = 0,4 × 60 min = 24 min.</div><div class="err-ok-line">1,4 h = <strong>1 h 24 min</strong>.</div>`,
+          reflexe: `Heures décimales → minutes : multiplie la partie décimale par <strong>60</strong> !`
+        };
+      }
+    },
+    {
+      id: 'err_vit_v420_2', chapterId: 'grandeurs-composees', chapterLabel: 'Grandeurs composées',
+      title: 'Vitesse moyenne aller-retour : moyenne des 2 vitesses',
+      generate() {
+        const name = pickName();
+        return {
+          studentName: name,
+          enonce: `Un cycliste monte 12 km à 12 km/h (1 h) puis redescend 12 km à 36 km/h (20 min). Quelle est sa vitesse moyenne sur l’aller-retour ?`,
+          copieHtml: `<div>Je fais la moyenne des deux vitesses :</div><div class="err-line">(12 + 36) ÷ 2 = <strong>24 km/h</strong>.</div>`,
+          erreurHtml: `${name} a oublié que le cycliste passe <strong>3 fois plus de temps</strong> à 12 km/h qu’à 36 km/h ! On ne fait JAMAIS la moyenne des vitesses.`,
+          correctionHtml: `<div>Distance totale = 24 km • Temps total = 1 h 20 min = 4/3 h.</div><div class="err-ok-line">v = 24 ÷ (4/3) = 24 × 3 ÷ 4 = <strong>18 km/h</strong>.</div>`,
+          reflexe: `Vitesse moyenne globale = (Distance TOTALE) ÷ (Temps TOTAL) !`
+        };
+      }
+    },
+    {
+      id: 'err_vit_v420_3', chapterId: 'grandeurs-composees', chapterLabel: 'Grandeurs composées',
+      title: 'Calcul de durée inversé : v ÷ d au lieu de d ÷ v',
+      generate() {
+        const name = pickName();
+        return {
+          studentName: name,
+          enonce: `Combien d’heures faut-il pour parcourir <strong>45 km</strong> à <strong>90 km/h</strong> ?`,
+          copieHtml: `<div>Je divise le plus grand par le plus petit :</div><div class="err-line">t = 90 ÷ 45 = <strong>2 heures</strong>.</div>`,
+          erreurHtml: `${name} a inversé la formule (v ÷ d au lieu de <strong>d ÷ v</strong>) ! En 2 h à 90 km/h, on ferait 180 km, pas 45 km.`,
+          correctionHtml: `<div>t = d ÷ v = 45 ÷ 90</div><div class="err-ok-line">= <strong>0,5 h</strong> (= 30 min).</div>`,
+          reflexe: `v = d ÷ t ⇒ t = d ÷ v (et vérifie toujours ton résultat en refaisant v × t = d) !`
+        };
+      }
+    },
+    {
+      id: 'err_vit_v420_4', chapterId: 'grandeurs-composees', chapterLabel: 'Grandeurs composées',
+      title: 'Énergie électrique : oublier de convertir les watts en kW',
+      generate() {
+        const name = pickName();
+        return {
+          studentName: name,
+          enonce: `Un radiateur de <strong>2 000 W</strong> fonctionne pendant <strong>3 heures</strong>. Quelle énergie en <strong>kWh</strong> consomme-t-il ?`,
+          copieHtml: `<div>E = P × t = 2 000 × 3 :</div><div class="err-line">E = <strong>6 000 kWh</strong>.</div>`,
+          erreurHtml: `${name} a calculé des <strong>Wh</strong> et non des <strong>kWh</strong> ! 2 000 W = 2 kW (1 kW = 1 000 W).`,
+          correctionHtml: `<div>P = 2 000 W = 2 kW → E = 2 × 3</div><div class="err-ok-line">= <strong>6 kWh</strong>.</div>`,
+          reflexe: `Pour obtenir des kWh, convertis toujours la puissance en kW (÷ 1 000) et le temps en heures !`
+        };
+      }
+    },
+
+    // --- CH14 : ARITHMÉTIQUE (+4) ---
+    {
+      id: 'err_arith_v420_1', chapterId: 'arithmetique', chapterLabel: 'Arithmétique',
+      title: 'Croire que 1 est un nombre premier',
+      generate() {
+        const name = pickName();
+        return {
+          studentName: name,
+          enonce: `Donner les 5 premiers nombres premiers.`,
+          copieHtml: `<div>Je commence par 1 :</div><div class="err-line"><strong>1 ; 2 ; 3 ; 5 ; 7</strong>.</div>`,
+          erreurHtml: `${name} a inclus 1 ! Or un nombre premier doit avoir <strong>EXACTEMENT DEUX diviseurs distincts</strong> (1 n’en a qu’un seul : lui-même).`,
+          correctionHtml: `<div>Le plus petit nombre premier est 2 (seul premier pair).</div><div class="err-ok-line">Les 5 premiers nombres premiers sont : <strong>2 ; 3 ; 5 ; 7 ; 11</strong>.</div>`,
+          reflexe: `1 n’est JAMAIS premier : la liste commence toujours par 2 ; 3 ; 5 ; 7 ; 11… !`
+        };
+      }
+    },
+    {
+      id: 'err_arith_v420_2', chapterId: 'arithmetique', chapterLabel: 'Arithmétique',
+      title: 'Boîtes à remplir : oublier la boîte supplémentaire pour le reste',
+      generate() {
+        const name = pickName();
+        return {
+          studentName: name,
+          enonce: `On veut ranger <strong>175 œufs</strong> dans des boîtes de <strong>12 œufs</strong>. Combien de boîtes au minimum faut-il pour TOUS les ranger ?`,
+          copieHtml: `<div>175 = 12 × 14 + 7, donc le quotient est 14 :</div><div class="err-line">Il faut <strong>14 boîtes</strong>.</div>`,
+          erreurHtml: `${name} a abandonné les <strong>7 œufs restants</strong> sans boîte ! Il faut une boîte supplémentaire (incomplète).`,
+          correctionHtml: `<div>14 boîtes pleines + 1 boîte pour les 7 œufs restants :</div><div class="err-ok-line">14 + 1 = <strong>15 boîtes</strong> au minimum.</div>`,
+          reflexe: `Problème de boîtes/bus à remplir : si le reste r > 0, ajoute toujours +1 au quotient !`
+        };
+      }
+    },
+    {
+      id: 'err_arith_v420_3', chapterId: 'arithmetique', chapterLabel: 'Arithmétique',
+      title: 'Engrenages : confondre PPCM (dents) et nombre de tours',
+      generate() {
+        const name = pickName();
+        return {
+          studentName: name,
+          enonce: `Une roue A (10 dents) entraîne une roue B (15 dents). Au bout de combien de <strong>tours de la roue A</strong> reviennent-elles au départ ?`,
+          copieHtml: `<div>PPCM(10 ; 15) = 30, donc :</div><div class="err-line">Elles reviennent au départ au bout de <strong>30 tours de A</strong>.</div>`,
+          erreurHtml: `${name} a confondu les <strong>30 DENTS</strong> passées avec le nombre de <strong>TOURS</strong> !`,
+          correctionHtml: `<div>PPCM(10 ; 15) = 30 dents passées → 30 ÷ 10 dents/tour :</div><div class="err-ok-line">= <strong>3 tours de A</strong> (et 30 ÷ 15 = 2 tours de B).</div>`,
+          reflexe: `Engrenages : le PPCM donne le nombre de DENTS ; divise par les dents de la roue pour avoir ses TOURS !`
+        };
+      }
+    },
+    {
+      id: 'err_arith_v420_4', chapterId: 'arithmetique', chapterLabel: 'Arithmétique',
+      title: 'Confusion entre « 3 est multiple de 9 » et « 3 est diviseur de 9 »',
+      generate() {
+        const name = pickName();
+        return {
+          studentName: name,
+          enonce: `L’affirmation « <strong>3 est un multiple de 9</strong> » est-elle vraie ou fausse ?`,
+          copieHtml: `<div>Comme 9 = 3 × 3, 3 et 9 sont dans la même table, donc :</div><div class="err-line"><strong>Vrai</strong>, 3 est un multiple de 9.</div>`,
+          erreurHtml: `${name} a inversé multiple et diviseur ! Un multiple non nul de 9 est toujours ≥ 9 (9, 18, 27…).`,
+          correctionHtml: `<div>9 = 3 × 3 signifie que 9 est un multiple de 3, et que 3 est un DIVISEUR de 9.</div><div class="err-ok-line"><strong>Faux</strong> : 3 est un diviseur de 9 (et non un multiple).</div>`,
+          reflexe: `Diviseur ≤ nombre ≤ Multiple (pour des entiers positifs non nuls) !`
+        };
+      }
+    },
+
+    // --- CH15 : TRIANGLES ÉGAUX (+4) ---
+    {
+      id: 'err_treg_v420_1', chapterId: 'triangles-egaux', chapterLabel: 'Triangles égaux',
+      title: 'Ordre des sommets homologues inversé',
+      generate() {
+        const name = pickName();
+        return {
+          studentName: name,
+          enonce: `ABC et DEF sont égaux avec <strong>A ↔ E</strong>, <strong>B ↔ F</strong> et <strong>C ↔ D</strong>. Si AB = 6 cm, quel côté de DEF mesure 6 cm ?`,
+          copieHtml: `<div>Dans l’ordre alphabétique AB correspond au 1er côté DE, donc :</div><div class="err-line"><strong>DE = 6 cm</strong>.</div>`,
+          erreurHtml: `${name} n’a pas suivi la correspondance donnée ! A ↔ E et B ↔ F, donc le côté homologue de [AB] est <strong>[EF]</strong>.`,
+          correctionHtml: `<div>A ↔ E et B ↔ F ⇒ [AB] correspond à [EF].</div><div class="err-ok-line">Donc <strong>EF = 6 cm</strong>.</div>`,
+          reflexe: `Suis toujours l’appariement exact des sommets homologues (pas l’ordre alphabétique) !`
+        };
+      }
+    },
+    {
+      id: 'err_treg_v420_2', chapterId: 'triangles-egaux', chapterLabel: 'Triangles égaux',
+      title: 'Oublier de citer le côté commun dans une démonstration CCC',
+      generate() {
+        const name = pickName();
+        return {
+          studentName: name,
+          enonce: `Dans un parallélogramme ABCD coupé par la diagonale [AC], démontrer que ABC et CDA sont égaux.`,
+          copieHtml: `<div>On a AB = CD et BC = AD :</div><div class="err-line">On a 2 côtés égaux, donc d’après CCC ils sont égaux.</div>`,
+          erreurHtml: `${name} n’a cité que <strong>2 égalités</strong> ! Pour appliquer le cas CCC, il faut obligatoirement citer la <strong>3ᵉ égalité : le côté commun [AC]</strong>.`,
+          correctionHtml: `<div>AB = CD, BC = AD et [AC] est un côté commun aux deux triangles.</div><div class="err-ok-line">Les 3 côtés sont deux à deux égaux (cas CCC), donc ABC et CDA sont égaux ✓.</div>`,
+          reflexe: `CCC, CAC et ACA demandent TOUJOURS 3 égalités explicites dans la rédaction !`
+        };
+      }
+    },
+    {
+      id: 'err_treg_v420_3', chapterId: 'triangles-egaux', chapterLabel: 'Triangles égaux',
+      title: 'Croire que deux triangles de même aire sont égaux',
+      generate() {
+        const name = pickName();
+        return {
+          studentName: name,
+          enonce: `Deux triangles ont tous les deux une aire de 12 cm². Sont-ils obligatoirement égaux (superposables) ?`,
+          copieHtml: `<div>Comme ils ont exactement la même aire, ils ont la même taille :</div><div class="err-line"><strong>Oui</strong>, ils sont forcément égaux.</div>`,
+          erreurHtml: `${name} a inversé la propriété ! Deux triangles égaux ont même aire, mais la réciproque est <strong>FAUSSE</strong> (ex : base 6 × h 4 et base 12 × h 2 ont tous deux une aire de 12 cm²).`,
+          correctionHtml: `<div>Contre-exemple : triangle rectangle (6 × 4 ÷ 2 = 12) et triangle rectangle (12 × 2 ÷ 2 = 12).</div><div class="err-ok-line"><strong>Non</strong>, ils ne sont pas forcément superposables !</div>`,
+          reflexe: `Égaux ⇒ même aire, MAIS même aire ⇏ égaux !`
+        };
+      }
+    },
+    {
+      id: 'err_treg_v420_4', chapterId: 'triangles-egaux', chapterLabel: 'Triangles égaux',
+      title: 'Somme des angles oubliée avant de transférer l’angle homologue',
+      generate() {
+        const name = pickName();
+        return {
+          studentName: name,
+          enonce: `ABC et MNP sont égaux (A↔M, B↔N, C↔P) avec ∠A = 50° et ∠B = 70°. Calculer ∠P.`,
+          copieHtml: `<div>∠P = 50° + 70° :</div><div class="err-line">∠P = <strong>120°</strong>.</div>`,
+          erreurHtml: `${name} a oublié de soustraire 120° à <strong>180°</strong> ! La somme des 3 angles d’un triangle vaut 180°.`,
+          correctionHtml: `<div>∠C = 180° − (50° + 70°) = 60°.</div><div class="err-ok-line">Comme C ↔ P, <strong>∠P = 60°</strong>.</div>`,
+          reflexe: `3ᵉ angle d’un triangle = 180° − (somme des 2 autres) !`
+        };
+      }
+    },
+
+    // --- CH16 : NOTION DE FONCTION (+4) ---
+    {
+      id: 'err_func_v420_1', chapterId: 'notion-fonction', chapterLabel: 'Notion de fonction',
+      title: 'Chercher un antécédent en calculant une image',
+      generate() {
+        const name = pickName();
+        return {
+          studentName: name,
+          enonce: `Soit f(x) = 3x − 5. Trouver l’<strong>antécédent de 10</strong> par f.`,
+          copieHtml: `<div>Je remplace x par 10 :</div><div class="err-line">f(10) = 3 × 10 − 5 = <strong>25</strong>.</div>`,
+          erreurHtml: `${name} a calculé l’<strong>IMAGE</strong> de 10 ! Pour trouver un <strong>antécédent</strong>, il faut résoudre l’équation <strong>f(x) = 10</strong>.`,
+          correctionHtml: `<div>3x − 5 = 10 ⇒ 3x = 15</div><div class="err-ok-line">x = 15 ÷ 3 = <strong>5</strong> (vérif. : f(5) = 3×5 − 5 = 10 ✓).</div>`,
+          reflexe: `Image de a = calculer f(a) • Antécédent de b = résoudre f(x) = b !`
+        };
+      }
+    },
+    {
+      id: 'err_func_v420_2', chapterId: 'notion-fonction', chapterLabel: 'Notion de fonction',
+      title: 'Oublier le 2e antécédent négatif pour f(x) = x²',
+      generate() {
+        const name = pickName();
+        return {
+          studentName: name,
+          enonce: `Soit g(x) = x². Quels sont TOUS les antécédents de 9 par g ?`,
+          copieHtml: `<div>√9 = 3, donc :</div><div class="err-line">Le seul antécédent de 9 est <strong>3</strong>.</div>`,
+          erreurHtml: `${name} a oublié que <strong>(−3)² = (−3) × (−3) = +9</strong> aussi ! Un nombre peut avoir plusieurs antécédents.`,
+          correctionHtml: `<div>g(3) = 3² = 9 et g(−3) = (−3)² = 9.</div><div class="err-ok-line">Les antécédents de 9 sont <strong>3 et −3</strong>.</div>`,
+          reflexe: `Pour x² = a (avec a > 0), il y a TOUJOURS deux antécédents : √a et −√a !`
+        };
+      }
+    },
+    {
+      id: 'err_func_v420_3', chapterId: 'notion-fonction', chapterLabel: 'Notion de fonction',
+      title: 'Tableau de valeurs : lire de haut en bas pour un antécédent',
+      generate() {
+        const name = pickName();
+        return {
+          studentName: name,
+          enonce: `Tableau : x = 2 → f(x) = 5 ; x = 5 → f(x) = 11. Quel est l’<strong>antécédent de 5</strong> ?`,
+          copieHtml: `<div>Je cherche 5 dans la ligne x et je lis dessous :</div><div class="err-line">L’antécédent de 5 est <strong>11</strong>.</div>`,
+          erreurHtml: `${name} a lu dans le mauvais sens ! 11 est l’image de 5 ; pour l’antécédent de 5, on cherche 5 dans la ligne <strong>f(x) (en bas)</strong> et on remonte !`,
+          correctionHtml: `<div>On repère f(x) = 5 en bas, puis on lit la case au-dessus :</div><div class="err-ok-line">L’antécédent de 5 est <strong>2</strong>.</div>`,
+          reflexe: `Tableau : Image = haut → bas • Antécédent = bas → haut !`
+        };
+      }
+    },
+    {
+      id: 'err_func_v420_4', chapterId: 'notion-fonction', chapterLabel: 'Notion de fonction',
+      title: 'Coordonnées d’un point de la courbe inversées',
+      generate() {
+        const name = pickName();
+        return {
+          studentName: name,
+          enonce: `Le point A(4 ; 9) appartient à la courbe représentative de f. Quelle égalité est vraie ?`,
+          copieHtml: `<div>f(9) = 4, donc :</div><div class="err-line"><strong>L’image de 9 est 4</strong>.</div>`,
+          erreurHtml: `${name} a inversé abscisse et ordonnée ! Tout point de la courbe a pour coordonnées <strong>(x ; f(x))</strong>.`,
+          correctionHtml: `<div>Abscisse x = 4 et ordonnée f(4) = 9 :</div><div class="err-ok-line"><strong>f(4) = 9</strong> (l’image de 4 est 9).</div>`,
+          reflexe: `Point (x ; y) sur la courbe ⇔ f(x) = y (1er nombre dans la parenthèse) !`
+        };
+      }
+    },
+
+    // --- CH17 : MILIEUX & CERCLE CIRCONSCRIT (+4) ---
+    {
+      id: 'err_cerc_v420_1', chapterId: 'milieux-cercle-circonscrit', chapterLabel: 'Milieux & Cercle circonscrit',
+      title: 'Centre du cercle circonscrit placé au sommet de l’angle droit',
+      generate() {
+        const name = pickName();
+        return {
+          studentName: name,
+          enonce: `ABC est rectangle en A. Où se situe le centre O de son cercle circonscrit ?`,
+          copieHtml: `<div>Comme A est l’angle droit, c’est le sommet principal :</div><div class="err-line">Le centre O est le <strong>sommet A</strong>.</div>`,
+          erreurHtml: `${name} a oublié que le cercle doit passer par A, B et C (or le centre d’un cercle ne peut jamais être SUR le cercle !).`,
+          correctionHtml: `<div>Le centre O est équidistant de A, B et C (OA = OB = OC) :</div><div class="err-ok-line">Le centre O est le <strong>milieu de l’hypoténuse [BC]</strong>.</div>`,
+          reflexe: `Triangle rectangle → centre du cercle circonscrit = MILIEU de l’hypoténuse !`
+        };
+      }
+    },
+    {
+      id: 'err_cerc_v420_2', chapterId: 'milieux-cercle-circonscrit', chapterLabel: 'Milieux & Cercle circonscrit',
+      title: 'Droite des milieux appliquée avec 1 seul milieu',
+      generate() {
+        const name = pickName();
+        return {
+          studentName: name,
+          enonce: `Dans ABC (BC = 10 cm), I est le milieu de [AB] et J est un point quelconque de [AC]. Que vaut IJ ?`,
+          copieHtml: `<div>D’après le théorème de la droite des milieux :</div><div class="err-line">IJ = 10 ÷ 2 = <strong>5 cm</strong>.</div>`,
+          erreurHtml: `${name} n’a pas vérifié que J était aussi le milieu de [AC] ! Avec un seul milieu, le segment [IJ] n’est pas parallèle à [BC] et ne mesure pas BC ÷ 2.`,
+          correctionHtml: `<div>Il faut obligatoirement que les DEUX points I et J soient des milieux.</div><div class="err-ok-line"><strong>Impossible de calculer IJ</strong> avec ces données !</div>`,
+          reflexe: `Droite des milieux : vérifie toujours les DEUX milieux avant de diviser par 2 !`
+        };
+      }
+    },
+    {
+      id: 'err_cerc_v420_3', chapterId: 'milieux-cercle-circonscrit', chapterLabel: 'Milieux & Cercle circonscrit',
+      title: 'Réciproque du cercle appliquée sur une simple corde (non diamètre)',
+      generate() {
+        const name = pickName();
+        return {
+          studentName: name,
+          enonce: `A, B et C sont 3 points d’un cercle de centre O, mais [BC] ne passe PAS par O. Le triangle ABC est-il rectangle en A ?`,
+          copieHtml: `<div>ABC est inscrit dans un cercle, donc :</div><div class="err-line"><strong>Oui</strong>, ABC est rectangle en A.</div>`,
+          erreurHtml: `${name} a oublié la condition clé : le côté [BC] doit être un <strong>DIAMÈTRE</strong> (passer par le centre O) !`,
+          correctionHtml: `<div>[BC] est une simple corde qui ne passe pas par O.</div><div class="err-ok-line"><strong>Non</strong>, on ne peut pas conclure que ABC est rectangle en A !</div>`,
+          reflexe: `Triangle inscrit rectangle ⇔ l’un des côtés est un DIAMÈTRE passant par le centre O !`
+        };
+      }
+    },
+    {
+      id: 'err_cerc_v420_4', chapterId: 'milieux-cercle-circonscrit', chapterLabel: 'Milieux & Cercle circonscrit',
+      title: 'Médiane issue de l’angle droit : diviser OA par 2 pour trouver BC',
+      generate() {
+        const name = pickName();
+        const oa = pick([4, 4.5, 5, 6.5]);
+        return {
+          studentName: name,
+          enonce: `ABC est rectangle en A, O est le milieu de [BC] et la médiane OA mesure <strong>${fmtFr(oa)} cm</strong>. Calculer l’hypoténuse BC.`,
+          copieHtml: `<div>Je divise OA par 2 :</div><div class="err-line">BC = ${fmtFr(oa)} ÷ 2 = <strong>${fmtFr(oa / 2)} cm</strong>.</div>`,
+          erreurHtml: `${name} a divisé au lieu de <strong>multiplier par 2</strong> ! OA est un RAYON, donc le diamètre BC est deux fois plus grand.`,
+          correctionHtml: `<div>OA = OB = OC = ${fmtFr(oa)} cm ⇒ BC = 2 × OA</div><div class="err-ok-line">BC = 2 × ${fmtFr(oa)} = <strong>${fmtFr(oa * 2)} cm</strong>.</div>`,
+          reflexe: `Médiane OA = rayon • Hypoténuse BC = diamètre = 2 × OA !`
+        };
+      }
+    },
+
+    // --- CH18 : SCRATCH & ALGORITHMIQUE (+4) ---
+    {
+      id: 'err_scr_v420_1', chapterId: 'pensee-informatique-scratch', chapterLabel: 'Scratch & Algorithmique',
+      title: 'Boucle répéter : n’exécuter le bloc qu’une seule fois',
+      generate() {
+        const name = pickName();
+        const s0 = randInt(3, 10), rep = randInt(4, 6), add = randInt(2, 5);
+        return {
+          studentName: name,
+          enonce: `Script : « mettre S à ${s0} ; répéter ${rep} fois [ ajouter ${add} à S ] ». Quelle est la valeur finale de S ?`,
+          copieHtml: `<div>Je fais ${s0} + ${add} :</div><div class="err-line">S = <strong>${s0 + add}</strong>.</div>`,
+          erreurHtml: `${name} n’a exécuté l’instruction qu’<strong>1 seule fois</strong> au lieu de ${rep} fois !`,
+          correctionHtml: `<div>On ajoute ${add} exactement ${rep} fois : ${rep} × ${add} = ${rep * add}.</div><div class="err-ok-line">S = ${s0} + ${rep * add} = <strong>${s0 + rep * add}</strong>.</div>`,
+          reflexe: `répéter n fois [ ajouter k ] → on ajoute au total (n × k) !`
+        };
+      }
+    },
+    {
+      id: 'err_scr_v420_2', chapterId: 'pensee-informatique-scratch', chapterLabel: 'Scratch & Algorithmique',
+      title: 'Condition stricte (x > 8) évaluée vraie pour x = 8',
+      generate() {
+        const name = pickName();
+        return {
+          studentName: name,
+          enonce: `Script : « si (x > 8) alors [ R = x + 10 ] sinon [ R = x × 2 ] ». Que vaut R pour <strong>x = 8</strong> ?`,
+          copieHtml: `<div>x vaut 8, donc j’entre dans la branche « alors » :</div><div class="err-line">R = 8 + 10 = <strong>18</strong>.</div>`,
+          erreurHtml: `${name} a confondu « <strong>></strong> » (strictement supérieur) et « <strong>≥</strong> » (supérieur ou égal) ! 8 > 8 est <strong>FAUX</strong>.`,
+          correctionHtml: `<div>8 > 8 est faux → on exécute la branche « sinon » :</div><div class="err-ok-line">R = 8 × 2 = <strong>16</strong>.</div>`,
+          reflexe: `Attention au cas limite d’égalité : 8 > 8 est FAUX, mais 8 ≥ 8 est VRAI !`
+        };
+      }
+    },
+    {
+      id: 'err_scr_v420_3', chapterId: 'pensee-informatique-scratch', chapterLabel: 'Scratch & Algorithmique',
+      title: 'Traduire un script en calcul littéral : parenthèses oubliées',
+      generate() {
+        const name = pickName();
+        return {
+          studentName: name,
+          enonce: `Script : « mettre R à (x + 4) ; mettre R à (R × 2) ». Quelle expression littérale correspond à R ?`,
+          copieHtml: `<div>On ajoute 4 puis on multiplie par 2 :</div><div class="err-line">R = <strong>x + 4 × 2</strong> (= x + 8).</div>`,
+          erreurHtml: `${name} a oublié les <strong>parenthèses</strong> ! Sans parenthèses, la multiplication est prioritaire et ne porte que sur 4, pas sur tout (x + 4).`,
+          correctionHtml: `<div>On multiplie TOUT le résultat précédent (x + 4) par 2 :</div><div class="err-ok-line">R = <strong>2(x + 4)</strong> = 2x + 8.</div>`,
+          reflexe: `Si une addition est faite AVANT une multiplication dans Scratch, mets des parenthèses !`
+        };
+      }
+    },
+    {
+      id: 'err_scr_v420_4', chapterId: 'pensee-informatique-scratch', chapterLabel: 'Scratch & Algorithmique',
+      title: 'Pentagone régulier : tourner de 108° au lieu de 72°',
+      generate() {
+        const name = pickName();
+        return {
+          studentName: name,
+          enonce: `De quel angle le lutin Scratch doit-il tourner pour tracer un pentagone régulier (5 côtés) ?`,
+          copieHtml: `<div>Les angles intérieurs d’un pentagone valent 108°, donc :</div><div class="err-line">Tourner de <strong>108°</strong>.</div>`,
+          erreurHtml: `${name} a donné l’angle <strong>intérieur</strong> ! Le lutin tourne toujours de l’angle <strong>extérieur (360° ÷ n)</strong>.`,
+          correctionHtml: `<div>Angle extérieur = 360° ÷ 5 (= 180° − 108°)</div><div class="err-ok-line">= <strong>72°</strong>.</div>`,
+          reflexe: `Polygone régulier à n côtés dans Scratch → toujours tourner de <strong>360° ÷ n</strong> !`
+        };
+      }
+    },
+
+    // --- CH19 : MODÈLES EN BARRES (+4) ---
+    {
+      id: 'err_bar_v420_1', chapterId: 'modeles-en-barres', chapterLabel: 'Modèles en barres',
+      title: 'Écart multiplicatif : diviser par k au lieu de (k − 1)',
+      generate() {
+        const name = pickName();
+        const one = randInt(6, 15), diff = one * 3;
+        return {
+          studentName: name,
+          enonce: `Maya a <strong>4 fois plus</strong> de billes que Léo, et elle a <strong>${diff} billes DE PLUS</strong> que Léo. Combien Léo a-t-il de billes ?`,
+          copieHtml: `<div>Maya a 4 fois plus, donc je divise ${diff} par 4 :</div><div class="err-line">Léo = ${diff} ÷ 4 = <strong>${fmtFr(diff / 4)} billes</strong>.</div>`,
+          erreurHtml: `${name} a divisé l’écart par 4 au lieu de <strong>4 − 1 = 3 parts</strong> ! L’excédent de Maya correspond aux 3 cases qui dépassent la barre de Léo.`,
+          correctionHtml: `<div>Écart = 4 parts − 1 part = 3 parts égales = ${diff} billes.</div><div class="err-ok-line">1 part (Léo) = ${diff} ÷ 3 = <strong>${one} billes</strong> (Maya = ${one * 4}).</div>`,
+          reflexe: `Total connu (« k fois plus ») → ÷ (k + 1) • Écart connu (« k fois plus ») → ÷ (k − 1) !`
+        };
+      }
+    },
+    {
+      id: 'err_bar_v420_2', chapterId: 'modeles-en-barres', chapterLabel: 'Modèles en barres',
+      title: 'Comparaison : s’arrêter à la petite part quand on demande la grande',
+      generate() {
+        const name = pickName();
+        const sm = randInt(8, 20), diff = randInt(4, 10) * 2, tot = 2 * sm + diff, big = sm + diff;
+        return {
+          studentName: name,
+          enonce: `Une raquette et une balle coûtent <strong>${tot} €</strong>. La raquette coûte <strong>${diff} € de plus</strong> que la balle. Quel est le prix de la <strong>RAQUETTE</strong> ?`,
+          copieHtml: `<div>(${tot} − ${diff}) ÷ 2 = ${sm} €, donc :</div><div class="err-line">La raquette coûte <strong>${sm} €</strong>.</div>`,
+          erreurHtml: `${name} a bien trouvé le prix de la <strong>BALLE</strong> (${sm} €), mais a oublié d’ajouter ${diff} € pour obtenir le prix de la RAQUETTE !`,
+          correctionHtml: `<div>Balle = ${sm} € → Raquette = ${sm} + ${diff}</div><div class="err-ok-line">= <strong>${big} €</strong> (vérif. : ${sm} + ${big} = ${tot} € ✓).</div>`,
+          reflexe: `Relis toujours le dernier mot de la question (petite ou grande barre ?) et vérifie la somme !`
+        };
+      }
+    },
+    {
+      id: 'err_bar_v420_3', chapterId: 'modeles-en-barres', chapterLabel: 'Modèles en barres',
+      title: 'Fraction de barre : multiplier par 3/5 au lieu de diviser par 3 puis × 5',
+      generate() {
+        const name = pickName();
+        const one = randInt(6, 18), known = 3 * one, tot = 5 * one;
+        return {
+          studentName: name,
+          enonce: `Les <strong>3/5</strong> d’un réservoir représentent <strong>${known} L</strong>. Quelle est la capacité TOTALE du réservoir ?`,
+          copieHtml: `<div>Je calcule (3/5) de ${known} L :</div><div class="err-line">Capacité = ${known} × 3 ÷ 5 = <strong>${fmtFr(known * 3 / 5)} L</strong>.</div>`,
+          erreurHtml: `${name} a trouvé une capacité totale PLUS PETITE que la partie remplie (${known} L) ! Les ${known} L représentent déjà 3 cases sur 5.`,
+          correctionHtml: `<div>3 cases = ${known} L ⇒ 1 case = ${known} ÷ 3 = ${one} L.</div><div class="err-ok-line">Capacité totale (5 cases) = 5 × ${one} = <strong>${tot} L</strong>.</div>`,
+          reflexe: `Vérifie toujours le sens : le total doit être PLUS GRAND que la fraction connue !`
+        };
+      }
+    },
+    {
+      id: 'err_bar_v420_4', chapterId: 'modeles-en-barres', chapterLabel: 'Modèles en barres',
+      title: 'Transfert entre deux barres : oublier qu’un don modifie les DEUX barres',
+      generate() {
+        const name = pickName();
+        return {
+          studentName: name,
+          enonce: `Léo a 3 fois plus de cartes que Maya. Quand Léo donne <strong>14 cartes</strong> à Maya, ils ont le même nombre de cartes. Combien avaient-ils ensemble ?`,
+          copieHtml: `<div>L’écart entre eux est de 14 cartes (2 parts), donc 1 part = 7 cartes :</div><div class="err-line">Total = 4 × 7 = <strong>28 cartes</strong>.</div>`,
+          erreurHtml: `${name} a oublié que quand Léo donne 14 cartes, Léo perd 14 ET Maya gagne 14 : l’écart initial était donc de <strong>2 × 14 = 28 cartes</strong> !`,
+          correctionHtml: `<div>3 parts → 2 parts et 1 part → 2 parts : le transfert de 14 cartes vaut exactement 1 part !</div><div class="err-ok-line">Total (4 parts) = 4 × 14 = <strong>56 cartes</strong> (42 et 14 → 28 et 28 ✓).</div>`,
+          reflexe: `Quand A donne d objets à B, l’écart entre A et B diminue de 2 × d !`
+        };
+      }
     }
+
   ];
 
   if (typeof window.registerErrorBank === 'function') {
