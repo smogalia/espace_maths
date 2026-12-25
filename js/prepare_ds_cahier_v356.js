@@ -1,13 +1,14 @@
 /* ==========================================================================
- * 📘 MOTEUR « JE PRÉPARE MON D.S. » — CAHIER SEYÈS, SOUS-COMPÉTENCES & D.S. MULTI-ITEMS (v375)
- * Alimenté par `window.PH_PREP_DS_DATA` (Lots 1–3 + Refonte Contenu Profond v375)
- *   • Cours niveau manuel (Domaine, Définitions, Tableaux, Seyès, Contre-exemples, Remarques,
- *     Procédure calculatrice, Modèle de rédaction Brevet & Pièges)
- *   • 2 niveaux de découpage : Parties → Sous-compétences ciblées (`part.subSkills`)
- *   • 3 postures explicites : Exemple (Étape 1/N) → Avec de l’aide (micro-étapes) → Seul (+25 XP)
- *   • Vrais D.S. Blancs 45–55 min multi-items (listes, Quotient/Reste, cases + « aucun »,
- *     Vrai/Faux, Oui/Non, choix multiples, barème nuancé /20 + Défi non noté multi-questions)
- *   • Synchronisation automatique Supabase Cloud (`PH_CLOUD`) dans « Mon travail »
+ * 📘 MOTEUR « JE PRÉPARE MON D.S. » — DIDACTIQUE EXPLICITE v2 (v395)
+ * Alimenté par `window.PH_PREP_DS_DATA` (19/19 chapitres ★★ + Trio Excellence ★★★)
+ *   • « Je regarde un exemple » : dévoilement strict 1 étape par clic (« Étape suivante »)
+ *     puis bloc « Correction rédigée » vertical façon copie double (sur réglure Seyès)
+ *   • « Je m’entraîne avec de l’aide » : micro-étapes interactives (menu déroulant + Valider,
+ *     nombre, écriture simplifiée sans parenthèses, expression algébrique libre, liste),
+ *     guidage à 2 essais (« Ce n’est pas encore juste. Relis l’aide, puis fais un deuxième essai. »)
+ *     puis « C’est juste. … » et « Correction rédigée » finale
+ *   • « Je m’entraîne seul » : consigne cahier + saisie directe + « Correction rédigée » + +25 XP
+ *   • D.S. Blancs Hybrides 50–55 min multi-items (Sujet A / B + Impression A4 + Sync Supabase)
  * ========================================================================== */
 (function () {
   'use strict';
@@ -43,7 +44,8 @@
   function normVal(s) {
     return String(s == null ? '' : s).trim().toLowerCase()
       .replace(/<[^>]+>/g, '')
-      .replace(/\s+/g, '').replace(/,/g, '.').replace(/−/g, '-').replace(/^\+/, '')
+      .replace(/^\(([-+]?\d+(?:[.,]\d+)?)\)$/, '$1')
+      .replace(/\s+/g, '').replace(/,/g, '.').replace(/−/g, '-').replace(/–/g, '-').replace(/^\+/, '')
       .replace(/(?:cm³|dm³|m³|cm²|m²|km\/h|m\/s|l\/min|km|cm|dm|mm|m|€|euros?|%|°|deg|l|cl|ml|h|min|s|ans|élèves?|filles?|parts?|lots?|sachets?|bouquets?|paquets?|fichiers?|pages?|billes?|tours?|ar[êe]tes?|faces?|bonbons?|kwh|°c|pas|places?|bo[îi]tes?|bus|jours?)$/i, '');
   }
 
@@ -71,9 +73,8 @@
     return false;
   }
 
-  // Comparaison robuste de listes de nombres (ex : « 2 ; 3 ; 5 ; 7 ; 11 ; 13 ; 17 ; 19 ; 23 ; 29 »)
   function checkListMatch(userRaw, expectedArr) {
-    const raw = String(userRaw || '').replace(/−/g, '-');
+    const raw = String(userRaw || '').replace(/−/g, '-').replace(/–/g, '-');
     const tokens = raw.split(/[;,\s/|]+/).map(x => x.trim()).filter(Boolean);
     if (!tokens.length) return false;
     const uNums = tokens.map(t => Number(t.replace(',', '.')));
@@ -81,6 +82,86 @@
     const uSet = Array.from(new Set(uNums)).sort((a, b) => a - b);
     const eSet = Array.from(new Set((expectedArr || []).map(Number))).sort((a, b) => a - b);
     return uSet.length === eSet.length && uSet.every((v, i) => Math.abs(v - eSet[i]) < 1e-6);
+  }
+
+  // Validateur d'écriture simplifiée sans parenthèses (ex : « 4 − 11 − 6 + 10 »)
+  function normSimpSum(raw) {
+    if (raw == null) return null;
+    let s = String(raw).trim();
+    if (!s) return null;
+    s = s.replace(/^[a-zA-Z]\s*=\s*/, '');
+    s = s.replace(/−/g, '-').replace(/–/g, '-').replace(/,/g, '.').replace(/\s+/g, '');
+    if (s.includes('(') || s.includes(')')) return '__PARENS__';
+    if (s.startsWith('+')) s = s.slice(1);
+    const terms = s.match(/[+-]?\d+(?:\.\d+)?/g);
+    if (!terms || terms.join('') !== s) return null;
+    return terms.map((t, i) => {
+      const neg = t.startsWith('-');
+      const f = parseFloat(t.replace(/^[+-]/, ''));
+      const ns = Number.isInteger(f) ? String(f) : String(Math.round(f * 1000) / 1000);
+      return (i === 0 ? (neg ? '-' : '') : (neg ? '-' : '+')) + ns;
+    }).join('');
+  }
+
+  function checkSimpMatch(userRaw, expected) {
+    const u = normSimpSum(userRaw);
+    if (u === '__PARENS__') return { ok: false, reason: 'parens' };
+    if (!u) return { ok: false, reason: 'format' };
+    const expList = Array.isArray(expected) ? expected : [expected];
+    for (const e of expList) {
+      if (u === normSimpSum(e)) return { ok: true };
+    }
+    return { ok: false, reason: 'wrong' };
+  }
+
+  // Validateur d'expression algébrique libre en x (degré ≤ 2 : ax² + bx + c)
+  function parsePolyX(raw) {
+    if (raw == null) return null;
+    let s = String(raw).trim().toLowerCase();
+    if (!s) return null;
+    s = s.replace(/^[a-z]\s*=\s*/, '');
+    s = s.replace(/−/g, '-').replace(/–/g, '-').replace(/×/g, '*').replace(/²/g, '^2').replace(/,/g, '.').replace(/\s+/g, '');
+    if (s.includes('(') || s.includes(')')) return { hasParens: true };
+    const terms = s.match(/[+-]?[^+-]+/g);
+    if (!terms || terms.join('') !== s) return null;
+    let a = 0, b = 0, c = 0;
+    const cnt = { x2: 0, x: 0, c: 0 };
+    for (const t of terms) {
+      const m2 = t.match(/^([+-]?\d*(?:\.\d+)?)\*?x\^2$/);
+      if (m2) {
+        const cs = m2[1];
+        a += (cs === '' || cs === '+') ? 1 : (cs === '-' ? -1 : parseFloat(cs));
+        cnt.x2++; continue;
+      }
+      const m1 = t.match(/^([+-]?\d*(?:\.\d+)?)\*?x$/);
+      if (m1) {
+        const cs = m1[1];
+        b += (cs === '' || cs === '+') ? 1 : (cs === '-' ? -1 : parseFloat(cs));
+        cnt.x++; continue;
+      }
+      const m0 = t.match(/^([+-]?\d+(?:\.\d+)?)$/);
+      if (m0) { c += parseFloat(m0[1]); cnt.c++; continue; }
+      return null;
+    }
+    return {
+      a: Math.round(a * 1000) / 1000,
+      b: Math.round(b * 1000) / 1000,
+      c: Math.round(c * 1000) / 1000,
+      reduced: cnt.x2 <= 1 && cnt.x <= 1 && cnt.c <= 1,
+      hasParens: false
+    };
+  }
+
+  function checkExprMatch(userRaw, expected) {
+    const pu = parsePolyX(userRaw);
+    if (!pu) return { ok: false, reason: 'format' };
+    if (pu.hasParens) return { ok: false, reason: 'parens' };
+    const pe = parsePolyX(Array.isArray(expected) ? expected[0] : expected);
+    if (!pe || pe.hasParens) return { ok: false, reason: 'wrong' };
+    const same = Math.abs(pu.a - pe.a) < 1e-4 && Math.abs(pu.b - pe.b) < 1e-4 && Math.abs(pu.c - pe.c) < 1e-4;
+    if (same && pu.reduced) return { ok: true };
+    if (same && !pu.reduced) return { ok: false, reason: 'unreduced' };
+    return { ok: false, reason: 'wrong' };
   }
 
   function buildFallbackChapter(chId) {
@@ -113,15 +194,17 @@
   }
 
   const st = {
-    chId: 'arithmetique',
+    chId: 'nombres-relatifs',
     tab: 'sommaire',      // 'sommaire' | 'cours' | 'part_0' | ... | 'ds'
-    subIdx: 0,            // index de sous-compétence (niveau 2) dans une partie
+    subIdx: 0,
     posture: 'aide',      // 'exemple' | 'aide' | 'seul'
     curInst: null,
     exRevealN: 1,
     stepIdx: 0,
-    stepDoneLog: [],
+    stepTries: 0,         // compteur d'essais sur l'étape courante (2 essais max avant correction)
+    stepDoneLog: [],      // [{ idx, q, ansTxt, exp, corrected }]
     inpVal: '',
+    selVal: '',
     pickedChoice: null,
     checked: false,
     isOk: false,
@@ -164,8 +247,10 @@
     st.curInst = genFn ? genFn() : null;
     st.exRevealN = 1;
     st.stepIdx = 0;
+    st.stepTries = 0;
     st.stepDoneLog = [];
     st.inpVal = '';
+    st.selVal = '';
     st.pickedChoice = null;
     st.checked = false;
     st.isOk = false;
@@ -190,10 +275,34 @@
     }
   }
 
-  function findTrapMessage(userRaw, traps) {
+  function findTrapMessage(userRaw, traps, kind) {
     if (!Array.isArray(traps)) return '';
     for (const tr of traps) {
-      if (checkValMatch(userRaw, tr.match, 0.08)) return tr.msg;
+      if (kind === 'expr') {
+        const res = checkExprMatch(userRaw, tr.match);
+        if (res.ok) return tr.msg;
+      } else if (checkValMatch(userRaw, tr.match, 0.08)) {
+        return tr.msg;
+      }
+    }
+    return '';
+  }
+
+  function renderCorrBlockHtml(inst) {
+    if (!inst) return '';
+    if (Array.isArray(inst.corrLines) && inst.corrLines.length) {
+      return `
+        <div class="seyes-example-box pds-corr-redigee" style="margin-top:10px;">
+          <div class="seyes-title">Correction rédigée</div>
+          ${inst.corrLines.map(line => `<div class="pds-corr-line">${line}</div>`).join('')}
+        </div>`;
+    }
+    if (inst.finalExp) {
+      return `
+        <div class="seyes-example-box pds-corr-redigee" style="margin-top:10px;">
+          <div class="seyes-title">Correction rédigée</div>
+          <div class="pds-corr-line">${inst.finalExp}</div>
+        </div>`;
     }
     return '';
   }
@@ -223,7 +332,17 @@
       </div>`;
   }
 
-  // Évaluation générique d'un item D.S. (utilisé à la fois pour un exo simple ou un sous-item d'exo multi)
+  function evalAnswerByKind(kind, userVal, expected, tol) {
+    if (kind === 'select' || kind === 'choice') {
+      const ok = normVal(userVal) === normVal(expected) || String(userVal).trim().toLowerCase() === String(expected).trim().toLowerCase();
+      return { ok };
+    }
+    if (kind === 'list') return { ok: checkListMatch(userVal, expected) };
+    if (kind === 'simp') return checkSimpMatch(userVal, expected);
+    if (kind === 'expr') return checkExprMatch(userVal, expected);
+    return { ok: checkValMatch(userVal, expected, tol || 0.08) };
+  }
+
   function evalSingleDsItem(item, keyPrefix) {
     const k = item.kind || 'num';
     if (k === 'qr') {
@@ -237,12 +356,12 @@
     if (k === 'yn' || k === 'vf') {
       return String(st.dsAnswers[`${keyPrefix}_y`] || '').toLowerCase() === String(item.ans || '').toLowerCase();
     }
-    if (k === 'choice') {
+    if (k === 'choice' || k === 'select') {
       return String(st.dsAnswers[`${keyPrefix}_ch`] || '') === String(item.ans || '');
     }
-    if (k === 'list') {
-      return checkListMatch(st.dsAnswers[`${keyPrefix}_l`], item.ans);
-    }
+    if (k === 'list') return checkListMatch(st.dsAnswers[`${keyPrefix}_l`], item.ans);
+    if (k === 'simp') return checkSimpMatch(st.dsAnswers[`${keyPrefix}_s`], item.ans).ok;
+    if (k === 'expr') return checkExprMatch(st.dsAnswers[`${keyPrefix}_e`], item.ans).ok;
     return checkValMatch(st.dsAnswers[`${keyPrefix}_n`], item.ans, item.tol || 0.12);
   }
 
@@ -256,9 +375,8 @@
     }
     if (k === 'checks') {
       const arr = Array.isArray(st.dsAnswers[`${keyPrefix}_c`]) ? st.dsAnswers[`${keyPrefix}_c`] : [];
-      const choices = item.choices || [];
       return `<div style="display:flex; gap:8px; flex-wrap:wrap;">
-        ${choices.map(ch => `<label class="pds-chk-pill"><input type="checkbox" ${arr.includes(ch) ? 'checked' : ''} onchange="window.PH_PREP_DS_356._dsChk('${keyPrefix}_c', '${esc(ch).replace(/'/g, "\\'")}', this.checked)"> ${esc(ch)}</label>`).join('')}
+        ${(item.choices || []).map(ch => `<label class="pds-chk-pill"><input type="checkbox" ${arr.includes(ch) ? 'checked' : ''} onchange="window.PH_PREP_DS_356._dsChk('${keyPrefix}_c', '${esc(ch).replace(/'/g, "\\'")}', this.checked)"> ${esc(ch)}</label>`).join('')}
       </div>`;
     }
     if (k === 'yn' || k === 'vf') {
@@ -267,6 +385,13 @@
       return `<div style="display:flex; gap:10px;">
         ${opts.map(([val, lbl]) => `<label class="pds-chk-pill"><input type="radio" name="pds_${keyPrefix}" ${cur === val ? 'checked' : ''} onchange="window.PH_PREP_DS_356._dsVal('${keyPrefix}_y', '${val}')"> ${lbl}</label>`).join('')}
       </div>`;
+    }
+    if (k === 'select') {
+      const cur = st.dsAnswers[`${keyPrefix}_ch`] || '';
+      return `<select class="hub-select" style="max-width:260px;" onchange="window.PH_PREP_DS_356._dsVal('${keyPrefix}_ch', this.value)">
+        <option value="">Choisir une réponse…</option>
+        ${(item.choices || []).map(ch => `<option value="${esc(ch)}" ${cur === ch ? 'selected' : ''}>${esc(ch)}</option>`).join('')}
+      </select>`;
     }
     if (k === 'choice') {
       const cur = st.dsAnswers[`${keyPrefix}_ch`] || '';
@@ -277,8 +402,14 @@
     if (k === 'list') {
       return `<input type="text" class="auto-draft-input" style="width:100%; max-width:340px;" placeholder="${esc(item.placeholder || 'Ex : 2 ; 3 ; 5 ; 7')}" value="${esc(st.dsAnswers[`${keyPrefix}_l`] || '')}" oninput="window.PH_PREP_DS_356._dsVal('${keyPrefix}_l', this.value)">`;
     }
+    if (k === 'simp') {
+      return `<input type="text" class="auto-draft-input" style="width:100%; max-width:280px;" placeholder="${esc(item.placeholder || 'Ex : 4 − 11 − 6 + 10')}" value="${esc(st.dsAnswers[`${keyPrefix}_s`] || '')}" oninput="window.PH_PREP_DS_356._dsVal('${keyPrefix}_s', this.value)">`;
+    }
+    if (k === 'expr') {
+      return `<input type="text" class="auto-draft-input" style="width:100%; max-width:240px;" placeholder="${esc(item.placeholder || 'Ex : -8x + 12 ou 3x² + 2x')}" value="${esc(st.dsAnswers[`${keyPrefix}_e`] || '')}" oninput="window.PH_PREP_DS_356._dsVal('${keyPrefix}_e', this.value)">`;
+    }
     return `<div style="display:flex; gap:8px; align-items:center;">
-      <input type="text" class="auto-draft-input" style="max-width:165px;" placeholder="${esc(item.placeholder || 'Résultat')}" value="${esc(st.dsAnswers[`${keyPrefix}_n`] || '')}" oninput="window.PH_PREP_DS_356._dsVal('${keyPrefix}_n', this.value)">
+      <input type="text" class="auto-draft-input" style="max-width:165px;" placeholder="${esc(item.placeholder || 'Nombre')}" value="${esc(st.dsAnswers[`${keyPrefix}_n`] || '')}" oninput="window.PH_PREP_DS_356._dsVal('${keyPrefix}_n', this.value)">
       ${item.unit ? `<strong>${esc(item.unit)}</strong>` : ''}
     </div>`;
   }
@@ -380,16 +511,30 @@
     render();
   }
 
+  function formatSpecialReasonHint(res, kind) {
+    if (!res || res.ok) return '';
+    if (kind === 'simp' && res.reason === 'parens') return '⚠️ Supprime toutes les parenthèses avant de valider !';
+    if (kind === 'expr' && res.reason === 'parens') return '⚠️ Développe pour supprimer les parenthèses avant de valider !';
+    if (kind === 'expr' && res.reason === 'unreduced') return '⚠️ Ton expression est équivalente, mais pas encore réduite ! Regroupe les termes de même famille.';
+    return '';
+  }
+
   function validateStepOrSolo(choiceOverride) {
     const part = getActivePart();
     if (!part || !st.curInst) return;
     const inst = st.curInst;
 
+    // 1. MODE « JE M'ENTRAÎNE AVEC DE L'AIDE » (guidage 2 essais + menu déroulant + Valider)
     if (st.posture === 'aide') {
       const step = inst.steps[st.stepIdx];
       if (!step) return;
+      const k = step.kind || 'num';
       let userVal = choiceOverride !== undefined ? choiceOverride : '';
-      if (step.kind !== 'choice') {
+      if (k === 'select') {
+        const sel = document.getElementById('phPdsStepSel');
+        userVal = sel ? sel.value : st.selVal;
+        st.selVal = userVal;
+      } else if (k !== 'choice') {
         const inp = document.getElementById('phPdsStepInp');
         userVal = inp ? inp.value.trim() : '';
         st.inpVal = userVal;
@@ -398,32 +543,53 @@
       }
       if (!userVal) return;
 
-      const ok = step.kind === 'choice'
-        ? (normVal(userVal) === normVal(step.ans) || String(userVal) === String(step.ans))
-        : (step.kind === 'list' ? checkListMatch(userVal, step.ans) : checkValMatch(userVal, step.ans, step.tol || 0.08));
-
-      if (ok) {
+      const evalRes = evalAnswerByKind(k, userVal, step.ans, step.tol);
+      if (evalRes.ok) {
         beep(860, 0.11);
-        st.stepDoneLog.push({ q: step.q, ansTxt: step.kind === 'choice' ? step.ans : userVal, exp: step.exp });
+        const ansShown = step.displayAns || (k === 'choice' || k === 'select' ? step.ans : userVal);
+        st.stepDoneLog.push({ idx: st.stepIdx + 1, q: step.q, ansTxt: ansShown, exp: step.exp, corrected: false });
         st.stepIdx++;
-        st.inpVal = ''; st.pickedChoice = null; st.checked = false; st.fbMsg = '';
+        st.stepTries = 0;
+        st.inpVal = ''; st.selVal = ''; st.pickedChoice = null; st.checked = false; st.fbMsg = '';
         if (st.stepIdx >= inst.steps.length) {
           st.checked = true; st.isOk = true;
-          st.fbMsg = `🎉 Bravo ! Toutes les étapes sont réussies : ${inst.finalExp}`;
+          st.fbMsg = '🎉 Bravo ! Toutes les étapes sont réussies. Lis la correction rédigée ci-dessous.';
           announce('Exercice guidé réussi !');
         }
       } else {
         beep(220, 0.13);
-        const trap = findTrapMessage(userVal, step.traps);
-        st.fbMsg = `❌ Pas tout à fait.${trap ? ' ' + trap : ' Relis l’encadré Aide ci-dessus et réessaie !'}`;
+        st.stepTries++;
+        const trap = formatSpecialReasonHint(evalRes, k) || findTrapMessage(userVal, step.traps, k);
+        if (st.stepTries === 1) {
+          st.isOk = false;
+          st.fbMsg = `Ce n’est pas encore juste. Relis l’aide, puis fais un deuxième essai.${trap ? '<br>' + trap : ''}`;
+          announce('Ce n’est pas encore juste, fais un deuxième essai.');
+        } else {
+          // 2e erreur : on affiche la correction de cette étape et on débloque l'étape suivante !
+          const ansShown = step.displayAns || (Array.isArray(step.ans) ? step.ans[0] : step.ans);
+          st.stepDoneLog.push({ idx: st.stepIdx + 1, q: step.q, ansTxt: ansShown, exp: step.exp, corrected: true });
+          st.stepIdx++;
+          st.stepTries = 0;
+          st.inpVal = ''; st.selVal = ''; st.pickedChoice = null; st.fbMsg = '';
+          if (st.stepIdx >= inst.steps.length) {
+            st.checked = true; st.isOk = false;
+            st.fbMsg = 'Exercice terminé — relis bien la correction rédigée ci-dessous avant d’en tenter un nouveau.';
+          }
+        }
       }
       render();
       return;
     }
 
+    // 2. MODE « JE M'ENTRAÎNE SEUL »
     if (st.checked) return;
+    const fk = inst.finalKind || 'num';
     let userVal = choiceOverride !== undefined ? choiceOverride : '';
-    if (inst.finalKind !== 'choice') {
+    if (fk === 'select') {
+      const sel = document.getElementById('phPdsSoloSel');
+      userVal = sel ? sel.value : st.selVal;
+      st.selVal = userVal;
+    } else if (fk !== 'choice') {
       const inp = document.getElementById('phPdsSoloInp');
       userVal = inp ? inp.value.trim() : '';
       st.inpVal = userVal;
@@ -432,16 +598,15 @@
     }
     if (!userVal) return;
 
+    const evalRes = evalAnswerByKind(fk, userVal, inst.finalAns, inst.finalTol);
     st.checked = true;
-    st.isOk = inst.finalKind === 'choice'
-      ? (normVal(userVal) === normVal(inst.finalAns) || String(userVal) === String(inst.finalAns))
-      : (inst.finalKind === 'list' ? checkListMatch(userVal, inst.finalAns) : checkValMatch(userVal, inst.finalAns, inst.finalTol || 0.08));
-    const trap = !st.isOk ? findTrapMessage(userVal, inst.finalTraps) : '';
+    st.isOk = evalRes.ok;
+    const trap = !st.isOk ? (formatSpecialReasonHint(evalRes, fk) || findTrapMessage(userVal, inst.finalTraps, fk)) : '';
     st.fbMsg = st.isOk
-      ? `✅ Exact (+25 XP) ! ${inst.finalExp}`
-      : `❌ Pas tout à fait.${trap ? ' ' + trap : ''} Correction : ${inst.finalExp}`;
+      ? `✅ C’est juste (+25 XP) !`
+      : `❌ Ce n’est pas exact.${trap ? '<br>' + trap : ''} Regarde la correction rédigée ci-dessous.`;
     beep(st.isOk ? 880 : 220, 0.14);
-    announce(st.isOk ? 'Bonne réponse !' : 'Incorrect, relis la correction.');
+    announce(st.isOk ? 'C’est juste !' : 'Incorrect, lis la correction rédigée.');
     recordPartAttempt(st.chId, part.id, st.isOk);
     render();
   }
@@ -456,7 +621,7 @@
     if (chId && chs.some(c => c.id === chId)) st.chId = chId;
     else if (!chs.some(c => c.id === st.chId)) {
       const curCh = (window.PH_ACCESS && window.PH_ACCESS.getCurrentChapter) ? window.PH_ACCESS.getCurrentChapter() : '';
-      st.chId = (curCh && chs.some(c => c.id === curCh)) ? curCh : ((chs[0] && chs[0].id) || 'arithmetique');
+      st.chId = (curCh && chs.some(c => c.id === curCh)) ? curCh : ((chs[0] && chs[0].id) || 'nombres-relatifs');
     }
     st.tab = startTab || 'sommaire';
     st.subIdx = 0;
@@ -563,55 +728,64 @@
         ${st.showLegacyMethod || !secs.length ? `<div class="cahier-method-wrap">${chObj.methodSheetHtml || ''}</div>` : ''}`;
     }
 
-    // --- 3. PARTIE (2 NIVEAUX : SOUS-COMPÉTENCES + TRIADE EXPLICITE) ---
+    // --- 3. PARTIE (SOUS-COMPÉTENCES + 3 POSTURES EXPLICITES) ---
     else if (st.tab.startsWith('part_')) {
       const part = getActivePart();
       const sub = getActiveSubSkill(part);
       if (!st.curInst) freshInstance();
       const inst = st.curInst;
-      const linkedSec = (Array.isArray(bp.coursSections) && bp.coursSections[part.courseIdx || 0]) || null;
+      const linkedIdx = (sub && sub.courseIdx !== undefined) ? sub.courseIdx : (part.courseIdx || 0);
+      const linkedSec = (Array.isArray(bp.coursSections) && bp.coursSections[linkedIdx]) || null;
       const activeRetenir = (sub && sub.retenir) || part.retenir;
 
       let workArea = '';
       if (st.posture === 'exemple') {
         const steps = inst.steps || [];
+        const allRevealed = st.exRevealN >= steps.length;
         workArea = `
-          <div class="seyes-example-box">
-            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; margin-bottom:4px;">
-              <div class="seyes-title" style="margin:0;">Exemple pas-à-pas</div>
+          <div class="pds-exo-card" style="border-left-color:#15803d;">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; margin-bottom:6px;">
+              <span style="font-size:0.74rem; font-weight:900; color:#15803d; text-transform:uppercase;">👀 Exemple guidé étape par étape</span>
               <button type="button" class="btn btn-secondary" style="padding:3px 9px; font-size:0.75rem;" onclick="window.PH_PREP_DS_356.newEx()">🎲 Autre exemple</button>
             </div>
-            <div style="font-weight:800; font-size:0.95rem; margin-bottom:6px; line-height:1.45;">${inst.enonce}</div>
+            <div style="font-weight:800; font-size:0.98rem; margin-bottom:8px; line-height:1.45;">${inst.enonce}</div>
             ${inst.svg ? `<div style="text-align:center; margin:6px 0;">${inst.svg}</div>` : ''}
-            ${steps.slice(0, st.exRevealN).map((sp, i) => `
-              <div class="pds-ex-step">
+            ${steps.slice(0, st.exRevealN).map((sp, i) => {
+              const ansLabel = sp.displayAns || (Array.isArray(sp.ans) ? sp.ans[0] : sp.ans);
+              return `<div class="pds-ex-step">
                 <div style="font-size:0.71rem; font-weight:900; color:#15803d; text-transform:uppercase;">ÉTAPE ${i + 1} SUR ${steps.length}</div>
                 <div style="font-weight:700; margin-top:2px;">${sp.q}</div>
-                <div style="margin-top:4px; color:#1e3a8a; font-weight:900;">→ ${sp.exp}</div>
-              </div>`).join('')}
-            <div style="margin-top:9px; display:flex; gap:8px; flex-wrap:wrap;">
-              ${st.exRevealN < steps.length
-                ? `<button type="button" class="btn btn-primary" style="font-weight:900;" onclick="window.PH_PREP_DS_356._nextExStep()">Étape suivante →</button>`
-                : `<button type="button" class="btn btn-success" style="font-weight:900;" onclick="window.PH_PREP_DS_356._posture('aide')">🤝 Passer à « Avec de l’aide » →</button>
+                <div style="margin-top:4px; font-size:0.98rem; color:#1e3a8a; font-weight:900;">${esc(String(ansLabel || ''))}${sp.unit ? ' ' + esc(sp.unit) : ''}</div>
+                <div class="pds-ex-justif">${sp.exp}</div>
+              </div>`;
+            }).join('')}
+            ${allRevealed ? renderCorrBlockHtml(inst) : ''}
+            <div style="margin-top:10px; display:flex; gap:8px; flex-wrap:wrap;">
+              ${!allRevealed
+                ? `<button type="button" class="btn btn-primary" style="font-weight:900;" onclick="window.PH_PREP_DS_356._nextExStep()">Étape suivante</button>`
+                : `<button type="button" class="btn btn-success" style="font-weight:900;" onclick="window.PH_PREP_DS_356._posture('aide')">🤝 Passer à « Je m’entraîne avec de l’aide » →</button>
                    <button type="button" class="btn btn-secondary" onclick="window.PH_PREP_DS_356.newEx()">🎲 Nouvel exemple</button>`}
             </div>
           </div>`;
       } else if (st.posture === 'aide') {
         const steps = inst.steps || [];
         const curStep = steps[st.stepIdx];
+        const sk = curStep ? (curStep.kind || 'num') : 'num';
         workArea = `
           <div class="pds-exo-card">
             <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">
-              <span style="font-size:0.74rem; font-weight:900; color:#15803d; text-transform:uppercase;">🤝 Mode Guidé en micro-étapes</span>
+              <span style="font-size:0.74rem; font-weight:900; color:#15803d; text-transform:uppercase;">🤝 Je m’entraîne avec de l’aide</span>
               <button type="button" class="btn btn-secondary" style="padding:3px 9px; font-size:0.74rem;" onclick="window.PH_PREP_DS_356.newEx()">🎲 Autre exercice</button>
             </div>
-            <div style="font-size:0.97rem; font-weight:800; margin:6px 0 8px;">${inst.enonce}</div>
+            <div style="font-size:0.98rem; font-weight:800; margin:6px 0 8px;">${inst.enonce}</div>
             ${inst.svg ? `<div style="text-align:center; margin:6px 0;">${inst.svg}</div>` : ''}
 
-            ${st.stepDoneLog.map((lg, i) => `
-              <div class="pds-ex-step" style="border-left-color:#16a34a; background:#f0fdf4;">
-                <div style="font-size:0.7rem; font-weight:900; color:#15803d;">✅ ÉTAPE ${i + 1} VALIDÉE</div>
-                <div style="font-size:0.86rem; font-weight:700;">${lg.exp}</div>
+            ${st.stepDoneLog.map((lg) => `
+              <div class="pds-ex-step" style="border-left-color:${lg.corrected ? '#ea580c' : '#16a34a'}; background:${lg.corrected ? '#fff7ed' : '#f0fdf4'};">
+                <div style="font-size:0.7rem; font-weight:900; color:${lg.corrected ? '#9a3412' : '#15803d'}; text-transform:uppercase;">ÉTAPE ${lg.idx} SUR ${steps.length}</div>
+                <div style="font-size:0.86rem; font-weight:700; margin-top:2px;">${lg.q}</div>
+                <div style="font-size:0.92rem; font-weight:900; color:#1e3a8a; margin-top:2px;">${esc(String(lg.ansTxt || ''))}</div>
+                <div style="font-size:0.84rem; font-weight:700; color:${lg.corrected ? '#9a3412' : '#14532d'}; margin-top:3px;">${lg.corrected ? 'Correction : ' : 'C’est juste. '}${lg.exp}</div>
               </div>`).join('')}
 
             ${curStep ? `
@@ -619,16 +793,24 @@
                 <div style="font-size:0.72rem; font-weight:900; color:#1e3a8a; text-transform:uppercase;">ÉTAPE ${st.stepIdx + 1} SUR ${steps.length}</div>
                 <div style="font-size:0.94rem; font-weight:800; margin:4px 0 7px;">${curStep.q}</div>
                 <div class="pds-inline-aide"><strong>Aide :</strong> ${esc(curStep.aide)}</div>
-                ${curStep.kind === 'choice' ? `
+                ${sk === 'select' ? `
+                  <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin-top:9px;">
+                    <select id="phPdsStepSel" class="hub-select" aria-label="Choisir une réponse étape ${st.stepIdx + 1}" style="min-width:210px;" onchange="window.PH_PREP_DS_356._setSel(this.value)">
+                      <option value="">Choisir une réponse</option>
+                      ${(curStep.choices || []).map(ch => `<option value="${esc(ch)}" ${st.selVal === ch ? 'selected' : ''}>${esc(ch)}</option>`).join('')}
+                    </select>
+                    <button type="button" class="btn btn-primary" style="font-weight:900;" onclick="window.PH_PREP_DS_356.checkStep()">Valider</button>
+                  </div>` : (sk === 'choice' ? `
                   <div class="d325-opts" style="margin-top:9px;">
-                    ${curStep.choices.map((ch, ci) => `<button type="button" class="d325-opt" onclick="window.PH_PREP_DS_356.pickChoice(${ci})">${ch}</button>`).join('')}
+                    ${(curStep.choices || []).map((ch, ci) => `<button type="button" class="d325-opt" onclick="window.PH_PREP_DS_356.pickChoice(${ci})">${ch}</button>`).join('')}
                   </div>` : `
                   <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin-top:9px;">
-                    <input type="text" id="phPdsStepInp" class="auto-draft-input" aria-label="Réponse étape ${st.stepIdx + 1}" style="${curStep.kind === 'list' ? 'width:100%; max-width:320px;' : 'max-width:190px;'}" placeholder="${esc(curStep.placeholder || (curStep.kind === 'list' ? 'Ex : 1 ; 2 ; 3 ; 6' : 'Ta réponse…'))}" value="${esc(st.inpVal)}" onkeydown="if(event.key==='Enter'){ event.preventDefault(); window.PH_PREP_DS_356.checkStep(); }">
+                    <input type="text" id="phPdsStepInp" class="auto-draft-input" aria-label="Réponse étape ${st.stepIdx + 1}" style="${sk === 'list' || sk === 'simp' || sk === 'expr' ? 'width:100%; max-width:300px;' : 'max-width:190px;'}" placeholder="${esc(curStep.placeholder || (sk === 'simp' ? 'Ex : 4 − 11 − 6 + 10' : (sk === 'expr' ? 'Ex : -8x + 12' : (sk === 'list' ? 'Ex : 1 ; 2 ; 3 ; 6' : 'Nombre'))))}" value="${esc(st.inpVal)}" onkeydown="if(event.key==='Enter'){ event.preventDefault(); window.PH_PREP_DS_356.checkStep(); }">
                     ${curStep.unit ? `<strong>${esc(curStep.unit)}</strong>` : ''}
                     <button type="button" class="btn btn-primary" style="font-weight:900;" onclick="window.PH_PREP_DS_356.checkStep()">Valider</button>
-                  </div>`}
+                  </div>`)}
               </div>` : `
+              ${renderCorrBlockHtml(inst)}
               <div style="text-align:center; margin-top:10px; display:flex; gap:8px; justify-content:center; flex-wrap:wrap;">
                 <button type="button" class="btn btn-primary" style="font-weight:900;" onclick="window.PH_PREP_DS_356.newEx()">🎲 Nouvel exercice guidé</button>
                 <button type="button" class="btn btn-success" style="font-weight:900;" onclick="window.PH_PREP_DS_356._posture('seul')">🎯 Passer à « Je m’entraîne seul » →</button>
@@ -637,30 +819,40 @@
             ${st.fbMsg ? `<div class="d325-fb ${st.isOk ? 'is-ok' : 'is-ko'}" style="margin-top:9px;" role="status" aria-live="polite">${st.fbMsg}</div>` : ''}
           </div>`;
       } else {
+        // MODE « JE M'ENTRAÎNE SEUL » — Consigne cahier + réponse directe + Correction rédigée
+        const fk = inst.finalKind || 'num';
         workArea = `
           <div class="pds-exo-card">
             <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">
-              <span style="font-size:0.74rem; font-weight:900; color:#1e3a8a; text-transform:uppercase;">🎯 Mode Seul (comptabilisé dans Mon travail • +25 XP)</span>
+              <span style="font-size:0.74rem; font-weight:900; color:#1e3a8a; text-transform:uppercase;">🎯 Je m’entraîne seul (+25 XP • Mon travail)</span>
               <button type="button" class="btn btn-secondary" style="padding:3px 9px; font-size:0.74rem;" onclick="window.PH_PREP_DS_356.newEx()">🎲 Autre exercice</button>
             </div>
-            <div style="font-size:0.97rem; font-weight:800; margin:6px 0 6px;">${inst.enonce}</div>
+            <div class="pds-paper-note">✏️ Écris les étapes du calcul sur ton cahier, puis saisis seulement ta réponse.</div>
+            <div style="font-size:0.99rem; font-weight:800; margin:6px 0 6px;">${inst.enonce}</div>
             ${inst.svg ? `<div style="text-align:center; margin:6px 0;">${inst.svg}</div>` : ''}
             <div style="font-size:0.92rem; font-weight:700; margin:6px 0 8px;">${inst.finalQ}</div>
-            ${inst.finalKind === 'choice' ? `
+            ${fk === 'select' ? `
+              <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+                <select id="phPdsSoloSel" class="hub-select" aria-label="Choisir ta réponse" style="min-width:210px;" ${st.checked ? 'disabled' : ''} onchange="window.PH_PREP_DS_356._setSel(this.value)">
+                  <option value="">Choisir une réponse</option>
+                  ${(inst.finalChoices || []).map(ch => `<option value="${esc(ch)}" ${st.selVal === ch ? 'selected' : ''}>${esc(ch)}</option>`).join('')}
+                </select>
+                ${!st.checked ? `<button type="button" class="btn btn-primary" style="font-weight:900;" onclick="window.PH_PREP_DS_356.checkStep()">Valider</button>` : ''}
+              </div>` : (fk === 'choice' ? `
               <div class="d325-opts">
-                ${inst.finalChoices.map((ch, ci) => {
+                ${(inst.finalChoices || []).map((ch, ci) => {
                   const isRightOpt = normVal(ch) === normVal(inst.finalAns) || String(ch) === String(inst.finalAns);
                   const cls = st.checked ? (isRightOpt ? 'is-ok' : (st.pickedChoice === ch ? 'is-ko' : '')) : '';
                   return `<button type="button" class="d325-opt ${cls}" ${st.checked ? 'disabled' : ''} onclick="window.PH_PREP_DS_356.pickChoice(${ci})">${ch}</button>`;
                 }).join('')}
               </div>` : `
               <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
-                <input type="text" id="phPdsSoloInp" class="auto-draft-input" aria-label="Ta réponse finale" style="${inst.finalKind === 'list' ? 'width:100%; max-width:320px;' : 'max-width:190px;'}" ${st.checked ? 'disabled' : ''} placeholder="${esc(inst.finalPlaceholder || (inst.finalKind === 'list' ? 'Ex : 1 ; 2 ; 3 ; 6' : 'Ta réponse…'))}" value="${esc(st.inpVal)}" onkeydown="if(event.key==='Enter'){ event.preventDefault(); window.PH_PREP_DS_356.checkStep(); }">
+                <input type="text" id="phPdsSoloInp" class="auto-draft-input" aria-label="Ta réponse finale" style="${fk === 'list' || fk === 'simp' || fk === 'expr' ? 'width:100%; max-width:300px;' : 'max-width:190px;'}" ${st.checked ? 'disabled' : ''} placeholder="${esc(inst.finalPlaceholder || (fk === 'expr' ? 'Ex : -8x + 12 ou 3x² + 2x' : (fk === 'simp' ? 'Ex : 4 − 11 − 6 + 10' : (fk === 'list' ? 'Ex : 1 ; 2 ; 3 ; 6' : 'Nombre'))))}" value="${esc(st.inpVal)}" onkeydown="if(event.key==='Enter'){ event.preventDefault(); window.PH_PREP_DS_356.checkStep(); }">
                 ${inst.finalUnit ? `<strong>${esc(inst.finalUnit)}</strong>` : ''}
                 ${!st.checked ? `<button type="button" class="btn btn-primary" style="font-weight:900;" onclick="window.PH_PREP_DS_356.checkStep()">Valider</button>` : ''}
-              </div>`}
+              </div>`)}
             ${st.fbMsg ? `<div class="d325-fb ${st.isOk ? 'is-ok' : 'is-ko'}" style="margin-top:9px;" role="status" aria-live="polite">${st.fbMsg}</div>` : ''}
-            ${st.checked ? `<div style="text-align:center; margin-top:10px;"><button type="button" class="btn btn-success" style="font-weight:900;" onclick="window.PH_PREP_DS_356.newEx()">🎲 Exercice suivant (nouvelles données) →</button></div>` : ''}
+            ${st.checked ? `${renderCorrBlockHtml(inst)}<div style="text-align:center; margin-top:10px;"><button type="button" class="btn btn-success" style="font-weight:900;" onclick="window.PH_PREP_DS_356.newEx()">🎲 Exercice suivant (nouvelles données) →</button></div>` : ''}
           </div>`;
       }
 
@@ -688,7 +880,7 @@
         ${workArea}`;
     }
 
-    // --- 4. D.S. BLANC HYBRIDE MULTI-ITEMS (SUJET A / B • 45–55 MIN) ---
+    // --- 4. D.S. BLANC HYBRIDE MULTI-ITEMS (SUJET A / B • 50–55 MIN) ---
     else {
       const ds = bp.ds[st.dsSub] || bp.ds.A;
       const nbItems = countDsInputs(ds);
@@ -752,7 +944,7 @@
                     <div>
                       <div style="font-weight:800; font-size:0.88rem; margin-bottom:4px;"><strong>${esc(dit.lbl)}</strong> ${dit.q}</div>
                       <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
-                        <input type="text" class="auto-draft-input" style="max-width:165px;" placeholder="Réponse" value="${esc(st.dsDefiVals[di] || '')}" oninput="window.PH_PREP_DS_356._defiVal(${di}, this.value)">
+                        <input type="text" class="auto-draft-input" style="max-width:185px;" placeholder="Réponse" value="${esc(st.dsDefiVals[di] || '')}" oninput="window.PH_PREP_DS_356._defiVal(${di}, this.value)">
                         ${dit.unit ? `<strong>${esc(dit.unit)}</strong>` : ''}
                       </div>
                       ${st.dsDefiChecked ? `<div style="margin-top:4px; font-size:0.81rem; font-weight:800; color:${st.dsDefiResults[di] ? '#15803d' : '#b91c1c'};">${st.dsDefiResults[di] ? '🏆 Bravo !' : '💡 Solution :'} ${dit.corr}</div>` : ''}
@@ -762,7 +954,7 @@
               : `
                 <div style="font-weight:800; font-size:0.9rem; margin-bottom:7px;">${ds.defi.q}</div>
                 <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
-                  <input type="text" class="auto-draft-input" style="max-width:155px;" placeholder="Réponse défi" value="${esc(st.dsDefiVals[0] || '')}" oninput="window.PH_PREP_DS_356._defiVal(0, this.value)">
+                  <input type="text" class="auto-draft-input" style="max-width:165px;" placeholder="Réponse défi" value="${esc(st.dsDefiVals[0] || '')}" oninput="window.PH_PREP_DS_356._defiVal(0, this.value)">
                   ${ds.defi.unit ? `<strong>${esc(ds.defi.unit)}</strong>` : ''}
                   <button type="button" class="btn btn-secondary" style="font-weight:800;" onclick="window.PH_PREP_DS_356.checkDefi()">Vérifier le défi</button>
                 </div>
@@ -775,13 +967,14 @@
       <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; border-bottom:2px solid #15803d; padding-bottom:8px;">
         <div>
           <strong style="font-size:1.12rem; color:#15803d;">📘 ${esc(chObj.tag)} : ${esc(chObj.title)}</strong>
-          <div style="font-size:0.78rem; font-weight:700; color:var(--text-muted,#475569);">Je prépare mon D.S. • ${bp.parts.length} parties${bp.isDeep ? ' (Version Approfondie • D.S. 55 min)' : ''} + D.S. A/B</div>
+          <div style="font-size:0.78rem; font-weight:700; color:var(--text-muted,#475569);">Je prépare mon D.S. • ${bp.parts.length} parties${bp.isExcellence ? ' (Excellence ★★★ • Générateurs infinis & Rédaction Seyès)' : (bp.isDeep ? ' (Approfondi ★★ • D.S. 50–55 min)' : '')}</div>
         </div>
         <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
-          <select class="hub-select" style="max-width:225px; font-size:0.78rem;" aria-label="Choisir un chapitre" onchange="window.PH_PREP_DS_356.open(this.value, 'sommaire')">
+          <select class="hub-select" style="max-width:230px; font-size:0.78rem;" aria-label="Choisir un chapitre" onchange="window.PH_PREP_DS_356.open(this.value, 'sommaire')">
             ${chs.map(c => {
               const d = window.PH_PREP_DS_DATA && window.PH_PREP_DS_DATA[c.id];
-              return `<option value="${c.id}" ${c.id === chObj.id ? 'selected' : ''}>${d && d.isDeep ? '★★ ' : (d ? '★ ' : '')}${esc(c.tag)} — ${esc(c.title.slice(0, 21))}</option>`;
+              const stars = d && d.isExcellence ? '★★★ ' : (d && d.isDeep ? '★★ ' : '');
+              return `<option value="${c.id}" ${c.id === chObj.id ? 'selected' : ''}>${stars}${esc(c.tag)} — ${esc(c.title.slice(0, 20))}</option>`;
             }).join('')}
           </select>
           <button type="button" class="btn btn-secondary" style="padding:4px 10px;" aria-label="Fermer Je prépare mon D.S." onclick="window.PH_PREP_DS_356.close()">✕ Fermer</button>
@@ -822,12 +1015,12 @@
       let allOk = true;
       if (Array.isArray(ds.defi.items)) {
         ds.defi.items.forEach((dit, di) => {
-          const ok = dit.kind === 'list' ? checkListMatch(st.dsDefiVals[di], dit.ans) : checkValMatch(st.dsDefiVals[di], dit.ans, dit.tol || 0.12);
+          const ok = evalAnswerByKind(dit.kind || 'num', st.dsDefiVals[di], dit.ans, dit.tol || 0.12).ok;
           st.dsDefiResults[di] = ok;
           if (!ok) allOk = false;
         });
       } else {
-        const ok = ds.defi.kind === 'list' ? checkListMatch(st.dsDefiVals[0], ds.defi.ans) : checkValMatch(st.dsDefiVals[0], ds.defi.ans, ds.defi.tol || 0.12);
+        const ok = evalAnswerByKind(ds.defi.kind || 'num', st.dsDefiVals[0], ds.defi.ans, ds.defi.tol || 0.12).ok;
         st.dsDefiResults[0] = ok;
         allOk = ok;
       }
@@ -841,6 +1034,7 @@
     },
     _sub: (si) => { st.subIdx = si; freshInstance(); render(); },
     _posture: (p) => { st.posture = p; freshInstance(); render(); },
+    _setSel: (v) => { st.selVal = v; },
     _nextExStep: () => { st.exRevealN++; render(); },
     _toggleCourse: () => { st.showCourseFold = !st.showCourseFold; render(); },
     _toggleLegacy: () => { st.showLegacyMethod = !st.showLegacyMethod; render(); },
@@ -856,7 +1050,6 @@
         arr = arr.filter(x => x !== val);
       }
       st.dsAnswers[key] = arr;
-      // Re-render only when exclusivity with "aucun" triggers so checkboxes update visibly
       if (isNone || on) render();
     },
     _defiVal: (idx, v) => { st.dsDefiVals[idx] = v; }
@@ -867,9 +1060,9 @@
       id: 'tool_prepare_ds_cahier_v356',
       cat: '📘 D.S.',
       icon: '📘',
-      label: 'Je prépare mon D.S. (Cahier Seyès + Sous-compétences + D.S. Blancs 55 min A/B)',
+      label: 'Je prépare mon D.S. (Cahier Seyès + 2 Essais + Saisie libre + D.S. 55 min)',
       kw: 'prepare ds blanc sujet a b cahier seyes exemple aide seul mon travail',
-      run: () => openModal(typeof activeChapterId !== 'undefined' ? activeChapterId : 'arithmetique', 'sommaire')
+      run: () => openModal(typeof activeChapterId !== 'undefined' ? activeChapterId : 'nombres-relatifs', 'sommaire')
     });
   }
 })();
