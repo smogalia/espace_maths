@@ -1,5 +1,5 @@
 /* ==========================================================================
- * CHARGEMENT À LA DEMANDE (LAZY LOADER MOBILE) — COLLÈGE PAUL HERMANN (v375)
+ * CHARGEMENT À LA DEMANDE (LAZY LOADER MOBILE) — COLLÈGE PAUL HERMANN (v390)
  * Diffère ~780 Ko de modules lourds sur eleves.html jusqu'au premier clic
  * (Manipulateurs 31 outils, Labo Animations 22, Calculatrice & Ateliers v237)
  * ========================================================================== */
@@ -7,7 +7,7 @@
   'use strict';
 
   // Actif sur eleves.html ET sur index.html (correctif v351 : suppression de l'ancien garde-fou v237)
-  const VER = '375';
+  const VER = '390';
   const loaded = {};
   const inflight = {};
 
@@ -744,8 +744,8 @@
   let prepDs360Ready = false;
   function ensurePrepDs360() {
     if (prepDs360Ready && window.PH_PREP_DS_356 && !window.PH_PREP_DS_356._isLazyProxy) return Promise.resolve();
-    if (typeof window.phUiToast === 'function') window.phUiToast('📘 Chargement « Je prépare mon D.S. » (19/19 chapitres)…');
-    return loadSequential(['js/prepare_ds_lot1_v360.js', 'js/prepare_ds_lot2_v364.js', 'js/prepare_ds_lot3_v370.js', 'js/prepare_ds_deep_v375.js', 'js/prepare_ds_cahier_v356.js']).then(() => { prepDs360Ready = true; });
+    if (typeof window.phUiToast === 'function') window.phUiToast('📘 Chargement « Je prépare mon D.S. » (19/19 chapitres ★★)…');
+    return loadSequential(['js/prepare_ds_deep_v375.js', 'js/prepare_ds_deep_lotA_v380.js', 'js/prepare_ds_deep_lotB_v385.js', 'js/prepare_ds_deep_lotC_v390.js', 'js/prepare_ds_cahier_v356.js']).then(() => { prepDs360Ready = true; });
   }
   if (!window.PH_PREP_DS_356) {
     window.PH_PREP_DS_356 = {
