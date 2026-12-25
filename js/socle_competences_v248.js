@@ -85,7 +85,7 @@
     const repEx  = _avgBest(ex, ['ex_geometrie_plane', 'ex_espace_volumes', 'ex_thales_cosinus', 'ex_stats_probas', 'ex_codages_geo', 'ex_reperage_geo', 'ex_fonctions_ch16', 'ex_cercle_ch17', 'ex_scratch_tortue', 'ex_triangles_ch15', 'ex_probas_ch09', 'ex_volumes_ch10', 'ex_stats_ch08', 'ex_arithmetique_ch14']);
     const raiEx  = _avgBest(ex, ['ex_pythagore', 'ex_thales_cosinus', 'ex_geometrie_plane', 'ex_trouve_erreur', 'ex_codages_geo', 'ex_mini_brevet', 'ex_cercle_ch17', 'ex_triangles_ch15', 'ex_cosinus_ch11', 'ex_pythagore_ch02', 'ex_thales_ch07', 'ex_passerelle_dnb']);
     const comEx  = _avgBest(ex, ['ex_redaction_guidee', 'ex_oral_maths', 'ex_dnl_en', 'ex_flashcards_3d', 'ex_motus_maths', 'ex_studio_dnl', 'ex_formules_4e']);
-    const cheEx  = _avgBest(ex, ['ex_arithmetique', 'ex_taches_complexes', 'ex_stats_probas', 'ex_decortiquer', 'ex_mini_brevet', 'ex_escape_fournaise', 'ex_escape_mafate', 'ex_passerelle_dnb', 'ex_prepare_ds', 'ex_prepare_ds_repair', 'ex_ds_blanc_hybride', 'ex_tache_complexe', 'ex_devoir_commun_50', 'ex_probas_ch09', 'ex_volumes_ch10', 'ex_stats_ch08', 'ex_cosinus_ch11', 'ex_pythagore_ch02', 'ex_thales_ch07', 'ex_geo_const']);
+    const cheEx  = _avgBest(ex, ['ex_arithmetique', 'ex_taches_complexes', 'ex_stats_probas', 'ex_decortiquer', 'ex_mini_brevet', 'ex_escape_fournaise', 'ex_escape_mafate', 'ex_passerelle_dnb', 'ex_prepare_ds', 'ex_prepare_ds_repair', 'ex_auto_revenge', 'ex_ds_blanc_hybride', 'ex_tache_complexe', 'ex_devoir_commun_50', 'ex_probas_ch09', 'ex_volumes_ch10', 'ex_stats_ch08', 'ex_cosinus_ch11', 'ex_pythagore_ch02', 'ex_thales_ch07', 'ex_geo_const']);
 
     const clamp = (v) => Math.max(0, Math.min(100, Math.round(v)));
 

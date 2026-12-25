@@ -882,11 +882,13 @@
           {
             id: 's1', label: '1. Rampe / Échelle',
             gen: () => {
-              const pb = pick([
-                { q: 'Une rampe d’accès avance de <strong>4,8 m</strong> au sol pour monter un mur de <strong>1,4 m</strong>. Longueur de la rampe (en m) ?', sq: 25, ans: 5, u: 'm', isHyp: true },
-                { q: 'Une échelle de <strong>5 m</strong> est posée à <strong>3 m</strong> d’un mur vertical. Hauteur atteinte (en m) ?', sq: 16, ans: 4, u: 'm', isHyp: false },
-                { q: 'Un câble de <strong>13 m</strong> relie le sommet d’un mât à un piquet à <strong>5 m</strong> du pied. Hauteur du mât (en m) ?', sq: 144, ans: 12, u: 'm', isHyp: false }
-              ]);
+              const scP = pick(['rampe', 'echelle', 'cable']);
+              const kP = randInt(1, 3);
+              const pb = scP === 'rampe'
+                ? (() => { const sol = 4 * kP, mur = 3 * kP, h = 5 * kP; return { q: `Une rampe d’accès avance de <strong>${sol} m</strong> au sol pour monter une marche de <strong>${mur} m</strong>. Longueur de la rampe (en m) ?`, sq: h * h, ans: h, u: 'm', isHyp: true }; })()
+                : (scP === 'echelle'
+                  ? (() => { const hyp = 5 * kP, sol = 3 * kP, haut = 4 * kP; return { q: `Une échelle de <strong>${hyp} m</strong> est posée à <strong>${sol} m</strong> d’un mur vertical. Hauteur atteinte (en m) ?`, sq: haut * haut, ans: haut, u: 'm', isHyp: false }; })()
+                  : (() => { const hyp = 13 * kP, sol = 5 * kP, haut = 12 * kP; return { q: `Un câble de <strong>${hyp} m</strong> relie le sommet d’un mât à un piquet à <strong>${sol} m</strong> du pied. Hauteur du mât (en m) ?`, sq: haut * haut, ans: haut, u: 'm', isHyp: false }; })());
               return {
                 enonce: pb.q,
                 steps: [

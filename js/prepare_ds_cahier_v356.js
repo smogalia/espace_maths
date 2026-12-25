@@ -1,5 +1,5 @@
 /* ==========================================================================
- * 📘 MOTEUR « JE PRÉPARE MON D.S. » — DIDACTIQUE EXPLICITE v2 (v425)
+ * 📘 MOTEUR « JE PRÉPARE MON D.S. » — DIDACTIQUE EXPLICITE v2 (v435)
  * Alimenté par `window.PH_PREP_DS_DATA` (19/19 chapitres ★★ + Trio Excellence ★★★)
  *   • « Je regarde un exemple » : dévoilement strict 1 étape par clic (« Étape suivante »)
  *     puis bloc « Correction rédigée » vertical façon copie double (sur réglure Seyès)
@@ -231,7 +231,8 @@
     remedVal: '',
     remedSel: '',
     remedChecked: false,
-    remedOk: false
+    remedOk: false,
+    soloStreak: 0
   };
 
   function getChapters() {
@@ -829,7 +830,10 @@
       : `❌ Ce n’est pas exact.${trap ? '<br>' + trap : ''} Regarde la correction rédigée ci-dessous.`;
     beep(st.isOk ? 880 : 220, 0.14);
     announce(st.isOk ? 'C’est juste !' : 'Incorrect, lis la correction rédigée.');
-    if (!st.isOk) {
+    if (st.isOk) {
+      st.soloStreak = (st.soloStreak || 0) + 1;
+    } else {
+      st.soloStreak = 0;
       st.remedItem = getRemedForChapter(st.chId);
       st.remedVal = ''; st.remedSel = ''; st.remedChecked = false; st.remedOk = false;
     }
@@ -837,7 +841,12 @@
     render();
   }
 
+  function stopPdsTts() {
+    try { if (window.PH_TTS && typeof window.PH_TTS.stop === 'function') window.PH_TTS.stop(); } catch (e) {}
+  }
+
   function closeModal() {
+    stopPdsTts();
     const ov = document.getElementById('phPrepareDsOverlay');
     if (ov) ov.style.display = 'none';
   }
@@ -852,7 +861,7 @@
     st.tab = startTab || 'sommaire';
     st.subIdx = 0;
     st.showCourseFold = false; st.showLegacyMethod = false;
-    st.dsChecked = false; st.dsAnswers = {}; st.dsDefiChecked = false; st.dsDefiVals = {}; st.dsDefiResults = {}; st.tcLevel = 0; st.tcHintsShown = 0; st.tcVal = ''; st.tcChecked = false; st.tcOk = false; st.tcFb = '';
+    st.dsChecked = false; st.dsAnswers = {}; st.dsDefiChecked = false; st.dsDefiVals = {}; st.dsDefiResults = {}; st.soloStreak = 0; st.tcLevel = 0; st.tcHintsShown = 0; st.tcVal = ''; st.tcChecked = false; st.tcOk = false; st.tcFb = '';
     if (st.tab.startsWith('part_')) freshInstance();
     let ov = document.getElementById('phPrepareDsOverlay');
     if (!ov) {
@@ -889,7 +898,34 @@
 
     // --- 1. SOMMAIRE + MON TRAVAIL (SYNC SUPABASE) ---
     if (st.tab === 'sommaire') {
+      const partStatuses = bp.parts.map((p, idx) => {
+        const ps = (chStore.parts && chStore.parts[p.id]) || { done: 0, ok: 0 };
+        return { idx, p, ps, ok: ps.ok >= 1 };
+      });
+      const partsValidated = partStatuses.filter(x => x.ok).length;
+      const hasTc = getTacheListForChapter(chObj.id).length > 0;
+      const tcValidated = !!(chStore.tcDone || chStore.tc2Done);
+      const dsValidated = chStore.dsNote !== null && chStore.dsNote !== undefined && Number(chStore.dsNote) >= 12;
+      const totalStepsGoal = bp.parts.length + (hasTc ? 1 : 0) + 1;
+      const doneStepsGoal = partsValidated + (hasTc && tcValidated ? 1 : 0) + (dsValidated ? 1 : 0);
+      const readyPct = Math.round((doneStepsGoal / (totalStepsGoal || 1)) * 100);
+      const firstTodo = partStatuses.find(x => !x.ok);
+      const nextStepTab = firstTodo ? `part_${firstTodo.idx}` : (hasTc && !tcValidated ? 'tache' : 'ds');
+      const nextStepLabel = firstTodo
+        ? `▶️ Prochaine étape : ${firstTodo.p.title}`
+        : (hasTc && !tcValidated ? '▶️ Prochaine étape : 🧠 Tâche complexe' : (dsValidated ? '🏆 Chapitre prêt ! Refaire un D.S. blanc' : '▶️ Étape finale : 📝 Passer le D.S. blanc (/20)'));
+
       bodyHtml = `
+        <div class="pds-ready-box">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+            <div>
+              <strong style="font-size:0.94rem; color:${readyPct >= 100 ? '#15803d' : '#1e1b4b'};">${readyPct >= 100 ? '🏆 Bravo ! Tu es 100 % prêt(e) pour le D.S. !' : `🎯 Objectif « Prêt pour le D.S. » : ${doneStepsGoal} / ${totalStepsGoal} étapes (${readyPct} %)`}</strong>
+              <div style="font-size:0.78rem; color:var(--text-muted,#475569); margin-top:2px;">Valide au moins 1 exercice <strong>Seul</strong> dans chaque partie${hasTc ? ', 1 Tâche complexe' : ''} puis réussis le <strong>D.S. blanc</strong> (≥ 12/20).</div>
+            </div>
+            <button type="button" class="btn ${readyPct >= 100 ? 'btn-success' : 'btn-primary'}" style="font-weight:900; padding:7px 14px; font-size:0.82rem;" onclick="window.PH_PREP_DS_356._tab('${nextStepTab}')">${esc(nextStepLabel)}</button>
+          </div>
+          <div class="pds-ready-bar"><div class="pds-ready-fill" style="width:${readyPct}%;"></div></div>
+        </div>
         <div class="pds-retain-box">
           <strong style="color:#1e3a8a;">À retenir</strong>
           <div style="margin-top:4px;">${bp.retenir}</div>
@@ -957,9 +993,12 @@
     else if (st.tab === 'cours') {
       const secs = Array.isArray(bp.coursSections) ? bp.coursSections : [];
       bodyHtml = `
-        <h3 class="pds-cahier-h3">Cours • ${esc(chObj.title)}</h3>
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+          <h3 class="pds-cahier-h3" style="margin:0;">Cours • ${esc(chObj.title)}</h3>
+          <button type="button" class="ph-tts-inline-btn" data-tts-label="🔊 Écouter le cours" data-tts-stop-label="⏹️ Stop" onclick="window.PH_TTS && window.PH_TTS.speakElement('#phPdsCoursSpeak', this)">🔊 Écouter le cours</button>
+        </div>
         ${secs.length
-          ? `<div style="display:flex; flex-direction:column; gap:14px;">${secs.map(renderCourseSectionHtml).join('')}</div>`
+          ? `<div id="phPdsCoursSpeak" style="display:flex; flex-direction:column; gap:14px;">${secs.map(renderCourseSectionHtml).join('')}</div>`
           : `<div class="pds-retain-box"><strong style="color:#1e3a8a;">À retenir</strong><div style="margin-top:4px;">${bp.retenir}</div></div>`}
         <button type="button" class="pds-fold-btn" onclick="window.PH_PREP_DS_356._toggleLegacy()">${st.showLegacyMethod ? '▼' : '▶'} Voir aussi la Fiche Méthode illustrée complète du chapitre</button>
         ${st.showLegacyMethod || !secs.length ? `<div class="cahier-method-wrap">${chObj.methodSheetHtml || ''}</div>` : ''}`;
@@ -983,9 +1022,12 @@
           <div class="pds-exo-card" style="border-left-color:#15803d;">
             <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; margin-bottom:6px;">
               <span style="font-size:0.74rem; font-weight:900; color:#15803d; text-transform:uppercase;">👀 Exemple guidé étape par étape</span>
-              <button type="button" class="btn btn-secondary" style="padding:3px 9px; font-size:0.75rem;" onclick="window.PH_PREP_DS_356.newEx()">🎲 Autre exemple</button>
+              <div style="display:flex; gap:5px; align-items:center; flex-wrap:wrap;">
+                <button type="button" class="ph-tts-inline-btn" data-tts-label="🔊 Écouter" data-tts-stop-label="⏹️ Stop" onclick="window.PH_TTS && window.PH_TTS.speakElement('#phPdsExoSpeak', this)">🔊 Écouter</button>
+                <button type="button" class="btn btn-secondary" style="padding:3px 9px; font-size:0.75rem;" onclick="window.PH_PREP_DS_356.newEx()">🎲 Autre exemple</button>
+              </div>
             </div>
-            <div style="font-weight:800; font-size:0.98rem; margin-bottom:8px; line-height:1.45;">${inst.enonce}</div>
+            <div id="phPdsExoSpeak" style="font-weight:800; font-size:0.98rem; margin-bottom:8px; line-height:1.45;">${inst.enonce}</div>
             ${inst.svg ? `<div style="text-align:center; margin:6px 0;">${inst.svg}</div>` : ''}
             ${steps.slice(0, st.exRevealN).map((sp, i) => {
               const rawAns = sp.displayAns || (Array.isArray(sp.ans) ? (sp.kind === 'list' ? sp.ans.join(' ; ') : sp.ans[0]) : sp.ans);
@@ -1015,9 +1057,12 @@
           <div class="pds-exo-card">
             <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">
               <span style="font-size:0.74rem; font-weight:900; color:#15803d; text-transform:uppercase;">🤝 Je m’entraîne avec de l’aide</span>
-              <button type="button" class="btn btn-secondary" style="padding:3px 9px; font-size:0.74rem;" onclick="window.PH_PREP_DS_356.newEx()">🎲 Autre exercice</button>
+              <div style="display:flex; gap:5px; align-items:center; flex-wrap:wrap;">
+                <button type="button" class="ph-tts-inline-btn" data-tts-label="🔊 Écouter" data-tts-stop-label="⏹️ Stop" onclick="window.PH_TTS && window.PH_TTS.speakElement('#phPdsExoSpeak', this)">🔊 Écouter</button>
+                <button type="button" class="btn btn-secondary" style="padding:3px 9px; font-size:0.74rem;" onclick="window.PH_PREP_DS_356.newEx()">🎲 Autre exercice</button>
+              </div>
             </div>
-            <div style="font-size:0.98rem; font-weight:800; margin:6px 0 8px;">${inst.enonce}</div>
+            <div id="phPdsExoSpeak" style="font-size:0.98rem; font-weight:800; margin:6px 0 8px;">${inst.enonce}</div>
             ${inst.svg ? `<div style="text-align:center; margin:6px 0;">${inst.svg}</div>` : ''}
 
             ${st.stepDoneLog.map((lg) => `
@@ -1064,11 +1109,14 @@
         workArea = `
           <div class="pds-exo-card">
             <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">
-              <span style="font-size:0.74rem; font-weight:900; color:#1e3a8a; text-transform:uppercase;">🎯 Je m’entraîne seul (+25 XP • Mon travail)</span>
-              <button type="button" class="btn btn-secondary" style="padding:3px 9px; font-size:0.74rem;" onclick="window.PH_PREP_DS_356.newEx()">🎲 Autre exercice</button>
+              <span style="font-size:0.74rem; font-weight:900; color:#1e3a8a; text-transform:uppercase;">🎯 Je m’entraîne seul (+25 XP)${st.soloStreak >= 2 ? ` &nbsp;<span class="auto-streak-pill">🔥 ${st.soloStreak} d’affilée !</span>` : ''}</span>
+              <div style="display:flex; gap:5px; align-items:center; flex-wrap:wrap;">
+                <button type="button" class="ph-tts-inline-btn" data-tts-label="🔊 Écouter" data-tts-stop-label="⏹️ Stop" onclick="window.PH_TTS && window.PH_TTS.speakElement('#phPdsExoSpeak', this)">🔊 Écouter</button>
+                <button type="button" class="btn btn-secondary" style="padding:3px 9px; font-size:0.74rem;" onclick="window.PH_PREP_DS_356.newEx()">🎲 Autre exercice</button>
+              </div>
             </div>
             <div class="pds-paper-note">✏️ Écris les étapes du calcul sur ton cahier, puis saisis seulement ta réponse.</div>
-            <div style="font-size:0.99rem; font-weight:800; margin:6px 0 6px;">${inst.enonce}</div>
+            <div id="phPdsExoSpeak" style="font-size:0.99rem; font-weight:800; margin:6px 0 6px;">${inst.enonce}</div>
             ${inst.svg ? `<div style="text-align:center; margin:6px 0;">${inst.svg}</div>` : ''}
             <div style="font-size:0.92rem; font-weight:700; margin:6px 0 8px;">${inst.finalQ}</div>
             ${fk === 'select' ? `
@@ -1168,12 +1216,17 @@
           <div class="pds-exo-card" style="border-left-color:#6d28d9;">
             <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; margin-bottom:6px;">
               <span class="passport-pill" style="background:#f5f3ff; color:#5b21b6; font-size:0.75rem;">Compétences : ${esc(tc.skills)}</span>
-              <span class="passport-pill" style="background:#dcfce7; color:#14532d; font-size:0.75rem;">Récompense actuelle : +${xpNow} XP</span>
+              <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
+                <button type="button" class="ph-tts-inline-btn" data-tts-label="🔊 Écouter l’énoncé" data-tts-stop-label="⏹️ Stop" onclick="window.PH_TTS && window.PH_TTS.speakElement('#phPdsTacheSpeak', this)">🔊 Écouter l’énoncé</button>
+                <span class="passport-pill" style="background:#dcfce7; color:#14532d; font-size:0.75rem;">Récompense actuelle : +${xpNow} XP</span>
+              </div>
             </div>
             <div class="pds-paper-note">✏️ Cherche et rédige ta démarche complète sur ton cahier. Ne débloque un coup de pouce que si tu es vraiment bloqué !</div>
-            <div style="font-size:0.95rem; line-height:1.5; margin:8px 0;">${tc.intro}</div>
-            ${tc.docHtml ? `<div style="margin:8px 0;">${tc.docHtml}</div>` : ''}
-            <div class="pds-tache-q">🎯 ${tc.question}</div>
+            <div id="phPdsTacheSpeak">
+              <div style="font-size:0.95rem; line-height:1.5; margin:8px 0;">${tc.intro}</div>
+              ${tc.docHtml ? `<div style="margin:8px 0;">${tc.docHtml}</div>` : ''}
+              <div class="pds-tache-q">🎯 ${tc.question}</div>
+            </div>
 
             ${st.tcHintsShown > 0 ? `
               <div style="display:flex; flex-direction:column; gap:6px; margin:8px 0;">
@@ -1207,9 +1260,10 @@
           <button type="button" class="pds-posture-btn ${st.dsSub === 'B' ? 'is-on' : ''}" onclick="window.PH_PREP_DS_356._dsSub('B')">Sujet B</button>
           <button type="button" class="pds-posture-btn ${st.dsAdapted ? 'is-on' : ''}" style="${st.dsAdapted ? 'background:#0284c7; border-color:#0284c7;' : 'border-color:#0284c7; color:#0369a1;'}" onclick="window.PH_PREP_DS_356._toggleDsAdapted()" title="Ajoute la Boîte à outils du chapitre et un coup de pouce méthodologique sous chaque exercice (écran + impression A4)">${st.dsAdapted ? '🤝 Coup de pouce (Adapté) : ON' : '🤝 Mode Coup de pouce (Adapté)'}</button>
           <button type="button" class="btn btn-secondary" style="font-weight:800;" onclick="window.PH_PREP_DS_356.printDs()">🖨️ Imprimer ${st.dsAdapted ? 'Sujet Adapté' : 'le sujet'}</button>
+          <button type="button" class="ph-tts-inline-btn" data-tts-label="🔊 Écouter le sujet" data-tts-stop-label="⏹️ Stop" onclick="window.PH_TTS && window.PH_TTS.speakElement('#phPdsDsSpeak', this)">🔊 Écouter le sujet</button>
         </div>
 
-        <div class="pds-ds-sheet">
+        <div class="pds-ds-sheet" id="phPdsDsSpeak">
           <div style="border-bottom:1.5px solid #cbd5e1; padding-bottom:8px; margin-bottom:10px;">
             <strong style="font-size:1.02rem; color:#1e3a8a;">D.S. blanc • ${esc(chObj.title)} • Sujet ${st.dsSub} (${nbItems} questions)</strong>
             <div style="font-size:0.83rem; color:var(--text-muted,#334155); margin-top:3px;">
@@ -1295,7 +1349,16 @@
           <div style="font-size:0.78rem; font-weight:700; color:var(--text-muted,#475569);">Je prépare mon D.S. • ${bp.parts.length} parties${bp.isExcellence ? ' (Excellence ★★★ • Générateurs infinis & Rédaction Seyès)' : (bp.isDeep ? ' (Approfondi ★★ • D.S. 50–55 min)' : '')}</div>
         </div>
         <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
-          <select class="hub-select" style="max-width:230px; font-size:0.78rem;" aria-label="Choisir un chapitre" onchange="window.PH_PREP_DS_356.open(this.value, 'sommaire')">
+          ${(() => {
+            const curDs = st.tab === 'ds' ? (bp.ds[st.dsSub] || bp.ds.A) : null;
+            const calcBlocked = !!(curDs && /interdit/i.test(String(curDs.calc || '')));
+            const calcBtn = calcBlocked
+              ? `<span class="passport-pill" style="background:#fee2e2; color:#991b1b; font-size:0.72rem;" title="Calculatrice interdite sur ce D.S. blanc">🚫 Sans calc.</span>`
+              : `<button type="button" class="btn btn-secondary" style="padding:4px 8px; font-size:0.78rem;" title="Ouvrir la calculatrice collège" onclick="if(typeof toggleCalc==='function') toggleCalc();">🧮</button>`;
+            const scratchBtn = `<button type="button" class="btn btn-secondary" style="padding:4px 8px; font-size:0.78rem;" title="Ouvrir le brouillon / annotation" onclick="if(typeof window.openStudentScratchpad==='function') window.openStudentScratchpad(); else if(typeof toggleDrawing==='function') toggleDrawing();">✏️</button>`;
+            return calcBtn + scratchBtn;
+          })()}
+          <select class="hub-select" style="max-width:210px; font-size:0.78rem;" aria-label="Choisir un chapitre" onchange="window.PH_PREP_DS_356.open(this.value, 'sommaire')">
             ${chs.map(c => {
               const d = window.PH_PREP_DS_DATA && window.PH_PREP_DS_DATA[c.id];
               const stars = d && d.isExcellence ? '★★★ ' : (d && d.isDeep ? '★★ ' : '');
@@ -1323,7 +1386,7 @@
     close: closeModal,
     printDs: printDsPaperA4,
     verifyDs,
-    newEx: () => { freshInstance(); render(); },
+    newEx: () => { stopPdsTts(); freshInstance(); render(); },
     checkStep: () => validateStepOrSolo(),
     pickChoice: (idx) => {
       if (!st.curInst) return;
@@ -1354,12 +1417,13 @@
       render();
     },
     _tab: (t) => {
+      stopPdsTts();
       st.tab = t; st.subIdx = 0; st.showCourseFold = false;
       if (t.startsWith('part_')) freshInstance();
       render();
     },
-    _sub: (si) => { st.subIdx = si; freshInstance(); render(); },
-    _posture: (p) => { st.posture = p; freshInstance(); render(); },
+    _sub: (si) => { stopPdsTts(); st.subIdx = si; freshInstance(); render(); },
+    _posture: (p) => { stopPdsTts(); st.posture = p; freshInstance(); render(); },
     _setSel: (v) => { st.selVal = v; },
     _nextExStep: () => { st.exRevealN++; render(); },
     _toggleCourse: () => { st.showCourseFold = !st.showCourseFold; render(); },
@@ -1374,10 +1438,10 @@
     checkRemed,
     _insSym: insertSymInInput,
     _setRemedSel: (v) => { st.remedSel = v; },
-    _tcLvl: (lvl) => { st.tcLevel = lvl; st.tcHintsShown = 0; st.tcVal = ''; st.tcChecked = false; st.tcOk = false; st.tcFb = ''; render(); },
+    _tcLvl: (lvl) => { stopPdsTts(); st.tcLevel = lvl; st.tcHintsShown = 0; st.tcVal = ''; st.tcChecked = false; st.tcOk = false; st.tcFb = ''; render(); },
     _tcPrintHints: (on) => { st.tcPrintHints = !!on; },
     _toggleDsAdapted: () => { st.dsAdapted = !st.dsAdapted; render(); },
-    _dsSub: (s) => { st.dsSub = s; st.dsChecked = false; st.dsAnswers = {}; st.dsDefiChecked = false; st.dsDefiVals = {}; st.dsDefiResults = {}; render(); },
+    _dsSub: (s) => { stopPdsTts(); st.dsSub = s; st.dsChecked = false; st.dsAnswers = {}; st.dsDefiChecked = false; st.dsDefiVals = {}; st.dsDefiResults = {}; render(); },
     _dsVal: (k, v) => { st.dsAnswers[k] = v; },
     _dsChk: (key, val, on) => {
       const isNone = /aucun/i.test(val);

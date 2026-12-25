@@ -317,10 +317,10 @@
           {
             id: 's1', label: '1. Applications géométriques',
             gen: () => {
-              const sc = pick([
-                { q: 'Un triangle isocèle ABC (AB = AC) a ses angles à la base égaux à <strong>65°</strong>. La hauteur [AH] le coupe en deux triangles rectangles égaux. Combien mesure <strong>∠BAH</strong> (en °) ?', ans: 25, u: '°', exp: 'Dans ABH rectangle en H : 90° − 65° = 25°.' },
-                { q: 'Deux triangles rectangles égaux ont pour côtés droits <strong>6 cm et 8 cm</strong>. Quelle est l’aire TOTALE (en cm²) des deux triangles réunis ?', ans: 48, u: 'cm²', exp: '2 × (6 × 8 ÷ 2) = 6 × 8 = 48 cm².' }
-              ]);
+              const useIso = Math.random() < 0.5;
+              const sc = useIso
+                ? (() => { const baseA = randInt(52, 78), topH = 90 - baseA; return { q: `Un triangle isocèle ABC (AB = AC) a ses angles à la base égaux à <strong>${baseA}°</strong>. La hauteur [AH] le coupe en deux triangles rectangles égaux. Combien mesure <strong>∠BAH</strong> (en °) ?`, ans: topH, u: '°', exp: `Dans ABH rectangle en H : 90° − ${baseA}° = ${topH}°.` }; })()
+                : (() => { const c1 = randInt(4, 11), c2 = randInt(5, 12), totA = c1 * c2; return { q: `Deux triangles rectangles égaux ont pour côtés droits <strong>${c1} cm et ${c2} cm</strong>. Quelle est l’aire TOTALE (en cm²) des deux triangles réunis ?`, ans: totA, u: 'cm²', exp: `2 × (${c1} × ${c2} ÷ 2) = ${c1} × ${c2} = ${totA} cm².` }; })();
               return {
                 enonce: sc.q,
                 steps: [
@@ -712,10 +712,10 @@
           {
             id: 's2', label: '2. Fonction de tarif',
             gen: () => {
-              const sc = pick([
-                { q: 'Une salle de sport demande <strong>12 € d’inscription + 3 € par séance</strong> : f(x) = 3x + 12. Pour <strong>42 €</strong>, combien de séances peut-on faire ?', ans: 10, u: 'places', exp: '3x + 12 = 42 → 3x = 30 → 10 séances.' },
-                { q: 'Un cinéma vend la place <strong>8 €</strong> : p(x) = 8x. Quel est l’antécédent de <strong>56</strong> ?', ans: 7, u: 'places', exp: '8x = 56 → x = 7 places.' }
-              ]);
+              const hasFix = Math.random() < 0.6;
+              const sc = hasFix
+                ? (() => { const fix = randInt(8, 25), unit = randInt(3, 7), x = randInt(4, 12), tot = unit * x + fix; return { q: `Une salle de sport demande <strong>${fix} € d’inscription + ${unit} € par séance</strong> : f(x) = ${unit}x + ${fix}. Pour <strong>${tot} €</strong>, combien de séances peut-on faire ?`, ans: x, u: 'séances', exp: `${unit}x + ${fix} = ${tot} → ${unit}x = ${tot - fix} → ${x} séances.` }; })()
+                : (() => { const unit = randInt(6, 12), x = randInt(4, 12), tot = unit * x; return { q: `Un cinéma vend la place <strong>${unit} €</strong> : p(x) = ${unit}x. Quel est l’antécédent de <strong>${tot}</strong> ?`, ans: x, u: 'places', exp: `${unit}x = ${tot} → x = ${x} places.` }; })();
               return {
                 enonce: sc.q,
                 steps: [
@@ -1306,11 +1306,10 @@
           {
             id: 's2', label: '2. Multiplicative & Spirale',
             gen: () => {
-              const sc = pick([
-                { q: 'mettre C à 2 ; répéter 4 fois [ mettre C à (C × 2) ]. Valeur finale de C ?', steps: '2 → 4 → 8 → 16 → 32', ans: 32, u: '' },
-                { q: 'Spirale : mettre L à 20 ; répéter 4 fois [ avancer de L ; tourner de 90° ; ajouter 10 à L ]. Longueur TOTALE tracée (en pas) ?', steps: '20 + 30 + 40 + 50 = 140', ans: 140, u: 'pas' },
-                { q: 'Spirale : mettre L à 10 ; répéter 5 fois [ avancer de L ; tourner de 90° ; ajouter 10 à L ]. Longueur TOTALE tracée (en pas) ?', steps: '10 + 20 + 30 + 40 + 50 = 150', ans: 150, u: 'pas' }
-              ]);
+              const isMul = Math.random() < 0.4;
+              const sc = isMul
+                ? (() => { const c0 = randInt(1, 4), rep = randInt(3, 5); const seq = [c0]; for (let k = 0; k < rep; k++) seq.push(seq[seq.length - 1] * 2); return { q: `mettre C à ${c0} ; répéter ${rep} fois [ mettre C à (C × 2) ]. Valeur finale de C ?`, steps: seq.join(' → '), ans: seq[seq.length - 1], u: '' }; })()
+                : (() => { const l0 = randInt(1, 3) * 10, stepL = pick([5, 10]), rep = randInt(4, 6); const segs = Array.from({ length: rep }, (_, i) => l0 + i * stepL); const tot = segs.reduce((a, b) => a + b, 0); return { q: `Spirale : mettre L à ${l0} ; répéter ${rep} fois [ avancer de L ; tourner de 90° ; ajouter ${stepL} à L ]. Longueur TOTALE tracée (en pas) ?`, steps: `${segs.join(' + ')} = ${tot}`, ans: tot, u: 'pas' }; })();
               return {
                 enonce: sc.q,
                 steps: [

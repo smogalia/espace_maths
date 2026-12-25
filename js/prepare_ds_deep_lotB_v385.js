@@ -932,12 +932,12 @@
           {
             id: 's1', label: '1. m³ / cm³ ⇄ Litres',
             gen: () => {
-              const sc = pick([
-                { q: 'Convertis <strong>0,35 m³</strong> en <strong>litres (L)</strong> :', rule: '× 1 000', ans: '350', u: 'L' },
-                { q: 'Convertis <strong>4 500 cm³</strong> en <strong>litres (L)</strong> :', rule: '÷ 1 000', ans: '4.5', u: 'L' },
-                { q: 'Convertis <strong>2,5 L</strong> en <strong>cm³</strong> :', rule: '× 1 000', ans: '2500', u: 'cm³' },
-                { q: 'Convertis <strong>1,8 m³</strong> en <strong>litres (L)</strong> :', rule: '× 1 000', ans: '1800', u: 'L' }
-              ]);
+              const cKind = pick(['m3_L', 'cm3_L', 'L_cm3']);
+              const sc = cKind === 'm3_L'
+                ? (() => { const v = randInt(12, 95) / 20; return { q: `Convertis <strong>${fmtFr(v)} m³</strong> en <strong>litres (L)</strong> :`, rule: '× 1 000', ans: String(Math.round(v * 1000)), u: 'L' }; })()
+                : (cKind === 'cm3_L'
+                  ? (() => { const v = randInt(12, 85) * 100; return { q: `Convertis <strong>${v.toLocaleString('fr-FR')} cm³</strong> en <strong>litres (L)</strong> :`, rule: '÷ 1 000', ans: String(v / 1000), u: 'L' }; })()
+                  : (() => { const v = randInt(12, 65) / 10; return { q: `Convertis <strong>${fmtFr(v)} L</strong> en <strong>cm³</strong> :`, rule: '× 1 000', ans: String(Math.round(v * 1000)), u: 'cm³' }; })());
               return {
                 enonce: sc.q,
                 steps: [
@@ -1237,12 +1237,14 @@
           {
             id: 's1', label: '1. Polygones & Rosaces',
             gen: () => {
-              const sc = pick([
-                { name: 'hexagone régulier (6 sommets)', n: 6, step: 60, crans: 2, ang: 120 },
-                { name: 'octogone régulier (8 sommets)', n: 8, step: 45, crans: 3, ang: 135 },
-                { name: 'pentagone régulier (5 sommets)', n: 5, step: 72, crans: 2, ang: 144 },
-                { name: 'horloge (12 heures)', n: 12, step: 30, crans: 4, ang: 120 }
+              const poly = pick([
+                { name: 'hexagone régulier (6 sommets)', n: 6, step: 60 },
+                { name: 'octogone régulier (8 sommets)', n: 8, step: 45 },
+                { name: 'pentagone régulier (5 sommets)', n: 5, step: 72 },
+                { name: 'horloge (12 heures)', n: 12, step: 30 }
               ]);
+              const crans = randInt(2, Math.min(5, poly.n - 1));
+              const sc = { name: poly.name, n: poly.n, step: poly.step, crans, ang: crans * poly.step };
               return {
                 enonce: `Dans un(e) <strong>${sc.name}</strong> de centre O, on fait tourner un motif de <strong>${sc.crans} crans</strong> autour de O. Quel est l’angle de rotation (en °) ?`,
                 steps: [
@@ -1259,11 +1261,12 @@
           {
             id: 's2', label: '2. Rotation 90° & 180° en repère',
             gen: () => {
-              const sc = pick([
-                { q: 'On applique une <strong>symétrie centrale (180°)</strong> de centre O(0;0) au point P(3 ; −2). Quelle est l’abscisse x′ de P′ ?', ans: -3, exp: '(x ; y) → (−x ; −y) → P′(−3 ; 2) → x′ = −3.' },
-                { q: 'On applique une <strong>rotation de 90° anti-horaire (↺)</strong> autour de O(0;0) à A(4 ; 0). Quelle est l’ordonnée y′ de A′ ?', ans: 4, exp: 'A(4 ; 0) pivote de 90° vers le haut → A′(0 ; 4) → y′ = 4.' },
-                { q: 'On applique une <strong>rotation de 90° horaire (↻)</strong> autour de O(0;0) à A(5 ; 0). Quelle est l’ordonnée y′ de A′ ?', ans: -5, exp: 'A(5 ; 0) pivote de 90° vers le bas → A′(0 ; −5) → y′ = −5.' }
-              ]);
+              const rMode = pick(['sym180', 'rot90ccw', 'rot90cw']);
+              const sc = rMode === 'sym180'
+                ? (() => { const rx = (Math.random() < 0.5 ? -1 : 1) * randInt(2, 7), ry = (Math.random() < 0.5 ? -1 : 1) * randInt(2, 7); return { q: `On applique une <strong>symétrie centrale (180°)</strong> de centre O(0;0) au point P(${fmtS(rx)} ; ${fmtS(ry)}). Quelle est l’abscisse x′ de P′ ?`, ans: -rx, exp: `(x ; y) → (−x ; −y) → P′(${fmtS(-rx)} ; ${fmtS(-ry)}) → x′ = ${fmtS(-rx)}.` }; })()
+                : (rMode === 'rot90ccw'
+                  ? (() => { const ra = randInt(2, 8); return { q: `On applique une <strong>rotation de 90° anti-horaire (↺)</strong> autour de O(0;0) à A(${ra} ; 0). Quelle est l’ordonnée y′ de A′ ?`, ans: ra, exp: `A(${ra} ; 0) pivote de 90° vers le haut → A′(0 ; ${ra}) → y′ = ${ra}.` }; })()
+                  : (() => { const ra = randInt(2, 8); return { q: `On applique une <strong>rotation de 90° horaire (↻)</strong> autour de O(0;0) à A(${ra} ; 0). Quelle est l’ordonnée y′ de A′ ?`, ans: -ra, exp: `A(${ra} ; 0) pivote de 90° vers le bas → A′(0 ; −${ra}) → y′ = −${ra}.` }; })());
               return {
                 enonce: sc.q,
                 steps: [
@@ -1591,11 +1594,10 @@
           {
             id: 's2', label: '2. Distance d & Durée t',
             gen: () => {
-              const sc = pick([
-                { ask: 'd', q: 'Un scooter roule à <strong>45 km/h</strong> pendant <strong>1 h 20 min</strong> (= 4/3 h). Distance parcourue (en km) ?', ans: 60, u: 'km', exp: '45 × (80/60) = 60 km.' },
-                { ask: 't', q: 'Une voiture roule à <strong>80 km/h</strong> sur <strong>120 km</strong>. Quelle durée (en <strong>minutes</strong>) dure le trajet ?', ans: 90, u: 'min', exp: '120 ÷ 80 = 1,5 h = 90 min.' },
-                { ask: 't', q: 'Combien de <strong>minutes</strong> faut-il pour parcourir <strong>45 km</strong> à <strong>90 km/h</strong> ?', ans: 30, u: 'min', exp: '45 ÷ 90 = 0,5 h = 30 min.' }
-              ]);
+              const askD = Math.random() < 0.45;
+              const sc = askD
+                ? (() => { const v = randInt(3, 10) * 12, mins = pick([75, 90, 105, 120, 150]), h = Math.floor(mins / 60), m = mins % 60, d = Math.round(v * mins / 60); return { ask: 'd', q: `Un véhicule roule à <strong>${v} km/h</strong> pendant <strong>${h} h ${m ? m + ' min' : ''}</strong>. Distance parcourue (en km) ?`, ans: d, u: 'km', exp: `${v} × (${mins}/60) = ${d} km.` }; })()
+                : (() => { const v = randInt(4, 12) * 10, mins = pick([30, 45, 75, 90, 105]), d = Math.round(v * mins / 60); return { ask: 't', q: `Une voiture roule à <strong>${v} km/h</strong> sur <strong>${d} km</strong>. Combien de <strong>minutes</strong> dure le trajet ?`, ans: mins, u: 'min', exp: `${d} ÷ ${v} = ${fmtFr(mins / 60)} h = ${mins} min.` }; })();
               return {
                 enonce: sc.q,
                 steps: [
@@ -1701,9 +1703,11 @@
           {
             id: 's1', label: '1. Aller-retour / 2 tronçons',
             gen: () => {
+              const k2s = randInt(1, 3);
               const sc = pick([
-                { q: 'Une voiture fait <strong>120 km à 60 km/h</strong> (2 h), puis <strong>120 km à 120 km/h</strong> (1 h). Quelle est sa vitesse moyenne sur les 240 km (en km/h) ?', dt: 240, tt: 3, ans: 80, trap: '90' },
-                { q: 'Un cycliste monte <strong>12 km à 12 km/h</strong> (1 h), puis redescend <strong>12 km à 36 km/h</strong> (20 min). Vitesse moyenne sur l’aller-retour (en km/h) ?', dt: 24, tt: 1.333, ans: 18, trap: '24' }
+                { q: `Une voiture fait <strong>${60 * k2s} km à 30 km/h</strong> (${2 * k2s} h), puis <strong>${60 * k2s} km à 60 km/h</strong> (${k2s} h). Vitesse moyenne globale (en km/h) ?`, dt: 120 * k2s, tt: 3 * k2s, ans: 40, trap: '45' },
+                { q: `Une voiture fait <strong>${120 * k2s} km à 60 km/h</strong> (${2 * k2s} h), puis <strong>${120 * k2s} km à 120 km/h</strong> (${k2s} h). Vitesse moyenne globale (en km/h) ?`, dt: 240 * k2s, tt: 3 * k2s, ans: 80, trap: '90' },
+                { q: `Un cycliste monte <strong>${12 * k2s} km à 12 km/h</strong> (${k2s} h), puis redescend <strong>${12 * k2s} km à 36 km/h</strong> (${20 * k2s} min). Vitesse moyenne globale (en km/h) ?`, dt: 24 * k2s, tt: `${4 * k2s}/3`, ans: 18, trap: '24' }
               ]);
               return {
                 enonce: sc.q,
@@ -1714,7 +1718,7 @@
                 finalQ: 'Vitesse moyenne globale (en km/h) :',
                 finalKind: 'num', finalAns: String(sc.ans), finalUnit: 'km/h',
                 finalTraps: [{ match: sc.trap, msg: `⚠️ Piège classique ! On ne fait PAS la moyenne des deux vitesses (${sc.trap}) : on divise la distance totale (${sc.dt} km) par le temps total !` }],
-                corrLines: ['Pour une vitesse moyenne globale, on divise toujours la distance TOTALE par le temps TOTAL :', `v = ${fr(sc.dt, sc.dt === 240 ? '3' : '4/3')} = ${sc.ans} km/h.`],
+                corrLines: ['Pour une vitesse moyenne globale, on divise toujours la distance TOTALE par le temps TOTAL :', `v = ${fr(sc.dt, sc.tt)} = ${sc.ans} km/h.`],
                 finalExp: `Distance totale (${sc.dt} km) ÷ Temps total = <strong>${sc.ans} km/h</strong>.`
               };
             }

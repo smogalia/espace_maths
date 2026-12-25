@@ -773,7 +773,10 @@ const EX_STORAGE_PREFIX = 'paul_hermann_exerciceur_v1_';
       remainingSec: 1200,
       timedOut: false,
       timerHandle: null,
-      validationCode: ''
+      validationCode: '',
+      streak: 0,
+      revengeMode: false,
+      revengeWon: 0
     };
 
     function computeAutoChecksum(exCode, okCount, pct, dateKey) {
@@ -947,6 +950,9 @@ const EX_STORAGE_PREFIX = 'paul_hermann_exerciceur_v1_';
       autoQuiz.remainingSec = 1200; // 20 min pour le DNB
       autoQuiz.timedOut = false;
       autoQuiz.validationCode = '';
+      autoQuiz.streak = 0;
+      autoQuiz.revengeMode = false;
+      autoQuiz.revengeWon = 0;
 
       autoQuiz.timerHandle = setInterval(() => {
         autoQuiz.elapsedSec = Math.floor((Date.now() - autoQuiz.startTime) / 1000);
@@ -992,18 +998,76 @@ const EX_STORAGE_PREFIX = 'paul_hermann_exerciceur_v1_';
       renderAutoPanel();
     }
 
-    function recordAutoResult(isCorrect) {
-      const q = autoQuiz.questions[autoQuiz.idx];
-      if (isCorrect) autoQuiz.okCount++;
-      const lMove = updateLeitnerItem(q.n, !!isCorrect);
-      if (!isCorrect) addErrorNotebookItem({ key: `auto_${q.n}`, source: `Automatisme #${q.n}`, title: q.title, autoNum: q.n, question: q.question, answer: q.answer, detail: q.detail || '' });
-      autoQuiz.history.push({ ...q, ok: !!isCorrect, draft: autoQuiz.draftValue, lMove });
-      autoQuiz.idx++;
+    function insertAutoQuickSym(sym) {
+      const inp = document.getElementById('autoDraftInput');
+      if (!inp || inp.disabled) return;
+      const start = typeof inp.selectionStart === 'number' ? inp.selectionStart : inp.value.length;
+      const end = typeof inp.selectionEnd === 'number' ? inp.selectionEnd : inp.value.length;
+      let nextVal = inp.value, nextPos = start;
+      if (sym === '__BS__') {
+        if (start !== end) { nextVal = inp.value.slice(0, start) + inp.value.slice(end); nextPos = start; }
+        else if (start > 0) { nextVal = inp.value.slice(0, start - 1) + inp.value.slice(end); nextPos = start - 1; }
+      } else {
+        nextVal = inp.value.slice(0, start) + sym + inp.value.slice(end);
+        nextPos = start + sym.length;
+      }
+      inp.value = nextVal;
+      inp.focus();
+      try { inp.setSelectionRange(nextPos, nextPos); } catch (e) {}
+    }
+
+    function takeAutoRevenge() {
+      const cur = autoQuiz.questions[autoQuiz.idx];
+      if (!cur || autoQuiz.mode === 'dnb' || cur._hadRevenge) return;
+      const tpl = (AUTOMATISMES_BANK || []).find(it => Number(it.n) === Number(cur.n));
+      if (!tpl || typeof tpl.gen !== 'function') return;
+      let fresh = tpl.gen();
+      for (let t = 0; t < 4 && fresh.question === cur.question; t++) fresh = tpl.gen();
+      autoQuiz.questions[autoQuiz.idx] = {
+        ...cur,
+        question: fresh.question,
+        answer: fresh.answer,
+        detail: fresh.detail || '',
+        _hadRevenge: true
+      };
+      autoQuiz.revengeMode = true;
       autoQuiz.revealed = false;
       autoQuiz.draftValue = '';
       autoQuiz.autoMatched = false;
       autoQuiz.evalRes = null;
       autoQuiz.hintLvl = 0;
+      if (window.PH_TTS && window.PH_TTS.stop) window.PH_TTS.stop();
+      renderAutoPanel();
+    }
+
+    function recordAutoResult(isCorrect) {
+      const q = autoQuiz.questions[autoQuiz.idx];
+      const wasRevenge = !!autoQuiz.revengeMode;
+      if (isCorrect) {
+        autoQuiz.okCount++;
+        autoQuiz.streak = (autoQuiz.streak || 0) + 1;
+        if (wasRevenge) {
+          autoQuiz.revengeWon = (autoQuiz.revengeWon || 0) + 1;
+          try {
+            if (typeof saveLocalExStats === 'function') saveLocalExStats('ex_auto_revenge', 15, 100);
+            if (window.PH_CLOUD && window.PH_CLOUD.logActivity) window.PH_CLOUD.logActivity('AUTO_REVENGE', `AUTO_${q.n}`, 1, 1, 100);
+            if (typeof renderPassportBar === 'function') renderPassportBar();
+          } catch (e) {}
+        }
+      } else {
+        autoQuiz.streak = 0;
+      }
+      const lMove = updateLeitnerItem(q.n, !!isCorrect);
+      if (!isCorrect) addErrorNotebookItem({ key: `auto_${q.n}`, source: `Automatisme #${q.n}`, title: q.title, autoNum: q.n, question: q.question, answer: q.answer, detail: q.detail || '' });
+      autoQuiz.history.push({ ...q, ok: !!isCorrect, revenge: wasRevenge && !!isCorrect, draft: autoQuiz.draftValue, lMove });
+      autoQuiz.idx++;
+      autoQuiz.revealed = false;
+      autoQuiz.revengeMode = false;
+      autoQuiz.draftValue = '';
+      autoQuiz.autoMatched = false;
+      autoQuiz.evalRes = null;
+      autoQuiz.hintLvl = 0;
+      if (window.PH_TTS && window.PH_TTS.stop) window.PH_TTS.stop();
 
       if (autoQuiz.idx >= autoQuiz.questions.length) {
         finishAutoSeries(false);
@@ -1115,18 +1179,26 @@ const EX_STORAGE_PREFIX = 'paul_hermann_exerciceur_v1_';
           <div class="auto-stage">
             <div class="auto-meta-bar">
               <span>${isDnb ? '🎓 <strong>Épreuve DNB (Sans calculatrice)</strong> • ' : (autoQuiz.mode === 'ritual' ? '🧠 <strong>Rituel 5 min</strong> • ' : '')}Question <strong>${autoQuiz.idx + 1} / ${autoQuiz.questions.length}</strong> • Item #${q.n} (P${q.period})${q.leitnerReason ? ` • <em style="color:#4f46e5;">${q.leitnerReason}</em>` : ''}</span>
-              <span>✅ ${scoreLabel} &nbsp;|&nbsp; ${timerLabel}</span>
-              <button type="button" class="btn btn-secondary" style="padding:4px 10px; font-size:0.78rem;" onclick="stopAutoTimer(); autoQuiz.phase='setup'; renderAutoPanel();">✕ Quitter</button>
+              <span>✅ ${scoreLabel}${autoQuiz.streak >= 2 ? ` &nbsp;<span class="auto-streak-pill">🔥 ${autoQuiz.streak} d’affilée !</span>` : ''} &nbsp;|&nbsp; ${timerLabel}</span>
+              <button type="button" class="btn btn-secondary" style="padding:4px 10px; font-size:0.78rem;" onclick="stopAutoTimer(); if(window.PH_TTS && window.PH_TTS.stop) window.PH_TTS.stop(); autoQuiz.phase='setup'; renderAutoPanel();">✕ Quitter</button>
             </div>
             <div class="auto-progress-bar"><div class="auto-progress-fill" style="width:${pctProg}%;"></div></div>
-            <div style="font-size:0.8rem; font-weight:800; color:#4f46e5; text-transform:uppercase;">${escapeHtml(q.title)}</div>
-            <div class="auto-question-box">${q.question}</div>
+            ${autoQuiz.revengeMode ? `<div class="auto-revenge-banner">🔁 <strong>MODE REVANCHE (+15 XP)</strong> — Même notion, nouveaux nombres : montre que tu as compris le truc !</div>` : ''}
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; width:100%; max-width:680px;">
+              <div style="font-size:0.8rem; font-weight:800; color:#4f46e5; text-transform:uppercase;">${escapeHtml(q.title)}</div>
+              <button type="button" class="ph-tts-inline-btn" data-tts-label="🔊 Écouter" data-tts-stop-label="⏹️ Stop" onclick="window.PH_TTS && window.PH_TTS.speakElement('#autoQuestionSpeakBox', this)">🔊 Écouter</button>
+            </div>
+            <div id="autoQuestionSpeakBox" class="auto-question-box">${q.question}</div>
 
             ${!autoQuiz.revealed ? `
               ${(!isDnb && typeof window.renderGraduatedHintsBlock === 'function') ? window.renderGraduatedHintsBlock('auto', q, q.title || q.domain, autoQuiz.hintLvl, 'autoQuiz.hintLvl=(autoQuiz.hintLvl||0)+1; renderAutoPanel();') : ''}
               <div class="auto-draft-row">
-                <input type="text" id="autoDraftInput" class="auto-draft-input" placeholder="Ta réponse (sans calculatrice)" onkeydown="if(event.key==='Enter') revealAutoAnswer();">
+                <input type="text" id="autoDraftInput" ${!/[a-z]/i.test(stripHtmlToPlain(q.answer || '')) ? 'inputmode="decimal"' : ''} class="auto-draft-input" placeholder="Ta réponse (sans calculatrice)" onkeydown="if(event.key==='Enter') revealAutoAnswer();">
                 <button type="button" class="btn btn-primary" onclick="revealAutoAnswer()">✓ Vérifier</button>
+              </div>
+              <div class="pds-math-kb" style="justify-content:center;" role="group" aria-label="Touches mathématiques rapides">
+                <span class="pds-math-kb-lbl">Touches :</span>
+                ${[['−', '−'], [',', ','], ['/', '/'], ['x', 'x'], ['x²', 'x²'], ['+', '+'], ['__BS__', '⌫']].map(([v, l]) => `<button type="button" class="pds-math-key" onmousedown="event.preventDefault()" onclick="insertAutoQuickSym('${v}')">${l}</button>`).join('')}
               </div>
               <div class="ph-zap-helper-row">
                 <button type="button" class="ph-idk-link" onclick="revealAutoAnswer(true)">Je ne sais pas</button>
@@ -1144,12 +1216,14 @@ const EX_STORAGE_PREFIX = 'paul_hermann_exerciceur_v1_';
               ${autoQuiz.evalRes && autoQuiz.evalRes.diag ? (typeof window.renderDiagRepairCard === 'function' ? window.renderDiagRepairCard(autoQuiz.evalRes.diag) : `<div class="ph-diag-card"><strong>🔎 Diagnostic (${escapeHtml(autoQuiz.evalRes.diag.tag)}) :</strong> ${escapeHtml(autoQuiz.evalRes.diag.msg)}</div>`) : ''}
               <div style="display:flex; gap:10px; flex-wrap:wrap; justify-content:center;">
                 ${autoQuiz.autoMatched
-                  ? `<button type="button" class="btn btn-success" style="padding:11px 24px; font-size:0.95rem;" onclick="recordAutoResult(true)">✅ Validé ! Question suivante ${isDnb ? '(+0,5 pt)' : '→'}</button>`
+                  ? `<button type="button" class="btn btn-success" style="padding:11px 24px; font-size:0.95rem; font-weight:900;" onclick="recordAutoResult(true)">${autoQuiz.revengeMode ? '🏆 Revanche réussie (+15 XP) ! Suivante →' : `✅ Validé ! Question suivante ${isDnb ? '(+0,5 pt)' : '→'}`}</button>`
                   : (autoQuiz.evalRes && autoQuiz.evalRes.checked && !autoQuiz.evalRes.allowSelfOverride
-                    ? `<button type="button" class="btn btn-danger" style="padding:11px 22px; font-size:0.95rem;" onclick="recordAutoResult(false)">📌 Compris, question suivante →</button>
+                    ? `${(!isDnb && !q._hadRevenge) ? `<button type="button" class="btn btn-primary" style="background:#6d28d9; border-color:#6d28d9; padding:11px 22px; font-size:0.95rem; font-weight:900;" onclick="takeAutoRevenge()">🔁 Prendre ma revanche (+15 XP)</button>` : ''}
+                       <button type="button" class="btn btn-danger" style="padding:11px 20px; font-size:0.92rem;" onclick="recordAutoResult(false)">📌 Compris, suivante →</button>
                        <button type="button" class="btn btn-secondary" style="padding:9px 14px; font-size:0.8rem;" onclick="recordAutoResult(true)">Ma réponse était équivalente</button>`
                     : `<button type="button" class="btn btn-success" style="padding:11px 22px; font-size:0.95rem;" onclick="recordAutoResult(true)">✅ J'avais juste ${isDnb ? '(+0,5 pt)' : ''}</button>
-                       <button type="button" class="btn btn-danger" style="padding:11px 22px; font-size:0.95rem;" onclick="recordAutoResult(false)">❌ Je me suis trompé(e)</button>`)}
+                       ${(!isDnb && !q._hadRevenge) ? `<button type="button" class="btn btn-primary" style="background:#6d28d9; border-color:#6d28d9; padding:11px 20px; font-size:0.94rem; font-weight:900;" onclick="takeAutoRevenge()">🔁 Prendre ma revanche (+15 XP)</button>` : ''}
+                       <button type="button" class="btn btn-danger" style="padding:11px 20px; font-size:0.92rem;" onclick="recordAutoResult(false)">❌ Je me suis trompé(e)</button>`)}
               </div>
             `}
           </div>`;

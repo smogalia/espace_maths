@@ -436,7 +436,7 @@
     renderDcModal();
   }
 
-  function closeModal() { const ov = document.getElementById('phDevoirCommunOverlay'); if (ov) ov.style.display = 'none'; }
+  function closeModal() { try{ if(window.PH_TTS && window.PH_TTS.stop) window.PH_TTS.stop(); }catch(e){} const ov = document.getElementById('phDevoirCommunOverlay'); if (ov) ov.style.display = 'none'; }
 
   function renderDcModal() {
     const ov = document.getElementById('phDevoirCommunOverlay');
@@ -460,13 +460,14 @@
             <strong style="font-size:1.06rem; color:#6d28d9;">📝 Vérification interactive — Devoir Commun ${ed.year} (/50 pts)</strong>
             <div style="font-size:0.78rem; font-weight:700; color:var(--text-muted,#475569);">Rédige d’abord l’épreuve sur copie double (1h30), puis saisis uniquement tes résultats finaux ci-dessous.</div>
           </div>
-          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+          <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
+            <button type="button" class="ph-tts-inline-btn" data-tts-label="🔊 Écouter" data-tts-stop-label="⏹️ Stop" onclick="window.PH_TTS && window.PH_TTS.speakElement('#phDcVerifyBody', this)">🔊 Écouter</button>
             <button type="button" class="btn btn-secondary" style="padding:4px 10px; font-size:0.78rem;" onclick="window.PH_DC50_356._back()">← Liste des sujets</button>
             <button type="button" class="btn btn-secondary" style="padding:4px 10px;" onclick="window.PH_DC50_356.close()">✕ Fermer</button>
           </div>
         </div>
 
-        <div style="display:flex; flex-direction:column; gap:10px;">
+        <div id="phDcVerifyBody" style="display:flex; flex-direction:column; gap:10px;">
           <div class="pds-ds-exo">
             <strong style="color:#6d28d9;">Exercice 1 • QCM justifié (10 pts)</strong>
             <div style="display:flex; flex-direction:column; gap:6px; margin-top:6px;">
@@ -483,8 +484,8 @@
           <div class="pds-ds-exo">
             <strong style="color:#6d28d9;">Exercice 2 • Calcul littéral : ${ed.ex2.expr} (6 pts)</strong>
             <div style="display:flex; flex-direction:column; gap:6px; margin-top:6px;">
-              <div class="pds-ds-sub ${dcState.checked ? (r.ex2_1 ? 'is-ok' : 'is-ko') : ''}">1) Pour x = ${ed.ex2.x1} : <input type="text" class="auto-draft-input" style="width:110px;" value="${esc(v.ex2_1 || '')}" oninput="window.PH_DC50_356._val('ex2_1', this.value)"> ${badge(r.ex2_1, 2)}</div>
-              <div class="pds-ds-sub ${dcState.checked ? (r.ex2_2 ? 'is-ok' : 'is-ko') : ''}">2) Pour x = ${ed.ex2.x2} : <input type="text" class="auto-draft-input" style="width:110px;" value="${esc(v.ex2_2 || '')}" oninput="window.PH_DC50_356._val('ex2_2', this.value)"> ${badge(r.ex2_2, 2)}</div>
+              <div class="pds-ds-sub ${dcState.checked ? (r.ex2_1 ? 'is-ok' : 'is-ko') : ''}">1) Pour x = ${ed.ex2.x1} : <input type="text" inputmode="decimal" class="auto-draft-input" style="width:110px;" value="${esc(v.ex2_1 || '')}" oninput="window.PH_DC50_356._val('ex2_1', this.value)"> ${badge(r.ex2_1, 2)}</div>
+              <div class="pds-ds-sub ${dcState.checked ? (r.ex2_2 ? 'is-ok' : 'is-ko') : ''}">2) Pour x = ${ed.ex2.x2} : <input type="text" inputmode="decimal" class="auto-draft-input" style="width:110px;" value="${esc(v.ex2_2 || '')}" oninput="window.PH_DC50_356._val('ex2_2', this.value)"> ${badge(r.ex2_2, 2)}</div>
               <div class="pds-ds-sub ${dcState.checked ? (r.ex2_3 ? 'is-ok' : 'is-ko') : ''}">3) Forme développée et réduite (saisie libre) : <input type="text" class="auto-draft-input" style="width:170px;" placeholder="Ex : -8x + 12" value="${esc(v.ex2_3 || '')}" oninput="window.PH_DC50_356._val('ex2_3', this.value)"> ${badge(r.ex2_3, 2)}</div>
               ${dcState.checked && allowCorr ? `<div style="font-size:0.79rem; color:#14532d; font-weight:700;">Corrigé : 1) ${ed.ex2.c1} • 2) ${ed.ex2.c2} • 3) ${ed.ex2.c3}</div>` : ''}
             </div>
@@ -493,8 +494,8 @@
           <div class="pds-ds-exo">
             <strong style="color:#6d28d9;">Exercice 3 • Fractions irréductibles (4 pts)</strong>
             <div style="display:flex; flex-direction:column; gap:6px; margin-top:6px;">
-              <div class="pds-ds-sub ${dcState.checked ? (r.ex3_1 ? 'is-ok' : 'is-ko') : ''}">1) ${ed.ex3.bQ} = <input type="text" class="auto-draft-input" style="width:110px;" placeholder="a/b" value="${esc(v.ex3_1 || '')}" oninput="window.PH_DC50_356._val('ex3_1', this.value)"> ${badge(r.ex3_1, 2)}</div>
-              <div class="pds-ds-sub ${dcState.checked ? (r.ex3_2 ? 'is-ok' : 'is-ko') : ''}">2) ${ed.ex3.cQ} = <input type="text" class="auto-draft-input" style="width:110px;" placeholder="a/b" value="${esc(v.ex3_2 || '')}" oninput="window.PH_DC50_356._val('ex3_2', this.value)"> ${badge(r.ex3_2, 2)}</div>
+              <div class="pds-ds-sub ${dcState.checked ? (r.ex3_1 ? 'is-ok' : 'is-ko') : ''}">1) ${ed.ex3.bQ} = <input type="text" inputmode="decimal" class="auto-draft-input" style="width:110px;" placeholder="a/b" value="${esc(v.ex3_1 || '')}" oninput="window.PH_DC50_356._val('ex3_1', this.value)"> ${badge(r.ex3_1, 2)}</div>
+              <div class="pds-ds-sub ${dcState.checked ? (r.ex3_2 ? 'is-ok' : 'is-ko') : ''}">2) ${ed.ex3.cQ} = <input type="text" inputmode="decimal" class="auto-draft-input" style="width:110px;" placeholder="a/b" value="${esc(v.ex3_2 || '')}" oninput="window.PH_DC50_356._val('ex3_2', this.value)"> ${badge(r.ex3_2, 2)}</div>
               ${dcState.checked && allowCorr ? `<div style="font-size:0.79rem; color:#14532d; font-weight:700;">Corrigé : 1) ${ed.ex3.bC} • 2) ${ed.ex3.cC}</div>` : ''}
             </div>
           </div>
@@ -502,8 +503,8 @@
           <div class="pds-ds-exo">
             <strong style="color:#6d28d9;">Exercice 4 • Rampe d’accès Pythagore (7 pts)</strong>
             <div style="display:flex; flex-direction:column; gap:6px; margin-top:6px;">
-              <div class="pds-ds-sub ${dcState.checked ? (r.ex4_1 ? 'is-ok' : 'is-ko') : ''}">1) Longueur AC (m) : <input type="text" class="auto-draft-input" style="width:100px;" value="${esc(v.ex4_1 || '')}" oninput="window.PH_DC50_356._val('ex4_1', this.value)"> ${badge(r.ex4_1, 2)}</div>
-              <div class="pds-ds-sub ${dcState.checked ? (r.ex4_2 ? 'is-ok' : 'is-ko') : ''}">2) Aire ABC (m²) : <input type="text" class="auto-draft-input" style="width:100px;" value="${esc(v.ex4_2 || '')}" oninput="window.PH_DC50_356._val('ex4_2', this.value)"> ${badge(r.ex4_2, 2)}</div>
+              <div class="pds-ds-sub ${dcState.checked ? (r.ex4_1 ? 'is-ok' : 'is-ko') : ''}">1) Longueur AC (m) : <input type="text" inputmode="decimal" class="auto-draft-input" style="width:100px;" value="${esc(v.ex4_1 || '')}" oninput="window.PH_DC50_356._val('ex4_1', this.value)"> ${badge(r.ex4_1, 2)}</div>
+              <div class="pds-ds-sub ${dcState.checked ? (r.ex4_2 ? 'is-ok' : 'is-ko') : ''}">2) Aire ABC (m²) : <input type="text" inputmode="decimal" class="auto-draft-input" style="width:100px;" value="${esc(v.ex4_2 || '')}" oninput="window.PH_DC50_356._val('ex4_2', this.value)"> ${badge(r.ex4_2, 2)}</div>
               <div class="pds-ds-sub ${dcState.checked ? (r.ex4_3 ? 'is-ok' : 'is-ko') : ''}">3) Autre rampe (${ed.ex4.q3}) — mur perpendiculaire ?
                 <label class="pds-chk-pill"><input type="radio" name="dc_ex4_3" ${v.ex4_3 === 'oui' ? 'checked' : ''} onchange="window.PH_DC50_356._val('ex4_3', 'oui')"> oui</label>
                 <label class="pds-chk-pill"><input type="radio" name="dc_ex4_3" ${v.ex4_3 === 'non' ? 'checked' : ''} onchange="window.PH_DC50_356._val('ex4_3', 'non')"> non</label>
@@ -516,16 +517,16 @@
           <div class="pds-ds-exo">
             <strong style="color:#6d28d9;">Exercice 5 • Statistiques (${ed.ex5.notes}) (4 pts)</strong>
             <div style="display:flex; gap:12px; flex-wrap:wrap; margin-top:6px;">
-              <div class="pds-ds-sub ${dcState.checked ? (r.ex5_1 ? 'is-ok' : 'is-ko') : ''}">1) Moyenne : <input type="text" class="auto-draft-input" style="width:90px;" value="${esc(v.ex5_1 || '')}" oninput="window.PH_DC50_356._val('ex5_1', this.value)"> ${badge(r.ex5_1, 2)}</div>
-              <div class="pds-ds-sub ${dcState.checked ? (r.ex5_2 ? 'is-ok' : 'is-ko') : ''}">2) Médiane : <input type="text" class="auto-draft-input" style="width:90px;" value="${esc(v.ex5_2 || '')}" oninput="window.PH_DC50_356._val('ex5_2', this.value)"> ${badge(r.ex5_2, 2)}</div>
+              <div class="pds-ds-sub ${dcState.checked ? (r.ex5_1 ? 'is-ok' : 'is-ko') : ''}">1) Moyenne : <input type="text" inputmode="decimal" class="auto-draft-input" style="width:90px;" value="${esc(v.ex5_1 || '')}" oninput="window.PH_DC50_356._val('ex5_1', this.value)"> ${badge(r.ex5_1, 2)}</div>
+              <div class="pds-ds-sub ${dcState.checked ? (r.ex5_2 ? 'is-ok' : 'is-ko') : ''}">2) Médiane : <input type="text" inputmode="decimal" class="auto-draft-input" style="width:90px;" value="${esc(v.ex5_2 || '')}" oninput="window.PH_DC50_356._val('ex5_2', this.value)"> ${badge(r.ex5_2, 2)}</div>
             </div>
           </div>
 
           <div class="pds-ds-exo">
             <strong style="color:#6d28d9;">Exercice 6 • Scratch (× ${ed.ex6.mul} puis ${ed.ex6.add}) (4 pts)</strong>
             <div style="display:flex; gap:12px; flex-wrap:wrap; margin-top:6px;">
-              <div class="pds-ds-sub ${dcState.checked ? (r.ex6_1 ? 'is-ok' : 'is-ko') : ''}">1) Pour ${ed.ex6.n1} au départ : <input type="text" class="auto-draft-input" style="width:90px;" value="${esc(v.ex6_1 || '')}" oninput="window.PH_DC50_356._val('ex6_1', this.value)"> ${badge(r.ex6_1, 2)}</div>
-              <div class="pds-ds-sub ${dcState.checked ? (r.ex6_2 ? 'is-ok' : 'is-ko') : ''}">2) Pour obtenir ${ed.ex6.target} : <input type="text" class="auto-draft-input" style="width:90px;" value="${esc(v.ex6_2 || '')}" oninput="window.PH_DC50_356._val('ex6_2', this.value)"> ${badge(r.ex6_2, 2)}</div>
+              <div class="pds-ds-sub ${dcState.checked ? (r.ex6_1 ? 'is-ok' : 'is-ko') : ''}">1) Pour ${ed.ex6.n1} au départ : <input type="text" inputmode="decimal" class="auto-draft-input" style="width:90px;" value="${esc(v.ex6_1 || '')}" oninput="window.PH_DC50_356._val('ex6_1', this.value)"> ${badge(r.ex6_1, 2)}</div>
+              <div class="pds-ds-sub ${dcState.checked ? (r.ex6_2 ? 'is-ok' : 'is-ko') : ''}">2) Pour obtenir ${ed.ex6.target} : <input type="text" inputmode="decimal" class="auto-draft-input" style="width:90px;" value="${esc(v.ex6_2 || '')}" oninput="window.PH_DC50_356._val('ex6_2', this.value)"> ${badge(r.ex6_2, 2)}</div>
             </div>
           </div>
 
@@ -554,8 +555,8 @@
                 <label class="pds-chk-pill"><input type="radio" name="dc_ex8_2" ${v.ex8_2 === 'non' ? 'checked' : ''} onchange="window.PH_DC50_356._val('ex8_2', 'non')"> non</label>
                 ${badge(r.ex8_2, 2)}
               </div>
-              <div class="pds-ds-sub ${dcState.checked ? (r.ex8_3 ? 'is-ok' : 'is-ko') : ''}">3) Vitesse en m/s : <input type="text" class="auto-draft-input" style="width:90px;" value="${esc(v.ex8_3 || '')}" oninput="window.PH_DC50_356._val('ex8_3', this.value)"> <strong>m/s</strong> ${badge(r.ex8_3, 2)}</div>
-              <div class="pds-ds-sub ${dcState.checked ? (r.ex8_4a && r.ex8_4b ? 'is-ok' : 'is-ko') : ''}">4) Conversion en km/h : <input type="text" class="auto-draft-input" style="width:90px;" value="${esc(v.ex8_4a || '')}" oninput="window.PH_DC50_356._val('ex8_4a', this.value)"> <strong>km/h</strong> ${badge(r.ex8_4a, 1.5)} &nbsp;•&nbsp; Réglementation (&le; ${ed.ex8.limit} km/h) respectée ?
+              <div class="pds-ds-sub ${dcState.checked ? (r.ex8_3 ? 'is-ok' : 'is-ko') : ''}">3) Vitesse en m/s : <input type="text" inputmode="decimal" class="auto-draft-input" style="width:90px;" value="${esc(v.ex8_3 || '')}" oninput="window.PH_DC50_356._val('ex8_3', this.value)"> <strong>m/s</strong> ${badge(r.ex8_3, 2)}</div>
+              <div class="pds-ds-sub ${dcState.checked ? (r.ex8_4a && r.ex8_4b ? 'is-ok' : 'is-ko') : ''}">4) Conversion en km/h : <input type="text" inputmode="decimal" class="auto-draft-input" style="width:90px;" value="${esc(v.ex8_4a || '')}" oninput="window.PH_DC50_356._val('ex8_4a', this.value)"> <strong>km/h</strong> ${badge(r.ex8_4a, 1.5)} &nbsp;•&nbsp; Réglementation (&le; ${ed.ex8.limit} km/h) respectée ?
                 <label class="pds-chk-pill"><input type="radio" name="dc_ex8_4b" ${v.ex8_4b === 'oui' ? 'checked' : ''} onchange="window.PH_DC50_356._val('ex8_4b', 'oui')"> oui</label>
                 <label class="pds-chk-pill"><input type="radio" name="dc_ex8_4b" ${v.ex8_4b === 'non' ? 'checked' : ''} onchange="window.PH_DC50_356._val('ex8_4b', 'non')"> non</label>
                 ${badge(r.ex8_4b, 1.5)}

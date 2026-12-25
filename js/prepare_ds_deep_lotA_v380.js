@@ -813,11 +813,10 @@
           {
             id: 's1', label: '1. Stockage (Go / Mo)',
             gen: () => {
-              const sc = pick([
-                { q: 'Combien de photos de <strong>5 Mo</strong> (5×10⁶ o) tient-on sur une clé de <strong>2 Go</strong> (2×10⁹ o) ?', ans: 400, exp: '(2×10⁹) ÷ (5×10⁶) = 0,4 × 10³ = 400 photos.' },
-                { q: 'Combien de vidéos de <strong>250 Mo</strong> tient-on sur un disque de <strong>1 To</strong> (10¹² o = 1 000 000 Mo) ?', ans: 4000, exp: '1 000 000 ÷ 250 = 4 000 vidéos.' },
-                { q: 'Combien de fichiers de <strong>4 Mo</strong> tient-on sur une carte de <strong>8 Go</strong> (8 000 Mo) ?', ans: 2000, exp: '8 000 ÷ 4 = 2 000 fichiers.' }
-              ]);
+              const useTo = Math.random() < 0.3;
+              const sc = useTo
+                ? (() => { const capTo = randInt(1, 3), szMo = pick([200, 250, 500]), ans = (capTo * 1000000) / szMo; return { q: `Combien de vidéos de <strong>${szMo} Mo</strong> tient-on sur un disque de <strong>${capTo} To</strong> (${capTo} × 1 000 000 Mo) ?`, ans, exp: `${(capTo * 1000000).toLocaleString('fr-FR')} ÷ ${szMo} = ${ans.toLocaleString('fr-FR')} vidéos.` }; })()
+                : (() => { const szMo = pick([2, 4, 5, 8, 10]), capGo = randInt(2, 16) * (szMo === 8 ? 2 : 1), ans = (capGo * 1000) / szMo; return { q: `Combien de fichiers de <strong>${szMo} Mo</strong> tient-on sur une clé de <strong>${capGo} Go</strong> (${capGo * 1000} Mo) ?`, ans, exp: `${(capGo * 1000).toLocaleString('fr-FR')} ÷ ${szMo} = ${ans.toLocaleString('fr-FR')} fichiers.` }; })();
               return {
                 enonce: sc.q,
                 steps: [
@@ -1535,16 +1534,15 @@
           {
             id: 's1', label: '1. Échelle & Angle complémentaire',
             gen: () => {
-              const sc = pick([
-                { q: 'Une échelle de <strong>6 m</strong> forme un angle de <strong>60°</strong> avec le sol horizontal. Distance (en m) entre le pied de l’échelle et le mur ?', ans: 3, u: 'm', exp: '6 × cos(60°) = 6 × 0,5 = 3 m.' },
-                { q: 'Dans ABC rectangle en A, ∠B = <strong>37°</strong>. Combien mesure l’autre angle aigu <strong>∠C</strong> (en °) ?', ans: 53, u: '°', exp: '90° − 37° = 53°.' },
-                { q: 'Un câble de <strong>10 m</strong> fait un angle de <strong>60°</strong> avec le sol. Distance horizontale (en m) ?', ans: 5, u: 'm', exp: '10 × 0,5 = 5 m.' }
-              ]);
+              const isAng = Math.random() < 0.5;
+              const sc = isAng
+                ? (() => { const angB = randInt(21, 69), angC = 90 - angB; return { q: `Dans ABC rectangle en A, ∠B = <strong>${angB}°</strong>. Combien mesure l’autre angle aigu <strong>∠C</strong> (en °) ?`, ans: angC, u: '°', exp: `90° − ${angB}° = ${angC}°.` }; })()
+                : (() => { const len = randInt(3, 14) * 2, half = len / 2; return { q: `Une échelle de <strong>${len} m</strong> forme un angle de <strong>60°</strong> avec le sol horizontal. Distance (en m) entre son pied et le mur ?`, ans: half, u: 'm', exp: `${len} × cos(60°) = ${len} × 0,5 = ${half} m.` }; })();
               return {
                 enonce: sc.q,
                 steps: [
                   { q: '1) Quel outil utilises-tu ici ?', aide: 'Deux angles aigus d’un triangle rectangle somment à 90° ; sinon utilise cos(60°) = 0,5.', kind: 'select', choices: ['Angles complémentaires (90° − α)', 'Cosinus (Adj = Hyp × cos 60°)'], ans: sc.u === '°' ? 'Angles complémentaires (90° − α)' : 'Cosinus (Adj = Hyp × cos 60°)', exp: sc.u === '°' ? 'Les deux angles aigus sont complémentaires (somme = 90°).' : 'On applique cos(60°) = Adjacent ÷ Hypoténuse.' },
-                  { q: `2) Effectue le calcul (en ${sc.u}) :`, aide: sc.u === '°' ? '90° − 37°.' : 'Hypoténuse × 0,5.', kind: 'num', ans: String(sc.ans), unit: sc.u, exp: sc.exp }
+                  { q: `2) Effectue le calcul (en ${sc.u}) :`, aide: sc.u === '°' ? '90° − angle connu.' : 'Hypoténuse × 0,5.', kind: 'num', ans: String(sc.ans), unit: sc.u, exp: sc.exp }
                 ],
                 finalQ: `Réponse (en ${sc.u}) :`,
                 finalKind: 'num', finalAns: String(sc.ans), finalUnit: sc.u,

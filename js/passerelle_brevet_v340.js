@@ -270,9 +270,13 @@
           <div style="font-size:0.86rem; font-weight:700; color:#15803d;">Chapitres mobilisés ensemble : ${esc(sc.chapters)}</div>
           <button type="button" class="btn btn-primary" style="font-weight:900;" onclick="window.PH_PASSERELLE_340.pickSc(${(st.scIdx + 1) % SCENARIOS.length})">Scénario suivant →</button>
         </div>` : `
-        <div class="d325-prompt" style="border-left-color:#4f46e5;">
-          <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:6px; font-size:0.74rem; font-weight:900; color:#4338ca; text-transform:uppercase;">
-            <span>${esc(sc.title)}</span><span>${esc(sc.chapters)}</span>
+        <div id="phPassSpeakBox" class="d325-prompt" style="border-left-color:#4f46e5;">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; font-size:0.74rem; font-weight:900; color:#4338ca; text-transform:uppercase;">
+            <span>${esc(sc.title)}</span>
+            <div style="display:flex; gap:6px; align-items:center;">
+              <span>${esc(sc.chapters)}</span>
+              <button type="button" class="ph-tts-inline-btn" data-tts-label="🔊 Écouter" data-tts-stop-label="⏹️ Stop" onclick="window.PH_TTS && window.PH_TTS.speakElement('#phPassSpeakBox', this)">🔊 Écouter</button>
+            </div>
           </div>
           <div style="font-size:0.9rem; font-weight:700; margin-top:4px;">${sc.introFr}</div>
           ${st.showEn ? `<div class="d325-en"><span>🇬🇧 ${esc(sc.introEn)} ${esc(step.qEn)}</span><button type="button" class="btn btn-secondary" style="padding:2px 8px; font-size:0.72rem;" aria-label="Écouter en anglais" onclick="window.PH_PASSERELLE_340.speakEn()">🔊</button></div>` : ''}
@@ -286,7 +290,7 @@
         </div>
 
         <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center; justify-content:center;">
-          <input type="text" id="phPassInp" class="auto-draft-input" aria-label="Réponse étape ${st.stepIdx + 1}" style="max-width:175px;" ${st.checked ? 'disabled' : ''} placeholder="Réponse${step.unit ? ' (' + esc(step.unit) + ')' : ''}" value="${esc(st.inputVal)}" onkeydown="if(event.key==='Enter'){ event.preventDefault(); window.PH_PASSERELLE_340.check(); }">
+          <input type="text" id="phPassInp" inputmode="decimal" class="auto-draft-input" aria-label="Réponse étape ${st.stepIdx + 1}" style="max-width:175px;" ${st.checked ? 'disabled' : ''} placeholder="Réponse${step.unit ? ' (' + esc(step.unit) + ')' : ''}" value="${esc(st.inputVal)}" onkeydown="if(event.key==='Enter'){ event.preventDefault(); window.PH_PASSERELLE_340.check(); }">
           ${step.unit ? `<span style="font-weight:900; font-size:0.9rem;">${esc(step.unit)}</span>` : ''}
           ${!st.checked
             ? `<button type="button" class="btn btn-success" style="font-weight:900;" onclick="window.PH_PASSERELLE_340.check()">✅ Valider étape ${st.stepIdx + 1}</button>
@@ -297,7 +301,7 @@
         ${st.fb ? `<div class="d325-fb ${st.isOk ? 'is-ok' : 'is-ko'}" role="status" aria-live="polite">${st.fb}</div>` : ''}`}`;
   }
 
-  function closeTbiModal() { const ov = document.getElementById('phPasserelleOverlay'); if (ov) ov.style.display = 'none'; }
+  function closeTbiModal() { try{ if(window.PH_TTS && window.PH_TTS.stop) window.PH_TTS.stop(); }catch(e){} const ov = document.getElementById('phPasserelleOverlay'); if (ov) ov.style.display = 'none'; }
   function openTbiModal(idx) {
     if (typeof idx === 'number') selectScenario(idx);
     let ov = document.getElementById('phPasserelleOverlay');
