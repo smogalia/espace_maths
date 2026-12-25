@@ -1,36 +1,26 @@
-ESPACE VIDÉOPROJECTION MATHS 4e — COLLÈGE PAUL HERMANN (v425 — REFONTE ERGONOMIE REP+ & COHÉRENCE)
-Accueil Focus REP+ Élève (3 cartes + 1re visite) • Pavé Tactile Mobile • Cockpit Express TBI Prof
-==================================================================================================
+ESPACE VIDÉOPROJECTION MATHS 4e — COLLÈGE PAUL HERMANN (v435 — ENGAGEMENT & VICTOIRES RAPIDES REP+)
+Revanche Immédiate Automatismes (+15 XP) • Jauge « Prêt pour le D.S. » • Combo 🔥 • Touches Tactiles
+====================================================================================================
 
-1. REFONTE COMPLÈTE ISSUE DE L'AUDIT ÉLÈVE & ENSEIGNANT REP+ (v421 -> v425 — Zéro migration SQL)
-------------------------------------------------------------------------------------------------
-A) Cure de simplicité REP+ côté Élève (`eleves.html`, `js/v208_pedago.js`, `js/eleves_app.js`,
-   `js/access_control.js`, `css/eleves.css`) :
-   * Accueil Focus REP+ activé par défaut : supprime le mur des bandeaux empilés et présente
-     1) un guide « 👋 Première visite ? » en 3 étapes (fermable & mémorisé),
-     2) 3 grandes cartes évidentes : « 📘 Préparer mon D.S. », « ⚡ Mes Automatismes (5 min) »
-        et « 🎮 Exerciseurs & Méthode (18 Rédactions, 153 Erreurs) »,
-     3) un bouton tiroir « 🧰 + Tous les ateliers & jeux » (pilotable et verrouillable par classe
-        côté prof dans « 🔐 Accès Élèves par Classe »).
-   * Masquage du bouton « Espace Parents » dans `eleves.html`.
-   * Unification des portes d'entrée dans « Défis & Badges » : les bandeaux Tâches Complexes et
-     Examens Blancs mettent désormais en avant les versions phares (38 Tâches Niv. 1 & 2,
-     38 D.S. Blancs A/B + Adapté Dys, 3 Devoirs Communs /50, 153 Trouve l'erreur).
+1. PACK ENGAGEMENT REP+ DU CYCLE v431 -> v435 (Zéro nouveau menu, zéro migration SQL)
+-------------------------------------------------------------------------------------
+Conçu spécifiquement pour lever les freins des élèves de REP+ peu motivés (zéro friction,
+micro-objectifs visibles, droit immédiat à la revanche après une erreur) :
 
-B) Ergonomie Smartphone dans « Je prépare mon D.S. » (`js/prepare_ds_cahier_v356.js`) :
-   * `inputmode="decimal"` sur tous les champs numériques (pavé numérique direct sur téléphone).
-   * Mini-bandeau de touches mathématiques tactiles rapides (`−`, `,`, `/`, `x`, `x²`, `+`, ` ; `,
-     `⌫`) sous les champs en Mode Aide, Mode Seul, Micro-question de réparation et Tâches complexes.
+1) 🔁 Mode « Revanche Immédiate (+15 XP) » & Ergonomie Mobile dans les 39 Automatismes
+   (`js/eleves_app.js`, `js/cloud_teacher.js`, `js/socle_competences_v248.js`) :
+   * Après une erreur en Rituel 5 min ou Entraînement libre (hors DNB officiel), le bouton
+     « 🔁 Prendre ma revanche (+15 XP) » regénère instantanément une nouvelle question sur la
+     MÊME notion (nouveaux nombres) : l'élève réinvestit aussitôt le corrigé et termine sur une
+     victoire verte (log Supabase `AUTO_REVENGE` + montée boîte Leitner).
+   * Compteur de série en direct (« 🔥 2 d'affilée ! ») dans la barre méta.
+   * Bouton « 🔊 Écouter » (PH_TTS) sur la question + `inputmode="decimal"` + mini-bandeau de
+     touches mathématiques tactiles (`−`, `,`, `/`, `x`, `x²`, `+`, `⌫`) sous le champ de saisie.
 
-C) Cure de clarté côté Prof (`index.html`, `css/app.css`) :
-   * Remplacement de la barre d'essentiels par un « 🎯 Cockpit Express TBI REP+ » en 4 grands
-     piliers (Je prépare mon D.S. + D.C. /50 • Rituel 5 min + 153 Erreurs • 18 Rédactions + Manips
-     • Suivi Cloud + Accès Classe) + bouton « 🎯 Cockpit Épuré » mémorisé pour masquer en 1 clic
-     les menus secondaires du TBI.
+2) 🎯 Jauge « Prêt pour le D.S. » & Prochaine Étape en 1 clic (`js/prepare_ds_cahier_v356.js`) :
+   * Barre de progression visuelle 0 % → 100 % en tête du Sommaire de chaque chapitre (parties
+     validées en mode Seul + Tâche complexe + D.S. blanc ≥ 12/20) jusqu'au tampon « 🏆 Prêt ! ».
+   * Bouton unique « ▶️ Prochaine étape » envoyant directement l'élève sur la 1re partie non
+     encore validée (zéro hésitation), + compteur de série 🔥 en mode « Je m'entraîne seul ».
 
-D) Hygiène & Cohérence (`js/v145_modules.js`, `js/lazy_loader.js`, `index.html`, `js/eleves_app.js`) :
-   * `registerCmdTool` met désormais à jour les libellés existants au lieu de les ignorer.
-   * Synchronisation de 100 % des compteurs et libellés (`18 modèles` Rédaction guidée, `153`
-     Trouve l'erreur, `38` Tâches complexes, `19/19 ★★★`, `Devoirs Communs /50 + Adapté Dys`).
-
-* Pack Hors-Ligne : 143 ressources • Auto-test Santé : 60 contrôles live • Cache PWA v425.
+* Pack Hors-Ligne : 143 ressources • Auto-test Santé : 60 contrôles live • Cache PWA v435.
