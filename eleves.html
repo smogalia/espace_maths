@@ -9,8 +9,8 @@
   <link rel="manifest" href="manifest_eleves.json">
   <link rel="icon" type="image/svg+xml" href="assets/icon.svg">
   <link rel="apple-touch-icon" href="assets/icon-192.png">
-  <link rel="stylesheet" href="css/calc_college.css?v=435">
-  <link rel="stylesheet" href="css/eleves.css?v=435">
+  <link rel="stylesheet" href="css/calc_college.css?v=440">
+  <link rel="stylesheet" href="css/eleves.css?v=440">
 </head>
 <body>
   <a class="skip-link" href="#mainContent">Aller directement au contenu principal</a>
@@ -21,23 +21,18 @@
         <img src="assets/logo_cph.png" alt="Collège Paul Hermann" class="portal-school-logo">
         <div>
           <h1>🎓 Portail Élèves — Mathématiques 4<sup>e</sup></h1>
-          <p>Collège Paul Hermann • Exerciseurs, 39 Automatismes, Mes Objectifs &amp; Fiches Méthodes (100 % hors-ligne)</p>
+          <p>Collège Paul Hermann • Révision, Automatismes &amp; Entraînement (100 % hors-ligne)</p>
         </div>
       </div>
       <div class="portal-controls">
-        <div class="stu-menu-wrap" id="stuLabWrap">
-          <button type="button" class="btn btn-ghost-dark" onclick="toggleStuHeaderMenu('stuLabMenu', event)" title="Manipulateurs Visuels (31) &amp; Labo Animations (22)">🧱 Labo &amp; Manip ▾</button>
-          <div class="stu-dropdown" id="stuLabMenu">
-            <div class="stu-dropdown-title">Outils Visuels Interactifs</div>
+        <button type="button" class="btn btn-ghost-dark" id="btnStudentCalc" onclick="toggleCalc()" title="Ouvrir la calculatrice Collège Plus Solaire">🧮 Calc</button>
+        <button type="button" class="btn btn-ghost-dark" id="btnStudentDark" onclick="toggleDarkMode()" title="Mode sombre confort">🌙</button>
+        <div class="stu-menu-wrap" id="stuOptsWrap">
+          <button type="button" class="btn btn-ghost-dark" onclick="toggleStuHeaderMenu('stuOptsMenu', event)" title="Confort Dys, Audio, Labo Visuel &amp; Bilan">⚙️ Confort &amp; Outils ▾</button>
+          <div class="stu-dropdown" id="stuOptsMenu">
+            <div class="stu-dropdown-title">Laboratoire Visuel</div>
             <button type="button" class="stu-dropdown-item" onclick="closeStuHeaderMenus(); window.openManipLab && window.openManipLab('home')"><span>🧱 Manipulateurs Visuels</span><span style="opacity:0.75; font-size:0.76rem;">31 outils</span></button>
             <button type="button" class="stu-dropdown-item" onclick="closeStuHeaderMenus(); openVisualLab()"><span>🎬 Labo Animations</span><span style="opacity:0.75; font-size:0.76rem;">22 modules</span></button>
-          </div>
-        </div>
-        <button type="button" class="btn btn-ghost-dark" id="btnStudentCalc" onclick="toggleCalc()" title="Ouvrir la calculatrice Collège Plus Solaire">🧮 Calculatrice</button>
-        <button type="button" class="btn btn-ghost-dark" id="btnStudentDark" onclick="toggleDarkMode()" title="Mode sombre confort">🌙 Sombre</button>
-        <div class="stu-menu-wrap" id="stuOptsWrap">
-          <button type="button" class="btn btn-ghost-dark" onclick="toggleStuHeaderMenu('stuOptsMenu', event)" title="Confort, Son, Modes d’affichage &amp; Transfert">⚙️ Options ▾</button>
-          <div class="stu-dropdown" id="stuOptsMenu">
             <div class="stu-dropdown-title">Confort &amp; Accessibilité</div>
             <button type="button" class="stu-dropdown-item" id="btnDysToggle" onclick="toggleStudentDys()"><span>👁️ Confort / Dys</span></button>
             <button type="button" class="stu-dropdown-item" id="btnStudentCahier" onclick="window.toggleStudentCahierMode && window.toggleStudentCahierMode()"><span>📓 Style Cahier (Seyès)</span></button>
@@ -79,22 +74,27 @@
     <!-- RITUEL QUOTIDIEN 5 MIN (RÉPÉTITION ESPACÉE LEITNER — v121) -->
     <section class="ritual-hero" id="ritualHeroBar" aria-label="Rituel 5 minutes par jour"></section>
 
-    <div class="toolbar">
+    <div class="toolbar stu-clean-toolbar">
       <div class="tabs" role="tablist">
-        <button type="button" class="tab-btn" id="tabBtnAdv" role="tab" aria-selected="false" onclick="switchStudentTab('aventure')">⛵ Parcours 4e (19)</button>
-        <button type="button" class="tab-btn active" id="tabBtnEx" role="tab" aria-selected="true" onclick="switchStudentTab('exerciceurs')">🎮 Exerciseurs (<span id="countEx">12</span>)</button>
+        <button type="button" class="tab-btn active" id="tabBtnHome" role="tab" aria-selected="true" onclick="switchStudentTab('accueil')">🏠 Accueil</button>
+        <button type="button" class="tab-btn" id="tabBtnAdv" role="tab" aria-selected="false" onclick="switchStudentTab('aventure')">📘 Chapitres (19)</button>
         <button type="button" class="tab-btn" id="tabBtnAuto" role="tab" aria-selected="false" onclick="switchStudentTab('automatismes')">⚡ Automatismes (<span id="countAuto">39</span>)</button>
-        <button type="button" class="tab-btn" id="tabBtnMeth" role="tab" aria-selected="false" onclick="switchStudentTab('methodes')">📖 Fiches Méthodes (<span id="countMeth">19</span>)</button>
-        <button type="button" class="tab-btn" id="tabBtnObj" role="tab" aria-selected="false" onclick="switchStudentTab('objectifs')">🎯 Mes Objectifs (<span id="countObj">0</span>)</button>
-        <button type="button" class="tab-btn" id="tabBtnJeux" role="tab" aria-selected="false" onclick="switchStudentTab('jeux')">🕹️ Jeux (vs IA)</button>
-        <button type="button" class="tab-btn" id="tabBtnDefis" role="tab" aria-selected="false" onclick="switchStudentTab('defis')">👑 Défis &amp; Badges</button>
+        <button type="button" class="tab-btn" id="tabBtnEx" role="tab" aria-selected="false" onclick="switchStudentTab('exerciceurs')">🎮 Ateliers &amp; Jeux</button>
       </div>
-      <div class="search-wrap" id="studentSearchWrap">
+      <div class="search-wrap" id="studentSearchWrap" style="display:none;">
         <span class="search-icon">🔍</span>
-        <input type="search" id="studentSearch" class="search-input" aria-label="Rechercher un chapitre, un outil ou un atelier" placeholder="🔍 Rechercher partout (Pythagore, PGCD, tableur, cosinus...)" oninput="onStudentGlobalSearchInput()" onkeydown="if(event.key==='Escape'){this.value=''; onStudentGlobalSearchInput();}">
-        <button type="button" class="mob-meth-quick-btn" onclick="switchStudentTab('methodes')" title="Ouvrir les 19 Fiches Méthodes">📖 Méthodes</button>
+        <input type="search" id="studentSearch" class="search-input" aria-label="Rechercher un chapitre, un outil ou un atelier" placeholder="Rechercher (Pythagore, PGCD, cosinus…)" oninput="onStudentGlobalSearchInput()" onkeydown="if(event.key==='Escape'){this.value=''; onStudentGlobalSearchInput();}">
       </div>
     </div>
+    <nav id="stuAteliersNav" class="stu-ateliers-nav" style="display:none;" aria-label="Sous-navigation Ateliers &amp; Jeux">
+      <button type="button" class="stu-at-pill" data-at="exerciceurs" onclick="switchStudentTab('exerciceurs')">🎮 Exerciseurs (<span id="countEx">12</span>)</button>
+      <button type="button" class="stu-at-pill" data-at="redaction" onclick="defisSubTab='redaction'; switchStudentTab('defis');">✍️ Rédaction (18)</button>
+      <button type="button" class="stu-at-pill" data-at="trouve_erreur" onclick="defisSubTab='trouve_erreur'; if(typeof stuErrGame==='undefined'||!stuErrGame.cur) nextStuErrCopy(); switchStudentTab('defis');">🕵️ Erreurs (153)</button>
+      <button type="button" class="stu-at-pill" data-at="methodes" onclick="switchStudentTab('methodes')">📖 Fiches Méthodes (<span id="countMeth">19</span>)</button>
+      <button type="button" class="stu-at-pill" data-at="objectifs" onclick="switchStudentTab('objectifs')">🎯 Objectifs (<span id="countObj">0</span>)</button>
+      <button type="button" class="stu-at-pill" data-at="jeux" onclick="switchStudentTab('jeux')">🕹️ Jeux vs IA</button>
+      <button type="button" class="stu-at-pill" data-at="defis" onclick="defisSubTab='daily'; switchStudentTab('defis');">🧰 + Tous les défis</button>
+    </nav>
     <section id="stuGlobalSearchPanel" class="stu-gsearch-panel" style="display:none;" aria-label="Recherche globale tout-en-un"></section>
 
     <section class="aventure-panel" id="aventurePanel" style="display:none;"></section>
@@ -106,29 +106,23 @@
   </main>
 
   <footer class="portal-footer">
-    Portail Élèves Maths 4<sup>e</sup> — Collège Paul Hermann • <strong style="font-family:monospace;">v435</strong> • Progression enregistrée uniquement sur cet appareil (RGPD)
+    Portail Élèves Maths 4<sup>e</sup> — Collège Paul Hermann • <strong style="font-family:monospace;">v440</strong> • Progression enregistrée uniquement sur cet appareil (RGPD)
     <button type="button" class="parents-footer-btn" onclick="window.openRgpdNoticeModal && window.openRgpdNoticeModal()">🔒 Mentions RGPD</button>
   </footer>
 
   <!-- BARRE DE NAVIGATION BASSE MOBILE AU POUCE (v222) -->
   <nav id="phMobileBottomNav" class="mob-bottom-nav" aria-label="Navigation rapide mobile">
-    <button type="button" class="mob-nav-btn" data-tab="aventure" onclick="switchStudentTab('aventure')">
-      <span class="mob-nav-ico">⛵</span><span class="mob-nav-lbl">Parcours</span>
+    <button type="button" class="mob-nav-btn active" data-tab="accueil" onclick="switchStudentTab('accueil')">
+      <span class="mob-nav-ico">🏠</span><span class="mob-nav-lbl">Accueil</span>
     </button>
-    <button type="button" class="mob-nav-btn active" data-tab="exerciceurs" onclick="switchStudentTab('exerciceurs')">
-      <span class="mob-nav-ico">🎮</span><span class="mob-nav-lbl">Exos</span>
+    <button type="button" class="mob-nav-btn" data-tab="aventure" onclick="switchStudentTab('aventure')">
+      <span class="mob-nav-ico">📘</span><span class="mob-nav-lbl">Chapitres</span>
     </button>
     <button type="button" class="mob-nav-btn" data-tab="automatismes" onclick="switchStudentTab('automatismes')">
       <span class="mob-nav-ico">⚡</span><span class="mob-nav-lbl">Auto</span>
     </button>
-    <button type="button" class="mob-nav-btn" data-tab="objectifs" onclick="switchStudentTab('objectifs')">
-      <span class="mob-nav-ico">🌸</span><span class="mob-nav-lbl">Savoirs</span>
-    </button>
-    <button type="button" class="mob-nav-btn" data-tab="jeux" onclick="switchStudentTab('jeux')">
-      <span class="mob-nav-ico">🕹️</span><span class="mob-nav-lbl">Jeux</span>
-    </button>
-    <button type="button" class="mob-nav-btn" data-tab="defis" onclick="switchStudentTab('defis')">
-      <span class="mob-nav-ico">👑</span><span class="mob-nav-lbl">Défis</span>
+    <button type="button" class="mob-nav-btn" data-tab="exerciceurs" onclick="switchStudentTab('exerciceurs')">
+      <span class="mob-nav-ico">🎮</span><span class="mob-nav-lbl">Ateliers</span>
     </button>
   </nav>
 
@@ -258,33 +252,33 @@
 
   <!-- ==================== CHARGEMENT 100 % DEFER & BUNDLES THÉMATIQUES (v209) ==================== -->
   <!-- Phase 1 : Socle, Bundles cœur, Cloud, Pédagogie & Chapitres (ordre garanti avant DOMContentLoaded) -->
-  <script src="js/math_helpers.js?v=435" defer></script>
-  <script src="js/lazy_loader.js?v=435" defer></script>
-  <script src="js/cartes_mentales_fc.js?v=435" defer></script>
-  <script src="js/questions_jeux.js?v=435" defer></script>
-  <script src="js/ceintures_niveaux.js?v=435" defer></script>
-  <script src="js/bundle_parite_ui.js?v=435" defer></script>
-  <script src="js/cloud_config.js?v=435" defer></script>
-  <script src="js/cloud_core.js?v=435" defer></script>
-  <script src="js/socle_competences_v248.js?v=435" defer></script>
-  <script src="js/access_control.js?v=435" defer></script>
-  <script src="js/v208_pedago.js?v=435" defer></script>
-  <script src="js/zap_ux.js?v=435" defer></script>
-  <script src="js/aides_eleves.js?v=435" defer></script>
-  <script src="js/revision_pack_v233.js?v=435" defer></script>
-  <script src="js/playlist_heatmap_v241.js?v=435" defer></script>
-  <script src="js/dnl_lexique_19ch.js?v=435" defer></script>
-  <script src="js/pack_v270_exam_cards.js?v=435" defer></script>
-  <script src="js/qr_svg.js?v=435" defer></script>
+  <script src="js/math_helpers.js?v=440" defer></script>
+  <script src="js/lazy_loader.js?v=440" defer></script>
+  <script src="js/cartes_mentales_fc.js?v=440" defer></script>
+  <script src="js/questions_jeux.js?v=440" defer></script>
+  <script src="js/ceintures_niveaux.js?v=440" defer></script>
+  <script src="js/bundle_parite_ui.js?v=440" defer></script>
+  <script src="js/cloud_config.js?v=440" defer></script>
+  <script src="js/cloud_core.js?v=440" defer></script>
+  <script src="js/socle_competences_v248.js?v=440" defer></script>
+  <script src="js/access_control.js?v=440" defer></script>
+  <script src="js/v208_pedago.js?v=440" defer></script>
+  <script src="js/zap_ux.js?v=440" defer></script>
+  <script src="js/aides_eleves.js?v=440" defer></script>
+  <script src="js/revision_pack_v233.js?v=440" defer></script>
+  <script src="js/playlist_heatmap_v241.js?v=440" defer></script>
+  <script src="js/dnl_lexique_19ch.js?v=440" defer></script>
+  <script src="js/pack_v270_exam_cards.js?v=440" defer></script>
+  <script src="js/qr_svg.js?v=440" defer></script>
   <!-- 19 Chapitres allégés en 1 fichier (0 exercice/corrigé de classe prof exposé • -1,15 Mo & -18 requêtes HTTP — v265) -->
-  <script src="js/chapitres_eleves_lite.js?v=435" defer></script>
-  <script src="chapitres/automatismes_4e_flash.js?v=435" defer></script>
-  <script src="chapitres/objectifs_4e.js?v=435" defer></script>
-  <script src="exerciceurs/registre_exerciceurs.js?v=435" defer></script>
-  <script src="js/eleves_app.js?v=435" defer></script>
+  <script src="js/chapitres_eleves_lite.js?v=440" defer></script>
+  <script src="chapitres/automatismes_4e_flash.js?v=440" defer></script>
+  <script src="chapitres/objectifs_4e.js?v=440" defer></script>
+  <script src="exerciceurs/registre_exerciceurs.js?v=440" defer></script>
+  <script src="js/eleves_app.js?v=440" defer></script>
 
   <!-- Phase 2 : Extensions élèves & Socle (Manipulateurs 31, Animations 22, Calculatrice & Ateliers v237 chargés à la demande par lazy_loader.js !) -->
-  <script src="js/bundle_eleves_ext.js?v=435" defer></script>
-  <script src="js/bundle_pedago_a.js?v=435" defer></script>
+  <script src="js/bundle_eleves_ext.js?v=440" defer></script>
+  <script src="js/bundle_pedago_a.js?v=440" defer></script>
 </body>
 </html>

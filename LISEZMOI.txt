@@ -1,26 +1,30 @@
-ESPACE VIDÉOPROJECTION MATHS 4e — COLLÈGE PAUL HERMANN (v435 — ENGAGEMENT & VICTOIRES RAPIDES REP+)
-Revanche Immédiate Automatismes (+15 XP) • Jauge « Prêt pour le D.S. » • Combo 🔥 • Touches Tactiles
-====================================================================================================
+ESPACE VIDÉOPROJECTION MATHS 4e — COLLÈGE PAUL HERMANN (v440 — GRAND ÉLAGAGE : CLARTÉ & ZÉRO PERTE)
+Accueil Élève 3 Cartes (1 bouton/carte) • 4 Onglets • Hub Prof 1 Ligne • 100 % Outils dans Ctrl+K
+==================================================================================================
 
-1. PACK ENGAGEMENT REP+ DU CYCLE v431 -> v435 (Zéro nouveau menu, zéro migration SQL)
--------------------------------------------------------------------------------------
-Conçu spécifiquement pour lever les freins des élèves de REP+ peu motivés (zéro friction,
-micro-objectifs visibles, droit immédiat à la revanche après une erreur) :
+1. REFONTE VISUELLE & NAVIGATION SIMPLIFIÉE (`v436 -> v440` — Zéro perte, zéro migration SQL)
+---------------------------------------------------------------------------------------------
+A) Côté Élève (`eleves.html`, `js/eleves_app.js`, `js/v208_pedago.js`, `css/eleves.css`) :
+   * Nouvel onglet par défaut « 🏠 Accueil » ultra-apaisé : 1 seule ligne Passeport (Rang, XP,
+     Code, Mon suivi ▾) + 3 grandes cartes aérées à 1 SEUL bouton chacune (Préparer mon D.S. •
+     Mes 5 min d'automatismes • Exerciseurs & Ateliers), sans la grille des 12 exerciseurs qui
+     débordait dessous.
+   * Barre d'onglets simplifiée de 7 -> 4 onglets (identiques PC & barre basse mobile) :
+     « 🏠 Accueil », « 📘 Chapitres (19) », « ⚡ Automatismes (39) », « 🎮 Ateliers & Jeux ».
+   * Sous-navigation propre `#stuAteliersNav` (Exerciseurs, Rédaction 18, Erreurs 153, Fiches
+     Méthodes 19, Objectifs, Jeux vs IA, + Tous les défis) : 100 % des modules conservés, 0 mur
+     de boutons à l'ouverture.
+   * Header réduit à 3 boutons (`🧮 Calc`, `🌙`, `⚙️ Confort & Outils ▾` regroupant aussi le
+     Labo Visuel). Sur tout onglet de travail, les cartes d'accueil s'effacent automatiquement.
 
-1) 🔁 Mode « Revanche Immédiate (+15 XP) » & Ergonomie Mobile dans les 39 Automatismes
-   (`js/eleves_app.js`, `js/cloud_teacher.js`, `js/socle_competences_v248.js`) :
-   * Après une erreur en Rituel 5 min ou Entraînement libre (hors DNB officiel), le bouton
-     « 🔁 Prendre ma revanche (+15 XP) » regénère instantanément une nouvelle question sur la
-     MÊME notion (nouveaux nombres) : l'élève réinvestit aussitôt le corrigé et termine sur une
-     victoire verte (log Supabase `AUTO_REVENGE` + montée boîte Leitner).
-   * Compteur de série en direct (« 🔥 2 d'affilée ! ») dans la barre méta.
-   * Bouton « 🔊 Écouter » (PH_TTS) sur la question + `inputmode="decimal"` + mini-bandeau de
-     touches mathématiques tactiles (`−`, `,`, `/`, `x`, `x²`, `+`, `⌫`) sous le champ de saisie.
+B) Côté Prof (`index.html`, `js/v145_modules.js`, `css/app.css`) :
+   * En-tête Hub allégé : `🔍 Outils (Ctrl+K)`, `⚡ Flash`, `🎯 Ateliers TBI ▾` (60 -> 14
+     essentiels), `🖨️ Imprimer ▾` (39 -> 11 essentiels, 0 Entretien Parents), `☁️ Classe ▾`
+     (32 -> 8 essentiels), `🧮`, `🌙`, `🕒`, `🔒`, `⚙️ ▾`.
+   * Remplacement des 3 blocs empilés (Cockpit 4 cartes + Favoris + Recherche séparée) par UNE
+     seule barre compacte 1 ligne (`#hubEssentialsBar`) : les 19 chapitres / Progression spiralée
+     apparaissent désormais immédiatement en haut de l'écran !
+   * Zéro fonctionnalité perdue : +21 outils secondaires indexés immédiatement dans `Ctrl+K`
+     (`js/v145_modules.js`) dès la 1re seconde (+ correction des 3 raccourcis onglets Élève).
 
-2) 🎯 Jauge « Prêt pour le D.S. » & Prochaine Étape en 1 clic (`js/prepare_ds_cahier_v356.js`) :
-   * Barre de progression visuelle 0 % → 100 % en tête du Sommaire de chaque chapitre (parties
-     validées en mode Seul + Tâche complexe + D.S. blanc ≥ 12/20) jusqu'au tampon « 🏆 Prêt ! ».
-   * Bouton unique « ▶️ Prochaine étape » envoyant directement l'élève sur la 1re partie non
-     encore validée (zéro hésitation), + compteur de série 🔥 en mode « Je m'entraîne seul ».
-
-* Pack Hors-Ligne : 143 ressources • Auto-test Santé : 60 contrôles live • Cache PWA v435.
+* Pack Hors-Ligne : 143 ressources • Auto-test Santé : 60 contrôles live • Cache PWA v440.
