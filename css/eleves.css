@@ -6690,3 +6690,64 @@ body.dark-mode .stu-fc-desc, body.dark-mode .stu-fc-step { color: #cbd5e1 !impor
 body.dark-mode .auto-revenge-banner { background: #2e1065 !important; border-color: #a78bfa !important; color: #f3e8ff !important; }
 body.dark-mode .pds-ready-box { background: #1e293b !important; border-color: #22c55e !important; color: #f1f5f9 !important; }
 body.dark-mode .pds-ready-bar { background: #334155 !important; }
+
+
+/* ==================== GRAND ÉLAGAGE v440 : ACCUEIL ÉPURÉ & NAVIGATION 4 ONGLETS ==================== */
+.stu-clean-toolbar {
+  justify-content: space-between;
+  gap: 8px;
+}
+.stu-ateliers-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 8px 10px;
+  margin-bottom: 10px;
+  background: #f8fafc;
+  border: 1.4px solid #cbd5e1;
+  border-radius: 12px;
+}
+.stu-at-pill {
+  border: 1.4px solid #cbd5e1;
+  background: #ffffff;
+  color: #334155;
+  border-radius: 999px;
+  padding: 5px 12px;
+  font-size: 0.8rem;
+  font-weight: 800;
+  cursor: pointer;
+  transition: all 0.14s ease;
+}
+.stu-at-pill:hover { border-color: #6366f1; color: #1e1b4b; background: #eef2ff; }
+.stu-at-pill.active { background: #1e3a8a; border-color: #1e3a8a; color: #ffffff; }
+
+.stu-fc-cta {
+  width: 100%;
+  padding: 10px 14px;
+  font-size: 0.9rem;
+  font-weight: 900;
+  border-radius: 10px;
+}
+.stu-focus-dc-row {
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1.2px dashed #cbd5e1;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  font-size: 0.81rem;
+  font-weight: 700;
+  color: #475569;
+}
+
+body.stu-work-tab .stu-focus-shell,
+body.stu-work-tab .stu-first-visit-card {
+  display: none !important;
+}
+
+body.dark-mode .stu-ateliers-nav { background: #0f172a !important; border-color: #334155 !important; }
+body.dark-mode .stu-at-pill { background: #1e293b !important; border-color: #475569 !important; color: #e2e8f0 !important; }
+body.dark-mode .stu-at-pill.active { background: #3b82f6 !important; border-color: #3b82f6 !important; color: #ffffff !important; }
+body.dark-mode .stu-focus-dc-row { border-top-color: #334155 !important; color: #cbd5e1 !important; }
