@@ -467,14 +467,11 @@
       <div class="stu-focus-shell">
         <div class="stu-focus-head">
           <div style="display:flex; align-items:center; gap:7px; flex-wrap:wrap;">
-            <span class="ph-cur-ch-kicker">📍 CHAPITRE ACTIF</span>
-            <strong style="font-size:0.98rem;">${_esc(activeCh.tag)} — ${_esc(activeCh.title)}</strong>
+            <span class="ph-cur-ch-kicker">📍 CHAPITRE EN COURS</span>
+            <strong style="font-size:1rem;">${_esc(activeCh.tag)} — ${_esc(activeCh.title)}</strong>
             ${isNew ? '<span class="ph-new-badge">Nouveau</span>' : ''}
           </div>
-          <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
-            ${dcAcc.visible ? `<button type="button" class="btn btn-secondary" style="padding:4px 10px; font-size:0.75rem; font-weight:800;" onclick="window.PH_DC50_356 && window.PH_DC50_356.open()">📄 Devoir Commun (/50)</button>` : ''}
-            ${!focusSt.locked ? `<button type="button" class="btn btn-secondary" style="padding:4px 10px; font-size:0.75rem; font-weight:800;" onclick="window.toggleStudentFocusRepMode()" title="Basculer entre l’Accueil Focus simple (3 cartes) et la vue complète (tous les onglets & jeux)">${focusSt.isFocus ? '🧰 + Tous les ateliers & jeux' : '🎯 Revenir au Mode Focus'}</button>` : '<span class="passport-pill" style="font-size:0.72rem; background:#ede9fe; color:#4c1d95;">🎯 Mode Focus Classe</span>'}
-          </div>
+          ${focusSt.locked ? '<span class="passport-pill" style="font-size:0.72rem; background:#ede9fe; color:#4c1d95;">🎯 Mode Focus Classe</span>' : ''}
         </div>
 
         <div class="stu-focus-3cards">
@@ -483,34 +480,34 @@
             <div class="stu-fc-title">📘 Préparer mon D.S.</div>
             <div class="stu-fc-desc">Cours Seyès, exemples pas-à-pas, 2 essais guidés, Tâches complexes &amp; D.S. blanc (/20).</div>
             <div class="stu-fc-actions">
-              <button type="button" class="btn btn-primary" style="font-weight:900;" onclick="window.PH_PREP_DS_356 && window.PH_PREP_DS_356.open('${chEsc}', 'sommaire')">Ouvrir ${_esc(activeCh.tag)} →</button>
-              <button type="button" class="btn btn-secondary" style="font-size:0.76rem; font-weight:800;" onclick="window.PH_PREP_DS_356 && window.PH_PREP_DS_356.open('${chEsc}', 'tache')">🧠 Tâche complexe</button>
-              <button type="button" class="btn btn-secondary" style="font-size:0.76rem; font-weight:800;" onclick="window.PH_PREP_DS_356 && window.PH_PREP_DS_356.open('${chEsc}', 'ds')">📝 D.S. blanc</button>
+              <button type="button" class="btn btn-primary stu-fc-cta" onclick="window.PH_PREP_DS_356 && window.PH_PREP_DS_356.open('${chEsc}', 'sommaire')">Commencer ${_esc(activeCh.tag)} →</button>
             </div>
           </div>
 
           <div class="stu-focus-card is-amber">
             <div class="stu-fc-step">2 • 5 MIN PAR JOUR</div>
             <div class="stu-fc-title">⚡ Mes Automatismes</div>
-            <div class="stu-fc-desc">${ltSum.doneToday ? '✅ Défi du jour validé' : '📅 Défi du jour (3 Q.)'} • 🔥 ${dailySt.streak || 0} j • 🥋 ${beltsDone}/10 ceintures</div>
+            <div class="stu-fc-desc">${ltSum.doneToday ? '✅ Défi du jour validé' : '📅 Rituel 5 min avec Revanche (+15 XP)'} • 🔥 ${dailySt.streak || 0} j • 🥋 ${beltsDone}/10 ceintures</div>
             <div class="stu-fc-actions">
-              <button type="button" class="btn btn-primary" style="background:#d97706; border-color:#d97706; font-weight:900;" onclick="openStudentDailyChallenge()">⚡ Lancer 5 min →</button>
-              <button type="button" class="btn btn-secondary" style="font-size:0.76rem; font-weight:800;" onclick="defisSubTab='belts'; switchStudentTab('defis'); window.scrollToStudentWorkspace && window.scrollToStudentWorkspace('#defisPanel');">🥋 Ceintures</button>
-              <button type="button" class="btn btn-secondary" style="font-size:0.76rem; font-weight:800;" onclick="switchStudentTab('automatismes'); window.scrollToStudentWorkspace && window.scrollToStudentWorkspace('#autoPanel');">⏱️ Flash</button>
+              <button type="button" class="btn btn-primary stu-fc-cta" style="background:#d97706; border-color:#d97706;" onclick="switchStudentTab('automatismes')">Lancer 5 min →</button>
             </div>
           </div>
 
           <div class="stu-focus-card is-emerald">
             <div class="stu-fc-step">3 • M’ENTRAÎNER</div>
-            <div class="stu-fc-title">🎮 Exerciseurs &amp; Méthode</div>
-            <div class="stu-fc-desc">12 Exerciseurs autonomes, 18 Rédactions guidées, 153 Trouve l’erreur${nbBugs > 0 ? ` • 🛠️ ${nbBugs} bug(s)` : ''}.</div>
+            <div class="stu-fc-title">🎮 Exerciseurs &amp; Ateliers</div>
+            <div class="stu-fc-desc">12 Exerciseurs autonomes, 18 Rédactions guidées, 153 Trouve l’erreur &amp; Jeux${nbBugs > 0 ? ` • 🛠️ ${nbBugs} bug(s)` : ''}.</div>
             <div class="stu-fc-actions">
-              <button type="button" class="btn btn-success" style="font-weight:900;" onclick="switchStudentTab('exerciceurs'); window.scrollToStudentWorkspace && window.scrollToStudentWorkspace('#portalGrid');">🎮 Exerciseurs</button>
-              <button type="button" class="btn btn-secondary" style="font-size:0.76rem; font-weight:800;" onclick="defisSubTab='redaction'; switchStudentTab('defis'); window.scrollToStudentWorkspace && window.scrollToStudentWorkspace('#defisPanel');">✍️ Rédaction (18)</button>
-              <button type="button" class="btn btn-secondary" style="font-size:0.76rem; font-weight:800;" onclick="defisSubTab='trouve_erreur'; if(typeof nextStuErrCopy==='function' && (typeof stuErrGame==='undefined' || !stuErrGame.cur)) nextStuErrCopy(); switchStudentTab('defis'); window.scrollToStudentWorkspace && window.scrollToStudentWorkspace('#defisPanel');">🕵️ Erreurs (153)</button>
+              <button type="button" class="btn btn-success stu-fc-cta" onclick="switchStudentTab('exerciceurs')">Ouvrir les ateliers →</button>
             </div>
           </div>
         </div>
+
+        ${dcAcc.visible ? `
+          <div class="stu-focus-dc-row">
+            <span>📄 Épreuve bilan commune de 4<sup>e</sup> (1h30 • /50 points • Adapté Dys)</span>
+            <button type="button" class="btn btn-secondary" style="padding:4px 12px; font-size:0.78rem; font-weight:800;" onclick="window.PH_DC50_356 && window.PH_DC50_356.open()">Préparer le Devoir Commun →</button>
+          </div>` : ''}
       </div>`;
   }
 

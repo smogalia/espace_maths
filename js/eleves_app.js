@@ -193,7 +193,7 @@ const EX_STORAGE_PREFIX = 'paul_hermann_exerciceur_v1_';
       switchStudentTab('automatismes');
       startAutoSeries('ritual');
     }
-    let currentTab = 'exerciceurs';
+    let currentTab = 'accueil';
     let activeMethodChapter = null;
 
     /* -------------------- LECTURE PROGRESSION LOCALE (PASSEPORT 4e) -------------------- */
@@ -258,11 +258,8 @@ const EX_STORAGE_PREFIX = 'paul_hermann_exerciceur_v1_';
           <span class="passport-rank-badge">${rank}</span>
           <div class="passport-stats">
             <span class="passport-pill">⭐ ${totalXp} XP</span>
-            <span class="passport-pill">🎮 ${activeModules}/${list.length} ex.</span>
-            <span class="passport-pill" style="background:#ecfdf5; color:#047857; border-color:#a7f3d0; cursor:pointer;" onclick="switchStudentTab('objectifs')" title="Ouvrir mes objectifs">🎯 ${objCounts.mastered}/${objCounts.total}</span>
-            ${lastAct ? `<button type="button" class="passport-pill" style="background:#4f46e5; color:#ffffff; border-color:#4f46e5; cursor:pointer; font-weight:900;" onclick="resumeLastStudentActivity()" title="Reprendre ta dernière activité">▶️ ${escapeHtml(lastAct.label.slice(0, 24))}</button>` : ''}
-            <button type="button" class="passport-pill" id="btnToggleSuiviDrawer" style="background:#f1f5f9; color:#1e293b; border-color:#94a3b8; cursor:pointer; font-weight:900;" onclick="toggleStudentSuiviDrawer()">📊 Mon suivi ${suiviOpen ? '▴' : '▾'}</button>
             <button type="button" class="passport-pill" id="stuCloudSyncPill" style="display:none; cursor:pointer; font-weight:900;" onclick="window.openStudentCloudCodeModal && window.openStudentCloudCodeModal()" title="Synchroniser ma progression avec mon code anonyme">🔑 Mon code classe</button>
+            <button type="button" class="passport-pill" id="btnToggleSuiviDrawer" style="background:#f1f5f9; color:#1e293b; border-color:#94a3b8; cursor:pointer; font-weight:900;" onclick="toggleStudentSuiviDrawer()">📊 Mon suivi ${suiviOpen ? '▴' : '▾'}</button>
           </div>
         </div>`;
       const extraBox = document.getElementById('studentSuiviExtraStats');
@@ -333,35 +330,41 @@ const EX_STORAGE_PREFIX = 'paul_hermann_exerciceur_v1_';
     window.scrollToStudentWorkspace = scrollToStudentWorkspace;
 
     function switchStudentTab(tab) {
-      currentTab = tab;
-      const isWorkTab = ['automatismes', 'defis', 'jeux', 'objectifs', 'aventure'].includes(tab);
+      currentTab = tab || 'accueil';
+      const isAteliersFamily = ['exerciceurs', 'methodes', 'objectifs', 'jeux', 'defis'].includes(currentTab);
+      const isWorkTab = currentTab !== 'accueil';
       if (document.body) {
         document.body.classList.toggle('stu-work-tab', isWorkTab);
         document.body.classList.remove('stu-home-expanded');
       }
-      if (typeof saveLastStudentTab === 'function') saveLastStudentTab(tab);
+      if (typeof saveLastStudentTab === 'function') saveLastStudentTab(currentTab);
       const tabsMap = [
-        ['tabBtnAdv', 'aventure'],
-        ['tabBtnEx', 'exerciceurs'],
-        ['tabBtnAuto', 'automatismes'],
-        ['tabBtnMeth', 'methodes'],
-        ['tabBtnObj', 'objectifs'],
-        ['tabBtnJeux', 'jeux'],
-        ['tabBtnDefis', 'defis']
+        ['tabBtnHome', currentTab === 'accueil'],
+        ['tabBtnAdv',  currentTab === 'aventure'],
+        ['tabBtnAuto', currentTab === 'automatismes'],
+        ['tabBtnEx',   isAteliersFamily]
       ];
-      tabsMap.forEach(([id, key]) => {
+      tabsMap.forEach(([id, active]) => {
         const el = document.getElementById(id);
         if (el) {
-          el.classList.toggle('active', tab === key);
-          el.setAttribute('aria-selected', tab === key ? 'true' : 'false');
+          el.classList.toggle('active', active);
+          el.setAttribute('aria-selected', active ? 'true' : 'false');
         }
       });
       document.querySelectorAll('#phMobileBottomNav .mob-nav-btn').forEach(btn => {
         const tKey = btn.dataset.tab;
-        const isAct = (tKey === tab) || (tKey === 'exerciceurs' && tab === 'methodes');
+        const isAct = (tKey === currentTab) || (tKey === 'exerciceurs' && isAteliersFamily);
         btn.classList.toggle('active', isAct);
         btn.setAttribute('aria-current', isAct ? 'page' : 'false');
       });
+      const atNav = document.getElementById('stuAteliersNav');
+      if (atNav) {
+        atNav.style.display = isAteliersFamily ? 'flex' : 'none';
+        const curAt = currentTab === 'defis'
+          ? (defisSubTab === 'redaction' ? 'redaction' : (defisSubTab === 'trouve_erreur' ? 'trouve_erreur' : 'defis'))
+          : currentTab;
+        atNav.querySelectorAll('.stu-at-pill').forEach(b => b.classList.toggle('active', b.dataset.at === curAt));
+      }
 
       const searchWrap = document.getElementById('studentSearchWrap');
       const advPanel = document.getElementById('aventurePanel');
@@ -394,7 +397,16 @@ const EX_STORAGE_PREFIX = 'paul_hermann_exerciceur_v1_';
       syncStudentCalcLock();
 
       if (advPanel) advPanel.style.display = 'none';
-      if (tab === 'aventure') {
+      if (currentTab === 'accueil') {
+        if (searchWrap) searchWrap.style.display = 'none';
+        if (grid) grid.style.display = 'none';
+        if (autoPanel) autoPanel.style.display = 'none';
+        if (objPanel) objPanel.style.display = 'none';
+        if (jeuxPanel) jeuxPanel.style.display = 'none';
+        if (defisPanel) defisPanel.style.display = 'none';
+        renderPassportBar();
+        if (typeof window.renderStudentMissionCards === 'function') window.renderStudentMissionCards();
+      } else if (currentTab === 'aventure') {
         if (searchWrap) searchWrap.style.display = 'block';
         if (grid) grid.style.display = 'none';
         if (autoPanel) autoPanel.style.display = 'none';
@@ -666,9 +678,9 @@ const EX_STORAGE_PREFIX = 'paul_hermann_exerciceur_v1_';
       const _autoOpenN = _allAuto.filter(it => _accAutoOk(it)).length;
       const _chOpenN = _allCh.filter(c => _accChOk(c.id)).length;
       const _isRestr = _accIsRestricted();
-      document.getElementById('countEx').textContent = _isRestr ? `${_exOpenN}/${_allEx.length}` : _allEx.length;
-      document.getElementById('countAuto').textContent = _isRestr ? `${_autoOpenN}/${_allAuto.length}` : _allAuto.length;
-      document.getElementById('countMeth').textContent = _isRestr ? `${_chOpenN}/${_allCh.length}` : _allCh.length;
+      const _cEx = document.getElementById('countEx'); if (_cEx) _cEx.textContent = _isRestr ? `${_exOpenN}/${_allEx.length}` : _allEx.length;
+      const _cAuto = document.getElementById('countAuto'); if (_cAuto) _cAuto.textContent = _isRestr ? `${_autoOpenN}/${_allAuto.length}` : _allAuto.length;
+      const _cMeth = document.getElementById('countMeth'); if (_cMeth) _cMeth.textContent = _isRestr ? `${_chOpenN}/${_allCh.length}` : _allCh.length;
       const cObjEl = document.getElementById('countObj');
       if (cObjEl) cObjEl.textContent = getStudentObjectifsSummary().total;
       renderPassportBar();
@@ -4937,7 +4949,7 @@ const EX_STORAGE_PREFIX = 'paul_hermann_exerciceur_v1_';
           <button type="button" class="defis-subbtn ${defisSubTab === 'scratch_tortue' ? 'active' : ''}" onclick="defisSubTab='scratch_tortue'; renderDefisPanel();">🐢 Tortue (Ch. 18)</button>
           <button type="button" class="defis-subbtn ${defisSubTab === 'barres_ch19' ? 'active' : ''}" onclick="defisSubTab='barres_ch19'; renderDefisPanel();">🧱 Barres (Ch. 19)</button>`,
         ateliers: `
-          <button type="button" class="defis-subbtn ${defisSubTab === 'redaction' ? 'active' : ''}" onclick="defisSubTab='redaction'; renderDefisPanel();">✍️ Rédaction guidée (14)</button>
+          <button type="button" class="defis-subbtn ${defisSubTab === 'redaction' ? 'active' : ''}" onclick="defisSubTab='redaction'; renderDefisPanel();">✍️ Rédaction guidée (18)</button>
           <button type="button" class="defis-subbtn ${defisSubTab === 'fc_swipe' || defisSubTab === 'flashcards' ? 'active' : ''}" onclick="defisSubTab='fc_swipe'; renderDefisPanel();">🃏 Flashcards Swipe &amp; 3D</button>
           <button type="button" class="defis-subbtn ${defisSubTab === 'motus' ? 'active' : ''}" onclick="defisSubTab='motus'; renderDefisPanel();">🟩 Motus Maths (42)</button>
           <button type="button" class="defis-subbtn ${defisSubTab === 'scratch' ? 'active' : ''}" onclick="defisSubTab='scratch'; renderDefisPanel();">🐱 Blocs Scratch (10)</button>
@@ -5266,12 +5278,8 @@ const EX_STORAGE_PREFIX = 'paul_hermann_exerciceur_v1_';
         switchStudentTab('methodes');
         if (chParam) openStudentMethod(chParam);
       } else {
-        const savedTab = typeof loadLastStudentTab === 'function' ? loadLastStudentTab() : '';
-        if (savedTab && ['aventure', 'exerciceurs', 'automatismes', 'methodes', 'objectifs', 'jeux', 'defis'].includes(savedTab) && savedTab !== 'exerciceurs') {
-          switchStudentTab(savedTab);
-        } else {
-          renderStudentPortal();
-        }
+        renderStudentPortal();
+        switchStudentTab('accueil');
       }
       renderRitualHeroBar();
     })();

@@ -50,9 +50,9 @@
       const studentAllowedExtra = extraCmdItems.filter(it => !String(it.id || '').startsWith('pdf_'));
       const stuItems = [
         ...studentAllowedExtra,
-        { id: 'stu_tab_parc', cat: '⛵ Parcours',  icon: '⛵', label: 'Parcours Cap Saint-Pierre (Défis & Badges)', kw: 'parcours aventure badges missions', run: () => window.switchStudentTab && window.switchStudentTab('parcours') },
-        { id: 'stu_tab_exos', cat: '🎮 Exos',      icon: '🎮', label: 'Exerciseurs Interactifs 4e (12 thèmes)', kw: 'exerciceurs entrainement interactif', run: () => window.switchStudentTab && window.switchStudentTab('exos') },
-        { id: 'stu_tab_auto', cat: '⚡ Flash',     icon: '⚡', label: 'Automatismes Flash & Prépa DNB', kw: 'automatismes flash brevet dnb calcul mental', run: () => window.switchStudentTab && window.switchStudentTab('autos') },
+        { id: 'stu_tab_parc', cat: '⛵ Parcours',  icon: '⛵', label: 'Parcours Cap Saint-Pierre (Défis & Badges)', kw: 'parcours aventure badges missions', run: () => window.switchStudentTab && window.switchStudentTab('aventure') },
+        { id: 'stu_tab_exos', cat: '🎮 Exos',      icon: '🎮', label: 'Exerciseurs Interactifs 4e (12 thèmes)', kw: 'exerciceurs entrainement interactif', run: () => window.switchStudentTab && window.switchStudentTab('exerciceurs') },
+        { id: 'stu_tab_auto', cat: '⚡ Flash',     icon: '⚡', label: 'Automatismes Flash & Prépa DNB', kw: 'automatismes flash brevet dnb calcul mental', run: () => window.switchStudentTab && window.switchStudentTab('automatismes') },
         { id: 'stu_tab_jeux', cat: '🕹️ Jeux',      icon: '🕹️', label: 'Salle de Jeux Maths (Solo / Duo)', kw: 'jeux morpion puissance 4 cadenas memory', run: () => window.switchStudentTab && window.switchStudentTab('jeux') },
         { id: 'stu_manip',    cat: '🧱 Manip',     icon: '🧱', label: 'Manipulateurs Visuels (31 outils interactifs)', kw: 'manipulateurs tuiles balance pythagore thales cosinus moyenne', run: () => window.openManipLab && window.openManipLab('home') },
         { id: 'stu_vlab',     cat: '🎬 Labo',      icon: '🎬', label: 'Labo Animations Visuelles (22 modules)', kw: 'animations labo visuel fractions relatifs equations', run: () => window.openVisualLab && window.openVisualLab() },
@@ -145,6 +145,31 @@
         run: () => { if (window.openVisualLab) { window.openVisualLab(); if (window.switchVisualLabTab) window.switchVisualLabTab(key); } }
       });
     });
+
+    // Outils secondaires garantis dans Ctrl+K (v440 — zéro perte de fonctionnalité)
+    [
+      { id: 'cmd_daily_tbi',     cat: '📅 Rituel',  icon: '📅', label: 'Corriger le Défi du jour (TBI)', kw: 'defi jour rituel corriger 3 questions', run: () => window.openDailyChallengeTbiModal && window.openDailyChallengeTbiModal(0) },
+      { id: 'cmd_interro_flash', cat: '🖨️ PDF',     icon: '⚡', label: 'Interro Flash 5 min A/B (4/A4 PDF)', kw: 'interro flash 5 min controle court pdf', run: () => window.openInterroFlashModal && window.openInterroFlashModal() },
+      { id: 'cmd_pdt_hub',       cat: '🖨️ PDF',     icon: '🗺️', label: 'Plan de travail différencié (PDT PDF)', kw: 'pdt plan travail differencie autonomie pdf', run: () => window.openPdtModal && window.openPdtModal('hub') },
+      { id: 'cmd_obj_contract',  cat: '🖨️ PDF',     icon: '🎯', label: 'Contrats d’objectifs (PDF)', kw: 'contrat objectifs feuille route pdf', run: () => window.openObjectifsModal && window.openObjectifsModal(null, 'contract') },
+      { id: 'cmd_obj_track',     cat: '📊 Suivi',   icon: '🎯', label: 'Suivi des objectifs par classe', kw: 'suivi objectifs classe maitrise', run: () => window.openObjectifsModal && window.openObjectifsModal(null, 'track') },
+      { id: 'cmd_cross_num',     cat: '🖨️ PDF',     icon: '🧩', label: 'Nombres Croisés (2/A4 + Corrigé)', kw: 'nombres croises mots croises calculs jeux papier pdf', run: () => window.openCrossNumbersModal && window.openCrossNumbersModal() },
+      { id: 'cmd_fc_pdf_rv',     cat: '🖨️ PDF',     icon: '🃏', label: 'Flashcards PDF recto-verso', kw: 'flashcards cartes memoire recto verso pdf', run: () => window.openFlashcardsModal && window.openFlashcardsModal('hub') },
+      { id: 'cmd_geo_dock',      cat: '📐 TBI',     icon: '📐', label: 'Instruments Géométrie TBI (Règle/Équerre/Compas)', kw: 'instruments geometrie regle equerre rapporteur compas', run: () => window.toggleGeoToolsDock && window.toggleGeoToolsDock(true) },
+      { id: 'cmd_rev_pack',      cat: '📦 Classe',  icon: '📦', label: 'Pack Révision Contrôle (1 lien / QR)', kw: 'pack revision controle lien qr', run: () => window.openRevisionPackModal && window.openRevisionPackModal() },
+      { id: 'cmd_mission_prn',   cat: '🎯 Classe',  icon: '🎯', label: 'Créer une Mission Pronote (Lien / QR)', kw: 'mission pronote devoir lien qr', run: () => window.openMissionModal && window.openMissionModal() },
+      { id: 'cmd_qr_eleves',     cat: '📱 TBI',     icon: '📱', label: 'QR Code Portail Élèves', kw: 'qr code portail eleves lien projection', run: () => window.openQrModal && window.openQrModal('eleves.html', 'Portail Élèves — Maths 4e') },
+      { id: 'cmd_qr_jeux',       cat: '📱 TBI',     icon: '📱', label: 'QR Code Salle de Jeux Élèves', kw: 'qr code salle jeux eleves', run: () => window.openQrModal && window.openQrModal('eleves.html?tab=jeux', 'Salle de Jeux Élèves (vs Ordinateur)') },
+      { id: 'cmd_open_eleves',   cat: '🎓 Portail', icon: '🎓', label: 'Ouvrir le Portail Élèves (nouvel onglet)', kw: 'portail eleves ouvrir apercu', run: () => window.open('eleves.html', '_blank', 'noopener') },
+      { id: 'cmd_cloud_dash',    cat: '☁️ Suivi',   icon: '☁️', label: 'Suivi Cloud & Codes Élèves (Supabase)', kw: 'suivi cloud supabase codes eleves tableau bord prep ds', run: () => window.openCloudSyncModal && window.openCloudSyncModal('dash') },
+      { id: 'cmd_classes_set',   cat: '⚙️ Régl.',   icon: '👥', label: 'Classes & Élèves (Gestion des listes)', kw: 'classes eleves liste gestion parametres', run: () => window.openSettingsModal && window.openSettingsModal('classes') },
+      { id: 'cmd_prefs_set',     cat: '⚙️ Régl.',   icon: '⚙️', label: 'Réglages affichage & sons', kw: 'reglages preferences sons affichage', run: () => window.openSettingsModal && window.openSettingsModal('prefs') },
+      { id: 'cmd_edt_sched',     cat: '📅 Classe',  icon: '📅', label: 'Emploi du temps (Semaines A / B)', kw: 'emploi temps edt horaire cloche', run: () => window.openScheduleModal && window.openScheduleModal() },
+      { id: 'cmd_calc_guide',    cat: '🧮 Outils',  icon: '📱', label: 'Guide Casio / TI Collège', kw: 'guide casio ti calculatrice touches', run: () => window.openCalcGuideModal && window.openCalcGuideModal() },
+      { id: 'cmd_rgpd_info',     cat: '🔒 Légal',   icon: '🔒', label: 'Infos RGPD & Confidentialité', kw: 'rgpd confidentialite donnees pii', run: () => window.openRgpdModal && window.openRgpdModal() },
+      { id: 'cmd_exp_json',      cat: '💾 Backup',  icon: '💾', label: 'Exporter réglages (.json)', kw: 'exporter sauvegarde backup json', run: () => window.exportBackupJson && window.exportBackupJson() },
+      { id: 'cmd_imp_json',      cat: '💾 Backup',  icon: '📂', label: 'Importer réglages (.json)', kw: 'importer restaurer backup json', run: () => { const el = document.getElementById('importJsonInput'); if (el) el.click(); } }
+    ].forEach(it => items.push(it));
 
     // 19 Chapitres
     if (typeof CHAPTERS !== 'undefined' && Array.isArray(CHAPTERS)) {
