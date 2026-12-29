@@ -11286,3 +11286,149 @@ body.ph-hub-clean-mode #hubClassToolsWrap {
   display: none !important;
 }
 body.dark-mode .hub-clean-strip { background: #1e293b !important; border-color: #334155 !important; }
+
+
+/* ==================== LECTEUR CAPSULES VIDÉO & TUTOS ANIMÉS (v445) ==================== */
+.cap-modal-card {
+  width: 100%;
+  max-width: 760px;
+  background: var(--card-bg, #ffffff);
+  color: var(--text-main, #0f172a);
+  border-radius: 18px;
+  padding: 15px 17px;
+  box-shadow: 0 24px 60px rgba(2, 6, 23, 0.45);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.cap-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 8px;
+  border-bottom: 2px solid #7c3aed;
+  padding-bottom: 8px;
+}
+.cap-kicker {
+  display: inline-block;
+  font-size: 0.72rem;
+  font-weight: 900;
+  color: #6d28d9;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.cap-title { font-size: 1.04rem; font-weight: 900; margin-top: 2px; }
+.cap-dur {
+  display: inline-block;
+  font-size: 0.74rem;
+  font-weight: 800;
+  color: #475569;
+  background: #f1f5f9;
+  padding: 1px 8px;
+  border-radius: 999px;
+  margin-left: 5px;
+}
+.cap-playlist { display: flex; gap: 5px; flex-wrap: wrap; }
+.cap-pl-btn {
+  border: 1.4px solid #cbd5e1;
+  background: #f8fafc;
+  color: #334155;
+  border-radius: 999px;
+  padding: 4px 11px;
+  font-size: 0.76rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+.cap-pl-btn.is-on { background: #7c3aed; border-color: #7c3aed; color: #ffffff; }
+.cap-stage {
+  background: #f8fafc;
+  border: 1.6px solid #cbd5e1;
+  border-radius: 14px;
+  padding: 13px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.cap-scene-meta { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.cap-scene-pill {
+  background: #ede9fe;
+  color: #5b21b6;
+  font-size: 0.72rem;
+  font-weight: 900;
+  padding: 2px 9px;
+  border-radius: 999px;
+  text-transform: uppercase;
+}
+.cap-scene-title { font-size: 0.98rem; color: #1e1b4b; }
+.cap-svg-wrap { display: flex; justify-content: center; }
+.cap-svg { width: 100%; max-width: 440px; height: auto; display: block; }
+.cap-seyes-board {
+  background-color: #fffef7;
+  background-image: linear-gradient(to bottom, transparent 27px, rgba(59, 130, 246, 0.16) 28px);
+  background-size: 100% 28px;
+  border: 1.5px solid #93c5fd;
+  border-left: 5px solid #dc2626;
+  border-radius: 10px;
+  padding: 10px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+@keyframes capSlideIn {
+  from { opacity: 0; transform: translateY(6px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+.cap-seyes-line {
+  font-size: 0.94rem;
+  line-height: 1.48;
+  color: #0f172a;
+  animation: capSlideIn 0.35s ease both;
+}
+.cap-quiz-box {
+  background: #f5f3ff;
+  border: 1.6px solid #c4b5fd;
+  border-radius: 12px;
+  padding: 11px 13px;
+  text-align: center;
+}
+.cap-quiz-fb { margin-top: 8px; padding: 7px 10px; border-radius: 9px; font-size: 0.84rem; font-weight: 800; }
+.cap-quiz-fb.is-ok { background: #dcfce7; color: #166534; }
+.cap-quiz-fb.is-ko { background: #fee2e2; color: #991b1b; }
+.cap-subtitles {
+  background: #0f172a;
+  color: #f8fafc;
+  border-radius: 10px;
+  padding: 8px 12px;
+  font-size: 0.83rem;
+  line-height: 1.4;
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+}
+.cap-timeline { display: flex; flex-direction: column; gap: 6px; }
+.cap-tl-bar { height: 7px; background: #e2e8f0; border-radius: 999px; overflow: hidden; }
+.cap-tl-fill { height: 100%; background: linear-gradient(90deg, #7c3aed, #2563eb); border-radius: 999px; transition: width 0.25s ease; }
+.cap-tl-dots { display: flex; justify-content: space-between; gap: 5px; }
+.cap-tl-dot {
+  flex: 1;
+  border: 1.3px solid #cbd5e1;
+  background: #f8fafc;
+  color: #475569;
+  font-size: 0.74rem;
+  font-weight: 900;
+  border-radius: 7px;
+  padding: 3px 0;
+  cursor: pointer;
+}
+.cap-tl-dot.is-past { background: #ede9fe; border-color: #a78bfa; color: #5b21b6; }
+.cap-tl-dot.is-cur  { background: #7c3aed; border-color: #7c3aed; color: #ffffff; }
+.cap-controls { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
+.cap-done-box { text-align: center; padding: 14px 8px; display: flex; flex-direction: column; align-items: center; gap: 8px; }
+body.dark-mode .cap-modal-card { background: #0f172a !important; color: #f8fafc !important; }
+body.dark-mode .cap-stage { background: #1e293b !important; border-color: #334155 !important; }
+body.dark-mode .cap-scene-title { color: #e0e7ff !important; }
+body.dark-mode .cap-seyes-board { background-color: #172033 !important; border-color: #475569 !important; }
+body.dark-mode .cap-seyes-line { color: #f1f5f9 !important; }
+body.dark-mode .cap-pl-btn, body.dark-mode .cap-tl-dot { background: #1e293b !important; border-color: #475569 !important; color: #cbd5e1 !important; }
+body.dark-mode .cap-pl-btn.is-on, body.dark-mode .cap-tl-dot.is-cur { background: #7c3aed !important; color: #fff !important; }
+body.dark-mode .cap-quiz-box { background: #1e1b4b !important; border-color: #7c3aed !important; }
