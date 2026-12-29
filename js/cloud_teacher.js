@@ -13,6 +13,7 @@ function formatCloudActivityBadge(actType) {
     TACHE_COMPLEXE:    '🧠 Tâche complexe',
     DEVOIR_COMMUN_50:  '📄 Devoir Commun /50',
     REDACTION:         '✍️ Rédaction guidée',
+    CAPSULE_TUTO:      '🎬 Capsule Vidéo',
     AUTO_REVENGE:      '🔁 Revanche Automatismes',
     CEINTURE:          '🥋 Ceinture',
     MINI_BREVET:       '🎓 Mini-Brevet',

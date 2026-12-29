@@ -1,5 +1,5 @@
 /* ==========================================================================
- * CHARGEMENT À LA DEMANDE (LAZY LOADER MOBILE) — COLLÈGE PAUL HERMANN (v440)
+ * CHARGEMENT À LA DEMANDE (LAZY LOADER MOBILE) — COLLÈGE PAUL HERMANN (v445)
  * Diffère ~780 Ko de modules lourds sur eleves.html jusqu'au premier clic
  * (Manipulateurs 31 outils, Labo Animations 22, Calculatrice & Ateliers v237)
  * ========================================================================== */
@@ -7,7 +7,7 @@
   'use strict';
 
   // Actif sur eleves.html ET sur index.html (correctif v351 : suppression de l'ancien garde-fou v237)
-  const VER = '440';
+  const VER = '445';
   const loaded = {};
   const inflight = {};
 
@@ -762,6 +762,25 @@
   if (typeof window.registerCmdTool === 'function') {
     window.registerCmdTool({ id: 'tool_prepare_ds_cahier_v356', cat: '📘 D.S.', icon: '📘', label: 'Je prépare mon D.S. (19/19 ★★★ • 2 essais • Saisie libre • 38 Tâches • 38 D.S. Adaptés)', kw: 'prepare ds blanc sujet a b cahier seyes exemple aide seul mon travail', run: () => window.PH_PREP_DS_356.open(typeof activeChapterId !== 'undefined' ? activeChapterId : 'pythagore', 'sommaire') });
     window.registerCmdTool({ id: 'tool_devoir_commun_50_v356', cat: '🖨️ PDF', icon: '📄', label: 'Devoir Bilan Commun 4e (1h30 • /50 pts — Sujets, Adapté Dys, Corrigés & Vérif. /50)', kw: 'devoir commun bilan 50 points 1h30 sujet corrige pdf 2025 2026 trottinette scratch', run: () => window.PH_DC50_356.open() });
+  }
+
+  // Proxy Capsules Vidéo & Tutos Animés (js/capsules_tuto_v445.js — 0 Ko au démarrage)
+  const CAP_AVAIL_MAP = { 'nombres-relatifs': ['cours', 'p1', 'p2', 'p3', 'p4', 'p5'] };
+  if (!window.PH_CAPSULES_445) {
+    window.PH_CAPSULES_445 = {
+      _isLazyProxy: true,
+      hasChapter: (chId) => Boolean(CAP_AVAIL_MAP[chId]),
+      hasPart: (chId, partId) => Boolean(CAP_AVAIL_MAP[chId] && CAP_AVAIL_MAP[chId].includes(partId)),
+      countForChapter: (chId) => CAP_AVAIL_MAP[chId] ? CAP_AVAIL_MAP[chId].length : 0,
+      open: function (chId, capId) {
+        if (typeof window.phUiToast === 'function') window.phUiToast('🎬 Chargement de la capsule vidéo…');
+        return loadScriptOnce('js/capsules_tuto_v445.js').then(() => window.PH_CAPSULES_445 && !window.PH_CAPSULES_445._isLazyProxy && window.PH_CAPSULES_445.open(chId, capId));
+      },
+      close: () => { const ov = document.getElementById('phCapsuleOverlay'); if (ov) ov.style.display = 'none'; }
+    };
+  }
+  if (typeof window.registerCmdTool === 'function') {
+    window.registerCmdTool({ id: 'tool_capsules_tuto_v445', cat: '🎬 Vidéos', icon: '🎬', label: 'Capsules Vidéo & Tutos Animés — Ch. 3 Nombres relatifs (6 capsules parlées)', kw: 'video tuto capsule cours methode nombres relatifs addition soustraction signes priorites', run: () => window.PH_CAPSULES_445.open('nombres-relatifs', 'cours') });
   }
 
 })();

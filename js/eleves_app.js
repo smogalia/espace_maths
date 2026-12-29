@@ -5126,6 +5126,7 @@ const EX_STORAGE_PREFIX = 'paul_hermann_exerciceur_v1_';
             <div style="display:flex; gap:8px; flex-wrap:wrap;">
               <a class="btn btn-indigo" href="${escapeHtml(buildStudentExUrl(ex.file))}">🎮 S'entraîner sur ce chapitre (${escapeHtml(ex.badge)})</a>
               <button type="button" class="btn btn-primary" style="background:#15803d; border-color:#15803d;" onclick="closeStudentMethod(); window.PH_PREP_DS_356 && window.PH_PREP_DS_356.open('${escapeHtml(ch.id)}', 'sommaire')">📘 Je prépare mon D.S. (A/B)</button>
+              ${(window.PH_CAPSULES_445 && window.PH_CAPSULES_445.hasChapter(ch.id)) ? `<button type="button" class="btn btn-primary" style="background:#7c3aed; border-color:#7c3aed;" onclick="window.PH_CAPSULES_445.open('${escapeHtml(ch.id)}', 'cours')">🎬 Vidéos &amp; Tutos (${window.PH_CAPSULES_445.countForChapter(ch.id)})</button>` : ''}
               ${PH_CHAPTER_DEFI_MAP[ch.id] ? `<button type="button" class="btn btn-success" onclick="closeStudentMethod(); window.openChapterDefiDirect('${escapeHtml(ch.id)}')">${PH_CHAPTER_DEFI_MAP[ch.id].label}</button>` : ''}
               <button type="button" class="btn btn-primary" style="background:#d97706;" onclick="closeStudentMethod(); launchChapterBoss('${escapeHtml(ch.id)}')">👑 Affronter le Boss du chapitre</button>
             </div>

@@ -1,5 +1,5 @@
 /* ==========================================================================
- * 📘 MOTEUR « JE PRÉPARE MON D.S. » — DIDACTIQUE EXPLICITE v2 (v435)
+ * 📘 MOTEUR « JE PRÉPARE MON D.S. » — DIDACTIQUE EXPLICITE v2 (v445)
  * Alimenté par `window.PH_PREP_DS_DATA` (19/19 chapitres ★★ + Trio Excellence ★★★)
  *   • « Je regarde un exemple » : dévoilement strict 1 étape par clic (« Étape suivante »)
  *     puis bloc « Correction rédigée » vertical façon copie double (sur réglure Seyès)
@@ -995,7 +995,10 @@
       bodyHtml = `
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
           <h3 class="pds-cahier-h3" style="margin:0;">Cours • ${esc(chObj.title)}</h3>
-          <button type="button" class="ph-tts-inline-btn" data-tts-label="🔊 Écouter le cours" data-tts-stop-label="⏹️ Stop" onclick="window.PH_TTS && window.PH_TTS.speakElement('#phPdsCoursSpeak', this)">🔊 Écouter le cours</button>
+          <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
+            ${(window.PH_CAPSULES_445 && window.PH_CAPSULES_445.hasChapter(chObj.id)) ? `<button type="button" class="btn btn-primary" style="background:#7c3aed; border-color:#7c3aed; padding:5px 12px; font-size:0.79rem; font-weight:900;" onclick="window.PH_CAPSULES_445.open('${chObj.id}', 'cours')">🎬 Vidéo du cours (${window.PH_CAPSULES_445.countForChapter(chObj.id)} tutos)</button>` : ''}
+            <button type="button" class="ph-tts-inline-btn" data-tts-label="🔊 Écouter le cours" data-tts-stop-label="⏹️ Stop" onclick="window.PH_TTS && window.PH_TTS.speakElement('#phPdsCoursSpeak', this)">🔊 Écouter le cours</button>
+          </div>
         </div>
         ${secs.length
           ? `<div id="phPdsCoursSpeak" style="display:flex; flex-direction:column; gap:14px;">${secs.map(renderCourseSectionHtml).join('')}</div>`
@@ -1165,7 +1168,10 @@
       }
 
       bodyHtml = `
-        <h3 class="pds-cahier-h3">${esc(part.title)}</h3>
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+          <h3 class="pds-cahier-h3" style="margin:0;">${esc(part.title)}</h3>
+          ${(window.PH_CAPSULES_445 && window.PH_CAPSULES_445.hasPart(chObj.id, part.id)) ? `<button type="button" class="btn btn-primary" style="background:#7c3aed; border-color:#7c3aed; padding:4px 11px; font-size:0.77rem; font-weight:900;" onclick="window.PH_CAPSULES_445.open('${chObj.id}', '${part.id}')">🎬 Tuto méthode (2 min)</button>` : ''}
+        </div>
         <div style="display:flex; gap:7px; flex-wrap:wrap;">
           <button type="button" class="pds-posture-btn ${st.posture === 'exemple' ? 'is-on' : ''}" onclick="window.PH_PREP_DS_356._posture('exemple')">Je regarde un exemple</button>
           <button type="button" class="pds-posture-btn ${st.posture === 'aide' ? 'is-on' : ''}" onclick="window.PH_PREP_DS_356._posture('aide')">Je m’entraîne avec de l’aide</button>
