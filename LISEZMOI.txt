@@ -1,30 +1,28 @@
-ESPACE VIDÉOPROJECTION MATHS 4e — COLLÈGE PAUL HERMANN (v440 — GRAND ÉLAGAGE : CLARTÉ & ZÉRO PERTE)
-Accueil Élève 3 Cartes (1 bouton/carte) • 4 Onglets • Hub Prof 1 Ligne • 100 % Outils dans Ctrl+K
-==================================================================================================
+ESPACE VIDÉOPROJECTION MATHS 4e — COLLÈGE PAUL HERMANN (v445 — CAPSULES VIDÉO & TUTOS PILOTE CH. 3)
+Lecteur Vidéo/Tuto Natif 100 % Hors-Ligne • 6 Capsules Animées & Parlées Ch. 3 Nombres Relatifs
+=================================================================================================
 
-1. REFONTE VISUELLE & NAVIGATION SIMPLIFIÉE (`v436 -> v440` — Zéro perte, zéro migration SQL)
----------------------------------------------------------------------------------------------
-A) Côté Élève (`eleves.html`, `js/eleves_app.js`, `js/v208_pedago.js`, `css/eleves.css`) :
-   * Nouvel onglet par défaut « 🏠 Accueil » ultra-apaisé : 1 seule ligne Passeport (Rang, XP,
-     Code, Mon suivi ▾) + 3 grandes cartes aérées à 1 SEUL bouton chacune (Préparer mon D.S. •
-     Mes 5 min d'automatismes • Exerciseurs & Ateliers), sans la grille des 12 exerciseurs qui
-     débordait dessous.
-   * Barre d'onglets simplifiée de 7 -> 4 onglets (identiques PC & barre basse mobile) :
-     « 🏠 Accueil », « 📘 Chapitres (19) », « ⚡ Automatismes (39) », « 🎮 Ateliers & Jeux ».
-   * Sous-navigation propre `#stuAteliersNav` (Exerciseurs, Rédaction 18, Erreurs 153, Fiches
-     Méthodes 19, Objectifs, Jeux vs IA, + Tous les défis) : 100 % des modules conservés, 0 mur
-     de boutons à l'ouverture.
-   * Header réduit à 3 boutons (`🧮 Calc`, `🌙`, `⚙️ Confort & Outils ▾` regroupant aussi le
-     Labo Visuel). Sur tout onglet de travail, les cartes d'accueil s'effacent automatiquement.
+1. NOUVEAUTÉS DU CYCLE v441 -> v445 (Zéro nouveau menu, zéro migration SQL)
+---------------------------------------------------------------------------
+1) Nouveau module `js/capsules_tuto_v445.js` (chargé à la demande, 0 Ko au démarrage) :
+   * Lecteur de Capsules Vidéo & Tutos animés natif : tableau Seyès animé ligne par ligne,
+     6 schémas SVG pédagogiques (droite graduée, jetons & paires nulles, soustraction/opposé,
+     2 équipes, règle des signes ×/÷, pyramide des priorités), voix française synchronisée
+     (`SpeechSynthesis`) + sous-titres temps réel, vitesse (0,85× / 1× / 1,2×), muet et
+     navigation par scènes.
+   * Pilote intégral **Ch. 3 — Nombres relatifs** (6 capsules = 100 % du chapitre) :
+     - 🎬 Vidéo de Cours : L'essentiel des Nombres Relatifs (~2 min 30)
+     - 🎯 Tuto Méthode 1 : Additionner deux nombres relatifs
+     - 🎯 Tuto Méthode 2 : Soustraire & Simplifier l'écriture
+     - 🎯 Tuto Méthode 3 : Calculer une somme algébrique (2 équipes)
+     - 🎯 Tuto Méthode 4 : Multiplier & Diviser des relatifs (+ piège (−4)²)
+     - 🎯 Tuto Méthode 5 : Enchaîner les priorités opératoires
+   * Micro-pause interactive « ⚡ À toi de jouer ! » dans chaque capsule + +10 XP (`CAPSULE_TUTO`
+     dans Supabase) + bouton final « ✅ J'ai compris → Faire l'exercice ».
 
-B) Côté Prof (`index.html`, `js/v145_modules.js`, `css/app.css`) :
-   * En-tête Hub allégé : `🔍 Outils (Ctrl+K)`, `⚡ Flash`, `🎯 Ateliers TBI ▾` (60 -> 14
-     essentiels), `🖨️ Imprimer ▾` (39 -> 11 essentiels, 0 Entretien Parents), `☁️ Classe ▾`
-     (32 -> 8 essentiels), `🧮`, `🌙`, `🕒`, `🔒`, `⚙️ ▾`.
-   * Remplacement des 3 blocs empilés (Cockpit 4 cartes + Favoris + Recherche séparée) par UNE
-     seule barre compacte 1 ligne (`#hubEssentialsBar`) : les 19 chapitres / Progression spiralée
-     apparaissent désormais immédiatement en haut de l'écran !
-   * Zéro fonctionnalité perdue : +21 outils secondaires indexés immédiatement dans `Ctrl+K`
-     (`js/v145_modules.js`) dès la 1re seconde (+ correction des 3 raccourcis onglets Élève).
+2) Intégration ciblée (`js/prepare_ds_cahier_v356.js`, `js/eleves_app.js`, `js/lazy_loader.js`) :
+   * Boutons « 🎬 Vidéo du cours » et « 🎬 Tuto méthode » dans *Je prépare mon D.S.* (Ch. 3),
+     bouton « 🎬 Vidéos & Tutos (6) » dans la Fiche Méthode Ch. 3 et raccourci `Ctrl+K`.
+   * Nettoyage du commentaire résiduel dans `index.html`.
 
-* Pack Hors-Ligne : 143 ressources • Auto-test Santé : 60 contrôles live • Cache PWA v440.
+* Pack Hors-Ligne : 144 ressources • Auto-test Santé : 61 contrôles live • Cache PWA v445.
